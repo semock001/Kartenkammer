@@ -11,7 +11,7 @@ const KATALOG = fileURLToPath(new URL('../catalog/games.json', import.meta.url))
 const ZIEL = fileURLToPath(new URL('../docs/SPIELE.md', import.meta.url));
 
 /** Spiele der ersten Version. Kommt eines dazu, hier ergänzen. */
-export const ERSTE_VERSION = ['skat', 'doppelkopf', 'offiziersskat', 'mau-mau', 'romme', 'schwimmen', 'siebzehn-und-vier', 'luegen', 'solitaer', 'spider', 'blackjack', 'schafkopf', 'freecell', 'pyramide', 'praesident'];
+export const ERSTE_VERSION = ['skat', 'doppelkopf', 'offiziersskat', 'mau-mau', 'romme', 'schwimmen', 'siebzehn-und-vier', 'luegen', 'solitaer', 'spider', 'blackjack', 'schafkopf', 'freecell', 'pyramide', 'praesident', 'schnapsen', 'sechsundsechzig', 'gin-rummy'];
 
 export const KATEGORIEN = {
   stich: 'Stichspiel', ablegen: 'Ablegespiel', sammeln: 'Sammelspiel',
@@ -22,7 +22,6 @@ export const GROESSEN = { S: [1, 3], M: [4, 6], L: [7, 12], XL: [13, Infinity] }
 
 /** Bausteine, die dem Paketformat in Version 1 fehlen. Jeder Eintrag in effort.needs muss hier stehen. */
 export const BAUSTEINE = {
-  'Punktziel': 'Eine Partie läuft bis zu einem Punktestand statt über eine feste Rundenzahl. Vorzeitig beenden geht schon (`matchOver`), es fehlt die Auswahl im Buch und der Gesamtstand in `setup()`.',
   'Mehrfachauswahl': 'Reihen und gemischte Kombinationen zusammen spielen, mit Vorschlägen für gültige. Gleiche Karten auf einmal gehen seit Präsident (`cards` an der Aktion).',
   'Echtzeit': 'Alle spielen gleichzeitig ohne Reihenfolge. Braucht ein eigenes Tempo für die KI und einen fairen Ausgleich der Verbindungszeiten.',
   'Tarockblatt': 'Kartenkürzel über die vier Farben und zwei Joker hinaus: nummerierte Trümpfe, Reiter, Sküs und Excuse.',
@@ -32,15 +31,15 @@ export const BAUSTEINE = {
 
 /** Empfohlene nächste Spiele: erst Nutzen, dann Aufwand, dann was darauf aufbaut. */
 export const NAECHSTE = [
-  ['schnapsen', 'Ein kurzes, tiefes Spiel für zwei und der Einstieg nach Österreich. Führt das Punktziel ein, das viele weitere Spiele brauchen.'],
-  ['sechsundsechzig', 'Wenig Arbeit, sobald Schnapsen steht, denn Regeln, KI und Oberfläche sind fast gleich.'],
-  ['gin-rummy', 'Der Klassiker für zwei Personen weltweit. Übernimmt das Suchen nach Sätzen und Reihen von Rommé.'],
-  ['hearts', 'International bekannt und klar geregelt. Nutzt das Punktziel und zeigt, wie gleichzeitiges Weitergeben von Karten geht.'],
+  ['hearts', 'International bekannt und klar geregelt. Das Punktziel gibt es seit Schnapsen, neu ist, wie gleichzeitiges Weitergeben von Karten geht.'],
   ['canasta', 'Der Klassiker für Paare. Auslagen, Anlegen und Joker sind seit Rommé da, neu ist das Spiel in Teams.'],
   ['texas-holdem', 'Weltweit gesucht. Einsätze und Guthaben gibt es seit Siebzehn und Vier, neu sind Setzrunden, Nebentöpfe und eine KI, die blufft.'],
   ['jass', 'Der Einstieg in die Schweiz. Stiche, Teams und Trumpfwahl sind aus Doppelkopf und Schafkopf bekannt, neu sind Weis und das Schieben.'],
   ['durak', 'In Osteuropa das Volksspiel schlechthin. Angriff und Abwehr sind neu, Trumpf und Ablegen gibt es schon.'],
   ['watten', 'Bayern, Tirol und Südtirol warten darauf. Baut auf Schafkopf auf, neu sind das geheime Ansagen und das Bieten auf Punkte.'],
+  ['spades', 'In den USA so verbreitet wie Skat hier. Stiche, Teams und Punktziel sind da, neu ist das Ansagen der Stichzahl.'],
+  ['binokel', 'Das schwäbische Nationalspiel. Paare ansagen gibt es seit Schnapsen, neu sind Reizen und Melden.'],
+  ['baccarat', 'Schnell gebaut: Tisch, Einsätze und Karten zählen kommen von Blackjack.'],
   ['schwarzer-peter', 'Das erste Buch für Kinder: ohne Vorwissen, schnell gebaut, auch zu zweit mit den Großeltern.'],
 ];
 

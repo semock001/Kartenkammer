@@ -188,7 +188,7 @@ export class Table {
   _ctx(events) {
     return {
       players: this.players, options: this.options, dealer: this.dealer, round: this.round,
-      rounds: this.rounds, carry: this.carry, rng: this.rng, manifest: this.manifest,
+      rounds: this.rounds, goal: this.goal, totals: this.totals.slice(), carry: this.carry, rng: this.rng, manifest: this.manifest,
       emit: (event) => { events.push(event); },
     };
   }

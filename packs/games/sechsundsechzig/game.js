@@ -149,7 +149,7 @@ export default (kit) => {
       return {
         phase: 'play', rules: { ...rules, late: rules.late || !!ctx.options.spaet }, self: ctx.options.zaehlen === 'selbst', hands, talon: [up, ...cards], up, trump: suit(up), turn: first, trick: [], said: [],
         eyes: [0, 0], bonus: [0, 0], tricks: [0, 0], closed: null, known: [[], []], limit: [free(), free()], fresh: [null, null], last: null, end: null,
-        dealer: ctx.dealer, sum: ctx.carry?.sum || [0, 0], goal: ctx.options.ziel,
+        dealer: ctx.dealer, sum: ctx.totals, goal: ctx.goal,
       };
     },
 
@@ -250,22 +250,22 @@ export default (kit) => {
       const { winner, why, pay } = state.end; const { closed, rules } = state; const p = [0, 0]; if (winner !== null) p[winner] = pay;
       const w = `{s${winner}}`; const loser = winner === null ? null : 1 - winner; const l = `{s${loser}}`;
       const title = {
-        genug: { de: `${w} hat 66 geschafft`, en: `${w} reached 66` }, letzter: { de: `Letzter Stich: ${w}`, en: `Last trick: ${w}` }, mehr: { de: `Mehr Augen: ${w}`, en: `More points: ${w}` },
-        gescheitert: { de: `${l} hat ${rules.words.isShut.de} und die 66 verfehlt`, en: `${l} closed and missed 66` }, falsch: { de: `${l} hat zu früh gemeldet`, en: `${l} called too early` }, gleich: { de: 'Gleichstand', en: 'A draw' },
+        genug: { de: `66 geschafft: ${w}`, en: `Reached 66: ${w}` }, letzter: { de: `Letzter Stich: ${w}`, en: `Last trick: ${w}` }, mehr: { de: `Mehr Augen: ${w}`, en: `More points: ${w}` },
+        gescheitert: { de: `${rules.words.isShut.de[0].toUpperCase()}${rules.words.isShut.de.slice(1)} und die 66 verfehlt: ${l}`, en: `Closed and missed 66: ${l}` }, falsch: { de: `Zu früh gemeldet: ${l}`, en: `Called too early: ${l}` }, gleich: { de: 'Gleichstand', en: 'A draw' },
       }[why];
-      const lines = [0, 1].map((s) => ({ label: { de: `Augen {s${s}}`, en: `Points {s${s}}` }, value: String(points(state, s)) }));
+      const lines = [0, 1].map((s) => ({ label: `{s${s}}`, value: { de: `${points(state, s)} Augen`, en: `${points(state, s)} points` } }));
       if (winner !== null) {
         const lost = closed && winner !== closed.seat; const at = closed && rules.fixed && !lost ? { de: ' beim Zudrehen', en: ' when the stock was closed' } : { de: '', en: '' };
         const reason = why === 'falsch' ? { de: 'Falsch gemeldet', en: 'Wrong call' } : lost ? (pay === 3 ? { de: `Nach dem ${rules.words.shut.de} verloren, der andere war noch ohne Stich`, en: 'Lost after closing, the other side had no trick yet' } : { de: `Nach dem ${rules.words.shut.de} verloren`, en: 'Lost after closing' })
           : pay === 3 ? { de: `Gegner ohne Stich${at.de}`, en: `Opponent without a trick${at.en}` } : pay === 2 ? { de: `Gegner unter 33${at.de}`, en: `Opponent below 33${at.en}` } : { de: 'Einfacher Sieg', en: 'Plain win' };
-        lines.push({ label: reason, value: `+${pay}` });
+        lines.push({ label: reason, value: { de: `+${pay} ${pay === 1 ? 'Punkt' : 'Punkte'}`, en: `+${pay} ${pay === 1 ? 'point' : 'points'}` } });
       }
       const sum = state.sum.map((x, i) => x + p[i]); const notes = [];
       if (why === 'gleich') notes.push({ de: 'Beide haben gleich viele Augen. Niemand bekommt einen Punkt, und es wird noch einmal gegeben.', en: 'Both have the same number of points. Nobody scores, and the cards are dealt again.' });
       if (winner !== null && sum[winner] >= state.goal && sum[loser] === 0 && state.goal >= 7) notes.push(rules.low === 'J' ? { de: 'Schneiderbummerl: Der Gegner hat keinen einzigen Punkt. Das zählt unter Schnapsern doppelt.', en: 'Schneiderbummerl: the opponent did not score a single point. Among Schnapsen players that counts twice.' } : { de: 'Zu null gewonnen!', en: 'Won to nil!' });
       return {
-        points: p, winners: winner === null ? [] : [winner], ...(winner === null ? { aside: [0, 1] } : {}), title, lines, notes, carry: { sum },
-        ...(rules.winnerDeals ? { nextDealer: winner ?? state.dealer } : {}), ...(winner !== null ? { total: String(pay), totalSeat: winner } : {}),
+        points: p, winners: winner === null ? [] : [winner], ...(winner === null ? { aside: [0, 1] } : {}), title, lines, notes,
+        ...(rules.winnerDeals ? { nextDealer: winner ?? state.dealer } : {}),
       };
     },
 

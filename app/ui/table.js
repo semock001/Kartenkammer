@@ -378,6 +378,7 @@ export class TableView {
 
   mark(k, w) {
     const el = k.el; const acts = this.byCard.get(k.id); const can = !!acts && !this.pending; const mine = k.owner === this.me; const active = this.byCard.size > 0 && this.myTurn;
+    if (w.c.set) el.dataset.set = String((w.c.set - 1) % 4 + 1); else delete el.dataset.set;   // farbiger Strich über Karten, die zusammengehören
     el.classList.toggle('can', can); el.classList.toggle('dim', (mine && active && !can && k.face != null) || !!w.c.dim);
     el.classList.toggle('sel', can && (this.selected === k.id || acts.some((a) => a.selected) || this.together(this.byCard.get(this.selected)?.[0], k.id))); el.classList.toggle('tip', this.tipCard != null && !!(acts?.some((a) => a.id === this.tipCard) || this.together(this.legal.find((a) => a.id === this.tipCard), k.id)));
     if (can) { el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-label', acts[0].label && !acts[0].hidden ? this.text(acts[0].label) : packs.cardLabel(k.id)); } else { el.removeAttribute('tabindex'); if (k.face != null) { el.setAttribute('role', 'img'); el.setAttribute('aria-label', `${this.where(k)}: ${packs.cardLabel(k.id)}`); } else { el.removeAttribute('role'); el.removeAttribute('aria-label'); } }

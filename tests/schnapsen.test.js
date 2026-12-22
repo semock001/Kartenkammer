@@ -78,7 +78,7 @@ test('Zudrehen: strenge Regeln, kein Nachziehen, wer es verfehlt, zahlt', () => 
   assert.ok(t.view(1).zones.find((z) => z.id === 'talon').cards.every((c) => c.face === null)); play(t, 0, 'SA'); assert.deepEqual(verbs(t, 1), ['SJ', 'SQ']); play(t, 1, 'SQ');
   assert.equal(t.state.hands[0].length, 2, 'niemand zieht'); play(t, 0, 'ST'); play(t, 1, 'SJ'); assert.ok(t.roundOver); assert.deepEqual(t.result.points, [2, 0], '40 + 14 + 12, der Gegner blieb unter 33');
   for (const [tricks, pay] of [[[1, 1], 2], [[2, 0], 3]]) {
-    const f = setup({ haende: ['CJ', 'CA'], talon: 'HA DJ DQ DK', eyes: [40, 12], tricks }); f.act(0, 'zu'); play(f, 0, 'CJ'); play(f, 1, 'CA'); assert.deepEqual(f.result.points, [0, pay]); assert.match(f.result.title.de, /zugedreht und die 66 verfehlt/);
+    const f = setup({ haende: ['CJ', 'CA'], talon: 'HA DJ DQ DK', eyes: [40, 12], tricks }); f.act(0, 'zu'); play(f, 0, 'CJ'); play(f, 1, 'CA'); assert.deepEqual(f.result.points, [0, pay]); assert.match(f.result.title.de, /Zugedreht und die 66 verfehlt/);
   }
   // Schnapsen rechnet mit dem Stand beim Zudrehen, Sechsundsechzig mit dem am Ende
   for (const [id, pay] of [['schnapsen', 3], ['sechsundsechzig', 2]]) {
@@ -98,7 +98,7 @@ test('Selbst zählen: keine Augen sichtbar, melden, verzählen, Paar abwarten', 
   const t = setup({ ...lage, eyes: [46, 20] }); assert.equal(t.view(0).meters, null); assert.ok(!JSON.stringify(t.view(0)).includes('46'));
   t.act(0, 'play:CQ.0'); assert.equal(t.state.phase, 'paar'); assert.deepEqual(t.turns(), [0]); t.act(0, 'melden'); assert.deepEqual(t.result.points, [2, 0]);
   const w = setup({ ...lage, eyes: [45, 40] }); w.act(0, 'play:CQ.0'); w.act(0, 'weiter'); assert.deepEqual(w.turns(), [1]);
-  const f = setup({ ...lage, eyes: [45, 40] }); f.act(0, 'melden'); assert.deepEqual(f.result.points, [0, 2]); assert.match(f.result.title.de, /zu früh/);
+  const f = setup({ ...lage, eyes: [45, 40] }); f.act(0, 'melden'); assert.deepEqual(f.result.points, [0, 2]); assert.match(f.result.title.de, /Zu früh/);
   const no = setup({ ...lage, tricks: [0, 0] }); assert.ok(!verbs(no, 0).includes('melden'));
 });
 

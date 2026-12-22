@@ -17,7 +17,7 @@ Die Tage sind Schätzungen in Personentagen für jemanden, der das Paketformat u
 | L | 7 bis 12 |
 | XL | ab 13 |
 
-Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 15 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 35 sind zusammen auf 197 Personentage geschätzt.
+Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 18 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 32 sind zusammen auf 187 Personentage geschätzt.
 
 ## Übersicht
 
@@ -40,11 +40,11 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 15 | [Bridge](#bridge) | 52 | 4 | 5 | XL | 20 |
 | 16 | [Jass (Schieber)](#jass) | 36 | 4 | 4 | L | 9 |
 | 17 | [Quartett](#quartett) | 32 | 3–5 | 1 | S | 3 |
-| 18 | [Schnapsen](#schnapsen) | 20 | 2 | 3 | M | 5 |
+| 18 | [Schnapsen](#schnapsen) ★ | 20 | 2 | 3 | M | 5 |
 | 19 | [Lügen](#luegen) ★ | 52 | 3–8 | 1 | S | 3 |
-| 20 | [Sechsundsechzig](#sechsundsechzig) | 24 | 2 | 2 | S | 2 |
+| 20 | [Sechsundsechzig](#sechsundsechzig) ★ | 24 | 2 | 2 | S | 2 |
 | 21 | [Watten](#watten) | 32 | 4 | 3 | M | 6 |
-| 22 | [Gin Rommé](#gin-rummy) | 52 | 2 | 2 | S | 3 |
+| 22 | [Gin Rommé](#gin-rummy) ★ | 52 | 2 | 2 | S | 3 |
 | 23 | [FreeCell](#freecell) ★ | 52 | 1 | 3 | S | 2 |
 | 24 | [Hearts](#hearts) | 52 | 3–5 | 3 | M | 5 |
 | 25 | [Krieg](#krieg) | 52 | 2 | 1 | S | 1 |
@@ -78,18 +78,18 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 
 Empfohlen nach Nutzen und Aufwand: zuerst, was viele kennen und wenig kostet, dann Spiele, deren Bausteine weitere Spiele billiger machen.
 
-1. **Schnapsen** (M, 5 Tage): Ein kurzes, tiefes Spiel für zwei und der Einstieg nach Österreich. Führt das Punktziel ein, das viele weitere Spiele brauchen.
-2. **Sechsundsechzig** (S, 2 Tage): Wenig Arbeit, sobald Schnapsen steht, denn Regeln, KI und Oberfläche sind fast gleich.
-3. **Gin Rommé** (S, 3 Tage): Der Klassiker für zwei Personen weltweit. Übernimmt das Suchen nach Sätzen und Reihen von Rommé.
-4. **Hearts** (M, 5 Tage): International bekannt und klar geregelt. Nutzt das Punktziel und zeigt, wie gleichzeitiges Weitergeben von Karten geht.
-5. **Canasta** (L, 8 Tage): Der Klassiker für Paare. Auslagen, Anlegen und Joker sind seit Rommé da, neu ist das Spiel in Teams.
-6. **Poker (Texas Hold'em)** (L, 8 Tage): Weltweit gesucht. Einsätze und Guthaben gibt es seit Siebzehn und Vier, neu sind Setzrunden, Nebentöpfe und eine KI, die blufft.
-7. **Jass (Schieber)** (L, 9 Tage): Der Einstieg in die Schweiz. Stiche, Teams und Trumpfwahl sind aus Doppelkopf und Schafkopf bekannt, neu sind Weis und das Schieben.
-8. **Durak** (M, 5 Tage): In Osteuropa das Volksspiel schlechthin. Angriff und Abwehr sind neu, Trumpf und Ablegen gibt es schon.
-9. **Watten** (M, 6 Tage): Bayern, Tirol und Südtirol warten darauf. Baut auf Schafkopf auf, neu sind das geheime Ansagen und das Bieten auf Punkte.
+1. **Hearts** (M, 5 Tage): International bekannt und klar geregelt. Das Punktziel gibt es seit Schnapsen, neu ist, wie gleichzeitiges Weitergeben von Karten geht.
+2. **Canasta** (L, 8 Tage): Der Klassiker für Paare. Auslagen, Anlegen und Joker sind seit Rommé da, neu ist das Spiel in Teams.
+3. **Poker (Texas Hold'em)** (L, 8 Tage): Weltweit gesucht. Einsätze und Guthaben gibt es seit Siebzehn und Vier, neu sind Setzrunden, Nebentöpfe und eine KI, die blufft.
+4. **Jass (Schieber)** (L, 9 Tage): Der Einstieg in die Schweiz. Stiche, Teams und Trumpfwahl sind aus Doppelkopf und Schafkopf bekannt, neu sind Weis und das Schieben.
+5. **Durak** (M, 5 Tage): In Osteuropa das Volksspiel schlechthin. Angriff und Abwehr sind neu, Trumpf und Ablegen gibt es schon.
+6. **Watten** (M, 6 Tage): Bayern, Tirol und Südtirol warten darauf. Baut auf Schafkopf auf, neu sind das geheime Ansagen und das Bieten auf Punkte.
+7. **Spades** (M, 5 Tage): In den USA so verbreitet wie Skat hier. Stiche, Teams und Punktziel sind da, neu ist das Ansagen der Stichzahl.
+8. **Binokel** (L, 10 Tage): Das schwäbische Nationalspiel. Paare ansagen gibt es seit Schnapsen, neu sind Reizen und Melden.
+9. **Baccarat** (S, 2 Tage): Schnell gebaut: Tisch, Einsätze und Karten zählen kommen von Blackjack.
 10. **Schwarzer Peter** (S, 2 Tage): Das erste Buch für Kinder: ohne Vorwissen, schnell gebaut, auch zu zweit mit den Großeltern.
 
-Zusammen sind das etwa 53 Personentage.
+Zusammen sind das etwa 60 Personentage.
 
 ## Fehlende Bausteine
 
@@ -97,7 +97,6 @@ Diese Fähigkeiten hat das Paketformat in Version 1 noch nicht oder nur über Um
 
 | Baustein | Spiele | Was fehlt |
 |---|---:|---|
-| Punktziel | 15 | Eine Partie läuft bis zu einem Punktestand statt über eine feste Rundenzahl. Vorzeitig beenden geht schon (`matchOver`), es fehlt die Auswahl im Buch und der Gesamtstand in `setup()`. |
 | Mehrfachauswahl | 4 | Reihen und gemischte Kombinationen zusammen spielen, mit Vorschlägen für gültige. Gleiche Karten auf einmal gehen seit Präsident (`cards` an der Aktion). |
 | Echtzeit | 2 | Alle spielen gleichzeitig ohne Reihenfolge. Braucht ein eigenes Tempo für die KI und einen fairen Ausgleich der Verbindungszeiten. |
 | Tarockblatt | 2 | Kartenkürzel über die vier Farben und zwei Joker hinaus: nummerierte Trümpfe, Reiter, Sküs und Excuse. |
@@ -244,7 +243,7 @@ Sieben gleiche Karten, zwei Teams und ein Ablagestapel, den alle haben wollen.
   - Regeln: Viele Einzelheiten: eingefrorener Stapel, Erstmeldung nach Punktestand, rote und schwarze Dreien, verdecktes Ausmachen, Varianten zu zweit und zu dritt.
   - KI: Mittel bis schwer: Entscheidung über den Ablagestapel, Rücksicht auf das Team, richtiger Zeitpunkt zum Ausmachen.
   - Oberfläche: Große Hände, zwei Teamauslagen, mehrere Karten in einem Zug. Baut auf den Bausteinen von Rommé auf.
-  - Fehlende Bausteine: Mehrfachauswahl, Punktziel
+  - Fehlende Bausteine: Mehrfachauswahl
 
 <a id="schwimmen"></a>
 ### 9. Schwimmen
@@ -387,7 +386,7 @@ Das Schweizer Nationalspiel: Trumpf wählen oder zum Partner schieben.
   - Regeln: Eigene Trumpfordnung, besondere Bedienregeln (Untertrumpfen, Buur), Weisen mit Vergleich, Stöck, Faktoren je Spielart.
   - KI: Mittel bis schwer: Trumpfwahl bewerten und ein Teamspiel ohne Absprache führen.
   - Oberfläche: Mit den vorhandenen Bausteinen machbar. Schweizer Farben brauchen ein eigenes Kartenset, Weisen eine kurze Anzeige.
-  - Fehlende Bausteine: Punktziel
+  - Fehlende Bausteine: keine
 
 <a id="quartett"></a>
 ### 17. Quartett
@@ -410,6 +409,7 @@ Frag nach der richtigen Karte und merk dir, wer wonach gefragt hat.
 
 Zwanzig Karten, zwei Köpfe und ein Rennen bis 66.
 
+- **Stand:** spielbar
 - **Art:** Stichspiel
 - **Auch bekannt als oder nah verwandt:** Schnapser
 - **Karten:** 20
@@ -417,10 +417,10 @@ Zwanzig Karten, zwei Köpfe und ein Rennen bis 66.
 - **Spieler:** 2, etwa 15 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** Österreich
 - **Aufwand:** M, 5 Tage
-  - Regeln: Zwei Spielphasen mit verschiedenen Bedienregeln, Ansagen, Tauschen, Zudrehen und die Strafe bei verfehlten 66.
-  - KI: Gut machbar: Am Ende sind alle Karten bekannt und lassen sich vollständig durchrechnen. Heikel ist nur das Zudrehen.
-  - Oberfläche: Offene Trumpfkarte quer unter dem Talon zeigen, Knöpfe für 20, 40, Zudrehen und Ausmelden.
-  - Fehlende Bausteine: Punktziel
+  - Regeln: Fertig, mit Tauschen, Zudrehen, 20 und 40 und Bummerl bis 7. Auf Wunsch zählt jeder selbst mit.
+  - KI: Fertig. Die starke Stufe durchsucht viele denkbare Verteilungen, bei leerem Talon rechnet sie genau.
+  - Oberfläche: Fertig. Die Trumpfkarte liegt quer unter dem Talon, Paare sind an den Karten markiert.
+  - Fehlende Bausteine: keine
 
 <a id="luegen"></a>
 ### 19. Lügen
@@ -445,6 +445,7 @@ Verdeckt legen, laut behaupten und hoffen, dass niemand nachschaut.
 
 Ein Duell um 66 Augen, bei dem der richtige Moment mehr zählt als das Blatt.
 
+- **Stand:** spielbar
 - **Art:** Stichspiel
 - **Englisch:** Sixty-Six
 - **Auch bekannt als oder nah verwandt:** 66
@@ -453,10 +454,10 @@ Ein Duell um 66 Augen, bei dem der richtige Moment mehr zählt als das Blatt.
 - **Spieler:** 2, etwa 15 Minuten, Schwierigkeit 2 von 5
 - **Herkunft:** Deutschland
 - **Aufwand:** S, 2 Tage
-  - Regeln: Fast alles kommt vom Schnapsen: andere Handgröße, Neunen, Bonus für den letzten Stich. Ohne diese Vorlage eher fünf Tage.
-  - KI: Der Kopf des Schnapsens passt mit kleinen Änderungen.
-  - Oberfläche: Gleiche Oberfläche wie Schnapsen.
-  - Fehlende Bausteine: Punktziel
+  - Regeln: Fertig. Gleicher Regelkern wie Schnapsen, dazu Neunen, letzter Stich mit 10 Augen und Paare nur bei offenem Talon.
+  - KI: Fertig. Derselbe Kopf wie beim Schnapsen.
+  - Oberfläche: Fertig. Gleiche Oberfläche wie Schnapsen.
+  - Fehlende Bausteine: keine
 
 <a id="watten"></a>
 ### 21. Watten
@@ -473,13 +474,14 @@ Drei Stiche genügen, und oft gewinnt, wer am überzeugendsten erhöht.
   - Regeln: Kartenreihenfolge und Erhöhen sind schnell gebaut. Schwieriger ist die Festlegung auf eine Hausregel, dazu die Ansage „Trumpf oder Kritisch“.
   - KI: Mittel: fünf Karten sind schnell durchgerechnet, das Erhöhen und Aufgeben braucht aber Gefühl für Bluffs.
   - Oberfläche: Wahl von Schlag und Farbe durch zwei Personen, Knöpfe fürs Erhöhen. Zeichen zwischen Partnern bleiben im Online-Spiel weg.
-  - Fehlende Bausteine: Punktziel
+  - Fehlende Bausteine: keine
 
 <a id="gin-rummy"></a>
 ### 22. Gin Rommé
 
 Rommé im Duell: heimlich sammeln und im besten Moment klopfen.
 
+- **Stand:** spielbar
 - **Art:** Sammelspiel
 - **Englisch:** Gin Rummy
 - **Auch bekannt als oder nah verwandt:** Gin
@@ -488,10 +490,10 @@ Rommé im Duell: heimlich sammeln und im besten Moment klopfen.
 - **Spieler:** 2, etwa 15 Minuten, Schwierigkeit 2 von 5
 - **Herkunft:** New York, 1909
 - **Aufwand:** S, 3 Tage
-  - Regeln: Beste Zerlegung der Hand berechnen, Klopfen, Anlegen, Unterbieten. Überschaubar, weil nur zum Schluss ausgelegt wird.
-  - KI: Gut machbar: Die Zerlegung liefert eine klare Bewertung, dazu ein Gedächtnis für aufgenommene Karten.
-  - Oberfläche: Hand automatisch gruppieren und die übrigen Punkte anzeigen. Zum Schluss beide Hände nebeneinander zeigen.
-  - Fehlende Bausteine: Punktziel
+  - Regeln: Fertig, mit Gin, Big Gin, Unterbieten und Oklahoma als Hausregel. Das Anlegen übernimmt der Tisch.
+  - KI: Fertig. Sie bewertet jede mögliche nächste Karte und schätzt vor dem Klopfen, ob Weiterspielen mehr bringt.
+  - Oberfläche: Fertig. Die Hand ordnet sich selbst, farbige Striche zeigen fertige Kombinationen.
+  - Fehlende Bausteine: keine
 
 <a id="freecell"></a>
 ### 23. FreeCell
@@ -525,7 +527,7 @@ Stiche sind hier selten ein Geschenk, schon gar nicht mit der Pik-Dame.
   - Regeln: Klar und gut dokumentiert. Dazu die Varianten für drei und fünf Personen und das gleichzeitige Weitergeben.
   - KI: Mittel: Stiche vermeiden ist einfach, einen Durchmarsch erkennen und verhindern schwerer.
   - Oberfläche: Drei Karten zum Weitergeben auswählen, alle gleichzeitig. Strafpunkte sichtbar mitzählen.
-  - Fehlende Bausteine: Punktziel
+  - Fehlende Bausteine: keine
 
 <a id="krieg"></a>
 ### 25. Krieg
@@ -575,7 +577,7 @@ Erst melden, dann stechen: Schwabens Kartenspiel mit doppeltem Blatt.
   - Regeln: Meldungen automatisch und eindeutig erkennen, Reizen, Drücken, Stichzwang. Regionale Unterschiede bei Kartenzahl und Punkten.
   - KI: Schwer: Beim Reizen muss der Kopf Meldungen und spätere Stiche zusammen schätzen.
   - Oberfläche: Gefundene Meldungen anzeigen und bestätigen lassen. Zwölf und mehr Handkarten mit Doppelten übersichtlich halten.
-  - Fehlende Bausteine: Punktziel
+  - Fehlende Bausteine: keine
 
 <a id="tarock"></a>
 ### 28. Tarock (Königrufen)
@@ -642,7 +644,7 @@ Pik sticht immer. Sag vorher, wie viele Stiche ihr schafft.
   - Regeln: Klar und kurz. Optionen für Nil, überzählige Stiche und verdeckte Ansagen.
   - KI: Mittel: Stiche gut vorhersagen, dann gemeinsam mit dem Partner genau treffen.
   - Oberfläche: Ansage über 14 Knöpfe, Teamstand und überzählige Stiche immer sichtbar.
-  - Fehlende Bausteine: Punktziel
+  - Fehlende Bausteine: keine
 
 <a id="paare-finden"></a>
 ### 32. Paare finden
@@ -675,7 +677,7 @@ Frankreichs Stammtischspiel: Der Bube regiert, aber nur im Trumpf.
   - Regeln: Eigene Trumpfordnung und strenge Pflichten beim Stechen. Ansagen von Folgen und Vierlingen als Option.
   - KI: Mittel: verwandt mit Jass. Trumpfannahme bewerten, dann Teamspiel mit Stichproben.
   - Oberfläche: Vorhandene Bausteine reichen. Hinweis zeigen, warum eine Karte gerade nicht erlaubt ist.
-  - Fehlende Bausteine: Punktziel
+  - Fehlende Bausteine: keine
 
 <a id="pyramide"></a>
 ### 34. Pyramide
@@ -762,7 +764,7 @@ Fünfzehn für zwei: ein Wettlauf auf dem Holzbrett, seit Jahrhunderten.
   - Regeln: Zwei Zählweisen, die im Spiel und die danach. Beide lassen sich sehr gut mit Tests absichern.
   - KI: Mittel: Die beste Ablage in die Crib lässt sich ausrechnen, das Ausspielen mit Stichproben.
   - Oberfläche: Das Steckbrett ist das Herz des Spiels und braucht eine eigene Anzeige. Zählschritte langsam vorführen.
-  - Fehlende Bausteine: Punktziel, Punktebrett
+  - Fehlende Bausteine: Punktebrett
 
 <a id="euchre"></a>
 ### 39. Euchre
@@ -778,7 +780,7 @@ Fünf Karten, fünf Stiche und zwei Buben, die alles schlagen.
   - Regeln: Kurz. Der zweite Bube, der die Farbe wechselt, ist die einzige Falle.
   - KI: Mittel: Trumpfannahme bewerten, fünf Karten sind schnell durchgerechnet.
   - Oberfläche: Vorhandene Bausteine reichen. Beim Alleinspiel setzt der Partner sichtbar aus.
-  - Fehlende Bausteine: Punktziel
+  - Fehlende Bausteine: keine
 
 <a id="scopa"></a>
 ### 40. Scopa
@@ -794,7 +796,7 @@ Fege den Tisch leer und schnapp dir die goldene Sieben.
   - Regeln: Kurz. Alle möglichen Summen finden und die Primiera berechnen.
   - KI: Einfach bis mittel: Karten zählen, dem Gegner keine Scopa überlassen.
   - Oberfläche: Gibt es mehrere Möglichkeiten zu nehmen, muss man wählen können. Ein Set mit italienischen Farben wäre schön, ist aber nicht nötig.
-  - Fehlende Bausteine: Punktziel
+  - Fehlende Bausteine: keine
 
 <a id="katz-und-maus"></a>
 ### 41. Katz und Maus
@@ -827,7 +829,7 @@ Der Urahn von Bridge: keine Gebote, nur gutes Stichspiel zu viert.
   - Regeln: Das einfachste Stichspiel mit Trumpf und Partnern. Gute Vorlage für andere Stichspiele.
   - KI: Mittel: Stichproben genügen für ordentliches Spiel.
   - Oberfläche: Vorhandene Bausteine reichen vollständig.
-  - Fehlende Bausteine: Punktziel
+  - Fehlende Bausteine: keine
 
 <a id="tarot"></a>
 ### 43. Französisches Tarot
@@ -879,7 +881,7 @@ Gleicher Wert nimmt den Stapel. Liegt nur eine Karte da, ruft alles Pişti!
   - Regeln: Sehr kurz. Nur die Sonderfälle bei der letzten Karte und beim Buben beachten.
   - KI: Einfach: gefallene Karten zählen, Buben aufsparen. Stichproben reichen.
   - Oberfläche: Ein Stapel in der Mitte und ein kräftiger Effekt für den Pişti.
-  - Fehlende Bausteine: Punktziel
+  - Fehlende Bausteine: keine
 
 <a id="briscola"></a>
 ### 46. Briscola

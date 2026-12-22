@@ -61,6 +61,7 @@ Besides the common fields:
 | `summary` | one inviting sentence |
 | `rules` | rules text per language: `{ "de": "regeln.de.md", "en": "rules.en.md" }` (paragraphs, `##`, lists, `**bold**`) |
 | `rounds` | `{ "default": 3, "choices": [1, 3, 5] }`. If your match ends by its own rule (three lives, last one standing), allow plenty of rounds and end it with `matchOver: true` in the result. With `"perPlayer": true` the numbers count per seat: 1 means everyone deals once |
+| `goal` | play to a score instead of a fixed number of rounds: the `id` of a `choice` option whose values are the target scores, e.g. `"goal": "target"` with 50, 100 and 200. Set `rounds` to a high number such as `{ "default": 99 }` |
 | `options` | house rules: `{ id, type: "toggle", default, label, help }` or `{ id, type: "choice", default, label, choices: [{ value, label }] }` or `{ id, type: "number", min, max, default: 0, label }`, where 0 means empty. With `once: true` a setting holds for one match only and never in rated games |
 | `unit` | what is counted (points, coins, lives), shown above the total in the scoring |
 | `cards` | card set that belongs to this game, e.g. `{ "prefer": "deutsches-blatt", "names": { "S": { "de": "Gras", "en": "Leaves" } } }`; used until the player picks a set. `names` replaces single names while a German deck is on the table |
@@ -87,7 +88,7 @@ The **state** is a plain object that can be stored as JSON (no classes, function
 
 | Function | Job |
 |---|---|
-| `setup(ctx)` | Deal a new round. `ctx`: `players`, `options`, `dealer`, `round`, `rounds`, `carry`, `rng`, `manifest`, `emit(event)`. |
+| `setup(ctx)` | Deal a new round. `ctx`: `players`, `options`, `dealer`, `round`, `rounds`, `goal`, `totals` (points so far), `carry`, `rng`, `manifest`, `emit(event)`. |
 | `turn(state)` | Seat to move, a list of seats (all may act at once, e.g. when passing cards), or `null` while only an `auto` step is running. |
 | `auto(state)` | `null` or `{ id, delay }`: a step the table performs itself after `delay` milliseconds (collect a trick, turn up cards), scaled by the speed setting. Nobody can move while one is pending. |
 | `legal(state, seat)` | **All** allowed actions of this seat. May also return something out of turn (e.g. announcements). |
@@ -142,7 +143,7 @@ A seat may also carry `coins: 12`, shown with a coin from the selected coin set,
 | `stack` | pile; `cards` holds only the top card, `count` the number. On a solitaire board `badge: '5×'` replaces the number on the label |
 | `grid` | fixed spots; each card has a `slot`, `cols` sets the columns, `under: true` lies below the other card of the same spot |
 
-`owner` is the seat a zone belongs to; without it the zone lies in the centre. Cards: `{ id, face, by, slot, under, dim, mark }`, `face: null` is face down. `mark` is a short note such as `'!'`; `mark: { rank: 'J' }` shows the letter the selected card set uses for that rank. **Never reveal the real id of a hidden card.** Use `kit.hide(count, prefix)`. A card whose `id` turns up in another zone flies there by itself.
+`owner` is the seat a zone belongs to; without it the zone lies in the centre. Cards: `{ id, face, by, slot, under, dim, mark, set, turned, from }`, `face: null` is face down. `set: 1` (to 4) draws a coloured line over cards that belong together, `turned: true` lays a card crosswise under a stack, `from` names the zone a new card comes from. `mark` is a short note such as `'!'`; `mark: { rank: 'J' }` shows the letter the selected card set uses for that rank. **Never reveal the real id of a hidden card.** Use `kit.hide(count, prefix)`. A card whose `id` turns up in another zone flies there by itself.
 
 ### 3.5 Board for solitaire games
 

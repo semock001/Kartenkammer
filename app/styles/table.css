@@ -43,6 +43,7 @@
 .card.sel .in::after, .card.tip .in::after { content: ""; position: absolute; inset: -4px; border: 4px solid var(--brass); } .card.tip .in::after { border-color: var(--mint); animation: blink .7s steps(2) infinite; } @keyframes blink { 50% { opacity: .2; } }
 .card:focus-visible { outline: none; } .card:focus-visible .in::after { content: ""; position: absolute; inset: -4px; border: 4px solid #fff; }
 .card.drag { transition: none; z-index: 200 !important; } .card.drag .in { transform: scale(1.08) rotate(2deg); filter: drop-shadow(0 14px 0 rgba(10,4,20,.35)); }
+.card[data-set]::after { content: ''; position: absolute; left: 0; right: 0; top: -7px; height: 5px; background: var(--set, var(--brass)); box-shadow: 0 1px 0 rgba(0, 0, 0, .45); } .card[data-set="2"] { --set: #6fd3a5; } .card[data-set="3"] { --set: #6fb4f0; } .card[data-set="4"] { --set: #f09ac0; }
 .card .mark { position: absolute; top: -17px; left: -3px; min-width: 22px; padding: 0 5px; background: var(--red); color: #fff; font-size: 17px; line-height: 22px; text-align: center; }
 .card .cnt { position: absolute; right: -6px; bottom: -8px; min-width: 24px; padding: 0 5px; background: var(--ink); color: #fff; font-size: 18px; line-height: 24px; text-align: center; }
 @media (hover: none) { .card.can:hover .in { transform: translateY(-7%); } .card.lift.can .in { transform: translateY(-13%) scale(1.05); } .card.sel:hover .in { transform: translateY(-15%) scale(1.05); } }

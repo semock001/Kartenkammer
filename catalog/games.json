@@ -388,8 +388,7 @@
         "de": "Große Hände, zwei Teamauslagen, mehrere Karten in einem Zug. Baut auf den Bausteinen von Rommé auf."
       },
       "needs": [
-        "Mehrfachauswahl",
-        "Punktziel"
+        "Mehrfachauswahl"
       ]
     }
   },
@@ -794,9 +793,7 @@
       "ui": {
         "de": "Mit den vorhandenen Bausteinen machbar. Schweizer Farben brauchen ein eigenes Kartenset, Weisen eine kurze Anzeige."
       },
-      "needs": [
-        "Punktziel"
-      ]
+      "needs": []
     }
   },
   {
@@ -880,17 +877,15 @@
       "size": "M",
       "days": 5,
       "rules": {
-        "de": "Zwei Spielphasen mit verschiedenen Bedienregeln, Ansagen, Tauschen, Zudrehen und die Strafe bei verfehlten 66."
+        "de": "Fertig, mit Tauschen, Zudrehen, 20 und 40 und Bummerl bis 7. Auf Wunsch zählt jeder selbst mit."
       },
       "ai": {
-        "de": "Gut machbar: Am Ende sind alle Karten bekannt und lassen sich vollständig durchrechnen. Heikel ist nur das Zudrehen."
+        "de": "Fertig. Die starke Stufe durchsucht viele denkbare Verteilungen, bei leerem Talon rechnet sie genau."
       },
       "ui": {
-        "de": "Offene Trumpfkarte quer unter dem Talon zeigen, Knöpfe für 20, 40, Zudrehen und Ausmelden."
+        "de": "Fertig. Die Trumpfkarte liegt quer unter dem Talon, Paare sind an den Karten markiert."
       },
-      "needs": [
-        "Punktziel"
-      ]
+      "needs": []
     }
   },
   {
@@ -981,17 +976,15 @@
       "size": "S",
       "days": 2,
       "rules": {
-        "de": "Fast alles kommt vom Schnapsen: andere Handgröße, Neunen, Bonus für den letzten Stich. Ohne diese Vorlage eher fünf Tage."
+        "de": "Fertig. Gleicher Regelkern wie Schnapsen, dazu Neunen, letzter Stich mit 10 Augen und Paare nur bei offenem Talon."
       },
       "ai": {
-        "de": "Der Kopf des Schnapsens passt mit kleinen Änderungen."
+        "de": "Fertig. Derselbe Kopf wie beim Schnapsen."
       },
       "ui": {
-        "de": "Gleiche Oberfläche wie Schnapsen."
+        "de": "Fertig. Gleiche Oberfläche wie Schnapsen."
       },
-      "needs": [
-        "Punktziel"
-      ]
+      "needs": []
     }
   },
   {
@@ -1039,9 +1032,7 @@
       "ui": {
         "de": "Wahl von Schlag und Farbe durch zwei Personen, Knöpfe fürs Erhöhen. Zeichen zwischen Partnern bleiben im Online-Spiel weg."
       },
-      "needs": [
-        "Punktziel"
-      ]
+      "needs": []
     }
   },
   {
@@ -1081,17 +1072,15 @@
       "size": "S",
       "days": 3,
       "rules": {
-        "de": "Beste Zerlegung der Hand berechnen, Klopfen, Anlegen, Unterbieten. Überschaubar, weil nur zum Schluss ausgelegt wird."
+        "de": "Fertig, mit Gin, Big Gin, Unterbieten und Oklahoma als Hausregel. Das Anlegen übernimmt der Tisch."
       },
       "ai": {
-        "de": "Gut machbar: Die Zerlegung liefert eine klare Bewertung, dazu ein Gedächtnis für aufgenommene Karten."
+        "de": "Fertig. Sie bewertet jede mögliche nächste Karte und schätzt vor dem Klopfen, ob Weiterspielen mehr bringt."
       },
       "ui": {
-        "de": "Hand automatisch gruppieren und die übrigen Punkte anzeigen. Zum Schluss beide Hände nebeneinander zeigen."
+        "de": "Fertig. Die Hand ordnet sich selbst, farbige Striche zeigen fertige Kombinationen."
       },
-      "needs": [
-        "Punktziel"
-      ]
+      "needs": []
     }
   },
   {
@@ -1187,9 +1176,7 @@
       "ui": {
         "de": "Drei Karten zum Weitergeben auswählen, alle gleichzeitig. Strafpunkte sichtbar mitzählen."
       },
-      "needs": [
-        "Punktziel"
-      ]
+      "needs": []
     }
   },
   {
@@ -1333,9 +1320,7 @@
       "ui": {
         "de": "Gefundene Meldungen anzeigen und bestätigen lassen. Zwölf und mehr Handkarten mit Doppelten übersichtlich halten."
       },
-      "needs": [
-        "Punktziel"
-      ]
+      "needs": []
     }
   },
   {
@@ -1530,9 +1515,7 @@
       "ui": {
         "de": "Ansage über 14 Knöpfe, Teamstand und überzählige Stiche immer sichtbar."
       },
-      "needs": [
-        "Punktziel"
-      ]
+      "needs": []
     }
   },
   {
@@ -1627,9 +1610,7 @@
       "ui": {
         "de": "Vorhandene Bausteine reichen. Hinweis zeigen, warum eine Karte gerade nicht erlaubt ist."
       },
-      "needs": [
-        "Punktziel"
-      ]
+      "needs": []
     }
   },
   {
@@ -1881,7 +1862,6 @@
         "de": "Das Steckbrett ist das Herz des Spiels und braucht eine eigene Anzeige. Zählschritte langsam vorführen."
       },
       "needs": [
-        "Punktziel",
         "Punktebrett"
       ]
     }
@@ -1929,9 +1909,7 @@
       "ui": {
         "de": "Vorhandene Bausteine reichen. Beim Alleinspiel setzt der Partner sichtbar aus."
       },
-      "needs": [
-        "Punktziel"
-      ]
+      "needs": []
     }
   },
   {
@@ -1979,9 +1957,7 @@
       "ui": {
         "de": "Gibt es mehrere Möglichkeiten zu nehmen, muss man wählen können. Ein Set mit italienischen Farben wäre schön, ist aber nicht nötig."
       },
-      "needs": [
-        "Punktziel"
-      ]
+      "needs": []
     }
   },
   {
@@ -2072,9 +2048,7 @@
       "ui": {
         "de": "Vorhandene Bausteine reichen vollständig."
       },
-      "needs": [
-        "Punktziel"
-      ]
+      "needs": []
     }
   },
   {
@@ -2231,9 +2205,7 @@
       "ui": {
         "de": "Ein Stapel in der Mitte und ein kräftiger Effekt für den Pişti."
       },
-      "needs": [
-        "Punktziel"
-      ]
+      "needs": []
     }
   },
   {

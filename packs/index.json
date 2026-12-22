@@ -466,6 +466,117 @@
   }
  },
  {
+  "path": "packs/games/gin-rummy/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "gin-rummy",
+   "version": "1.0.0",
+   "name": {
+    "de": "Gin Rommé",
+    "en": "Gin Rummy"
+   },
+   "author": "semock001",
+   "license": "AGPL-3.0-only",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "players": [
+    2
+   ],
+   "deck": {
+    "suits": [
+     "C",
+     "S",
+     "H",
+     "D"
+    ],
+    "ranks": [
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "T",
+     "J",
+     "Q",
+     "K",
+     "A"
+    ],
+    "copies": 1,
+    "jokers": 0
+   },
+   "difficulty": 2,
+   "minutes": 15,
+   "category": "sammeln",
+   "summary": {
+    "de": "Rommé im Duell: heimlich sammeln und im besten Moment klopfen.",
+    "en": "Rummy as a duel: collect in secret and knock at the perfect moment."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "rounds": {
+    "default": 99
+   },
+   "goal": "ziel",
+   "unit": {
+    "de": "Punkte",
+    "en": "points"
+   },
+   "options": [
+    {
+     "id": "ziel",
+     "type": "choice",
+     "default": 100,
+     "label": {
+      "de": "Gespielt wird bis",
+      "en": "Play to"
+     },
+     "choices": [
+      {
+       "value": 50,
+       "label": {
+        "de": "50 Punkte",
+        "en": "50 points"
+       }
+      },
+      {
+       "value": 100,
+       "label": {
+        "de": "100 Punkte",
+        "en": "100 points"
+       }
+      },
+      {
+       "value": 200,
+       "label": {
+        "de": "200 Punkte",
+        "en": "200 points"
+       }
+      }
+     ]
+    },
+    {
+     "id": "oklahoma",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Oklahoma: Die erste Karte entscheidet",
+      "en": "Oklahoma: the first card decides"
+     },
+     "help": {
+      "de": "Der Wert der ersten offenen Karte ist die Grenze zum Klopfen, bei einem Ass zählt nur Gin. Ist sie ein Pik, zählt die Runde doppelt.",
+      "en": "The value of the first open card is the knocking limit; with an ace only gin counts. If it is a spade, the round counts double."
+     }
+    }
+   ]
+  }
+ },
+ {
   "path": "packs/games/luegen/",
   "manifest": {
    "format": "kartenkammer/paket@1",
