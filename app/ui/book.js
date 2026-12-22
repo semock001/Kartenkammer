@@ -11,6 +11,7 @@ import { openSetup } from './setup.js';
 import { openBoard } from './board.js';
 import { openOnline } from './online.js';
 import { openWorkshop } from './workshop.js';
+import { openLessons, lessonsOf, doneLessons } from './lessons.js';
 import { coverOf } from './shelf.js';
 
 const span = (list) => { const a = Math.min(...list); const b = Math.max(...list); return a === b ? String(a) : list.length === 2 && b - a > 1 ? list.join(tr(' oder ', ' or ')) : tr(`${a} bis ${b}`, `${a} to ${b}`); };
@@ -28,9 +29,10 @@ export function openBook(app, book, from) {
   rulesText(book).then((t) => fill(blurb, markdown(t)));
   const close = () => { off(); play('book'); root.classList.add('closing'); removeEventListener('keydown', key); setTimeout(() => { root.remove(); from?.focus?.({ preventScroll: true }); }, settings.motion ? 160 : 0); };
   const go = (fn) => () => { off(); removeEventListener('keydown', key); root.remove(); fn(); };
+  const learn = m?.lessons && btn('Tutorial', () => openLessons(app, book, go), `${s.games || doneLessons(book.id).length ? 'paper' : 'green'} learn`); if (learn) lessonsOf(book.pack).then((l) => { const n = doneLessons(book.id).filter((id) => l.some((x) => x.id === id)).length; if (n) learn.append(h('span.tag.green', `${n}/${l.length}`)); }).catch(() => {});
   const actions = live ? h(`div.actions${save ? '.three' : ''}`,
     save ? btn((save.snapshot?.rounds || 1) > 1 ? tr(`Fortsetzen, Runde ${save.snapshot?.round || 1}`, `Continue, round ${save.snapshot?.round || 1}`) : tr('Fortsetzen', 'Continue'), go(() => app.resume(book.id)), 'gold big') : btn(tr('Spiel starten', 'Start game'), () => openSetup(app, book, go), 'gold big'),
-    save && btn(tr('Neue Partie', 'New game'), () => openSetup(app, book, go), 'paper'), app.backend.state !== 'none' && Math.max(...people) > 1 && btn(tr('Online', 'Online'), go(() => openOnline(app, book.id)), save ? 'paper' : 'blue'), btn(tr('Bestenliste', 'High scores'), () => openBoard(app, book.id), 'paper'))
+    save && btn(tr('Neue Partie', 'New game'), () => openSetup(app, book, go), 'paper'), app.backend.state !== 'none' && Math.max(...people) > 1 && btn(tr('Online', 'Online'), go(() => openOnline(app, book.id)), save ? 'paper' : 'blue'), btn(tr('Bestenliste', 'High scores'), () => openBoard(app, book.id), 'paper'), m.lessons && learn)
     : h('div.actions', { style: { gridTemplateColumns: '1fr' } }, h('p', { style: { fontFamily: 'var(--book)', fontSize: '18px', lineHeight: '1.35' } }, tr('Dieses Spiel gibt es hier noch nicht. Wer mag, baut es als Paket und stellt es selbst ins Regal.', 'This game is not here yet. If you like, build it as a pack and put it on the shelf yourself.')), btn(tr('So baut man ein Spiel', 'How to build a game'), go(() => openWorkshop(app, 'help')), 'paper'));
   const facts = [[tr('Karten', 'Cards'), num(cards)], [tr('Spieler', 'Players'), span(people)], [tr('Dauer', 'Time'), tr(`${m?.minutes || book.minutes} Min.`, `${m?.minutes || book.minutes} min`)], [tr('Schwierigkeit', 'Difficulty'), pips(m?.difficulty || book.difficulty || 1)]];
   if (live && s.games) facts.push([tr('Gespielt', 'Played'), num(s.games)], [tr('Gewonnen', 'Won'), num(s.wins)]);

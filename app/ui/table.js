@@ -14,6 +14,7 @@ import { btn, suitIcon, suitText, deckWords, sheet, confirmSheet, toast, currenc
 import { openRules } from './book.js';
 import { openSettings } from './settings.js';
 import { chatPanel } from './chat.js';
+import { teacher, lessonEnd } from './lessons.js';
 import { corner, layoutTableau, runOf, showAims, hideAims, dropAction, dropZone, cheer, zoneName } from './tableau.js';
 
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
@@ -40,7 +41,7 @@ export class TableView {
     this.keys = (e) => this.onKey(e); addEventListener('keydown', this.keys);
     this.clock = setInterval(() => this.tick(), 500);
     theme('filz');
-    this.offBack = layer(() => { if (this.verdict?.isConnected && this.view?.table.over) this.exit(); else this.menu(); });
+    this.offBack = layer(() => { if (this.verdict?.isConnected && (this.view?.table.over || this.lesson)) this.exit(); else this.menu(); });
   }
 
   /** Text eines Spiels: Namen statt {s2}, Farbnamen passend zum Kartenset. */
@@ -90,6 +91,8 @@ export class TableView {
   update(m) {
     const first = !this.view; const before = this.view;
     this.me = Math.max(0, m.seat); this.view = m.view; this.legal = m.legal || []; this.deadline = m.deadline || null; this.pending = false; this.selected = null; if (!this.legal.some((a) => a.id === this.tipCard) || before?.phase !== this.view.phase) this.tipCard = this.tipNote = null;
+    const said = this.lesson?.note; this.lesson = m.lesson || null; this.wanted = new Set(this.lesson?.expect || []); this.pointed = new Set((this.lesson?.mark || []).flatMap((x) => [x, `${x}.0`])); if (this.lesson?.note && this.lesson.note !== said) play('error');
+    if (this.lesson && this.lesson.kind !== 'end' && this.verdict) { this.verdict.remove(); this.verdict = null; }
     const v = this.view; const newRound = !before || before.table.round !== v.table.round || (!!before.result && !v.result);
     if (newRound && before?.table.over) { this.recorded = false; this.match = null; this.record = false; }   // Revanche am selben Tisch
     this.plain = !!v.table.help && v.table.help.mode !== 'aktiv'; this.felt.classList.toggle('nohelp', this.plain); this.trials = new Map((v.tries || []).filter((a) => a.id[0] === '?').map((a) => [a.card, a]));   // ohne Spielhilfe sieht Erlaubtes und Unerlaubtes gleich aus
@@ -98,9 +101,9 @@ export class TableView {
     this.myTurn = v.turns.includes(this.me) && this.legal.length > 0;
     if (newRound && !v.result) { this.verdict?.remove(); this.verdict = null; this.lastCount = null; }
     if (newRound) for (const c of this.cards.values()) { c.el.remove(); } if (newRound) this.cards.clear();
-    this.sub.textContent = v.table.goal ? tr(`Runde ${v.table.round}, bis ${v.table.goal} Punkte`, `Round ${v.table.round}, to ${v.table.goal} points`) : v.table.rounds > 1 ? tr(`Runde ${v.table.round} von ${v.table.rounds}`, `Round ${v.table.round} of ${v.table.rounds}`) : '';
+    this.sub.textContent = this.lesson ? tx(this.session.lesson.name) : v.table.goal ? tr(`Runde ${v.table.round}, bis ${v.table.goal} Punkte`, `Round ${v.table.round}, to ${v.table.goal} points`) : v.table.rounds > 1 ? tr(`Runde ${v.table.round} von ${v.table.rounds}`, `Round ${v.table.round} of ${v.table.rounds}`) : '';
     this.lastBtn.hidden = !v.lastTrick;
-    this.hintBtn.disabled = !this.myTurn; this.hintBtn.hidden = !this.session.can.hint || this.plain;
+    this.hintBtn.disabled = !this.myTurn; this.hintBtn.hidden = !this.session.can.hint || this.plain || (!!this.lesson && this.lesson.kind !== 'free');
     this.redeal = (m.events || []).some((e) => e.type === 'deal');
     this.drawInfo(before); this.drawPlates(); this.drawDock(this.tipNote); this.layout(newRound);
     for (const e of m.events || []) this.event(e);
@@ -111,7 +114,7 @@ export class TableView {
     const icon = (v.facts || []).find((f) => f.icon)?.icon; theme(icon || 'filz');
     if (first && !v.result && !(v.table.moves > 0)) this.later(() => this.quip('start', null, 1), 900);
     if (first && this.session.kind !== 'local') { const odd = deviations(this.manifest, v.table.options); const { help } = this.session.lobby; const list = [...(help && help !== 'frei' ? [tr(`Spielhilfe ${helpName(help)}`, `game help ${helpName(help)}`)] : []), ...odd.map(ruleWord)]; if (list.length) toast(tr(`An diesem Tisch gilt: ${list.join(', ')}`, `At this table: ${list.join(', ')}`)); }   // am Online-Tisch soll niemand von Hausregeln überrascht werden
-    if (v.result && !this.verdict) { this.verdict = h('div'); const at = this.view; this.later(() => { if (this.view === at || this.view.result) this.showVerdict(); }, before && !before.result ? (v.board && v.result.winners?.length && settings.motion ? 3900 : ((m.events || []).some((e) => e.type === 'say') ? 1700 : 700) * clamp(0.4, settings.pace, 2)) : 0); }   // erst lesen lassen, was gesagt wurde
+    if (this.lesson) { if (this.lesson.kind === 'end' && !this.verdict) { this.verdict = h('div'); this.later(() => lessonEnd(this), 500); } if (this.keyboard && this.lesson.kind === 'say') this.later(() => this.el.querySelector('.teacher .onward')?.focus({ preventScroll: true }), 60); } else if (v.result && !this.verdict) { this.verdict = h('div'); const at = this.view; this.later(() => { if (this.view === at || this.view.result) this.showVerdict(); }, before && !before.result ? (v.board && v.result.winners?.length && settings.motion ? 3900 : ((m.events || []).some((e) => e.type === 'say') ? 1700 : 700) * clamp(0.4, settings.pace, 2)) : 0); }   // erst lesen lassen, was gesagt wurde
     this.announce(before); this.banner();
   }
 
@@ -119,7 +122,7 @@ export class TableView {
   announce(before) {
     const old = new Set((before?.zones || []).flatMap((z) => (z.kind === 'trick' ? z.cards.map((c) => c.id) : [])));
     const said = this.view.zones.filter((z) => z.kind === 'trick').flatMap((z) => z.cards).filter((c) => c.face && c.by != null && c.by !== this.me && !old.has(c.id)).map((c) => tr(`${this.seat(c.by).name} spielt ${packs.cardLabel(c.id)}.`, `${this.seat(c.by).name} plays ${packs.cardLabel(c.id)}.`));
-    this.live.textContent = [...said, this.text(this.view.prompt)].join(' ');
+    this.live.textContent = [...said, ...(this.lesson ? [] : [this.text(this.view.prompt)])].join(' ');
   }
 
   drawInfo(before) {
@@ -131,17 +134,19 @@ export class TableView {
       if (old && old.total !== s.total) play('count', s.right);
     }
     const odd = deviations(this.manifest, v.table.options);      // abweichende Regeln sind immer zu sehen, ein Tipp zeigt sie genau
-    const rules = odd.length > 0 && h('button.fact.rules', { type: 'button', 'aria-label': tr('Abweichende Regeln zeigen', 'Show special rules'), onclick: () => this.showRules() }, h('span', tr('Regeln', 'Rules')), h('span', { style: { color: '#fff' } }, odd.length === 1 && ruleWord(odd[0]).length < 22 ? ruleWord(odd[0]) : tr(`${odd.length} geändert`, `${odd.length} changed`)));
+    const rules = odd.length > 0 && !this.lesson && h('button.fact.rules', { type: 'button', 'aria-label': tr('Abweichende Regeln zeigen', 'Show special rules'), onclick: () => this.showRules() }, h('span', tr('Regeln', 'Rules')), h('span', { style: { color: '#fff' } }, odd.length === 1 && ruleWord(odd[0]).length < 22 ? ruleWord(odd[0]) : tr(`${odd.length} geändert`, `${odd.length} changed`)));
     if (v.facts?.length || rules) parts.push(h('div.t-facts', (v.facts || []).map((f) => h('span.fact', h('span', tx(f.label)), h('span.row', { style: { gap: '6px', color: '#fff' } }, f.icon && suitIcon(f.icon), f.seat != null ? (f.seat === this.me ? tr('Du', 'You') : this.seat(f.seat).name)   : f.icon ? suitText(f.value, f.icon) : this.text(f.value)))), rules));
     if (v.meters?.length) parts.push(h('div.meters', v.meters.map((m) => h(`div.meter${m.seat === this.me || m.mine ? '.mine' : ''}`, h('span', m.seat != null ? this.seat(m.seat).name : this.text(m.label)), h('b', String(m.value)), h('div.track', h('i', { style: { width: `${clamp(0, m.value / (m.max || 1), 1) * 100}%` } }), m.goal && h('u', { style: { left: `${m.goal / m.max * 100}%` } }))))));
-    if (this.lowBoard() && this.coachText()) parts.push(this.coach());   // flaches Querformat: neben dem Brett ist kein Platz, hier schon
+    if (this.lesson && this.flat() && this.lesson.kind !== 'end') parts.unshift(teacher(this)); else if (this.lowBoard() && this.coachText()) parts.push(this.coach());   // flaches Querformat: neben dem Brett ist kein Platz, hier schon
     fill(this.info, parts); this.info.hidden = !parts.length;
   }
 
+  /** Handy im Querformat: niedrig und breit. */
+  flat() { return this.felt.clientWidth > this.felt.clientHeight * 1.05 && this.felt.clientHeight < 430; }
   lowBoard() { return (!!this.view.board || !this.view.zones.some((z) => z.kind === 'trick')) && this.felt.clientWidth > this.felt.clientHeight * 1.05 && this.felt.clientHeight < 430; }
   /** Einsteigerhilfe, bei anderen Kartenbildern mit einem Satz, was als rot und schwarz zählt. */
   coachText() {
-    const v = this.view; if (!settings.hints || v.result || this.plain) return '';
+    const v = this.view; if (!settings.hints || v.result || this.plain || (this.lesson && this.lesson.kind !== 'free')) return '';
     const odd = v.board?.colors && v.table.moves < 12 && (packs.suitRename() || packs.currentCards().manifest.colors);
     return [v.tip && this.text(v.tip), odd && this.text({ de: 'Als rot zählen Herz und Karo, als schwarz Kreuz und Pik.', en: 'Hearts and diamonds count as red, clubs and spades as black.' })].filter(Boolean).join(' ');
   }
@@ -157,7 +162,7 @@ export class TableView {
   badge(b) { return h(`span.tag.${b.tone || 'muted'}`, b.icon && suitIcon(b.icon), this.text(b.text)); }
   fillPlate(p, i) {
     const s = this.seat(i); const d = this.view.seats[i] || {}; const active = this.view.turns.includes(i);
-    p.classList.toggle('active', active); p.classList.toggle('away', s.kind === 'human' && s.online === false);
+    p.classList.toggle('active', active); p.classList.toggle('point', !!this.lesson && this.pointed.has(`sitz${i}`)); p.classList.toggle('away', s.kind === 'human' && s.online === false);
     const meta = [];
     if (s.kind === 'human' && s.away) meta.push(h('span.tag.blue', tr('KI spielt', 'AI plays'))); else if (s.kind === 'human' && s.online === false) meta.push(h('span.tag.red', tr('nicht verbunden', 'offline')));
     if (i === this.dealer()) meta.push(h('span.tag.muted', tr('Geber', 'Dealer')));
@@ -179,12 +184,12 @@ export class TableView {
       const box = h(`div.acts${side ? '.side' : ''}`); const edge = !side && wide ? h('div.acts.side') : null;
       for (const [g, list] of groups) {
         const row = h('div.set', g && h('span.group', h('span', g))); box.append(row);   // im flachen Querformat eine Zeile je Gruppe
-        for (const a of list) (a.quiet && edge || row).append(btn([a.icon && suitIcon(a.icon), a.label ? (a.icon ? suitText(a.label, a.icon) : this.text(a.label)) : tr('Hierhin', 'Here')], (e) => this.push(a, e), `${a.tone || (a.icon ? 'paper' : 'blue')}${a.selected ? ' on' : ''}${this.tipCard === a.id ? ' on' : ''}${a.quiet && !side && !edge ? ' q' : ''}`, a.selected !== undefined ? { 'aria-pressed': String(!!a.selected) } : {}));
+        for (const a of list) (a.quiet && edge || row).append(btn([a.icon && suitIcon(a.icon), a.label ? (a.icon ? suitText(a.label, a.icon) : this.text(a.label)) : tr('Hierhin', 'Here')], (e) => this.push(a, e), `${a.tone || (a.icon ? 'paper' : 'blue')}${a.selected ? ' on' : ''}${this.tipCard === a.id ? ' on' : ''}${this.lesson && this.wanted.has(a.id) ? ' want' : ''}${a.quiet && !side && !edge ? ' q' : ''}`, a.selected !== undefined ? { 'aria-pressed': String(!!a.selected) } : {}));
       }
       if (edge?.children.length) top.push(edge);
       top.push(box);
     }
-    if (v.idle && !v.result && this.session.kind === 'local' && !this.fast) top.push(h(`div.acts${low0 ? '.side' : ''}`, btn(tr('Vorspulen', 'Fast forward'), () => { this.fast = true; this.session.setPace(settings.pace * 0.25); this.drawDock(); }, 'muted')));
+    if (v.idle && !v.result && this.session.kind === 'local' && !this.fast && !this.lesson) top.push(h(`div.acts${low0 ? '.side' : ''}`, btn(tr('Vorspulen', 'Fast forward'), () => { this.fast = true; this.session.setPace(settings.pace * 0.25); this.drawDock(); }, 'muted')));
     const mine = this.view.seats[this.me] || {}; const badges = [];
     if (mine.coins != null) badges.push(this.coins(mine.coins));
     if (this.me === this.dealer()) badges.push(h('span.tag.muted', tr('Du gibst', 'You deal')));
@@ -192,13 +197,13 @@ export class TableView {
     const fails = v.table.help?.fails[this.me]; if (fails && this.plain) badges.push(h('span.tag.red', this.failText(fails)));
     const small = this.felt.clientWidth <= this.felt.clientHeight * 1.05 && this.felt.clientHeight < 560; const quiet = small && groups.size > 0 && top.length === 1 && top[0].classList.contains('side') && !v.board;   // kleines Handy: Abzeichen neben den Nebenknopf, damit der Stich frei bleibt
     if (badges.length && quiet) top[0].prepend(...badges); else if (badges.length) top.push(h('div.row', { style: { gap: '5px', flexWrap: 'wrap', justifyContent: 'center' } }, badges));
-    this.promptEl = h(`div.prompt.notch${this.myTurn ? '.mine' : '.wait'}`, note || this.promptText()); top.push(this.promptEl);
+    this.promptEl = h(`div.prompt.notch${this.myTurn ? '.mine' : '.wait'}`, note || this.promptText()); const guided = this.lesson && this.lesson.kind !== 'end'; if (!guided || this.flat() || this.lesson.kind === 'free') top.push(this.promptEl); if (guided && !this.flat()) top.push(this.teachEl = teacher(this, this.lesson.kind === 'free' ? null : note));
     const flat = this.felt.clientWidth > this.felt.clientHeight * 1.05 && this.felt.clientHeight < 430;
     const coach = this.coachText() && !(flat && (groups.size || this.lowBoard())) && !(note && note === this.tipNote) && !(small && ([...groups.values()].flat().length > 1 || quiet)) && this.felt.clientHeight > (this.felt.clientWidth > this.felt.clientHeight ? 330 : 470);
     if (coach) top.push(this.coach());
     if (this.myTurn && this.deadline) this.promptEl.append(h('i.clock', { style: { display: 'block', height: '4px', background: '#7c3f16', margin: '4px 0 0' } }));
     const hadFocus = this.keyboard && (this.dock.contains(document.activeElement) || document.activeElement === document.body);
-    fill(this.dock, v.result ? [] : top);
+    fill(this.dock, v.result ? (guided && !this.flat() ? [this.teachEl] : []) : top);
     // Wer mit der Tastatur spielt, behält den Fokus auf dem nächsten sinnvollen Element
     if (hadFocus && this.myTurn) this.later(() => { if (document.activeElement !== document.body) return; (this.dock.querySelector('.acts:not(.side) .btn') || [...this.cards.values()].filter((c) => c.el.tabIndex === 0).sort((a, b) => a.x - b.x)[0]?.el || this.dock.querySelector('.btn'))?.focus({ preventScroll: true }); }, 60);
   }
@@ -240,7 +245,7 @@ export class TableView {
     this.felt.classList.toggle('slim', !tight && pw < 140);
     for (const p of this.plates.values()) p.style.setProperty('--pw', `${pw}px`);
     const tail = [...this.dock.children].filter((x) => !x.classList.contains('acts')).reduce((n, x) => n + x.offsetHeight + 7, 0);
-    const plateH = Math.max(wide && H > 460 ? 58 : 46, ...[...this.plates.values()].map((p) => p.offsetHeight)); const dockH = clamp(54, tail, wide ? 110 : 128);
+    const plateH = Math.max(wide && H > 460 ? 58 : 46, ...[...this.plates.values()].map((p) => p.offsetHeight)); const dockH = clamp(54, tail, this.lesson && !this.flat() ? (wide ? H * 0.3 : H * 0.4) : wide ? 110 : 128);
     let cw;
     const gridCols = myGrid ? (wide ? Math.max(...myGrid.cards.map((c) => c.slot + 1), 8) : myGrid.cols || 4) : 0;
     const gridRows = myGrid ? Math.ceil(Math.max(...myGrid.cards.map((c) => c.slot + 1), 8) / gridCols) : 0;
@@ -356,7 +361,7 @@ export class TableView {
   /** Antippbare Zonen: Aktionen mit zone (z. B. Karten an eine Reihe anlegen). */
   targets() {
     for (const el of this.zoneEls || []) el.remove(); this.zoneEls = [];
-    for (const a of this.legal) { if (!a.zone || (a.card && this.view.board && a.card !== this.selected)) continue; const b = this.zoneBox.get(a.zone); if (!b) continue; const el = h(`button.zone-hit${a.card || !this.view.board ? '' : '.plain'}${this.tipCard === a.id ? '.tip' : ''}`, { type: 'button', 'aria-label': a.label || a.title ? this.text(a.label || a.title) : tr('Hier anlegen', 'Add here'), style: { left: `${b.x - b.w / 2}px`, top: `${b.y - b.h / 2}px`, width: `${b.w}px`, height: `${b.h}px` }, onclick: () => { if (Date.now() >= (this.dealing || 0)) this.act(a); } }); this.zoneEls.push(el); this.felt.append(el); }
+    for (const a of this.legal) { if (!a.zone || (a.card && this.view.board && a.card !== this.selected)) continue; const b = this.zoneBox.get(a.zone); if (!b) continue; const el = h(`button.zone-hit${a.card || !this.view.board ? '' : '.plain'}${this.tipCard === a.id ? '.tip' : ''}${this.lesson && this.wanted.has(a.id) ? '.want' : ''}`, { type: 'button', 'aria-label': a.label || a.title ? this.text(a.label || a.title) : tr('Hier anlegen', 'Add here'), style: { left: `${b.x - b.w / 2}px`, top: `${b.y - b.h / 2}px`, width: `${b.w}px`, height: `${b.h}px` }, onclick: () => { if (Date.now() >= (this.dealing || 0)) this.act(a); } }); this.zoneEls.push(el); this.felt.append(el); }
   }
   placeZone(z, put, x, y, s, room) {
     this.zoneBox.set(z.id, { x, y, w: this.cw * s + 10, h: this.ch * s + 10 });
@@ -433,9 +438,9 @@ export class TableView {
   where(k) { return this.view.board ? zoneName(this, k.zone) : k.owner === this.me ? tr('Deine Hand', 'Your hand') : k.owner != null ? this.seat(k.owner).name : tr('Tisch', 'Table'); }
 
   mark(k, w) {
-    const el = k.el; const acts = this.byCard.get(k.id); const trial = this.plain && !acts && this.trials.has(k.id); const can = (!!acts || trial) && !this.pending; const mine = k.owner === this.me; const active = this.byCard.size > 0 && this.myTurn;
+    const el = k.el; el.classList.toggle('point', !!this.lesson && (this.pointed.has(k.id) || this.pointed.has(k.zone))); const acts = this.byCard.get(k.id); const trial = this.plain && !acts && this.trials.has(k.id); const can = (!!acts || trial) && !this.pending; const mine = k.owner === this.me; const active = this.byCard.size > 0 && this.myTurn;
     if (w.c.set) { el.dataset.set = String((w.c.set - 1) % 4 + 1); el.style.setProperty('--vis', w.vis ? `${(w.vis + 1).toFixed(1)}px` : '100%'); } else delete el.dataset.set;   // farbiger Strich über Karten, die zusammengehören
-    el.classList.toggle('can', can); el.classList.toggle('dim', (mine && active && !can && !this.plain && k.face != null) || !!w.c.dim);
+    el.classList.toggle('want', !!this.lesson && this.wanted.size > 0 && !!acts?.some((a) => this.wanted.has(a.id))); el.classList.toggle('can', can); el.classList.toggle('dim', (mine && active && !can && !this.plain && k.face != null) || !!w.c.dim);
     el.classList.toggle('sel', can && (this.selected === k.id || !!acts?.some((a) => a.selected) || this.together(this.byCard.get(this.selected)?.[0], k.id))); el.classList.toggle('tip', this.tipCard != null && !!(acts?.some((a) => a.id === this.tipCard) || this.together(this.legal.find((a) => a.id === this.tipCard), k.id)));
     if (can) { el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-label', acts?.[0].label && !acts[0].hidden ? `${this.text(acts[0].label)}${k.face != null && k.owner == null ? `: ${packs.cardLabel(k.id)}` : ''}` : packs.cardLabel(k.id)); } else { el.removeAttribute('tabindex'); if (k.face != null) { el.setAttribute('role', 'img'); el.setAttribute('aria-label', `${this.where(k)}: ${packs.cardLabel(k.id)}`); } else { el.removeAttribute('role'); el.removeAttribute('aria-label'); } }
     const note = w.c.mark; const cnt = k.cnt; let m = el.querySelector('.mark, .cnt');
@@ -590,7 +595,7 @@ export class TableView {
   }
   quip(kind, seat, chance) {
     if ([...(this.bubbles?.values() || [])].some((b) => b.isConnected)) return;   /* Geplauder verdeckt nie eine Ansage */
-    if (this.session.kind !== 'local' || Math.random() > chance || (!this.view?.result && this.legal.some((a) => !a.card))) return; const list = this.session.seats.map((s, i) => i).filter((i) => i !== this.me && (seat == null || i === seat)); if (!list.length) return;
+    if (this.session.kind !== 'local' || this.lesson || Math.random() > chance || (!this.view?.result && this.legal.some((a) => !a.card))) return; const list = this.session.seats.map((s, i) => i).filter((i) => i !== this.me && (seat == null || i === seat)); if (!list.length) return;
     const i = pickOne(list); const lines = this.seat(i).lines?.[kind]; if (lines?.length) { this.bubble(i, tx(pickOne(lines)), 2300); play('say'); }
   }
 
@@ -607,7 +612,11 @@ export class TableView {
   }
   /** Welche Hausregeln gelten an diesem Tisch? */
   showRules() { const s = sheet(tr('Regeln an diesem Tisch', 'Rules at this table')); s.body.append(ruleList(this.manifest, this.view.table.options)); s.footer(btn(tr('Verstanden', 'Got it'), () => s.close(), 'gold')); }
+  lessonMenu() {
+    const s = sheet(`Tutorial: ${tx(this.session.lesson.name)}`); s.body.append(h('div.stack-v', btn(tr('Weiter lernen', 'Keep learning'), () => s.close(), 'gold big wide'), btn(tr('Lektion von vorn', 'Start this lesson over'), () => { s.close(); this.verdict?.remove(); this.verdict = null; this.session.step('restart'); }, 'wide'), btn(tr('Regeln nachlesen', 'Read the rules'), () => openRules(this.game), 'wide'), btn(tr('Einstellungen', 'Settings'), () => openSettings(this.app), 'wide'), btn(tr('Tutorial beenden', 'Leave the tutorial'), () => { s.close(); this.exit(); }, 'wide muted')), paceField(settings.pace, (v) => setSetting('pace', v)));
+  }
   menu() {
+    if (this.lesson) { this.lessonMenu(); return; }
     const s = sheet(tx(this.manifest.name)); const local = this.session.kind === 'local'; const alone = local || this.session.seats.filter((x) => x.kind === 'human').length < 2;
     s.body.append(h('div.stack-v', btn(tr('Weiterspielen', 'Keep playing'), () => s.close(), 'gold big wide'), local && this.view && !this.view.table.over && btn(tr('Neue Partie', 'New game'), async () => { s.close(); if (!(this.view.table.moves > 0) || await confirmSheet(tr('Neue Partie?', 'New game?'), tr('Die laufende Partie endet und zählt nicht. Es geht mit denselben Einstellungen weiter.', 'This game ends and does not count. The new one uses the same settings.'), tr('Neu geben', 'Deal again'))) this.app.again(this.session); }, 'wide'), btn(tr('Regeln nachlesen', 'Read the rules'), () => { s.close(); openRules(this.game); }, 'wide'), btn(tr('Einstellungen', 'Settings'), () => { s.close(); openSettings(this.app); }, 'wide'),
       local ? btn(tr('Speichern und zum Regal', 'Save and go to the shelf'), () => { s.close(); this.exit(); }, 'wide muted') : btn(tr('Partie verlassen', 'Leave the game'), async () => { s.close(); if (this.view?.table.over || await confirmSheet(tr('Partie verlassen?', 'Leave the game?'), tr('Eine KI übernimmt deinen Platz. Die Partie zählt für dich als letzter Platz.', 'An AI takes over your seat. The game counts as last place for you.'), tr('Verlassen', 'Leave'))) this.exit(); }, 'wide red')));

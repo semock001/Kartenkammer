@@ -2,7 +2,7 @@
  * Spielt eine lokale Partie im Hintergrund. Ohne eigene Importe, damit dieselbe
  * Datei auch in der abgeschotteten Umgebung für fremde Pakete läuft.
  */
-let rt; let game; let manifest; let runner; let me = 0; let tipped = null;
+let rt; let game; let manifest; let runner; let tutor; let me = 0; let tipped = null;
 const brains = {};
 
 const send = (msg) => self.postMessage(msg);
@@ -11,6 +11,11 @@ const load = async (url) => (await import(url)).default(rt.kit);
 function update({ events }) {
   const table = runner.table;
   send({ t: 'game', seat: me, view: table.view(me), legal: table.auto() ? [] : table.legal(me), events, snapshot: table.snapshot(), busy: !table.roundOver && (!!table.auto() || !table.turns().includes(me)) });
+}
+/** Lernpartie: Gespielt wird nach Drehbuch. Antippen kann man alles Erlaubte, weiter geht es nur mit dem gemeinten Zug. */
+function teach({ events }) {
+  const { table } = tutor; const lesson = tutor.view(); const mine = !table.auto() && table.turns().includes(me) && (lesson.kind === 'do' || lesson.kind === 'free');
+  send({ t: 'game', seat: me, view: table.view(me), legal: mine ? table.legal(me) : [], events, lesson, busy: false });
 }
 let safe = false;   // nach einem Hänger spielt nur noch die allgemeine KI
 function brainFor(seat) { return safe ? rt.fallbackBrain : brains[seat.pack] || brains.house || rt.fallbackBrain; }
@@ -37,14 +42,16 @@ const handlers = {
     begin(table, m.seats, m.pace, table.opening);
   },
   restore(m) { const table = rt.Table.restore(m.snapshot, { game, manifest }); table.setHelp(m.seats.findIndex((s) => s.kind === 'human'), m.help); begin(table, m.seats, m.pace, []); },
-  act(m) { try { runner.act(me, m.action); } catch (e) { if (e instanceof rt.RuleError) send({ t: 'reject', reason: e.message }); else throw e; } },
+  lesson(m) { tutor?.stop(); me = 0; tutor = new rt.Tutor({ game, manifest, lesson: m.lesson, brain: brains.house || rt.fallbackBrain, onUpdate: teach, pace: m.pace }); tutor.start(); },
+  step(m) { if (m.go === 'back') tutor.back(); else if (m.go === 'restart') tutor.replay(0); else if (m.answer !== undefined) tutor.answer(m.answer); else tutor.next(); },
+  act(m) { try { if (tutor) tutor.act(m.action); else runner.act(me, m.action); } catch (e) { if (e instanceof rt.RuleError) send({ t: 'reject', reason: e.message }); else throw e; } },
   /** Unerlaubter Versuch bei abgeschalteter Spielhilfe. */
   try(m) { try { runner.attempt(me, m.id); } catch (e) { if (e instanceof rt.RuleError) send({ t: 'reject', reason: e.message }); else throw e; } },
   help(m) { if (!runner) return; runner.table.setHelp(me, m.mode); update({ events: [] }); },
   next() { try { runner.nextRound(); } catch { /* schon weiter */ } },
-  pace(m) { runner?.setPace(m.pace); },
+  pace(m) { (tutor || runner)?.setPace(m.pace); },
   hint() {
-    const table = runner.table; const legal = table.auto() ? [] : table.legal(me);
+    const { table } = tutor || runner; const legal = table.auto() ? [] : table.legal(me);
     if (!legal.length || !table.turns().includes(me)) return send({ t: 'hint', action: null });
     const now = JSON.stringify([table.state, legal.map((a) => a.id)]);   // gleiche Lage, gleicher Tipp
     if (!tipped || tipped.now !== now) tipped = { now, action: rt.think(table, me, brains.house || rt.fallbackBrain, 3) };
@@ -66,7 +73,7 @@ const handlers = {
     }
     send({ t: 'probed' });
   },
-  stop() { runner?.stop(); },
+  stop() { runner?.stop(); tutor?.stop(); },
 };
 
 self.onmessage = async ({ data }) => {

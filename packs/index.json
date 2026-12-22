@@ -2368,6 +2368,7 @@
    "license": "CC0-1.0",
    "entry": "game.js",
    "ai": "ai.js",
+   "lessons": "lektionen.json",
    "players": {
     "min": 2,
     "max": 8

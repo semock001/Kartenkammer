@@ -102,6 +102,7 @@ Kartensets liefern Bilder je **Blatt**. Ein deutsches Blatt benutzt dieselben K�
 - `goal`: Gespielt wird bis zu einem Punktestand statt über feste Runden. Hier steht die `id` einer `choice`-Option, deren Werte die Punktziele sind, z. B. `"goal": "ziel"` mit 50, 100 und 200. Die Partie endet, sobald einer allein vorn liegt und das Ziel erreicht hat. Solange ein Ziel gilt, spielen feste Runden keine Rolle. Soll beides gehen, gib der Option den Wert 0 für „feste Rundenzahl“, sonst setz `rounds` auf `{ "default": 99 }`. Hat niemand Pluspunkte, endet die Partie, sobald jemand so weit im Minus ist. Vorlagen: `packs/games/schnapsen`, `packs/games/gin-rummy`.
 - `teams`: feste Teams je Spielerzahl, z. B. `"teams": { "4": 2 }`: Zu viert spielen Sitz 0 und 2 gegen 1 und 3. `ctx.teams` nennt das Team je Sitz. Beide Partner bekommen dieselben Punkte. Vorlage: `packs/games/canasta`.
 - `foul`: Was ein falscher Zug mit der Spielhilfe „Foul“ kostet, siehe 3.8. `{ "text": { "de": "…", "en": "…" }, "points": 25 }`, `points` ist optional.
+- `lessons`: Datei mit geführten Lernpartien, siehe 3.9.
 - `penalty`: `true` heißt Strafpunkte, also gewinnt, wer am wenigsten hat. Gib `points` dann negativ an (−13 statt 13). Der Tisch zeigt sie ohne Minus, und mit `goal` ist Schluss, sobald jemand so viele Strafpunkte hat. Vorlage: `packs/games/hearts`.
 - `unit`: was gezählt wird (Punkte, Münzen, Leben). Steht in der Abrechnung über dem Gesamtstand.
 - `cards`: Kartenbild, das zu diesem Spiel gehört, z. B. `{ "prefer": "deutsches-blatt", "names": { "S": { "de": "Gras", "en": "Leaves" } } }`. Gilt, solange der Spieler selbst kein Kartenset gewählt hat. `names` ersetzt einzelne Namen, wenn ein deutsches Blatt auf dem Tisch liegt.
@@ -311,6 +312,41 @@ Jeder Spieler wählt eine von drei Stufen. `aktiv` hebt Mögliches hervor, und n
   - Keins von beidem: Dann sehen es nur alle.
 
 ---
+
+### 3.9 Tutorials
+
+`"lessons": "lektionen.json"` im Manifest: geführte Lernpartien mit festen Karten. Im Buch erscheint dann der Knopf „Tutorial“. Beispiel mit drei Lektionen: `packs/games/schwimmen/lektionen.json`.
+
+```json
+{ "lessons": [ {
+  "id": "grundlagen", "name": { "de": "…", "en": "…" }, "summary": { "de": "…", "en": "…" }, "minutes": 3,
+  "players": 3, "dealer": 2, "options": { "geberwahl": false },
+  "hands": [["HK", "H7", "C9"], ["SK", "S9", "D7"], []], "rest": ["HA", "S8", "DQ"],
+  "steps": [
+    { "say": { "de": "Du hast 17 Punkte.", "en": "You have 17 points." }, "mark": ["hand0"] },
+    { "do": "klopfen", "say": { "de": "Klopf!", "en": "Knock!" }, "no": { "any": { "de": "Klopf lieber.", "en": "Better knock." } } },
+    { "then": ["schieben", "schieben"] },
+    { "end": { "de": "Geschafft!", "en": "Done!" } }
+  ] } ] }
+```
+
+- **Verteilung:** Der Lernende sitzt immer auf Platz 0. `hands` nennt je Platz die Karten (leere Liste: egal), `rest` die übrigen in der Reihenfolge des Stapels, zum Beispiel Skat oder Tischkarten. Bei mehreren gleichen Karten unterscheidet `"HK.1"` die zweite von der ersten. Voraussetzung: `setup()` mischt genau einmal mit `kit.shuffle(karten, ctx.rng)` und legt die Blätter in `state.hands` ab. Alternativ geht `deck` mit der ganzen Reihenfolge oder `seed`.
+- **Schritte** laufen der Reihe nach:
+
+| Schritt | Bedeutung |
+| --- | --- |
+| `{ say }` | Erklärung mit „Weiter“. |
+| `{ do, say, no }` | Der Lernende soll diese Aktion wählen, eine Liste lässt mehrere zu. Andere erlaubte Aktionen passieren nicht, stattdessen steht dort der Satz aus `no` (je Aktion oder `any`). |
+| `{ all, say, no }` | Mehrere Aktionen in beliebiger Reihenfolge, zum Beispiel Karten auswählen. |
+| `{ then, say }` | Züge der Mitspieler, `say` ist optional. |
+| `{ ask, answers }` | Frage. `answers`: `[{ "text", "right": true, "say" }]`, genau eine ist richtig. |
+| `{ free }` | Ab hier spielt er allein, die anderen übernimmt die KI, bis die Runde vorbei ist. |
+| `{ end }` | Schluss, muss am Ende stehen. War die Runde zu Ende gespielt, erscheint die Abrechnung dazu. |
+
+- `mark` hebt Karten (`"HA"`), ganze Zonen (`"tisch"`) oder Mitspieler (`"sitz1"`) hervor.
+- `hold: true` an einem `say` hält den Tisch an, bevor er selbst weitermacht. So bleibt ein Stich liegen, bis er erklärt ist.
+- Kurz fassen: höchstens etwa 170 Zeichen je Schritt, sonst verdeckt die Tafel am Handy den Tisch. `{s1}` wird zum Namen von Platz 1.
+- `node tools/lektionen.mjs <ordner> --zeigen` spielt alles durch und druckt nach jedem Schritt Blätter und erlaubte Aktionen. `tools/pruefen.mjs` prüft die Lektionen mit.
 
 ## 4. Gegner (`kind: "ai"`)
 

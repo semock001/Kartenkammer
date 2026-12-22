@@ -31,6 +31,10 @@ class App {
     }
   }
   playLocal(config) { write('last', config.gameId); return this.openTable(new LocalSession(config)); }
+  /** Lernpartie aus dem Paket: zählt nicht und lässt den Spielstand in Ruhe. */
+  playLesson(config) { return this.openTable(new LocalSession(config)); }
+  /** Vom Tutorial direkt zur ersten eigenen Partie. */
+  async setup(gameId) { const { openSetup } = await import('./ui/setup.js'); const pack = packs.game(gameId); openSetup(this, { id: gameId, pack, name: pack.manifest.name }, (fn) => fn); }
   resume(gameId) { const s = LocalSession.resume(gameId); if (s) return this.openTable(s); toast(tr('Dieser Spielstand passt nicht mehr zur aktuellen Version.', 'This saved game no longer fits the current version.'), true); return null; }
   again(session) { session.leave(); return this.playLocal({ gameId: session.gameId, seats: session.seats, options: withoutOnce(packs.game(session.gameId)?.manifest || {}, session.options), rounds: session.rounds }); }
 

@@ -65,6 +65,7 @@ Besides the common fields:
 | `options` | house rules: `{ id, type: "toggle", default, label, help }` or `{ id, type: "choice", default, label, choices: [{ value, label }] }` or `{ id, type: "number", min, max, default: 0, label }`, where 0 means empty. `group` (a text) puts a heading above rules that belong together. `needs: { klopfen: true }` hides a rule and keeps its default unless the other rule applies. With `once: true` a setting holds for one match only and never in rated games |
 | `teams` | fixed teams per player count, e.g. `{ "4": 2 }`: seats 0 and 2 play against 1 and 3. `ctx.teams` names each seat's team, and partners score the same points |
 | `foul` | what a wrong move costs with the game help “Foul”: `{ text, points }`. The table subtracts `points` at the end of the round. Or export `foul(state, seat, ctx)` from the game to change the state (round lost, penalty card). `tempting(state, seat)` lists buttons that are not legal right now, each with a `why`; without game help they are shown like legal ones. Wrong cards are detected by the table |
+| `lessons` | file with guided lessons, see 3.8 |
 | `penalty` | `true` means penalty points, so the fewest win. Return `points` as negative numbers (−13, not 13). The table shows them without the minus, and with `goal` the game ends once somebody has that many. See `packs/games/hearts` |
 | `unit` | what is counted (points, coins, lives), shown above the total in the scoring |
 | `cards` | card set that belongs to this game, e.g. `{ "prefer": "deutsches-blatt", "names": { "S": { "de": "Gras", "en": "Leaves" } } }`; used until the player picks a set. `names` replaces single names while a German deck is on the table |
@@ -209,6 +210,41 @@ ctx.emit({ type: 'deal' });  ctx.emit({ type: 'flip' });
   matchOver: false,                 // optional: end the match early
 }
 ```
+
+### 3.8 Tutorials
+
+`"lessons": "lektionen.json"` in the manifest: guided games with a fixed deal. The book then shows a “Tutorial” button. Example with three lessons: `packs/games/schwimmen/lektionen.json`.
+
+```json
+{ "lessons": [ {
+  "id": "basics", "name": { "de": "…", "en": "…" }, "summary": { "de": "…", "en": "…" }, "minutes": 3,
+  "players": 3, "dealer": 2, "options": { "geberwahl": false },
+  "hands": [["HK", "H7", "C9"], ["SK", "S9", "D7"], []], "rest": ["HA", "S8", "DQ"],
+  "steps": [
+    { "say": { "de": "Du hast 17 Punkte.", "en": "You have 17 points." }, "mark": ["hand0"] },
+    { "do": "klopfen", "say": { "de": "Klopf!", "en": "Knock!" }, "no": { "any": { "de": "Klopf lieber.", "en": "Better knock." } } },
+    { "then": ["schieben", "schieben"] },
+    { "end": { "de": "Geschafft!", "en": "Done!" } }
+  ] } ] }
+```
+
+- **Deal:** the learner always sits in seat 0. `hands` lists the cards per seat (empty list: any), `rest` the others in the order of the stock, such as the skat or the table cards. With several identical cards, `"HK.1"` is the second one. Requirement: `setup()` shuffles exactly once with `kit.shuffle(cards, ctx.rng)` and keeps the hands in `state.hands`. Alternatively use `deck` with the full order, or `seed`.
+- **Steps** run in order:
+
+| Step | Meaning |
+| --- | --- |
+| `{ say }` | explanation with “Next” |
+| `{ do, say, no }` | the learner should choose this action, a list allows several. Other legal actions do not happen, the sentence from `no` appears instead (per action or `any`) |
+| `{ all, say, no }` | several actions in any order, such as selecting cards |
+| `{ then, say }` | moves of the other players, `say` is optional |
+| `{ ask, answers }` | question with `answers`: `[{ text, right: true, say }]`, exactly one is right |
+| `{ free }` | from here the learner plays alone and the AI takes the others, until the round is over |
+| `{ end }` | the finish, must come last. If the round was played out, its scoring is shown as well |
+
+- `mark` highlights cards (`"HA"`), whole zones (`"tisch"`) or players (`"sitz1"`).
+- `hold: true` on a `say` stops the table before it moves on by itself, so a trick stays until it is explained.
+- Keep it short: about 170 characters per step at most, otherwise the panel covers the table on a phone. `{s1}` becomes the name of seat 1.
+- `node tools/lektionen.mjs <folder> --zeigen` plays everything and prints hands and legal actions after each step. `tools/pruefen.mjs` checks the lessons too.
 
 ## 4. Opponents (`kind: "ai"`)
 

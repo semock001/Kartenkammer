@@ -85,6 +85,7 @@ export function buildDeck(def) {
 }
 
 export function shuffle(list, rng) {
+  rng.look?.(list); if (rng.stack?.length === list.length && list.every((c) => rng.stack.includes(c))) { const fixed = rng.stack; rng.stack = null; return fixed.slice(); }   // Lernpartie: Die Karten liegen fest
   const a = list.slice();
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
@@ -163,6 +164,7 @@ export class Table {
     this.fails = new Array(cfg.players).fill(0);                                         // Fehlversuche in dieser Partie
     this.fouls = new Array(cfg.players).fill(0);                                         // davon in dieser Runde bestraft
     this.rng = makeRng(cfg.seed ?? Math.floor(Math.random() * 2 ** 32));
+    if (cfg.stack) this.rng.stack = cfg.stack.slice();                                     // feste Reihenfolge für die erste Runde
     this.round = 0;
     this.totals = new Array(this.players).fill(0);
     this.history = [];
@@ -565,6 +567,119 @@ export class Runner {
 }
 
 /* ------------------------------------------------------------------ */
+/* Lernpartien: ein geführtes Spiel mit festen Karten                   */
+/* ------------------------------------------------------------------ */
+const longId = (card) => (/\.\d+$/.test(card) ? card : `${card}.0`);
+
+/**
+ * Kartenreihenfolge, mit der setup() genau die gewünschten Hände gibt. Gibt einmal zur Probe und sieht nach,
+ * welcher Platz im Stapel bei wem landet. Das Spiel muss die Hände dafür in state.hands führen.
+ * hands: je Sitz eine Liste (leer heißt egal), rest: die übrigen Karten in der Reihenfolge des Stapels.
+ */
+export function stackFor({ game, manifest, players, options = {}, dealer = 0, hands = [], rest = [] }) {
+  const all = { ...defaultOptions(manifest), ...options }; const deal = (rng) => game.setup({ players, options: all, dealer, round: 1, rounds: 1, goal: goalOf(manifest, all), teams: teamsOf(manifest, players), totals: new Array(players).fill(0), carry: null, rng, manifest, emit() {} });
+  let deck = null; const spy = makeRng(1); spy.look = (list) => { deck ||= list.slice(); }; deal(spy); if (!deck) throw new Error('setup() mischt nicht mit kit.shuffle(karten, ctx.rng)');
+  const fixed = makeRng(1); fixed.stack = deck.slice(); const state = deal(fixed); const owner = new Map(); state.hands.forEach((h, s) => h.forEach((c) => owner.set(c, s)));
+  const want = hands.map((h) => h.map(longId)); const loose = rest.map(longId); const named = [...want.flat(), ...loose];
+  for (const c of named) if (!deck.includes(c)) throw new Error(`Karte ${c} gibt es in diesem Blatt nicht`); if (new Set(named).size !== named.length) throw new Error('Eine Karte kommt doppelt vor');
+  const spare = deck.filter((c) => !named.includes(c)); const out = deck.map((c) => { const s = owner.get(c); return s === undefined ? loose.shift() || null : want[s]?.shift() || null; });
+  if (want.some((h) => h.length) || loose.length) throw new Error('Mehr Karten genannt, als in dieser Runde Platz haben');
+  return out.map((c) => c || spare.shift());
+}
+
+/**
+ * Führt durch eine Lektion. Schritte (lesson.steps), der Reihe nach:
+ *   { say, mark? }                    Erklärung, weiter mit next()
+ *   { do, say, no?, mark? }           der Lernende soll do tun: eine Aktion oder eine Liste von Möglichkeiten
+ *   { all, say }                      mehrere Aktionen in beliebiger Reihenfolge, z. B. Karten auswählen
+ *   { then: [ … ] }                   Züge der anderen
+ *   { ask, answers: [{ text, right, say }] }   Frage mit Antworten
+ *   { free }                          ab hier spielt er allein weiter, die anderen übernimmt die KI
+ *   { end }                           Schluss
+ * Mit hold: true wartet eine Erklärung nicht, bis der Tisch aufgeräumt hat (der Stich liegt noch).
+ */
+export class Tutor {
+  constructor({ game, manifest, lesson, brain, onUpdate, pace = 1 }) {
+    const players = lesson.players || playerCounts(manifest)[0]; const options = { ...defaultOptions(manifest), ...(lesson.options || {}) }; const dealer = lesson.dealer ?? 0;
+    const stack = lesson.deck ? lesson.deck.map(longId) : lesson.hands ? stackFor({ game, manifest, players, options, dealer, hands: lesson.hands, rest: lesson.rest }) : null;
+    this.fresh = () => new Table({ game, manifest, players, options, rounds: 1, seed: lesson.seed ?? 1, dealer, stack }); this.table = this.fresh(); this.lesson = lesson; this.brain = brain || fallbackBrain; this.onUpdate = onUpdate || (() => {}); this.pace = pace;
+    this.at = 0; this.queue = null; this.open = null; this.note = null; this.answered = null; this.timer = null; this.me = 0; this.done = new Map();   // done: was der Lernende je Schritt getan hat
+  }
+  get step() { return this.lesson.steps[this.at] || { end: { de: 'Geschafft!', en: 'Done!' } }; }
+  start() { this._show(this.table.opening); }
+  stop() { clearTimeout(this.timer); this.stopped = true; }
+  setPace(pace) { this.pace = pace; }
+
+  /** Muss der Tisch erst selbst etwas tun (Stich einsammeln), bevor es weitergeht? */
+  get busy() { return !this.table.roundOver && !!this.table.auto() && !this.step.hold; }
+  /** Was der Tisch anzeigt: Text, erwartete Aktionen, Antworten. */
+  view() {
+    const s = this.step; const kind = this.busy ? 'watch' : s.end ? 'end' : s.free ? 'free' : s.ask ? 'ask' : s.do || s.all ? 'do' : s.then ? 'watch' : 'say';
+    const before = this.lesson.steps.slice(0, this.at).findLast((x) => x.say || x.ask); const text = kind === 'watch' ? (s.then && s.say) || before?.say || null : s.say || s.ask || s.free || s.end;
+    return { id: this.lesson.id, at: this.at, count: this.lesson.steps.length, kind, text, note: this.note, back: kind !== 'watch' && this._before() >= 0, expect: kind === 'do' ? this._wanted() : [], mark: (kind === 'watch' ? s.mark || before?.mark : s.mark) || [], answers: kind === 'ask' ? s.answers.map((a) => a.text) : null, answered: this.answered };
+  }
+  _wanted() { const s = this.step; return s.all ? (this.open || (this.open = s.all.slice())) : Array.isArray(s.do) ? s.do : [s.do]; }
+  _forward() { this.at += 1; this.queue = null; this.open = null; this.note = null; this.answered = null; }
+  _show(events = []) { this.onUpdate({ events }); this._go(); }
+  /** Der letzte Schritt davor, an dem man etwas lesen oder tun konnte. Vor eine freie Strecke geht es nicht zurück. */
+  _before() { for (let i = this.at - 1; i >= 0; i--) { const s = this.lesson.steps[i]; if (s.free) return -1; if (!s.then) return i; } return -1; }
+  back() { const to = this._before(); if (to >= 0) this.replay(to); }
+  /** Baut den Tisch neu auf und spielt bis Schritt to nach. */
+  replay(to = 0) {
+    clearTimeout(this.timer); this.table = this.fresh(); this.at = 0; const { table, lesson } = this;
+    for (; this.at < to; this.at++) { const s = lesson.steps[this.at]; this._settle(s); if (s.then) for (const id of s.then) { this._settle(s); this._play(id); } else if (s.all) for (const id of s.all) table.act(this.me, id); else if (s.do) table.act(this.me, this.done.get(this.at) || [s.do].flat()[0]); }
+    this.queue = null; this.open = null; this.note = null; this.answered = null; this._show();
+  }
+  _settle(step) { while (!step.hold && !this.table.roundOver && this.table.auto()) this.table.runAuto(); }
+  _later(ms, fn) { clearTimeout(this.timer); this.timer = setTimeout(() => { if (!this.stopped) fn(); }, ms * this.pace); }
+
+  _go() {
+    clearTimeout(this.timer); const { table } = this;
+    if (!table.roundOver) { const auto = table.auto(); if (auto && !this.step.hold) { this._later(auto.delay ?? 700, () => this._show(table.runAuto())); return; } }
+    const s = this.step;
+    if (s.then) {
+      this.queue ||= s.then.slice(); if (!this.queue.length) { this._forward(); this._show(); return; }
+      this._later(s.fast ? 260 : 850, () => { const id = this.queue.shift(); const events = this._play(id); if (!this.queue.length) this._forward(); this._show(events); }); return;
+    }
+    if (s.free) {
+      if (table.roundOver) { this._forward(); this._show(); return; } const seat = table.turns().find((x) => x !== this.me);
+      if (seat !== undefined && !table.turns().includes(this.me)) this._later(800, () => this._show(table.act(seat, think(table, seat, this.brain, s.level || 2))));
+    }
+  }
+  /** Zug eines anderen: der Erste am Zug, der diese Aktion hat. */
+  _play(id) { const seat = this.table.turns().find((x) => x !== this.me && this.table.legal(x).some((a) => a.id === id)); if (seat === undefined) throw new Error(`Lektion ${this.lesson.id}, Schritt ${this.at}: ${id} geht gerade nicht`); return this.table.act(seat, id); }
+
+  /** Der Lernende tut etwas. Erlaubt, aber nicht gemeint: Es passiert nichts, und er liest warum. */
+  act(id) {
+    const s = this.step; if (this.busy) throw new RuleError('busy'); if (s.free) { this._show(this.table.act(this.me, id)); return; }
+    if (!s.do && !s.all) throw new RuleError('illegal'); const wanted = this._wanted();
+    if (!wanted.includes(id)) { if (!this.table.legal(this.me).some((a) => a.id === id)) throw new RuleError('illegal'); this.note = s.no?.[id] || s.no?.any || { de: 'Das ginge auch, aber probier jetzt den markierten Zug.', en: 'You could do that, but try the marked move for now.' }; this._show(); return; }
+    const events = this.table.act(this.me, id); this.note = null; this.done.set(this.at, id); if (s.all) { this.open = wanted.filter((x) => x !== id); if (this.open.length) { this._show(events); return; } } this._forward(); this._show(events);
+  }
+  next() { const s = this.step; if (this.busy || s.do || s.all || s.then || s.free || s.end || (s.ask && this.answered?.right !== true)) return; this._forward(); this._show(); }
+  answer(i) { const a = this.step.answers?.[i]; if (!a) return; this.answered = { i, right: !!a.right, say: a.say || null }; this._show(); }
+}
+
+/** Prüft den Inhalt einer Lektionsdatei. Ob die Züge aufgehen, prüft tools/lektionen.mjs. */
+export function checkLessons(file) {
+  const out = []; const bad = (where, t) => { out.push(`${where}: ${t}`); }; const text = (t) => isText(t) && (typeof t === 'string' || (!!t.de && !!t.en)); const ids = (v) => Array.isArray(v) && v.length > 0 && v.every((x) => typeof x === 'string');
+  if (!Array.isArray(file?.lessons) || !file.lessons.length) return ['Es fehlt "lessons": [ … ].']; const seen = new Set();
+  for (const l of file.lessons) {
+    const at = l.id || '(ohne id)'; if (!/^[a-z0-9-]+$/.test(l.id || '')) bad(at, 'id aus Kleinbuchstaben, Ziffern und Bindestrich'); if (seen.has(l.id)) bad(at, 'id kommt doppelt vor'); seen.add(l.id);
+    if (!text(l.name) || !text(l.summary)) bad(at, '"name" und "summary" brauchen de und en'); if (!Array.isArray(l.steps) || !l.steps.length) { bad(at, '"steps" fehlt'); continue; }
+    l.steps.forEach((s, i) => {
+      const where = `${at}, Schritt ${i + 1}`; const kinds = ['do', 'all', 'then', 'ask', 'free', 'end'].filter((k) => s[k] !== undefined); if (kinds.length > 1) bad(where, `nur eines von ${kinds.join(', ')}`);
+      if (!kinds.length && !text(s.say)) bad(where, 'braucht "say" mit de und en'); if ((s.do || s.all) && !text(s.say)) bad(where, 'braucht "say" mit de und en'); if (s.say !== undefined && !text(s.say)) bad(where, '"say" braucht de und en');
+      if (s.do !== undefined && !(typeof s.do === 'string' || ids(s.do))) bad(where, '"do" ist eine Aktion oder eine Liste davon'); if (s.all !== undefined && !ids(s.all)) bad(where, '"all" ist eine Liste von Aktionen'); if (s.then !== undefined && !ids(s.then)) bad(where, '"then" ist eine Liste von Aktionen');
+      for (const k of ['free', 'end', 'ask']) if (s[k] !== undefined && !text(s[k])) bad(where, `"${k}" braucht de und en`); if (s.no && !Object.values(s.no).every(text)) bad(where, '"no" braucht de und en');
+      if (s.ask && !(Array.isArray(s.answers) && s.answers.length > 1 && s.answers.every((a) => text(a.text) && (a.say === undefined || text(a.say))) && s.answers.filter((a) => a.right).length === 1)) bad(where, '"answers": mindestens zwei, genau eine mit "right": true'); if (s.mark !== undefined && !ids(s.mark)) bad(where, '"mark" ist eine Liste');
+    });
+    if (!l.steps.at(-1).end) bad(at, 'Der letzte Schritt muss "end" sein.');
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------------ */
 /* Manifest prüfen                                                      */
 /* ------------------------------------------------------------------ */
 const isText = (v) => typeof v === 'string' ? v.length > 0 : !!v && typeof v === 'object' && !Array.isArray(v) && Object.values(v).every((x) => typeof x === 'string') && Object.keys(v).length > 0;
@@ -602,6 +717,7 @@ export function validateManifest(m, lang = 'de') {
     need(m.rounds === undefined || (m.rounds && isInt(m.rounds.default, 1, 200) && (m.rounds.choices === undefined || isList(m.rounds.choices, (n) => isInt(n, 1, 200)))), '"rounds": { "default": 3, "choices": [1, 3, 5] }.', '"rounds": { "default": 3, "choices": [1, 3, 5] }.');
     need(m.phrases === undefined || isList(m.phrases, (x) => x && typeof x.id === 'string' && isText(x.text)), '"phrases": Liste aus { "id", "text" }.', '"phrases": list of { "id", "text" }.');
     need(m.teams === undefined || (m.teams && typeof m.teams === 'object' && Object.entries(m.teams).every(([n, k]) => isInt(k, 2, 8) && Number(n) % k === 0)), '"teams": Spielerzahl zu Zahl der Teams, z. B. { "4": 2 }.', '"teams": player count to number of teams, e.g. { "4": 2 }.');
+    need(m.lessons === undefined || isFile(m.lessons), '"lessons": Dateiname, z. B. "lektionen.json".', '"lessons": file name, e.g. "lektionen.json".');
     need(m.foul === undefined || (m.foul && isText(m.foul.text) && (m.foul.points === undefined || isInt(m.foul.points, 1, 1e6))), '"foul": { "text": {…}, "points": 25 }.', '"foul": { "text": {…}, "points": 25 }.');
     need(m.penalty === undefined || typeof m.penalty === 'boolean', '"penalty" ist true oder false.', '"penalty" is true or false.');
     need(m.goal === undefined || (Array.isArray(m.options) && m.options.some((o) => o?.id === m.goal && o.type === 'choice' && isList(o.choices, (c) => isInt(c?.value, 0, 1e6)))), '"goal": id einer choice-Option, deren Werte ganze Zahlen sind.', '"goal": id of a choice option whose values are whole numbers.');

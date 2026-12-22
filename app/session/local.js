@@ -13,11 +13,12 @@ import { SANDBOX_HTML } from './sandbox.js';
 const abs = (path) => new URL(path, document.baseURI).href;
 
 export class LocalSession extends Emitter {
-  constructor({ gameId, seats, options, rounds, snapshot }) {
+  constructor({ gameId, seats, options, rounds, snapshot, lesson }) {
     super();
     this.kind = 'local';
     this.gameId = gameId; this.pack = gameId && packs.game(gameId);
     this.seats = seats; this.options = options; this.rounds = rounds; this.snapshot = snapshot || null;
+    this.lesson = lesson || null;                                // Lernpartie: { id, name, steps … } aus dem Paket
     this.can = { hint: true, chat: false, pause: true };
     this.last = null;
   }
@@ -36,7 +37,8 @@ export class LocalSession extends Emitter {
     this.post = post; this.ready = false;
     await new Promise((resolve, reject) => { this.booted = () => { this.ready = true; resolve(); }; this.failed = reject; setTimeout(() => reject(new Error(tr('Das Paket antwortet nicht.', 'The pack does not respond.'))), 12000); });
     const common = { seats: this.seats, pace: settings.pace, help: settings.help };
-    if (this.snapshot) post({ t: 'restore', snapshot: this.snapshot, ...common });
+    if (this.lesson) post({ t: 'lesson', lesson: this.lesson, pace: settings.pace });
+    else if (this.snapshot) post({ t: 'restore', snapshot: this.snapshot, ...common });
     else post({ t: 'new', options: this.options, rounds: this.rounds, seed: crypto.getRandomValues(new Uint32Array(1))[0], ...common });
   }
 
@@ -79,7 +81,7 @@ export class LocalSession extends Emitter {
     if (m.t === 'ready') this.booted();
     else if (m.t === 'game') {
       this.last = m; this.#watch(m);
-      if (m.view?.table?.over) saves.clear(this.gameId);
+      if (this.lesson) { /* eine Lernpartie fasst den Spielstand nicht an */ } else if (m.view?.table?.over) saves.clear(this.gameId);
       else saves.set(this.gameId, { version: this.pack.manifest.version, seats: this.seats, options: this.options, rounds: this.rounds, snapshot: m.snapshot, at: Date.now() });
       this.emit('game', { ...m, deadline: null });
     } else if (m.t === 'hint') this.emit('hint', m);
@@ -120,6 +122,8 @@ export class LocalSession extends Emitter {
     } finally { s.stop?.(); s.clear(); }
   }
 
+  /** Lernpartie: weiter, zurück, von vorn oder eine Antwort. */
+  step(go = 'next') { this.post(typeof go === 'number' ? { t: 'step', answer: go } : { t: 'step', go }); }
   act(action) { this.post({ t: 'act', action }); }
   attempt(id) { this.post({ t: 'try', id }); }
   setHelp(mode) { this.post?.({ t: 'help', mode }); }

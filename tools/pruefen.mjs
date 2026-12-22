@@ -8,7 +8,7 @@ import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { kit, validateManifest, Table, playerCounts, makeRng, think, defaultOptions, face, clone } from '../core/runtime.js';
+import { kit, validateManifest, checkLessons, Table, playerCounts, makeRng, think, defaultOptions, face, clone } from '../core/runtime.js';
 
 const args = process.argv.slice(2);
 const dir = args.find((a) => !a.startsWith('--') && !/^\d+$/.test(a));
@@ -112,6 +112,12 @@ export function checkGame({ game, manifest }, { rounds = 300, seed = 1 } = {}) {
   return { errors: [...errors].map(([text, e]) => `${text}${e.n > 1 ? ` (${e.n}×)` : ''} Zuerst: ${e.where}`), steps };
 }
 
+async function checkLessonFile(pack, folder, say) {
+  const { runLesson } = await import('./lektionen.mjs'); const file = JSON.parse(await readFile(path.join(folder, pack.manifest.lessons), 'utf8')); const wrong = checkLessons(file);
+  if (!wrong.length) for (const l of file.lessons) wrong.push(...runLesson(pack, l));
+  if (wrong.length) wrong.forEach((e) => say(false, `Lektion ${e}`)); else say(true, `Lektionen: ${file.lessons.length} spielbar`);
+}
+
 /** Lässt zwei Spielstärken gegeneinander antreten; liefert mittlere Punkte je Runde. */
 export function duel({ game, manifest, brain }, levelA, levelB, rounds = 60, seed = 7) {
   const players = playerCounts(manifest).find((n) => n > 1);
@@ -152,13 +158,14 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const problems = validateManifest(pack.manifest);
   if (!problems.length) say(true, 'paket.json'); else problems.forEach((p) => say(false, p));
   const m = pack.manifest;
-  const files = [m.entry, m.ai, m.back, m.sheet?.image, ...Object.values(m.rules || {}), ...Object.values(m.faces || {}), ...(m.coins || []).map((c) => c.image), ...(m.characters || []).map((c) => c.portrait)].filter(Boolean);
+  const files = [m.entry, m.ai, m.lessons, m.back, m.sheet?.image, ...Object.values(m.rules || {}), ...Object.values(m.faces || {}), ...(m.coins || []).map((c) => c.image), ...(m.characters || []).map((c) => c.portrait)].filter(Boolean);
   for (const f of files) { try { await stat(path.join(dir, f)); } catch { say(false, `Datei fehlt: ${f}`); } }
   if (pack.game) {
     for (const fn of ['setup', 'turn', 'legal', 'apply', 'view', 'result']) if (typeof pack.game[fn] !== 'function') say(false, `game.js: Funktion ${fn} fehlt.`);
     if (!failed) {
       const { errors, steps } = checkGame(pack, { rounds: flag('--runden', 300) });
       if (errors.length) errors.forEach((e) => say(false, e)); else say(true, `Regeln: ${steps} Schritte ohne Auffälligkeit`);
+      if (m.lessons && !failed) await checkLessonFile(pack, dir, say);
       if (!pack.game.determinize) console.log('Hinweis  determinize() fehlt: Die allgemeine KI spielt dann zufällig.');
       if (pack.brain && args.includes('--ki') && playerCounts(m).some((n) => n > 1)) {
         for (const [x, y] of [[2, 1], [3, 2]]) {

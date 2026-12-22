@@ -102,3 +102,15 @@
 .nohelp .card[data-set]::after { display: none; } .nohelp .zone-hit { border-color: transparent; background: none; animation: none; }
 .plate-p.shake { animation: wiggle .4s; } @keyframes wiggle { 20% { translate: 5px 0; } 45% { translate: -5px 0; } 70% { translate: 3px 0; } }
 button.fact.rules { border: 0; font: inherit; cursor: pointer; background: var(--plum-2); }
+
+/* Tutorial: Frau Eule erklärt */
+.teacher { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; width: min(620px, 100%); padding: 9px 11px 9px 9px; background: #f7ecd2; color: #33211c; box-shadow: inset 0 0 0 3px #d9bf8c, 0 5px 0 rgba(10, 4, 20, .35); }
+.teacher .portrait { width: 46px; height: 46px; } .teacher .says { font: 17px/1.28 var(--book); display: grid; gap: 5px; align-content: center; text-wrap: pretty; } .teacher .says p { margin: 0; } .teacher .off { color: #a5281f; } .teacher .yes { color: #1f6b45; } .teacher .now { font: 17px/1.2 var(--ui); color: #6b4a1c; }
+.teacher .answers { display: flex; flex-wrap: wrap; gap: 6px; } .teacher .answers .btn { min-height: 40px; }
+.teacher .steps { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; min-height: 38px; } .teacher .steps .btn { min-height: 38px; padding-block: 0; } .teacher .steps .track { flex: 1; height: 8px; background: rgba(51, 33, 28, .16); } .teacher .steps .track i { display: block; height: 100%; background: var(--green, #3c9a6b); } .teacher .tag { font-size: 17px; }
+.t-info .teacher { width: 100%; padding: 6px 7px; gap: 3px 6px; grid-template-columns: minmax(0, 1fr); } .t-info .teacher .portrait { display: none; } .t-info .teacher .says { font-size: 15px; line-height: 1.2; } .t-info .teacher .steps { gap: 6px; } .t-info .teacher .steps .btn { min-height: 34px; font-size: 17px; }
+.card.point .in::before { content: ""; position: absolute; inset: -5px; z-index: 1; border: 4px solid #5fb4ff; pointer-events: none; } .plate-p.point { box-shadow: 0 0 0 4px #5fb4ff; }
+.card.want .in::after { content: ""; position: absolute; inset: -4px; border: 4px solid var(--mint); animation: blink .8s steps(2) infinite; } .btn.want { outline: 4px solid var(--mint); outline-offset: 1px; animation: want .8s steps(2) infinite; } .zone-hit.want { border-color: #fff; } @keyframes want { 50% { outline-color: transparent; } }
+.farewell { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; font: 19px/1.35 var(--book); } .farewell p { margin: 0; } .farewell .portrait { width: 64px; height: 64px; } .verdict footer.after { display: grid; gap: 8px; }
+@media (min-width: 900px) and (min-height: 600px) { .teacher { width: min(720px, 100%); } .teacher .says { font-size: 21px; } .teacher .now { font-size: 20px; } .teacher .portrait { width: 60px; height: 60px; } }
+@media (max-height: 700px) and (max-aspect-ratio: 5/4) { .teacher { padding: 6px 8px; gap: 2px 8px; } .teacher .portrait { width: 34px; height: 34px; } .teacher .says { font-size: 16px; line-height: 1.22; } .teacher .steps, .teacher .steps .btn { min-height: 33px; } }

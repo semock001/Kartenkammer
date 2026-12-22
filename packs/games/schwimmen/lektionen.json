@@ -1,0 +1,100 @@
+{
+  "lessons": [
+    {
+      "id": "grundlagen",
+      "name": { "de": "Sammeln und tauschen", "en": "Collecting and swapping" },
+      "summary": { "de": "Kartenwerte, der erste Tausch und wann du klopfst.", "en": "Card values, your first swap and when to knock." },
+      "minutes": 3,
+      "players": 3,
+      "dealer": 2,
+      "options": { "geberwahl": false },
+      "hands": [["HK", "H7", "C9"], ["SK", "S9", "D7"], ["CT", "C7", "DJ"]],
+      "rest": ["HA", "S8", "DQ"],
+      "steps": [
+        { "say": { "de": "Willkommen beim Schwimmen! Jeder hat drei Karten. Du willst möglichst viele Punkte in einer einzigen Farbe sammeln.", "en": "Welcome to Thirty-One! Everyone holds three cards. You want as many points as possible in one single suit." }, "mark": ["hand0"] },
+        { "say": { "de": "So zählen die Karten: Das Ass 11 Punkte, König, Dame, Bube und Zehn je 10. Neun, Acht und Sieben zählen, was draufsteht.", "en": "This is what cards are worth: an ace 11 points, king, queen, jack and ten 10 each. Nine, eight and seven count their number." } },
+        { "ask": { "de": "Du hast Herz-König, Herz-Sieben und Kreuz-Neun. Wie viele Punkte sind das?", "en": "You hold the king of hearts, the seven of hearts and the nine of clubs. How many points is that?" }, "mark": ["hand0"],
+          "answers": [
+            { "text": { "de": "26", "en": "26" }, "say": { "de": "Das wären alle drei zusammen. Es zählt aber nur eine Farbe.", "en": "That would be all three together. But only one suit counts." } },
+            { "text": { "de": "17", "en": "17" }, "right": true, "say": { "de": "Genau: Herz-König 10 und Herz-Sieben 7. Die Kreuz-Neun zählt nicht mit.", "en": "Right: king of hearts 10 plus seven of hearts 7. The nine of clubs does not count." } },
+            { "text": { "de": "9", "en": "9" }, "say": { "de": "Kreuz bringt dir 9, aber Herz ist deine bessere Farbe.", "en": "Clubs give you 9, but hearts are your better suit." } }
+          ] },
+        { "say": { "de": "In der Mitte liegen drei offene Karten. Wer dran ist, darf eine eigene Karte gegen eine davon tauschen.", "en": "Three open cards lie in the middle. On your turn you may swap one of your cards for one of them." }, "mark": ["tisch"] },
+        { "all": ["hand:C9.0", "tisch:HA.0"], "say": { "de": "Das Herz-Ass passt zu deinem Herz. Tippe erst die Kreuz-Neun an, dann das Herz-Ass.", "en": "The ace of hearts fits your hearts. Tap the nine of clubs first, then the ace of hearts." },
+          "no": { "any": { "de": "Die Kreuz-Neun hilft dir nicht weiter. Gib sie ab und hol dir dafür das Herz-Ass.", "en": "The nine of clubs does not help you. Give it away and get the ace of hearts for it." } } },
+        { "say": { "de": "28 Punkte: Ass 11, König 10, Sieben 7. Oben am Tisch steht immer, wie viel du gerade hast.", "en": "28 points: ace 11, king 10, seven 7. The table always shows what you have right now." }, "mark": ["hand0"] },
+        { "then": ["hand:D7.0", "tisch:S8.0"], "say": { "de": "Jetzt ist {s1} dran und nimmt die Pik-Acht.", "en": "Now it is {s1}'s turn, taking the eight of spades." } },
+        { "then": ["hand:DJ.0", "tisch:C9.0"], "say": { "de": "{s2} nimmt deine Kreuz-Neun. Was du ablegst, können andere brauchen!", "en": "{s2} takes your nine of clubs. What you put down may help others!" } },
+        { "say": { "de": "Wie geht ein Blatt zu Ende? Jemand klopft. Dann hat jeder andere noch genau einen Zug, danach decken alle auf.", "en": "How does a hand end? Somebody knocks. Everyone else then gets exactly one more turn, and all hands are shown." } },
+        { "do": "klopfen", "say": { "de": "Verlieren kann nur, wer am wenigsten Punkte hat. Mit 28 bist du ziemlich sicher. Klopf!", "en": "Only the lowest hand loses. With 28 you are fairly safe. Knock!" },
+          "no": { "any": { "de": "Das würde dein gutes Blatt kaum verbessern, und die anderen bekämen mehr Zeit. Klopf lieber.", "en": "That would hardly improve your good hand and would give the others more time. Better knock." } } },
+        { "then": ["schieben", "schieben"], "say": { "de": "{s1} und {s2} schieben, sie tauschen also nichts mehr.", "en": "{s1} and {s2} pass, so they swap nothing more." } },
+        { "say": { "de": "Aufgedeckt! {s2} hat 26 Punkte. Das ist nicht schlecht, aber am wenigsten von allen, also kostet es ein Leben.", "en": "Showdown! {s2} has 26 points. Not bad, but the fewest of all, so it costs a life." }, "mark": ["sitz2"] },
+        { "say": { "de": "Jeder startet mit drei Leben. Sind sie weg, „schwimmst“ du und darfst noch weiterspielen. Verlierst du dann noch einmal, bist du raus.", "en": "Everyone starts with three lives. When they are gone you are “swimming” and may play on. Lose once more and you are out." } },
+        { "end": { "de": "Wer als Letzter übrig bleibt, gewinnt. In der nächsten Lektion lernst du die besonderen Blätter kennen: drei Gleiche, 31 und Feuer.", "en": "The last one left wins. In the next lesson you meet the special hands: three of a kind, 31 and fire." } }
+      ]
+    },
+    {
+      "id": "besondere-blaetter",
+      "name": { "de": "Drei Gleiche, 31 und Feuer", "en": "Three of a kind, 31 and fire" },
+      "summary": { "de": "Du gibst, wählst dein Blatt und baust einen Drilling.", "en": "You deal, choose your hand and build three of a kind." },
+      "minutes": 4,
+      "players": 3,
+      "dealer": 0,
+      "options": { "geberwahl": true },
+      "hands": [["C7", "D8", "S9"], ["ST", "SK", "CQ"], ["D9", "DK", "C8"]],
+      "rest": ["H8", "DQ", "SQ", "HJ", "CA", "S7"],
+      "steps": [
+        { "say": { "de": "Diesmal gibst du. Der Geber hat ein Vorrecht: Gefällt ihm sein Blatt nicht, darf er es gegen drei verdeckte Karten tauschen.", "en": "This time you deal. The dealer has a privilege: if you do not like your hand, you may trade it for three hidden cards." }, "mark": ["tisch"] },
+        { "say": { "de": "Du hast drei verschiedene Farben, die beste bringt nur 9 Punkte. Schlechter kann es kaum werden. Als Faustregel gilt: Unter 21 lieber tauschen.", "en": "You hold three different suits, and the best one gives only 9 points. It can hardly get worse. As a rule of thumb: below 21, better trade." }, "mark": ["hand0"] },
+        { "do": "nehmen", "say": { "de": "Nimm die verdeckten Karten. Dein altes Blatt kommt dann offen auf den Tisch.", "en": "Take the hidden cards. Your old hand then goes face up on the table." }, "no": { "behalten": { "de": "Mit 9 Punkten verlierst du fast immer. Nimm die verdeckten.", "en": "With 9 points you nearly always lose. Take the hidden ones." } } },
+        { "say": { "de": "Zwei Damen und eine Acht. Nach Farben sind das nur 10 Punkte, aber es gibt noch einen anderen Weg.", "en": "Two queens and an eight. By suit that is only 10 points, but there is another way." }, "mark": ["DQ", "SQ"] },
+        { "say": { "de": "Drei Karten vom gleichen Rang zählen immer 30½ Punkte, egal ob drei Siebenen oder drei Damen.", "en": "Three cards of the same rank always count 30½ points, whether three sevens or three queens." } },
+        { "then": ["hand:CQ.0", "tisch:S9.0"], "say": { "de": "{s1} ist zuerst dran, denn links vom Geber geht es los.", "en": "{s1} goes first, because play starts to the dealer's left." } },
+        { "then": ["hand:C8.0", "tisch:D8.0"] },
+        { "ask": { "de": "{s1} hat eine Karte abgelegt, die du gut gebrauchen kannst. Welche ist es?", "en": "{s1} has put down a card that is just what you need. Which one?" }, "mark": ["tisch"],
+          "answers": [
+            { "text": { "de": "Kreuz-Sieben", "en": "Seven of clubs" }, "say": { "de": "Die passt zu keiner deiner Karten. Du hast zwei Damen.", "en": "That fits none of your cards. You have two queens." } },
+            { "text": { "de": "Kreuz-Acht", "en": "Eight of clubs" }, "say": { "de": "Damit hättest du zwei Paare auf drei Karten, das zählt nichts.", "en": "That would only give you another pair, which counts nothing." } },
+            { "text": { "de": "Kreuz-Dame", "en": "Queen of clubs" }, "right": true, "say": { "de": "Ja! Mit ihr hast du drei Damen.", "en": "Yes! With it you have three queens." } }
+          ] },
+        { "all": ["hand:H8.0", "tisch:CQ.0"], "say": { "de": "Tausche die Herz-Acht gegen die Kreuz-Dame.", "en": "Swap the eight of hearts for the queen of clubs." }, "no": { "any": { "de": "Behalte deine beiden Damen und gib die Herz-Acht ab.", "en": "Keep your two queens and give away the eight of hearts." } } },
+        { "say": { "de": "30½ Punkte! Mehr zählt nur noch 31: ein Ass und zwei Zehner-Karten derselben Farbe. Wer 31 hat, legt sofort auf, und das Blatt ist vorbei.", "en": "30½ points! Only 31 is better: an ace and two ten-point cards of the same suit. Whoever has 31 shows it at once, and the hand is over." }, "mark": ["hand0"] },
+        { "say": { "de": "Und dann gibt es noch Feuer: drei Asse. Auch dann ist sofort Schluss, und alle anderen verlieren ein Leben.", "en": "And then there is fire: three aces. That also ends the hand at once, and everyone else loses a life." } },
+        { "then": ["schieben", "schieben"], "say": { "de": "Die beiden anderen schieben. Sie sind mit ihrem Blatt zufrieden.", "en": "The other two pass. They are happy with their hands." } },
+        { "do": "klopfen", "say": { "de": "Besser wird es nicht. Klopf, bevor jemand 31 zusammenbekommt!", "en": "It will not get better. Knock before someone reaches 31!" }, "no": { "any": { "de": "Du hast schon 30½ Punkte. Klopf!", "en": "You already have 30½ points. Knock!" } } },
+        { "then": ["schieben", "schieben"] },
+        { "say": { "de": "{s2} hat 27 Punkte und verliert trotzdem, weil {s1} auf 29 kommt. Es zählt nur, wer am wenigsten hat.", "en": "{s2} has 27 points and still loses, because {s1} has 29. All that matters is who has the least." }, "mark": ["sitz2"] },
+        { "end": { "de": "Jetzt kennst du alle Blätter. Merke dir: 30½ für drei Gleiche, 31 beendet das Blatt, Feuer trifft alle anderen.", "en": "Now you know all the hands. Remember: 30½ for three of a kind, 31 ends the hand, fire hits everyone else." } }
+      ]
+    },
+    {
+      "id": "letzter-zug",
+      "name": { "de": "Der letzte Zug", "en": "The last turn" },
+      "summary": { "de": "Jemand hat geklopft. Danach spielst du allein zu Ende.", "en": "Someone has knocked. After that you finish the game on your own." },
+      "minutes": 6,
+      "players": 3,
+      "dealer": 0,
+      "options": { "geberwahl": false, "leben": 1 },
+      "hands": [["C9", "D7", "HT"], ["HA", "HK", "S7"], ["ST", "SJ", "D8"]],
+      "rest": ["DK", "DA", "H9", "C7", "S8", "CJ"],
+      "steps": [
+        { "say": { "de": "Kurze Partie: Jeder hat nur ein Leben. Dein Blatt ist schwach, die beste Farbe bringt gerade 10 Punkte.", "en": "A short game: everyone has just one life. Your hand is weak, the best suit gives you only 10 points." }, "mark": ["hand0"] },
+        { "then": ["hand:S7.0", "tisch:H9.0", "klopfen"], "say": { "de": "{s1} holt sich die Herz-Neun und hat jetzt 30 Punkte. Dann klopft {s2} schon!", "en": "{s1} takes the nine of hearts and now has 30 points. Then {s2} already knocks!" } },
+        { "say": { "de": "Es wurde geklopft. Du hast jetzt genau einen Zug. {s2} hat offenbar um die 20 Punkte, die musst du überbieten.", "en": "Someone has knocked. You have exactly one turn. {s2} seems to hold around 20 points, and you need to beat that." }, "mark": ["sitz2"] },
+        { "say": { "de": "Eine Karte zu tauschen reicht hier kaum: Mit dem Karo-Ass kämst du auf 18. Es gibt aber noch einen dritten Zug.", "en": "Swapping one card is hardly enough here: the ace of diamonds would bring you to 18. But there is a third kind of move." }, "mark": ["DA", "D7"] },
+        { "ask": { "de": "Auf dem Tisch liegen Karo-König, Karo-Ass und Pik-Sieben. Was wäre, wenn du alle drei nimmst?", "en": "The table shows the king of diamonds, the ace of diamonds and the seven of spades. What if you took all three?" }, "mark": ["tisch"],
+          "answers": [
+            { "text": { "de": "Das wären 21 Punkte", "en": "That would be 21 points" }, "right": true, "say": { "de": "Richtig, Ass 11 und König 10. Das könnte reichen.", "en": "Right, ace 11 and king 10. That may be enough." } },
+            { "text": { "de": "Das wären 28 Punkte", "en": "That would be 28 points" }, "say": { "de": "Die Pik-Sieben zählt nicht mit, sie hat eine andere Farbe.", "en": "The seven of spades does not count, it is a different suit." } },
+            { "text": { "de": "Das ist nicht erlaubt", "en": "That is not allowed" }, "say": { "de": "Doch! Eine Karte oder alle drei, beides geht. Nur zwei Karten zu tauschen ist verboten.", "en": "It is! One card or all three, both are fine. Only swapping two is forbidden." } }
+          ] },
+        { "do": "alle", "say": { "de": "Tippe auf „Alle drei tauschen“. Dein Blatt kommt dafür auf den Tisch.", "en": "Tap “Swap all three”. Your hand goes on the table in return." }, "no": { "any": { "de": "Damit bleibst du unter 20 Punkten und verlierst wahrscheinlich. Nimm alle drei.", "en": "That keeps you below 20 points, and you would probably lose. Take all three." } } },
+        { "then": ["schieben"], "say": { "de": "{s1} hat noch einen letzten Zug und schiebt.", "en": "{s1} has one last turn and passes." } },
+        { "say": { "de": "21 zu 20, um einen Punkt gerettet! {s2} verliert das letzte Leben und schwimmt jetzt.", "en": "21 to 20, saved by a single point! {s2} loses the last life and is swimming now." }, "mark": ["sitz2"] },
+        { "free": { "de": "Ab hier spielst du allein weiter, bis nur noch einer übrig ist. Wenn du nicht weiterweißt, hilft dir der Tipp-Knopf.", "en": "From here you play on by yourself until only one player is left. If you are stuck, the hint button helps." } },
+        { "end": { "de": "Das war dein erster ganzer Durchgang. Du kannst alles, was du für eine echte Partie brauchst!", "en": "That was your first complete game. You know everything you need to play for real!" } }
+      ]
+    }
+  ]
+}
