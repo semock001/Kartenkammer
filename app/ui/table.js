@@ -531,6 +531,7 @@ export class TableView {
     this.bubbles.set(seat, el); setTimeout(() => el.remove(), (ms || Math.max(1500, text.length * 70)) * clamp(0.6, settings.pace, 2));
   }
   quip(kind, seat, chance) {
+    if ([...(this.bubbles?.values() || [])].some((b) => b.isConnected)) return;   /* Geplauder verdeckt nie eine Ansage */
     if (this.session.kind !== 'local' || Math.random() > chance || (!this.view?.result && this.legal.some((a) => !a.card))) return; const list = this.session.seats.map((s, i) => i).filter((i) => i !== this.me && (seat == null || i === seat)); if (!list.length) return;
     const i = pickOne(list); const lines = this.seat(i).lines?.[kind]; if (lines?.length) { this.bubble(i, tx(pickOne(lines)), 2300); play('say'); }
   }
