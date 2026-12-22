@@ -2,7 +2,7 @@
 
 # Hausregeln
 
-Alle Hausregeln, die wir für unsere 20 Spiele kennen und die sich als Einstellung einbauen lassen. 71 von 245 gibt es schon, sie sind mit ✔ markiert. Die übrigen 174 sind Vorschläge.
+Alle Hausregeln, die wir für unsere 20 Spiele kennen und die sich als Einstellung einbauen lassen. 91 von 248 gibt es schon, sie sind mit ✔ markiert. Die übrigen 157 sind Vorschläge.
 
 Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die Nummern bleiben gleich, neue Regeln kommen immer unten dazu.
 
@@ -20,7 +20,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Mau-Mau](#mau-mau) | 2 | 16 | 12 |
 | [Rommé](#romme) | 5 | 17 | 14 |
 | [Solitär](#solitaer) | 2 | 5 | 3 |
-| [Doppelkopf](#doppelkopf) | 6 | 17 | 11 |
+| [Doppelkopf](#doppelkopf) | 26 | 0 | 0 |
 | [Schafkopf](#schafkopf) | 5 | 11 | 4 |
 | [Canasta](#canasta) | 7 | 6 | 1 |
 | [Schwimmen](#schwimmen) | 2 | 11 | 9 |
@@ -51,8 +51,6 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | Schwimmen | 4 | Klopfen erst ab der zweiten Runde | klein | Verhindert, dass ein Blatt vorbei ist, bevor alle dran waren. |
 | Präsident | 6 | Gleicher Wert setzt aus | klein | Schnell gebaut, und jede Runde läuft anders. |
 | Präsident | 7 | Nicht mit der Zwei enden | klein | Verbreitet, und das Ende wird spannender. |
-| Doppelkopf | 8 | Schmeißen | klein | Erspart hoffnungslose Blätter. |
-| Doppelkopf | 7 | Armut | groß | Sehr verbreitet, aber auch die aufwendigste Regel hier: ein neuer Spielabschnitt und neue Entscheidungen für die KI. |
 | Skat | 4 | Schieberamsch | mittel | Für viele Runden gehört das Schieben zum Ramsch dazu. |
 | Skat | 5 | Bockrunden | mittel | Gibt es bei Doppelkopf schon, die Technik ist also da. |
 | Schafkopf | 6 | Farbwenz | mittel | Baut auf Wenz und Geier auf. Neu ist vor allem, wie die KI das Blatt einschätzt. |
@@ -155,23 +153,26 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 4 | Schweinchen | Wer beide Füchse hat, besitzt die höchsten Trümpfe. | häufig | ✔ einstellbar, Vorgabe: aus |
 | 5 | Karlchen | Ein Punkt, wenn dein Kreuz-Bube den letzten Stich gewinnt. | häufig | ✔ einstellbar, Vorgabe: an |
 | 6 | Bockrunden | Nach besonderen Spielen zählt eine Runde doppelt. | häufig | ✔ einstellbar, Vorgabe: aus |
-| 7 | Armut | Wer höchstens drei Trümpfe hat, bietet sie an. Wer sie nimmt, wird sein Partner. | häufig | offen, groß |
-| 8 | Schmeißen | Neu geben bei fünf Neunen, fünf Königen oder einem Fuchs als höchstem Trumpf. | häufig | offen, klein |
-| 9 | Re und Kontra verdoppeln | Die Ansage verdoppelt das Spiel, statt zwei Punkte zu bringen. | häufig | offen, klein |
-| 10 | Pflichtsolo | Jeder muss in der Partie einmal allein spielen. So ist es auch im Turnier. | häufig | offen, mittel |
-| 11 | Superschweinchen | Beide Karo-Neunen stehen über den Schweinchen, wenn die gefallen sind. | öfter | offen, klein |
-| 12 | Karlchen fangen | Ein Punkt, wenn der letzte Stich einen gegnerischen Kreuz-Buben enthält. | öfter | offen, klein |
-| 13 | Fuchs am End | Ein Punkt, wenn ein Fuchs den letzten Stich gewinnt. | öfter | offen, klein |
-| 14 | Dulle fangen | Ein Punkt für eine gefangene Herz-Zehn. Nur sinnvoll, wenn die zweite die erste schlägt. | selten | offen, klein |
-| 15 | Im letzten Stich gilt die erste Dulle | Eine Ausnahme von der Regel mit der zweiten Dulle. | öfter | offen, klein |
-| 16 | Wann gibt es Bock? | Auswahl der Anlässe: Herzstich, 120 zu 120, verlorene Ansage, Spiel mit null Punkten. | häufig | offen, klein |
-| 17 | Klärungsstich | Bei der Hochzeit wählt der Ansager: erster fremder Stich, erster Trumpf- oder erster Fehlstich. | öfter | offen, mittel |
-| 18 | Königssolo | Nur die Könige sind Trumpf. | öfter | offen, mittel |
-| 19 | Pflichtansage | Bringt der erste Stich 30 Augen oder mehr, muss der Gewinner ansagen. | öfter | offen, klein |
-| 20 | Feigheit | Wer sehr hoch gewinnt und nichts angesagt hat, verliert das Spiel. | öfter | offen, klein |
-| 21 | Genscher | Wer beide Karo-Könige hat, darf sich einen neuen Partner suchen. | selten | offen, mittel |
-| 22 | Schwarze Sau | Sagt niemand etwas an, spielt allein, wer die zweite Pik-Dame bekommt. | selten | offen, groß |
-| 23 | Zu fünft | Der Geber setzt aus. | öfter | offen, klein |
+| 7 | Armut | Wer höchstens drei Trümpfe hat, bietet sie an. Wer sie nimmt, wird sein Partner. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 8 | Schmeißen | Neu geben bei fünf Neunen, fünf Königen oder einem Fuchs als höchstem Trumpf. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 9 | Re und Kontra verdoppeln | Die Ansage verdoppelt das Spiel, statt zwei Punkte zu bringen. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 10 | Pflichtsolo | Jeder muss in der Partie einmal allein spielen. So ist es auch im Turnier. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 11 | Superschweinchen | Beide Karo-Neunen stehen über den Schweinchen, wenn die gefallen sind. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 12 | Karlchen fangen | Ein Punkt, wenn der letzte Stich einen gegnerischen Kreuz-Buben enthält. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 13 | Fuchs am End | Ein Punkt, wenn ein Fuchs den letzten Stich gewinnt. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 14 | Dulle fangen | Ein Punkt für eine gefangene Herz-Zehn. Nur sinnvoll, wenn die zweite die erste schlägt. | selten | ✔ einstellbar, Vorgabe: aus |
+| 15 | Im letzten Stich gilt die erste Dulle | Eine Ausnahme von der Regel mit der zweiten Dulle. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 16 | Wann gibt es Bock? | Auswahl der Anlässe: Herzstich, 120 zu 120, verlorene Ansage, Spiel mit null Punkten. | häufig | ✔ einstellbar, Vorgabe: an |
+| 17 | Klärungsstich | Bei der Hochzeit wählt der Ansager: erster fremder Stich, erster Trumpf- oder erster Fehlstich. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 18 | Königssolo | Nur die Könige sind Trumpf. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 19 | Pflichtansage | Bringt der erste Stich 30 Augen oder mehr, muss der Gewinner ansagen. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 20 | Feigheit | Wer sehr hoch gewinnt und nichts angesagt hat, verliert das Spiel. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 21 | Genscher | Wer beide Karo-Könige hat, darf sich einen neuen Partner suchen. | selten | ✔ einstellbar, Vorgabe: aus |
+| 22 | Schwarze Sau | Sagt niemand etwas an, spielt allein, wer die zweite Pik-Dame bekommt. | selten | ✔ einstellbar, Vorgabe: Aus |
+| 23 | Zu fünft | Der Geber setzt aus. | öfter | ✔ einfach fünf Spieler wählen |
+| 24 | Bock nach null Punkten | Ein Spiel, das mit null Punkten endet, löst eine Bockrunde aus. | häufig | ✔ einstellbar, Vorgabe: an |
+| 25 | Bock nach 120 zu 120 | Haben beide Parteien genau 120 Augen, folgt eine Bockrunde. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 26 | Bock nach verlorener Ansage | Wer etwas ansagt und verliert, löst eine Bockrunde aus. | öfter | ✔ einstellbar, Vorgabe: aus |
 
 <a id="schafkopf"></a>
 ## Schafkopf

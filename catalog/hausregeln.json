@@ -301,8 +301,6 @@
     {"game": "schwimmen", "name": "Klopfen erst ab der zweiten Runde", "why": "Verhindert, dass ein Blatt vorbei ist, bevor alle dran waren."},
     {"game": "praesident", "name": "Gleicher Wert setzt aus", "why": "Schnell gebaut, und jede Runde läuft anders."},
     {"game": "praesident", "name": "Nicht mit der Zwei enden", "why": "Verbreitet, und das Ende wird spannender."},
-    {"game": "doppelkopf", "name": "Schmeißen", "why": "Erspart hoffnungslose Blätter."},
-    {"game": "doppelkopf", "name": "Armut", "why": "Sehr verbreitet, aber auch die aufwendigste Regel hier: ein neuer Spielabschnitt und neue Entscheidungen für die KI."},
     {"game": "skat", "name": "Schieberamsch", "why": "Für viele Runden gehört das Schieben zum Ramsch dazu."},
     {"game": "skat", "name": "Bockrunden", "why": "Gibt es bei Doppelkopf schon, die Technik ist also da."},
     {"game": "schafkopf", "name": "Farbwenz", "why": "Baut auf Wenz und Geier auf. Neu ist vor allem, wie die KI das Blatt einschätzt."},

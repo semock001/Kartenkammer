@@ -27,7 +27,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 2 | [Mau-Mau](#mau-mau) ★ | 32 | 2–5 | 1 | S | 2 |
 | 3 | [Rommé](#romme) ★ | 110 | 2–6 | 2 | L | 9 |
 | 4 | [Solitär](#solitaer) ★ | 52 | 1 | 2 | M | 5 |
-| 5 | [Doppelkopf](#doppelkopf) ★ | 48 | 4 | 4 | XL | 14 |
+| 5 | [Doppelkopf](#doppelkopf) ★ | 48 | 4 oder 5 | 4 | XL | 14 |
 | 6 | [Poker (Texas Hold'em)](#texas-holdem) | 52 | 2–8 | 3 | L | 8 |
 | 7 | [Schafkopf](#schafkopf) ★ | 32 | 4 | 4 | L | 10 |
 | 8 | [Canasta](#canasta) ★ | 108 | 2–4 | 3 | L | 8 |
@@ -186,7 +186,7 @@ Zwei gegen zwei, nur weiß am Anfang niemand, wer zu wem gehört.
 - **Auch bekannt als oder nah verwandt:** Doko
 - **Karten:** 48
 - **Blatt:** 2 × 24 Blatt (9 bis Ass)
-- **Spieler:** 4, etwa 25 Minuten, Schwierigkeit 4 von 5
+- **Spieler:** 4 oder 5, etwa 25 Minuten, Schwierigkeit 4 von 5
 - **Herkunft:** Deutschland, mit dem Schafkopf verwandt
 - **Aufwand:** XL, 14 Tage
   - Regeln: Doppelte Karten, geheime Parteien, Hochzeit, mehrere Soloarten, Ansagen mit Fristen, Sonderpunkte. Viele Hausregeln als Optionen.

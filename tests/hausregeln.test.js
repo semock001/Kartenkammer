@@ -11,7 +11,7 @@ test('Jede Hausregel ist vollständig, und ihr Name kommt je Spiel nur einmal vo
     assert.equal(new Set(regeln.map((r) => r.name)).size, regeln.length, `${id}: doppelter Name`);
     for (const r of regeln) {
       assert.ok(r.name && r.text.endsWith('.'), `${id}: ${r.name}`); assert.ok([1, 2, 3].includes(r.spread), `${id}: ${r.name}`);
-      assert.ok(!!r.option !== !!r.size, `${id}: ${r.name} braucht entweder option oder size`); if (r.size) assert.ok(AUFWAND[r.size], `${id}: ${r.name}`);
+      assert.equal([r.option, r.size, r.builtin].filter(Boolean).length, 1, `${id}: ${r.name} braucht entweder option, builtin oder size`); if (r.size) assert.ok(AUFWAND[r.size], `${id}: ${r.name}`);
     }
   }
 });

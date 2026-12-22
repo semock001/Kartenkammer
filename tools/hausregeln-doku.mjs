@@ -3,7 +3,8 @@
  * Erzeugt docs/HAUSREGELN.md aus catalog/hausregeln.json und den Paketen.
  *   node tools/hausregeln-doku.mjs            schreibt die Datei
  *   node tools/hausregeln-doku.mjs --pruefen  meldet nur, ob sie aktuell ist (Rückgabewert 1 = veraltet)
- * Eingebaute Regeln tragen die id der Option im Paket ("option"), offene eine Größe ("size").
+ * Eingebaute Regeln tragen die id der Option im Paket ("option") oder sagen, wie man sie bekommt ("builtin"),
+ * offene eine Größe ("size").
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -36,7 +37,7 @@ function vorgabe(option) {
 export function render({ daten, spiele, manifeste }) {
   const name = Object.fromEntries(spiele.map((g) => [g.id, g.name.de]));
   const alle = Object.entries(daten.games);
-  const offen = (regeln) => regeln.filter((r) => !r.option);
+  const offen = (regeln) => regeln.filter((r) => !r.option && !r.builtin);
   const zahl = (id, regel) => daten.games[id].findIndex((r) => r.name === regel) + 1;
   const out = []; const p = (...z) => out.push(...z, '');
 
@@ -51,7 +52,7 @@ export function render({ daten, spiele, manifeste }) {
   p('## Überblick');
   p('| Spiel | eingebaut | offen | davon klein |', '|---|---:|---:|---:|', ...alle.map(([id, r]) => `| [${zelle(name[id])}](#${id}) | ${r.length - offen(r).length} | ${offen(r).length} | ${offen(r).filter((x) => x.size === 'klein').length} |`));
 
-  const next = daten.next.filter((n) => !daten.games[n.game].find((r) => r.name === n.name)?.option);
+  const next = daten.next.filter((n) => offen(daten.games[n.game]).some((r) => r.name === n.name));
   p('## Womit wir anfangen würden');
   p('| Spiel | Nr. | Hausregel | Aufwand | Warum |', '|---|---:|---|---|---|', ...next.map((n) => `| ${zelle(name[n.game])} | ${zahl(n.game, n.name)} | ${zelle(n.name)} | ${daten.games[n.game].find((r) => r.name === n.name).size} | ${zelle(n.why)} |`));
 
@@ -59,7 +60,7 @@ export function render({ daten, spiele, manifeste }) {
     p(`<a id="${id}"></a>`, `## ${name[id]}`);
     p('| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |', '|---:|---|---|---|---|', ...regeln.map((r, i) => {
       const o = r.option && manifeste[id].options.find((x) => x.id === r.option);
-      return `| ${i + 1} | ${zelle(r.name)} | ${zelle(r.text)} | ${HAEUFIG[r.spread]} | ${o ? `✔ einstellbar, Vorgabe: ${zelle(vorgabe(o))}` : `offen, ${r.size}`} |`;
+      return `| ${i + 1} | ${zelle(r.name)} | ${zelle(r.text)} | ${HAEUFIG[r.spread]} | ${o ? `✔ einstellbar, Vorgabe: ${zelle(vorgabe(o))}` : r.builtin ? `✔ ${zelle(r.builtin)}` : `offen, ${r.size}`} |`;
     }));
   }
 
