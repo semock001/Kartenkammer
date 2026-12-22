@@ -165,6 +165,8 @@ Häkchen bedeuten: im Projekt vorhanden und beim Schreiben dieses Dokuments nach
 - [x] Strafpunkte und Hearts
 - [x] Teams und Canasta
 - [x] Spielhilfe in drei Stufen, abweichende Regeln am Tisch und Suche nach Regeln
+- [x] Tutorials: geführte Lernpartien im Paketformat, zuerst Schwimmen, Skat, Rommé und Doppelkopf
+- [ ] Am selben Ort spielen, auch per Bluetooth: Entwurf in [LOKAL.md](LOKAL.md)
 - [x] Schafkopf
 - [x] Blackjack
 - [ ] Poker auf den Einsätzen von Siebzehn und Vier aufbauen

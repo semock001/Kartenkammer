@@ -488,6 +488,12 @@
     "de": "Punkte",
     "en": "points"
    },
+   "foul": {
+    "text": {
+     "de": "Wer eine falsche Karte spielt, verliert das Spiel sofort für seine Partei.",
+     "en": "Playing a wrong card loses the game for your side at once."
+    }
+   },
    "options": [
     {
      "id": "neunen",
@@ -2243,6 +2249,7 @@
    "license": "AGPL-3.0-only",
    "entry": "game.js",
    "ai": "ai.js",
+   "lessons": "lektionen.json",
    "players": {
     "min": 2,
     "max": 6
