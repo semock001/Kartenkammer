@@ -155,7 +155,7 @@ export class Table {
     this.manifest = cfg.manifest;
     this.players = cfg.players;
     this.options = { ...defaultOptions(cfg.manifest), ...(cfg.options || {}) };
-    this.rounds = cfg.rounds || cfg.manifest.rounds?.default || 1;
+    this.rounds = cfg.rounds || roundChoices(cfg.manifest, cfg.players).default;
     this.rng = makeRng(cfg.seed ?? Math.floor(Math.random() * 2 ** 32));
     this.round = 0;
     this.totals = new Array(this.players).fill(0);
@@ -294,6 +294,12 @@ export function cleanOptions(manifest, given = {}) {
     else if (o.type === 'choice' && o.choices.some((c) => c.value === v)) out[o.id] = v;
   }
   return out;
+}
+
+/** Wählbare Rundenzahlen. Mit "perPlayer" zählt jede Angabe je Sitz: 1 heißt, dass jeder einmal gibt. */
+export function roundChoices(manifest, players) {
+  const r = manifest.rounds || {}; const by = r.perPlayer ? players : 1; const first = r.default || 1;
+  return { default: first * by, choices: (r.choices || [first]).map((n) => n * by) };
 }
 
 export function playerCounts(manifest) {

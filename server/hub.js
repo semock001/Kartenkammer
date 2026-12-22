@@ -13,7 +13,7 @@
  * Nachrichten: docs/PROTOKOLL.md
  */
 import { createHash, randomBytes, randomInt, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
-import { RUNTIME_VERSION, cleanOptions, playerCounts, t as textOf } from '../core/runtime.js';
+import { RUNTIME_VERSION, cleanOptions, playerCounts, roundChoices, t as textOf } from '../core/runtime.js';
 import { ProtocolError, fail } from './errors.js';
 import { isObject, int, string, chatText, cleanName, profile, country } from './checks.js';
 import { Buckets, DEFAULT_LIMITS } from './limits.js';
@@ -358,10 +358,9 @@ export class Hub {
     return Array.isArray(p) ? p[0] : Math.max(p.min, Math.min(p.max, 4));
   }
 
-  _rounds(pack, value) {
-    const r = pack.manifest.rounds;
-    if (value == null) return r?.default || 1;
-    const choices = r?.choices || [r?.default || 1];
+  _rounds(pack, players, value) {
+    const { default: usual, choices } = roundChoices(pack.manifest, players);
+    if (value == null) return usual;
     if (!choices.includes(value)) fail('bad-request', `Möglich sind ${choices.join(', ')} Runden.`, `Possible numbers of rounds: ${choices.join(', ')}.`);
     return value;
   }
@@ -444,9 +443,10 @@ export class Hub {
   async onCreate(link, msg, rid) {
     const { player } = link;
     const pack = this._game(msg.game);
+    const players = this._players(pack, msg.players);
     const cfg = {
-      pack, name: this._tableName(player, msg.name), players: this._players(pack, msg.players),
-      options: this._options(pack, msg.options), rounds: this._rounds(pack, msg.rounds), listed: msg.listed !== false,
+      pack, name: this._tableName(player, msg.name), players,
+      options: this._options(pack, msg.options), rounds: this._rounds(pack, players, msg.rounds), listed: msg.listed !== false,
     };
     const password = this._password(msg.password);
     this._mustBeFree(player);
@@ -519,7 +519,7 @@ export class Hub {
     if (best) { this._join(link, best, rid); return; }
     this._limitCreate(link);
     if (player.lobby) this._leave(player, null);
-    const lobby = this._open(player, { pack, name: this._tableName(player), players: this._usualPlayers(pack), options: this._options(pack), rounds: this._rounds(pack), listed: true, quick: true });
+    const lobby = this._open(player, { pack, name: this._tableName(player), players: this._usualPlayers(pack), options: this._options(pack), rounds: this._rounds(pack, this._usualPlayers(pack)), listed: true, quick: true });
     this._lobbyChanged(lobby, { link, rid });
   }
 
@@ -530,7 +530,7 @@ export class Hub {
     const bots = msg.bots == null ? [] : msg.bots;
     if (!Array.isArray(bots) || bots.length > players - 1 || !bots.every(isObject)) fail('bad-request');
     const wishes = bots.map((b) => this._bot(pack, b.character, b.level));
-    const cfg = { pack, name: this._tableName(player), players, options: this._options(pack, msg.options), rounds: this._rounds(pack, msg.rounds), listed: false };
+    const cfg = { pack, name: this._tableName(player), players, options: this._options(pack, msg.options), rounds: this._rounds(pack, players, msg.rounds), listed: false };
     this._mustBeFree(player);
     this._limitCreate(link);
     if (player.lobby) this._leave(player, null);
@@ -605,9 +605,11 @@ export class Hub {
     let lobby = this._hosted(link);
     const next = {};
     if (msg.options !== undefined) next.options = this._options(lobby.pack, { ...lobby.options, ...(isObject(msg.options) ? msg.options : fail('bad-request')) });
-    if (msg.rounds !== undefined) next.rounds = this._rounds(lobby.pack, msg.rounds);
     if (msg.name !== undefined) next.name = this._tableName(link.player, msg.name);
     if (msg.players !== undefined) next.players = this._players(lobby.pack, msg.players);
+    const seats = next.players ?? lobby.seats.length;
+    if (msg.rounds !== undefined) next.rounds = this._rounds(lobby.pack, seats, msg.rounds);
+    else if (!roundChoices(lobby.pack.manifest, seats).choices.includes(lobby.rounds)) next.rounds = this._rounds(lobby.pack, seats);   // andere Sitzzahl, andere Rundenzahlen
     const password = msg.password === undefined ? undefined : this._password(msg.password);
     if (password) {
       // Wer an einem öffentlichen Tisch sitzt, soll nicht plötzlich in einem privaten Raum mit freiem Text sein.

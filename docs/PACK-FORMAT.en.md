@@ -60,7 +60,7 @@ Besides the common fields:
 | `category` | `stich` tricks, `ablegen` shedding, `sammeln` melding, `casino`, `familie` family, `patience` solitaire |
 | `summary` | one inviting sentence |
 | `rules` | rules text per language: `{ "de": "regeln.de.md", "en": "rules.en.md" }` (paragraphs, `##`, lists, `**bold**`) |
-| `rounds` | `{ "default": 3, "choices": [1, 3, 5] }`. If your match ends by its own rule (three lives, last one standing), allow plenty of rounds and end it with `matchOver: true` in the result |
+| `rounds` | `{ "default": 3, "choices": [1, 3, 5] }`. If your match ends by its own rule (three lives, last one standing), allow plenty of rounds and end it with `matchOver: true` in the result. With `"perPlayer": true` the numbers count per seat: 1 means everyone deals once |
 | `options` | house rules: `{ id, type: "toggle", default, label, help }` or `{ id, type: "choice", default, label, choices: [{ value, label }] }` |
 | `unit` | what is counted (points, coins, lives), shown above the total in the scoring |
 | `phrases` | extra ready-made chat phrases: `[{ id, text }]` |

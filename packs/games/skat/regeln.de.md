@@ -75,6 +75,10 @@ Hast du überreizt, zählt das nächste Vielfache des Grundwerts, das deinen Rei
 
 In der Turnierwertung nach **Seeger und Fabian** kommen für jedes gewonnene Spiel 50 Punkte dazu und für jedes verlorene 50 weg. Dann bekommt außerdem jeder Gegenspieler 40. So lohnt sich gutes Gegenspiel.
 
+## Zu viert
+
+Sitzt ihr zu viert am Tisch, setzt immer der Geber aus. Die anderen drei spielen ganz normal. Verliert der Alleinspieler in der Turnierwertung, bekommen alle anderen 30 Punkte, auch der Geber.
+
 ## Wahlregeln
 
 - **Ramsch:** Passen alle, spielt jeder für sich. Trumpf sind nur die Buben. Wer die meisten Augen sammelt, bekommt sie als Minuspunkte. Bleibt jemand ohne Stich, zählen sie doppelt. Wer alle Stiche macht, gewinnt 120

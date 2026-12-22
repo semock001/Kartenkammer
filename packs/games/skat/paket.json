@@ -8,7 +8,7 @@
   "license": "AGPL-3.0-only",
   "entry": "game.js",
   "ai": "ai.js",
-  "players": [3],
+  "players": [3, 4],
   "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["7", "8", "9", "T", "J", "Q", "K", "A"], "copies": 1, "jokers": 0 },
   "difficulty": 4,
   "minutes": 20,
@@ -18,15 +18,15 @@
     "en": "One against two, and the game starts with the bidding. Played by the official international rules."
   },
   "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
-  "rounds": { "default": 3, "choices": [3, 6, 12, 36] },
+  "rounds": { "default": 1, "choices": [1, 2, 4, 12], "perPlayer": true },
   "unit": { "de": "Punkte", "en": "points" },
   "options": [
     {
       "id": "wertung", "type": "choice", "default": "seeger",
       "label": { "de": "Abrechnung", "en": "Scoring" },
       "help": {
-        "de": "Seeger-Fabian ist die Turnierwertung: 50 Punkte extra für jedes gewonnene Spiel, 50 Abzug für jedes verlorene, dazu 40 für jeden Gegenspieler. Klassisch zählt nur der Spielwert des Alleinspielers.",
-        "en": "Seeger-Fabian is the tournament system: 50 extra points for every game won, 50 off for every game lost, plus 40 for each defender. Classic counts only the declarer's game value."
+        "de": "Seeger-Fabian ist die Turnierwertung: 50 Punkte extra für jedes gewonnene Spiel, 50 Abzug für jedes verlorene, dazu 40 für jeden Gegenspieler (30 zu viert). Klassisch zählt nur der Spielwert des Alleinspielers.",
+        "en": "Seeger-Fabian is the tournament system: 50 extra points for every game won, 50 off for every game lost, plus 40 for each defender (30 with four at the table). Classic counts only the declarer's game value."
       },
       "choices": [
         { "value": "seeger", "label": { "de": "Turnier (Seeger-Fabian)", "en": "Tournament (Seeger-Fabian)" } },

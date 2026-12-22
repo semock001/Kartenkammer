@@ -5,7 +5,8 @@
  *   reizen → skat (aufnehmen oder Hand) → druecken → ansage → [kontra → re] → play → end
  *
  * Eine Partie besteht aus mehreren Runden. Der Geber ist zu dritt immer
- * Hinterhand, der Sitz links von ihm ist Vorhand.
+ * Hinterhand, der Sitz links von ihm ist Vorhand. Zu viert setzt der Geber
+ * aus: Das Spiel zu dritt läuft dann eingepackt weiter (ganz unten).
  * Karten sind Texte wie "HT.0" (Herz Zehn), siehe docs/PAKETFORMAT.md.
  */
 export default (kit) => {
@@ -323,7 +324,7 @@ export default (kit) => {
     extra: { de: 'Zusätzlich ansagen', en: 'Also announce' },
   };
 
-  return {
+  const three = {
     setup(ctx) {
       const cards = kit.shuffle(kit.buildDeck(ctx.manifest.deck), ctx.rng);
       const dealer = ctx.dealer;
@@ -917,4 +918,61 @@ export default (kit) => {
     }
     return text;
   }
+
+  /* ---------------------------------------------------------------- */
+  /* Zu viert: Der Geber setzt aus, die drei anderen spielen zu dritt.  */
+  /* state = { sits: [Vorhand, Mittelhand, Hinterhand], out, inner }    */
+  /* ---------------------------------------------------------------- */
+  const SEAT_KEYS = new Set(['seat', 'owner', 'by', 'winner', 'totalSeat']);
+  /** Übersetzt innere Sitznummern in die am Tisch, auch in Texten mit {s0}. */
+  const outward = (x, sits) => {
+    if (typeof x === 'string') return x.replace(/\{s([012])\}/g, (_, n) => `{s${sits[n]}}`);
+    if (Array.isArray(x)) return x.map((y) => outward(y, sits));
+    if (!x || typeof x !== 'object') return x;
+    return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, SEAT_KEYS.has(k) && typeof v === 'number' ? sits[v] : outward(v, sits)]));
+  };
+  const spread = (list, state, idle) => [0, 1, 2, 3].map((s) => (s === state.out ? idle : list[state.sits.indexOf(s)]));
+  const inside = (state, seat) => (seat === state.out ? -1 : state.sits.indexOf(seat));
+  const wrap = (ctx, sits) => ({ ...ctx, emit: (e) => ctx.emit(outward(e, sits)) });
+  const four = {
+    setup(ctx) {
+      const sits = [1, 2, 3].map((n) => (ctx.dealer + n) % 4);
+      return { sits, out: ctx.dealer, inner: three.setup({ ...wrap(ctx, sits), dealer: 2, players: 3 }) };
+    },
+    turn(state) { const t = three.turn(state.inner); return t === null ? null : state.sits[t]; },
+    auto: (state) => three.auto(state.inner),
+    legal: (state, seat) => (seat === state.out ? [] : three.legal(state.inner, inside(state, seat))),
+    apply(state, seat, actionId, ctx) { three.apply(state.inner, seat === null ? null : inside(state, seat), actionId, wrap(ctx, state.sits)); },
+    explain: (state, seat, actionId) => outward(three.explain(state.inner, inside(state, seat), actionId), state.sits),
+    result(state) {
+      const r = three.result(state.inner);
+      if (!r) return null;
+      const out = outward(r, state.sits);
+      const { declarer, seeger } = state.inner;
+      const lost = declarer !== null && state.inner.game !== 'R' && !r.winners.includes(declarer);
+      out.points = spread(r.points, state, 0);
+      out.winners = r.winners.map((s) => state.sits[s]);
+      if (lost && seeger) {   // Am Vierertisch 30 statt 40, dafür auch für den Geber
+        out.points = out.points.map((p, s) => (s === state.sits[declarer] ? p : 30));
+        out.notes = [{ de: 'Alle anderen bekommen 30 Punkte, auch der Geber.', en: 'Everyone else gets 30 points, including the dealer.' }];
+      }
+      return out;
+    },
+    view(state, seat) {
+      const idle = seat === state.out;
+      const v = outward(three.view(state.inner, idle ? -1 : inside(state, seat)), state.sits);
+      const rest = { cards: 0, tricks: 0, points: 0, badges: [{ text: { de: 'setzt aus', en: 'sits out' }, tone: 'muted' }] };
+      v.seats = spread(v.seats, state, rest);
+      if (idle && v.phase === 'reizen') v.prompt = { de: `Du setzt aus. ${v.prompt.de}`, en: `You sit out. ${v.prompt.en}` };
+      if (idle) v.tip = { de: 'Zu viert setzt immer der Geber aus. In der nächsten Runde spielst du wieder mit.', en: 'With four at the table the dealer sits out. You play again in the next round.' };
+      return v;
+    },
+    determinize(state, seat, rng) { return { ...clone(state), inner: three.determinize(state.inner, inside(state, seat), rng) }; },
+  };
+
+  const pick = (state) => (state.sits ? four : three);
+  return {
+    setup: (ctx) => (ctx.players === 4 ? four : three).setup(ctx),
+    ...Object.fromEntries(['turn', 'auto', 'legal', 'apply', 'explain', 'result', 'view', 'determinize'].map((fn) => [fn, (state, ...rest) => pick(state)[fn](state, ...rest)])),
+  };
 };

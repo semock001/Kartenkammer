@@ -560,3 +560,53 @@ test('KI: springt mitten in der Ansage ein und achtet, was der Mensch schon ents
   assert.deepEqual(laid.state.skat.slice().sort(), ids('CA H8'));
   assert.ok(laid.state.game);
 });
+
+/* ------------------------------------------------------------------ */
+/* Zu viert                                                             */
+/* ------------------------------------------------------------------ */
+test('Zu viert setzt der Geber aus, die anderen spielen zu dritt', () => {
+  const table = newTable({}, { players: 4, dealer: 2 });
+  assert.deepEqual(table.state.sits, [3, 0, 1]);
+  assert.deepEqual(table.turns(), [0], 'Mittelhand sitzt zwei Plätze links vom Geber');
+  assert.deepEqual(actions(table, 2), []);
+  for (const seat of [-1, 0, 1, 2, 3]) {
+    const v = table.view(seat);
+    assert.equal(v.seats.length, 4);
+    assert.equal(v.seats[2].cards, 0);
+    assert.deepEqual(v.zones.filter((z) => z.kind === 'hand').map((z) => z.owner), [3, 0, 1]);
+    for (const z of v.zones) if (z.kind === 'hand') assert.equal(z.cards.some((c) => c.face), z.owner === seat, `Sitz ${seat} sieht Hand ${z.owner}`);
+  }
+  assert.match(table.view(2).prompt.de, /^Du setzt aus\. \{s0\}/);
+});
+
+test('Zu viert: Bei verlorenem Spiel bekommen alle anderen 30 Punkte, auch der Geber', () => {
+  const table = newTable({}, { players: 4, dealer: 0 });
+  const inner = score({ game: 'H', ten: 'CJ HA HT HK HQ H9 H8 SA S7 D7', skat: 'D8 C7', own: 50, tricks: 5, wertung: 'seeger' });
+  assert.deepEqual(inner.points, [40, -90, 40]);   // zu dritt: Herz mit 1, Spiel 2 = 20, doppelt und minus 50
+  const s = table.state.inner;
+  const ten = ids('CJ HA HT HK HQ H9 H8 SA S7 D7'); const laid = ids('D8 C7');
+  const rest = DECK.filter((c) => !ten.includes(c) && !laid.includes(c));
+  Object.assign(s, { phase: 'end', declarer: 1, game: 'H', skat: laid, hands: [[], [], []], played: [rest.slice(0, 10), ten, rest.slice(10)], tricks: [5, 5, 0], eyes: [70, 50 - eyes(laid), 0] });
+  s.bid.value = 18;
+  const r = game.result(table.state);
+  assert.deepEqual(r.points, [30, 30, -90, 30]);
+  assert.deepEqual(r.winners, [1, 3]);
+  assert.match(r.title.de, /^\{s2\}: /);
+});
+
+test('Zu viert spielt die KI eine ganze Partie, jeder gibt einmal', () => {
+  const table = newTable({}, { players: 4, rounds: undefined, seed: 5 });
+  assert.equal(table.rounds, 4);
+  const rng = makeRng(9);
+  const dealers = [];
+  while (!table.over) {
+    if (table.roundOver) { table.nextRound(); continue; }
+    if (table.auto()) { table.runAuto(); continue; }
+    if (dealers.length < table.round) dealers.push(table.state.out);
+    const seat = table.turns()[0];
+    const id = think(table, seat, brain, 1, rng);
+    assert.ok(actions(table, seat).includes(id), id);
+    table.act(seat, id);
+  }
+  assert.deepEqual(dealers, [0, 1, 2, 3]);
+});

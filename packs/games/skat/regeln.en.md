@@ -75,6 +75,10 @@ If you overbid, the next multiple of the base value that reaches your bid counts
 
 In the tournament system by **Seeger and Fabian** every game won earns 50 extra points and every game lost costs 50 more. Each defender then also gets 40. That makes good defence worthwhile.
 
+## With four players
+
+With four at the table the dealer always sits out while the other three play as usual. If the declarer loses in the tournament system, everyone else gets 30 points, including the dealer.
+
 ## Optional rules
 
 - **Ramsch:** if everyone passes, you all play for yourselves. Only the jacks are trumps. Whoever collects the most card points gets them as minus points. If someone takes no trick, they count double. Whoever takes every trick wins 120

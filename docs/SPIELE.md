@@ -23,7 +23,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 
 | Platz | Spiel | Karten | Spieler | Schwierigkeit | Aufwand | Tage |
 |---:|---|---:|---|---:|---|---:|
-| 1 | [Skat](#skat) ★ | 32 | 3 | 4 | L | 12 |
+| 1 | [Skat](#skat) ★ | 32 | 3 oder 4 | 4 | L | 12 |
 | 2 | [Mau-Mau](#mau-mau) ★ | 32 | 2–5 | 1 | S | 2 |
 | 3 | [Rommé](#romme) ★ | 110 | 2–6 | 2 | L | 9 |
 | 4 | [Solitär (Klondike)](#solitaer) | 52 | 1 | 2 | M | 5 |
@@ -120,7 +120,7 @@ Einer gegen zwei, und zwei verdeckte Karten können alles ändern.
 - **Auch bekannt als oder nah verwandt:** Einheitsskat
 - **Karten:** 32
 - **Blatt:** 32 Blatt (7 bis Ass), französisch oder deutsch
-- **Spieler:** 3, etwa 20 Minuten, Schwierigkeit 4 von 5
+- **Spieler:** 3 oder 4, etwa 20 Minuten, Schwierigkeit 4 von 5
 - **Herkunft:** Altenburg in Thüringen, frühes 19. Jahrhundert
 - **Aufwand:** L, 12 Tage
   - Regeln: Reizen, Skataufnahme, Handspiel, Null mit eigener Kartenreihenfolge, Spitzen, Schneider, Schwarz, Kontra und Re, Überreizen. Viele Sonderfälle, die Tests brauchen.

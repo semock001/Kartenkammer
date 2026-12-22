@@ -2,7 +2,7 @@
 import { h, fill } from '../dom.js';
 import { tr, tx } from '../i18n.js';
 import { read, write, saves } from '../store.js';
-import { defaultOptions, cleanOptions, playerCounts } from '../../core/runtime.js';
+import { defaultOptions, cleanOptions, playerCounts, roundChoices } from '../../core/runtime.js';
 import * as packs from '../packs.js';
 import { btn, sheet, chips, field, optionControls, levelMark, toggle, toast, errorText } from './common.js';
 
@@ -27,19 +27,30 @@ export function quickStart(app) {
   const m = packs.game(id).manifest; const counts = playerCounts(m); const old = read(`setup.${id}`, null); const players = counts.includes(old?.players) ? old.players : usual(counts);
   const known = packs.characters(id).map((c) => c.key); const crew = (old?.crew || []).filter((k) => known.includes(k)); while (crew.length < players - 1) crew.push(defaultCrew(id, 8).find((k) => !crew.includes(k)) || known[0]);
   const seats = [{ kind: 'human' }, ...crew.slice(0, players - 1).map((key) => { const c = packs.character(key); return { kind: 'ai', key, name: tx(c.name), level: c.level, pack: c.pack }; })];
-  app.playLocal({ gameId: id, seats, options: old ? cleanOptions(m, old.options) : defaultOptions(m), rounds: m.rounds?.choices?.includes(old?.rounds) ? old.rounds : m.rounds?.default || 1 });
+  app.playLocal({ gameId: id, seats, options: old ? cleanOptions(m, old.options) : defaultOptions(m), rounds: goodRounds(m, players, old?.rounds) });
+}
+
+/** Gemerkte Rundenzahl, wenn sie noch passt, sonst die übliche. */
+export function goodRounds(m, players, wish) { const r = roundChoices(m, players); return r.choices.includes(wish) ? wish : r.default; }
+/** Feld für die Rundenzahl. redraw(), wenn sich die Zahl der Sitze ändert. */
+export function roundsField(m, state) {
+  const box = h('div'); box.redraw = () => {
+    const { choices } = roundChoices(m, state.players); state.rounds = goodRounds(m, state.players, state.rounds);
+    fill(box, choices.length > 1 && field(tr('Runden', 'Rounds'), chips(choices.map((n) => ({ value: n, label: String(n) })), state.rounds, (n) => { state.rounds = n; })));
+  }; box.redraw(); return box;
 }
 
 export function openSetup(app, book, go) {
   const m = book.pack.manifest; const counts = playerCounts(m); const last = read(`setup.${book.id}`, null);
-  const state = { players: counts.includes(last?.players) ? last.players : usual(counts), rounds: m.rounds?.choices?.includes(last?.rounds) ? last.rounds : m.rounds?.default || 1, options: last ? cleanOptions(m, last.options) : defaultOptions(m), crew: last?.crew || [], ranked: false };
+  const state = { players: counts.includes(last?.players) ? last.players : usual(counts), rounds: last?.rounds, options: last ? cleanOptions(m, last.options) : defaultOptions(m), crew: last?.crew || [], ranked: false };
   const s = sheet(tr('Neue Partie', 'New game')); const opp = h('div.opponents');
   const crew = () => { const known = packs.characters(book.id).map((c) => c.key); state.crew = state.crew.filter((k) => known.includes(k)); const fallback = defaultCrew(book.id, 8).filter((k) => !state.crew.includes(k)); while (state.crew.length < state.players - 1) state.crew.push(fallback.shift() || known[0]); return state.crew.slice(0, state.players - 1); };
   const draw = () => fill(opp, crew().map((key, i) => { const c = packs.character(key); return h('button.opp', { type: 'button', 'aria-label': tr(`Gegner ${i + 1}: ${tx(c.name)}, ändern`, `Opponent ${i + 1}: ${tx(c.name)}, change`), onclick: async () => { const pick = await pickOpponent(book.id, key); if (pick) { const j = state.crew.indexOf(pick.key); if (j >= 0) state.crew[j] = key; state.crew[i] = pick.key; draw(); } } }, h('img.pix', { src: c.url, alt: '' }), h('b', tx(c.name)), levelMark(c.level), h('small', tr('Antippen zum Wechseln', 'Tap to change'))); }));
   draw();
-  if (counts.length > 1) s.body.append(field(tr('Spieler am Tisch', 'Players at the table'), chips(counts.map((n) => ({ value: n, label: String(n) })), state.players, (n) => { state.players = n; draw(); })));
+  const rounds = roundsField(m, state);
+  if (counts.length > 1) s.body.append(field(tr('Spieler am Tisch', 'Players at the table'), chips(counts.map((n) => ({ value: n, label: String(n) })), state.players, (n) => { state.players = n; draw(); rounds.redraw(); })));
   s.body.append(field(state.players > 2 ? tr('Deine Mitspieler', 'Your opponents') : tr('Dein Gegner', 'Your opponent'), opp));
-  if (m.rounds?.choices?.length > 1) s.body.append(field(tr('Runden', 'Rounds'), chips(m.rounds.choices.map((n) => ({ value: n, label: String(n) })), state.rounds, (n) => { state.rounds = n; })));
+  s.body.append(rounds);
   if (m.options?.length) { const more = h('div', { hidden: true }, optionControls(m, state.options)); const b = btn(tr('Hausregeln', 'House rules'), () => { more.hidden = !more.hidden; b.setAttribute('aria-expanded', String(!more.hidden)); }, 'muted small', { 'aria-expanded': 'false' }); s.body.append(h('div', b, more)); }
   if (!book.pack.imported && app.backend.state !== 'none') s.body.append(toggle(tr('Für die weltweite Bestenliste spielen', 'Play for the worldwide high scores'), false, (v) => { state.ranked = v; }, tr('Die Partie läuft dann auf dem Server. Den Tipp-Knopf gibt es dabei nicht.', 'The game then runs on the server. The hint button is off in this mode.')));
   const old = saves.get(book.id); if (old) s.body.append(h('p.note', tr(`Deine angefangene Partie (Runde ${old.snapshot?.round || 1}) wird damit beendet.`, `This ends the game you have in progress (round ${old.snapshot?.round || 1}).`)));

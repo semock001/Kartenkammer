@@ -43,7 +43,7 @@ Kartensets und Münzen brauchen nur Bilder. Ein Spiel ist eine einzige JavaScrip
 ## Mitmachen
 
 1. Paket bauen und mit `tools/pruefen.mjs` prüfen.
-2. Nach Änderungen an `packs/` oder `examples/`: `node tools/index.mjs && node tools/beispiele.mjs`.
+2. Nach jeder Änderung an der App oder an Paketen: `node tools/index.mjs && node tools/beispiele.mjs`. Das hält Paketliste, Offline-Dateien und Beispiel-ZIPs aktuell.
 3. `npm test`, dann einen Pull Request öffnen.
 
 Bitte nur Inhalte beitragen, an denen du die Rechte hast. Geschützte Marken und Figuren nehmen wir nicht auf.

@@ -11,7 +11,8 @@
     ],
     "category": "stich",
     "players": [
-      3
+      3,
+      4
     ],
     "cards": 32,
     "deck": {

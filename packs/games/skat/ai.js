@@ -985,5 +985,11 @@ export default (kit) => {
     }
   }
 
-  return { choose };
+  return {
+    choose(input) {
+      const s = input.sample();
+      if (!s.sits) return choose(input);
+      return choose({ ...input, seat: s.sits.indexOf(input.seat), sample: () => input.sample().inner });   // zu viert: siehe game.js
+    },
+  };
 };

@@ -8,7 +8,7 @@ import { theme } from '../backdrop.js';
 import { play } from '../audio.js';
 import { btn, sheet, chips, field, toggle, toast, errorText, optionControls, levelMark, confirmSheet } from './common.js';
 import { profileForm, openSettings } from './settings.js';
-import { pickOpponent } from './setup.js';
+import { pickOpponent, roundsField } from './setup.js';
 import { chatParts } from './chat.js';
 
 function noServer(app) {
@@ -68,9 +68,9 @@ function openCreate(app, gameId, enter) {
   const pass = h('input.input', { maxlength: '40', placeholder: tr('Leer lassen für einen offenen Tisch', 'Leave empty for an open table'), autocomplete: 'off', 'aria-label': tr('Passwort', 'Password'), oninput: () => { note(); } });
   const info = h('p.note'); const note = () => { info.textContent = pass.value || !st.listed ? tr('Private Runde: freier Text im Chat ist erlaubt.', 'Private table: free text in the chat is allowed.') : tr('Offene Runde: Im Chat gibt es nur fertige Sätze.', 'Open table: ready-made phrases only in the chat.'); };
   const draw = () => {
-    const m = games.find((g) => g.id === st.game); const counts = playerCounts(m); st.players = counts.includes(4) && !counts.includes(3) ? 4 : counts[0]; st.rounds = m.rounds?.default || 1; st.options = defaultOptions(m);
+    const m = games.find((g) => g.id === st.game); const counts = playerCounts(m); st.players = counts.includes(4) && !counts.includes(3) ? 4 : counts[0]; st.rounds = null; st.options = defaultOptions(m); const rounds = roundsField(m, st);
     const more = h('div', { hidden: true }, optionControls(m, st.options));
-    fill(rest, counts.length > 1 && field(tr('Plätze', 'Seats'), chips(counts.map((n) => ({ value: n, label: String(n) })), st.players, (n) => { st.players = n; })), m.rounds?.choices?.length > 1 && field(tr('Runden', 'Rounds'), chips(m.rounds.choices.map((n) => ({ value: n, label: String(n) })), st.rounds, (n) => { st.rounds = n; })), m.options?.length > 0 && h('div', btn(tr('Hausregeln', 'House rules'), () => { more.hidden = !more.hidden; }, 'muted small'), more));
+    fill(rest, counts.length > 1 && field(tr('Plätze', 'Seats'), chips(counts.map((n) => ({ value: n, label: String(n) })), st.players, (n) => { st.players = n; rounds.redraw(); })), rounds, m.options?.length > 0 && h('div', btn(tr('Hausregeln', 'House rules'), () => { more.hidden = !more.hidden; }, 'muted small'), more));
   };
   s.body.append(field(tr('Spiel', 'Game'), chips(games.map((g) => ({ value: g.id, label: tx(g.name) })), st.game, (v) => { st.game = v; draw(); })), field(tr('Name des Tischs', 'Table name'), name), field(tr('Passwort', 'Password'), pass), toggle(tr('In der Liste zeigen', 'Show in the list'), true, (v) => { st.listed = v; note(); }, tr('Ausgeschaltet kommt man nur mit dem Einladungscode herein.', 'When off, people can only join with the invite code.')), info, rest); draw(); note();
   s.footer(btn(tr('Eröffnen', 'Open'), () => { s.close(); enter(app.backend.createLobby({ name: name.value.trim() || undefined, game: st.game, players: st.players, options: st.options, rounds: st.rounds, password: pass.value || undefined, listed: st.listed })); }, 'gold big'));
@@ -88,9 +88,8 @@ export function lobbyRoom(app) {
   /** Runden und Hausregeln in Worten, damit auch Gäste wissen, was gespielt wird. */
   const ruleText = (l, m) => (m.options || []).map((o) => `${tx(o.label)}: ${o.type === 'toggle' ? (l.options[o.id] ? tr('an', 'on') : tr('aus', 'off')) : tx(o.choices.find((c) => c.value === l.options[o.id])?.label)}`).join(', ');
   const editRules = (l, m) => {
-    const st = { rounds: l.rounds, options: { ...l.options } }; const s = sheet(tr('Regeln am Tisch', 'Table rules'));
-    if (m.rounds?.choices?.length > 1) s.body.append(field(tr('Runden', 'Rounds'), chips(m.rounds.choices.map((n) => ({ value: n, label: String(n) })), st.rounds, (n) => { st.rounds = n; })));
-    s.body.append(...optionControls(m, st.options)); s.footer(btn(tr('Übernehmen', 'Apply'), async () => { try { await b.configLobby(st); s.close(); } catch (e) { toast(errorText(e), true); } }, 'gold'));
+    const st = { rounds: l.rounds, players: l.seats.length, options: { ...l.options } }; const s = sheet(tr('Regeln am Tisch', 'Table rules'));
+    s.body.append(roundsField(m, st), ...optionControls(m, st.options)); s.footer(btn(tr('Übernehmen', 'Apply'), async () => { try { await b.configLobby({ rounds: st.rounds, options: st.options }); s.close(); } catch (e) { toast(errorText(e), true); } }, 'gold'));
   };
   const draw = () => {
     const l = b.lobby; if (!l) return; const host = l.hostId === b.you.id; const m = manifest(); const link = `${location.origin}${location.pathname}#code=${l.code}`; const humans = l.seats.filter((x) => x.kind === 'human').length;

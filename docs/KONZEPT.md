@@ -155,7 +155,6 @@ Häkchen bedeuten: im Projekt vorhanden und beim Schreiben dieses Dokuments nach
 - [ ] Öffentlicher Server mit Sicherung und Überwachung
 - [ ] Rückmeldungen sammeln, die häufigsten Stolperstellen beheben
 - [ ] Einstiegshilfe je Spiel: erste Runde mit Erklärungen
-- [ ] Skat zu viert: Der Geber setzt aus, abgerechnet wird nach Seeger-Fabian
 
 ### Phase 3: Das Regal füllen
 

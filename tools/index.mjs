@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-/* Baut packs/index.json: alle mitgelieferten Pakete samt Beschreibung. Nach jeder Änderung an packs/ ausführen. */
+/* Baut packs/index.json, precache.json und den Stand in sw.js. Vor jeder Veröffentlichung ausführen. */
 import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { validateManifest } from '../core/runtime.js';
 
 const root = new URL('../packs/', import.meta.url);
@@ -28,4 +29,9 @@ async function walk(dir) {
 }
 for (const dir of ['app/', 'assets/', 'catalog/', 'core/', 'packs/']) await walk(dir);
 await writeFile(new URL('precache.json', base), JSON.stringify(files, null, 0) + '\n');
-console.log(`${files.length} Dateien für den Offline-Betrieb`);
+// Neuer Stand, neuer Speichername: So holen Geräte neue Spiele auch für den Offline-Betrieb nach.
+const hash = createHash('sha256');
+for (const f of files) hash.update(f).update(await readFile(new URL(f, base)));
+const sw = new URL('sw.js', base); const id = hash.digest('hex').slice(0, 10);
+await writeFile(sw, (await readFile(sw, 'utf8')).replace(/kartenkammer-[\w]+/, `kartenkammer-${id}`));
+console.log(`${files.length} Dateien für den Offline-Betrieb, Stand ${id}`);
