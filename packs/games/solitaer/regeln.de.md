@@ -1,4 +1,4 @@
-Die bekannteste Patience der Welt. Du spielst allein gegen die Ordnung der Karten.
+Die bekannteste Patience der Welt, auch Klondike genannt. Du spielst allein gegen die Ordnung der Karten.
 
 ## Ziel
 

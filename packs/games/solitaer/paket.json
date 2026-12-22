@@ -4,8 +4,8 @@
   "id": "solitaer",
   "version": "1.0.0",
   "name": {
-    "de": "Solitär (Klondike)",
-    "en": "Klondike Solitaire"
+    "de": "Solitär",
+    "en": "Solitaire"
   },
   "author": "semock001",
   "license": "AGPL-3.0-only",

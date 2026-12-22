@@ -1,4 +1,4 @@
-The best-known patience in the world. It is just you against the order of the cards.
+The best-known patience in the world, also called Klondike. It is just you against the order of the cards.
 
 ## Goal
 
