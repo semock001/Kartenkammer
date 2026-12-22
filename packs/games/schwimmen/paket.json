@@ -3,7 +3,7 @@
   "kind": "game",
   "id": "schwimmen",
   "version": "1.0.0",
-  "name": { "de": "Schwimmen", "en": "Thirty-One (Schwimmen)" },
+  "name": { "de": "Schwimmen", "en": "Thirty-One" },
   "author": "semock001",
   "license": "CC0-1.0",
   "entry": "game.js",

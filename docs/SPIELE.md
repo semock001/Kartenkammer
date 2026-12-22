@@ -255,7 +255,7 @@ Drei Karten, drei Leben und die Kunst, rechtzeitig zuzumachen.
 
 - **Stand:** spielbar
 - **Art:** Sammelspiel
-- **Englisch:** Thirty-One (Schwimmen)
+- **Englisch:** Thirty-One
 - **Auch bekannt als oder nah verwandt:** Einunddreißig, Schnauz, Knack
 - **Karten:** 32
 - **Blatt:** 32 Blatt (7 bis Ass), französisch oder deutsch
