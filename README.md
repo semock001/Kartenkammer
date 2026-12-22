@@ -42,7 +42,7 @@ Kartensets und Münzen brauchen nur Bilder. Ein Spiel ist eine einzige JavaScrip
 | `catalog/` | die 50 Spiele im Regal, fertige Chatsätze |
 | `examples/` | Beispielpakete |
 | `tools/` | Prüfwerkzeug, Paketindex, Grafik-Skripte |
-| `docs/` | [Konzept](docs/KONZEPT.md), [alle 50 Spiele mit Aufwand](docs/SPIELE.md), [Protokoll](docs/PROTOKOLL.md), [Umstieg auf Firebase](docs/FIREBASE.md) |
+| `docs/` | [Konzept](docs/KONZEPT.md), [alle 50 Spiele mit Aufwand](docs/SPIELE.md), [alle Hausregeln](docs/HAUSREGELN.md), [Protokoll](docs/PROTOKOLL.md), [Umstieg auf Firebase](docs/FIREBASE.md) |
 
 ## Mitmachen
 

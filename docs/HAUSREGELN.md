@@ -1,0 +1,428 @@
+<!-- Erzeugt von tools/hausregeln-doku.mjs aus catalog/hausregeln.json. Nicht von Hand ändern. -->
+
+# Hausregeln
+
+Alle Hausregeln, die wir für unsere 20 Spiele kennen und die sich als Einstellung einbauen lassen. 55 von 245 gibt es schon, sie sind mit ✔ markiert. Die übrigen 190 sind Vorschläge.
+
+Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die Nummern bleiben gleich, neue Regeln kommen immer unten dazu.
+
+**Verbreitung** ist unsere Einschätzung, gezählt hat das niemand. **Aufwand** heißt:
+
+- **klein:** Regel, Schalter, Texte und Test. Die KI spielt fast unverändert weiter.
+- **mittel:** Dazu neue Knöpfe oder Anzeigen, oder die KI muss etwas Neues abwägen.
+- **groß:** Ein neuer Spielabschnitt mit eigenen Entscheidungen, auch für die KI.
+
+## Überblick
+
+| Spiel | eingebaut | offen | davon klein |
+|---|---:|---:|---:|
+| [Skat](#skat) | 3 | 12 | 7 |
+| [Mau-Mau](#mau-mau) | 2 | 16 | 12 |
+| [Rommé](#romme) | 5 | 17 | 14 |
+| [Solitär](#solitaer) | 2 | 5 | 3 |
+| [Doppelkopf](#doppelkopf) | 6 | 17 | 11 |
+| [Schafkopf](#schafkopf) | 5 | 11 | 4 |
+| [Canasta](#canasta) | 0 | 13 | 8 |
+| [Schwimmen](#schwimmen) | 2 | 11 | 9 |
+| [Blackjack](#blackjack) | 4 | 8 | 7 |
+| [Präsident](#praesident) | 4 | 10 | 6 |
+| [Bauernskat](#offiziersskat) | 2 | 5 | 3 |
+| [Spider](#spider) | 1 | 4 | 3 |
+| [Schnapsen](#schnapsen) | 2 | 7 | 5 |
+| [Lügen](#luegen) | 3 | 8 | 3 |
+| [Sechsundsechzig](#sechsundsechzig) | 3 | 5 | 3 |
+| [Gin Rommé](#gin-rummy) | 2 | 9 | 7 |
+| [FreeCell](#freecell) | 3 | 4 | 0 |
+| [Hearts](#hearts) | 0 | 16 | 13 |
+| [Siebzehn und Vier](#siebzehn-und-vier) | 4 | 8 | 6 |
+| [Pyramide](#pyramide) | 2 | 4 | 0 |
+
+## Womit wir anfangen würden
+
+| Spiel | Nr. | Hausregel | Aufwand | Warum |
+|---|---:|---|---|---|
+| Rommé | 9 | Joker sofort legen | klein | Vielerorts die Normalregel. Zusammen mit „Letzte Karte abwerfen“ und „Zahl der Joker“ passt Rommé dann an die meisten Küchentische. |
+| Rommé | 11 | Letzte Karte abwerfen | klein | Kleine Änderung, große Wirkung auf den Schluss. |
+| Rommé | 6 | Klopfen auch ohne Nutzen | klein | Macht das Klopfen so, wie viele es vom Tisch kennen. |
+| Mau-Mau | 3 | Mau selbst ansagen | mittel | Das Vergessen ist für viele der halbe Spaß. |
+| Mau-Mau | 4 | Neun dreht die Richtung | klein | Mit „Bube auf Bube“ zusammen die häufigste Schulhofregel. |
+| Mau-Mau | 5 | Bube auf Bube | klein | Darüber streitet jede Runde. Besser, man kann es einstellen. |
+| Schwimmen | 3 | Alle drei tauschen heißt klopfen | klein | Verändert das Spiel spürbar und kostet kaum Aufwand. |
+| Schwimmen | 4 | Klopfen erst ab der zweiten Runde | klein | Verhindert, dass ein Blatt vorbei ist, bevor alle dran waren. |
+| Präsident | 6 | Gleicher Wert setzt aus | klein | Schnell gebaut, und jede Runde läuft anders. |
+| Präsident | 7 | Nicht mit der Zwei enden | klein | Verbreitet, und das Ende wird spannender. |
+| Doppelkopf | 8 | Schmeißen | klein | Erspart hoffnungslose Blätter. |
+| Doppelkopf | 7 | Armut | groß | Sehr verbreitet, aber auch die aufwendigste Regel hier: ein neuer Spielabschnitt und neue Entscheidungen für die KI. |
+| Skat | 4 | Schieberamsch | mittel | Für viele Runden gehört das Schieben zum Ramsch dazu. |
+| Skat | 5 | Bockrunden | mittel | Gibt es bei Doppelkopf schon, die Technik ist also da. |
+| Schafkopf | 6 | Farbwenz | mittel | Baut auf Wenz und Geier auf. Neu ist vor allem, wie die KI das Blatt einschätzt. |
+| Blackjack | 7 | Europäische Bank | klein | In Europa die übliche Form. |
+
+<a id="skat"></a>
+## Skat
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Abrechnung | Seeger-Fabian, klassisch oder nur Spielwerte. | häufig | ✔ einstellbar, Vorgabe: Turnier (Seeger-Fabian) |
+| 2 | Ramsch | Passen alle, will niemand Augen haben. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 3 | Kontra und Re | Der Spielwert verdoppelt sich, auf Wunsch zweimal. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 4 | Schieberamsch | Beim Ramsch geht der Skat reihum. Wer ihn ungesehen weitergibt, verdoppelt. | häufig | offen, mittel |
+| 5 | Bockrunden | Nach besonderen Spielen, etwa 60 zu 60 oder einem gewonnenen Kontra, zählt eine Runde doppelt. | häufig | offen, mittel |
+| 6 | Ramschrunden | Nach jeder Bockrunde kommt eine Runde Pflicht-Ramsch. | öfter | offen, klein |
+| 7 | Grand Hand im Ramsch | Mit einem starken Blatt darf man den Ramsch abwenden. | öfter | offen, klein |
+| 8 | Hirsch und Bock | Nach Re darf noch zweimal verdoppelt werden. | öfter | offen, klein |
+| 9 | Kontra nur mit Reizung | Wer 18 nicht gehalten hat, darf kein Kontra sagen. | öfter | offen, klein |
+| 10 | Bierlachs | Gespielt wird, bis der Erste 301 Minuspunkte hat. | häufig | offen, klein |
+| 11 | Spitze | Der letzte Stich geht an die Trumpf-Sieben. Wer das ansagt und schafft, bekommt eine Stufe mehr. | öfter | offen, mittel |
+| 12 | Schenken | Die Gegenspieler dürfen aufgeben, wenn nichts mehr zu holen ist. | öfter | offen, mittel |
+| 13 | Revolution | Null ouvert Hand, bei dem die Gegner ihre Karten untereinander tauschen dürfen. | selten | offen, mittel |
+| 14 | Grand zählt 20 | So war es vor den 1930er-Jahren. Heute sind es 24. | selten | offen, klein |
+| 15 | Verlorenes Handspiel einfach | Alte Regel: Nur verlorene Spiele mit Skat zählen doppelt. | selten | offen, klein |
+
+<a id="mau-mau"></a>
+## Mau-Mau
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Sieben auf Sieben | Wer eine Sieben hat, gibt die Strafe weiter, und sie wächst um zwei Karten. | häufig | ✔ einstellbar, Vorgabe: an |
+| 2 | Karten zu Beginn | Fünf oder sechs Karten für jeden. | öfter | ✔ einstellbar, Vorgabe: 5 |
+| 3 | Mau selbst ansagen | Wer „Mau“ bei der vorletzten Karte vergisst, zieht Strafkarten. Heute ruft das Spiel von selbst. | häufig | offen, mittel |
+| 4 | Neun dreht die Richtung | Nach einer Neun geht es andersherum weiter. In manchen Runden macht das der König oder das Ass. | häufig | offen, klein |
+| 5 | Bube auf Bube | Ein Bube darf auch auf einen Buben. Heute gilt „Bube auf Bube stinkt“. | häufig | offen, klein |
+| 6 | Acht auf Acht | Wer aussetzen soll und selbst eine Acht hat, gibt das Aussetzen weiter. | öfter | offen, klein |
+| 7 | Bis zum Letzten spielen | Die Runde läuft weiter, bis nur noch einer Karten hat. Punkte gibt es nach Platz. | öfter | offen, klein |
+| 8 | Nicht mit einem Buben enden | Ein Bube darf nicht die letzte Karte sein. | öfter | offen, klein |
+| 9 | Mau-Mau mit Bube zählt doppelt | Ist die letzte Karte ein Bube, bekommt der Sieger doppelte Punkte. | öfter | offen, klein |
+| 10 | Ziehen, bis es passt | Wer nicht legen kann, zieht so lange, bis er kann. Heute ist es eine Karte. | öfter | offen, klein |
+| 11 | Nach dem Ziehen ist Schluss | Die eben gezogene Karte darf erst im nächsten Zug fallen. | öfter | offen, klein |
+| 12 | Nach der Strafe legen | Wer Strafkarten gezogen hat, darf danach noch eine Karte legen. | öfter | offen, klein |
+| 13 | Mehrere gleiche auf einmal | Karten mit gleichem Wert dürfen zusammen fallen. | öfter | offen, mittel |
+| 14 | Ass: noch einmal | Wer ein Ass legt, ist gleich noch einmal dran. | selten | offen, klein |
+| 15 | Strafkönig | Ein bestimmter König, oft der Herz-König, lässt den Nächsten vier oder fünf Karten ziehen. | selten | offen, klein |
+| 16 | Neun passt immer | Die Neun darf auf jede Karte. | selten | offen, klein |
+| 17 | Zwei Kartenspiele | Mit 64 Karten spielen bis zu acht Leute. | öfter | offen, mittel |
+| 18 | Reinwerfen | Wer genau dieselbe Karte hat wie die oberste, wirft sie sofort dazu, auch außer der Reihe. Braucht zwei Kartenspiele. | selten | offen, groß |
+
+<a id="romme"></a>
+## Rommé
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Punkte der ersten Auslage | Ohne Grenze, 30 oder 40 Punkte. | häufig | ✔ einstellbar, Vorgabe: 40 Punkte |
+| 2 | Klopfen | Will der Nächste die offene Karte nicht, dürfen die anderen sie nehmen und ziehen eine Strafkarte. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 3 | Ablage immer frei | Die offene Karte darf jeder nehmen, auch vor der ersten Auslage. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 4 | Joker tauschen | Wer die echte Karte hat, holt sich dafür den Joker vom Tisch. | häufig | ✔ einstellbar, Vorgabe: an |
+| 5 | Hand-Rommé zählt doppelt | Alles in einem Zug abgelegt, das verdoppelt die Punkte. | häufig | ✔ einstellbar, Vorgabe: an |
+| 6 | Klopfen auch ohne Nutzen | Das Spiel fragt immer, nicht nur, wenn die Karte sofort hilft. | öfter | offen, klein |
+| 7 | Klopfen erst nach der Auslage | Nur wer schon ausgelegt hat, darf klopfen. | öfter | offen, klein |
+| 8 | Klopfen begrenzen | Höchstens dreimal je Runde, oder zwei Strafkarten statt einer. | selten | offen, klein |
+| 9 | Joker sofort legen | Ein getauschter Joker muss im selben Zug wieder auf den Tisch. Heute darfst du ihn behalten. | häufig | offen, klein |
+| 10 | Erste Auslage ohne Joker | In der ersten Auslage sind nur echte Karten erlaubt. | öfter | offen, klein |
+| 11 | Letzte Karte abwerfen | Zum Schluss muss eine Karte auf die Ablage. Heute ist beides erlaubt. | häufig | offen, klein |
+| 12 | Zahl der Joker | Zwei, vier oder sechs. Heute sind es sechs. | häufig | offen, klein |
+| 13 | Keine zwei Joker nebeneinander | In einer Reihe muss zwischen zwei Jokern eine echte Karte liegen. | öfter | offen, klein |
+| 14 | Um die Ecke | König, Ass, Zwei gilt als Reihe. | öfter | offen, klein |
+| 15 | Erst ab der zweiten Runde auslegen | Im ersten Zug darf niemand auslegen. | öfter | offen, klein |
+| 16 | Joker auf der Hand kostet mehr | 25, 40 oder 50 Punkte statt 20. | öfter | offen, klein |
+| 17 | Spiel bis 500 | Gespielt wird bis zu einem Punktestand statt über feste Runden. | öfter | offen, klein |
+| 18 | Nur Minuspunkte | Der Sieger bekommt nichts, alle anderen verlieren den Wert ihrer Hand. | öfter | offen, klein |
+| 19 | Der Erste bekommt 14 Karten | Er wirft gleich eine ab, ohne zu ziehen. | öfter | offen, klein |
+| 20 | Zweien als Joker | Alle Zweien ersetzen jede Karte, wie bei Canasta. | selten | offen, mittel |
+| 21 | Tief in die Ablage greifen | Du darfst eine tiefere Karte nehmen, musst aber alles darüber mitnehmen. | selten | offen, mittel |
+| 22 | Räuber-Rommé | Kombinationen auf dem Tisch dürfen umgebaut werden, solange am Ende alles stimmt. | öfter | offen, groß |
+
+<a id="solitaer"></a>
+## Solitär
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Vom Stapel aufdecken | Eine oder drei Karten. | häufig | ✔ einstellbar, Vorgabe: eine Karte |
+| 2 | Nur lösbare Spiele | Jedes gegebene Spiel hat sicher einen Weg. | selten | ✔ einstellbar, Vorgabe: an |
+| 3 | Durchgänge begrenzen | Ein- oder dreimal durch den Stapel. Heute beliebig oft. | häufig | offen, klein |
+| 4 | Vegas-Wertung | Das Spiel kostet 52 Spielmünzen, jede abgelegte Karte bringt fünf. | häufig | offen, klein |
+| 5 | Auf Zeit | Schnelles Spielen bringt mehr Punkte. | häufig | offen, mittel |
+| 6 | Nichts zurückholen | Abgelegte Karten bleiben auf den Ablagen. | öfter | offen, klein |
+| 7 | Leere Reihe für jede Karte | Nicht nur Könige dürfen hinein. Der Löser muss das mitlernen. | öfter | offen, mittel |
+
+<a id="doppelkopf"></a>
+## Doppelkopf
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Mit Neunen | 48 oder 40 Karten. | häufig | ✔ einstellbar, Vorgabe: an |
+| 2 | Dullen | Die Herz-Zehnen sind die höchsten Trümpfe. | häufig | ✔ einstellbar, Vorgabe: an |
+| 3 | Zweite Dulle schlägt die erste | Liegen beide in einem Stich, gewinnt die zweite. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 4 | Schweinchen | Wer beide Füchse hat, besitzt die höchsten Trümpfe. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 5 | Karlchen | Ein Punkt, wenn dein Kreuz-Bube den letzten Stich gewinnt. | häufig | ✔ einstellbar, Vorgabe: an |
+| 6 | Bockrunden | Nach besonderen Spielen zählt eine Runde doppelt. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 7 | Armut | Wer höchstens drei Trümpfe hat, bietet sie an. Wer sie nimmt, wird sein Partner. | häufig | offen, groß |
+| 8 | Schmeißen | Neu geben bei fünf Neunen, fünf Königen oder einem Fuchs als höchstem Trumpf. | häufig | offen, klein |
+| 9 | Re und Kontra verdoppeln | Die Ansage verdoppelt das Spiel, statt zwei Punkte zu bringen. | häufig | offen, klein |
+| 10 | Pflichtsolo | Jeder muss in der Partie einmal allein spielen. So ist es auch im Turnier. | häufig | offen, mittel |
+| 11 | Superschweinchen | Beide Karo-Neunen stehen über den Schweinchen, wenn die gefallen sind. | öfter | offen, klein |
+| 12 | Karlchen fangen | Ein Punkt, wenn der letzte Stich einen gegnerischen Kreuz-Buben enthält. | öfter | offen, klein |
+| 13 | Fuchs am End | Ein Punkt, wenn ein Fuchs den letzten Stich gewinnt. | öfter | offen, klein |
+| 14 | Dulle fangen | Ein Punkt für eine gefangene Herz-Zehn. Nur sinnvoll, wenn die zweite die erste schlägt. | selten | offen, klein |
+| 15 | Im letzten Stich gilt die erste Dulle | Eine Ausnahme von der Regel mit der zweiten Dulle. | öfter | offen, klein |
+| 16 | Wann gibt es Bock? | Auswahl der Anlässe: Herzstich, 120 zu 120, verlorene Ansage, Spiel mit null Punkten. | häufig | offen, klein |
+| 17 | Klärungsstich | Bei der Hochzeit wählt der Ansager: erster fremder Stich, erster Trumpf- oder erster Fehlstich. | öfter | offen, mittel |
+| 18 | Königssolo | Nur die Könige sind Trumpf. | öfter | offen, mittel |
+| 19 | Pflichtansage | Bringt der erste Stich 30 Augen oder mehr, muss der Gewinner ansagen. | öfter | offen, klein |
+| 20 | Feigheit | Wer sehr hoch gewinnt und nichts angesagt hat, verliert das Spiel. | öfter | offen, klein |
+| 21 | Genscher | Wer beide Karo-Könige hat, darf sich einen neuen Partner suchen. | selten | offen, mittel |
+| 22 | Schwarze Sau | Sagt niemand etwas an, spielt allein, wer die zweite Pik-Dame bekommt. | selten | offen, groß |
+| 23 | Zu fünft | Der Geber setzt aus. | öfter | offen, klein |
+
+<a id="schafkopf"></a>
+## Schafkopf
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Alle sagen „weiter“ | Neu geben, Ramsch oder Muss-Spiel. | häufig | ✔ einstellbar, Vorgabe: Neu geben |
+| 2 | Stoß und Re | Der Wert verdoppelt sich, auf Wunsch zweimal. | häufig | ✔ einstellbar, Vorgabe: an |
+| 3 | Legen | Nach den ersten vier Karten darfst du verdoppeln. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 4 | Geier | Nur die Ober sind Trumpf. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 5 | Kurze Karte | 24 Karten, sechs für jeden. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 6 | Farbwenz | Die Unter und eine Farbe sind Trumpf. | häufig | offen, mittel |
+| 7 | Tarif | Was Rufspiel, Solo, Schneider und Laufende wert sind, zum Beispiel 10, 20 und 50. Heute gilt 1 zu 5. | häufig | offen, klein |
+| 8 | Stock | Sagen alle „weiter“, zahlt jeder in einen Topf. Der nächste Rufspieler gewinnt ihn oder verdoppelt ihn. | häufig | offen, mittel |
+| 9 | Bettel | Ohne Trumpf und ohne einen einzigen Stich. | öfter | offen, mittel |
+| 10 | Hochzeit | Wer nur einen Trumpf hat, bietet ihn an und tauscht dafür eine Karte. | öfter | offen, groß |
+| 11 | Farbgeier | Die Ober und eine Farbe sind Trumpf. | selten | offen, mittel |
+| 12 | Bockrunden | Nach einem Solo, das verloren ging, zählen vier Spiele doppelt. | öfter | offen, klein |
+| 13 | Ohne Laufende | Sie bringen nichts extra. Dadurch entscheidet das Glück beim Geben weniger. | öfter | offen, klein |
+| 14 | Blind legen | Wer verdoppelt, bevor er eine Karte gesehen hat, vervierfacht. | selten | offen, klein |
+| 15 | Kreuzrunde | Zwei offen gegebene Asse bestimmen die Partner. | selten | offen, mittel |
+| 16 | Zu dritt oder zu zweit | Mit weniger Karten und ohne Rufspiel. | selten | offen, mittel |
+
+<a id="canasta"></a>
+## Canasta
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Gespielt wird bis | 5000 Punkte oder für kürzere Partien weniger. | häufig | offen, klein |
+| 2 | Paket immer gefroren | Das Paket gibt es nur mit zwei passenden Karten aus der Hand. | häufig | offen, klein |
+| 3 | Canastas zum Schlussmachen | Eins oder zwei. Zu zweit sind zwei üblich. | häufig | offen, klein |
+| 4 | Partner fragen | „Darf ich ausmachen?“ Die Antwort des Partners gilt. | öfter | offen, mittel |
+| 5 | Joker-Canasta | Sieben Joker und Zweien sind ein eigenes Canasta und bringen 1000 oder 2000 Punkte. | häufig | offen, klein |
+| 6 | Eine oder zwei Karten ziehen | Zu zweit und zu dritt sind zwei üblich. | öfter | offen, klein |
+| 7 | Kein Paket für fertige Canastas | Liegt das Canasta schon, holt dir dieser Wert das Paket nicht. | öfter | offen, klein |
+| 8 | Rote Dreien erst mit Canasta | Ohne eigenes Canasta zählen sie minus. | öfter | offen, klein |
+| 9 | Schwarze Dreien kosten | Auf der Hand zählen sie am Ende 50 oder 100 Minuspunkte. | selten | offen, klein |
+| 10 | Samba | Drei Kartenspiele, und Reihen aus sieben Karten einer Farbe zählen auch. | öfter | offen, groß |
+| 11 | Hand and Foot | Jeder hat zwei Blätter und spielt sie nacheinander. Fast ein eigenes Buch. | öfter | offen, groß |
+| 12 | Zu sechst | Drei Paare oder zwei Dreierteams mit drei Kartenspielen. | öfter | offen, mittel |
+| 13 | Zu dritt: Einer gegen zwei | Wer zuerst das Paket nimmt, spielt allein. | selten | offen, mittel |
+
+<a id="schwimmen"></a>
+## Schwimmen
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Zahl der Leben | Eins, zwei, drei oder fünf. | häufig | ✔ einstellbar, Vorgabe: 3 |
+| 2 | Geber hat die Wahl | Er behält sein Blatt oder nimmt ungesehen das andere. | häufig | ✔ einstellbar, Vorgabe: an |
+| 3 | Alle drei tauschen heißt klopfen | Wer alle drei Karten nimmt, beendet damit die Runde: Die anderen sind noch einmal dran. | häufig | offen, klein |
+| 4 | Klopfen erst ab der zweiten Runde | Im ersten Umlauf darf niemand klopfen. | häufig | offen, klein |
+| 5 | Ohne 30½ | Drei Gleiche zählen nichts, nur Farben zählen. | öfter | offen, klein |
+| 6 | Farbe entscheidet Gleichstand | Kreuz vor Pik vor Herz vor Karo. Dann verliert immer nur einer. | öfter | offen, klein |
+| 7 | Falsch geklopft kostet doppelt | Wer klopft und selbst das kleinste Blatt hat, verliert zwei Leben. | öfter | offen, klein |
+| 8 | Feuer im ersten Blatt | Drei Asse direkt beim Geben kosten alle anderen zwei Leben. | selten | offen, klein |
+| 9 | Kein Schieben | Du musst tauschen oder klopfen. | selten | offen, klein |
+| 10 | Alle drei tauschen verboten | Es geht immer nur eine Karte. | selten | offen, klein |
+| 11 | Ohne Schwimmen | Wer sein letztes Leben verliert, ist sofort raus. | selten | offen, klein |
+| 12 | Größeres Blatt | Mit 52 Karten spielen mehr als acht Leute. | öfter | offen, mittel |
+| 13 | Bis 41 | Vier Karten auf der Hand und vier auf dem Tisch. | selten | offen, mittel |
+
+<a id="blackjack"></a>
+## Blackjack
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Spielmünzen zu Beginn | 50, 100 oder 200. | selten | ✔ einstellbar, Vorgabe: 100 |
+| 2 | Bank zieht bei Soft 17 | Mit Ass und Sechs nimmt die Bank noch eine Karte. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 3 | Aufgeben | Du verlierst nur den halben Einsatz. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 4 | Versicherung | Eine Nebenwette darauf, dass die Bank Blackjack hat. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 5 | Auszahlung 6 zu 5 | Ein Blackjack bringt weniger als 3 zu 2. Schlechter für dich, in Casinos aber häufig. | häufig | offen, klein |
+| 6 | Zahl der Kartenspiele | Eins, zwei, sechs oder acht. | häufig | offen, klein |
+| 7 | Europäische Bank | Die Bank nimmt ihre zweite Karte erst am Schluss. Verdoppeln und Teilen werden riskanter. | häufig | offen, klein |
+| 8 | Verdoppeln nur mit 9 bis 11 | Sonst ist es gesperrt. | öfter | offen, klein |
+| 9 | Kein Verdoppeln nach dem Teilen | Heute ist es erlaubt. | öfter | offen, klein |
+| 10 | Geteilte Asse weiterspielen | Mehr als eine Karte je Ass, auch noch einmal teilen. | öfter | offen, klein |
+| 11 | Fünf Karten gewinnen | Wer mit fünf Karten nicht über 21 ist, gewinnt sofort. | öfter | offen, klein |
+| 12 | Nebenwetten | Zum Beispiel auf ein Paar in den ersten zwei Karten. | selten | offen, mittel |
+
+<a id="praesident"></a>
+## Präsident
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Karten tauschen | Die Unteren geben ihre besten Karten nach oben. | häufig | ✔ einstellbar, Vorgabe: an |
+| 2 | Wer beginnt die nächste Runde? | Der Bettler oder der Präsident. | öfter | ✔ einstellbar, Vorgabe: der Bettler |
+| 3 | Vier gleiche Karten | Sie räumen ab, lösen eine Revolution aus oder zählen normal. | häufig | ✔ einstellbar, Vorgabe: räumen ab |
+| 4 | Wer passt … | Raus bis zum nächsten Stapel, oder später wieder dabei. | häufig | ✔ einstellbar, Vorgabe: ist für diesen Stapel raus |
+| 5 | Zwei räumt ab | Auf eine Zwei legt niemand mehr, der Stapel ist sofort weg. | häufig | offen, klein |
+| 6 | Gleicher Wert setzt aus | Du darfst denselben Wert legen. Dann ist der Nächste nicht dran. | häufig | offen, klein |
+| 7 | Nicht mit der Zwei enden | Wer mit der höchsten Karte fertig wird, ist der neue Bettler. | häufig | offen, klein |
+| 8 | Mit Jokern | Zwei Joker sind die höchsten Karten oder ersetzen jede andere. | häufig | offen, mittel |
+| 9 | Acht räumt ab | Jede Acht beendet den Stapel sofort. | öfter | offen, klein |
+| 10 | Reihen legen | Drei oder mehr aufeinanderfolgende Karten einer Farbe sind ein eigener Zug. | öfter | offen, groß |
+| 11 | Mehr Karten tauschen | Drei statt zwei, in großen Runden auch für die Plätze dazwischen. | öfter | offen, klein |
+| 12 | Gestürzter Präsident | Wird der Präsident nicht wieder Erster, fällt er ganz nach unten. | selten | offen, klein |
+| 13 | Paar schlägt Einzelkarte | Mehr Karten schlagen weniger, egal wie hoch. | selten | offen, mittel |
+| 14 | Zwei Kartenspiele | Für acht und mehr Spieler. | öfter | offen, mittel |
+
+<a id="offiziersskat"></a>
+## Bauernskat
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Kontra und Re | Beide dürfen den Wert verdoppeln. | öfter | ✔ einstellbar, Vorgabe: an |
+| 2 | Abrechnung | Skatwerte oder einfach 1, 2 oder 3 Punkte. | häufig | ✔ einstellbar, Vorgabe: Skatwerte |
+| 3 | Trumpf nach allen offenen Karten | Der Ansager sieht alle acht statt nur vier. | häufig | offen, klein |
+| 4 | Augen als Punkte | Aufgeschrieben wird, wie viele Augen jeder geholt hat. | öfter | offen, klein |
+| 5 | Mit Handkarten | Ein Teil der Karten bleibt auf der Hand, nur der Rest liegt auf dem Tisch. | öfter | offen, mittel |
+| 6 | Null | Wer es ansagt, darf keinen Stich machen. | selten | offen, mittel |
+| 7 | Trumpf aufdecken statt ansagen | Die Farbe einer umgedrehten Karte ist Trumpf. | selten | offen, klein |
+
+<a id="spider"></a>
+## Spider
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Farben im Spiel | Eine, zwei oder vier. | häufig | ✔ einstellbar, Vorgabe: eine, leicht |
+| 2 | Geben trotz leerer Reihe | Neue Karten kommen auch, wenn eine Reihe leer ist. | häufig | offen, klein |
+| 3 | Fertige Folgen selbst abräumen | Du entscheidest, wann eine Folge den Tisch verlässt. | selten | offen, klein |
+| 4 | Lockeres Spider | Folgen lassen sich auch mit gemischten Farben bewegen. | öfter | offen, klein |
+| 5 | Kleines Spider | Nur ein Kartenspiel und sieben Reihen. | selten | offen, mittel |
+
+<a id="schnapsen"></a>
+## Schnapsen
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Gespielt wird bis | 3, 7 oder 11 Punkte. | häufig | ✔ einstellbar, Vorgabe: 7 Punkte |
+| 2 | Augen selbst zählen | Der Tisch zeigt nichts an, du meldest die 66 selbst. | häufig | ✔ einstellbar, Vorgabe: der Tisch |
+| 3 | Scharfes Schnapsen | Mehrere Regeln zusammen: Zudrehen, Tauschen und Ansagen erst mit eigenem Stich, kein Zudrehen bei zwei Karten, Paare nur mit dem König. | häufig | offen, klein |
+| 4 | Schneider-Bummerl | Wer ohne eigenen Punkt verliert, bekommt zwei Bummerl. | häufig | offen, klein |
+| 5 | Zudrehen: am Ende zählen | Für die Wertung zählen auch Stiche nach dem Zudrehen. Heute gilt der Stand beim Zudrehen. | öfter | offen, klein |
+| 6 | Von sieben herunter zählen | Beide starten bei sieben, wer null erreicht, gewinnt. Ändert nur die Anzeige. | öfter | offen, klein |
+| 7 | Falsch gemeldet | Kostet je nach Stand einen bis drei Punkte statt immer zwei. | selten | offen, klein |
+| 8 | Zu dritt mit Talon | Einer spielt gegen zwei und darf Karten aus dem Talon holen. | selten | offen, groß |
+| 9 | Bauernschnapsen | Zu viert in zwei Paaren, mit Bettler, Gang und Schnapser. Fast ein eigenes Buch. | häufig | offen, groß |
+
+<a id="luegen"></a>
+## Lügen
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Karten im Spiel | Passend zur Zahl der Spieler, 32 oder 52. | öfter | ✔ einstellbar, Vorgabe: Passend |
+| 2 | Wer darf zweifeln? | Nur der Nächste oder alle. | häufig | ✔ einstellbar, Vorgabe: Der Nächste |
+| 3 | Vierlinge ablegen | Alle vier Karten eines Werts dürfen aus dem Spiel. | häufig | ✔ einstellbar, Vorgabe: an |
+| 4 | Nur eine Karte prüfen | Der Zweifler sucht sich eine der gelegten Karten aus. Nur die zählt. | öfter | offen, mittel |
+| 5 | Aufsteigend ansagen | Jeder muss den nächsthöheren Wert behaupten. So ist es bei „Cheat“ üblich. | öfter | offen, mittel |
+| 6 | Nachbarwerte erlaubt | Einen Wert höher oder tiefer als die letzte Ansage. | selten | offen, mittel |
+| 7 | Asse sind tabu | Asse darf niemand ansagen und niemand als Vierling ablegen. Wer sie hat, muss sie hineinschmuggeln. | öfter | offen, klein |
+| 8 | Immer nur eine Karte | Pro Zug fällt genau eine Karte. | öfter | offen, klein |
+| 9 | Letzte Karte muss stimmen | Zum Schluss darf niemand mehr lügen. | selten | offen, klein |
+| 10 | Mehr legen als gesagt | Du darfst heimlich eine Karte mehr dazulegen. Fliegt es auf, nimmst du den Stapel. | selten | offen, mittel |
+| 11 | Mit Jokern | Joker sind immer wahr. | selten | offen, mittel |
+
+<a id="sechsundsechzig"></a>
+## Sechsundsechzig
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Gespielt wird bis | 3, 7 oder 11 Punkte. | häufig | ✔ einstellbar, Vorgabe: 7 Punkte |
+| 2 | Augen selbst zählen | Der Tisch zeigt nichts an, du meldest die 66 selbst. | öfter | ✔ einstellbar, Vorgabe: der Tisch |
+| 3 | Paare auch später ansagen | Auch nach dem Decken und bei leerem Talon. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 4 | Letzter Stich zählt 10 | Der letzte Stich bringt zehn Augen, wenn der Talon leer gespielt ist. | häufig | offen, klein |
+| 5 | Decken nach dem Ziehen | Du darfst auch dann decken, wenn du schon nachgezogen hast und ausspielst. | öfter | offen, klein |
+| 6 | Neun noch beim Decken tauschen | Deckt der Gegner, darfst du deine Trumpf-Neun noch schnell tauschen. | selten | offen, klein |
+| 7 | Zu dritt | Der Geber setzt aus und bekommt, was der Sieger bekommt. | selten | offen, mittel |
+| 8 | Kreuz-Sechsundsechzig | Zu viert in zwei festen Paaren mit 32 Karten. | selten | offen, groß |
+
+<a id="gin-rummy"></a>
+## Gin Rommé
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Gespielt wird bis | 50, 100 oder 200 Punkte. | häufig | ✔ einstellbar, Vorgabe: 100 Punkte |
+| 2 | Oklahoma | Die erste offene Karte bestimmt, mit wie vielen Punkten man klopfen darf. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 3 | Klassische Zuschläge | 20 Punkte für Gin und 10 für zu frühes Klopfen. Heute sind es je 25. | häufig | offen, klein |
+| 4 | Zuschlag je Runde | 20 oder 25 Punkte für jede gewonnene Runde und 100 für die Partie. | häufig | offen, klein |
+| 5 | Zu null doppelt | Hat der Verlierer keinen Punkt, zählt die Partie doppelt. | öfter | offen, klein |
+| 6 | Nur mit Gin | Klopfen gibt es nicht, alles muss passen. | öfter | offen, klein |
+| 7 | Ass auch oben | Dame, König, Ass gilt als Reihe. | öfter | offen, klein |
+| 8 | Elf Karten zum Start | Wer nicht gibt, bekommt elf Karten und wirft gleich eine ab. | öfter | offen, klein |
+| 9 | Verlierer gibt | Heute wird abwechselnd gegeben. | öfter | offen, klein |
+| 10 | Hollywood | Jede Runde zählt für drei Partien gleichzeitig. | selten | offen, mittel |
+| 11 | Zu dritt oder zu viert | Einer setzt aus, oder zwei Paare spielen gegeneinander. | selten | offen, mittel |
+
+<a id="freecell"></a>
+## FreeCell
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Freie Zellen | Vier, drei oder zwei. | öfter | ✔ einstellbar, Vorgabe: vier |
+| 2 | Sichere Karten ablegen | Karten, die niemand mehr braucht, gehen von selbst. | öfter | ✔ einstellbar, Vorgabe: an |
+| 3 | Spielnummer | Dasselbe Spiel wie bei Freunden. | öfter | ✔ einstellbar, Vorgabe: frei wählbar |
+| 4 | Baker’s Game | Angelegt wird in derselben Farbe. Deutlich schwerer. | öfter | offen, mittel |
+| 5 | Leere Reihe nur für Könige | Der Löser muss das mitlernen. | selten | offen, mittel |
+| 6 | Eight Off | Acht Zellen, dafür in derselben Farbe anlegen. | selten | offen, mittel |
+| 7 | Zwei Kartenspiele | 104 Karten auf zehn Reihen. | selten | offen, mittel |
+
+<a id="hearts"></a>
+## Hearts
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Gespielt wird bis | 50 oder 100 Punkte. Wer dann am wenigsten hat, gewinnt. | häufig | offen, klein |
+| 2 | Karten weitergeben | Reihum nach links, rechts, gegenüber und einmal gar nicht. Oder immer links, oder nie. | häufig | offen, klein |
+| 3 | Durchmarsch | Alle anderen bekommen 26 Punkte, oder du verlierst 26. | häufig | offen, klein |
+| 4 | Karo-Bube bringt 10 | Wer ihn holt, darf zehn Punkte abziehen. Heißt auch Omnibus. | häufig | offen, klein |
+| 5 | Herz jederzeit ausspielen | Niemand muss warten, bis ein Herz gefallen ist. | öfter | offen, klein |
+| 6 | Punkte im ersten Stich | Schon im ersten Stich darf Herz oder die Pik-Dame fallen. | öfter | offen, klein |
+| 7 | Pik-Dame öffnet Herz | Nach der Pik-Dame darf auch Herz ausgespielt werden. | öfter | offen, klein |
+| 8 | Genau 100 | Wer genau auf 100 kommt, fällt auf 50 zurück. | öfter | offen, klein |
+| 9 | Schwarze Maria | Auch Pik-König (10) und Pik-Ass (7) kosten Punkte. | öfter | offen, klein |
+| 10 | Alle Stiche | Wer jeden Stich holt, gibt den anderen 52 statt 26 Punkte. | selten | offen, klein |
+| 11 | Herz nach Kartenwert | Herz-Ass 14, König 13 und so weiter, die Pik-Dame 25. Gespielt wird bis 500. | selten | offen, klein |
+| 12 | Kreuz-Zehn verdoppelt | Wer sie holt, bekommt seine Punkte doppelt. | selten | offen, klein |
+| 13 | Pik-Dame sofort loswerden | Sie muss fallen, sobald es sicher geht. | selten | offen, klein |
+| 14 | In Partnerschaft | Zu viert, die Punkte beider Partner zählen zusammen. | selten | offen, mittel |
+| 15 | Karten offen anmelden | Pik-Dame, Karo-Bube, Herz-Ass oder Kreuz-Zehn offen hinlegen, dann zählen sie doppelt. | selten | offen, groß |
+| 16 | Mit zwei Kartenspielen | Für sechs bis zehn Spieler. Gleiche Karten heben sich auf. | selten | offen, mittel |
+
+<a id="siebzehn-und-vier"></a>
+## Siebzehn und Vier
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Spielmünzen zu Beginn | 20, 50 oder 100. | selten | ✔ einstellbar, Vorgabe: 50 |
+| 2 | Die Bank wandert | Nach jedem Blatt oder erst, wenn die Bank verliert. | häufig | ✔ einstellbar, Vorgabe: nach jedem Blatt |
+| 3 | Zwei Asse | Feuer bringt den einfachen, doppelten oder dreifachen Einsatz. | öfter | ✔ einstellbar, Vorgabe: doppelt |
+| 4 | Blind setzen | Der Einsatz kommt, bevor du deine erste Karte siehst. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 5 | Ass zählt 1 oder 11 | Wie es gerade besser passt. Heute zählt es immer 11. | häufig | offen, klein |
+| 6 | Unentschieden bei Gleichstand | Der Einsatz kommt zurück. Heute gewinnt die Bank. | öfter | offen, klein |
+| 7 | Bilder zählen 10 | Mit 52 Karten, wie bei Blackjack. | öfter | offen, klein |
+| 8 | Fünf Karten gewinnen | Wer mit fünf Karten nicht über 21 ist, gewinnt sofort. | öfter | offen, klein |
+| 9 | Drei Siebenen | Sie schlagen jede andere 21 und bringen mehr. | öfter | offen, klein |
+| 10 | Bank zieht nach festen Regeln | Bis 16 zieht sie, ab 17 bleibt sie stehen. | öfter | offen, klein |
+| 11 | Karte kaufen | Vor jeder weiteren Karte darfst du deinen Einsatz erhöhen. | öfter | offen, mittel |
+| 12 | Um die ganze Bank | Einer spielt um alles, was die Bank hat. Die anderen setzen aus. | öfter | offen, mittel |
+
+<a id="pyramide"></a>
+## Pyramide
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Durch den Stapel | Dreimal, zweimal oder einmal. | häufig | ✔ einstellbar, Vorgabe: dreimal |
+| 2 | Nur lösbare Pyramiden | Jede gegebene Pyramide hat sicher einen Weg. | selten | ✔ einstellbar, Vorgabe: an |
+| 3 | Karte und Deckel zusammen | Ergibt eine Karte mit der letzten, die auf ihr liegt, 13, gehen beide weg. | öfter | offen, mittel |
+| 4 | Eine freie Zelle | Eine Karte darf zwischendurch parken. | öfter | offen, mittel |
+| 5 | Zwei offene Karten am Stapel | Auch die nächste Karte des Stapels ist spielbar. | öfter | offen, mittel |
+| 6 | Alles muss weg | Gewonnen hast du erst, wenn auch der Stapel leer ist. | selten | offen, mittel |
+
+## Woher die Regeln kommen
+
+Verglichen haben wir die Spielseiten von [pagat.com](https://www.pagat.com/), die Kartenspielseiten bei [Wikibooks](https://de.wikibooks.org/wiki/Kartenspiele) und die Anleitungen einiger Kartenhersteller. Dazu kommen verbreitete Regeln, die in keiner dieser Quellen stehen. Fehlt deine Hausregel, schreib ein Issue.

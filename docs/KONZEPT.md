@@ -179,7 +179,7 @@ Die Reihenfolge der nächsten zehn Spiele mit Begründung steht in [SPIELE.md](S
 
 ## Die Liste der 50 Spiele
 
-Alle Spiele mit Regeln, KI, Oberfläche und geschätztem Aufwand stehen in [SPIELE.md](SPIELE.md). Dort steht auch, welche Bausteine dem Paketformat noch fehlen.
+Alle Spiele mit Regeln, KI, Oberfläche und geschätztem Aufwand stehen in [SPIELE.md](SPIELE.md). Dort steht auch, welche Bausteine dem Paketformat noch fehlen. Welche Hausregeln es schon gibt und welche noch möglich sind, steht in [HAUSREGELN.md](HAUSREGELN.md).
 
 ### Wie die Reihenfolge entstanden ist
 
