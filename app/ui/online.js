@@ -75,7 +75,7 @@ function openCreate(app, gameId, enter) {
   const info = h('p.note'); const note = () => { info.textContent = pass.value || !st.listed ? tr('Private Runde: freier Text im Chat ist erlaubt.', 'Private table: free text in the chat is allowed.') : tr('Offene Runde: Im Chat gibt es nur fertige Sätze.', 'Open table: ready-made phrases only in the chat.'); };
   const draw = () => {
     const m = games.find((g) => g.id === st.game); const counts = playerCounts(m).filter((n) => n > 1); st.players = counts.includes(4) && !counts.includes(3) ? 4 : counts[0]; st.rounds = null; st.options = defaultOptions(m); const rounds = roundsField(m, st);
-    const more = h('div', { hidden: true }, optionControls(m, st.options));
+    const more = h('div', { hidden: true }, optionControls(m, st.options, () => rounds.redraw()));
     fill(rest, counts.length > 1 && field(tr('Plätze', 'Seats'), chips(counts.map((n) => ({ value: n, label: String(n) })), st.players, (n) => { st.players = n; rounds.redraw(); })), rounds, m.options?.length > 0 && h('div', btn(tr('Hausregeln', 'House rules'), () => { more.hidden = !more.hidden; }, 'muted small'), more));
   };
   s.body.append(field(tr('Spiel', 'Game'), chips(games.map((g) => ({ value: g.id, label: tx(g.name) })), st.game, (v) => { st.game = v; draw(); })), field(tr('Name des Tischs', 'Table name'), name), field(tr('Passwort', 'Password'), pass), toggle(tr('In der Liste zeigen', 'Show in the list'), true, (v) => { st.listed = v; note(); }, tr('Ausgeschaltet kommt man nur mit dem Einladungscode herein.', 'When off, people can only join with the invite code.')), info, rest); draw(); note();
@@ -95,7 +95,8 @@ export function lobbyRoom(app) {
   const ruleText = (l, m) => (m.options || []).map((o) => `${tx(o.label)}: ${o.type === 'toggle' ? (l.options[o.id] ? tr('an', 'on') : tr('aus', 'off')) : o.type === 'number' ? l.options[o.id] || tr('zufällig', 'random') : tx(o.choices.find((c) => c.value === l.options[o.id])?.label)}`).join(', ');
   const editRules = (l, m) => {
     const st = { rounds: l.rounds, players: l.seats.length, options: { ...l.options } }; const s = sheet(tr('Regeln am Tisch', 'Table rules'));
-    s.body.append(roundsField(m, st), ...optionControls(m, st.options)); s.footer(btn(tr('Übernehmen', 'Apply'), async () => { try { await b.configLobby({ rounds: st.rounds, options: st.options }); s.close(); } catch (e) { toast(errorText(e), true); } }, 'gold'));
+    const rounds = roundsField(m, st);
+    s.body.append(rounds, ...optionControls(m, st.options, () => rounds.redraw())); s.footer(btn(tr('Übernehmen', 'Apply'), async () => { try { await b.configLobby({ rounds: st.rounds, options: st.options }); s.close(); } catch (e) { toast(errorText(e), true); } }, 'gold'));
   };
   const draw = () => {
     const l = b.lobby; if (!l) return; const host = l.hostId === b.you.id; const m = manifest(); const link = `${location.origin}${location.pathname}#code=${l.code}`; const humans = l.seats.filter((x) => x.kind === 'human').length;

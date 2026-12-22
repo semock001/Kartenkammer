@@ -43,7 +43,7 @@ export function settle(match, rate, get) {
   for (const period of ['all', match.month]) {
     const old = match.seats.map((s) => (s.playerId ? get(s.playerId, period) : null));
     const before = match.seats.map((s, i) => (s.playerId ? old[i]?.rating ?? START_RATING : s.fixed));
-    const after = rate(match.seats.map((s, i) => ({ rating: before[i], place: s.place })));
+    const after = rate(match.seats.map((s, i) => ({ rating: before[i], place: s.place, team: s.team })));
     match.seats.forEach((s, i) => {
       if (!s.playerId || old[i] === undefined) return;
       const row = old[i] || { games: 0, wins: 0, best: null };

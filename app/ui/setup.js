@@ -2,7 +2,7 @@
 import { h, fill } from '../dom.js';
 import { tr, tx } from '../i18n.js';
 import { read, write, saves } from '../store.js';
-import { defaultOptions, cleanOptions, withoutOnce, playerCounts, roundChoices } from '../../core/runtime.js';
+import { defaultOptions, cleanOptions, withoutOnce, playerCounts, roundChoices, goalOf, teamsOf } from '../../core/runtime.js';
 import * as packs from '../packs.js';
 import { btn, sheet, chips, field, optionControls, levelMark, toggle, toast, errorText } from './common.js';
 
@@ -36,7 +36,7 @@ export function goodRounds(m, players, wish) { const r = roundChoices(m, players
 export function roundsField(m, state) {
   const box = h('div'); box.redraw = () => {
     const { choices } = roundChoices(m, state.players); state.rounds = goodRounds(m, state.players, state.rounds);
-    fill(box, choices.length > 1 && field(tr('Runden', 'Rounds'), chips(choices.map((n) => ({ value: n, label: String(n) })), state.rounds, (n) => { state.rounds = n; })));
+    fill(box, choices.length > 1 && !goalOf(m, state.options) && field(tr('Runden', 'Rounds'), chips(choices.map((n) => ({ value: n, label: String(n) })), state.rounds, (n) => { state.rounds = n; })));
   }; box.redraw(); return box;
 }
 
@@ -48,13 +48,14 @@ export function openSetup(app, book, go) {
   const people = h('div');
   const online = h('div');
   const draw = () => { online.hidden = state.players === 1 && Math.max(...counts) > 1; fill(people, state.players > 1 && field(state.players > 2 ? tr('Deine Mitspieler', 'Your opponents') : tr('Dein Gegner', 'Your opponent'), opp)); drawCrew(); };
-  const drawCrew = () => fill(opp, crew().map((key, i) => { const c = packs.character(key); return h('button.opp', { type: 'button', 'aria-label': tr(`Gegner ${i + 1}: ${tx(c.name)}, ändern`, `Opponent ${i + 1}: ${tx(c.name)}, change`), onclick: async () => { const pick = await pickOpponent(book.id, key); if (pick) { const j = state.crew.indexOf(pick.key); if (j >= 0) state.crew[j] = key; state.crew[i] = pick.key; draw(); } } }, h('img.pix', { src: c.url, alt: '' }), h('b', tx(c.name)), levelMark(c.level), h('small', tr('Antippen zum Wechseln', 'Tap to change'))); }));
+  const partner = (seat) => { const t = teamsOf(m, state.players); return !!t && t[seat] === t[0]; };
+  const drawCrew = () => fill(opp, crew().map((key, i) => { const c = packs.character(key); return h('button.opp', { type: 'button', 'aria-label': tr(`Gegner ${i + 1}: ${tx(c.name)}, ändern`, `Opponent ${i + 1}: ${tx(c.name)}, change`), onclick: async () => { const pick = await pickOpponent(book.id, key); if (pick) { const j = state.crew.indexOf(pick.key); if (j >= 0) state.crew[j] = key; state.crew[i] = pick.key; draw(); } } }, h('img.pix', { src: c.url, alt: '' }), h('b', tx(c.name), partner(i + 1) && h('span.tag.gold', { style: { marginLeft: '8px' } }, tr('dein Partner', 'your partner'))), levelMark(c.level), h('small', tr('Antippen zum Wechseln', 'Tap to change'))); }));
   draw();
   const rounds = roundsField(m, state);
   if (counts.length > 1) s.body.append(field(tr('Spieler am Tisch', 'Players at the table'), chips(counts.map((n) => ({ value: n, label: String(n) })), state.players, (n) => { state.players = n; draw(); rounds.redraw(); })));
   s.body.append(people);
   s.body.append(rounds);
-  if (m.options?.length && Math.max(...counts) === 1) s.body.append(...optionControls(m, state.options)); else if (m.options?.length) { const more = h('div', { hidden: true }, optionControls(m, state.options)); const b = btn(tr('Hausregeln', 'House rules'), () => { more.hidden = !more.hidden; b.setAttribute('aria-expanded', String(!more.hidden)); }, 'muted small', { 'aria-expanded': 'false' }); s.body.append(h('div', b, more)); }
+  if (m.options?.length && Math.max(...counts) === 1) s.body.append(...optionControls(m, state.options, () => rounds.redraw())); else if (m.options?.length) { const more = h('div', { hidden: true }, optionControls(m, state.options, () => rounds.redraw())); const b = btn(tr('Hausregeln', 'House rules'), () => { more.hidden = !more.hidden; b.setAttribute('aria-expanded', String(!more.hidden)); }, 'muted small', { 'aria-expanded': 'false' }); s.body.append(h('div', b, more)); }
   if (!book.pack.imported && app.backend.state !== 'none') online.append(toggle(tr('Für die weltweite Bestenliste spielen', 'Play for the worldwide high scores'), false, (v) => { state.ranked = v; }, tr('Die Partie läuft dann auf dem Server. Den Tipp-Knopf gibt es dabei nicht.', 'The game then runs on the server. The hint button is off in this mode.')));
   s.body.append(online);
   const old = saves.get(book.id); if (old) s.body.append(h('p.note', old.snapshot?.round > 1 ? tr(`Deine angefangene Partie (Runde ${old.snapshot.round}) wird damit beendet.`, `This ends the game you have in progress (round ${old.snapshot.round}).`) : tr('Deine angefangene Partie wird damit beendet.', 'This ends the game you have in progress.')));

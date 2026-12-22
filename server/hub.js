@@ -774,7 +774,7 @@ export class Hub {
         const result = await this.store.recordMatch({
           id, game: lobby.pack.id, mode: solo ? 'solo' : 'online', at, day, month: day.slice(0, 7),
           group: solo ? null : sha256(humans.slice().sort().join(' ')), dailyLimit: DAILY_LIMIT,
-          seats: match.seats.map((s, i) => ({ playerId: s.playerId, fixed: s.playerId ? null : AI_RATING[s.level], place: placement[i], points: totals[i], ...(match.seats.length === 1 ? { won: match.won() } : {}) })),
+          seats: match.seats.map((s, i) => ({ playerId: s.playerId, fixed: s.playerId ? null : AI_RATING[s.level], place: placement[i], points: totals[i], ...(match.table.teams ? { team: match.table.teams[i] } : {}), ...(match.seats.length === 1 ? { won: match.won() } : {}) })),
         }, rate);
         if (result.rated) rating = result.changes;
         else unrated = { code: 'daily-limit', text: { de: `In dieser Runde zählen höchstens ${DAILY_LIMIT} Partien am Tag. Diese war außer Konkurrenz.`, en: `Only ${DAILY_LIMIT} matches a day count with the same people. This one was just for fun.` } };

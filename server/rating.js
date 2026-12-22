@@ -11,15 +11,16 @@ export const AI_RATING = { 1: 850, 2: 1050, 3: 1250 };
 export const expected = (mine, theirs) => 1 / (1 + 10 ** ((theirs - mine) / 400));
 
 /**
- * @param {{rating:number, place:number}[]} seats  Platz 1 ist der beste
+ * @param {{rating:number, place:number, team?:number}[]} seats  Platz 1 ist der beste
  * @returns {number[]} neue Werte in derselben Reihenfolge (nicht gerundet)
  */
 export function rate(seats) {
-  const k = K / Math.max(1, seats.length - 1);
+  const partner = (a, b) => a.team != null && a.team === b.team;   // Partner spielen nicht gegeneinander
   return seats.map((me, i) => {
+    const k = K / Math.max(1, seats.filter((s, j) => j !== i && !partner(me, s)).length);
     let delta = 0;
     seats.forEach((other, j) => {
-      if (i === j) return;
+      if (i === j || partner(me, other)) return;
       const score = me.place < other.place ? 1 : me.place > other.place ? 0 : 0.5;
       delta += score - expected(me.rating, other.rating);
     });

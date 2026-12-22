@@ -157,6 +157,8 @@ export class Table {
     this.options = { ...defaultOptions(cfg.manifest), ...(cfg.options || {}) };
     this.rounds = cfg.rounds || roundChoices(cfg.manifest, cfg.players).default;
     this.goal = goalOf(cfg.manifest, this.options);
+    if (this.goal) this.rounds = Math.max(this.rounds, 99);      // gespielt wird bis zum Punktziel, nicht über feste Runden
+    this.teams = teamsOf(cfg.manifest, cfg.players);
     this.rng = makeRng(cfg.seed ?? Math.floor(Math.random() * 2 ** 32));
     this.round = 0;
     this.totals = new Array(this.players).fill(0);
@@ -188,7 +190,7 @@ export class Table {
   _ctx(events) {
     return {
       players: this.players, options: this.options, dealer: this.dealer, round: this.round,
-      rounds: this.rounds, goal: this.goal, totals: this.totals.slice(), carry: this.carry, rng: this.rng, manifest: this.manifest,
+      rounds: this.rounds, goal: this.goal, teams: this.teams, totals: this.totals.slice(), carry: this.carry, rng: this.rng, manifest: this.manifest,
       emit: (event) => { events.push(event); },
     };
   }
@@ -215,10 +217,11 @@ export class Table {
   get roundOver() { return this.result !== null; }
   /** Die Partie ist vorbei: alle Runden gespielt, Punktziel erreicht oder das Spiel beendet sie selbst (result.matchOver). */
   get over() { return this.roundOver && (this.round >= this.rounds || this.reached || !!this.result.matchOver); }
-  /** Punktziel erreicht, und zwar von einem allein vorn. Bei Gleichstand geht es weiter. Bei Strafpunkten (manifest.penalty) endet es, wenn der Letzte das Ziel erreicht. */
+  /** Punktziel erreicht, und zwar von einem (oder einem Team) allein vorn. Bei Gleichstand geht es weiter. Gibt es nur Minus- oder Strafpunkte (manifest.penalty), endet es, wenn der Letzte das Ziel erreicht. */
   get reached() {
-    if (!this.goal) return false; const best = Math.max(...this.totals); if (this.totals.filter((x) => x === best).length !== 1) return false;
-    return this.manifest.penalty ? Math.min(...this.totals) <= -this.goal : best >= this.goal;
+    if (!this.goal) return false; const best = Math.max(...this.totals); const ahead = this.totals.map((_, i) => i).filter((i) => this.totals[i] === best);
+    if (new Set(ahead.map((i) => (this.teams ? this.teams[i] : i))).size !== 1) return false;
+    return (!this.manifest.penalty && best >= this.goal) || ((this.manifest.penalty || best <= 0) && Math.min(...this.totals) <= -this.goal);
   }
 
   /** Sitze, die gerade am Zug sind (immer eine Liste). */
@@ -270,7 +273,7 @@ export class Table {
       turns,
       result: this.result,
       table: {
-        round: this.round, rounds: this.rounds, goal: this.goal, dealer: this.dealer, players: this.players,
+        round: this.round, rounds: this.rounds, goal: this.goal, teams: this.teams, dealer: this.dealer, players: this.players,
         totals: this.totals.slice(), history: this.history, over: this.over, moves: this.moves,
         options: this.options,
       },
@@ -290,6 +293,9 @@ export function defaultOptions(manifest) {
   return out;
 }
 
+/** Gilt die Voraussetzung dieser Option? "needs": { "klopfen": true } oder { "wertung": ["seeger", "klassisch"] } */
+export const optionOpen = (option, values) => Object.entries(option.needs || {}).every(([id, want]) => (Array.isArray(want) ? want : [want]).includes(values[id]));
+
 /** Übernimmt nur Optionen, die das Manifest kennt, mit erlaubten Werten. */
 export function cleanOptions(manifest, given = {}) {
   const out = defaultOptions(manifest);
@@ -300,11 +306,14 @@ export function cleanOptions(manifest, given = {}) {
     else if (o.type === 'choice' && o.choices.some((c) => c.value === v)) out[o.id] = v;
     else if (o.type === 'number' && Number.isInteger(v) && (v === 0 || (v >= o.min && v <= o.max))) out[o.id] = v;   // 0 heißt: nichts eingetragen
   }
+  for (const o of manifest.options || []) if (!optionOpen(o, out)) out[o.id] = o.default;      // hängt an einer anderen Regel, die gerade nicht gilt
   return out;
 }
 
-/** Punktziel einer Partie: der Wert der Option, die im Manifest unter "goal" steht. null heißt feste Rundenzahl. */
-export const goalOf = (manifest, options = {}) => (manifest.goal ? options[manifest.goal] ?? defaultOptions(manifest)[manifest.goal] ?? null : null);
+/** Punktziel einer Partie: der Wert der Option, die im Manifest unter "goal" steht. null heißt feste Rundenzahl (auch der Wert 0). */
+export const goalOf = (manifest, options = {}) => (manifest.goal ? (options[manifest.goal] ?? defaultOptions(manifest)[manifest.goal]) || null : null);
+/** Feste Teams: Team je Sitz oder null. Im Manifest steht je Spielerzahl, wie viele Teams es gibt, z. B. { "4": 2 }. Partner sitzen sich gegenüber. */
+export const teamsOf = (manifest, players) => { const n = manifest.teams?.[players]; return n ? Array.from({ length: players }, (_, i) => i % n) : null; };
 
 /** Dieselben Optionen ohne die, die nur für eine einzelne Partie gelten (once: true). */
 export function withoutOnce(manifest, options) {
@@ -533,14 +542,17 @@ export function validateManifest(m, lang = 'de') {
     need(isText(m.summary), '"summary" fehlt.', '"summary" is missing.');
     need(m.rounds === undefined || (m.rounds && isInt(m.rounds.default, 1, 200) && (m.rounds.choices === undefined || isList(m.rounds.choices, (n) => isInt(n, 1, 200)))), '"rounds": { "default": 3, "choices": [1, 3, 5] }.', '"rounds": { "default": 3, "choices": [1, 3, 5] }.');
     need(m.phrases === undefined || isList(m.phrases, (x) => x && typeof x.id === 'string' && isText(x.text)), '"phrases": Liste aus { "id", "text" }.', '"phrases": list of { "id", "text" }.');
+    need(m.teams === undefined || (m.teams && typeof m.teams === 'object' && Object.entries(m.teams).every(([n, k]) => isInt(k, 2, 8) && Number(n) % k === 0)), '"teams": Spielerzahl zu Zahl der Teams, z. B. { "4": 2 }.', '"teams": player count to number of teams, e.g. { "4": 2 }.');
     need(m.penalty === undefined || typeof m.penalty === 'boolean', '"penalty" ist true oder false.', '"penalty" is true or false.');
-    need(m.goal === undefined || (Array.isArray(m.options) && m.options.some((o) => o?.id === m.goal && o.type === 'choice' && isList(o.choices, (c) => isInt(c?.value, 1, 1e6)))), '"goal": id einer choice-Option, deren Werte ganze Zahlen sind.', '"goal": id of a choice option whose values are whole numbers.');
+    need(m.goal === undefined || (Array.isArray(m.options) && m.options.some((o) => o?.id === m.goal && o.type === 'choice' && isList(o.choices, (c) => isInt(c?.value, 0, 1e6)))), '"goal": id einer choice-Option, deren Werte ganze Zahlen sind.', '"goal": id of a choice option whose values are whole numbers.');
     if (need(m.options === undefined || Array.isArray(m.options), '"options" muss eine Liste sein.', '"options" must be a list.')) {
       for (const o of m.options || []) {
         if (!need(o && typeof o.id === 'string' && isText(o.label), 'Jede Option braucht "id" und "label".', 'Every option needs "id" and "label".')) continue;
         const choices = o.type === 'choice' && isList(o.choices, (c) => c && isText(c.label)) && o.choices.length > 1;
         const number = o.type === 'number' && isInt(o.min, 1, 1e9) && isInt(o.max, o.min, 1e9) && (o.default === 0 || isInt(o.default, o.min, o.max));
         need(o.type === 'toggle' || choices || number, `Option "${o.id}": type toggle, choice mit mindestens zwei choices (value, label) oder number mit min, max und default (0 heißt leer).`, `Option "${o.id}": type toggle, choice with at least two choices (value, label), or number with min, max and default (0 means empty).`);
+        need(o.group === undefined || isText(o.group), `Option "${o.id}": "group" ist ein Text.`, `Option "${o.id}": "group" is a text.`);
+        need(o.needs === undefined || (o.needs && typeof o.needs === 'object' && Object.keys(o.needs).every((id) => m.options.some((x) => x?.id === id && x.id !== o.id))), `Option "${o.id}": "needs" nennt eine Option, die es nicht gibt.`, `Option "${o.id}": "needs" names an option that does not exist.`);
         if (choices) need(o.choices.some((c) => c.value === o.default), `Option "${o.id}": default kommt in choices nicht vor.`, `Option "${o.id}": default is not among the choices.`);
       }
     }

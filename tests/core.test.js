@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { kit, makeRng, Table, Runner, RuleError, validateManifest, cleanOptions, buildDeck, trickWinner, fallbackBrain } from '../core/runtime.js';
+import { kit, makeRng, Table, Runner, RuleError, validateManifest, cleanOptions, goalOf, teamsOf, buildDeck, trickWinner, fallbackBrain } from '../core/runtime.js';
 import { loadPack, checkGame } from '../tools/pruefen.mjs';
 import { zip, unzip } from '../app/zip.js';
 import { SANDBOX_SCRIPT } from '../app/session/sandbox.js';
@@ -73,3 +73,16 @@ test('Prüfwert des Sandbox-Skripts steht in index.html', async () => {
   assert.ok((await readFile('index.html', 'utf8')).includes(createHash('sha256').update(SANDBOX_SCRIPT).digest('base64')));
 });
 test('kit ist gegen Veränderung geschützt', () => { assert.ok(Object.isFrozen(kit)); });
+
+test('Hausregeln, die von einer anderen abhängen, gelten nur mit ihr. Punktziel 0 heißt feste Runden', () => {
+  const m = { goal: 'ziel', options: [{ id: 'a', type: 'toggle', default: false }, { id: 'b', type: 'toggle', default: false, needs: { a: true } }, { id: 'ziel', type: 'choice', default: 0, choices: [{ value: 0 }, { value: 50 }] }] };
+  assert.deepEqual(cleanOptions(m, { b: true }), { a: false, b: false, ziel: 0 }); assert.deepEqual(cleanOptions(m, { a: true, b: true }).b, true);
+  assert.equal(goalOf(m, { ziel: 0 }), null); assert.equal(goalOf(m, { ziel: 50 }), 50);
+});
+
+test('Teams: Partner sitzen sich gegenüber, gemeinsam vorn ist kein Gleichstand', () => {
+  assert.deepEqual(teamsOf({ teams: { 4: 2 } }, 4), [0, 1, 0, 1]); assert.equal(teamsOf({ teams: { 4: 2 } }, 3), null);
+  const punkte = [[60, 40, 60, 40], [40, 60, 40, 60]]; let n = 0; const game = { setup: () => ({ n: n++ }), turn: () => null, legal: () => [], apply() {}, view: () => ({ zones: [], seats: [] }), result: (s) => ({ points: punkte[s.n % 2], winners: [] }) };
+  const t = new Table({ game, manifest: { goal: 'z', teams: { 4: 2 }, options: [{ id: 'z', type: 'choice', default: 100, choices: [{ value: 100 }] }] }, players: 4, seed: 1 });
+  assert.ok(!t.over); t.nextRound(); assert.deepEqual(t.totals, [100, 100, 100, 100]); assert.ok(!t.over, 'beide Teams gleichauf: weiter'); t.nextRound(); assert.ok(t.over, 'ein Team vorn');
+});

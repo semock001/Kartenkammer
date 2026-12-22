@@ -4,6 +4,7 @@ import { tr, tx } from '../i18n.js';
 import { play } from '../audio.js';
 import * as packs from '../packs.js';
 import { layer } from '../nav.js';
+import { optionOpen } from '../../core/runtime.js';
 
 export function suitIcon(code) {
   const german = 'CSHD'.includes(code) && packs.suitRename()?.[code];
@@ -105,10 +106,19 @@ function numberOption(o, values, onchange) {
 }
 
 /** Optionen eines Spiels als Bedienelemente. values wird direkt geändert. */
+/** Hausregeln als Formular. Regeln mit "group" stehen unter einer Überschrift, solche mit "needs" erscheinen erst, wenn die andere Regel gilt. */
 export function optionControls(manifest, values, onchange = () => {}) {
-  return (manifest.options || []).map((o) => (o.type === 'toggle'
-    ? toggle(tx(o.label), values[o.id], (v) => { values[o.id] = v; onchange(); }, o.help && tx(o.help))
-    : o.type === 'number' ? numberOption(o, values, onchange) : h('div.stack-v', field(tx(o.label), chips(o.choices.map((c) => ({ value: c.value, label: tx(c.label) })), values[o.id], (v) => { values[o.id] = v; onchange(); }, tx(o.label))), o.help && h('p.note', tx(o.help)))));
+  const box = h('div.stack-v.rules-form'); const rows = []; let group = null; let head = null;
+  const show = () => { for (const r of rows) r.el.hidden = !optionOpen(r.o, values); for (const r of rows) if (r.head) r.head.hidden = !rows.some((x) => x.group === r.group && !x.el.hidden); };
+  const control = (o) => (o.type === 'toggle'
+    ? toggle(tx(o.label), values[o.id], (v) => { values[o.id] = v; changed(); }, o.help && tx(o.help))
+    : o.type === 'number' ? numberOption(o, values, changed) : h('div.stack-v', field(tx(o.label), chips(o.choices.map((c) => ({ value: c.value, label: tx(c.label) })), values[o.id], (v) => { values[o.id] = v; changed(); }, tx(o.label))), o.help && h('p.note', tx(o.help))));
+  const changed = () => { show(); onchange(); };
+  for (const o of manifest.options || []) {
+    const g = o.group ? tx(o.group) : null; head = g && g !== group ? h('h3.section-t', g) : null; group = g; const el = h('div', control(o));
+    rows.push({ o, el, head, group: g }); if (head) box.append(head); box.append(el);
+  }
+  show(); return [box];
 }
 
 /** Kleine Karte als Bild (für Vorschauen). */
