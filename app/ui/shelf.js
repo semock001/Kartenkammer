@@ -44,9 +44,11 @@ function spine(book, H, phone) {
 }
 let app_;
 
+/** „romme“ findet auch „Rommé“. */
+const plain = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 function cases(root, query) {
-  const phone = innerWidth < 720; const H = phone ? 176 : 214; const W = Math.min(1240, document.documentElement.clientWidth) - 32 - 28 - 12 - 8; const q = query.trim().toLowerCase();
-  const list = books().filter((b) => !q || [tx(b.name), ...(b.aka || []), ...(b.search || [])].some((t) => t.toLowerCase().includes(q)));
+  const phone = innerWidth < 720; const H = phone ? 176 : 214; const W = Math.min(1240, document.documentElement.clientWidth) - 32 - 28 - 12 - 8; const q = plain(query.trim());
+  const list = books().filter((b) => !q || [...(typeof b.name === 'string' ? [b.name] : Object.values(b.name)), ...(b.aka || []), ...(b.search || [])].some((t) => plain(t).includes(q)));
   const rows = []; const pushRows = (title, items, first) => {
     let row = []; let used = 0; let label = title;
     const flush = () => { if (row.length) { rows.push({ label, items: row, left: W - used, first }); label = null; } row = []; used = 0; };

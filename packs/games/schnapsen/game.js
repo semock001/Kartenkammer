@@ -16,9 +16,9 @@ export default (kit) => {
   const GOAL = 66;
   const RULES = {
     schnapsen: { size: 5, low: 'J', last: 0, late: true, needTrick: false, fixed: true, winnerDeals: false,
-      words: { shut: { de: 'Zudrehen', en: 'Close the stock' }, shutSay: { de: 'Ich drehe zu!', en: 'I close!' }, isShut: { de: 'zugedreht', en: 'closed' }, swapSay: { de: 'Ich tausche den Trumpf', en: 'I swap the trump' } } },
+      words: { shut: { de: 'Zudrehen', en: 'Close stock' }, shutSay: { de: 'Ich drehe zu!', en: 'I close!' }, isShut: { de: 'zugedreht', en: 'closed' }, swapSay: { de: 'Ich tausche den Trumpf', en: 'I swap the trump' } } },
     sechsundsechzig: { size: 6, low: '9', last: 10, late: false, needTrick: true, fixed: false, winnerDeals: true,
-      words: { shut: { de: 'Decken', en: 'Close the stock' }, shutSay: { de: 'Ich decke!', en: 'I close!' }, isShut: { de: 'gedeckt', en: 'closed' }, swapSay: { de: 'Den Trumpf raube ich', en: 'I take that trump' } } },
+      words: { shut: { de: 'Decken', en: 'Close stock' }, shutSay: { de: 'Ich decke!', en: 'I close!' }, isShut: { de: 'gedeckt', en: 'closed' }, swapSay: { de: 'Den Trumpf raube ich', en: 'I take that trump' } } },
   };
   const low = { de: (s) => ({ J: 'Trumpf-Buben', 9: 'Trumpf-Neun' }[s]), en: (s) => ({ J: 'jack of trumps', 9: 'nine of trumps' }[s]) };   // im Akkusativ: „den Trumpf-Buben tauschen“
 
@@ -166,7 +166,7 @@ export default (kit) => {
       const call = { id: 'melden', label: { de: '66 melden', en: 'Call 66' }, tone: 'gold' };
       if (state.phase === 'paar') return [{ id: 'weiter', label: { de: 'Weiterspielen', en: 'Play on' }, tone: 'blue' }, ...(canCall(state, seat) ? [call] : [])];
       const list = playable(state, seat).map((card) => ({ id: `play:${card}`, card }));
-      if (canSwap(state, seat)) list.push({ id: 'tauschen', drop: { card: `${state.trump}${state.rules.low}.0`, zone: 'talon' }, label: { de: `${low.de(state.rules.low)} tauschen`, en: `Swap the ${low.en(state.rules.low)}` }, tone: 'gold' });
+      if (canSwap(state, seat)) list.push({ id: 'tauschen', drop: { card: `${state.trump}${state.rules.low}.0`, zone: 'talon' }, label: { de: `${low.de(state.rules.low)} tauschen`, en: state.rules.low === 'J' ? 'Swap trump jack' : 'Swap trump nine' }, tone: 'gold' });
       if (canCall(state, seat)) list.push(call);
       if (canShut(state, seat)) list.push({ id: 'zu', label: state.rules.words.shut, tone: 'muted', quiet: true, confirm: { de: 'Niemand zieht mehr nach, und ab jetzt muss jeder bedienen und stechen. Schaffst du die 66 nicht, bekommt dein Gegner ' + (state.tricks[1 - seat] ? '2 Punkte.' : '3 Punkte, weil er noch keinen Stich hat.'), en: 'Nobody draws any more, and from now on everyone must follow suit and win if they can. If you do not reach 66, your opponent scores ' + (state.tricks[1 - seat] ? '2 game points.' : '3 game points, because they have no trick yet.') } });
       return list;

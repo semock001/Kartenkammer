@@ -2,6 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url);
 const walk = (dir) => readdirSync(new URL(dir, root), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${dir}${e.name}/`) : e.name.endsWith('.js') ? [`${dir}${e.name}`] : []));
@@ -37,4 +39,8 @@ test('Jeder Ton, den ein Spiel nennt, ist bekannt und steht in der Liste zum Anh
   for (const name of list) { assert.ok(known.has(name), `${name} fehlt in SOUNDS`); assert.match(names, new RegExp(`\\b${name}: \\{ de:`), `${name} hat keinen Namen in den Einstellungen`); }
   for (const file of walk('packs/games/').filter((f) => f.endsWith('game.js'))) for (const m of text(file).matchAll(/(?:sound: |type: 'sound', name: )([^,}]*)/g)) for (const [, name] of m[1].replace(/=== '[a-z]+'/g, '').matchAll(/'([a-z]+)'/g)) { used += 1; assert.ok(list.includes(name), `${file}: ${name}`); }
   assert.ok(used > 60, `nur ${used} Töne gefunden`);
+});
+
+test('Jede Datei der Oberfläche ist gültiges JavaScript', () => {
+  for (const file of walk('app/')) { const r = spawnSync(process.execPath, ['--check', fileURLToPath(new URL(file, root))], { encoding: 'utf8' }); assert.equal(r.status, 0, `${file}\n${r.stderr}`); }
 });

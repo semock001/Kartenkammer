@@ -96,25 +96,28 @@ export default (kit) => {
     const { phase, turn, knock } = state; const mine = turn === seat;
     if (phase === 'ende') return state.knock ? { de: 'Runde beendet', en: 'Round over' } : { de: 'Der Stapel ist fast leer: Niemand gewinnt', en: 'The stock is almost empty: nobody wins' };
     if (phase === 'zeigen') return knock.seat === seat ? { de: knock.gin ? 'Gin! Alles passt' : `Du klopfst mit ${knock.left[seat]}`, en: knock.gin ? 'Gin! Everything fits' : `You knock with ${knock.left[seat]}` } : { de: knock.gin ? `{s${knock.seat}} hat Gin` : `{s${knock.seat}} klopft mit ${knock.left[knock.seat]}`, en: knock.gin ? `{s${knock.seat}} has gin` : `{s${knock.seat}} knocks with ${knock.left[knock.seat]}` };
-    if (phase === 'anlegen') { const n = knock.laid.length; const who = 1 - knock.seat; return !n ? { de: 'Nichts passt zum Anlegen', en: 'Nothing fits' } : who === seat ? { de: n === 1 ? 'Eine Karte von dir passt dazu' : `${n} Karten von dir passen dazu`, en: n === 1 ? 'One of your cards fits' : `${n} of your cards fit` } : { de: n === 1 ? `{s${who}} legt eine Karte an` : `{s${who}} legt ${n} Karten an`, en: n === 1 ? `{s${who}} adds one card` : `{s${who}} adds ${n} cards` }; }
+    if (phase === 'anlegen') { const n = knock.laid.length; const who = 1 - knock.seat; return !n ? (who === seat ? { de: 'Du hast nichts zum Anlegen', en: 'You have nothing to add' } : { de: `{s${who}} legt nichts an`, en: `{s${who}} adds nothing` }) : who === seat ? { de: n === 1 ? 'Eine Karte von dir passt dazu' : `${n} Karten von dir passen dazu`, en: n === 1 ? 'One of your cards fits' : `${n} of your cards fit` } : { de: n === 1 ? `{s${who}} legt eine Karte an` : `{s${who}} legt ${n} Karten an`, en: n === 1 ? `{s${who}} adds one card` : `{s${who}} adds ${n} cards` }; }
     if (!mine) return { de: `{s${turn}} ist dran`, en: `{s${turn}} to play` };
     if (phase === 'angebot') return { de: `Willst du die erste Karte, ${name(top(state)).de}?`, en: `Do you want the first card, the ${name(top(state)).en}?` };
     if (phase === 'ziehen') return state.first ? { de: 'Niemand wollte die Karte: Zieh vom Stapel', en: 'Nobody wanted that card: draw from the stock' } : { de: 'Zieh: Stapel oder offene Karte?', en: 'Draw: stock or open card?' };
-    return { de: 'Wirf eine Karte ab', en: 'Discard a card' };
+    const k = knockWith(state, seat); if (!k) return { de: 'Wirf eine Karte ab', en: 'Discard a card' };
+    if (!k.left) return { de: `Alles passt: Mit Gin geht ${name(k.card).de} weg`, en: `Everything fits: going gin discards the ${name(k.card).en}` };
+    return { de: `Wirf eine Karte ab, oder klopf und leg ${name(k.card).de} weg`, en: `Discard a card, or knock and discard the ${name(k.card).en}` };
   }
 
   function tip(state, seat) {
     const { phase } = state; const hand = state.hands[seat];
     if (phase === 'angebot' || phase === 'ziehen') {
       if (state.first) return null;
-      const c = top(state); const now = leftOf(hand); const then = Math.min(...hand.map((x) => leftOf([...hand.filter((y) => y !== x), c])));
-      if (then < now && arrange([...hand, c]).melds.some((m) => m.includes(c))) return { de: `${name(c).de} ergänzt eine Kombination. Dein Gegner sieht aber, was du nimmst.`, en: `The ${name(c).en} completes a combination. But your opponent sees what you take.` };
+      const c = top(state); if (leftOf([...hand, c]) < leftOf(hand)) return { de: `${name(c).de} ergänzt eine Kombination. Dein Gegner sieht aber, was du nimmst.`, en: `The ${name(c).en} completes a combination. But your opponent sees what you take.` };
       return { de: 'Satz: drei oder vier gleiche Werte. Reihe: mindestens drei in Folge, eine Farbe.', en: 'Set: three or four of one rank. Run: at least three in a row of one suit.' };
     }
     if (phase !== 'abwerfen') return null;
     const k = knockWith(state, seat);
+    if (leftOf(hand) === 0) return { de: 'Sogar alle elf Karten passen: Big Gin bringt 31 Punkte extra.', en: 'All eleven cards fit: big gin is worth 31 extra points.' };
     if (k?.left === 0) return { de: 'Alles passt zusammen. Gin bringt 25 Punkte extra, und dein Gegner darf nichts anlegen.', en: 'Everything fits. Gin is worth 25 extra points, and your opponent may not add any cards.' };
     if (k) return { de: 'Du darfst klopfen. Hat dein Gegner aber gleich viel oder weniger übrig, bekommt er die Punkte.', en: 'You may knock. But if your opponent has the same or less left over, they get the points.' };
+    if (!state.limit) return { de: 'Diesmal darf nur klopfen, wer Gin hat, also gar nichts übrig behält.', en: 'This time you may only knock with gin, that is with nothing left over.' };
     return state.limit < 10 ? { de: `Klopfen darfst du diesmal erst mit höchstens ${state.limit} übrigen Punkten.`, en: `This time you may only knock with ${state.limit} points or less left over.` } : { de: 'Klopfen darfst du mit höchstens 10 übrigen Punkten. Bilder zählen 10, wirf sie früh ab.', en: 'You may knock with 10 points or less left over. Court cards count 10, so discard them early.' };
   }
 
@@ -140,7 +143,7 @@ export default (kit) => {
 
     turn: (state) => state.turn,
     auto(state) {
-      if (state.phase === 'zeigen') return { id: state.knock.gin ? 'schluss' : 'anlegen', delay: 2400 };
+      if (state.phase === 'zeigen') return { id: state.knock.gin ? 'schluss' : 'anlegen', delay: state.knock.gin ? 3400 : 2400 };
       if (state.phase === 'anlegen') return { id: 'schluss', delay: state.knock.laid.length ? 2200 : 1300 };
       return null;
     },
@@ -151,8 +154,8 @@ export default (kit) => {
       if (state.phase === 'angebot') return [{ id: 'nehmen', card: top(state), label: { de: 'Karte nehmen', en: 'Take the card' }, tone: 'gold' }, { id: 'passen', label: { de: 'Nein danke', en: 'No thanks' }, tone: 'muted' }];
       if (state.phase === 'ziehen') return [{ id: 'stapel', card: '?stock0', label: { de: 'Vom Stapel', en: 'From stock' }, tone: 'gold' }, ...(state.first ? [] : [{ id: 'ablage', card: top(state), label: { de: 'Offene Karte', en: 'Open card' }, tone: 'blue' }])];
       if (state.phase !== 'abwerfen') return [];
-      const list = hand.filter((c) => c !== state.taken).map((card) => ({ id: `ab:${card}`, card }));
-      if (leftOf(hand) === 0) list.push({ id: 'gross', label: { de: 'Big Gin!', en: 'Big gin!' }, tone: 'gold' });
+      const list = hand.filter((c) => c !== state.taken).map((card) => ({ id: `ab:${card}`, card, title: { de: `${name(card).de} abwerfen`, en: `Discard the ${name(card).en}` } }));
+      if (leftOf(hand) === 0) { list.push({ id: 'gross', label: { de: 'Big Gin!', en: 'Big gin!' }, tone: 'gold' }); return list; }
       const k = knockWith(state, seat); if (k) list.push(k.left ? { id: 'klopfen', label: { de: `Klopfen mit ${k.left}`, en: `Knock with ${k.left}` }, tone: 'gold' } : { id: 'klopfen', label: { de: 'Gin!', en: 'Gin!' }, tone: 'gold' });
       return list;
     },
@@ -160,7 +163,7 @@ export default (kit) => {
     apply(state, seat, actionId, ctx) {
       const [verb, card] = actionId.split(':');
       if (verb === 'nehmen') { takeTop(state, seat); return; }
-      if (verb === 'passen') { ctx.emit({ type: 'sound', name: 'pass' }); state.refused[seat].push(top(state)); state.passed += 1; if (state.passed === 2) { state.phase = 'ziehen'; state.first = true; } state.turn = 1 - seat; return; }
+      if (verb === 'passen') { ctx.emit({ type: 'say', seat, sound: 'pass', text: { de: 'Nein danke', en: 'No thanks' } }); state.refused[seat].push(top(state)); state.passed += 1; if (state.passed === 2) { state.phase = 'ziehen'; state.first = true; } state.turn = 1 - seat; return; }
       if (verb === 'ablage') { takeTop(state, seat); return; }
       if (verb === 'stapel') { if (!state.first) state.refused[seat].push(top(state)); const c = state.stock.pop(); state.hands[seat].push(c); state.fresh = c; state.first = false; state.draws += 1; state.phase = 'abwerfen'; return; }
       if (verb === 'ab') {
@@ -189,9 +192,9 @@ export default (kit) => {
       if (verb === 'klopfen') { const k = knockWith(state, seat); return k.left ? { de: 'dein Gegner hat wahrscheinlich mehr übrig', en: 'your opponent probably has more left over' } : { de: 'alles passt zusammen', en: 'everything fits' }; }
       if (verb === 'nehmen' || verb === 'ablage') return arrange([...hand, top(state)]).melds.some((m) => m.includes(top(state))) ? { de: 'sie ergänzt eine Kombination', en: 'it completes a combination' } : { de: 'sie senkt deine übrigen Punkte', en: 'it lowers your leftover points' };
       if (verb === 'passen' || verb === 'stapel') return state.first ? { de: 'die offene Karte wollte niemand', en: 'nobody wanted the open card' } : { de: 'die offene Karte hilft dir nicht', en: 'the open card does not help you' };
-      if (knockWith(state, seat)) return { de: 'spiel noch weiter, Klopfen lohnt sich hier nicht', en: 'play on, knocking is not worth it yet' };
+      if (knockWith(state, seat)) return { de: 'warte mit dem Klopfen, die Chance auf Gin oder weniger Rest ist mehr wert', en: 'wait with knocking, the chance of gin or a smaller rest is worth more' };
       const near = hand.some((c) => c !== card && (rank(c) === rank(card) || (suit(c) === suit(card) && Math.abs(pos(c) - pos(card)) < 3)));
-      return !near ? { de: 'sie passt zu keiner anderen Karte', en: 'it goes with none of your other cards' } : worth(card) >= 8 ? { de: 'hohe Karten kosten am meisten, wenn etwas übrig bleibt', en: 'high cards cost most if they are left over' } : { de: 'die anderen Karten haben bessere Aussichten', en: 'the other cards have better prospects' };
+      return !near ? { de: 'die passt zu keiner anderen Karte', en: 'it goes with none of your other cards' } : worth(card) >= 8 ? { de: 'hohe Karten kosten am meisten, wenn etwas übrig bleibt', en: 'high cards cost most if they are left over' } : { de: 'die anderen Karten haben bessere Aussichten', en: 'the other cards have better prospects' };
     },
 
     view(state, seat) {
@@ -202,20 +205,21 @@ export default (kit) => {
         if (s !== seat && !shown && !over) return { id: `hand${s}`, kind: 'hand', owner: s, cards: back() };
         return { id: `hand${s}`, kind: 'hand', owner: s, cards: row(state, s).map(({ c, set }) => show(c, { ...(set ? { set } : {}), ...(c === state.fresh && s === seat ? { from: state.taken ? 'pile' : 'stock' } : {}) })) };
       });
-      if (shown) knock.melds.forEach((m, i) => zones.push({ id: `m${i}`, kind: 'row', cards: m.map((c) => show(c, knock.laid.some((x) => x.card === c) ? { mark: { de: 'angelegt', en: 'added' } } : undefined)) }));
+      if (shown) knock.melds.forEach((m, i) => zones.push({ id: `m${i}`, kind: 'row', cards: m.map((c, k) => show(c, knock.laid.some((x) => x.card === c) && !knock.laid.some((x) => x.card === m[k - 1]) ? { mark: { de: 'angelegt', en: 'added' } } : undefined)) }));
       else {
         zones.push({ id: 'stock', kind: 'stack', label: { de: 'Stapel', en: 'Stock' }, cards: hide(1, 'stock'), count: state.stock.length });
-        zones.push({ id: 'pile', kind: 'stack', label: { de: 'Ablage', en: 'Discards' }, cards: state.pile.slice(-2).map((c) => show(c)) });
+        zones.push({ id: 'pile', kind: 'stack', label: { de: 'Ablage', en: 'Discards' }, keep: true, cards: state.pile.slice(-2).map((c) => show(c)) });
       }
       const facts = [];
-      if (me && !shown && !over) facts.push({ label: { de: 'Übrig', en: 'Left over' }, value: String(me.length > 10 ? Math.min(...me.map((c) => leftOf(me.filter((x) => x !== c)))) : leftOf(me)) });
-      if (!shown && !over) facts.push({ label: { de: 'Klopfen', en: 'Knock' }, value: state.limit ? { de: `bis ${state.limit}`, en: `up to ${state.limit}` } : { de: 'nur mit Gin', en: 'gin only' } });
-      if (state.double) facts.push({ label: { de: 'Pik', en: 'Spade' }, value: { de: 'zählt doppelt', en: 'counts double' }, icon: 'S' });
+      if (me && !shown && !over) facts.push({ label: { de: 'Übrig', en: 'Left over' }, value: String(me.length > 10 ? Math.min(...me.filter((c) => c !== state.taken).map((c) => leftOf(me.filter((x) => x !== c)))) : leftOf(me)) });
+      if (!shown && !over) facts.push({ label: { de: 'Klopfen', en: 'Knock limit' }, value: state.limit ? { de: `bis ${state.limit}`, en: String(state.limit) } : { de: 'nur mit Gin', en: 'gin only' } });
+      if (state.double) facts.push({ label: { de: 'Runde zählt', en: 'Round counts' }, value: { de: 'doppelt', en: 'double' } });
       const left_ = (s) => (knock && (s === knock.seat || phase !== 'zeigen') && (!knock.gin || s === knock.seat || over) ? knock.left[s] : null);
       const badges = (s) => { const n = left_(s); return [...(knock?.seat === s ? [{ text: knock.gin ? { de: 'Gin', en: 'Gin' } : { de: 'klopft', en: 'knocks' }, tone: 'gold' }] : []), ...(n !== null && !(knock.gin && s === knock.seat) ? [{ text: { de: `${n} übrig`, en: `${n} left` }, tone: 'blue' }] : [])]; };
       return {
         phase, prompt: prompt(state, seat), tip: mine ? tip(state, seat) : null, dealer: state.dealer,
         seats: [0, 1].map((s) => ({ cards: state.hands[s].length, badges: badges(s) })), zones, facts,
+        why: mine && state.taken ? { [state.taken]: { de: 'Gerade genommen: Diese Karte darfst du erst später abwerfen', en: 'You just took this card, so you may only discard it later' } } : undefined,
       };
     },
 
@@ -231,7 +235,7 @@ export default (kit) => {
       if (state.double) lines.push({ label: { de: 'Pik lag offen', en: 'A spade was turned up' }, value: '× 2' });
       return {
         points, winners: [winner], lines, total: String(total), totalSeat: winner,
-        title: k.gin ? { de: `${k.big ? 'Big Gin' : 'Gin'}: {s${seat}}`, en: `${k.big ? 'Big gin' : 'Gin'}: {s${seat}}` } : under ? { de: `Unterboten: {s${other}}`, en: `Undercut: {s${other}}` } : { de: `Geklopft: {s${seat}}`, en: `Knocked: {s${seat}}` },
+        title: k.gin ? { de: `${k.big ? 'Big Gin' : 'Gin'}: {s${seat}}`, en: `${k.big ? 'Big gin' : 'Gin'}: {s${seat}}` } : under ? { de: `Zu früh geklopft: {s${seat}}`, en: `Knocked too early: {s${seat}}` } : { de: `Geklopft: {s${seat}}`, en: `Knocked: {s${seat}}` },
         notes: under ? [{ de: 'Hat der andere gleich viel oder weniger übrig als der Klopfer, bekommt er den Unterschied und 25 Punkte dazu.', en: 'If the other player has the same or less left over than the knocker, they score the difference plus 25 points.' }] : [],
       };
     },
