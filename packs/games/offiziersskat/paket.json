@@ -1,0 +1,41 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "offiziersskat",
+  "version": "1.0.0",
+  "name": { "de": "Bauernskat", "en": "Officers' Skat" },
+  "author": "semock001",
+  "license": "AGPL-3.0-or-later",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "players": [2],
+  "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["7", "8", "9", "T", "J", "Q", "K", "A"], "copies": 1, "jokers": 0 },
+  "difficulty": 2,
+  "minutes": 8,
+  "category": "stich",
+  "summary": {
+    "de": "Skat für zwei, die Hälfte des Blatts liegt offen auf dem Tisch. In fünf Minuten gelernt.",
+    "en": "Skat for two with half the cards face up on the table. Learned in five minutes."
+  },
+  "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
+  "rounds": { "default": 2, "choices": [1, 2, 4, 8] },
+  "unit": { "de": "Punkte", "en": "points" },
+  "options": [
+    {
+      "id": "kontra", "type": "toggle", "default": true,
+      "label": { "de": "Kontra und Re", "en": "Double and redouble" },
+      "help": { "de": "Der Geber darf den Spielwert verdoppeln, der Ansager darf zurück verdoppeln.", "en": "The dealer may double the stakes, the declarer may redouble." }
+    },
+    {
+      "id": "wertung", "type": "choice", "default": "skat",
+      "label": { "de": "Abrechnung", "en": "Scoring" },
+      "choices": [
+        { "value": "skat", "label": { "de": "Skatwerte", "en": "Skat values" } },
+        { "value": "einfach", "label": { "de": "Einfach (1, 2 oder 3)", "en": "Simple (1, 2 or 3)" } }
+      ]
+    }
+  ],
+  "phrases": [
+    { "id": "aufgedeckt", "text": { "de": "Und genau die lag drunter!", "en": "Of course that one was underneath!" } }
+  ]
+}

@@ -1,0 +1,148 @@
+#!/usr/bin/env node
+/*
+ * Prüft ein Paket: node tools/pruefen.mjs <ordner> [--runden 300] [--ki]
+ * Rückgabewert 0 = in Ordnung, 1 = Fehler.
+ */
+import { readFile, stat } from 'node:fs/promises';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { kit, validateManifest, Table, playerCounts, makeRng, think, defaultOptions, face, clone } from '../core/runtime.js';
+
+const args = process.argv.slice(2);
+const dir = args.find((a) => !a.startsWith('--') && !/^\d+$/.test(a));
+const flag = (name, fallback) => { const i = args.indexOf(name); return i < 0 ? fallback : Number(args[i + 1]) || true; };
+
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+export async function loadPack(folder) {
+  const manifest = JSON.parse(await readFile(path.join(folder, 'paket.json'), 'utf8'));
+  const load = async (file) => (await import(pathToFileURL(path.resolve(folder, file)).href)).default(kit);
+  return {
+    manifest,
+    game: manifest.kind === 'game' ? await load(manifest.entry) : null,
+    brain: manifest.kind === 'game' && manifest.ai ? await load(manifest.ai) : manifest.kind === 'ai' && manifest.entry ? await load(manifest.entry) : null,
+  };
+}
+
+/** Spielt zufällige Runden und liefert gefundene Fehler. */
+export function checkGame({ game, manifest }, { rounds = 300, seed = 1 } = {}) {
+  const errors = new Map();
+  const report = (text) => errors.set(text, (errors.get(text) || 0) + 1);
+  const rng = makeRng(seed);
+  const deck = new Set(kit.buildDeck(manifest.deck));
+  let steps = 0;
+  const optionSets = [defaultOptions(manifest)];
+  for (let n = 0; n < rounds; n++) {
+    const counts = playerCounts(manifest);
+    const players = counts[n % counts.length];
+    let options = optionSets[0];
+    if (n % 3) {
+      options = {};
+      for (const o of manifest.options || []) options[o.id] = o.type === 'toggle' ? rng() < 0.5 : rng.pick(o.choices).value;
+    }
+    const where = `Runde mit Startwert ${seed + n}, ${players} Spieler, Optionen ${JSON.stringify(options)}`;
+    let table;
+    try {
+      table = new Table({ game, manifest, players, options, rounds: 3, seed: seed + n });
+      let guard = 0;
+      while (!table.over) {
+        if (++guard > 5000) { report(`Die Runde endet nicht (mehr als 5000 Schritte). ${where}`); break; }
+        steps++;
+        const snapshot = table.snapshot();
+        if (!same(snapshot, JSON.parse(JSON.stringify(snapshot)))) { report(`Der Zustand lässt sich nicht als JSON speichern. ${where}`); break; }
+        if (guard % 5 === 0) {
+          for (let s = -1; s < players; s++) {
+            const v = table.view(s);
+            for (const key of ['phase', 'prompt', 'seats', 'zones']) if (v[key] == null) report(`view(): "${key}" fehlt in Phase ${v.phase}.`);
+            if (v.seats?.length !== players) report('view(): "seats" muss genau einen Eintrag je Sitz haben.');
+            const ids = new Set();
+            for (const z of v.zones || []) for (const c of z.cards || []) {
+              if (ids.has(c.id)) report(`view(): Karten-ID ${c.id} kommt doppelt vor (Phase ${v.phase}).`);
+              ids.add(c.id);
+              if (c.face == null && deck.has(c.id)) report(`view(): verdeckte Karte verrät ihre echte ID (Phase ${v.phase}).`);
+              if (c.face != null && c.face !== face(c.id) && deck.has(c.id)) report(`view(): face passt nicht zur ID ${c.id}.`);
+            }
+            if (s >= 0 && game.determinize && !table.roundOver) {
+              const other = game.determinize(clone(table.state), s, rng);
+              if (!same(game.view(other, s), game.view(table.state, s))) report(`Leck oder Fehler: view() ändert sich, wenn nur verdeckte Karten neu verteilt werden (Phase ${v.phase}).`);
+              if (!same(game.legal(other, s), game.legal(table.state, s))) report(`legal() hängt von Karten ab, die der Sitz nicht kennt (Phase ${v.phase}).`);
+            }
+          }
+        }
+        if (table.roundOver) {
+          const r = table.result;
+          if (!Array.isArray(r.points) || r.points.length !== players || r.points.some((p) => !Number.isFinite(p))) report('result(): "points" braucht eine Zahl je Sitz.');
+          if (!r.title) report('result(): "title" fehlt.');
+          table.nextRound();
+          continue;
+        }
+        if (table.auto()) { table.runAuto(); continue; }
+        const turns = table.turns();
+        if (!turns.length) { report(`Niemand ist am Zug, aber die Runde läuft noch. ${where}`); break; }
+        const seat = rng.pick(turns);
+        const legal = table.legal(seat);
+        if (!legal.length) { report(`Sitz ist am Zug, hat aber keine erlaubte Aktion (Phase ${table.view(seat).phase}). ${where}`); break; }
+        const ids = legal.map((a) => a.id);
+        if (new Set(ids).size !== ids.length) report(`legal(): doppelte Aktions-ID (Phase ${table.view(seat).phase}).`);
+        for (const a of legal) if (!a.card && !a.label) report(`legal(): Aktion ${a.id} hat weder "card" noch "label".`);
+        // Gelegentlich Aktionen außerhalb des eigenen Zugs (z. B. Ansagen)
+        const others = Array.from({ length: players }, (_, i) => i).filter((s) => !turns.includes(s) && table.legal(s).length);
+        if (others.length && rng() < 0.05) { const s = rng.pick(others); table.act(s, rng.pick(table.legal(s)).id); continue; }
+        table.act(seat, rng.pick(legal).id);
+      }
+    } catch (error) {
+      report(`Absturz: ${error.stack?.split('\n').slice(0, 3).join(' | ')} ${where}`);
+    }
+  }
+  return { errors: [...errors].map(([text, n]) => (n > 1 ? `${text} (${n}×)` : text)), steps };
+}
+
+/** Lässt zwei Spielstärken gegeneinander antreten; liefert mittlere Punkte je Runde. */
+export function duel({ game, manifest, brain }, levelA, levelB, rounds = 60, seed = 7) {
+  const players = playerCounts(manifest)[0];
+  const rng = makeRng(seed);
+  let a = 0; let na = 0; let b = 0; let nb = 0; let slowest = 0; let time = 0; let moves = 0;
+  for (let n = 0; n < rounds; n++) {
+    const table = new Table({ game, manifest, players, rounds: 1, seed: seed * 1000 + (n >> 1), dealer: (n >> 1) % players });
+    const isA = (s) => (s + n) % 2 === 0;
+    while (!table.over) {
+      if (table.auto()) { table.runAuto(); continue; }
+      const s = table.turns()[0];
+      const start = performance.now();
+      const id = think(table, s, brain, isA(s) ? levelA : levelB, rng);
+      const ms = performance.now() - start;
+      time += ms; moves++; slowest = Math.max(slowest, ms);
+      table.act(s, id);
+    }
+    table.totals.forEach((p, s) => { if (isA(s)) { a += p; na++; } else { b += p; nb++; } });
+  }
+  return { a: a / na, b: b / nb, slowest, mean: time / moves };
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
+  if (!dir) { console.log('Aufruf: node tools/pruefen.mjs <paketordner> [--runden 300] [--ki]'); process.exit(1); }
+  let failed = false;
+  const say = (ok, text) => { if (!ok) failed = true; console.log(`${ok ? '  ok  ' : 'FEHLER'}  ${text}`); };
+  let pack;
+  try { pack = await loadPack(dir); } catch (error) { say(false, `Paket lässt sich nicht laden: ${error.message}`); process.exit(1); }
+  const problems = validateManifest(pack.manifest);
+  if (!problems.length) say(true, 'paket.json'); else problems.forEach((p) => say(false, p));
+  const m = pack.manifest;
+  const files = [m.entry, m.ai, m.back, m.sheet?.image, ...Object.values(m.rules || {}), ...Object.values(m.faces || {}), ...(m.coins || []).map((c) => c.image), ...(m.characters || []).map((c) => c.portrait)].filter(Boolean);
+  for (const f of files) { try { await stat(path.join(dir, f)); } catch { say(false, `Datei fehlt: ${f}`); } }
+  if (pack.game) {
+    for (const fn of ['setup', 'turn', 'legal', 'apply', 'view', 'result']) if (typeof pack.game[fn] !== 'function') say(false, `game.js: Funktion ${fn} fehlt.`);
+    if (!failed) {
+      const { errors, steps } = checkGame(pack, { rounds: flag('--runden', 300) });
+      if (errors.length) errors.forEach((e) => say(false, e)); else say(true, `Regeln: ${steps} Schritte ohne Auffälligkeit`);
+      if (!pack.game.determinize) console.log('Hinweis  determinize() fehlt: Die allgemeine KI spielt dann zufällig.');
+      if (pack.brain && args.includes('--ki')) {
+        for (const [x, y] of [[2, 1], [3, 2]]) {
+          const r = duel(pack, x, y, 60);
+          say(r.a >= r.b, `KI Stufe ${x} gegen ${y}: ${r.a.toFixed(1)} zu ${r.b.toFixed(1)} Punkte je Runde, Ø ${r.mean.toFixed(0)} ms, längster Zug ${r.slowest.toFixed(0)} ms`);
+        }
+      }
+    }
+  }
+  process.exit(failed ? 1 : 0);
+}

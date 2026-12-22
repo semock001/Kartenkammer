@@ -1,0 +1,15 @@
+{
+  "name": "kartenkammer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "description": "Kartenspiele im Bücherregal: Skat, Doppelkopf, Bauernskat und alles, was du selbst dazustellst.",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test tests/ server/tests/",
+    "pruefen": "node tools/pruefen.mjs"
+  },
+  "dependencies": { "ws": "^8.18.0" }
+}

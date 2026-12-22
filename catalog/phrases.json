@@ -1,0 +1,14 @@
+[
+  { "id": "hallo", "text": { "de": "Hallo zusammen!", "en": "Hello everyone!" } },
+  { "id": "viel-glueck", "text": { "de": "Viel Glück!", "en": "Good luck!" } },
+  { "id": "gut-gespielt", "text": { "de": "Gut gespielt!", "en": "Well played!" } },
+  { "id": "nicht-schlecht", "text": { "de": "Nicht schlecht!", "en": "Not bad!" } },
+  { "id": "danke", "text": { "de": "Danke!", "en": "Thank you!" } },
+  { "id": "ups", "text": { "de": "Ups …", "en": "Oops …" } },
+  { "id": "moment", "text": { "de": "Moment, ich überlege.", "en": "One moment, thinking." } },
+  { "id": "weiter", "text": { "de": "Weiter gehts!", "en": "Let's go on!" } },
+  { "id": "knapp", "text": { "de": "Das war knapp!", "en": "That was close!" } },
+  { "id": "revanche", "text": { "de": "Revanche?", "en": "Rematch?" } },
+  { "id": "pause", "text": { "de": "Bin gleich zurück.", "en": "Be right back." } },
+  { "id": "tschuess", "text": { "de": "Danke fürs Spiel, tschüss!", "en": "Thanks for the game, bye!" } }
+]
