@@ -2,7 +2,7 @@
   "format": "kartenkammer/paket@1",
   "kind": "game",
   "id": "skat",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": { "de": "Skat", "en": "Skat" },
   "author": "semock001",
   "license": "AGPL-3.0-only",
@@ -79,10 +79,10 @@
     {
       "id": "schieben", "type": "toggle", "default": false,
       "group": { "de": "Ramsch", "en": "Ramsch" },
-      "label": { "de": "Schieberamsch", "en": "Schieberamsch (passing the skat)" },
+      "label": { "de": "Schieberamsch", "en": "Schieberamsch" },
       "help": {
-        "de": "Vor jedem Ramsch nimmt jeder reihum den Skat auf und schiebt zwei Karten weiter, nur keine Buben. Wer ihn ungesehen weitergibt, verdoppelt. Gilt, wenn es Ramsch oder Ramschrunden gibt.",
-        "en": "Before every Ramsch each player in turn picks up the skat and passes two cards on, but no jacks. Passing it on unseen doubles the stakes. Applies when Ramsch or Ramsch rounds are on."
+        "de": "Vor jedem Ramsch und in Ramschrunden nimmt jeder reihum den Skat auf und schiebt zwei Karten weiter, nur keine Buben. Wer ihn ungesehen weitergibt, verdoppelt.",
+        "en": "Before every Ramsch and in Ramsch rounds each player in turn picks up the skat and passes two cards on, but no jacks. Passing it on unseen doubles the stakes."
       }
     },
     {
@@ -90,8 +90,8 @@
       "group": { "de": "Ramsch", "en": "Ramsch" },
       "label": { "de": "Grand Hand statt Ramsch", "en": "Grand Hand instead of Ramsch" },
       "help": {
-        "de": "Vor jedem Ramsch darf reihum einer sagen: Ich spiele lieber allein einen Grand Hand. Gilt, wenn es Ramsch oder Ramschrunden gibt.",
-        "en": "Before every Ramsch each player in turn may choose to play Grand Hand alone instead. Applies when Ramsch or Ramsch rounds are on."
+        "de": "Vor jedem Ramsch und in Ramschrunden wird reihum gefragt, ob jemand lieber allein einen Grand Hand spielt.",
+        "en": "Before every Ramsch and in Ramsch rounds each player in turn may choose to play Grand Hand alone instead."
       }
     },
     {
@@ -106,7 +106,7 @@
     {
       "id": "kontra18", "type": "toggle", "default": false, "needs": { "kontra": true },
       "group": { "de": "Verdoppeln", "en": "Doubling" },
-      "label": { "de": "Kontra nur, wer 18 nicht ausließ", "en": "No double after passing at 18" },
+      "label": { "de": "Kein Kontra nach Passen bei 18", "en": "No double after passing at 18" },
       "help": {
         "de": "Wer beim Reizen schon bei 18 gepasst hat, darf kein Kontra geben. Wer gar nicht nach 18 gefragt wurde, darf es.",
         "en": "Whoever passed at 18 during the bidding may not double. A player who was never asked for 18 still may."
@@ -142,7 +142,7 @@
     {
       "id": "spitze", "type": "toggle", "default": false,
       "group": { "de": "Besondere Ansagen", "en": "Special announcements" },
-      "label": { "de": "Spitze", "en": "Spitze (last trick with the lowest trump)" },
+      "label": { "de": "Spitze", "en": "Spitze" },
       "help": {
         "de": "Der Alleinspieler darf ansagen, dass seine Trumpf-Sieben (im Grand der Karo-Bube) den letzten Stich holt. Das bringt eine Stufe mehr. Klappt es nicht, ist das Spiel verloren.",
         "en": "The declarer may announce that the seven of trumps (in Grand the jack of diamonds) wins the last trick. That adds one step. If it fails, the game is lost."

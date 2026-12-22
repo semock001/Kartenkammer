@@ -98,7 +98,7 @@ Alles hier ist abgeschaltet, solange ihr es nicht einstellt. Jede Regel lässt s
 **Verdoppeln**
 
 - **Kontra und Re:** Ein Gegenspieler darf den Spielwert nach der Ansage verdoppeln, der Alleinspieler darf mit Re noch einmal verdoppeln
-- **Kontra nur, wer 18 nicht ausließ:** Wer schon bei 18 gepasst hat, darf kein Kontra geben. Wurdest du erst bei einem höheren Wert gefragt, darfst du es trotzdem. Beim Grand Hand statt Ramsch dürfen alle
+- **Kein Kontra nach Passen bei 18:** Wer schon bei 18 gepasst hat, darf kein Kontra geben. Wurdest du erst bei einem höheren Wert gefragt, darfst du es trotzdem. Beim Grand Hand statt Ramsch dürfen alle
 - **Bock und Hirsch:** Nach Re darf der Kontra-Spieler Bock sagen, dann zählt das Spiel achtfach. Darauf darf der Alleinspieler Hirsch sagen, dann zählt es sechzehnfach
 - **Bockrunden:** Endet ein Spiel 60 zu 60, gewinnt ein Kontra oder geht ein Grand verloren, folgt eine Bockrunde. Das sind drei Spiele, zu viert vier. Alle Punkte zählen doppelt, auch die Turnierpunkte und der Ramsch. Wird eingepasst, zählt das als eines der Spiele. Ein Spiel löst höchstens eine Bockrunde aus. Kommt während einer Bockrunde ein neuer Anlass, hängt sich die nächste hinten an, vervielfacht wird nichts
 - **Ramschrunden:** Nach jeder Bockrunde kommen genauso viele Spiele Ramsch, ohne Reizen. Sie zählen einfach und gelten auch, wenn Ramsch sonst aus ist. Spielt jemand Grand Hand, wird der Ramsch nachgeholt, und derselbe Geber gibt noch einmal

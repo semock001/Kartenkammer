@@ -163,7 +163,7 @@ test('Bockrunden: Anlässe, Verdoppeln und Anhängen', () => {
 test('Bockrunden am Tisch: Anzeige, Ende nach drei Spielen, Eingepasst zählt mit', () => {
   const table = withQueue([{ kind: 'bock', left: 3, size: 3 }], { ramschrunde: false });
   const fact = () => table.view(0).facts.find((f) => /Bockrunde/.test(f.label.de))?.value.de;
-  for (const text of ['Spiel 1 von 3', 'Spiel 2 von 3', 'Spiel 3 von 3', undefined]) {
+  for (const text of ['1 von 3 (× 2)', '2 von 3 (× 2)', '3 von 3 (× 2)', undefined]) {
     assert.equal(fact(), text);
     const v = (table.dealer + 1) % 3;
     play(table, [[(v + 1) % 3, 'pass'], [(v + 2) % 3, 'pass'], [v, 'pass']]);
@@ -182,7 +182,7 @@ test('Ramschrunden: ohne Reizen, auch wenn Ramsch sonst aus ist', () => {
   const table = withQueue([{ kind: 'ramsch', left: 3, size: 3 }]);
   assert.equal(table.state.phase, 'play');
   assert.equal(table.state.game, 'R');
-  assert.equal(table.view(0).facts[0].value.de, 'Spiel 1 von 3');
+  assert.equal(table.view(0).facts[0].value.de, '1 von 3');
   const after = game.result({ ...clone(table.state), phase: 'end', tricks: [3, 4, 3], eyes: [30, 60, 30] });
   assert.deepEqual(after.points, [0, -60, 0], 'zählt einfach');
   assert.deepEqual(after.carry.queue, [{ kind: 'ramsch', left: 2, size: 3 }]);

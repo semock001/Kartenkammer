@@ -534,7 +534,7 @@ export default (kit) => {
         const out = sortHand(state.hands[seat], null).filter((card) => !push || rank(card) !== 'J').map((card) => ({ id: `wahl:${card}`, card, selected: state.pick.includes(card) }));
         if (state.pick.length === 2) {
           out.push(!push ? { id: 'druecken', label: { de: 'Diese beiden drücken', en: 'Discard these two' }, tone: 'gold' }
-            : { id: 'weitergeben', label: state.asked === 2 ? { de: 'Diese beiden weglegen', en: 'Put these two away' } : { de: 'Diese beiden weitergeben', en: 'Pass these two on' }, tone: 'gold' });
+            : { id: 'weitergeben', label: state.asked === 2 ? { de: 'Weglegen', en: 'Put away' } : { de: 'Weitergeben', en: 'Pass on' }, tone: 'gold' });
         }
         return out;
       }
@@ -542,13 +542,13 @@ export default (kit) => {
       if (phase === 'grandhand') {
         return [
           { id: 'mitspielen', label: { de: 'Ramsch spielen', en: 'Play Ramsch' }, tone: 'gold' },
-          { id: 'grandhand', label: { de: 'Grand Hand spielen', en: 'Play Grand Hand' }, icon: 'G' },
+          { id: 'grandhand', label: { de: 'Grand Hand', en: 'Grand Hand' }, icon: 'G' },
         ];
       }
       if (phase === 'schieben') {
         return [
           { id: 'aufnehmen', label: { de: 'Skat aufnehmen', en: 'Pick up the skat' }, tone: 'gold' },
-          { id: 'schieben', label: { de: 'Ungesehen schieben, mal 2', en: 'Pass it on unseen, times 2' }, tone: 'red' },
+          { id: 'schieben', label: { de: 'Schieben, mal 2', en: 'Pass on, times 2' }, tone: 'red' },
         ];
       }
 
@@ -607,20 +607,20 @@ export default (kit) => {
           for (const card of sortHand(state.hands[seat], 'N')) out.push({ id: `eigene:${card}`, card, selected: own === card });
           if (own) for (const card of sortHand(state.hands[mateOf(state, seat)], 'N')) out.push({ id: `tausch:${card}`, card });
         }
-        out.push({ id: 'fertig', label: { de: 'Fertig sortiert', en: 'Done sorting' }, tone: 'gold' });
+        out.push({ id: 'fertig', label: { de: 'Fertig', en: 'Done' }, tone: 'gold', quiet: true });
         return out;
       }
 
       if (phase === 'schenken') {
         return [
           { id: 'zustimmen', label: { de: 'Ja, schenken', en: 'Yes, concede' }, tone: 'gold' },
-          { id: 'weiterspielen', label: { de: 'Nein, weiterspielen', en: 'No, play on' }, tone: 'muted' },
+          { id: 'weiterspielen', label: { de: 'Weiterspielen', en: 'Play on' }, tone: 'muted' },
         ];
       }
       if (phase === 'geschenk') {
         return [
           { id: 'annehmen', label: { de: 'Annehmen', en: 'Accept' }, tone: 'gold' },
-          { id: 'ablehnen', label: { de: 'Ablehnen, ich hole Schneider', en: 'Refuse, I go for Schneider' }, tone: 'red' },
+          { id: 'ablehnen', label: { de: 'Nein, Schneider', en: 'No, Schneider' }, tone: 'red' },
         ];
       }
       return playable(state, seat).map((card) => ({ id: `play:${card}`, card })).concat(give);
@@ -888,7 +888,7 @@ export default (kit) => {
       if (game === 'R') {
         const pushed = pushFactor(state);
         const doubled = [];
-        if (pushed > 1) doubled.push({ label: { de: `Ungesehen geschoben: ${state.push.blind.length} mal`, en: `Passed on unseen: ${state.push.blind.length} times` }, value: `× ${pushed}` });
+        if (pushed > 1) doubled.push({ label: [{ de: 'Einmal ungesehen geschoben', en: 'Passed on unseen once' }, { de: 'Zweimal ungesehen geschoben', en: 'Passed on unseen twice' }, { de: 'Dreimal ungesehen geschoben', en: 'Passed on unseen three times' }][state.push.blind.length - 1], value: `× ${pushed}` });
         if (twice > 1) doubled.push(bockLine);
         const swept = state.tricks.indexOf(10);
         if (swept >= 0) {
@@ -993,10 +993,16 @@ export default (kit) => {
           cards: visible ? sortHand(cards, kind).map((c) => show(c, s === seat && s === state.turn && (phase === 'druecken' || phase === 'abgeben') && state.fresh.includes(c) ? { mark: '+' } : undefined)) : hide(cards.length, `h${s}-`),
         });
       }
-      if (swapping) { const m = mateOf(state, seat); zones.push({ id: 'partner', kind: 'row', label: { de: `Karten von {s${m}}`, en: `Cards of {s${m}}` }, cards: sortHand(state.hands[m], 'N').map((c) => show(c)) }); }
+      if (swapping) {
+        // In zwei Hälften, damit die Karten auch im Querformat neben die offenen des Alleinspielers passen
+        const m = mateOf(state, seat);
+        const cards = sortHand(state.hands[m], 'N').map((c) => show(c));
+        const name = { de: `Karten von {s${m}}`, en: `Cards of {s${m}}` };
+        zones.push({ id: 'partner', kind: 'row', label: name, cards: cards.slice(0, 5) }, { id: 'partner2', kind: 'row', cards: cards.slice(5) });
+      }
       zones.push({ id: 'trick', kind: 'trick', cards: state.trick.map((x) => show(x.card, { by: x.seat })) });
       if (over && state.skat.length) zones.push({ id: 'skat', kind: 'row', label: { de: 'Skat', en: 'Skat' }, cards: state.skat.map((c) => show(c)) });
-      else if (state.skat.length) {
+      else if (state.skat.length && !swapping) {   // Beim Tausch der Revolution braucht das Blatt des Partners den Platz
         const laid = declarer !== null && !state.hand && phase !== 'skat';
         zones.push({ id: 'skat', kind: 'stack', label: laid ? { de: 'Gedrückt', en: 'Discard' } : { de: 'Skat', en: 'Skat' }, count: 2, cards: hide(1, 'skat') });
       }
@@ -1029,8 +1035,9 @@ export default (kit) => {
       const facts = [];
       const series = state.queue[0];
       if (series) {
-        const no = `${series.size - series.left + 1}`;
-        facts.push({ label: series.kind === 'bock' ? { de: 'Bockrunde, zählt doppelt', en: 'Bock round, counts double' } : { de: 'Ramschrunde', en: 'Ramsch round' }, value: { de: `Spiel ${no} von ${series.size}`, en: `Game ${no} of ${series.size}` } });
+        const no = series.size - series.left + 1;
+        const twice = series.kind === 'bock' ? ' (× 2)' : '';
+        facts.push({ label: series.kind === 'bock' ? { de: 'Bockrunde', en: 'Bock round' } : { de: 'Ramschrunde', en: 'Ramsch round' }, value: { de: `${no} von ${series.size}${twice}`, en: `${no} of ${series.size}${twice}` } });
       }
       if (game) facts.push({ label: { de: 'Spiel', en: 'Game' }, value: gameName(game, state.hand, state.ann), ...(game === 'R' ? {} : { icon: game }) });
       if (bid.value) facts.push({ label: phase === 'reizen' ? { de: 'Gereizt bis', en: 'Bidding at' } : { de: 'Reizwert', en: 'Bid' }, value: String(bid.value) });
@@ -1174,10 +1181,11 @@ export default (kit) => {
     if (phase === 'grandhand') return { de: 'Grand Hand heißt: allein gegen beide, nur die Buben sind Trumpf, und der Skat bleibt liegen. Lohnt sich mit Buben und Assen.', en: 'Grand Hand means alone against both, only jacks are trumps, and the skat stays down. Good with jacks and aces.' };
     if (phase === 'schieben') return { de: 'Wer aufnimmt, wird zwei schlechte Karten los. Wer ungesehen schiebt, verdoppelt, was der Verlierer bezahlt.', en: 'Picking up gets rid of two bad cards. Passing on unseen doubles what the loser pays.' };
     if (phase === 'abgeben') return { de: 'Hohe Karten bringen Augen, und die will hier niemand. Buben musst du behalten.', en: 'High cards bring card points, and nobody wants those here. You have to keep jacks.' };
-    if (phase === 'tausch') return { de: 'Der Alleinspieler darf keinen Stich machen. Sammelt eine Farbe so, dass einer sie klein ausspielen kann, und der andere sie nicht hat.', en: 'The declarer must not take a trick. Arrange a suit so that one of you can lead it low and the other has none of it.' };
+    if (phase === 'tausch') return state.swap.pick ? null : { de: 'Am besten sammelt einer von euch eine Farbe, die der andere gar nicht hat.', en: 'It works best if one of you collects a suit that the other does not have at all.' };
     if (phase === 'schenken') return { de: 'Schenken heißt aufgeben. Der Alleinspieler gewinnt dann einfach, ohne Schneider und Schwarz.', en: 'Conceding means giving up. The declarer then wins a simple game, without Schneider or Schwarz.' };
     if (phase === 'geschenk') return { de: 'Nimmst du an, hast du einfach gewonnen. Lehnst du ab, brauchst du 90 Augen, sonst ist das Spiel verloren.', en: 'If you accept, you have a simple win. If you refuse, you need 90 card points or the game is lost.' };
-    if (phase === 'ansage' && draft.spitze) return { de: `Spitze: Dein kleinster Trumpf muss den letzten Stich holen. Heb ${lowName(draft.game).de} also bis zum Schluss auf.`, en: `Spitze: your lowest trump has to win the last trick. So keep the ${lowName(draft.game).en} until the end.` };
+    if (phase === 'ansage' && draft.revolution) return { de: 'Sicher bist du nur mit dichten Farben wie Sieben, Neun, Bube: Unter jeder Karte fehlen dir höchstens so viele, wie du selbst hast.', en: 'You are only safe with tight suits such as seven, nine, jack: below each card you lack no more cards than you hold.' };
+    if (phase === 'ansage' && draft.spitze) return { de: 'Klappt die Spitze nicht, ist das Spiel verloren. Heb die Karte also bis zum Schluss auf.', en: 'If the Spitze fails, the game is lost. So keep that card until the end.' };
     if (phase === 'ansage') return draft.game && draft.game !== 'N' ? { de: 'Oben siehst du, was dein Spiel wert ist: Grundwert mal Stufen.', en: 'At the top you see what your game is worth: base value times multiplier.' } : { de: 'Nimm die Farbe, von der du die meisten Karten hast. Buben sind immer Trumpf.', en: 'Take the suit you hold most cards of. Jacks are always trumps.' };
     if (phase === 'kontra' || phase === 're' || phase === 'bock' || phase === 'hirsch') return { de: 'Damit verdoppelt sich der Wert des Spiels, für beide Seiten.', en: 'This doubles the value of the game for both sides.' };
     if (phase !== 'play') return null;
@@ -1271,13 +1279,12 @@ export default (kit) => {
 
     if (phase === 'grandhand') {
       if (!myTurn) return { de: `${who.de} überlegt: Ramsch oder Grand Hand?`, en: `${who.en} considers: Ramsch or Grand Hand?` };
-      return state.forced ? { de: 'Ramschrunde: Spielst du mit, oder wagst du einen Grand Hand?', en: 'Ramsch round: do you join in, or do you dare a Grand Hand?' }
-        : { de: 'Alle haben gepasst. Ramsch mitspielen, oder doch allein einen Grand Hand?', en: 'Everyone passed. Join the Ramsch, or play Grand Hand alone after all?' };
+      return state.forced ? { de: 'Ramschrunde: mitspielen oder Grand Hand?', en: 'Ramsch round: join in or play Grand Hand?' }
+        : { de: 'Alle haben gepasst: Ramsch oder Grand Hand?', en: 'Everyone passed: Ramsch or Grand Hand?' };
     }
     if (phase === 'schieben') {
       if (!myTurn) return { de: `${who.de} überlegt: aufnehmen oder ungesehen schieben?`, en: `${who.en} considers: pick up or pass on unseen?` };
-      return state.asked === 2 ? { de: 'Nimm den Skat auf und leg zwei Karten weg, oder lass ihn ungesehen liegen', en: 'Pick up the skat and put two cards away, or leave it unseen' }
-        : { de: 'Nimm den Skat auf und gib zwei Karten weiter, oder schieb ihn ungesehen', en: 'Pick up the skat and pass two cards on, or pass it on unseen' };
+      return { de: 'Skat aufnehmen oder ungesehen schieben?', en: 'Pick up the skat or pass it on unseen?' };
     }
     if (phase === 'abgeben') {
       if (!myTurn) return { de: `${who.de} sucht zwei Karten aus`, en: `${who.en} chooses two cards` };
@@ -1285,7 +1292,7 @@ export default (kit) => {
       const where = state.asked === 2 ? { de: 'zum Weglegen. Wer den letzten Stich macht, bekommt sie', en: 'to put away. Whoever takes the last trick gets them' } : { de: `für {s${(seat + 1) % 3}}. Buben musst du behalten`, en: `for {s${(seat + 1) % 3}}. You have to keep jacks` };
       if (n < 2) return { de: `Wähle ${n ? 'noch eine Karte' : 'zwei Karten'} ${where.de}`, en: `Choose ${n ? 'one more card' : 'two cards'} ${where.en}` };
       const e = sum(state.pick, eyes);
-      return { de: `Damit bist du ${e} Augen los. Bestätigen oder anders wählen`, en: `This gets rid of ${e} card points. Confirm or choose differently` };
+      return state.asked === 2 ? { de: `${e} Augen weglegen, oder anders wählen?`, en: `Put ${e} card points away, or choose again?` } : { de: `${e} Augen weitergeben, oder anders wählen?`, en: `Pass on ${e} card points, or choose again?` };
     }
     if (phase === 'tausch') {
       const [first, second] = defenders(state);
@@ -1294,17 +1301,17 @@ export default (kit) => {
       const m = mateOf(state, seat);
       if (!myTurn) return { de: `${who.de} sortiert eure Karten${state.swap.asked ? '' : ', danach bist du dran'}`, en: `${who.en} is sorting your cards${state.swap.asked ? '' : ', then it is your turn'}` };
       if (state.swap.n >= SWAPS) return { de: 'Zehnmal getauscht, mehr geht nicht', en: 'Ten swaps, that is the limit' };
-      return state.swap.pick ? { de: `Welche Karte von {s${m}} willst du dafür haben?`, en: `Which card of {s${m}} do you want in return?` }
-        : { de: `Tausch mit {s${m}}: Tippe eine eigene Karte an, oder bestätige`, en: `Swap with {s${m}}: tap one of your cards, or confirm` };
+      return state.swap.pick ? { de: `Welche Karte von {s${m}} dafür?`, en: `Which card of {s${m}} in return?` }
+        : { de: `Tausch mit {s${m}}: Wähle eine eigene Karte`, en: `Swap with {s${m}}: choose one of your cards` };
     }
-    if (phase === 'schenken') return myTurn ? { de: `{s${mateOf(state, seat)}} will das Spiel verloren geben. Einverstanden?`, en: `{s${mateOf(state, seat)}} wants to concede the game. Do you agree?` }
+    if (phase === 'schenken') return myTurn ? { de: `{s${mateOf(state, seat)}} will aufgeben. Einverstanden?`, en: `{s${mateOf(state, seat)}} wants to give up. Do you agree?` }
       : { de: `${who.de} überlegt, ob das Spiel verloren ist`, en: `${who.en} considers whether the game is lost` };
     if (phase === 'geschenk') {
       if (!myTurn) return { de: `${who.de} überlegt: annehmen oder Schneider versuchen?`, en: `${who.en} considers: accept or go for Schneider?` };
       // Einfach gewonnen reicht nicht, wenn höher gereizt wurde.
       const v = draftValue(state, { game, ...state.ann });
       return v.value < bid.value ? { de: `Achtung: Einfach zählt dein Spiel nur ${v.value}, gereizt sind ${bid.value}. Du brauchst Schneider`, en: `Careful: a simple win is only worth ${v.value} against your bid of ${bid.value}. You need Schneider` }
-        : { de: 'Die Gegenspieler geben auf. Nimmst du den einfachen Gewinn?', en: 'The defenders give up. Do you take the simple win?' };
+        : { de: 'Die Gegenspieler geben auf. Nimmst du an?', en: 'The defenders give up. Do you accept?' };
     }
 
     if (phase === 'ansage') {
@@ -1327,8 +1334,8 @@ export default (kit) => {
       return myTurn ? { de: `${n.de} ist angesagt. Hältst du dagegen?`, en: `${n.en} is announced. Do you double?` } : { de: `${who.de} überlegt, ob Kontra lohnt`, en: `${who.en} considers doubling` };
     }
     if (phase === 're') return myTurn ? { de: 'Kontra! Bleibst du dabei und sagst Re?', en: 'Doubled! Do you redouble?' } : { de: `${who.de} überlegt, ob Re kommt`, en: `${who.en} considers redoubling` };
-    if (phase === 'bock') return myTurn ? { de: 'Re! Legst du mit Bock noch einmal nach? Dann zählt es achtfach', en: 'Redoubled! Do you go on with Bock? Then it counts eight times' } : { de: `${who.de} überlegt, ob noch ein Bock kommt`, en: `${who.en} considers saying Bock` };
-    if (phase === 'hirsch') return myTurn ? { de: 'Bock! Traust du dich, Hirsch zu sagen? Dann zählt es sechzehnfach', en: 'Bock! Do you dare to say Hirsch? Then it counts sixteen times' } : { de: `${who.de} überlegt, ob noch ein Hirsch kommt`, en: `${who.en} considers saying Hirsch` };
+    if (phase === 'bock') return myTurn ? { de: 'Re! Legst du mit Bock nach?', en: 'Redoubled! Do you answer with Bock?' } : { de: `${who.de} überlegt, ob noch ein Bock kommt`, en: `${who.en} considers saying Bock` };
+    if (phase === 'hirsch') return myTurn ? { de: 'Bock! Antwortest du mit Hirsch?', en: 'Bock! Do you answer with Hirsch?' } : { de: `${who.de} überlegt, ob noch ein Hirsch kommt`, en: `${who.en} considers saying Hirsch` };
     if (phase === 'end') return { de: 'Runde beendet', en: 'Round over' };
 
     /* Stiche */
