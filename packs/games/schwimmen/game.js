@@ -14,7 +14,7 @@
  *                     kurze Pause) → show (alle bestätigen) → geber … → end
  */
 export default (kit) => {
-  const { suit, rank, show, hide, cardName, SUIT_NAMES } = kit;
+  const { suit, rank, show, hide, cardName } = kit;
   const SUITS = kit.SUITS;
   const ORDER = '789TJQKA';
   const FIRE = 32;

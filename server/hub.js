@@ -13,7 +13,7 @@
  * Nachrichten: docs/PROTOKOLL.md
  */
 import { createHash, randomBytes, randomInt, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
-import { RUNTIME_VERSION, cleanOptions, playerCounts, roundChoices, t as textOf } from '../core/runtime.js';
+import { RUNTIME_VERSION, cleanOptions, playerCounts, roundChoices } from '../core/runtime.js';
 import { ProtocolError, fail } from './errors.js';
 import { isObject, int, string, chatText, cleanName, profile, country } from './checks.js';
 import { Buckets, DEFAULT_LIMITS } from './limits.js';

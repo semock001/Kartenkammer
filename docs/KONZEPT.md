@@ -6,7 +6,7 @@ Dieses Dokument beschreibt, was die Kartenkammer sein soll, warum sie so gebaut 
 
 Die Kartenkammer ist ein Bücherregal voller Kartenspiele, das im Browser läuft. Jedes Buch ist ein Spiel. Du nimmst es heraus, liest auf dem Klappentext die Regeln und setzt dich an den Tisch, allein gegen die KI oder mit anderen.
 
-Drei Bücher sind von Anfang an spielbar: Bauernskat, Skat und Doppelkopf. 47 weitere stehen ausgegraut im Regal. Sie zeigen, wohin die Sammlung wächst, und jeder darf eines davon füllen. Dafür gibt es ein offenes [Paketformat](PAKETFORMAT.md).
+Acht Bücher sind spielbar: Bauernskat, Skat, Doppelkopf, Rommé, Schwimmen, Mau-Mau, Lügen sowie Siebzehn und Vier. 42 weitere stehen ausgegraut im Regal. Sie zeigen, wohin die Sammlung wächst, und jeder darf eines davon füllen. Dafür gibt es ein offenes [Paketformat](PAKETFORMAT.md).
 
 ### Für wen
 
@@ -103,15 +103,15 @@ Das ist eine Arbeitsliste und **keine Rechtsberatung**. Wer einen öffentlichen 
 
 - [ ] **Impressum** mit echten Angaben des Betreibers einsetzen.
 - [ ] **Datenschutzerklärung** anpassen: Name, Land, Figur, Kennung, Partien, Wertungen, Meldungen, Server-Protokolle, Hoster, Speicherfristen.
-- [ ] **Sparsam bleiben:** kein Konto, keine E-Mail, keine Werbung, keine Tracker, Schriften vom eigenen Server.
-- [ ] **Löschen:** Jeder muss sein Profil samt Einträgen selbst löschen können.
+- [x] **Sparsam bleiben:** kein Konto, keine E-Mail, keine Werbung, keine Tracker, Schriften vom eigenen Server.
+- [x] **Löschen:** Jeder kann sein Profil samt Einträgen in den Einstellungen selbst löschen.
 - [ ] **Verschlüsselte Verbindung** (HTTPS und WSS) einrichten.
 - [ ] **Meldungen** regelmäßig ansehen und eine Kontaktadresse nennen. Prüfen, welche Pflichten aus dem Digital Services Act gelten.
 - [ ] **Kinder:** Freier Text bleibt auf private Runden beschränkt. Vor einer gezielten Ansprache von Kindern gesondert beraten lassen.
-- [ ] **Spielgeld ohne Geldwert:** Münzen kann man nicht kaufen, verkaufen, auszahlen oder gegen etwas tauschen. Pakete mit echtem Einsatz sind verboten.
+- [x] **Spielgeld ohne Geldwert:** Münzen kann man nicht kaufen, verkaufen, auszahlen oder gegen etwas tauschen. Pakete mit echtem Einsatz sind verboten.
 - [ ] **Casinospiele:** Vor einer Veröffentlichung in App-Läden die Regeln für simuliertes Glücksspiel und die Alterseinstufung prüfen.
-- [ ] **Lizenzen:** Der Code steht unter AGPL. Wer den Server verändert und öffentlich betreibt, muss seinen Quelltext anbieten. Fremde Pakete haben eigene Lizenzen.
-- [ ] **Namen:** Keine Marken als Titel oder im Bild verwenden.
+- [x] **Lizenzen:** Der Code steht unter AGPL. Wer den Server verändert und öffentlich betreibt, muss seinen Quelltext anbieten. Fremde Pakete haben eigene Lizenzen.
+- [x] **Namen:** Keine Marken als Titel oder im Bild verwenden.
 
 ## Risiken und Gegenmaßnahmen
 
@@ -124,7 +124,7 @@ Das ist eine Arbeitsliste und **keine Rechtsberatung**. Wer einen öffentlichen 
 | Beleidigungen und Belästigung | fertige Sätze unter Fremden, Stummschalten, Melden, begrenzte Nachrichtenzahl |
 | Manipulierte Bestenliste | Wertung nur für Server-Partien, Züge werden dort geprüft. Absprachen zwischen Bekannten lassen sich nicht ganz verhindern |
 | Server fällt aus oder wird zu teuer | App läuft ohne Server weiter, Sicherungen, austauschbarer Online-Dienst |
-| 47 ausgegraute Bücher wirken wie leere Versprechen | Klappentexte sind schon lesbar, neue Spiele kommen in kleinen Schritten, Mitmachen ist erklärt |
+| 42 ausgegraute Bücher wirken wie leere Versprechen | Klappentexte sind schon lesbar, neue Spiele kommen in kleinen Schritten, Mitmachen ist erklärt |
 | Ein einzelner Mensch trägt alles | offenes Format, Dokumentation, kleine Dateien, automatische Tests |
 
 ## Schritteplan

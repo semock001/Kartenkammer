@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "license": "AGPL-3.0-only",
-  "description": "Kartenspiele im Bücherregal: Skat, Doppelkopf, Bauernskat und alles, was du selbst dazustellst.",
+  "description": "Kartenspiele im Bücherregal: Skat, Doppelkopf, Rommé, Mau-Mau und alles, was du selbst dazustellst.",
   "engines": { "node": ">=22.13" },
   "scripts": {
     "start": "node server/index.js",

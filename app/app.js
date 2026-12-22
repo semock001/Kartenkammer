@@ -1,5 +1,5 @@
 /* Zentrale Steuerung: wechselt zwischen Regal, Lobby und Tisch. */
-import { h, fill } from './dom.js';
+import { fill } from './dom.js';
 import { tr, tx } from './i18n.js';
 import { theme } from './backdrop.js';
 import { LocalSession } from './session/local.js';
