@@ -19,7 +19,7 @@ export default () => ({
     }
     // Einmal ganz durch den Stapel gegangen, ohne etwas zu legen? Dann bringt weiteres Aufdecken nichts.
     let idle = 0; while (idle < now.log.length && now.log.at(-1 - idle)[0] === 'd') idle += 1;
-    const tired = idle > Math.ceil(now.talon.length / now.draw) + 2; const open = (id) => has(id) && !(tired && id === 'geben');
+    const tired = idle > Math.ceil(now.talon.length / now.draw) + 2 || (game.knowsStock(now) && !game.plans(now).length); const open = (id) => has(id) && !(tired && id === 'geben');
     const best = [...votes].filter(([id]) => open(id)).sort((a, b) => b[1] - a[1])[0];
     return best?.[0] || game.plans(now).map((m) => idFor(now, m)).find(open) || ['geben', 'zurueck'].find(open) || 'aufgeben';
   },

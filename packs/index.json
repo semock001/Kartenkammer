@@ -1919,6 +1919,7 @@
     "h": 84
    },
    "pixelated": true,
+   "large": true,
    "letters": {
     "J": "B",
     "Q": "D",

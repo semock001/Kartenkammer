@@ -114,11 +114,12 @@ export default (kit) => {
       if (id === 'aufgeben') { state.over = true; return; }
       state.moves += 1;
       if (id === 'zurueck') undo(state);
-      else if (id === 'neu') { lay(state, state.start); ctx.emit({ type: 'deal' }); } else if (id === 'geben') { for (const col of state.cols) if (state.stock.length) col.up.push(state.stock.pop()); state.log.push(['g']); ctx.emit({ type: 'flip' }); } else if (carry(state, moves(state).find((m) => idOf(m) === id))) ctx.emit({ type: 'flip' });
+      else if (id === 'neu') { lay(state, state.start); ctx.emit({ type: 'deal' }); } else if (id === 'geben') { for (const col of state.cols) if (state.stock.length) col.up.push(state.stock.pop()); state.log.push(['g']); ctx.emit({ type: 'deal' }); } else if (carry(state, moves(state).find((m) => idOf(m) === id))) ctx.emit({ type: 'flip' });
     },
 
     explain(state, seat, id) {
       if (id === 'geben') return { de: 'auf dem Tisch ist nichts mehr zu ordnen', en: 'there is nothing left to tidy up' };
+      if (id === 'aufgeben') return { de: 'hier ist kein Zug mehr möglich', en: 'no move is possible here' };
       if (id === 'zurueck') return { de: 'von hier aus komme ich nicht weiter', en: 'I cannot get any further from here' };
       const m = moves(state).find((x) => idOf(x) === id); if (!m) return null;
       const col = state.cols[m.from]; const under = last(state.cols[m.to].up);
@@ -133,13 +134,13 @@ export default (kit) => {
       let prompt;
       if (state.won) prompt = { de: 'Alle acht Folgen sind fertig!', en: 'All eight sequences are complete!' };
       else if (finished(state) >= 0) prompt = { de: 'Eine ganze Folge!', en: 'A complete sequence!' };
-      else if (!moves(state).length && !state.stock.length) prompt = { de: 'Kein Zug mehr möglich. Nimm Züge zurück oder fang von vorn an.', en: 'No moves left. Undo some or restart.' };
+      else if (!moves(state).length && !state.stock.length) prompt = state.log.length ? { de: 'Kein Zug mehr möglich. Nimm Züge zurück oder fang von vorn an.', en: 'No moves left. Undo some or restart.' } : { de: 'Kein Zug mehr möglich. Im Menü gibt es eine neue Partie.', en: 'No moves left. The menu has a new game.' };
       else if (!moves(state).length && canDeal(state)) prompt = { de: 'Hier passt nichts mehr. Tipp auf den Stapel für neue Karten.', en: 'Nothing fits any more. Tap the stock for new cards.' };
       else if (waits) prompt = { de: 'Neue Karten gibt es erst, wenn keine Reihe leer ist', en: 'New cards only come when no column is empty' };
       else prompt = hidden ? { de: hidden === 1 ? 'Noch eine Karte verdeckt' : `Noch ${hidden} Karten verdeckt`, en: hidden === 1 ? 'One card still face down' : `${hidden} cards still face down` } : { de: 'Alle Karten liegen offen', en: 'All cards are face up' };
       const zones = [
         { id: 'fertig', kind: 'row', home: true, at: [0, 0, 'right'], wide: [10.6, 1.1, 'down'], empty: { text: 'K' }, label: { de: 'Fertige Folgen', en: 'Finished sequences' }, cards: state.done.map((run) => kit.show(run[0])) },
-        { id: 'stapel', kind: 'stack', at: [9, 0], wide: [10.6, 0], empty: {}, label: { de: 'Stapel', en: 'Stock' }, count: state.stock.length, cards: state.stock.length ? kit.hide(1, 'st') : [] },
+        { id: 'stapel', kind: 'stack', at: [9, 0], wide: [10.6, 0], empty: {}, label: { de: 'Stapel', en: 'Stock' }, count: state.stock.length, badge: `${state.stock.length / 10}×`, cards: state.stock.length ? kit.hide(1, 'st') : [] },
         ...state.cols.map((c, k) => ({ id: `t${k}`, kind: 'column', at: [k, 1.14], wide: [k, 0], empty: {}, label: { de: `Reihe ${k + 1}`, en: `Column ${k + 1}` }, cards: [...kit.hide(c.down.length, `v${k}-`), ...c.up.map((id) => kit.show(id, { from: 'stapel' }))] })),
       ];
       return {

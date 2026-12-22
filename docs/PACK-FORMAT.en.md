@@ -139,7 +139,7 @@ A seat may also carry `coins: 12`, shown with a coin from the selected coin set,
 | `hand` | fan at the owner's place |
 | `trick` | centre; each card lies in front of the seat in `by` |
 | `row` | cards side by side |
-| `stack` | pile; `cards` holds only the top card, `count` the number |
+| `stack` | pile; `cards` holds only the top card, `count` the number. On a solitaire board `badge: '5×'` replaces the number on the label |
 | `grid` | fixed spots; each card has a `slot`, `cols` sets the columns, `under: true` lies below the other card of the same spot |
 
 `owner` is the seat a zone belongs to; without it the zone lies in the centre. Cards: `{ id, face, by, slot, under, dim, mark }`, `face: null` is face down. `mark` is a short note such as `'!'`; `mark: { rank: 'J' }` shows the letter the selected card set uses for that rank. **Never reveal the real id of a hidden card.** Use `kit.hide(count, prefix)`. A card whose `id` turns up in another zone flies there by itself.
@@ -223,6 +223,7 @@ export default (kit) => ({
 - `back`: image of the back
 - `sheet`: `{ "image": "karten.png", "columns": 13, "order": ["C2", …, "X2"] }`, one image with all cards, no gaps, row by row; or `faces`: `{ "CA": "ace-of-clubs.png", … }`
 - `pixelated: true`: enlarge without smoothing
+- `large: true`: the corner values are already printed large; otherwise solitaire boards add their own larger corner value on small cards
 - `names` (optional): other suit or rank names, e.g. for German decks
 - `letters` (optional): letters in the corners of the images, `{ "J": "J", "Q": "Q", "K": "K" }`
 

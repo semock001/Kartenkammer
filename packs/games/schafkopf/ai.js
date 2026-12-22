@@ -34,7 +34,6 @@ export default (kit) => {
     return Math.imul((x + (x >>> 4)) & 0x0f0f0f0f, 0x01010101) >>> 24;
   }
   const top = (x) => 31 - Math.clz32(x);
-  const low = (x) => 31 - Math.clz32(x & -x);
 
   /** Bitlage je Trumpfart: 'C' 'S' 'H' 'D' (Ober, Unter, Farbe), 'J' (Wenz), 'Q' (Geier). */
   const tables = {};
@@ -398,7 +397,7 @@ export default (kit) => {
    * eines Einzelspiels · prior: Gewicht der Faustregel bei knappen Fragen · exact: ab so vielen offenen
    * Karten (alle Hände zusammen) wird genau gerechnet
    */
-  const BELIEF = { heat: 6, eye: 0.012, prior: 0.004, exact: 14, draw: 0, keep: 0, search: 0, calm: 0.4 };
+  const BELIEF = { heat: 4.5, eye: 0.012, prior: 0.004, exact: 14, draw: 0.2, keep: 0.08, search: 0.25, calm: 0.4 };
   let unit = 1;                      // Grundtarif, macht Augen und Punkte vergleichbar
   const leaf = () => valueD(eyesD, tricksD) + (eyesD - 60) * BELIEF.eye * unit;
   /** Bester Ausgang für die Spielerpartei, wenn alle vier die Karten kennen (Alpha-Beta). */
@@ -793,14 +792,20 @@ export default (kit) => {
     return rated;
   }
 
+  /** Legen: ab vier Trümpfen in der ersten Hälfte, oder drei mit einem der beiden höchsten. */
+  function worthLaying(first) {
+    const trumps = first.filter((c) => c[0] === 'H' || c[1] === 'Q' || c[1] === 'J').length;
+    return trumps >= 4 || (trumps === 3 && first.some((c) => c[1] === 'Q' && (c[0] === 'C' || c[0] === 'S')));
+  }
+
   return {
     choose({ view, legal, seat: me, level, rng, sample }) {
       const skill = SKILL[level] || SKILL[2];
       const until = now() + skill.ms;
       const can = (id) => legal.some((a) => a.id === id);
 
-      if (view.phase === 'legen') return 'nicht';
       const state = sample();
+      if (view.phase === 'legen') return worthLaying(state.hands[me].slice(0, state.size / 2)) ? 'legen' : 'nicht';
 
       if (view.phase === 'ansage') {
         const rated = bestGame(state, sample, me, skill, rng);
@@ -830,10 +835,7 @@ export default (kit) => {
       if (call && found[0].wins / found[0].w >= skill.stoss && found[0].gain > 0) return call.id;
       return chosen(found[0].i);
     },
-    _lab: {
-      tables, contract, begin, assignRules, countRuns, finishGame, payoff, play, weighAll, options, marks, legalOf, RULES, NAMES, weights, maskOf, CODE, turn, count, save, load, slotOf,
-      BELIEF, BID, SKILL, prepare, imagine, explore, forecast, games, shuffleDeal, startDeal, cur, solve, bidFit, pool, heavy, logit, bestGame, replay,
-      get eyesD() { return eyesD; }, get tricksD() { return tricksD; }, get over() { return over; }, get next() { return (leader + tn) & 3; }, get T() { return T; }, get side() { return side; }, get size() { return size; }, pick, valueD,
-    },
+    /** Nur für tests/schafkopf.test.js: prüft, dass der Rechenkern wie game.js spielt und abrechnet. */
+    _lab: { contract, begin, countRuns, payoff, play, legalOf, maskOf, bit: (card) => T.at[CODE[card]], next: () => (leader + tn) & 3 },
   };
 };

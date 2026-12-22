@@ -540,20 +540,21 @@ export default (kit) => {
         }
         const out = [];
         const calling = { de: 'Rufspiel: Welches Ass rufst du?', en: 'Rufspiel: which ace do you call?' };
-        const alone = { de: 'Allein gegen drei', en: 'Alone against three' };
+        // Knöpfe ohne Überschrift stehen zuletzt. Mehr Überschriften passen im flachen Querformat nicht.
+        const rest = [];
         for (const id of list) {
           const g = parse(id);
           if (g.tout !== state.tout) continue;
           if (g.type === 'ruf') out.push({ id, label: SUIT_NAMES[g.suit], icon: g.suit, group: calling });
           else if (g.type === 'solo') out.push({ id, label: SUIT_NAMES[g.suit], icon: g.suit, group: { de: 'Solo: Was ist Trumpf?', en: 'Solo: what is trumps?' } });
-          else out.push({ id, label: gameName(g), tone: 'blue', group: alone });
+          else rest.push({ id, label: gameName(g), tone: 'blue' });
         }
         if (state.muss === null) {
           // Ist nur noch ein Tout hoch genug, gibt es nichts umzuschalten.
-          if (list.some((id) => id.endsWith('+')) && list.some((id) => !id.endsWith('+'))) out.push({ id: 'tout', label: { de: 'Tout: alle Stiche', en: 'Tout: every trick' }, selected: state.tout, tone: 'red', group: alone });
-          out.push({ id: 'zurueck', label: { de: 'Zurück', en: 'Back' }, tone: 'muted', group: alone });
+          if (list.some((id) => id.endsWith('+')) && list.some((id) => !id.endsWith('+'))) rest.push({ id: 'tout', label: { de: 'Tout: alle Stiche', en: 'Tout: every trick' }, selected: state.tout, tone: 'red' });
+          rest.push({ id: 'zurueck', label: { de: 'Zurück', en: 'Back' }, tone: 'muted' });
         }
-        return out;
+        return out.concat(rest);
       }
       if (state.phase !== 'play' || state.trick.length === 4) return [];
       const cards = seat === state.turn ? playable(state, seat).map((card) => ({ id: `karte:${card}`, card })) : [];

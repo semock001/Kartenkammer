@@ -267,7 +267,7 @@ test('Wer überbieten will, braucht ein höheres Spiel; jedes „Ich spiele auch
   assert.ok(at(['ruf:C']).includes('wenz'));
   assert.ok(!at(['ruf:C', 'wenz']).includes('wenz'));
   assert.ok(at(['ruf:C', 'wenz']).includes('solo:C'));
-  assert.deepEqual(at(['ruf:C', 'wenz', 'solo:H']), ['wenz+', 'solo:C+', 'solo:S+', 'solo:H+', 'solo:D+', 'zurueck']);
+  assert.deepEqual(at(['ruf:C', 'wenz', 'solo:H']), ['solo:C+', 'solo:S+', 'solo:H+', 'solo:D+', 'wenz+', 'zurueck']);
   assert.ok(at(['ruf:C'], { geier: true }).includes('geier'));
   assert.ok(!at(['ruf:C', 'geier'], { geier: true }).includes('geier'));
   assert.ok(at(['ruf:C', 'geier'], { geier: true }).includes('wenz'));
@@ -498,7 +498,7 @@ test('Muss-Spiel: Wer die Kreuz-Dame hat, muss rufen, sonst allein spielen', () 
   const t = bids(['weiter', 'weiter', 'weiter'], { weiter: 'muss' });
   t.hands[0] = cards('CQ CA SA DA H7 H8 H9 HT');
   game.apply(t, 3, 'weiter', ctx());
-  assert.deepEqual(ids(t, 0), ['wenz', 'solo:C', 'solo:S', 'solo:H', 'solo:D']);
+  assert.deepEqual(ids(t, 0), ['solo:C', 'solo:S', 'solo:H', 'solo:D', 'wenz']);
 });
 
 /* ------------------------------------------------------------------ */
@@ -581,5 +581,106 @@ test('Texte: überall Deutsch und Englisch, keine halben Platzhalter', () => {
       table.act(who, legal.some((a) => a.id === 'weiter') && rng() < 0.6 ? 'weiter' : rng.pick(legal).id);
     }
     walk(table.result);
+  }
+});
+
+/* ------------------------------------------------------------------ */
+/* KI                                                                   */
+/* ------------------------------------------------------------------ */
+test('paket.json ist gültig', () => assert.deepEqual(validateManifest(manifest), []));
+
+test('KI-Rechenkern erlaubt dieselben Karten und rechnet wie die Regeln', () => {
+  const lab = brain._lab;
+  const rng = makeRng(5);
+  const seen = {};
+  for (let i = 0; i < 600; i++) {
+    const options = { weiter: rng.pick(['neu', 'ramsch', 'muss']), stoss: false, geier: rng() < 0.5, kurz: rng() < 0.3 };
+    const table = new Table({ game, manifest, players: 4, options, rounds: 1, seed: i });
+    while (table.state.phase !== 'play') {
+      if (table.auto()) { table.runAuto(); continue; }
+      const seat = table.turns()[0];
+      const legal = table.legal(seat);
+      table.act(seat, legal.some((a) => a.id === 'weiter') && rng() < 0.6 ? 'weiter' : rng.pick(legal).id);
+    }
+    const { state } = table;
+    seen[state.game.type] = true;
+    lab.contract(state.game, options.kurz, state.muss !== null);
+    lab.begin(state.hands.map(lab.maskOf), state.first, -1);
+    lab.countRuns();
+    while (!table.over) {
+      if (table.auto()) { table.runAuto(); continue; }
+      const seat = table.turns()[0];
+      assert.equal(lab.next(), seat);
+      const legal = table.legal(seat);
+      let mask = 0;
+      for (const a of legal) mask |= 1 << lab.bit(a.card);
+      assert.equal(lab.legalOf(seat), mask, `Runde ${i}`);
+      const { card, id } = rng.pick(legal);
+      table.act(seat, id);
+      lab.play(seat, lab.bit(card));
+    }
+    // Im Ramsch löst der Rechenkern einen Gleichstand bei Augen und Stichen nicht weiter auf.
+    const tie = state.game.type === 'ramsch' && new Set([0, 1, 2, 3].map((s) => `${state.eyes[s]}/${state.tricks[s]}`)).size < 4;
+    if (!tie) for (const s of [0, 1, 2, 3]) assert.equal(lab.payoff(s), table.result.points[s], `Runde ${i}, ${state.game.type}`);
+  }
+  assert.deepEqual(Object.keys(seen).sort(), ['geier', 'ramsch', 'ruf', 'solo', 'wenz']);
+});
+
+/** Antwort des KI-Kopfs selbst, ohne den Ersatzzug aus think(). */
+const ask = (state, seat, level, rng) => {
+  const legal = game.legal(state, seat);
+  const id = brain.choose({ view: game.view(state, seat), legal, seat, level, rng, game, options: {}, sample: () => game.determinize(state, seat, rng) });
+  assert.ok(legal.some((a) => a.id === id), `${id} ist erlaubt`);
+  return id;
+};
+
+test('KI spielt vollständige Partien auf allen Stufen und mit allen Optionen', () => {
+  const rng = makeRng(5);
+  const variants = [{}, { weiter: 'ramsch', legen: true }, { weiter: 'muss', geier: true }, { kurz: true, geier: true }, { kurz: true, weiter: 'ramsch', legen: true, stoss: false }];
+  variants.forEach((options, i) => {
+    const table = new Table({ game, manifest, players: 4, options, rounds: 4, seed: 40 + i });
+    let guard = 0;
+    while (!table.over) {
+      assert.ok(++guard < 3000);
+      if (table.auto()) { table.runAuto(); continue; }
+      if (table.roundOver) { table.nextRound(); continue; }
+      const seat = table.turns()[0];
+      table.act(seat, ask(table.state, seat, 1 + ((seat + i) % 3), rng));
+    }
+    assert.equal(kit.sum(table.totals), 0);
+  });
+});
+
+test('KI: starkes Blatt spielen, schwaches weitergeben, Ramsch und Muss-Spiel zu Ende bringen', () => {
+  const rng = makeRng(2);
+  const deck = kit.buildDeck(manifest.deck);
+  const deal = (hand) => { const s = setup(); const mine = cards(hand); const rest = kit.shuffle(deck.filter((c) => !mine.includes(c)), rng); s.hands = [mine, rest.slice(0, 8), rest.slice(8, 16), rest.slice(16)]; return s; };
+  for (const level of [2, 3]) {
+    assert.equal(ask(deal('C7 C8 S7 S9 D7 D8 DK H7'), 0, level, rng), 'weiter', `Stufe ${level}`);
+    const strong = deal('CQ SQ HQ CJ HA HT CA S7');
+    assert.equal(ask(strong, 0, level, rng), 'spielen', `Stufe ${level}`);
+    const wenz = deal('CJ SJ HJ CA CT SA ST HA');
+    game.apply(wenz, 0, 'spielen', ctx());
+    assert.match(ask(wenz, 0, level, rng), /^(wenz|tout)$/, `Stufe ${level}`);
+  }
+});
+
+test('KI: Als Letzter dem Partner eine Volle geben, dem Gegner nichts schenken, fette Stiche nehmen', () => {
+  const rng = makeRng(4);
+  const deck = kit.buildDeck(manifest.deck);
+  /** Herz-Solo von Sitz 0. Drei Karten liegen, Sitz 3 ist dran. Der Rest wird zufällig ergänzt. */
+  const answer = (led, hand, level) => {
+    const fixed = [...led.split(' ').map((f) => [`${f}.0`]), cards(hand)];
+    const rest = kit.shuffle(deck.filter((c) => !fixed.flat().includes(c)), rng);
+    const s = playing(['', '', '', ''], SOLO('H'), { stoss: false });
+    s.bids[0] = 'solo:H';
+    s.hands = fixed.map((h) => h.concat(rest.splice(0, 8 - h.length)));
+    for (const f of led.split(' ')) game.apply(s, s.turn, `karte:${f}.0`, ctx());
+    return ask(s, 3, level, rng).slice(6);
+  };
+  for (const level of [2, 3]) for (let i = 0; i < 5; i++) {
+    assert.ok(kit.eyes(answer('H9 H8 CQ', 'CT CA SK S9 D7 D8 C9 C7', level)) >= 10, `Stufe ${level}: schmieren`);
+    assert.ok(kit.eyes(answer('CQ H8 H7', 'CT CK SK S9 D7 D8 C9 ST', level)) < 10, `Stufe ${level}: nichts schenken`);
+    assert.ok(['H9.0', 'CJ.0'].includes(answer('SA ST SK', 'H9 CJ D7 D8 C9 C7 DK DT', level)), `Stufe ${level}: fetten Stich stechen`);
   }
 });

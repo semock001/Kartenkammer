@@ -10,6 +10,8 @@ import { settings } from '../store.js';
 import * as packs from '../packs.js';
 import { suitIcon } from './common.js';
 
+const BIG = 60;            // darunter sind die gedruckten Eckwerte zu klein
+
 const GAP = 1.07;          // Abstand der Spalten in Kartenbreiten
 const OPEN = [0.3, 0.42];  // so viel einer offenen Karte schaut unter der nächsten hervor, je nach Platz
 const HIDDEN = 0.13;
@@ -31,10 +33,11 @@ export function layoutTableau(t, deal) {
 
   const deep = Math.max(0, ...v.zones.filter((z) => z.kind === 'column').map((z) => at(z)[1])); const open = Math.min(OPEN[1], Math.max(OPEN[0], (room / ch - deep * GAP - 1 - 6 * HIDDEN) / 9));   // reicht ohne Zusammenrücken für neun offene Karten
 
+  const big = packs.currentCards().manifest.large;   // Großdruck braucht keine Hilfe
   t.labels?.forEach((l) => l.remove()); t.labels = []; t.zoneBox = new Map(); const want = new Map();
   for (const z of v.zones) {
     const [zx, zy, dir] = at(z); const x = px(zx); const y = py(zy); const n = z.cards.length;
-    const put = (c, i, cx, cy, extra) => want.set(c.id, { c: { slot: `${z.id}.${i}`, ...c }, x: cx, y: cy, r: 0, s: 1, z: 3 + i, ...extra });
+    const put = (c, i, cx, cy, extra) => want.set(c.id, { c: { slot: `${z.id}.${i}`, ...c }, x: cx, y: cy, r: 0, s: 1, z: 3 + i, corner: cw < BIG && !big ? 'corner' : null, ...extra });
     let end = { x, y };
     if (z.kind === 'column' || (z.kind === 'row' && dir === 'down')) {
       const steps = z.cards.slice(0, -1).map((c) => (c.face == null ? HIDDEN : z.kind === 'row' ? 0.28 : open) * ch);
@@ -44,11 +47,11 @@ export function layoutTableau(t, deal) {
         const seen = sum(steps.filter((_, i) => z.cards[i].face != null)); const shut = sum(steps) - seen; const k = seen > 0 ? Math.max(ch * 0.05, free - shut) / seen : 1;
         if (k < 1) z.cards.slice(0, -1).forEach((c, i) => { if (c.face != null) steps[i] *= k; });
       }
-      let cy = y; z.cards.forEach((c, i) => { put(c, i, x, cy); if (i < n - 1) cy += steps[i]; });
+      let cy = y; z.cards.forEach((c, i) => { put(c, i, x, cy, i < n - 1 && !big && (cw < BIG || steps[i] < ch * 0.29) ? { corner: 'strip' } : null); if (i < n - 1) cy += steps[i]; });
       end = { x, y: cy };
     } else if (z.kind === 'row') {
       const step = cw * 0.34; z.cards.forEach((c, i) => put(c, i, dir === 'right' ? x + i * step : x - (n - 1 - i) * step, y));
-    } else z.cards.forEach((c, i) => put(c, i, x, y, i === n - 1 && z.count > n ? { cnt: z.count } : null));
+    } else z.cards.forEach((c, i) => put(c, i, x, y, i === n - 1 && z.count > n ? { cnt: z.badge || z.count } : null));
     t.zoneBox.set(z.id, { x, y: (y + end.y) / 2, w: cw, h: ch + end.y - y, end });
     if (z.empty !== undefined) {
       const e = z.empty || {}; const slot = h('span.slot', { style: { left: `${x}px`, top: `${y}px` }, 'aria-hidden': 'true' }, e.icon ? suitIcon(e.icon) : e.text ? h('b', t.text(e.text)) : null);
@@ -56,6 +59,7 @@ export function layoutTableau(t, deal) {
     }
   }
   const source = v.zones.find((z) => z.id === v.board.source); const s = source && t.zoneBox.get(source.id); t.center = s ? { x: s.x, y: s.y } : { x: W / 2, y: H / 2 };
+  if (t.aims && !t.dragging) hideAims(t);
   t.spots = new Map(); t.place(want, deal, t.spots); t.targets();
 }
 
@@ -65,10 +69,17 @@ export function runOf(t, k) {
   return z.cards.slice(z.cards.findIndex((c) => c.id === k.id)).map((c) => t.cards.get(c.id)).filter(Boolean);
 }
 
-/** Erlaubte Ziele beim Ziehen hervorheben. */
-export function showAims(t, k) {
+/** Großer Eckwert über dem gedruckten: für kleine Karten und eng liegende Reihen. „strip“ füllt den ganzen sichtbaren Rand. */
+export function corner(k, face, kind) {
+  k.corner = kind && face ? kind + face : null; k.el.querySelector('.corner')?.remove(); if (!k.corner || !'CSHD'.includes(face[0])) return;
+  const red = 'HD'.includes(face[0]) && !packs.suitRename(); const rank = face[1] === 'T' ? '10' : /\d/.test(face[1]) ? face[1] : packs.rankLetter(face[1]);
+  k.el.querySelector('.f.a').append(h(`span.corner.${kind}${red ? '.red' : ''}${packs.suitRename() ? '.de' : ''}${rank.length > 1 ? '.two' : ''}`, { 'aria-hidden': 'true' }, h('b', rank), suitIcon(face[0])));
+}
+
+/** Erlaubte Ziele beim Ziehen hervorheben, oder nur das eine aus dem Tipp. */
+export function showAims(t, k, only) {
   hideAims(t); t.aims = [];
-  for (const a of t.byCard.get(k.id) || []) {
+  for (const a of only ? [only] : t.byCard.get(k.id) || []) {
     const b = t.zoneBox.get(a.zone); if (!b) continue;
     const el = h('span.aim', { style: { left: `${b.end.x}px`, top: `${b.end.y}px` } }); t.aims.push(el); t.layer.append(el);
   }

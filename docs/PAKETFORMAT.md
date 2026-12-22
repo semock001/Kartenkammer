@@ -200,7 +200,7 @@ Pflicht sind `phase`, `prompt`, `seats` und `zones`. Der Rest ist optional. Dein
 | `hand` | Fächer am Platz des Besitzers |
 | `trick` | Mitte; jede Karte liegt vor dem Sitz in `by` |
 | `row` | Karten nebeneinander (ausgelegte Reihen, offener Skat) |
-| `stack` | Stapel; `cards` enthält nur die oberste Karte, `count` die Anzahl |
+| `stack` | Stapel; `cards` enthält nur die oberste Karte, `count` die Anzahl. Auf dem Patience-Brett ersetzt `badge: '5×'` die Zahl auf dem Schild |
 | `grid` | feste Plätze; jede Karte hat `slot`, `cols` legt die Spalten fest, `under: true` heißt: liegt unter der anderen Karte desselben Platzes |
 
 - `owner`: Sitz, dem die Zone gehört. Ohne `owner` liegt sie in der Mitte.
@@ -348,6 +348,7 @@ export default (kit) => ({
 - `size`: Größe **einer** Karte im Bild. Empfohlenes Seitenverhältnis 5 : 7. Alle Karten sind gleich groß.
 - `sheet`: ein Bild mit allen Karten ohne Zwischenraum, zeilenweise in der Reihenfolge `order`. Alternativ einzelne Dateien: `"faces": { "CA": "kreuz-ass.png", … }`.
 - `pixelated: true` vergrößert ohne Weichzeichnen (für Pixelgrafik).
+- `large: true` heißt: Die Eckwerte sind schon groß gedruckt. Sonst legt der Tisch bei Patiencen über kleine Karten einen eigenen, größeren Eckwert.
 - Fehlt einem Set ein Blatt, das ein Spiel braucht, zeigt die App dafür das Standardset.
 - `names` (optional): andere Farb- oder Rangnamen, z. B. fürs deutsche Blatt.
 - `letters` (optional): Buchstaben in den Ecken der Bilder, `{ "J": "B", "Q": "D", "K": "K" }`.

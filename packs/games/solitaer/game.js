@@ -183,7 +183,7 @@ export default (kit) => {
 
   return {
     /* Für ai.js: die KI rechnet mit denselben Regeln. */
-    solve, plans, reachable, idOf,
+    solve, plans, reachable, idOf, knowsStock,
 
     setup(ctx) {
       const draw = ctx.options.ziehen; const state = { draw, moves: 0, won: false, over: false, sure: false, auto: false };
@@ -224,7 +224,8 @@ export default (kit) => {
     },
 
     explain(state, seat, id) {
-      if (id === 'geben') return state.pos < state.talon.length ? { de: 'auf dem Tisch hilft gerade nichts weiter', en: 'nothing on the table helps right now' } : { de: 'im nächsten Durchgang passt mehr', en: 'more will fit on the next pass' };
+      if (id === 'geben') return state.pos < state.talon.length ? { de: 'ich würde erst einmal weiter aufdecken', en: 'I would turn up more cards first' } : { de: 'dann geht es noch einmal durch den Stapel', en: 'then go through the stock once more' };
+      if (id === 'aufgeben') return { de: 'hier ist kein Weg mehr zu finden', en: 'there is no way left to go' };
       if (id === 'fertig') return { de: 'es liegt alles offen', en: 'everything is face up' };
       if (id === 'zurueck') return { de: 'von hier aus finde ich keinen Weg zum Gewinn', en: 'I see no way to win from here' };
       const m = moves(state).find((x) => idOf(x) === id); if (!m) return null;
@@ -238,7 +239,7 @@ export default (kit) => {
       const hidden = hiddenLeft(state); const s = score(state);
       let prompt = hidden ? { de: hidden === 1 ? 'Noch eine Karte verdeckt' : `Noch ${hidden} Karten verdeckt`, en: hidden === 1 ? 'One card still face down' : `${hidden} cards still face down` } : { de: 'Alle Karten liegen offen', en: 'All cards are face up' };
       if (state.won) prompt = { de: 'Alles abgelegt!', en: 'All done!' };
-      else if (!state.auto && hidden && knowsStock(state) && !plans(state).length) prompt = { de: 'Hier sehe ich keinen guten Zug mehr. Nimm Züge zurück oder fang von vorn an.', en: 'I see no useful move left. Undo some moves or restart.' };
+      else if (!state.auto && hidden && knowsStock(state) && !plans(state).length) prompt = state.log.length ? { de: 'Hier sehe ich keinen guten Zug mehr. Nimm Züge zurück oder fang von vorn an.', en: 'I see no useful move left. Undo some moves or restart.' } : { de: 'Hier sehe ich keinen guten Zug mehr. Im Menü gibt es eine neue Partie.', en: 'I see no useful move left. The menu has a new game.' };
       const zones = SUITS.map((f, i) => ({ id: `f${f}`, kind: 'stack', home: true, at: [i, 0], wide: [8.5 + (i % 2), Math.floor(i / 2)], empty: { icon: f }, label: { de: 'Ablage', en: 'Pile' }, cards: state.found[f].slice(-2).map((c) => kit.show(c)) }));
       zones.push({ id: 'offen', kind: 'row', at: [5, 0], wide: [0, 1.06, 'down'], label: { de: 'Offener Stapel', en: 'Open stock' }, cards: state.talon.slice(Math.max(0, state.pos - 3), state.pos).map((c) => kit.show(c, { from: 'stapel' })) });
       zones.push({ id: 'stapel', kind: 'stack', at: [6, 0], wide: [0, 0], label: { de: 'Stapel', en: 'Stock' }, empty: { text: state.pos ? '↻' : '' }, count: state.talon.length - state.pos, cards: state.pos < state.talon.length ? kit.hide(1, 'st') : [] });
