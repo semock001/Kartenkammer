@@ -11,12 +11,24 @@
  *     nur mit den aussichtsreichsten Zügen (WIDE), ab sechs Karten je Hand ganz
  *     genau. Gespielt wird die Karte mit dem besten Durchschnitt.
  *
+ * Für die Hausregeln kommen dazu: Probepartien nach Faustregeln (Schieben im
+ * Ramsch), eine Suche nach der besten Kartenverteilung (Revolution) und eine
+ * Rechnung, ob ein Spiel noch zu drehen ist (Schenken).
+ *
  * Die KI liest ausschließlich ihr eigenes Blatt und öffentliche Angaben. Alles
  * andere in einer Stichprobe ist ausgewürfelt.
  */
 export default (kit) => {
   const SUITS = ['C', 'S', 'H', 'D'];
   const BASE = { C: 12, S: 11, H: 10, D: 9, G: 24 };
+  // Die Hausregeln des Tisches, an dem gerade gedacht wird. choose() setzt sie vor jedem Zug, BASE.G gleich mit.
+  let RULES = {};
+  let table = '';
+  function useRules(s) {
+    RULES = s.rules || {};
+    BASE.G = RULES.grand20 ? 20 : 24;
+    table = `${BASE.G}${s.seeger ? 1 : 0}${RULES.handEinfach ? 1 : 0}${RULES.revolution ? 1 : 0}${RULES.spitze ? 1 : 0}`;
+  }
   const EYES = { A: 11, T: 10, K: 4, Q: 3, J: 2 };
   const eyesOf = (list) => { let e = 0; for (const c of list) e += EYES[c[1]] || 0; return e; };
   const sigmoid = (x) => 1 / (1 + Math.exp(-x));
@@ -416,9 +428,12 @@ export default (kit) => {
     }
     return e;
   });
+  const nullMasks = (cards) => { const m = [0, 0, 0, 0]; for (const c of cards) m[SI[c[0]]] |= RN[c[1]]; return m; };
+  /** Dicht: In keiner Farbe liegen unter einer eigenen Karte mehr fremde als eigene. Dagegen hilft keine Verteilung. */
+  const tight = (cards) => nullMasks(cards).every((x) => GAPS[x].every((g) => g === 0));
+
   function nullFeatures(cards, first) {
-    const m = [0, 0, 0, 0];
-    for (const c of cards) m[SI[c[0]]] |= RN[c[1]];
+    const m = nullMasks(cards);
     const f = [1, 0, 0, 0, 0, 0, 0, 0, 0, first ? 1 : 0];
     for (const x of m) {
       if (!x) { f[5]++; continue; }
@@ -451,8 +466,10 @@ export default (kit) => {
     return n;
   }
 
-  /** Erwartete Punkte: Gewinn oder Verlust samt Seeger-Fabian. */
-  const expected = (p, value, seeger) => p * (value + (seeger ? 50 : 0)) - (1 - p) * (2 * value + (seeger ? 90 : 0));
+  /** Erwartete Punkte: Gewinn oder Verlust samt Seeger-Fabian. lose: So oft zählt ein verlorenes Spiel. */
+  const expected = (p, value, seeger, lose = 2) => p * (value + (seeger ? 50 : 0)) - (1 - p) * (lose * value + (seeger ? 90 : 0));
+  /** Verlorene Handspiele zählen nach alter Regel nur einfach. */
+  const expectedHand = (p, value, seeger) => expected(p, value, seeger, RULES.handEinfach ? 1 : 2);
 
   /** Die besten Kombinationen aus Spiel und gedrückten Karten für zwölf Karten. */
   function plans(twelve, bid, first, seeger, keep) {
@@ -473,7 +490,8 @@ export default (kit) => {
 
   const DECK = SUITS.flatMap((s) => ['7', '8', '9', 'T', 'J', 'Q', 'K', 'A'].map((r) => `${s}${r}.0`));
   const memo = new Map();
-  function remember(key, make) {
+  function remember(name, make) {
+    const key = `${table}|${name}`;
     if (memo.has(key)) return memo.get(key);
     if (memo.size > 150) memo.clear();
     const v = make();
@@ -549,17 +567,19 @@ export default (kit) => {
   function worthHand(ten, bid, first, seeger) {
     const rest = DECK.filter((c) => !ten.includes(c));
     let best = { ev: -1e9 };
+    // Ein dichtes Nullblatt hält auch dann, wenn die Gegner ihre Karten danach sortieren.
+    if (RULES.revolution && bid <= 92 && tight(ten)) best = { game: 'N', revolution: true, p: 0.99, ev: expectedHand(0.99, 92, seeger) };
     for (const game of GAMES) {
       if (game === 'N' && bid > 59) continue;
       const p = chance(ten, game, game === 'N' ? 0 : ((120 - eyesOf(ten)) / 22) * 2, first);
       if (p < 0.4) continue;
       let ev = 0;
-      if (game === 'N') { const v = bid <= 35 ? 35 : 59; ev = expected(v === 59 ? p * p : p, v, seeger); }
+      if (game === 'N') { const v = bid <= 35 ? 35 : 59; ev = expectedHand(v === 59 ? p * p : p, v, seeger); }
       else {
         // Der Skat kann die Spitzen verändern
         for (let i = 0; i < rest.length; i++) {
           const v = BASE[game] * (run(ten.concat(rest[i], rest[(i + 7) % rest.length]), game) + 2);
-          ev += v >= bid ? expected(p, v, seeger) : expected(p * 0.1, bid, seeger);
+          ev += v >= bid ? expectedHand(p, v, seeger) : expectedHand(p * 0.1, bid, seeger);
         }
         ev /= rest.length;
       }
@@ -599,7 +619,7 @@ export default (kit) => {
         w = 0.02 + p * p;
         if (game !== 'N' && BASE[game] * (run(ten.concat(s.skat), game) + 1 + (s.hand ? 1 : 0)) < s.bid.value) w *= 0.08;
       }
-      for (let p = 0; p < 3; p++) if (p !== d && p !== seat) w *= bidWeight(s, p);
+      if (!s.forced) for (let p = 0; p < 3; p++) if (p !== d && p !== seat) w *= bidWeight(s, p);
       total += w;
       if (rng() * total < w) chosen = s;
     }
@@ -689,10 +709,13 @@ export default (kit) => {
 
   const SURE = 0.005; // Zuschlag je Auge, das als letzte Karte im Stich schon sicher ist
 
-  function playCard({ seat, legal, sample, rng, level }) {
-    const cards = legal.map((a) => a.card);
-    const set = LEVELS[level];
+  function playCard({ seat, cards: all, sample, rng, level, spent = 0 }) {
     const s0 = sample();
+    const cards = spitzeCards(s0, seat, all);
+    if (cards.length === 1) return cards[0];
+    // Nach dem Tausch der Revolution kennen die Gegenspieler jede Karte, da genügt eine Rechnung.
+    const known = !!s0.swap && seat !== s0.declarer;
+    const set = known ? { ...LEVELS[level], samples: 1, tries: 1 } : LEVELS[level];
     if (set.lapse && rng() < set.lapse) return simpleCard(s0, seat, cards);
     const { game } = s0;
     const left = s0.hands[seat].length;
@@ -704,7 +727,7 @@ export default (kit) => {
     const sums = new Float64Array(cards.length);
     const bits = cards.map((c) => bit[c[0] + c[1]]);
     const row = new Float64Array(cards.length);
-    deadline = Date.now() + set.time;
+    deadline = Date.now() + Math.max(40, set.time - spent);   // Was das Schenken gekostet hat, geht hier ab
     let done = 0;
     try {
       for (let n = 0; n < set.samples; n++) {
@@ -719,9 +742,9 @@ export default (kit) => {
           else {
             const now = s.eyes[center] + eyesOf(s.skat);
             let goal = 61;
-            if (s.ann.schneider) goal = 90;
+            if (s.ann.schneider || s.gift?.must) goal = 90;
             else {
-              const v = BASE[game] * (run(s.played[center].concat(s.hands[center], s.skat), game) + 1 + (s.hand ? 1 : 0));
+              const v = BASE[game] * (run(s.played[center].concat(s.hands[center], s.skat), game) + 1 + (s.hand ? 1 : 0) + (s.ann.spitze ? 1 : 0));
               if (v < s.bid.value) goal = 90;
             }
             if (now >= goal) goal = 90; else if (now + rest < goal) goal = 31;
@@ -750,6 +773,8 @@ export default (kit) => {
         sums[i] += done * SURE * EY[bits[i]] * (ours ? 1 : -1);
       }
     }
+    // Gegen eine angesagte Spitze ist jeder Trumpf wertvoll, der bis zum letzten Stich übrig bleibt.
+    if (s0.ann.spitze && !mine) for (let i = 0; i < cards.length; i++) if (GR[bits[i]] === 0) sums[i] -= done * 0.06;
     // Bei Gleichstand entscheidet die Faustregel, danach der Zufall.
     const hint = simpleCard(s0, seat, cards);
     let best = 0;
@@ -759,6 +784,28 @@ export default (kit) => {
     }
     return cards[best];
   }
+
+  /** Der kleinste Trumpf, der bei angesagter Spitze den letzten Stich holen muss. */
+  const lowTrump = (game) => (game === 'G' ? 'DJ.0' : `${game}7.0`);
+
+  /**
+   * Angesagte Spitze: Der Alleinspieler hält den kleinsten Trumpf zurück und
+   * zieht, sobald er ausspielt, von oben Trumpf, bis die Gegner keinen mehr haben.
+   */
+  function spitzeCards(s, seat, cards) {
+    const { game, declarer, ann } = s;
+    if (!ann.spitze || seat !== declarer) return cards;
+    const low = lowTrump(game);
+    if (!s.hands[seat].includes(low)) return cards;
+    const free = cards.filter((c) => c !== low);
+    if (!free.length) return cards;
+    const others = [(seat + 1) % 3, (seat + 2) % 3].filter((p) => !s.voids[p].includes('T'));
+    const gone = s.played.flat().concat(s.hands[seat], s.hand ? [] : s.skat).filter((c) => isTrumpIn(c, game)).length;
+    const mine = free.filter((c) => isTrumpIn(c, game));
+    if (s.trick.length || !others.length || gone >= (game === 'G' ? 4 : 11) || !mine.length) return free;
+    return [mine.reduce((a, b) => (trumpRank(b) > trumpRank(a) ? b : a))];
+  }
+  const trumpRank = (c) => (c[1] === 'J' ? 20 + 3 - SI[c[0]] : LOW.indexOf(c[1]));
 
   /** Faustregeln eines Anfängers. Sieht nur das eigene Blatt und den Tisch. */
   function simpleCard(s, seat, cards) {
@@ -834,8 +881,9 @@ export default (kit) => {
     const known = s.hand ? s.hands[seat] : s.hands[seat].concat(s.skat);
     let best = null;
     for (const game of GAMES) {
-      if (game === 'N' && s.bid.value > (s.hand ? 59 : 46)) continue;
+      if (game === 'N' && s.bid.value > (s.hand ? (RULES.revolution ? 92 : 59) : 46)) continue;
       const p = chance(s.hands[seat], game, s.hand ? 8 : eyesOf(s.skat), first);
+      if (game === 'N' && s.hand) { const v = s.bid.value <= 35 ? 35 : s.bid.value <= 59 ? 59 : 92; const e = expectedHand(v === 35 ? p : p * p, v, s.seeger); if (!best || e > best.ev) best = { game, p, ev: e }; continue; }
       const ev = outlook({ game, p, value: game === 'N' ? 23 : BASE[game] * (run(known, game) + (s.hand ? 2 : 1)) }, s.bid.value, s.seeger);
       if (!best || ev > best.ev) best = { game, p, ev };
     }
@@ -898,6 +946,7 @@ export default (kit) => {
       if (!hand.game) return null;
       const skat = worth(ten, bid, first, s.seeger, TRIES[level], rng);
       if (hand.ev < skat - 15) return null;
+      if (hand.revolution) return hand.ev < skat ? null : { game: 'N', ouvert: true, revolution: true };
       // Nachrechnen: Wie oft reicht es, wie oft sogar bis Schneider?
       const lead = (s.dealer + 1) % 3;
       const until = Date.now() + (level === 3 ? 300 : 100);
@@ -917,15 +966,322 @@ export default (kit) => {
       if (n < 5) return hand.ev > skat ? { game: hand.game } : null;
       const p = (hand.p * 6 + won) / (6 + n);
       const value = hand.game === 'N' ? 35 : BASE[hand.game] * (run(ten, hand.game) + 2);
-      if (expected(p, Math.max(value, bid), s.seeger) < skat) return null;
+      if (expectedHand(p, Math.max(value, bid), s.seeger) < skat) return null;
       const q = schneider / n;
+      // Offen hält es immer. Hält es auch, wenn die Gegner danach sortieren? Dann ist es eine Revolution.
+      if (hand.game === 'N' && RULES.revolution && level === 3 && won === n && n >= 20 && neverBeaten(s, seat, ten, rng)) return { game: 'N', ouvert: true, revolution: true };
       return { game: hand.game, schneider: hand.game !== 'N' && q > 0.93, ouvert: hand.game === 'N' && won === n && n >= 20 };
     });
+  }
+
+  /** Grand Hand statt Ramsch: Reicht das Blatt allein? Liefert den Plan oder null. */
+  function grandPlan(s, seat, level, rng) {
+    const ten = s.hands[seat].slice().sort();
+    return remember(`grand|${level}|${ten.join()}`, () => {
+      const first = isFirst(s, seat);
+      const guess = chance(ten, 'G', 8, first);
+      if (level === 1) return guess > 0.75 ? { game: 'G' } : null;
+      if (guess < 0.35) return null;
+      const lead = (s.dealer + 1) % 3;
+      let n = 0; let won = 0; let schneider = 0;
+      prepare('G', seat);
+      deadline = Date.now() + (level === 3 ? 260 : 100);
+      try {
+        for (; n < 50; n++) {
+          const [x, y, sk] = dealTwo(ten, [], rng);
+          H[seat] = maskOf(ten); H[(seat + 1) % 3] = maskOf(x); H[(seat + 2) % 3] = maskOf(y);
+          const laid = eyesOf(sk);
+          if (leadCard(lead, 120 - laid, 60 - laid, 61 - laid, 10, 0) < 61 - laid) continue;
+          won++;
+          if (leadCard(lead, 120 - laid, 89 - laid, 90 - laid, 10, 0) >= 90 - laid) schneider++;
+        }
+      } catch (e) { if (e !== STOP) throw e; }
+      const p = (guess * 6 + won) / (6 + n);
+      // Wer Buben und Asse hat, verliert auch den Ramsch gern. Ganz umsonst ist Mitspielen also nicht.
+      if (expectedHand(p, BASE.G * (run(ten, 'G') + 2), s.seeger) < -20) return null;
+      return { game: 'G', p, schneider: n > 5 && schneider / n > 0.93 };
+    });
+  }
+
+  /* ---------------- Spitze ---------------- */
+  /**
+   * Hält der kleinste Trumpf bis zum letzten Stich? Dafür müssen vorher alle
+   * fremden Trümpfe fallen. Durchgespielt wird das Trumpfziehen von oben, und
+   * jeder verlorene Stich kostet einen weiteren Trumpf, um wieder dranzukommen.
+   */
+  function spitzeHolds(ten, laid, game, hand, rng, tries) {
+    const mine = ten.filter((c) => isTrumpIn(c, game) && c !== lowTrump(game)).map(trumpRank).sort((a, b) => b - a);
+    const loose = SUITS.some((x) => x !== game && ten.some((c) => c[0] === x && !isTrumpIn(c, game) && c[1] !== 'A'));
+    let ok = 0;
+    for (let i = 0; i < tries; i++) {
+      const [a, b] = dealTwo(ten, hand ? [] : laid, rng);
+      const own = mine.slice();
+      const foes = [a, b].map((h) => h.filter((c) => isTrumpIn(c, game)).map(trumpRank).sort((x, y) => x - y));
+      while (own.length && foes.some((f) => f.length)) {
+        const lead = own.shift();
+        let lost = false;
+        for (const f of foes) { if (!f.length) continue; if (f[f.length - 1] > lead) { f.pop(); lost = true; } else f.shift(); }
+        if (lost) own.pop();
+      }
+      if (!foes.some((f) => f.length) && own.length >= (loose ? 1 : 0)) ok++;
+    }
+    return ok / tries;
+  }
+
+  /** Eine Stufe mehr lohnt nur, wenn Spiel und Spitze so gut wie sicher sind. */
+  function wantsSpitze(s, seat, plan, level, rng) {
+    if (level === 1 || !RULES.spitze || plan.game === 'N') return false;
+    const ten = s.hands[seat];
+    if (!ten.includes(lowTrump(plan.game))) return false;
+    return remember(`spitze|${level}|${plan.game}|${ten.slice().sort().join()}`, () => {
+      const p = chance(ten, plan.game, s.hand ? 8 : eyesOf(s.skat), isFirst(s, seat));
+      if (p < 0.92 || spitzeHolds(ten, s.hand ? [] : s.skat, plan.game, s.hand, rng, level === 3 ? 80 : 20) < (level === 3 ? 0.97 : 0.9)) return false;
+      // Das Trumpfziehen kostet Augen. Deshalb muss das Spiel auch mit Reserve noch sicher sein.
+      return level === 2 ? p > 0.94 : reachesEasily(s, seat, plan.game, rng, plan.game === 'G' ? 80 : 70);
+    });
+  }
+  /** Kommt das Spiel gegen zufällige Verteilungen fast immer auf so viele Augen? */
+  function reachesEasily(s, seat, game, rng, goal) {
+    const ten = s.hands[seat];
+    const lead = (s.dealer + 1) % 3;
+    let n = 0; let made = 0;
+    prepare(game, seat);
+    deadline = Date.now() + 160;
+    try {
+      for (; n < 40; n++) {
+        const [x, y, z] = dealTwo(ten, s.hand ? [] : s.skat, rng);
+        H[seat] = maskOf(ten); H[(seat + 1) % 3] = maskOf(x); H[(seat + 2) % 3] = maskOf(y);
+        const laid = eyesOf(s.hand ? z : s.skat);
+        if (leadCard(lead, 120 - laid, goal - laid - 1, goal - laid, 10, 0) >= goal - laid) made++;
+      }
+    } catch (e) { if (e !== STOP) throw e; }
+    return n >= 5 && made / n >= 0.95;
+  }
+
+  /* ---------------- Schieberamsch ---------------- */
+  // Wie gefährlich ist ein Blatt im Ramsch? Gewichte aus durchgespielten Runden, höher heißt: verliert öfter.
+  const RAMSCH_W = [0.09, 1, 1.07, 0.21, -1.41, 0.25, 0.25, 0.09, -0.67, -0.64, 0.24, 1.87, 0.17];
+  function ramschFeatures(cards, first) {
+    const m = masks(cards);
+    const j = m[4];
+    const f = [1, POP[j], j >> 3, (j >> 2) & 1, 0, 0, 0, 0, 0, 0, 0, 0, first ? 1 : 0];
+    for (let i = 0; i < 4; i++) {
+      const x = m[i];
+      if (!x) { f[4]++; continue; }
+      const low = POP[x & 7];
+      const high = POP[x & 120];
+      if (x & 64) f[5]++;
+      if (x & 32) f[6]++;
+      if (x & 24) f[7] += POP[x & 24];
+      f[8] += low;
+      if (!low) f[9]++;                                   // nur hohe Karten: Hier bleibt man leicht hängen
+      f[10] += Math.max(0, high - low);
+      if (POP[x] >= 5) f[11]++;
+    }
+    return f;
+  }
+  const danger = (cards, first) => sigmoid(dot(RAMSCH_W, ramschFeatures(cards, first)));
+
+  /** Alle Paare zum Weitergeben, die ungefährlichsten Reste zuerst. Buben bleiben auf der Hand. */
+  function pushPairs(twelve, first) {
+    const loose = twelve.filter((c) => c[1] !== 'J');
+    const out = [];
+    for (let i = 0; i < loose.length; i++) for (let k = i + 1; k < loose.length; k++) out.push({ laid: [loose[i], loose[k]], risk: danger(twelve.filter((c) => c !== loose[i] && c !== loose[k]), first) });
+    return out.sort((a, b) => a.risk - b.risk);
+  }
+
+  const SAFE_HAND = 0.2;                                  // So ungefährlich muss ein Blatt sein, damit Mitspieler in Probepartien ungesehen schieben
+  /** Eine Probepartie: Alle schieben und spielen nach Faustregeln. Liefert den Abstand zu den anderen beiden. */
+  function ramschTrial(game, s, seat, rng) {
+    const ctx = { rng, options: {}, emit() {} };
+    const act = (who, id) => game.apply(s, who, id, ctx);
+    while (s.phase !== 'end') {
+      const p = s.turn;
+      if (s.phase === 'play') {
+        if (s.trick.length === 3) { act(null, 'collect'); continue; }
+        const hand = s.hands[p];
+        const lead = s.trick.length ? groupOf(s.trick[0].card, 'R') : null;
+        const follow = lead ? hand.filter((c) => groupOf(c, 'R') === lead) : hand;
+        act(p, `play:${simpleCard(s, p, follow.length ? follow : hand)}`);
+      } else if (s.phase === 'schieben') act(p, danger(s.hands[p], isFirst(s, p)) < SAFE_HAND ? 'schieben' : 'aufnehmen');
+      else { s.pick = pushPairs(s.hands[p], isFirst(s, p))[0].laid; act(p, 'weitergeben'); }
+    }
+    const { points } = game.result(s);
+    return points[seat] * 1.5 - (points[0] + points[1] + points[2]) / 2;
+  }
+
+  /**
+   * Aufnehmen oder ungesehen schieben? Und welche zwei Karten gehen weiter?
+   * handicap: So viele Punkte muss die zweite Wahl im Schnitt besser sein. Blindes
+   * Schieben sieht in Probepartien etwas besser aus, als es gegen gute Spieler ist.
+   */
+  function pushChoice({ sample, seat, rng, level, game }, ids, start, handicap = 0) {
+    const until = Date.now() + (level === 3 ? 240 : 80);
+    const sums = ids.map(() => 0);
+    let n = 0;
+    for (; n < (level === 3 ? 120 : 14); n++) {
+      const seed = rng.int(1e9);
+      const s = sample();
+      ids.forEach((id, i) => { const copy = kit.clone(s); start(copy, id); sums[i] += ramschTrial(game, copy, seat, kit.makeRng(seed)); });
+      if (Date.now() > until) break;
+    }
+    sums[1] -= handicap * (n + 1);
+    return ids[sums.indexOf(Math.max(...sums))];
+  }
+
+  function wantsBlind(input) {
+    const { seat, rng, level, game } = input;
+    if (level === 1) return false;
+    const ctx = { rng, options: {}, emit() {} };
+    return pushChoice(input, ['aufnehmen', 'schieben'], (copy, id) => game.apply(copy, seat, id, ctx), 15) === 'schieben';
+  }
+
+  function pushPlan(input, s) {
+    const { seat, rng, level, game } = input;
+    const twelve = s.hands[seat].slice().sort();
+    return remember(`push|${level}|${s.asked}|${s.push.blind.length}|${twelve.join()}`, () => {
+      const loose = twelve.filter((c) => c[1] !== 'J');
+      if (level === 1) return loose.sort((a, b) => (EYES[b[1]] || 0) - (EYES[a[1]] || 0)).slice(0, 2);
+      const list = pushPairs(twelve, isFirst(s, seat));
+      if (level === 2) return list[rng() < 0.8 ? 0 : rng.int(3)].laid;
+      const ctx = { rng, options: {}, emit() {} };
+      return pushChoice(input, list.slice(0, 5), (copy, x) => { copy.pick = x.laid.slice(); game.apply(copy, seat, 'weitergeben', ctx); }).laid;
+    });
+  }
+
+  /* ---------------- Revolution ---------------- */
+  /**
+   * Sucht für die Gegenspieler eine Aufteilung ihrer zwanzig Karten, gegen die
+   * der Alleinspieler einen Stich nehmen muss. Gut ist meist: Einer sammelt eine
+   * schwache Farbe des Alleinspielers, der andere hat sie gar nicht.
+   */
+  function arrange(s, sure, ms) {
+    const d = s.declarer;
+    const [a, b] = [(d + 1) % 3, (d + 2) % 3];
+    const pool = s.hands[a].concat(s.hands[b]).sort();
+    return remember(`tausch|${sure}|${s.dealer}|${s.hands[d].slice().sort().join()}|${pool.join()}|${s.hands[a].slice().sort().join()}`, () => {
+      const rng = kit.makeRng(pool.join());
+      const lead = (s.dealer + 1) % 3;
+      const works = (x, y) => { H[d] = maskOf(s.hands[d]); H[a] = maskOf(x); H[b] = maskOf(y); return nullLead(lead, 10, 0); };
+      prepare('N', d);
+      deadline = Date.now() + ms;
+      try {
+        if (sure && works(s.hands[a], s.hands[b])) return null;               // passt schon
+        const m = nullMasks(s.hands[d]);
+        const weak = SUITS.filter((x) => m[SI[x]] && GAPS[m[SI[x]]].some((g) => g > 0) && pool.some((c) => c[0] === x));
+        if (!weak.length) return null;
+        for (let n = 0; n < 4000; n++) {
+          const g = weak[n % weak.length];
+          const suit = kit.shuffle(pool.filter((c) => c[0] === g), rng);
+          // Ab und zu behält der andere einzelne Karten der Farbe, damit er hineinspielen kann.
+          const stay = rng() < 0.6 ? 0 : 1 + rng.int(2);
+          const one = suit.slice(stay);
+          const rest = kit.shuffle(pool.filter((c) => !one.includes(c)), rng);
+          while (one.length < 10) one.push(rest.pop());
+          const [x, y] = rng() < 0.5 ? [one, rest] : [rest, one];
+          if (!sure || works(x, y)) return { [a]: x, [b]: y };
+        }
+      } catch (e) { if (e !== STOP) throw e; }
+      return null;
+    });
+  }
+
+  /** Probiert ein Nullblatt gegen drei zufällige Verteilungen aus, die sich die Gegner jeweils zurechtlegen dürfen. */
+  function neverBeaten(s, seat, ten, rng) {
+    for (let i = 0; i < 3; i++) {
+      const hands = [];
+      const [x, y] = dealTwo(ten, [], rng);
+      hands[seat] = ten; hands[(seat + 1) % 3] = x; hands[(seat + 2) % 3] = y;
+      const trial = { declarer: seat, dealer: s.dealer, hands };
+      if (beaten(trial) || arrange(trial, true, 60)) return false;
+    }
+    return true;
+  }
+
+  function swapMove(s, seat, level, rng) {
+    if (level === 1 && !s.swap.n && !s.swap.pick && rng() < 0.5) return 'fertig';
+    const goal = arrange(s, level > 1, level === 3 ? 280 : 90);
+    const want = goal?.[seat];
+    if (!want) return s.swap.pick ? `eigene:${s.swap.pick}` : 'fertig';
+    const give = s.hands[seat].filter((c) => !want.includes(c));
+    if (!give.length) return s.swap.pick ? `eigene:${s.swap.pick}` : 'fertig';
+    if (!s.swap.pick) return `eigene:${give[0]}`;
+    if (!give.includes(s.swap.pick)) return `eigene:${s.swap.pick}`;
+    return `tausch:${want.find((c) => !s.hands[seat].includes(c))}`;
+  }
+
+  /* ---------------- Schenken ---------------- */
+  /**
+   * Wie oft erreicht der Alleinspieler von hier aus goal Augen (beim Null:
+   * keinen Stich)? s.gift.back oder s.turn ist am Zug. giveUp bricht ab, sobald
+   * eine Verteilung dagegen spricht.
+   */
+  function outcome({ sample, seat, rng, level }, mover, goal, { ms, tries, giveUp = false }) {
+    const s0 = sample();
+    const { game, declarer: d } = s0;
+    prepare(game, d);
+    deadline = Date.now() + ms;
+    const trick = s0.trick.map((x) => ({ p: x.seat, b: bit[x.card[0] + x.card[1]] }));
+    const lead = s0.trick.length ? groupOf(s0.trick[0].card, game) : null;
+    let n = 0;
+    let made = 0;
+    try {
+      for (; n < tries; n++) {
+        const s = likely(sample, seat, rng, level === 3 ? 3 : 1);
+        for (let p = 0; p < 3; p++) H[p] = maskOf(s.hands[p]);
+        const hand = s.hands[mover];
+        const follow = lead ? hand.filter((c) => groupOf(c, game) === lead) : hand;
+        const cards = (follow.length ? follow : hand).map((c) => bit[c[0] + c[1]]);
+        const now = s.eyes[d] + eyesOf(s.skat);
+        const rest = eyesOf(s.hands.flat()) + eyesOf(s.trick.map((x) => x.card));
+        const reached = (c) => (game === 'N' ? !nullValueOf(mover, c, trick, hand.length) : valueOf(mover, c, trick, rest, goal - now - 1, goal - now, hand.length) >= goal - now);
+        const ok = now >= goal && game !== 'N' ? true : mover === d ? cards.some(reached) : cards.every(reached);
+        if (ok) made++; else if (giveUp) return 0;
+      }
+    } catch (e) { if (e !== STOP) throw e; }
+    return n ? made / n : null;
+  }
+
+  /** Aufgeben lohnt sich, wenn nichts mehr zu holen ist und sogar Schneider droht. */
+  function wantsToGive(input, s) {
+    const { seat, level, rng } = input;
+    if (s.game === 'N' || s.ann.schneider) return false;
+    const ours = s.eyes[(s.declarer + 1) % 3] + s.eyes[(s.declarer + 2) % 3];
+    if (ours > 30) return false;
+    if (level === 1) return s.eyes[s.declarer] >= 61 && rng() < 0.5;
+    if (s.eyes[s.declarer] < 25 && ours > 12) return false;                    // Da ist noch alles offen, die Rechnung lohnt nicht
+    const least = level === 3 ? 10 : 5;
+    return outcome(input, seat, 61, { ms: level === 3 ? 110 : 60, tries: level === 3 ? 24 : least, giveUp: true }) === 1
+      && outcome(input, seat, 90, { ms: 50, tries: 8 }) > 0.5;
+  }
+
+  /** Einfach gewonnen, aber zu hoch gereizt? Dann hilft ein Geschenk nicht. */
+  function giftTooSmall(s, seat) {
+    if (s.game === 'N') return false;
+    const known = s.played[seat].concat(s.hands[seat], s.hand ? [] : s.skat);
+    const steps = run(known, s.game) + 1 + (s.hand ? 1 : 0) + (s.ann.spitze ? 1 : 0);
+    return BASE[s.game] * steps < s.bid.value;
+  }
+
+  /** Lässt sich diese Revolution kontern? Die Karten des Alleinspielers liegen schon offen. */
+  function revolutionHolds({ sample, level }) {
+    let holds = 0;
+    const tries = level === 3 ? 4 : 2;
+    for (let i = 0; i < tries; i++) { const s = sample(); if (tight(s.hands[s.declarer]) || !(arrange(s, true, 80) || beaten(s))) holds++; }
+    return holds / tries;
+  }
+  /** Muss der Alleinspieler schon ohne Tausch einen Stich nehmen? */
+  function beaten(s) {
+    prepare('N', s.declarer);
+    deadline = Date.now() + 60;
+    for (let p = 0; p < 3; p++) H[p] = maskOf(s.hands[p]);
+    try { return nullLead((s.dealer + 1) % 3, 10, 0); } catch (e) { if (e !== STOP) throw e; return false; }
   }
 
   /** Wie oft gewinnt der Alleinspieler? Für Kontra und Re. */
   function soloChance({ sample, seat, rng, level }) {
     const s0 = sample();
+    if (s0.ann.revolution && seat !== s0.declarer) return revolutionHolds({ sample, level });
     prepare(s0.game, s0.declarer);
     deadline = Date.now() + (level === 3 ? 340 : 120);
     let n = 0;
@@ -948,6 +1304,7 @@ export default (kit) => {
     const { legal, seat, rng, sample } = input;
     const level = input.level === 1 || input.level === 3 ? input.level : 2;
     const s = sample();
+    useRules(s);
     const has = (id) => legal.some((a) => a.id === id);
     const verb = (a) => a.id.split(':')[0];
 
@@ -965,10 +1322,11 @@ export default (kit) => {
         return `wahl:${makePlan(s, seat, level, rng).laid.find((c) => !s.pick.includes(c))}`;
       }
       case 'ansage': {
-        const plan = (s.hand && handPlan(s, seat, level, rng)) || announcement(s, seat, level, rng);
+        const plan = { ...(s.instead ? grandPlan(s, seat, level, rng) || { game: 'G' } : (s.hand && handPlan(s, seat, level, rng)) || announcement(s, seat, level, rng)) };
         const { draft } = s;
+        plan.spitze = draft.game === plan.game && has('zusatz:spitze') && wantsSpitze(s, seat, plan, level, rng);
         if (draft.game !== plan.game) return has(`spiel:${plan.game}`) ? `spiel:${plan.game}` : draft.game ? 'ansagen' : 'spiel:G';
-        for (const extra of ['ouvert', 'schwarz', 'schneider']) if (!!plan[extra] !== draft[extra] && has(`zusatz:${extra}`)) return `zusatz:${extra}`;
+        for (const extra of ['revolution', 'ouvert', 'schwarz', 'schneider', 'spitze']) if (!!plan[extra] !== !!draft[extra] && has(`zusatz:${extra}`)) return `zusatz:${extra}`;
         return 'ansagen';
       }
       case 'kontra':
@@ -977,10 +1335,41 @@ export default (kit) => {
       case 're':
         if (level === 1) return 'weiter';
         return soloChance({ ...input, level }) > 0.85 ? 're' : 'weiter';
+      // Wer schon Re gehört hat, braucht bessere Gründe: Der Alleinspieler war sich sicher.
+      case 'bock':
+        return level > 1 && soloChance({ ...input, level }) < (level === 3 ? 0.18 : 0.12) ? 'bock' : 'weiter';
+      case 'hirsch':
+        return level > 1 && soloChance({ ...input, level }) > 0.93 ? 'hirsch' : 'weiter';
+      case 'grandhand':
+        return grandPlan(s, seat, level, rng) ? 'grandhand' : 'mitspielen';
+      case 'schieben':
+        return wantsBlind({ ...input, level }) ? 'schieben' : 'aufnehmen';
+      case 'abgeben': {
+        if (s.pick.length === 2) return 'weitergeben';
+        return `wahl:${pushPlan({ ...input, level }, s).find((c) => !s.pick.includes(c))}`;
+      }
+      case 'tausch':
+        return swapMove(s, seat, level, rng);
+      case 'schenken': {
+        if (level === 1) return s.game === 'N' ? 'weiterspielen' : s.eyes[s.declarer] >= 45 ? 'zustimmen' : 'weiterspielen';
+        const lost = outcome({ ...input, level }, s.gift.back, 61, { ms: level === 3 ? 200 : 80, tries: level === 3 ? 30 : 8 });
+        return lost !== null && lost >= (level === 3 ? 0.92 : 0.85) ? 'zustimmen' : 'weiterspielen';
+      }
+      case 'geschenk': {
+        if (giftTooSmall(s, seat)) return 'ablehnen';
+        if (level === 1 || s.eyes[seat] + (s.hand ? 0 : eyesOf(s.skat)) >= 90) return 'annehmen';
+        const more = outcome({ ...input, level }, s.gift.back, 90, { ms: level === 3 ? 200 : 80, tries: level === 3 ? 30 : 10 });
+        return more !== null && more >= 0.98 ? 'ablehnen' : 'annehmen';
+      }
       default: {
-        if (level > 1) return `play:${playCard({ seat, legal, sample, rng, level })}`;
-        if (rng() < 0.18) return rng.pick(legal).id;
-        return `play:${simpleCard(s, seat, legal.map((a) => a.card))}`;
+        const cards = legal.filter((a) => a.id.startsWith('play:')).map((a) => a.card);
+        const start = Date.now();
+        if (has('schenken') && wantsToGive({ ...input, level }, s)) return 'schenken';
+        if (cards.length === 1) return `play:${cards[0]}`;
+        if (level > 1) return `play:${playCard({ seat, cards, sample, rng, level, spent: Date.now() - start })}`;
+        const mine = spitzeCards(s, seat, cards);
+        if (rng() < 0.18) return `play:${rng.pick(mine)}`;
+        return `play:${simpleCard(s, seat, mine)}`;
       }
     }
   }

@@ -20,9 +20,25 @@
   "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
   "rounds": { "default": 1, "choices": [1, 2, 4, 12], "perPlayer": true },
   "unit": { "de": "Punkte", "en": "points" },
+  "goal": "bierlachs",
   "options": [
     {
-      "id": "wertung", "type": "choice", "default": "seeger",
+      "id": "bierlachs", "type": "choice", "default": 0,
+      "group": { "de": "Zählen und Abrechnen", "en": "Scoring" },
+      "label": { "de": "Bierlachs", "en": "Bierlachs" },
+      "help": {
+        "de": "Es gibt nur Minuspunkte. Gewinnt der Alleinspieler, schreiben beide Gegenspieler den Spielwert an, verliert er, bekommt er ihn doppelt. Wer zuerst am Ziel ist, hat verloren.",
+        "en": "Only minus points exist. If the declarer wins, both defenders are charged the game value, if the declarer loses, they are charged twice the value. Whoever reaches the target first has lost."
+      },
+      "choices": [
+        { "value": 0, "label": { "de": "Aus", "en": "Off" } },
+        { "value": 301, "label": { "de": "Bis 301", "en": "To 301" } },
+        { "value": 501, "label": { "de": "Bis 501", "en": "To 501" } }
+      ]
+    },
+    {
+      "id": "wertung", "type": "choice", "default": "seeger", "needs": { "bierlachs": 0 },
+      "group": { "de": "Zählen und Abrechnen", "en": "Scoring" },
       "label": { "de": "Abrechnung", "en": "Scoring" },
       "help": {
         "de": "Seeger-Fabian ist die Turnierwertung: 50 Punkte extra für jedes gewonnene Spiel, 50 Abzug für jedes verlorene, dazu 40 für jeden Gegenspieler (30 zu viert). Klassisch zählt nur der Spielwert des Alleinspielers.",
@@ -34,7 +50,26 @@
       ]
     },
     {
+      "id": "grand20", "type": "toggle", "default": false,
+      "group": { "de": "Zählen und Abrechnen", "en": "Scoring" },
+      "label": { "de": "Grand zählt 20", "en": "Grand counts 20" },
+      "help": {
+        "de": "Der Grundwert des Grand ist 20 statt 24. So war es bis in die 1930er-Jahre.",
+        "en": "The base value of Grand is 20 instead of 24, as it was until the 1930s."
+      }
+    },
+    {
+      "id": "handeinfach", "type": "toggle", "default": false,
+      "group": { "de": "Zählen und Abrechnen", "en": "Scoring" },
+      "label": { "de": "Verlorene Hand zählt einfach", "en": "Lost Hand games count single" },
+      "help": {
+        "de": "Ein verlorenes Handspiel kostet nur den einfachen Spielwert. Verlorene Spiele mit Skat zählen weiter doppelt.",
+        "en": "A lost Hand game costs only the plain game value. Lost games with the skat still count double."
+      }
+    },
+    {
       "id": "ramsch", "type": "toggle", "default": false,
+      "group": { "de": "Ramsch", "en": "Ramsch" },
       "label": { "de": "Ramsch", "en": "Ramsch" },
       "help": {
         "de": "Passen alle drei, wird Ramsch gespielt: Wer die meisten Augen einsammelt, verliert. Ohne Ramsch wird eingepasst und neu gegeben.",
@@ -42,11 +77,93 @@
       }
     },
     {
+      "id": "schieben", "type": "toggle", "default": false,
+      "group": { "de": "Ramsch", "en": "Ramsch" },
+      "label": { "de": "Schieberamsch", "en": "Schieberamsch (passing the skat)" },
+      "help": {
+        "de": "Vor jedem Ramsch nimmt jeder reihum den Skat auf und schiebt zwei Karten weiter, nur keine Buben. Wer ihn ungesehen weitergibt, verdoppelt. Gilt, wenn es Ramsch oder Ramschrunden gibt.",
+        "en": "Before every Ramsch each player in turn picks up the skat and passes two cards on, but no jacks. Passing it on unseen doubles the stakes. Applies when Ramsch or Ramsch rounds are on."
+      }
+    },
+    {
+      "id": "grandhand", "type": "toggle", "default": false,
+      "group": { "de": "Ramsch", "en": "Ramsch" },
+      "label": { "de": "Grand Hand statt Ramsch", "en": "Grand Hand instead of Ramsch" },
+      "help": {
+        "de": "Vor jedem Ramsch darf reihum einer sagen: Ich spiele lieber allein einen Grand Hand. Gilt, wenn es Ramsch oder Ramschrunden gibt.",
+        "en": "Before every Ramsch each player in turn may choose to play Grand Hand alone instead. Applies when Ramsch or Ramsch rounds are on."
+      }
+    },
+    {
       "id": "kontra", "type": "toggle", "default": false,
+      "group": { "de": "Verdoppeln", "en": "Doubling" },
       "label": { "de": "Kontra und Re", "en": "Double and redouble" },
       "help": {
         "de": "Nach der Ansage dürfen die Gegenspieler den Spielwert verdoppeln, der Alleinspieler darf zurück verdoppeln. Üblich in der Kneipe, nicht im Turnier.",
         "en": "After the announcement the defenders may double the game value and the declarer may redouble. Common at the pub, not in tournaments."
+      }
+    },
+    {
+      "id": "kontra18", "type": "toggle", "default": false, "needs": { "kontra": true },
+      "group": { "de": "Verdoppeln", "en": "Doubling" },
+      "label": { "de": "Kontra nur, wer 18 nicht ausließ", "en": "No double after passing at 18" },
+      "help": {
+        "de": "Wer beim Reizen schon bei 18 gepasst hat, darf kein Kontra geben. Wer gar nicht nach 18 gefragt wurde, darf es.",
+        "en": "Whoever passed at 18 during the bidding may not double. A player who was never asked for 18 still may."
+      }
+    },
+    {
+      "id": "hirsch", "type": "toggle", "default": false, "needs": { "kontra": true },
+      "group": { "de": "Verdoppeln", "en": "Doubling" },
+      "label": { "de": "Bock und Hirsch", "en": "Bock and Hirsch" },
+      "help": {
+        "de": "Nach Re darf der Kontra-Spieler mit Bock noch einmal verdoppeln und der Alleinspieler mit Hirsch ein letztes Mal. Dann zählt das Spiel sechzehnfach.",
+        "en": "After a redouble the doubling defender may say Bock and the declarer Hirsch, each doubling again. The game then counts sixteen times."
+      }
+    },
+    {
+      "id": "bock", "type": "toggle", "default": false,
+      "group": { "de": "Verdoppeln", "en": "Doubling" },
+      "label": { "de": "Bockrunden", "en": "Bock rounds" },
+      "help": {
+        "de": "Nach 60 zu 60, einem gewonnenen Kontra oder einem verlorenen Grand zählen so viele Spiele doppelt, wie Leute am Tisch sitzen. Weitere Anlässe hängen hinten eine Runde an.",
+        "en": "After 60 to 60, a successful double or a lost Grand, as many games count double as there are people at the table. Further causes add another round at the end."
+      }
+    },
+    {
+      "id": "ramschrunde", "type": "toggle", "default": false, "needs": { "bock": true },
+      "group": { "de": "Verdoppeln", "en": "Doubling" },
+      "label": { "de": "Ramschrunden", "en": "Ramsch rounds" },
+      "help": {
+        "de": "Nach jeder Bockrunde kommt eine Runde, in der ohne Reizen Ramsch gespielt wird. Sie zählt einfach.",
+        "en": "Every Bock round is followed by a round of Ramsch without any bidding. It counts single."
+      }
+    },
+    {
+      "id": "spitze", "type": "toggle", "default": false,
+      "group": { "de": "Besondere Ansagen", "en": "Special announcements" },
+      "label": { "de": "Spitze", "en": "Spitze (last trick with the lowest trump)" },
+      "help": {
+        "de": "Der Alleinspieler darf ansagen, dass seine Trumpf-Sieben (im Grand der Karo-Bube) den letzten Stich holt. Das bringt eine Stufe mehr. Klappt es nicht, ist das Spiel verloren.",
+        "en": "The declarer may announce that the seven of trumps (in Grand the jack of diamonds) wins the last trick. That adds one step. If it fails, the game is lost."
+      }
+    },
+    {
+      "id": "revolution", "type": "toggle", "default": false,
+      "group": { "de": "Besondere Ansagen", "en": "Special announcements" },
+      "label": { "de": "Revolution", "en": "Revolution" },
+      "help": {
+        "de": "Null ouvert Hand für 92 Punkte: Die Gegenspieler sehen deine Karten und dürfen ihre danach untereinander tauschen.",
+        "en": "Null Ouvert Hand for 92 points: the defenders see your cards and may then swap theirs among themselves."
+      }
+    },
+    {
+      "id": "schenken", "type": "toggle", "default": false,
+      "group": { "de": "Besondere Ansagen", "en": "Special announcements" },
+      "label": { "de": "Schenken", "en": "Conceding" },
+      "help": {
+        "de": "Ab dem zweiten Stich dürfen die Gegenspieler gemeinsam aufgeben, das Spiel ist dann einfach gewonnen. Der Alleinspieler darf ablehnen, braucht dann aber 90 Augen.",
+        "en": "From the second trick on the defenders may give up together, and the game counts as a simple win. The declarer may refuse, but then needs 90 card points."
       }
     }
   ],

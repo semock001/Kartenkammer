@@ -79,10 +79,35 @@ In der Turnierwertung nach **Seeger und Fabian** kommen für jedes gewonnene Spi
 
 Sitzt ihr zu viert am Tisch, setzt immer der Geber aus. Die anderen drei spielen ganz normal. Verliert der Alleinspieler in der Turnierwertung, bekommen alle anderen 30 Punkte, auch der Geber.
 
-## Wahlregeln
+## Hausregeln
 
-- **Ramsch:** Passen alle, spielt jeder für sich. Trumpf sind nur die Buben. Wer die meisten Augen sammelt, bekommt sie als Minuspunkte. Bleibt jemand ohne Stich, zählen sie doppelt. Wer alle Stiche macht, gewinnt 120
+Alles hier ist abgeschaltet, solange ihr es nicht einstellt. Jede Regel lässt sich mit jeder anderen verbinden.
+
+**Zählen und Abrechnen**
+
+- **Bierlachs:** Es gibt nur Minuspunkte, und gespielt wird bis 301 oder 501. Gewinnt der Alleinspieler, schreiben beide Gegenspieler den Spielwert an. Verliert er, bekommt er ihn selbst, und zwar doppelt. Wer zuerst am Ziel ist, hat die Partie verloren. Die Turnierpunkte fallen weg. Zu viert schreibt der Geber nichts an, weil er aussetzt. Beim Durchmarsch im Ramsch bekommen die beiden anderen die 120
+- **Grand zählt 20:** Der Grundwert des Grand ist 20 statt 24. So war es bis in die 1930er-Jahre
+- **Verlorene Hand zählt einfach:** Ein verlorenes Handspiel wird nicht verdoppelt. Das galt bis Ende 1998
+
+**Ramsch**
+
+- **Ramsch:** Passen alle, spielt jeder für sich. Trumpf sind nur die Buben. Wer die meisten Augen sammelt, bekommt sie als Minuspunkte. Bleibt jemand ohne Stich, zählen sie doppelt. Wer alle Stiche macht, gewinnt 120. Der Skat geht an den letzten Stich
+- **Schieberamsch:** Vor dem ersten Stich ist jeder einmal dran, Vorhand zuerst. Entweder nimmst du den Skat auf und gibst zwei Karten weiter, oder du schiebst ihn ungesehen. Jedes ungesehene Schieben verdoppelt den Ramsch, dreimal macht also achtfach. Buben darfst du nicht weitergeben. Was der Letzte weglegt, bekommt der Gewinner des letzten Stichs
+- **Grand Hand statt Ramsch:** Bevor der Ramsch losgeht, wird jeder gefragt, Vorhand zuerst. Wer sich traut, spielt allein einen Grand Hand gegen die beiden anderen. Schneider, Schwarz und Ouvert darf er wie immer ansagen. Vorhand spielt aus
+
+**Verdoppeln**
+
 - **Kontra und Re:** Ein Gegenspieler darf den Spielwert nach der Ansage verdoppeln, der Alleinspieler darf mit Re noch einmal verdoppeln
+- **Kontra nur, wer 18 nicht ausließ:** Wer schon bei 18 gepasst hat, darf kein Kontra geben. Wurdest du erst bei einem höheren Wert gefragt, darfst du es trotzdem. Beim Grand Hand statt Ramsch dürfen alle
+- **Bock und Hirsch:** Nach Re darf der Kontra-Spieler Bock sagen, dann zählt das Spiel achtfach. Darauf darf der Alleinspieler Hirsch sagen, dann zählt es sechzehnfach
+- **Bockrunden:** Endet ein Spiel 60 zu 60, gewinnt ein Kontra oder geht ein Grand verloren, folgt eine Bockrunde. Das sind drei Spiele, zu viert vier. Alle Punkte zählen doppelt, auch die Turnierpunkte und der Ramsch. Wird eingepasst, zählt das als eines der Spiele. Ein Spiel löst höchstens eine Bockrunde aus. Kommt während einer Bockrunde ein neuer Anlass, hängt sich die nächste hinten an, vervielfacht wird nichts
+- **Ramschrunden:** Nach jeder Bockrunde kommen genauso viele Spiele Ramsch, ohne Reizen. Sie zählen einfach und gelten auch, wenn Ramsch sonst aus ist. Spielt jemand Grand Hand, wird der Ramsch nachgeholt, und derselbe Geber gibt noch einmal
+
+**Besondere Ansagen**
+
+- **Spitze:** Der Alleinspieler darf ansagen, dass sein kleinster Trumpf den letzten Stich holt. Das ist die Trumpf-Sieben, im Grand der Karo-Bube, und er muss die Karte auf der Hand haben. Die Spitze bringt eine Stufe mehr und gilt auch fürs Reizen. Klappt sie nicht, ist das Spiel verloren, egal wie viele Augen es waren
+- **Revolution:** Ein Null ouvert Hand für 92 Punkte. Die Gegenspieler sehen deine Karten und dürfen danach ihre zwanzig Karten untereinander tauschen, erst der eine, dann der andere, jeder bis zu zehnmal. Gewonnen hast du nur ohne einen einzigen Stich
+- **Schenken:** Ab dem zweiten Stich darf ein Gegenspieler vorschlagen aufzugeben, jeder einmal. Stimmt der Partner zu, ist das Spiel einfach gewonnen, und nur was angesagt war, zählt dazu. Der Alleinspieler darf ablehnen, braucht dann aber 90 Augen. Bei Null und bei angesagtem Schneider wird er nicht gefragt, da gilt es sofort
 
 ## Tipps für den Anfang
 
