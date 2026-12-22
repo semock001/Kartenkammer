@@ -342,7 +342,7 @@ test('Der Rechenweg in den Zeilen ergibt das Ergebnis', () => {
     'Grundwert Herz: 10', 'mit 2: 2', 'Spiel: + 1', 'Hand: + 1', '10 mal 4: = 40', 'Seeger-Fabian: Spiel gewonnen: + 50',
   ]);
   assert.equal(r.total, '90');
-  assert.equal(r.title.de, 'Herz Hand gewonnen, 70 zu 50 Augen');
+  assert.equal(r.title.de, '{s1}: Herz Hand gewonnen, 70 zu 50 Augen');
 });
 
 /* ------------------------------------------------------------------ */

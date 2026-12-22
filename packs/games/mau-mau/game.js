@@ -1,5 +1,5 @@
 /*
- * Mau-Mau – ausführlich kommentiertes Beispiel für ein eigenes Spiel.
+ * Mau-Mau – ausführlich kommentiert, als Vorlage für dein eigenes Spiel.
  *
  * So liest du die Datei: Der Zustand (state) ist ein einfaches Objekt. Jede
  * Funktion beantwortet genau eine Frage: Wer ist dran? Was ist erlaubt? Was
@@ -59,8 +59,8 @@ export default (kit) => {
         return ['C', 'S', 'H', 'D'].map((s) => ({ id: `wish:${s}`, label: SUIT_NAMES[s], icon: s, group }));
       }
       const actions = state.hands[seat].filter((c) => fits(state, c)).map((card) => ({ id: `play:${card}`, card }));
-      if (state.draw > 0) actions.push({ id: 'take', label: { de: `${state.draw} Karten ziehen`, en: `Draw ${state.draw} cards` }, tone: 'red' });
-      else if (!state.drawn) actions.push({ id: 'draw', label: { de: 'Karte ziehen', en: 'Draw a card' }, tone: 'blue' });
+      if (state.draw > 0) actions.push({ id: 'take', card: '?stock0', label: { de: `${state.draw} Karten ziehen`, en: `Draw ${state.draw} cards` }, tone: 'red' });
+      else if (!state.drawn) actions.push({ id: 'draw', card: '?stock0', label: { de: 'Karte ziehen', en: 'Draw a card' }, tone: 'blue' });
       else actions.push({ id: 'pass', label: { de: 'Weiter', en: 'Pass' }, tone: 'muted' });
       return actions;
     },
@@ -115,14 +115,15 @@ export default (kit) => {
         if (i === state.winner || !h.length) return;
         const value = kit.sum(h, worth);
         total += value;
-        lines.push({ label: { de: `${h.length} ${h.length === 1 ? 'Karte' : 'Karten'} bei Spieler ${i + 1}`, en: `${h.length} ${h.length === 1 ? 'card' : 'cards'} left with player ${i + 1}` }, value: `+${value}` });
+        lines.push({ label: { de: `{s${i}}: ${h.length} ${h.length === 1 ? 'Karte' : 'Karten'}`, en: `{s${i}}: ${h.length} ${h.length === 1 ? 'card' : 'cards'}` }, value: `+${value}` });
       });
       return {
         points: state.hands.map((_, i) => (i === state.winner ? total : 0)),
         winners: [state.winner],
-        title: { de: 'Mau-Mau!', en: 'Mau-Mau!' },
+        title: { de: `{s${state.winner}} hat keine Karten mehr`, en: `{s${state.winner}} ran out of cards` },
         lines,
         total: String(total),
+        totalSeat: state.winner,
       };
     },
 
@@ -130,15 +131,23 @@ export default (kit) => {
     view(state, seat) {
       const mine = seat === state.turn;
       const order = (c) => 'CSHD'.indexOf(suit(c)) * 10 + '789TJQKA'.indexOf(rank(c));
-      let prompt = { de: 'Der nächste Spieler ist dran', en: 'The next player is up' };
+      let prompt = { de: `{s${state.turn}} ist dran`, en: `{s${state.turn}} to play` };
       if (state.phase === 'end') prompt = { de: 'Runde beendet', en: 'Round over' };
       else if (mine && state.phase === 'wish') prompt = { de: 'Du hast einen Buben gelegt', en: 'You played a jack' };
       else if (mine && state.draw > 0) prompt = { de: `Eine Sieben! ${state.chain ? 'Leg eine Sieben oder zieh' : 'Zieh'} ${state.draw} Karten`, en: `A seven! ${state.chain ? 'Play a seven or draw' : 'Draw'} ${state.draw} cards` };
       else if (mine && state.drawn) prompt = { de: 'Die gezogene Karte passt. Leg sie oder geh weiter', en: 'The card you drew fits. Play it or pass' };
       else if (mine) prompt = { de: `Du bist dran: ${SUIT_NAMES[state.suit].de} oder gleicher Wert`, en: `Your turn: ${SUIT_NAMES[state.suit].en.toLowerCase()} or the same rank` };
+      // Einsteigerhilfe: ein kurzer Satz zur Lage. Wer sie nicht braucht, schaltet sie in der App aus.
+      let tip = null;
+      if (mine && state.phase === 'wish') tip = { de: 'Wünsch dir die Farbe, von der du die meisten Karten hast.', en: 'Ask for the suit you hold most cards of.' };
+      else if (mine && state.phase === 'play') {
+        tip = state.draw > 0 ? { de: 'Sieben heißt: Der Nächste zieht zwei Karten, wenn er nicht selbst eine Sieben legt.', en: 'A seven makes the next player draw two, unless they play a seven too.' }
+          : { de: 'Bube passt fast immer, Acht lässt den Nächsten aussetzen, Sieben lässt ihn zwei ziehen.', en: 'A jack nearly always fits, an eight skips the next player, a seven makes them draw two.' };
+      }
       return {
         phase: state.phase,
         prompt,
+        tip,
         seats: state.hands.map((h) => ({ cards: h.length, badges: h.length === 1 ? [{ text: { de: 'Mau', en: 'Mau' }, tone: 'red' }] : [{ text: { de: `${h.length} Karten`, en: `${h.length} cards` }, tone: 'muted' }] })),
         zones: [
           ...state.hands.map((h, i) => ({ id: `hand${i}`, kind: 'hand', owner: i, cards: i === seat ? h.slice().sort((a, b) => order(a) - order(b)).map((c) => show(c)) : hide(h.length, `h${i}-`) })),

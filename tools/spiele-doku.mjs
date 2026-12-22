@@ -11,7 +11,7 @@ const KATALOG = fileURLToPath(new URL('../catalog/games.json', import.meta.url))
 const ZIEL = fileURLToPath(new URL('../docs/SPIELE.md', import.meta.url));
 
 /** Spiele der ersten Version. Kommt eines dazu, hier ergänzen. */
-export const ERSTE_VERSION = ['skat', 'doppelkopf', 'offiziersskat'];
+export const ERSTE_VERSION = ['skat', 'doppelkopf', 'offiziersskat', 'mau-mau'];
 
 export const KATEGORIEN = {
   stich: 'Stichspiel', ablegen: 'Ablegespiel', sammeln: 'Sammelspiel',
@@ -38,7 +38,6 @@ export const BAUSTEINE = {
 
 /** Empfohlene nächste Spiele: erst Nutzen, dann Aufwand, dann was darauf aufbaut. */
 export const NAECHSTE = [
-  ['mau-mau', 'Fast jeder kennt es, es macht sehr wenig Arbeit, und es fehlt kein Baustein. Außerdem ein gutes Lehrbeispiel für eigene Pakete.'],
   ['schwimmen', 'Bis zu acht Personen, jede Runde dauert nur Minuten. Damit bekommt die Sammlung ein Spiel für größere Gruppen, ebenfalls ohne neue Bausteine.'],
   ['schafkopf', 'Holt Bayern an den Tisch. Viel Arbeit, aber Regeln, KI und Tests lassen sich von Skat und Doppelkopf übernehmen, solange dieses Wissen frisch ist.'],
   ['solitaer', 'Das bekannteste Spiel für eine Person. Der Aufwand steckt in den Patience-Bausteinen, die danach Spider, FreeCell und Pyramide billig machen.'],
@@ -47,6 +46,7 @@ export const NAECHSTE = [
   ['schnapsen', 'Ein kurzes, tiefes Spiel für zwei und der Einstieg nach Österreich. Führt das Punktziel ein, das viele weitere Spiele brauchen.'],
   ['sechsundsechzig', 'Wenig Arbeit, sobald Schnapsen steht, denn Regeln, KI und Oberfläche sind fast gleich.'],
   ['romme', 'Nannten Befragte in einer Ipsos-Umfrage unter den Lieblingsspielen der Deutschen. Der größte Brocken der zehn neben Schafkopf. Baut auf der Mehrfachauswahl auf und bringt die Gruppen-Zone, die auch Canasta nutzt.'],
+  ['gin-rummy', 'Der Klassiker für zwei Personen weltweit. Baut auf den Gruppen aus Rommé auf und ist danach schnell fertig.'],
   ['hearts', 'International bekannt und klar geregelt. Nutzt das Punktziel und zeigt, wie gleichzeitiges Weitergeben von Karten geht.'],
 ];
 

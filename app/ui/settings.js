@@ -1,5 +1,5 @@
 /* Einstellungen, Profil und Angaben zur App. */
-import { h, fill } from '../dom.js';
+import { h, fill, markdown } from '../dom.js';
 import { tr, countries } from '../i18n.js';
 import { settings, setSetting, wipe } from '../store.js';
 import * as packs from '../packs.js';
@@ -22,11 +22,12 @@ export function openSettings(app) {
   const s = sheet(tr('Einstellungen', 'Settings')); const head = (t) => h('h3.section-t', t);
   const draw = () => {
     const set = (k) => (v) => { setSetting(k, v); };
-    fill(s.body, field(tr('Sprache', 'Language'), chips([{ value: 'de', label: 'Deutsch' }, { value: 'en', label: 'English' }], settings.lang, (v) => { setSetting('lang', v); s.close(); openSettings(app); })),
+    fill(s.body, field(tr('Sprache', 'Language'), chips([{ value: 'de', label: 'Deutsch' }, { value: 'en', label: 'English' }], settings.lang, async (v) => { setSetting('lang', v); s.close(); if (!app.table) await app.home(); openSettings(app); })),
       head(tr('Spielen', 'Playing')),
       field(tr('Karte spielen mit', 'Play a card with'), chips([{ value: 'one', label: tr('einmal tippen', 'one tap') }, { value: 'two', label: tr('zweimal tippen', 'two taps') }], settings.tap, set('tap'))),
       field(tr('Tempo', 'Pace'), chips([{ value: 1.6, label: tr('gemütlich', 'relaxed') }, { value: 1, label: 'normal' }, { value: 0.45, label: tr('flott', 'fast') }], settings.pace, set('pace'))),
       h('p.note', tr('Karten lassen sich auch immer auf den Tisch ziehen.', 'You can always drag cards onto the table as well.')),
+      toggle(tr('Einsteigerhilfe', 'Beginner help'), settings.hints, set('hints'), tr('Kurze Erklärungen am Tisch, wenn du dran bist', 'Short explanations at the table when it is your turn')),
       head(tr('Karten und Münzen', 'Cards and coins')), h('div.row', { style: { flexWrap: 'wrap' } }, btn(tr('Aussehen wählen', 'Choose the look'), async () => { const { openWorkshop } = await import('./workshop.js'); s.close(); openWorkshop(app, 'cards'); })),
       head(tr('Bild und Ton', 'Picture and sound')),
       field(tr('Lautstärke', 'Volume'), h('input.range', { type: 'range', min: '0', max: '1', step: '0.1', value: String(settings.sound), 'aria-label': tr('Lautstärke', 'Volume'), oninput: (e) => { unlock(); setSetting('sound', Number(e.target.value)); play('trick'); } })),
@@ -38,8 +39,13 @@ export function openSettings(app) {
   draw();
 }
 
+async function openDoc(file, title) {
+  const s = sheet(title, { wide: true }); const box = h('div.blurb', { style: { overflow: 'visible', fontFamily: 'var(--book)', padding: '18px 20px', background: 'var(--paper)', color: '#33211c' } }); s.body.append(box);
+  try { const r = await fetch(file); if (!r.ok) throw new Error(file); const text = new TextDecoder('utf-8').decode(await r.arrayBuffer()); fill(box, markdown(text.replace(/^# .*$/m, '').replace(/^> ?/gm, '').replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1$2').replace(/`/g, ''))); } catch { fill(box, h('p', tr('Dieser Text lässt sich gerade nicht laden.', 'This text cannot be loaded right now.'))); }
+}
 export function openAbout() {
+  const doc = (file, title) => h('button', { type: 'button', style: { color: 'var(--brass)', textDecoration: 'underline', textAlign: 'left', minHeight: '32px' }, onclick: () => openDoc(file, title) }, title);
   const s = sheet(tr('Über die Kartenkammer', 'About Kartenkammer')); const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
   s.body.append(h('p', tr('Eine freie Sammlung klassischer Kartenspiele. Gespielt wird um Spielgeld ohne Wert, es gibt keine Werbung und keine Käufe.', 'A free collection of classic card games. You play for worthless play money, with no ads and no purchases.')), h('p', `Version ${APP_VERSION}`),
-    h('div.stack-v', link(config.imprint || 'docs/IMPRESSUM.md', 'Impressum'), link(config.privacy || 'docs/DATENSCHUTZ.md', tr('Datenschutz', 'Privacy')), link(config.source, tr('Quelltext (AGPL-3.0)', 'Source code (AGPL-3.0)')), link('assets/fonts/LICENSE-Jersey.txt', tr('Schrift Jersey (OFL)', 'Jersey font (OFL)')), link('assets/fonts/LICENSE-Grenze.txt', tr('Schrift Grenze (OFL)', 'Grenze font (OFL)'))));
+    h('div.stack-v', config.imprint ? link(config.imprint, 'Impressum') : doc('docs/IMPRESSUM.md', 'Impressum'), config.privacy ? link(config.privacy, tr('Datenschutz', 'Privacy')) : doc('docs/DATENSCHUTZ.md', tr('Datenschutz', 'Privacy')), link(config.source, tr('Quelltext (AGPL-3.0)', 'Source code (AGPL-3.0)')), link('assets/fonts/LICENSE-Jersey.txt', tr('Schrift Jersey (OFL)', 'Jersey font (OFL)')), link('assets/fonts/LICENSE-Grenze.txt', tr('Schrift Grenze (OFL)', 'Grenze font (OFL)'))));
 }

@@ -6,7 +6,7 @@ import * as packs from '../packs.js';
 import { config } from '../config.js';
 import { btn, sheet, chips, miniCard, toast, confirmSheet, levelMark } from './common.js';
 
-const EXAMPLES = [['mau-mau', tr('Spiel: Mau-Mau', 'Game: Mau-Mau')], ['kartenset-schlicht', tr('Kartenset', 'Card set')], ['muenzen-murmeln', tr('Münzset', 'Coin set')], ['ki-zocker', tr('Gegner mit eigenem Kopf', 'Opponent with its own brain')]];
+const EXAMPLES = [['schwimmen', tr('Spiel: Schwimmen', 'Game: Schwimmen (31)')], ['kartenset-schlicht', tr('Kartenset', 'Card set')], ['muenzen-murmeln', tr('Münzset', 'Coin set')], ['ki-zocker', tr('Gegner mit eigenem Kopf', 'Opponent with its own brain')]];
 
 export function openWorkshop(app, tab = 'cards') {
   const s = sheet(tr('Werkstatt', 'Workshop'), { wide: true }); const box = h('div.stack-v', { style: { gap: '16px' } }); let at = tab;
@@ -24,7 +24,7 @@ export function openWorkshop(app, tab = 'cards') {
       h('div.packs', EXAMPLES.map(([id, label]) => h('div.pack', h('b', label), h('div.foot', btn(tr('Ausprobieren', 'Try it'), async (e) => { const b = e.currentTarget; b.disabled = true; await take(() => packs.importUrl(new URL(`examples/${id}.zip`, document.baseURI).href)); b.disabled = false; }, 'green small'), h('a.btn.small', { href: `examples/${id}.zip`, download: `${id}.zip` }, tr('Herunterladen', 'Download'))))))),
   };
   const take = async (fn) => {
-    try { const p = await fn(); const where = { game: tr('Es steht jetzt im Regal.', 'It is on the shelf now.'), cards: tr('Du findest es unter Karten.', 'You will find it under Cards.'), coins: tr('Du findest es unter Münzen.', 'You will find it under Coins.'), ai: tr('Du kannst sie jetzt als Gegner wählen.', 'You can now choose them as opponents.') }[p.kind]; toast(`${tx(p.manifest.name)}: ${where}`); at = p.kind; draw(); } catch (e) { at = 'import'; draw(); box.prepend(h('div.problems', { role: 'alert' }, h('p', tr('Das Paket lässt sich noch nicht importieren:', 'The pack cannot be imported yet:')), h('ul', (e.list || [String(e.message)]).map((x) => h('li', x))))); }
+    try { const p = await fn(); const where = { game: tr('Es steht jetzt im Regal.', 'It is on the shelf now.'), cards: tr('Du findest es unter Karten.', 'You will find it under Cards.'), coins: tr('Du findest es unter Münzen.', 'You will find it under Coins.'), ai: tr('Du kannst sie jetzt als Gegner wählen.', 'You can now choose them as opponents.') }[p.kind]; toast(`${tx(p.manifest.name)}: ${where}`); at = p.kind; if (p.kind === 'game') { s.close(); const { books } = await import('./shelf.js'); const { openBook } = await import('./book.js'); openBook(app, books().find((b) => b.id === p.id)); return; } draw(); } catch (e) { at = 'import'; draw(); box.prepend(h('div.problems', { role: 'alert' }, h('p', tr('Das Paket lässt sich noch nicht importieren:', 'The pack cannot be imported yet:')), h('ul', (e.list || [String(e.message)]).map((x) => h('li', x))))); }
   };
   const importView = () => {
     const file = h('input', { type: 'file', accept: '.zip,application/zip', hidden: true, onchange: async () => { const f = file.files[0]; if (f) await take(async () => packs.importZip(await f.arrayBuffer())); } });

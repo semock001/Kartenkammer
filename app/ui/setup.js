@@ -1,7 +1,7 @@
 /* Neue Partie gegen KI vorbereiten. */
 import { h, fill } from '../dom.js';
 import { tr, tx } from '../i18n.js';
-import { read, write } from '../store.js';
+import { read, write, saves } from '../store.js';
 import { defaultOptions, cleanOptions, playerCounts } from '../../core/runtime.js';
 import * as packs from '../packs.js';
 import { btn, sheet, chips, field, optionControls, levelMark, toggle, toast, errorText } from './common.js';
@@ -18,6 +18,16 @@ export function defaultCrew(gameId, n) {
   return [easy[0], mid[0], easy[1], mid[1], ...all].filter(Boolean).slice(0, n).map((c) => c.key);
 }
 
+/** Startet ohne Umwege: angefangene Partie fortsetzen oder Bauernskat gegen leichte Gegner. */
+export function quickStart(app) {
+  const last = read('last', null); const id = packs.game(last) ? last : 'offiziersskat';
+  if (saves.get(id)) { app.resume(id); return; }
+  const m = packs.game(id).manifest; const counts = playerCounts(m); const old = read(`setup.${id}`, null); const players = counts.includes(old?.players) ? old.players : counts.includes(4) && !counts.includes(3) ? 4 : counts[0];
+  const known = packs.characters(id).map((c) => c.key); const crew = (old?.crew || []).filter((k) => known.includes(k)); while (crew.length < players - 1) crew.push(defaultCrew(id, 8).find((k) => !crew.includes(k)) || known[0]);
+  const seats = [{ kind: 'human' }, ...crew.slice(0, players - 1).map((key) => { const c = packs.character(key); return { kind: 'ai', key, name: tx(c.name), level: c.level, pack: c.pack }; })];
+  app.playLocal({ gameId: id, seats, options: old ? cleanOptions(m, old.options) : defaultOptions(m), rounds: m.rounds?.choices?.includes(old?.rounds) ? old.rounds : m.rounds?.default || 1 });
+}
+
 export function openSetup(app, book, go) {
   const m = book.pack.manifest; const counts = playerCounts(m); const last = read(`setup.${book.id}`, null);
   const state = { players: counts.includes(last?.players) ? last.players : counts.includes(4) && !counts.includes(3) ? 4 : counts[0], rounds: m.rounds?.choices?.includes(last?.rounds) ? last.rounds : m.rounds?.default || 1, options: last ? cleanOptions(m, last.options) : defaultOptions(m), crew: last?.crew || [], ranked: false };
@@ -30,6 +40,7 @@ export function openSetup(app, book, go) {
   if (m.rounds?.choices?.length > 1) s.body.append(field(tr('Runden', 'Rounds'), chips(m.rounds.choices.map((n) => ({ value: n, label: String(n) })), state.rounds, (n) => { state.rounds = n; })));
   if (m.options?.length) { const more = h('div', { hidden: true }, optionControls(m, state.options)); const b = btn(tr('Hausregeln', 'House rules'), () => { more.hidden = !more.hidden; b.setAttribute('aria-expanded', String(!more.hidden)); }, 'muted small', { 'aria-expanded': 'false' }); s.body.append(h('div', b, more)); }
   if (!book.pack.imported && app.backend.state !== 'none') s.body.append(toggle(tr('Für die weltweite Bestenliste spielen', 'Play for the worldwide high scores'), false, (v) => { state.ranked = v; }, tr('Die Partie läuft dann auf dem Server. Tipps gibt es dabei nicht.', 'The game then runs on the server. No hints in this mode.')));
+  const old = saves.get(book.id); if (old) s.body.append(h('p.note', tr(`Deine angefangene Partie (Runde ${old.snapshot?.round || 1}) wird damit beendet.`, `This ends the game you have in progress (round ${old.snapshot?.round || 1}).`)));
   s.footer(btn(tr('Karten geben', 'Deal the cards'), async () => {
     write(`setup.${book.id}`, { players: state.players, rounds: state.rounds, options: state.options, crew: state.crew.slice(0, 7) });
     const seats = [{ kind: 'human' }, ...crew().map((key) => { const c = packs.character(key); return { kind: 'ai', key, name: tx(c.name), level: c.level, pack: c.pack }; })];

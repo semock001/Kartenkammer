@@ -41,7 +41,8 @@ const handlers = {
   hint() {
     const table = runner.table; const legal = table.auto() ? [] : table.legal(me);
     if (!legal.length || !table.turns().includes(me)) return send({ t: 'hint', action: null });
-    return send({ t: 'hint', action: rt.think(table, me, brains.house || rt.fallbackBrain, 3) });
+    const action = rt.think(table, me, brains.house || rt.fallbackBrain, 3);
+    return send({ t: 'hint', action, why: game.explain?.(table.state, me, action) || null });
   },
   stop() { runner?.stop(); },
 };

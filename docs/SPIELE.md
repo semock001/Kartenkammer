@@ -17,14 +17,14 @@ Die Tage sind Schätzungen in Personentagen für jemanden, der das Paketformat u
 | L | 7 bis 12 |
 | XL | ab 13 |
 
-Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 3 Spiele gehören zur ersten Version und sind mit ★ markiert. Die übrigen 47 sind zusammen auf 252 Personentage geschätzt.
+Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 4 Spiele gehören zur ersten Version und sind mit ★ markiert. Die übrigen 46 sind zusammen auf 250 Personentage geschätzt.
 
 ## Übersicht
 
 | Platz | Spiel | Karten | Spieler | Schwierigkeit | Aufwand | Tage |
 |---:|---|---:|---|---:|---|---:|
 | 1 | [Skat](#skat) ★ | 32 | 3 | 4 | L | 12 |
-| 2 | [Mau-Mau](#mau-mau) | 32 | 2–5 | 1 | S | 2 |
+| 2 | [Mau-Mau](#mau-mau) ★ | 32 | 2–5 | 1 | S | 2 |
 | 3 | [Rommé](#romme) | 110 | 2–6 | 2 | L | 9 |
 | 4 | [Solitär (Klondike)](#solitaer) | 52 | 1 | 2 | M | 5 |
 | 5 | [Doppelkopf](#doppelkopf) ★ | 48 | 4 | 4 | XL | 14 |
@@ -78,18 +78,18 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 
 Empfohlen nach Nutzen und Aufwand: zuerst, was viele kennen und wenig kostet, dann Spiele, deren Bausteine weitere Spiele billiger machen.
 
-1. **Mau-Mau** (S, 2 Tage): Fast jeder kennt es, es macht sehr wenig Arbeit, und es fehlt kein Baustein. Außerdem ein gutes Lehrbeispiel für eigene Pakete.
-2. **Schwimmen** (S, 3 Tage): Bis zu acht Personen, jede Runde dauert nur Minuten. Damit bekommt die Sammlung ein Spiel für größere Gruppen, ebenfalls ohne neue Bausteine.
-3. **Schafkopf** (L, 10 Tage): Holt Bayern an den Tisch. Viel Arbeit, aber Regeln, KI und Tests lassen sich von Skat und Doppelkopf übernehmen, solange dieses Wissen frisch ist.
-4. **Solitär (Klondike)** (M, 5 Tage): Das bekannteste Spiel für eine Person. Der Aufwand steckt in den Patience-Bausteinen, die danach Spider, FreeCell und Pyramide billig machen.
-5. **Spider** (S, 3 Tage): Mit den Bausteinen aus Klondike in wenigen Tagen fertig. Gut für alle, denen Klondike zu leicht geworden ist.
-6. **Präsident** (M, 4 Tage): Ein lockeres Spiel für drei bis sieben Personen. Führt die Mehrfachauswahl ein, die Rommé, Canasta und Dou Dizhu brauchen.
-7. **Schnapsen** (M, 5 Tage): Ein kurzes, tiefes Spiel für zwei und der Einstieg nach Österreich. Führt das Punktziel ein, das viele weitere Spiele brauchen.
-8. **Sechsundsechzig** (S, 2 Tage): Wenig Arbeit, sobald Schnapsen steht, denn Regeln, KI und Oberfläche sind fast gleich.
-9. **Rommé** (L, 9 Tage): Nannten Befragte in einer Ipsos-Umfrage unter den Lieblingsspielen der Deutschen. Der größte Brocken der zehn neben Schafkopf. Baut auf der Mehrfachauswahl auf und bringt die Gruppen-Zone, die auch Canasta nutzt.
+1. **Schwimmen** (S, 3 Tage): Bis zu acht Personen, jede Runde dauert nur Minuten. Damit bekommt die Sammlung ein Spiel für größere Gruppen, ebenfalls ohne neue Bausteine.
+2. **Schafkopf** (L, 10 Tage): Holt Bayern an den Tisch. Viel Arbeit, aber Regeln, KI und Tests lassen sich von Skat und Doppelkopf übernehmen, solange dieses Wissen frisch ist.
+3. **Solitär (Klondike)** (M, 5 Tage): Das bekannteste Spiel für eine Person. Der Aufwand steckt in den Patience-Bausteinen, die danach Spider, FreeCell und Pyramide billig machen.
+4. **Spider** (S, 3 Tage): Mit den Bausteinen aus Klondike in wenigen Tagen fertig. Gut für alle, denen Klondike zu leicht geworden ist.
+5. **Präsident** (M, 4 Tage): Ein lockeres Spiel für drei bis sieben Personen. Führt die Mehrfachauswahl ein, die Rommé, Canasta und Dou Dizhu brauchen.
+6. **Schnapsen** (M, 5 Tage): Ein kurzes, tiefes Spiel für zwei und der Einstieg nach Österreich. Führt das Punktziel ein, das viele weitere Spiele brauchen.
+7. **Sechsundsechzig** (S, 2 Tage): Wenig Arbeit, sobald Schnapsen steht, denn Regeln, KI und Oberfläche sind fast gleich.
+8. **Rommé** (L, 9 Tage): Nannten Befragte in einer Ipsos-Umfrage unter den Lieblingsspielen der Deutschen. Der größte Brocken der zehn neben Schafkopf. Baut auf der Mehrfachauswahl auf und bringt die Gruppen-Zone, die auch Canasta nutzt.
+9. **Gin Rommé** (M, 4 Tage): Der Klassiker für zwei Personen weltweit. Baut auf den Gruppen aus Rommé auf und ist danach schnell fertig.
 10. **Hearts** (M, 5 Tage): International bekannt und klar geregelt. Nutzt das Punktziel und zeigt, wie gleichzeitiges Weitergeben von Karten geht.
 
-Zusammen sind das etwa 48 Personentage.
+Zusammen sind das etwa 50 Personentage.
 
 ## Fehlende Bausteine
 
@@ -135,6 +135,7 @@ Einer gegen zwei, und zwei verdeckte Karten können alles ändern.
 
 Karten loswerden, Sieben kontern und das letzte Wort nicht vergessen.
 
+- **Stand:** gehört zur ersten Version
 - **Art:** Ablegespiel
 - **Auch bekannt als oder nah verwandt:** Tschau Sepp, Crazy Eights
 - **Karten:** 32

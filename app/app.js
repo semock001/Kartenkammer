@@ -7,6 +7,7 @@ import { RemoteSession } from './session/remote.js';
 import { createBackend } from './net/backend.js';
 import { closeSheets, toast } from './ui/common.js';
 import * as packs from './packs.js';
+import { write } from './store.js';
 
 class App {
   constructor() { this.root = null; this.table = null; this.chatLog = []; this.backend = createBackend(); }
@@ -28,7 +29,7 @@ class App {
       console.error(e); view.exit(); toast(session.pack.imported ? tr('Das importierte Spiel lässt sich nicht starten.', 'The imported game cannot be started.') : tr('Das Spiel lässt sich nicht starten. Lade die Seite neu.', 'The game cannot be started. Reload the page.'), true);
     }
   }
-  playLocal(config) { return this.openTable(new LocalSession(config)); }
+  playLocal(config) { write('last', config.gameId); return this.openTable(new LocalSession(config)); }
   resume(gameId) { const s = LocalSession.resume(gameId); if (s) return this.openTable(s); toast(tr('Dieser Spielstand passt nicht mehr zur aktuellen Version.', 'This saved game no longer fits the current version.'), true); return null; }
   again(session) { session.leave(); return this.playLocal({ gameId: session.gameId, seats: session.seats, options: session.options, rounds: session.rounds }); }
 

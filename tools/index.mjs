@@ -19,7 +19,7 @@ console.log(`${list.length} Pakete im Index`);
 
 // Liste aller Dateien für den Offline-Betrieb (sw.js)
 const base = new URL('../', import.meta.url);
-const files = ['index.html', 'manifest.webmanifest'];
+const files = ['index.html', 'manifest.webmanifest', 'docs/IMPRESSUM.md', 'docs/DATENSCHUTZ.md'];
 async function walk(dir) {
   for (const e of (await readdir(new URL(dir, base), { withFileTypes: true })).sort((a, b) => (a.name < b.name ? -1 : 1))) {
     if (e.isDirectory()) await walk(`${dir}${e.name}/`);

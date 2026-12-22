@@ -92,6 +92,8 @@ The **state** is a plain object that can be stored as JSON (no classes, function
 | `result(state)` | `null` while the round is running, then the result. |
 | `determinize(state, seat, rng)` | Copy of the state in which everything `seat` cannot know is reshuffled. Optional, but needed for a strong AI. The checker verifies that `view(determinize(s, seat), seat)` equals `view(s, seat)`. |
 
+Optionally add `explain(state, seat, actionId)`: half a sentence that justifies the hint button.
+
 Always take randomness from `ctx.rng` (never `Math.random`): `rng()` 0 to 1, `rng.int(n)`, `rng.pick(list)`.
 
 **`kit`:** `buildDeck(deck)`, `shuffle(cards, rng)`, `face(id)`, `suit(id)`, `rank(id)`, `eyes(id)` (German card points), `cardName(id)`, `show(id, extra)`, `hide(count, prefix)`, `trickWinner(cards, strength, laterWins)`, `clone(x)`, `sum(list, fn)`, `SUITS`, `RANKS`, `SUIT_NAMES`, `RANK_NAMES`, `makeRng(seed)`, `t(text, language)`.
@@ -104,7 +106,7 @@ Always take randomness from `ctx.rng` (never `Math.random`): `rng()` 0 to 1, `rn
 { id: 'suit:H', label: kit.SUIT_NAMES.H, icon: 'H', group: { de: 'Trumpf wählen', en: 'Choose trumps' } }
 ```
 
-`id` unique, at most 60 characters. `card` makes that card clickable. Actions without `card` become buttons with `label`. `icon`: `C S H D`, `G` (grand), `N` (null). `tone`: `gold` main action, `red`, `blue`, `green`, `muted`. `group`: heading above related buttons. `selected: true`: a switch is on or a card is already chosen. To choose several cards, offer single actions that select and deselect, plus a confirm button.
+`id` unique, at most 60 characters. `card` makes that card clickable. Actions without `card` become buttons with `label`. `icon`: `C S H D`, `G` (grand), `N` (null). `tone`: `gold` main action, `red`, `blue`, `green`, `muted`. `group`: heading above related buttons. `selected`: `true` or `false` turns the action into a switch that reacts to the first tap. `quiet: true`: optional extra such as an announcement, shown as a small button at the side. `card` **and** `label` together give a tappable card plus a button. To choose several cards, offer single actions that select and deselect, plus a confirm button.
 
 ### 3.4 View
 
@@ -112,6 +114,7 @@ Always take randomness from `ctx.rng` (never `Math.random`): `rng()` 0 to 1, `rn
 {
   phase: 'play',
   prompt: { de: '…', en: 'Your turn: follow hearts' },
+  tip: { de: '…', en: 'You must follow suit.' },   // beginner help, can be switched off
   seats: [{ cards: 10, tricks: 2, points: 34, badges: [{ text: 'Solo', tone: 'gold' }] }, …],
   zones: [
     { id: 'hand0', kind: 'hand', owner: 0, cards: [kit.show('CQ.0'), …] },
@@ -125,7 +128,7 @@ Always take randomness from `ctx.rng` (never `Math.random`): `rng()` 0 to 1, `rn
 }
 ```
 
-`phase`, `prompt`, `seats` and `zones` are required, the rest is optional. Your game does not know player names: `{ label, seat: 2 }` in `facts` shows the name of that seat.
+`phase`, `prompt`, `seats` and `zones` are required, the rest is optional. Your game does not know player names: write `{s2}` in any text and the app inserts the name of seat 2. Likewise, `{ label, seat: 2 }` in `facts` shows the name of that seat.
 
 | Zone `kind` | Display |
 |---|---|
@@ -157,6 +160,7 @@ ctx.emit({ type: 'deal' });  ctx.emit({ type: 'flip' });
   title: { de: 'Herz gewonnen', en: 'Hearts won' },
   lines: [{ label: { de: 'Grundwert', en: 'Base value' }, value: '10' }, { label: 'with 2, game 3', value: '× 3' }],
   total: '30', totalSeat: 0,        // optional
+  notes: [{ de: '…', en: '…' }],    // optional sentences below the scoring
   carry: null,                      // optional: handed to setup() of the next round
   nextDealer: 1,                    // optional
   matchOver: false,                 // optional: end the match early
@@ -168,7 +172,7 @@ ctx.emit({ type: 'deal' });  ctx.emit({ type: 'flip' });
 An opponent pack brings **characters**: name, picture, strength, lines. Without `entry` they play with the brain of the respective game. With `entry` they think for themselves. See `examples/ki-zocker/` for a complete example.
 
 - `games`: list of game ids or `["*"]`
-- `characters`: `[{ id, name, level: 1|2|3, portrait: "x.png", about, lines: { start: […], trick: […], win: […], lose: […] } }]`
+- `characters`: `[{ id, name, short, level: 1|2|3, portrait: "x.png", about, lines: { start: […], trick: […], win: […], lose: […] } }]`
 - `portrait`: square PNG, 32 × 32 to 256 × 256 pixels
 
 ```js

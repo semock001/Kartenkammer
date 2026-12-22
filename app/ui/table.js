@@ -4,11 +4,13 @@
  */
 import { h, fill, add } from '../dom.js';
 import { tr, tx, num, signed } from '../i18n.js';
-import { settings, stats, purse, events as storeEvents } from '../store.js';
+import { settings, setSetting, stats, purse, events as storeEvents } from '../store.js';
 import { play, buzz } from '../audio.js';
 import { theme } from '../backdrop.js';
 import * as packs from '../packs.js';
-import { btn, suitIcon, suitText, sheet, confirmSheet, toast, coinRow, currency, closeSheets, errorText } from './common.js';
+import { seatNames } from '../../core/runtime.js';
+import { layer } from '../nav.js';
+import { btn, suitIcon, suitText, deckWords, sheet, confirmSheet, toast, currency, closeSheets, errorText } from './common.js';
 import { openRules } from './book.js';
 import { openSettings } from './settings.js';
 import { chatPanel } from './chat.js';
@@ -23,20 +25,24 @@ export class TableView {
     this.#build();
     this.off = [
       session.on('game', (m) => this.update(m)),
-      session.on('hint', (id) => this.showHint(id)),
+      session.on('hint', (m) => this.showHint(m)),
       session.on('error', (e) => this.problem(e)),
       session.on('match', (m) => { this.match = m; if (this.verdict) this.showVerdict(true); }),
       session.on('lobby', () => this.lobbyChanged()),
       session.on('left', (m) => { this.exit(false); toast(m.reason === 'kicked' ? tr('Der Gastgeber hat dich aus der Runde genommen.', 'The host removed you from the table.') : tr('Die Runde wurde geschlossen.', 'The table was closed.')); }),
       session.on('chat', (m) => this.gotChat(m)),
       session.on('status', (s) => { if (s === 'lost') toast(tr('Verbindung verloren. Ich verbinde neu …', 'Connection lost. Reconnecting …'), true); }),
-      storeEvents.on('settings', (k) => { if (['cards', 'lang', 'coins'].includes(k)) this.restyle(); if (k === 'pace') session.setPace(settings.pace); }),
+      storeEvents.on('settings', (k) => { if (['cards', 'lang', 'coins', 'hints'].includes(k)) this.restyle(); if (k === 'pace') session.setPace(settings.pace); }),
     ];
     this.ro = new ResizeObserver(() => this.layout()); this.ro.observe(this.felt);
     this.keys = (e) => this.onKey(e); addEventListener('keydown', this.keys);
     this.clock = setInterval(() => this.tick(), 500);
     theme('filz');
+    this.offBack = layer(() => { if (this.verdict?.isConnected && this.view?.table.over) this.exit(); else this.menu(); });
   }
+
+  /** Text eines Spiels: Namen statt {s2}, Farbnamen passend zum Kartenset. */
+  text(t) { return seatNames(deckWords(tx(t)), (i) => (i === this.me ? tr('Du', 'You') : this.seat(i).name)); }
 
   later(fn, ms) { const id = setTimeout(() => { this.timers.delete(id); if (this.el.isConnected) fn(); }, ms); this.timers.add(id); return id; }
 
@@ -46,7 +52,7 @@ export class TableView {
     this.plates = new Map(); this.dock = h('div.dock'); this.live = h('div.sr', { 'aria-live': 'polite' });
     this.chatBadge = h('span.badge', { hidden: true }, '0');
     const iconBtn = (label, sign, fn, cls = 'muted') => btn(sign, fn, cls, { 'aria-label': label, title: label });
-    this.lastBtn = iconBtn(tr('Letzter Stich', 'Last trick'), '↺', () => this.showLast()); this.lastBtn.hidden = true;
+    this.lastBtn = iconBtn(tr('Letzter Stich', 'Last trick'), tr('Stich', 'Trick'), () => this.showLast()); this.lastBtn.hidden = true;
     this.hintBtn = iconBtn(tr('Tipp', 'Hint'), tr('Tipp', 'Hint'), () => { this.hintBtn.disabled = true; this.session.hint(); }, 'green'); this.hintBtn.hidden = !this.session.can.hint;
     this.chatBtn = iconBtn(tr('Chat öffnen', 'Open chat'), 'Chat', () => this.toggleChat()); this.chatBtn.hidden = !this.session.can.chat; this.chatBtn.append(this.chatBadge);
     this.el = h('main.table', h('header.t-bar', iconBtn(tr('Menü', 'Menu'), '☰', () => this.menu()), h('div.names.grow', h('h1', tx(this.manifest.name)), this.sub), this.lastBtn, this.hintBtn, this.chatBtn), this.info, this.felt, this.live);
@@ -59,10 +65,10 @@ export class TableView {
     const s = this.session.seats[i] || { kind: 'open' };
     if (s.kind === 'human') {
       const me = i === this.me;
-      return { ...s, me, name: me ? (settings.name || tr('Du', 'You')) : s.name, url: packs.avatarUrl(me && this.session.kind === 'local' ? settings.avatar : s.avatar) };
+      return { ...s, me, name: me ? tr('Du', 'You') : s.name, url: packs.avatarUrl(me && this.session.kind === 'local' ? settings.avatar : s.avatar) };
     }
     const c = packs.character(s.key || s.character);
-    return { ...s, me: false, name: s.name || tx(c?.name), url: c?.url, lines: c?.lines || {} };
+    return { ...s, me: false, name: c?.short ? tx(c.short) : s.name || tx(c?.name), url: c?.url, lines: c?.lines || {} };
   }
 
   /* ------------------------------------------------------------ Aktualisieren */
@@ -85,7 +91,7 @@ export class TableView {
     const icon = (v.facts || []).find((f) => f.icon)?.icon; theme(icon || 'filz');
     if (first && !v.result && !(v.table.moves > 0)) this.later(() => this.quip('start', null, 1), 900);
     if (v.result && !this.verdict) { this.verdict = h('div'); const at = this.view; this.later(() => { if (this.view === at || this.view.result) this.showVerdict(); }, before && !before.result ? 700 : 0); }
-    this.live.textContent = tx(v.prompt);
+    this.live.textContent = this.text(v.prompt);
   }
 
   drawInfo(before) {
@@ -96,8 +102,8 @@ export class TableView {
       parts.push(h('div.scorebox', { role: 'group', 'aria-label': tr('Spielwert', 'Game value') }, cell(s.left, s.leftLabel, '.l', old && old.left !== s.left), h('span.op', s.op || '×'), cell(s.right, s.rightLabel, '.r', old && old.right !== s.right), s.total != null && h(`span.sum${old && old.total !== s.total ? '.bump' : ''}`, String(s.total))));
       if (old && old.total !== s.total) play('count', s.right);
     }
-    if (v.facts?.length) parts.push(h('div.t-facts', v.facts.map((f) => h('span.fact', h('span', tx(f.label)), h('span.row', { style: { gap: '6px', color: '#fff' } }, f.icon && suitIcon(f.icon), f.seat != null ? (f.seat === this.me ? tr('Du', 'You') : this.seat(f.seat).name) : suitText(f.value, f.icon))))));
-    if (v.meters?.length) parts.push(h('div.meters', v.meters.map((m) => h(`div.meter${m.seat === this.me ? '.mine' : ''}`, h('span', m.seat != null ? this.seat(m.seat).name : tx(m.label)), h('b', String(m.value)), h('div.track', h('i', { style: { width: `${clamp(0, m.value / (m.max || 1), 1) * 100}%` } }), m.goal && h('u', { style: { left: `${m.goal / m.max * 100}%` } }))))));
+    if (v.facts?.length) parts.push(h('div.t-facts', v.facts.map((f) => h('span.fact', h('span', tx(f.label)), h('span.row', { style: { gap: '6px', color: '#fff' } }, f.icon && suitIcon(f.icon), f.seat != null ? (f.seat === this.me ? tr('Du', 'You') : this.seat(f.seat).name)   : f.icon ? suitText(f.value, f.icon) : this.text(f.value))))));
+    if (v.meters?.length) parts.push(h('div.meters', v.meters.map((m) => h(`div.meter${m.seat === this.me || m.mine ? '.mine' : ''}`, h('span', m.seat != null ? this.seat(m.seat).name : this.text(m.label)), h('b', String(m.value)), h('div.track', h('i', { style: { width: `${clamp(0, m.value / (m.max || 1), 1) * 100}%` } }), m.goal && h('u', { style: { left: `${m.goal / m.max * 100}%` } }))))));
     fill(this.info, parts); this.info.hidden = !parts.length;
   }
 
@@ -114,7 +120,7 @@ export class TableView {
     p.classList.toggle('active', active); p.classList.toggle('away', s.kind === 'human' && s.online === false);
     const meta = [];
     if (i === this.view.table.dealer) meta.push(h('span.tag.muted', tr('Geber', 'Dealer')));
-    for (const b of d.badges || []) meta.push(h(`span.tag.${b.tone || 'muted'}`, tx(b.text)));
+    for (const b of d.badges || []) meta.push(h(`span.tag.${b.tone || 'muted'}`, this.text(b.text)));
     if (!d.badges?.length && d.tricks != null) meta.push(h('span', tr(`${d.tricks} ${d.tricks === 1 ? 'Stich' : 'Stiche'}`, `${d.tricks} ${d.tricks === 1 ? 'trick' : 'tricks'}`)));
     fill(p, h('img.portrait', { src: s.url, alt: '' }), h('span.who', h('span.name', s.name), h('span.meta', meta)), active && this.deadline && h('i.clock'));
   }
@@ -122,20 +128,22 @@ export class TableView {
   drawDock(note) {
     const v = this.view; const top = [];
     const groups = new Map();
-    for (const a of this.legal) if (!a.card || (this.selected === a.card && this.byCard.get(a.card).length > 1)) { const g = a.group ? tx(a.group) : ''; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(a); }
+    for (const a of this.legal) if (!a.card || a.label || (this.selected === a.card && this.byCard.get(a.card).length > 1)) { const g = a.group ? this.text(a.group) : ''; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(a); }
     if (groups.size && !v.result) {
-      const side = this.byCard.size > 0 || !this.view.turns.includes(this.me); const box = h(`div.acts${side ? '.side' : ''}`);   // Nebenaktionen kleiner
+      const side = this.legal.every((a) => a.card || a.quiet); const box = h(`div.acts${side ? '.side' : ''}`);   // Nebenaktionen kleiner
       for (const [g, list] of groups) {
-        if (g) box.append(h('span.group', g));
-        for (const a of list) box.append(btn([a.icon && suitIcon(a.icon), a.label ? suitText(a.label, a.icon) : tx({ de: 'Hierhin', en: 'Here' })], () => this.act(a), `${a.tone || (a.icon ? 'paper' : 'blue')}${a.selected ? ' on' : ''}${this.tipCard === a.id ? ' on' : ''}`, a.selected !== undefined ? { 'aria-pressed': String(!!a.selected) } : {}));
+        if (g) box.append(h('span.group', h('span', g)));
+        for (const a of list) box.append(btn([a.icon && suitIcon(a.icon), a.label ? (a.icon ? suitText(a.label, a.icon) : this.text(a.label)) : tr('Hierhin', 'Here')], () => this.act(a), `${a.tone || (a.icon ? 'paper' : 'blue')}${a.selected ? ' on' : ''}${this.tipCard === a.id ? ' on' : ''}`, a.selected !== undefined ? { 'aria-pressed': String(!!a.selected) } : {}));
       }
       top.push(box);
     }
     const mine = this.view.seats[this.me] || {}; const badges = [];
     if (this.me === v.table.dealer) badges.push(h('span.tag.muted', tr('Du gibst', 'You deal')));
-    for (const b of mine.badges || []) badges.push(h(`span.tag.${b.tone || 'muted'}`, tx(b.text)));
+    for (const b of mine.badges || []) badges.push(h(`span.tag.${b.tone || 'muted'}`, this.text(b.text)));
     if (badges.length) top.push(h('div.row', { style: { gap: '5px', flexWrap: 'wrap', justifyContent: 'center' } }, badges));
-    this.promptEl = h(`div.prompt.notch${this.myTurn ? '.mine' : '.wait'}`, note || tx(v.prompt)); top.push(this.promptEl);
+    this.promptEl = h(`div.prompt.notch${this.myTurn ? '.mine' : '.wait'}`, note || this.text(v.prompt)); top.push(this.promptEl);
+    const coach = settings.hints && v.tip && this.felt.clientHeight > (this.felt.clientWidth > this.felt.clientHeight ? 330 : 470);
+    if (coach) top.push(h('div.coach', h('span', this.text(v.tip)), h('button', { type: 'button', 'aria-label': tr('Hilfe ausblenden', 'Hide help'), onclick: () => { setSetting('hints', false); toast(tr('Hilfe aus. In den Einstellungen kannst du sie wieder einschalten.', 'Help is off. You can turn it on again in the settings.')); } }, '✕')));
     if (this.myTurn && this.deadline) this.promptEl.append(h('i.clock', { style: { display: 'block', height: '4px', background: '#7c3f16', margin: '4px 0 0' } }));
     fill(this.dock, v.result ? [] : top);
   }
@@ -157,7 +165,8 @@ export class TableView {
     const myGrid = v.zones.find((z) => z.kind === 'grid' && z.owner === this.me);
     const pw = wide ? Math.min(230, W * 0.3) : Math.min(210, (W - 10) / Math.max(1, n - 1) - 6);
     for (const p of this.plates.values()) p.style.setProperty('--pw', `${pw}px`);
-    const plateH = Math.max(wide && H > 460 ? 58 : 46, ...[...this.plates.values()].map((p) => p.offsetHeight)); const dockH = 54;
+    const tail = [...this.dock.children].filter((x) => !x.classList.contains('acts')).reduce((n, x) => n + x.offsetHeight + 7, 0);
+    const plateH = Math.max(wide && H > 460 ? 58 : 46, ...[...this.plates.values()].map((p) => p.offsetHeight)); const dockH = clamp(54, tail, wide ? 110 : 128);
     let cw;
     const gridCols = myGrid ? (wide ? Math.max(...myGrid.cards.map((c) => c.slot + 1), 8) : myGrid.cols || 4) : 0;
     const gridRows = myGrid ? Math.ceil(Math.max(...myGrid.cards.map((c) => c.slot + 1), 8) / gridCols) : 0;
@@ -187,12 +196,12 @@ export class TableView {
     const label = (text, x, y) => { if (!text) return; const l = h('span.zone-label', { style: { left: `${x}px`, top: `${y}px` } }, tx(text)); this.labels.push(l); this.layer.append(l); };
     const loose = v.zones.filter((z) => z.owner == null && z.kind !== 'trick'); const trickOn = v.zones.some((z) => z.kind === 'trick' && (z.cards.length || v.phase === 'play' || v.lastTrick));
     loose.forEach((z, i) => {
-      const s = trickOn ? 0.5 : loose.length > 2 ? 0.6 : 0.85; const x = trickOn ? cx - W * 0.5 + 14 + cw * s * (0.7 + i * 1.3) : cx + (i - (loose.length - 1) / 2) * cw * s * 1.35 * (z.kind === 'row' ? Math.max(1, z.cards.length * 0.7) : 1); const y = trickOn ? top + ch * s * 0.6 : cy - (this.legal.some((a) => !a.card) && !wide ? ch * 0.3 : 0);
-      this.placeZone(z, put, x, y, s, W * 0.8); label(z.label, x, y + ch * s * 0.55 + 4);
+      const free = H - handH - this.dock.offsetHeight - ch * 0.2 - top - 26; const s = trickOn ? 0.5 : clamp(0.3, Math.min(loose.length > 2 ? 0.6 : 0.85, free / ch), 0.85); const x = trickOn ? cx - W * 0.5 + 14 + cw * s * (0.7 + i * 1.3) : cx + (i - (loose.length - 1) / 2) * cw * s * 1.35 * (z.kind === 'row' ? Math.max(1, z.cards.length * 0.7) : 1); const y = trickOn ? top + ch * s * 0.6 : top + Math.max(ch * s * 0.55, free / 2);
+      this.placeZone(z, put, x, y, s, W * 0.8); if (trickOn || s > 0.45) label(z.label, x, y + ch * s * 0.55 + 4);
     });
     for (const z of v.zones) {
       if (z.kind === 'trick') {
-        z.cards.forEach((c, i) => { const r = c.by == null ? i : rel(c.by); const a = n === 2 ? [Math.PI / 2, -Math.PI / 2][r] : n === 3 ? [Math.PI / 2, Math.PI * 1.13, -Math.PI * 0.13][r] : Math.PI / 2 + (r / n) * Math.PI * 2; put(c, cx + Math.cos(a) * cw * ts * (n === 2 ? 0 : 0.72) + (n === 2 ? (r ? 0.36 : -0.36) * cw : 0), cy + Math.sin(a) * ch * ts * (n === 2 ? 0.1 : 0.34) * spread, [2, -6, -2, 6, 3, -3][r % 6], ts, 40 + i); });
+        z.cards.forEach((c, i) => { const r = c.by == null ? i : rel(c.by); const a = n === 2 ? [Math.PI / 2, -Math.PI / 2][r] : n === 3 ? [Math.PI / 2, Math.PI * 1.13, -Math.PI * 0.13][r] : Math.PI / 2 + (r / n) * Math.PI * 2; put(c, cx + Math.cos(a) * cw * ts * (n === 2 ? 0 : 0.72) + (n === 2 ? (r ? 0.36 : -0.36) * cw : 0), cy + Math.sin(a) * ch * ts * (n === 2 ? 0.1 : 0.34) * spread, [2, -6, -2, 6, 3, -3][r % 6], ts, 11 + i); });
         continue;
       }
       if (z.owner == null) continue;
@@ -220,11 +229,11 @@ export class TableView {
   fan(cards, put, W, H, cw, ch) {
     const m = cards.length; const room = Math.min(W - 14, m * cw * 0.82 + cw * 0.3); const step = m > 1 ? Math.min(cw * 0.8, (room - cw) / (m - 1)) : 0;
     const bend = Math.min(1.5, 16 / Math.max(m, 1)); const y = H - ch * 0.5 + ch * 0.06;
-    cards.forEach((c, i) => { const k = i - (m - 1) / 2; put(c, W / 2 + k * step, y + k * k * bend * 0.42 - 4, k * bend, 1, 60 + i); });
+    cards.forEach((c, i) => { const k = i - (m - 1) / 2; put(c, W / 2 + k * step, y + k * k * bend * 0.42 - 4, k * bend, 1, 22 + i); });
   }
   grid(z, put, cx, y0, cw, ch, facing) {
     const { cols } = this.gridShape; const gap = 1.07;
-    for (const c of z.cards) { const row = Math.floor(c.slot / cols); const col = c.slot % cols; const under = c.under ? 1 : 0; put(c, cx + (col - (cols - 1) / 2) * cw * gap + under * 3, y0 + (facing === 2 ? row : row) * ch * gap + under * 4, 0, 0.97, 10 + c.slot * 2 - under); }
+    for (const c of z.cards) { const row = Math.floor(c.slot / cols); const col = c.slot % cols; const under = c.under ? 1 : 0; put(c, cx + (col - (cols - 1) / 2) * cw * gap + under * 3, y0 + (facing === 2 ? row : row) * ch * gap + under * 4, 0, 0.97, (facing === 1 ? 23 : 4) + (facing === 1 ? c.slot * 2 : c.slot % 6) - under); }
   }
 
   /** Bringt die vorhandenen Karten an ihre Plätze; neue fliegen herein, alte hinaus. */
@@ -333,10 +342,10 @@ export class TableView {
   point(seat) { if (seat === this.me || seat == null) { const b = this.dock.getBoundingClientRect(); const f = this.felt.getBoundingClientRect(); return { x: this.felt.clientWidth / 2, y: (b.height ? b.top - f.top : this.handTop) - 8 }; } const s = this.spots?.get(seat); return s ? { x: s.x, y: s.y + 56 } : this.center; }
   event(e) {
     if (e.type === 'deal') play('deal'); else if (e.type === 'flip') play('flip');
-    else if (e.type === 'say') { if (e.seat !== this.me) this.bubble(e.seat, tx(e.text)); play('say'); } else if (e.type === 'trick') {
+    else if (e.type === 'say') { if (e.seat !== this.me) this.bubble(e.seat, this.text(e.text)); play('say'); } else if (e.type === 'trick') {
       const big = e.value >= 25; if (e.value > 0) this.float(e.seat, `+${e.value}`, big); play(big ? 'big' : 'trick');
       if (big) { this.felt.classList.remove('shake'); void this.felt.offsetWidth; this.felt.classList.add('shake'); buzz(25); if (e.seat !== this.me && Math.random() < 0.45) this.later(() => this.quip('trick', e.seat, 1), 250); }
-    } else if (e.type === 'bonus') { this.float(e.seat, `${tx(e.text)}${e.value ? ` +${e.value}` : ''}`, true, 260); play('bonus'); } else if (e.type === 'sound') play(e.name);
+    } else if (e.type === 'bonus') { this.float(e.seat, `${this.text(e.text)}${e.value ? ` +${e.value}` : ''}`, true, 260); play('bonus'); } else if (e.type === 'sound') play(e.name);
   }
   float(seat, text, big, delay = 0) { this.later(() => { const p = this.point(seat); const el = h(`div.floaty${big ? '.big' : ''}`, { style: { left: `${clamp(70, p.x, this.felt.clientWidth - 70)}px`, top: `${p.y + (seat === this.me ? -20 : 26)}px`, fontSize: text.length > 9 ? '30px' : null } }, text); this.felt.append(el); setTimeout(() => el.remove(), 1200); }, delay); }
   bubble(seat, text, ms) {
@@ -345,14 +354,16 @@ export class TableView {
     this.bubbles.set(seat, el); setTimeout(() => el.remove(), ms || Math.max(1500, text.length * 70));
   }
   quip(kind, seat, chance) {
-    if (this.session.kind !== 'local' || Math.random() > chance) return; const list = this.session.seats.map((s, i) => i).filter((i) => i !== this.me && (seat == null || i === seat)); if (!list.length) return;
+    if (this.session.kind !== 'local' || Math.random() > chance || (!this.view?.result && this.legal.some((a) => !a.card))) return; const list = this.session.seats.map((s, i) => i).filter((i) => i !== this.me && (seat == null || i === seat)); if (!list.length) return;
     const i = pickOne(list); const lines = this.seat(i).lines?.[kind]; if (lines?.length) { this.bubble(i, tx(pickOne(lines)), 2300); play('say'); }
   }
 
   /* ------------------------------------------------------------ Hilfen */
-  showHint(id) {
-    this.hintBtn.disabled = !this.myTurn; const a = this.legal.find((x) => x.id === id); if (!a) return; this.tipCard = id; play('bonus');
-    if (a.card) { this.selected = null; this.remark(); this.drawDock(tr(`Mein Tipp: ${packs.cardLabel(a.card)}`, `My hint: ${packs.cardLabel(a.card)}`)); } else this.drawDock(tr(`Mein Tipp: ${suitText(a.label, a.icon)}`, `My hint: ${suitText(a.label, a.icon)}`));
+  showHint({ action, why }) {
+    this.hintBtn.disabled = !this.myTurn; const a = this.legal.find((x) => x.id === action); if (!a) return; this.tipCard = action; play('bonus');
+    const what = a.label ? (a.icon ? suitText(a.label, a.icon) : this.text(a.label)) : packs.cardLabel(a.card); const because = why ? `, ${this.text(why)}` : '';
+    if (a.card) { this.selected = null; this.remark(); }
+    this.drawDock(tr(`Tipp: ${what}${because}`, `Hint: ${what}${because}`));
   }
   showLast() {
     const l = this.view.lastTrick; if (!l) return; const s = sheet(tr('Letzter Stich', 'Last trick'));
@@ -378,22 +389,22 @@ export class TableView {
   showVerdict(again) {
     const v = this.view; const r = v.result; if (!r) return; this.verdict?.remove(); const over = v.table.over; const won = r.winners?.includes(this.me); const t = v.table;
     const body = h('div.body'); const foot = h('footer'); const box = h('div.verdict', { role: 'dialog', 'aria-label': tr('Abrechnung', 'Scoring') }, h('div.sheet.pop', h('span'), body, foot)); this.verdict = box; this.el.append(box); closeSheets();
-    body.append(h(`h2.v-title${won ? '' : '.lost'}`, tx(r.title))); const lines = h('div.v-lines'); body.append(lines);
-    const rest = () => { if (box.done) return; box.done = true; if (r.total != null) { lines.append(h('div.v-line.total', h('span', r.totalSeat == null || r.totalSeat === this.me ? tr('Ergebnis', 'Result') : tr(`Ergebnis für ${this.seat(r.totalSeat).name}`, `Result for ${this.seat(r.totalSeat).name}`)), h('b', String(r.total).replace(/^-/, '−')))); } this.finish(body, foot, over, won, t); };
-    if (again || !settings.motion || !r.lines?.length) { for (const l of r.lines || []) lines.append(h('div.v-line', h('span', tx(l.label)), h('b', tx(l.value)))); rest(); return; }
-    let i = 0; const next = () => { if (!box.isConnected || box.done) return; if (i < r.lines.length) { const l = r.lines[i]; lines.append(h('div.v-line', h('span', tx(l.label)), h('b', tx(l.value)))); play('count', i); i++; this.later(next, 330 * Math.max(0.4, settings.pace)); } else rest(); };
-    box.addEventListener('pointerdown', () => { if (box.done) return; while (i < r.lines.length) { const l = r.lines[i++]; lines.append(h('div.v-line', h('span', tx(l.label)), h('b', tx(l.value)))); } rest(); }, { once: true });
+    if (r.winners?.length) body.append(h(`h2.v-title${won ? '' : '.lost'}`, won ? tr('Gewonnen!', 'You won!') : tr('Verloren', 'You lost')), h('p.v-sub', this.text(r.title))); else body.append(h('h2.v-title', this.text(r.title))); const lines = h('div.v-lines'); body.append(lines);
+    const rest = () => { if (box.done) return; box.done = true; if (r.total != null) { lines.append(h('div.v-line.total', h('span', r.totalSeat == null || r.totalSeat === this.me ? tr('Ergebnis', 'Result') : tr(`Ergebnis für ${this.seat(r.totalSeat).name}`, `Result for ${this.seat(r.totalSeat).name}`)), h('b', String(r.total).replace(/^-/, '−')))); } for (const n of r.notes || []) lines.append(h('p.note', { style: { padding: '4px 10px 0' } }, this.text(n))); this.finish(body, foot, over, won, t); };
+    if (again || !settings.motion || !r.lines?.length) { for (const l of r.lines || []) lines.append(h('div.v-line', h('span', this.text(l.label)), h('b', this.text(l.value)))); rest(); return; }
+    let i = 0; const next = () => { if (!box.isConnected || box.done) return; if (i < r.lines.length) { const l = r.lines[i]; lines.append(h('div.v-line', h('span', this.text(l.label)), h('b', this.text(l.value)))); play('count', i); i++; this.later(next, 330 * Math.max(0.4, settings.pace)); } else rest(); };
+    box.addEventListener('pointerdown', () => { if (box.done) return; while (i < r.lines.length) { const l = r.lines[i++]; lines.append(h('div.v-line', h('span', this.text(l.label)), h('b', this.text(l.value)))); } rest(); }, { once: true });
     this.later(next, 280);
   }
   finish(body, foot, over, won, t) {
-    play(won ? 'win' : 'lose'); if (won) theme('sieg');
+    play(won ? 'win' : this.view.result.winners?.length ? 'lose' : 'trick'); if (won) theme('sieg');
     const local = this.session.kind === 'local';
     if (over) {
       const max = Math.max(...t.totals); const tie = t.totals.filter((x) => x === max).length > 1; const champion = t.totals[this.me] === max; const others = t.totals.filter((_, i) => i !== this.me); const gain = Math.round(t.totals[this.me] - others.reduce((a, b) => a + b, 0) / Math.max(1, others.length));
       if (t.rounds > 1) body.prepend(h('p', { style: { textAlign: 'center', fontSize: '24px' } }, tie && champion ? tr('Gleichstand an der Spitze!', 'A tie at the top!') : champion ? tr('Du gewinnst die Partie!', 'You win the game!') : tr(`${this.seat(t.totals.indexOf(max)).name} gewinnt die Partie.`, `${this.seat(t.totals.indexOf(max)).name} wins the game.`)));
       body.append(this.totals());
       if (!this.recorded) {
-        this.recorded = true; const paid = Math.max(gain, -purse.get()); this.paid = paid; purse.add(paid);
+        this.recorded = true; const paid = Math.max(gain, -Math.min(20, Math.max(0, purse.get() - 20))); this.paid = paid; purse.add(paid);
         if (local) { const old = stats.get(this.game.id).best; stats.record(this.game.id, { points: t.totals[this.me], won: champion, rounds: t.rounds, level: Math.max(...this.session.seats.map((s) => s.level || 0)) }); this.record = old != null && t.totals[this.me] > old; }
       }
       const pay = this.paid; const pile = packs.coinsFor(Math.abs(pay)).flatMap((c) => Array.from({ length: Math.min(c.n, 6) }, () => c.url)).slice(0, 12);
@@ -417,5 +428,5 @@ export class TableView {
   }
 
   exit(leave = true) { this.dispose(); if (leave) this.session.leave(); this.app.home(this.game.id); }
-  dispose() { for (const f of this.off) f(); this.ro.disconnect(); clearInterval(this.clock); for (const t of this.timers) clearTimeout(t); removeEventListener('keydown', this.keys); this.el.remove(); }
+  dispose() { this.offBack(); for (const f of this.off) f(); this.ro.disconnect(); clearInterval(this.clock); for (const t of this.timers) clearTimeout(t); removeEventListener('keydown', this.keys); this.el.remove(); }
 }

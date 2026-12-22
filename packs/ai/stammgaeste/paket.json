@@ -58,6 +58,7 @@
       "name": "Tante Hilde",
       "level": 1,
       "portrait": "hilde.png",
+      "short": "Hilde",
       "about": {
         "de": "Spielt wegen des Kuchens mit.",
         "en": "Mostly here for the cake."
@@ -94,6 +95,7 @@
       "name": "Käpt’n Fiete",
       "level": 2,
       "portrait": "fiete.png",
+      "short": "Fiete",
       "about": {
         "de": "Reizt gern hoch. Meistens zu hoch.",
         "en": "Likes to bid high. Usually too high."
@@ -130,6 +132,7 @@
       "name": "Wirtin Wilma",
       "level": 2,
       "portrait": "wilma.png",
+      "short": "Wilma",
       "about": {
         "de": "Hat hinter dem Tresen alles gesehen.",
         "en": "Has seen it all from behind the bar."
@@ -166,6 +169,7 @@
       "name": "Kater Mau",
       "level": 2,
       "portrait": "mau.png",
+      "short": "Mau",
       "about": {
         "de": "Legt die Pfote auf jeden Stich.",
         "en": "Puts a paw on every trick."
@@ -202,6 +206,7 @@
       "name": "Oma Erna",
       "level": 3,
       "portrait": "erna.png",
+      "short": "Erna",
       "about": {
         "de": "Vergisst Geburtstage, aber keine Karte.",
         "en": "Forgets birthdays, never a card."
@@ -238,6 +243,7 @@
       "name": "Professor Null",
       "level": 3,
       "portrait": "null.png",
+      "short": "Null",
       "about": {
         "de": "Rechnet mit allem. Auch mit dir.",
         "en": "Counts on everything. Even you."

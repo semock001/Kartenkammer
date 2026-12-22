@@ -54,6 +54,9 @@ export const RANK_NAMES = {
   K: { de: 'König', en: 'King' }, A: { de: 'Ass', en: 'Ace' },
 };
 
+/** In Texten eines Spiels steht {s2} für den Namen auf Sitz 2. Die Oberfläche setzt ihn ein. */
+export const seatNames = (text, name) => String(text).replace(/\{s(\d)\}/g, (_, n) => name(Number(n)));
+
 export const face = (id) => { const p = id.indexOf('.'); return p < 0 ? id : id.slice(0, p); };
 export const suit = (id) => id[0];
 export const rank = (id) => id[1];

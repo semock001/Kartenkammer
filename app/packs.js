@@ -144,7 +144,7 @@ export function cardLabel(id) {
   const names = currentCards().manifest.names || {};
   const pick = (k, std) => { const n = names[k] || std[k]; return typeof n === 'string' ? n : n[settings.lang] ?? n.en ?? n.de; };
   const s = pick(f[0], SUIT_NAMES); const r = pick(f[1], RANK_NAMES);
-  return settings.lang === 'de' ? `${s} ${r}` : `${r} of ${s}`;
+  return settings.lang === 'de' ? `${s}-${r}` : `${r} of ${s}`;
 }
 /** Eigene Farbnamen des Kartensets (z. B. Eichel statt Kreuz) oder null. */
 export const suitRename = () => currentCards().manifest.names || null;

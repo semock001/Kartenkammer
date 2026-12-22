@@ -267,15 +267,16 @@ def french(letters, big=False, colors=COL, paper='#fbf3df', shade='#e6d6b4', pan
             im = base('#ffffff' if big else paper, shade='#d8d3c8' if big else shade)
             glyph = letters.get(r, r)
             if big:
-                g = GLYPH[glyph]; w = max(len(x) for x in g); px = im.load(); sc = 3
-                x0 = 4
+                # Hoch und schmal, damit das Zeichen auch im engen Fächer ganz zu sehen ist
+                g = GLYPH[glyph]; w = max(len(x) for x in g); px = im.load(); sc = 3; sx = 2
+                x0 = 3
                 for j, row in enumerate(g):
                     for i, on in enumerate(row):
                         if on:
-                            for a in range(sc):
-                                for b in range(sc): px[x0+i*sc+a, 5+j*sc+b] = main
+                            for a in range(sx):
+                                for b in range(sc): px[x0+i*sx+a, 5+j*sc+b] = main
                 m = big_shape(s, 31); shaded(im, m, 25, 47, main, light, dark)
-                put(im, PIP9[s], 5, 36, main)
+                put(im, PIP9[s], 5, 35, main)
             else:
                 index(im, glyph, small, main)
                 if r in PIPS:

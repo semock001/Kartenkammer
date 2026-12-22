@@ -124,6 +124,7 @@ CHAR = [
  ('karl','KARL-32',karl,3,{'de':'Baujahr 1984, 32 Kilobyte, eins pro Karte.','en':'Built 1984, 32 kilobytes, one per card.'},
   {'start':[{'de':'BEREIT.','en':'READY.'}],'trick':[{'de':'STICH GESPEICHERT.','en':'TRICK SAVED.'}],'win':[{'de':'SIEG = WAHR','en':'WIN = TRUE'}],'lose':[{'de':'FEHLER IN ZEILE 10','en':'ERROR IN LINE 10'}]}),
 ]
+SHORT = {'hilde':'Hilde','fiete':'Fiete','wilma':'Wilma','mau':'Mau','erna':'Erna','null':'Null'}
 ANIMALS = [('fuchs',fuchs),('eule',eule),('baer',baer),('frosch',frosch),('hase',hase),('rabe',rabe),('igel',igel),('drache',drache)]
 
 # --- Münzen ---------------------------------------------------------------
@@ -151,7 +152,7 @@ def pack(path, manifest, images):
 
 if __name__ == '__main__':
     pack('packs/ai/stammgaeste', {'kind':'ai','id':'stammgaeste','version':'1.0.0','name':{'de':'Die Stammgäste','en':'The regulars'},'author':'semock001','license':'CC0-1.0','games':['*'],
-        'characters':[{'id':i,'name':n,'level':l,'portrait':f'{i}.png','about':a,'lines':ln} for i,n,_,l,a,ln in CHAR]}, {f'{i}.png':f() for i,_,f,*_ in CHAR})
+        'characters':[{'id':i,'name':n,'level':l,'portrait':f'{i}.png',**({'short':SHORT[i]} if i in SHORT else {}),'about':a,'lines':ln} for i,n,_,l,a,ln in CHAR]}, {f'{i}.png':f() for i,_,f,*_ in CHAR})
     av = os.path.join(ROOT,'assets/avatars'); os.makedirs(av, exist_ok=True)
     for i, f in ANIMALS: f().save(os.path.join(av, i+'.png'))
     meta = {'author':'semock001','license':'CC0-1.0','pixelated':True,'version':'1.0.0','kind':'coins'}

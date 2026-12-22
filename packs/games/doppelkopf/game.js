@@ -193,10 +193,10 @@ export default (kit) => {
     const min = level === 0 && theirs ? Math.min(deadline(state, 0), deadline(state, theirs.level) - 1) : deadline(state, level);
     const group_ = { de: `Ansagen, solange du mindestens ${min} Karten hast`, en: `Announce while you hold at least ${min} cards` };
     if (level === 0) {
-      return [{ id: `sagen:${party}`, label: { de: `${PARTY[party].de} ansagen`, en: `Announce ${PARTY[party].en}` }, tone: 'red', group: group_ }];
+      return [{ id: `sagen:${party}`, label: { de: `${PARTY[party].de} ansagen`, en: `Announce ${PARTY[party].en}` }, tone: 'red', quiet: true, group: group_ }];
     }
     const l = LEVELS[level];
-    return [{ id: `sagen:${l.id}`, label: { de: `${cap(l.name.de)} absagen`, en: `Announce ${l.name.en}` }, tone: 'red', group: group_ }];
+    return [{ id: `sagen:${l.id}`, label: { de: `${cap(l.name.de)} absagen`, en: `Announce ${l.name.en}` }, tone: 'red', quiet: true, group: group_ }];
   }
 
   /* ---------------------------------------------------------------- */
@@ -344,9 +344,56 @@ export default (kit) => {
     said: state.said.slice(), saidAt: state.saidAt.slice(), last: state.last.slice(), bonus: state.bonus.map((b) => ({ ...b })),
   });
 
+  /** Namen einer Partei; die Oberfläche ersetzt {s0} bis {s3}. */
+  const pair = (state, party) => SEATS.filter((s) => partyOf(state, s) === party).map((s) => `{s${s}}`).join(', ');
+
+  /** Einsteigerhilfe: ein Satz, der das Fachwort oder die Idee erklärt. */
+  function tip(state, seat) {
+    const { phase, game, trick } = state;
+    if (phase === 'vorbehalt') {
+      if (state.choosing) return { de: 'Ein Solo zählt dreifach und lohnt sich nur mit einem sehr starken Blatt.', en: 'A solo counts triple and is only worth it with a very strong hand.' };
+      return { de: 'Die zwei Spieler mit einer Kreuz-Dame bilden die Partei Re, die anderen beiden Kontra.', en: 'The two players holding a queen of clubs are the Re side, the other two are Kontra.' };
+    }
+    if (phase !== 'play') return null;
+    const m = mode(state);
+    if (!trick.length) {
+      if (game.type === 'solo') return seat === game.seat ? { de: 'Spiel deine höchsten Karten zuerst, solange sie sicher stechen.', en: 'Lead your highest cards first while they are safe.' } : { de: 'Ihr seid zu dritt gegen einen. Gebt euren Partnern Augen.', en: 'You are three against one. Give your partners card points.' };
+      return state.winners.length < 3 ? { de: 'Asse in Kreuz, Pik und Herz früh spielen. Später sticht sie jemand mit Trumpf.', en: 'Play aces of clubs, spades and hearts early. Later someone will trump them.' } : { de: 'Achte darauf, wer wem Augen gibt. So erkennst du deinen Partner.', en: 'Watch who gives points to whom. That reveals your partner.' };
+    }
+    const g = group(trick[0].card, state);
+    const must = state.hands[seat].some((c) => group(c, state) === g);
+    if (g === 'T' && m === 'D') return { de: state.opt.dullen ? 'Trumpf von oben: Herz-10, Damen, Buben, dann Karo. Bei gleichen Karten gewinnt die erste.' : 'Trumpf von oben: Damen, Buben, dann Karo. Bei gleichen Karten gewinnt die erste.', en: state.opt.dullen ? 'Trumps from the top: ten of hearts, queens, jacks, then diamonds. Of equal cards the first wins.' : 'Trumps from the top: queens, jacks, then diamonds. Of equal cards the first wins.' };
+    if (!must) return { de: 'Mit Trumpf gewinnst du den Stich, wenn niemand höher trumpft.', en: 'A trump wins the trick unless someone trumps higher.' };
+    return { de: 'Bedienen heißt: dieselbe Farbe legen. Damen, Buben und Herz-10 zählen als Trumpf.', en: 'You must follow suit. Queens, jacks and the ten of hearts count as trumps.' };
+  }
+
+  /** Begründet einen Tipp in einem halben Satz. */
+  function explain(state, seat, actionId) {
+    const [verb, card] = actionId.split(/:(.*)/);
+    if (verb === 'gesund') return { de: 'ein normales Spiel ist hier das Beste', en: 'a normal game is best here' };
+    if (verb === 'hochzeit') return { de: 'so findest du einen Partner', en: 'this finds you a partner' };
+    if (verb === 'solo') return { de: 'dein Blatt ist stark genug', en: 'your hand is strong enough' };
+    if (verb === 'sagen') return { de: 'du stehst gut, das bringt Extrapunkte', en: 'you are doing well, this earns extra points' };
+    if (verb !== 'karte') return null;
+    const { trick } = state;
+    if (!trick.length) {
+      if (!isTrump(card, state) && rank(card) === 'A') return { de: 'das Ass bringt früh sichere Augen', en: 'the ace brings safe points early' };
+      return isTrump(card, state) ? { de: 'so ziehst du Trumpf', en: 'this draws trumps' } : { de: 'damit gibst du wenig preis', en: 'this gives little away' };
+    }
+    const all = trick.concat({ seat, card });
+    const w = trickWinner(state, all);
+    const pts = sum(all, (x) => eyes(x.card));
+    if (w === seat) return trick.length === 3 ? { de: `damit holst du ${pts} Augen`, en: `this wins ${pts} card points` } : { de: 'damit liegst du vorn', en: 'this puts you ahead' };
+    const known = publicParties(state);
+    if (known[w] && known[w] === partyOf(state, seat) && eyes(card) >= 3) return { de: 'dein Partner liegt vorn, gib ihm Augen', en: 'your partner is winning, add card points' };
+    return eyes(card) >= 10 ? { de: 'das könnte dein Partner sein', en: 'this could be your partner' } : { de: 'den Stich bekommst du nicht, wirf wenig weg', en: 'you cannot win this trick, throw little away' };
+  }
+
   const gameName = (g) => (g.type === 'solo' ? SOLO_NAME[g.solo] : g.type === 'hochzeit' ? { de: 'Hochzeit', en: 'Marriage' } : { de: 'Normalspiel', en: 'Normal game' });
 
   return {
+    explain,
+
     /** Für Tests und Werkzeuge: Abrechnung ohne Spielzustand. */
     settle,
 
@@ -487,6 +534,7 @@ export default (kit) => {
       if (r.bock) lines.push({ label: { de: 'Bockrunde', en: 'Bock round' }, value: '× 2' });
 
       const g = state.game;
+      const notes = [];
       let title;
       if (!winner) {
         title = { de: `Beide Absagen verfehlt, ${r.eyes.re} zu ${r.eyes.kontra}`, en: `Both announcements failed, ${r.eyes.re} to ${r.eyes.kontra}` };
@@ -495,12 +543,13 @@ export default (kit) => {
         const won = winner === 're';
         title = { de: `${name.de} ${won ? 'gewonnen' : 'verloren'} mit ${r.eyes.re} zu ${r.eyes.kontra}`, en: `${name.en} ${won ? 'won' : 'lost'}, ${r.eyes.re} to ${r.eyes.kontra}` };
       } else {
+        notes.push({ de: `Re: ${pair(state, 're')}. Kontra: ${pair(state, 'kontra')}.`, en: `Re: ${pair(state, 're')}. Kontra: ${pair(state, 'kontra')}.` });
         title = { de: `${PARTY[winner].de} gewinnt mit ${r.eyes[winner]} zu ${r.eyes[other(winner)]}`, en: `${PARTY[winner].en} wins, ${r.eyes[winner]} to ${r.eyes[other(winner)]}` };
       }
       const out = {
         points,
         winners: winner ? SEATS.filter((s) => partyOf(state, s) === winner) : [],
-        title, lines,
+        title, lines, notes,
         total: String(value * factor * (r.solo !== null ? 3 : 1)).replace('-', '−'),
       };
       if (state.opt.bock) {
@@ -532,7 +581,7 @@ export default (kit) => {
       /* Hinweiszeile */
       let prompt;
       if (phase === 'vorbehalt') {
-        if (!me) prompt = { de: 'Vorbehaltsrunde: Jeder prüft sein Blatt', en: 'Reservations: everyone checks their hand' };
+        if (!me) prompt = { de: `{s${active}} prüft das Blatt`, en: `{s${active}} checks their hand` };
         else if (state.choosing) prompt = { de: 'Im Solo spielst du allein gegen drei. Was soll Trumpf sein?', en: 'In a solo you play alone against three. What should be trumps?' };
         else if (both) prompt = { de: 'Beide Kreuz-Damen! Sag Hochzeit an und finde einen Partner', en: 'Both queens of clubs! Announce a marriage and find a partner' };
         else if (own === 're') prompt = { de: 'Du hast eine Kreuz-Dame und bist Re. Ohne Solo sagst du „Gesund“', en: 'You hold a queen of clubs, so you are Re. Without a solo, say “healthy”' };
@@ -541,7 +590,7 @@ export default (kit) => {
       else if (trick.length === 4) {
         const w = trickWinner(state, trick);
         const gain = sum(trick, (x) => eyes(x.card));
-        prompt = w === seat ? { de: `Dein Stich mit ${gain} Augen`, en: `Your trick, ${gain} points` } : { de: `Der Stich ist voll: ${gain} Augen`, en: `The trick is complete: ${gain} points` };
+        prompt = w === seat ? { de: `Dein Stich mit ${gain} Augen`, en: `Your trick, ${gain} points` } : { de: `Stich für {s${w}}: ${gain} Augen`, en: `{s${w}} takes the trick, ${gain} points` };
       } else if (me && trick.length) {
         const g = group(trick[0].card, state);
         const must = state.hands[seat].some((c) => group(c, state) === g);
@@ -553,8 +602,8 @@ export default (kit) => {
       } else if (me) {
         const ace = state.winners.length < 3 && mode(state) === 'D' && state.hands[seat].some((c) => rank(c) === 'A' && !isTrump(c, state));
         prompt = ace ? { de: 'Du spielst aus. Ein Ass in Kreuz, Pik oder Herz ist oft ein guter Anfang', en: 'You lead. An ace of clubs, spades or hearts is often a good start' } : { de: 'Du spielst aus', en: 'You lead' };
-      } else if (seat >= 0 && nextCall(state, seat) !== null) prompt = { de: 'Die anderen sind dran. Ansagen darfst du trotzdem', en: 'The others are playing. You may still announce' };
-      else prompt = { de: 'Die anderen sind dran', en: 'The others are playing' };
+      } else if (seat >= 0 && nextCall(state, seat) !== null) prompt = { de: `{s${active}} ist dran. Ansagen darfst du trotzdem`, en: `{s${active}} to play. You may still announce` };
+      else prompt = { de: `{s${active}} ist dran`, en: `{s${active}} to play` };
       if (phase === 'play' && game.type === 'hochzeit' && !game.clarified && me && !trick.length) {
         prompt = seat === game.seat
           ? { de: 'Du spielst aus. Wer dir den Stich abnimmt, wird dein Partner', en: 'You lead. Whoever takes the trick from you becomes your partner' }
@@ -624,7 +673,7 @@ export default (kit) => {
 
       const n = state.winners.length;
       return {
-        phase, prompt, seats, zones, facts, score, meters,
+        phase, prompt, tip: me ? tip(state, seat) : null, seats, zones, facts, score, meters,
         lastTrick: n ? { winner: state.winners[n - 1], cards: state.log.slice((n - 1) * 4, n * 4).map((x) => show(x.card, { by: x.seat })) } : null,
       };
     },

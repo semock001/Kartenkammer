@@ -86,7 +86,8 @@ test('Angaben zu den Spielen der ersten Version passen zu ihren Paketen', async 
     const g = games.find((x) => x.id === id);
     const paket = JSON.parse(await lesen(`packs/games/${id}/paket.json`));
     assert.equal(g.name.de, paket.name.de);
-    assert.deepEqual(g.players, paket.players);
+    const zahlen = Array.isArray(paket.players) ? paket.players : Array.from({ length: paket.players.max - paket.players.min + 1 }, (_, i) => paket.players.min + i);
+    assert.deepEqual(g.players, zahlen);
     assert.equal(g.category, paket.category);
     assert.equal(g.difficulty, paket.difficulty);
     assert.equal(g.cards, paket.deck.suits.length * paket.deck.ranks.length * paket.deck.copies + paket.deck.jokers);

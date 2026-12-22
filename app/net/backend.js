@@ -14,7 +14,7 @@ export async function resolveServer() {
   const wish = settings.server || config.server;
   if (!wish) return '';
   if (wish !== 'auto') return wish;
-  if (!/^https?:$/.test(location.protocol)) return '';
+  if (!/^https?:$/.test(location.protocol) || location.hostname.endsWith('.github.io')) return '';   // GitHub Pages hat keinen Server
   try {
     const r = await fetch(new URL('health', document.baseURI), { cache: 'no-store' });
     if (!r.ok || !(await r.json()).ok) return '';

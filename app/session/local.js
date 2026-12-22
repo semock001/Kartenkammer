@@ -80,7 +80,7 @@ export class LocalSession extends Emitter {
       if (m.view?.table?.over) saves.clear(this.gameId);
       else saves.set(this.gameId, { version: this.pack.manifest.version, seats: this.seats, options: this.options, rounds: this.rounds, snapshot: m.snapshot, at: Date.now() });
       this.emit('game', { ...m, deadline: null });
-    } else if (m.t === 'hint') this.emit('hint', m.action);
+    } else if (m.t === 'hint') this.emit('hint', m);
     else if (m.t === 'reject') this.emit('error', { code: 'illegal' });
     else if (m.t === 'warn') console.warn(m.text);
     else if (m.t === 'crash') { this.failed?.(new Error(m.text)); this.emit('error', { code: 'crash', detail: m.text }); }

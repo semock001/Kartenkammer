@@ -129,6 +129,8 @@ Der **Zustand** ist ein gewöhnliches Objekt, das sich als JSON speichern lässt
 | `result(state)` | `null`, solange die Runde läuft, sonst das Ergebnis. |
 | `determinize(state, seat, rng)` | Kopie des Zustands, in der alles, was `seat` nicht wissen kann, neu gemischt ist. Optional, aber nötig für starke KI. Die Prüfung kontrolliert: `view(determinize(s, seat), seat)` ist gleich `view(s, seat)`. |
 
+Optional ist außerdem `explain(state, seat, actionId)`: ein halber Satz, der den Tipp-Knopf begründet, z. B. `{ de: 'damit holst du 21 Augen', en: 'this wins 21 card points' }`.
+
 Zufall kommt immer aus `ctx.rng` (nie `Math.random`): `rng()` 0 bis 1, `rng.int(n)`, `rng.pick(liste)`.
 
 **`kit`:** `buildDeck(deck)`, `shuffle(karten, rng)`, `face(id)`, `suit(id)`, `rank(id)`, `eyes(id)` (Augen nach deutscher Zählung), `cardName(id)`, `show(id, extra)`, `hide(anzahl, prefix)`, `trickWinner(karten, stärke, späterGewinnt)`, `clone(x)`, `sum(liste, fn)`, `SUITS`, `RANKS`, `SUIT_NAMES`, `RANK_NAMES`, `makeRng(seed)`, `t(text, sprache)`.
@@ -147,7 +149,9 @@ Zufall kommt immer aus `ctx.rng` (nie `Math.random`): `rng()` 0 bis 1, `rng.int(
 - `icon`: Farbsymbol `C S H D`, `G` (Grand) oder `N` (Null).
 - `tone`: `gold` (Hauptaktion), `red`, `blue`, `green`, `muted` (Passen, Weiter).
 - `group`: Überschrift über zusammengehörigen Knöpfen.
-- `selected: true`: Schalter ist an oder Karte ist schon ausgewählt.
+- `selected`: `true` oder `false` macht aus der Aktion einen Schalter (Knopf an/aus, Karte gewählt/nicht gewählt). Er reagiert auf den ersten Tipp.
+- `quiet: true`: Nebensache, die man auch lassen kann (z. B. eine Ansage). Der Knopf erscheint kleiner am Rand.
+- `card` **und** `label` zusammen: Die Karte ist antippbar und es gibt einen Knopf (z. B. Ziehstapel: `card: '?stock0'`).
 
 Mehrere Karten auswählen löst man mit einzelnen Aktionen, die an- und abwählen, plus einem Knopf zum Bestätigen.
 
@@ -157,6 +161,7 @@ Mehrere Karten auswählen löst man mit einzelnen Aktionen, die an- und abwähle
 {
   phase: 'play',
   prompt: { de: 'Du bist dran: Herz bedienen', en: 'Your turn: follow hearts' },
+  tip: { de: 'Bedienen heißt: dieselbe Farbe legen.', en: 'You must follow suit.' },   // Einsteigerhilfe, abschaltbar
   seats: [
     { cards: 10, tricks: 2, points: 34, badges: [{ text: { de: 'Solo', en: 'Solo' }, tone: 'gold' }] },
     …
@@ -173,7 +178,7 @@ Mehrere Karten auswählen löst man mit einzelnen Aktionen, die an- und abwähle
 }
 ```
 
-Pflicht sind `phase`, `prompt`, `seats` und `zones`. Der Rest ist optional. Dein Spiel kennt keine Spielernamen: Mit `{ label, seat: 2 }` zeigt ein Eintrag in `facts` den Namen des Sitzes statt eines Werts.
+Pflicht sind `phase`, `prompt`, `seats` und `zones`. Der Rest ist optional. Dein Spiel kennt keine Spielernamen. Schreib in Texten `{s2}`, dann setzt die App den Namen von Sitz 2 ein (`"{s2} ist dran"`). Mit `{ label, seat: 2 }` zeigt ein Eintrag in `facts` den Namen des Sitzes statt eines Werts.
 
 **Zonen**
 
@@ -218,6 +223,7 @@ ctx.emit({ type: 'flip' });                                                    /
   ],
   total: '30',
   totalSeat: 0,                       // optional: wessen Ergebnis total ist
+  notes: [{ de: '…', en: '…' }],      // optional: Sätze unter der Abrechnung
   carry: null,                        // optional: an setup() der nächsten Runde
   nextDealer: 1,                      // optional: sonst wandert der Geber weiter
   matchOver: false,                   // optional: Partie vorzeitig beenden
@@ -257,6 +263,7 @@ Ein Gegner-Paket bringt **Figuren** mit: Name, Bild, Spielstärke, Sprüche. Ohn
 
 - `level`: 1 leicht, 2 mittel, 3 stark.
 - `portrait`: quadratisches PNG, 32 × 32 bis 256 × 256 Pixel.
+- `short` (optional): kurzer Name für enge Schilder am Tisch, z. B. `"Erna"`.
 - `games`: für welche Spiele, `["*"]` heißt alle.
 
 **ai.js** (genauso aufgebaut wie die `ai`-Datei eines Spiels):

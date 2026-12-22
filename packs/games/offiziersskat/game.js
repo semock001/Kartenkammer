@@ -59,7 +59,43 @@ export default (kit) => {
     return { base: BASE[state.trump], factor, total: BASE[state.trump] * factor };
   }
 
+  /** Einsteigerhilfe: ein Satz, der das Fachwort oder die Idee erklärt. */
+  function tip(state, seat) {
+    const { phase, trump, trick } = state;
+    if (phase === 'trump') return { de: 'Trumpf schlägt alle anderen Karten. Die vier Buben sind immer Trumpf, egal was du wählst.', en: 'Trumps beat all other cards. The four jacks are always trumps, whatever you choose.' };
+    if (phase === 'kontra' || phase === 're') return { de: 'Das verdoppelt den Wert der Runde. Gut, wenn deine offenen Karten stärker sind.', en: 'This doubles the value of the round. Good if your open cards are stronger.' };
+    if (phase !== 'play') return null;
+    if (!trick.length) {
+      return state.tricks[0] + state.tricks[1] < 4
+        ? { de: 'Ausspielen heißt: Du legst die erste Karte. Wer die höhere legt, bekommt beide.', en: 'To lead means you play the first card. The higher card takes both.' }
+        : { de: seat === state.declarer ? 'Du brauchst 61 der 120 Augen. Ass zählt 11, Zehn 10.' : 'Dir reichen 60 der 120 Augen. Ass zählt 11, Zehn 10.', en: seat === state.declarer ? 'You need 61 of the 120 card points. An ace is worth 11, a ten 10.' : '60 of the 120 card points are enough for you. An ace is worth 11, a ten 10.' };
+    }
+    const lead = trick[0].card;
+    const mine = openCards(state, seat);
+    if (mine.some((c) => follows(c, lead, trump))) {
+      if (isTrump(lead, trump)) return trump === 'G' ? { de: 'Beim Grand sind nur die vier Buben Trumpf.', en: 'In grand only the four jacks are trumps.' } : { de: `Trumpf sind alle ${SUIT_NAMES[trump].de}-Karten und die vier Buben.`, en: `Trumps are all ${SUIT_NAMES[trump].en.toLowerCase()} and the four jacks.` };
+      return { de: 'Bedienen heißt: dieselbe Farbe legen. Die Zehn schlägt König und Dame.', en: 'You must follow suit. The ten beats king and queen.' };
+    }
+    if (!isTrump(lead, trump) && mine.includes(`${suit(lead)}J.0`)) return { de: `Der ${SUIT_NAMES[suit(lead)].de}-Bube zählt als Trumpf, nicht als ${SUIT_NAMES[suit(lead)].de}.`, en: `The jack of ${SUIT_NAMES[suit(lead)].en.toLowerCase()} counts as a trump, not as ${SUIT_NAMES[suit(lead)].en.toLowerCase()}.` };
+    return isTrump(lead, trump) ? { de: 'Ohne Trumpf bekommst du diesen Stich nicht. Wirf etwas Wertloses ab.', en: 'Without a trump you cannot win this trick. Throw away something worthless.' } : { de: 'Mit Trumpf gewinnst du den Stich, mit allem anderen verlierst du ihn.', en: 'A trump wins the trick, anything else loses it.' };
+  }
+
   return {
+    /** Begründet einen Tipp in einem halben Satz. */
+    explain(state, seat, actionId) {
+      const [verb, card] = actionId.split(/:(.*)/);
+      if (verb === 'trump') return { de: 'davon hast du die stärksten Karten', en: 'you hold the strongest cards there' };
+      if (verb === 'weiter') return { de: 'dein Blatt ist nicht stark genug', en: 'your cards are not strong enough' };
+      if (verb === 'kontra' || verb === 're') return { de: 'deine offenen Karten sind stärker', en: 'your open cards are stronger' };
+      if (verb !== 'play') return null;
+      if (!state.trick.length) {
+        if (isTrump(card, state.trump)) return { de: 'so verliert dein Gegner Trumpf', en: 'your opponent loses trumps this way' };
+        return rank(card) === 'A' ? { de: 'das Ass ist die höchste Karte der Farbe', en: 'the ace is the highest card of its suit' } : { de: 'damit gibst du wenig preis', en: 'this gives little away' };
+      }
+      const cards = [state.trick[0].card, card];
+      return kit.trickWinner(cards, power(state.trump)) === 1 ? { de: `damit holst du ${kit.sum(cards, eyes)} Augen`, en: `this wins ${kit.sum(cards, eyes)} card points` } : { de: 'den Stich bekommst du nicht, wirf wenig weg', en: 'you cannot win this trick, throw little away' };
+    },
+
     setup(ctx) {
       const cards = kit.shuffle(kit.buildDeck(ctx.manifest.deck), ctx.rng);
       const dealer = ctx.dealer;
@@ -92,7 +128,7 @@ export default (kit) => {
       if (seat !== state.turn || state.trick.length === 2 || state.flip.length) return [];
       if (state.phase === 'trump') {
         const group = { de: 'Was soll Trumpf sein?', en: 'What should be trumps?' };
-        return ['C', 'S', 'H', 'D', 'G'].map((s) => ({ id: `trump:${s}`, label: TRUMP_NAME[s], icon: s, group, tone: s === 'G' ? 'gold' : undefined }));
+        return ['C', 'S', 'H', 'D', 'G'].map((s) => ({ id: `trump:${s}`, label: TRUMP_NAME[s], icon: s, group }));
       }
       if (state.phase === 'kontra') {
         return [
@@ -208,11 +244,12 @@ export default (kit) => {
         points,
         winners: [won ? declarer : other],
         title: {
-          de: `${TRUMP_NAME[state.trump].de} ${won ? 'gewonnen' : 'verloren'}, ${state.eyes[declarer]} zu ${state.eyes[other]} Augen`,
-          en: `${TRUMP_NAME[state.trump].en} ${won ? 'won' : 'lost'}, ${state.eyes[declarer]} to ${state.eyes[other]}`,
+          de: `{s${declarer}}: ${TRUMP_NAME[state.trump].de} ${won ? 'gewonnen' : 'verloren'}, ${state.eyes[declarer]} zu ${state.eyes[other]} Augen`,
+          en: `{s${declarer}}: ${TRUMP_NAME[state.trump].en} ${won ? 'won' : 'lost'}, ${state.eyes[declarer]} to ${state.eyes[other]}`,
         },
         lines,
         total: String(points[declarer] || points[other]),
+        totalSeat: points[declarer] ? declarer : other,
       };
     },
 
@@ -231,18 +268,22 @@ export default (kit) => {
       zones.push({ id: 'trick', kind: 'trick', cards: state.trick.map((x) => show(x.card, { by: x.seat })) });
 
       let prompt;
-      if (phase === 'trump') prompt = me ? { de: 'Wähle Trumpf nach deinen vier offenen Karten', en: 'Choose trumps from your four open cards' } : { de: 'Dein Gegner wählt Trumpf', en: 'Your opponent chooses trumps' };
-      else if (phase === 'kontra') prompt = me ? { de: `${TRUMP_NAME[trump].de} ist Trumpf. Hältst du dagegen?`, en: `${TRUMP_NAME[trump].en} are trumps. Do you double?` } : { de: 'Der Geber überlegt, ob er Kontra sagt', en: 'The dealer considers doubling' };
-      else if (phase === 're') prompt = me ? { de: 'Kontra! Bleibst du dabei und sagst Re?', en: 'Doubled! Do you redouble?' } : { de: 'Der Ansager überlegt, ob er Re sagt', en: 'The declarer considers redoubling' };
+      if (phase === 'trump') prompt = me ? { de: 'Wähle Trumpf nach deinen vier offenen Karten', en: 'Choose trumps from your four open cards' } : { de: `{s${state.turn}} wählt Trumpf`, en: `{s${state.turn}} chooses trumps` };
+      else if (phase === 'kontra') prompt = me ? { de: `${TRUMP_NAME[trump].de} ist Trumpf. Hältst du dagegen?`, en: `${TRUMP_NAME[trump].en} are trumps. Do you double?` } : { de: `{s${dealer}} überlegt, ob Kontra lohnt`, en: `{s${dealer}} considers doubling` };
+      else if (phase === 're') prompt = me ? { de: 'Kontra! Bleibst du dabei und sagst Re?', en: 'Doubled! Do you redouble?' } : { de: `{s${declarer}} überlegt, ob Re kommt`, en: `{s${declarer}} considers redoubling` };
       else if (phase === 'dealing') prompt = { de: 'Die übrigen Karten werden aufgedeckt', en: 'The remaining cards are turned up' };
       else if (phase === 'end') prompt = { de: 'Runde beendet', en: 'Round over' };
+      else if (state.trick.length === 2) {
+        const w = state.trick[kit.trickWinner(state.trick.map((x) => x.card), power(trump))].seat;
+        prompt = w === seat ? { de: 'Dein Stich!', en: 'Your trick!' } : { de: `Stich für {s${w}}`, en: `{s${w}} takes the trick` };
+      } else if (state.flip.length) prompt = { de: 'Neue Karten werden aufgedeckt', en: 'New cards are turned up' };
       else if (me && state.trick.length) {
         const lead = state.trick[0].card;
         const must = openCards(state, seat).some((c) => follows(c, lead, trump));
         const what = isTrump(lead, trump) ? { de: 'Trumpf', en: 'trumps' } : SUIT_NAMES[suit(lead)];
         prompt = must ? { de: `Du bist dran: ${what.de} bedienen`, en: `Your turn: follow ${what.en.toLowerCase()}` } : { de: `Kein ${what.de} offen: freie Wahl`, en: `No ${what.en.toLowerCase()} open: play anything` };
       } else if (me) prompt = { de: 'Du spielst aus', en: 'You lead' };
-      else prompt = { de: 'Dein Gegner ist dran', en: "Your opponent's turn" };
+      else prompt = { de: `{s${state.turn}} ist dran`, en: `{s${state.turn}} to play` };
 
       const badge = (s) => {
         const out = [];
@@ -255,6 +296,7 @@ export default (kit) => {
       return {
         phase,
         prompt,
+        tip: me ? tip(state, seat) : null,
         seats: [0, 1].map((s) => ({
           cards: kit.sum(state.slots[s], (x) => (x.top ? 1 : 0) + (x.under ? 1 : 0)),
           tricks: state.tricks[s], points: state.eyes[s], badges: badge(s),

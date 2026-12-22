@@ -57,8 +57,8 @@ test('Manifest-Prüfung nennt Fehler und erkennt gute Pakete', async () => {
   assert.ok(validateManifest({ ...bauern.manifest, entry: '../../x.js' }).length === 1);
   for (const { path, manifest } of JSON.parse(await readFile('packs/index.json', 'utf8'))) assert.deepEqual(validateManifest(manifest), [], path);
 });
-test('Beispielspiel Mau-Mau besteht die Prüfung und die allgemeine KI spielt mit', async () => {
-  const mau = await loadPack('examples/mau-mau');
+test('Mau-Mau besteht die Prüfung und die allgemeine KI spielt mit', async () => {
+  const mau = await loadPack('packs/games/mau-mau');
   assert.deepEqual(checkGame(mau, { rounds: 30 }).errors, []);
   const t = new Table({ ...mau, players: 3, rounds: 1, seed: 2 }); const rng = makeRng(1);
   while (!t.over) { const s = t.turns()[0]; t.act(s, fallbackBrain.choose({ seat: s, legal: t.legal(s), rng, level: 1, game: mau.game, sample: () => t.sample(s, rng) })); }

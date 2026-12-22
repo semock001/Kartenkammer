@@ -341,6 +341,8 @@ export default (kit) => {
       };
     },
 
+    explain,
+
     turn: (state) => (state.phase === 'end' ? null : state.turn),
 
     auto: (state) => (state.trick.length === 3 ? { id: 'collect', delay: 1200 } : null),
@@ -351,12 +353,15 @@ export default (kit) => {
 
       if (phase === 'reizen') {
         const pass = { id: 'pass', label: T.pass, tone: 'muted' };
-        if (bid.ask === 'hold') return [{ id: `hold:${bid.value}`, label: { de: `Ja, ${bid.value} halte ich`, en: `Yes, I hold ${bid.value}` }, tone: 'gold' }, pass];
+        const own = hint(state.hands[seat], seat === forehand(state));
+        const tone = (value) => (own && own.good && value <= own.limit ? 'gold' : 'blue');   // Gold nur, wenn das Blatt es hergibt
+        if (tone(bid.ask === 'hold' ? bid.value : nextBid(bid.value) ?? 999) !== 'gold') pass.tone = 'gold';
+        if (bid.ask === 'hold') return [{ id: `hold:${bid.value}`, label: { de: `Ja, ${bid.value} halte ich`, en: `Yes, I hold ${bid.value}` }, tone: tone(bid.value) }, pass];
         const next = nextBid(bid.value);
         if (next === null) return [pass];
-        const out = [{ id: `bid:${next}`, label: { de: `${next} sagen`, en: `Bid ${next}` }, tone: 'gold' }];
+        const out = [{ id: `bid:${next}`, label: { de: `${next} sagen`, en: `Bid ${next}` }, tone: tone(next) }];
         // Abkürzung, sobald sich zwei hochschaukeln. Hohe Grands bleiben außen vor: So weit springt niemand freiwillig.
-        const h = bid.stage < 3 && bid.value ? hint(state.hands[seat], seat === forehand(state)) : null;
+        const h = bid.stage < 3 && bid.value ? own : null;
         if (h && h.good && h.limit > next && h.limit <= 48) out.push({ id: `bid:${h.limit}`, label: { de: `Gleich ${h.limit}, dein Limit`, en: `Jump to ${h.limit}, your limit` }, tone: 'blue' });
         out.push(pass);
         return out;
@@ -370,7 +375,7 @@ export default (kit) => {
       }
 
       if (phase === 'druecken') {
-        const out = sortHand(state.hands[seat], null).map((card) => ({ id: `wahl:${card}`, card, ...(state.pick.includes(card) ? { selected: true } : {}) }));
+        const out = sortHand(state.hands[seat], null).map((card) => ({ id: `wahl:${card}`, card, selected: state.pick.includes(card) }));
         if (state.pick.length === 2) out.push({ id: 'druecken', label: { de: 'Diese beiden drücken', en: 'Discard these two' }, tone: 'gold' });
         return out;
       }
@@ -589,6 +594,7 @@ export default (kit) => {
       const name = gameName(game, state.hand, state.ann);
       const others = defenders(state);
       const lines = [];
+      const notes = [];
       if (game === 'N') lines.push({ label: { de: `Fester Wert ${name.de}`, en: `Fixed value ${name.en}` }, value: String(r.value) });
       else {
         lines.push({ label: { de: `Grundwert ${NAME[game].de}`, en: `Base value ${NAME[game].en}` }, value: String(r.base) });
@@ -607,7 +613,7 @@ export default (kit) => {
           : { label: { de: 'Seeger-Fabian: Spiel verloren', en: 'Seeger-Fabian: game lost' }, value: '− 50' });
         if (!r.won) {
           for (const s of others) points[s] = 40;
-          lines.push({ label: { de: 'Jeder Gegenspieler bekommt', en: 'Each defender gets' }, value: '+ 40' });
+          notes.push({ de: 'Jeder Gegenspieler bekommt 40 Punkte.', en: 'Each defender gets 40 points.' });
         }
       }
       let title;
@@ -620,7 +626,8 @@ export default (kit) => {
         const extra = all ? ', Schwarz' : own >= 90 || own <= 30 ? ', Schneider' : '';
         title = { de: `${name.de} ${r.won ? 'gewonnen' : 'verloren'}${extra}, ${own} zu ${120 - own} Augen`, en: `${name.en} ${r.won ? 'won' : 'lost'}${extra}, ${own} to ${120 - own}` };
       }
-      return { points, winners: r.won ? [declarer] : others, title, lines, total: String(points[declarer]), totalSeat: declarer };
+      const lead = (t) => ({ de: `{s${declarer}}: ${t.de}`, en: `{s${declarer}}: ${t.en}` });
+      return { points, winners: r.won ? [declarer] : others, title: lead(title), lines, notes, total: String(points[declarer]), totalSeat: declarer };
     },
 
     view(state, seat) {
@@ -683,7 +690,7 @@ export default (kit) => {
         const goal = state.ann.schneider ? 90 : 61;
         meters = [
           { label: { de: 'Alleinspieler', en: 'Declarer' }, value: state.eyes[declarer] + (over ? skatEyes(state) : 0), max: 120, goal, seat: declarer },
-          { label: { de: 'Gegenspieler', en: 'Defenders' }, value: both, max: 120, goal: 121 - goal },
+          { label: solo || seat < 0 ? { de: 'Gegenspieler', en: 'Defenders' } : { de: `Du und {s${defenders(state).find((d) => d !== seat)}}`, en: `You and {s${defenders(state).find((d) => d !== seat)}}` }, value: both, max: 120, goal: 121 - goal, mine: !solo && seat >= 0 },
         ];
       }
 
@@ -698,7 +705,8 @@ export default (kit) => {
           else if (said?.what === 'bid') out.push({ text: { de: `sagt ${said.value}`, en: `bids ${said.value}` }, tone: 'gold' });
           else if (said?.what === 'hold') out.push({ text: { de: `hält ${said.value}`, en: `holds ${said.value}` }, tone: 'green' });
           else if (s === bid.listener) out.push({ text: { de: 'hört', en: 'listens' }, tone: 'blue' });
-        } else if (s === forehand(state) && !over) out.push({ text: POSITION[0], tone: 'muted' });
+        } else if (s === forehand(state) && !over && !state.last) out.push({ text: POSITION[0], tone: 'muted' });
+        if (game && game !== 'R' && !solo && seat >= 0 && s !== declarer && s !== seat) out.push({ text: { de: 'Partner', en: 'Partner' }, tone: 'green' });
         if (s === state.kontraBy) out.push({ text: { de: 'Kontra', en: 'Double' }, tone: 'red' });
         if (s === declarer && state.kontra === 4) out.push({ text: { de: 'Re', en: 'Redouble' }, tone: 'red' });
         return out;
@@ -707,6 +715,7 @@ export default (kit) => {
       return {
         phase,
         prompt: prompt(state, seat, myTurn),
+        tip: myTurn ? tip(state, seat) : null,
         seats: [0, 1, 2].map((s) => ({ cards: state.hands[s].length, tricks: state.tricks[s], points: state.eyes[s], badges: badges(s) })),
         zones, facts, score, meters: meters || [],
         lastTrick: state.last && { winner: state.last.winner, cards: state.last.cards.map((x) => show(x.card, { by: x.seat })) },
@@ -762,11 +771,66 @@ export default (kit) => {
   };
 
   /* ---------------------------------------------------------------- */
+  /* Einsteigerhilfe: ein Satz, der das Fachwort oder die Idee erklärt */
+  /* ---------------------------------------------------------------- */
+  function tip(state, seat) {
+    const { phase, bid, draft, declarer, game } = state;
+    if (phase === 'reizen') {
+      if (bid.ask === 'hold') return { de: 'Du wirst gefragt. Mit Ja bleibst du im Rennen um das Alleinspiel, mit Passe steigst du aus.', en: 'You are being asked. Yes keeps you in the race to play alone, pass drops out.' };
+      return { de: 'Reizen ist eine Versteigerung: Wer am höchsten bietet, spielt allein gegen die zwei anderen.', en: 'Bidding is an auction: the highest bidder plays alone against the other two.' };
+    }
+    if (phase === 'skat') return { de: 'Der Skat sind die zwei Karten in der Mitte. Meist lohnt es sich, sie zu nehmen.', en: 'The skat is the two cards in the middle. Picking them up is usually worth it.' };
+    if (phase === 'druecken') return { de: 'Drücken heißt weglegen. Am besten werden dabei ganze Farben leer, dann kannst du dort trumpfen.', en: 'Discard so that a whole suit runs out, then you can trump it later.' };
+    if (phase === 'ansage') return draft.game && draft.game !== 'N' ? { de: 'Oben siehst du, was dein Spiel wert ist: Grundwert mal Stufen.', en: 'At the top you see what your game is worth: base value times multiplier.' } : { de: 'Nimm die Farbe, von der du die meisten Karten hast. Buben sind immer Trumpf.', en: 'Take the suit you hold most cards of. Jacks are always trumps.' };
+    if (phase === 'kontra' || phase === 're') return { de: 'Damit verdoppelt sich der Wert des Spiels, für beide Seiten.', en: 'This doubles the value of the game for both sides.' };
+    if (phase !== 'play') return null;
+    if (game === 'R') return { de: 'Ramsch: Jeder spielt für sich, und die meisten Augen verlieren.', en: 'Ramsch: everyone for themselves, and the most card points lose.' };
+    if (game === 'N') return seat === declarer ? { de: 'Bei Null zählt nur eins: keinen Stich bekommen. Hier ist die Zehn klein.', en: 'In Null only one thing counts: no tricks. The ten ranks low here.' } : { de: 'Ein einziger Stich für den Alleinspieler genügt euch zum Sieg.', en: 'A single trick for the declarer wins the game for you.' };
+    if (state.trick.length) {
+      const lead = state.trick[0].card;
+      const g = group(lead, game);
+      const jack = g !== 'T' && state.hands[seat].find((c) => rank(c) === 'J' && suit(c) === g);
+      if (jack && !state.hands[seat].some((c) => group(c, game) === g)) return { de: `Dein ${SUIT_NAMES[g].de}-Bube zählt als Trumpf, nicht als ${SUIT_NAMES[g].de}.`, en: `Your jack of ${SUIT_NAMES[g].en.toLowerCase()} counts as a trump, not as ${SUIT_NAMES[g].en.toLowerCase()}.` };
+      if (g === 'T') return { de: game === 'G' ? 'Beim Grand sind nur die vier Buben Trumpf.' : `Trumpf sind alle ${SUIT_NAMES[game].de}-Karten und die vier Buben.`, en: game === 'G' ? 'In Grand only the four jacks are trumps.' : `Trumps are all ${SUIT_NAMES[game].en.toLowerCase()} and the four jacks.` };
+      return { de: 'Bedienen heißt: dieselbe Farbe legen. Die Reihenfolge ist Ass, Zehn, König, Dame, Neun.', en: 'You must follow suit. The order is ace, ten, king, queen, nine.' };
+    }
+    if (seat === declarer) return { de: 'Spiel hohe Trümpfe aus, damit die anderen ihre verlieren. Du brauchst 61 Augen.', en: 'Lead high trumps so the others lose theirs. You need 61 card points.' };
+    return { de: 'Ihr spielt zu zweit gegen den Alleinspieler. 60 Augen reichen euch.', en: 'The two of you play against the declarer. 60 card points are enough.' };
+  }
+
+  /** Begründet einen Tipp in einem halben Satz. */
+  function explain(state, seat, actionId) {
+    const [verb, card] = actionId.split(/:(.*)/);
+    if (verb === 'pass') return { de: 'dein Blatt gibt nicht mehr her', en: 'your hand is not worth more' };
+    if (verb === 'bid' || verb === 'hold') return { de: 'das trägt dein Blatt', en: 'your hand supports it' };
+    if (verb === 'wahl') return { de: 'diese Karte brauchst du am wenigsten', en: 'you need this card least' };
+    if (verb === 'spiel') return { de: 'damit hast du die besten Aussichten', en: 'this gives you the best chances' };
+    if (verb !== 'play' || state.game === 'R') return null;
+    const { game, declarer, trick } = state;
+    const trump = group(card, game) === 'T';
+    if (!trick.length) {
+      if (game === 'N') return null;
+      if (trump) return seat === declarer ? { de: 'zieh den anderen die Trümpfe', en: 'draw the trumps of the others' } : { de: 'so verliert der Alleinspieler Trumpf', en: 'the declarer loses a trump this way' };
+      if (rank(card) === 'A') return { de: 'das Ass ist die höchste Karte der Farbe', en: 'the ace is the highest card of its suit' };
+      return { de: 'damit gibst du wenig preis', en: 'this gives little away' };
+    }
+    const cards = trick.map((x) => x.card).concat(card);
+    const w = kit.trickWinner(cards, power(game));
+    const mine = w === cards.length - 1;
+    const pts = sum(cards, eyes);
+    if (game === 'N') return mine ? { de: 'anders geht es nicht', en: 'there is no other way' } : { de: 'damit bleibst du unter dem Stich', en: 'this keeps you below the trick' };
+    if (mine) return trick.length === 2 ? { de: `damit holst du ${pts} Augen`, en: `this wins ${pts} card points` } : { de: 'damit liegst du vorn', en: 'this puts you ahead' };
+    const partner = seat !== declarer && trick[w].seat !== declarer;
+    if (partner && eyes(card) >= 3) return { de: 'dein Partner liegt vorn, gib ihm Augen', en: 'your partner is winning, add card points' };
+    return { de: 'den Stich bekommst du nicht, wirf wenig weg', en: 'you cannot win this trick, throw little away' };
+  }
+
+  /* ---------------------------------------------------------------- */
   /* Ansprache: was ist gerade zu tun?                                 */
   /* ---------------------------------------------------------------- */
   function prompt(state, seat, myTurn) {
     const { phase, bid, draft, declarer, game } = state;
-    const who = phase === 'end' ? null : POSITION[position(state, state.turn)];
+    const who = { de: `{s${state.turn}}`, en: `{s${state.turn}}` };   // Die Oberfläche setzt den Namen ein
 
     if (phase === 'reizen') {
       const next = nextBid(bid.value);
@@ -826,7 +890,7 @@ export default (kit) => {
     if (state.trick.length === 3) {
       const i = kit.trickWinner(state.trick.map((x) => x.card), power(game));
       const w = state.trick[i].seat;
-      return w === seat ? { de: 'Dein Stich', en: 'Your trick' } : { de: `Der Stich geht an ${POSITION[position(state, w)].de}`, en: `The trick goes to ${POSITION[position(state, w)].en}` };
+      return w === seat ? { de: 'Dein Stich', en: 'Your trick' } : { de: `Stich für {s${w}}`, en: `{s${w}} takes the trick` };
     }
     if (!myTurn) return { de: `${who.de} ist dran`, en: `${who.en} to play` };
     if (!state.trick.length) {
