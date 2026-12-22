@@ -27,9 +27,9 @@ export function openBook(app, book, from) {
   rulesText(book).then((t) => fill(blurb, markdown(t)));
   const close = () => { play('book'); root.classList.add('closing'); removeEventListener('keydown', key); setTimeout(() => { root.remove(); from?.focus?.({ preventScroll: true }); }, settings.motion ? 160 : 0); };
   const go = (fn) => () => { removeEventListener('keydown', key); root.remove(); fn(); };
-  const actions = live ? h('div.actions',
+  const actions = live ? h(`div.actions${save ? '.three' : ''}`,
     save ? btn(tr(`Fortsetzen, Runde ${save.snapshot?.round || 1}`, `Continue, round ${save.snapshot?.round || 1}`), go(() => app.resume(book.id)), 'gold big') : btn(tr('Spiel starten', 'Start game'), () => openSetup(app, book, go), 'gold big'),
-    save && btn(tr('Neue Partie', 'New game'), () => openSetup(app, book, go), 'paper'), btn(tr('Online', 'Online'), go(() => openOnline(app, book.id)), save ? 'paper' : 'blue'), btn(tr('Bestenliste', 'High scores'), () => openBoard(app, book.id), save ? 'paper wide' : 'paper'))
+    save && btn(tr('Neue Partie', 'New game'), () => openSetup(app, book, go), 'paper'), btn(tr('Online', 'Online'), go(() => openOnline(app, book.id)), save ? 'paper' : 'blue'), btn(tr('Bestenliste', 'High scores'), () => openBoard(app, book.id), 'paper'))
     : h('div.actions', { style: { gridTemplateColumns: '1fr' } }, h('p', { style: { fontFamily: 'var(--book)', fontSize: '18px', lineHeight: '1.35' } }, tr('Dieses Spiel gibt es hier noch nicht. Wer mag, baut es als Paket und stellt es selbst ins Regal.', 'This game is not here yet. If you like, build it as a pack and put it on the shelf yourself.')), btn(tr('So baut man ein Spiel', 'How to build a game'), go(() => openWorkshop(app, 'help')), 'paper'));
   const facts = [[tr('Karten', 'Cards'), num(cards)], [tr('Spieler', 'Players'), span(people)], [tr('Dauer', 'Time'), tr(`${m?.minutes || book.minutes} Min.`, `${m?.minutes || book.minutes} min`)], [tr('Schwierigkeit', 'Difficulty'), pips(m?.difficulty || book.difficulty || 1)]];
   if (live && s.games) facts.push([tr('Gespielt', 'Played'), num(s.games)], [tr('Gewonnen', 'Won'), num(s.wins)]);

@@ -1,0 +1,200 @@
+# Pack format
+
+*Deutsche Fassung: [PAKETFORMAT.md](PAKETFORMAT.md) (authoritative if the two ever differ)*
+
+Everything you play in Kartenkammer is a **pack**: every game, card set, coin set and computer opponent. The built-in games use exactly the same format as yours, so any pack under `packs/` can serve as a template.
+
+A pack is a folder with a file `paket.json` and the files it names. Zip the folder to share it. Import it in the app under **Workshop → Import** (choose a ZIP or enter an address).
+
+| `kind` | What it is | Needs code? |
+|---|---|---|
+| `game` | a card game | yes, one JavaScript file |
+| `ai` | opponents with name, picture and, if you like, their own brain | only for an own brain |
+| `cards` | a card set | no, just images |
+| `coins` | a coin set | no, just images |
+
+**Check it:** `node tools/pruefen.mjs path/to/pack` validates the description, plays hundreds of random rounds for games and reports problems in plain words (in German).
+
+**Security:** code from imported packs runs in isolation: no network, no access to the page, stored data or other packs.
+
+## 1. Common fields
+
+```json
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "mau-mau",
+  "version": "1.0.0",
+  "name": { "de": "Mau-Mau", "en": "Mau-Mau" },
+  "author": "your name",
+  "license": "CC0-1.0"
+}
+```
+
+- `id`: 2–40 characters, lower-case letters, digits, hyphens. If your game already stands greyed out on the shelf, use its `id` from `catalog/games.json` and your pack fills that book.
+- **Texts** are either a string or an object per language: `{ "de": "…", "en": "…" }`.
+- **File names** are relative to the pack folder: letters, digits, `_ . - /`.
+
+## 2. Cards
+
+A card is a short text `face.copy`. Face = suit + rank. Suits: `C` clubs, `S` spades, `H` hearts, `D` diamonds. Ranks: `2 3 4 5 6 7 8 9 T J Q K A`. Jokers are `X1`, `X2`. The copy number tells identical cards apart: Doppelkopf has `CQ.0` and `CQ.1`.
+
+Card sets provide images per **face**. German decks use the same codes: `C` acorns, `S` leaves, `H` hearts, `D` bells, `Q` Ober, `J` Unter.
+
+## 3. Games (`kind: "game"`)
+
+### 3.1 paket.json
+
+Besides the common fields:
+
+| Field | Meaning |
+|---|---|
+| `entry` | file with the rules, e.g. `game.js` |
+| `ai` | own AI brain for this game (optional) |
+| `players` | `{ "min": 2, "max": 5 }` or a list such as `[3, 4]` |
+| `deck` | `{ "suits": ["C","S","H","D"], "ranks": ["7", …], "copies": 1, "jokers": 0 }` |
+| `difficulty` | 1 (play right away) to 5 (years of learning) |
+| `minutes` | rough length of a match |
+| `category` | `stich` tricks, `ablegen` shedding, `sammeln` melding, `casino`, `familie` family, `patience` solitaire |
+| `summary` | one inviting sentence |
+| `rules` | rules text per language: `{ "de": "regeln.de.md", "en": "rules.en.md" }` (paragraphs, `##`, lists, `**bold**`) |
+| `rounds` | `{ "default": 3, "choices": [1, 3, 5] }` |
+| `options` | house rules: `{ id, type: "toggle", default, label, help }` or `{ id, type: "choice", default, label, choices: [{ value, label }] }` |
+| `phrases` | extra ready-made chat phrases: `[{ id, text }]` |
+
+### 3.2 game.js
+
+The file exports a function that receives the toolbox `kit` and returns the game. **No `import` lines.**
+
+```js
+export default (kit) => ({
+  setup(ctx) { return { /* state */ }; },
+  turn(state) { return 0; },
+  auto(state) { return null; },
+  legal(state, seat) { return []; },
+  apply(state, seat, actionId, ctx) { /* change state */ },
+  view(state, seat) { return { /* what this seat sees */ }; },
+  result(state) { return null; },
+  determinize(state, seat, rng) { return kit.clone(state); },
+});
+```
+
+The **state** is a plain object that can be stored as JSON (no classes, functions, maps, `undefined`). Saving, resuming and online play then work by themselves. Seats are numbers from 0, clockwise.
+
+| Function | Job |
+|---|---|
+| `setup(ctx)` | Deal a new round. `ctx`: `players`, `options`, `dealer`, `round`, `rounds`, `carry`, `rng`, `manifest`, `emit(event)`. |
+| `turn(state)` | Seat to move, a list of seats, or `null`. |
+| `auto(state)` | `null` or `{ id, delay }`: a step the table performs itself after `delay` milliseconds (collect a trick, turn up cards). Nobody can move while one is pending. |
+| `legal(state, seat)` | **All** allowed actions of this seat. May also return something out of turn (e.g. announcements). |
+| `apply(state, seat, actionId, ctx)` | Performs an action by changing `state`. `seat` is `null` for `auto` steps. Only actions from `legal` arrive here. |
+| `view(state, seat)` | What the seat sees. `-1` is a spectator. **This decides what stays secret.** |
+| `result(state)` | `null` while the round is running, then the result. |
+| `determinize(state, seat, rng)` | Copy of the state in which everything `seat` cannot know is reshuffled. Optional, but needed for a strong AI. The checker verifies that `view(determinize(s, seat), seat)` equals `view(s, seat)`. |
+
+Always take randomness from `ctx.rng` (never `Math.random`): `rng()` 0 to 1, `rng.int(n)`, `rng.pick(list)`.
+
+**`kit`:** `buildDeck(deck)`, `shuffle(cards, rng)`, `face(id)`, `suit(id)`, `rank(id)`, `eyes(id)` (German card points), `cardName(id)`, `show(id, extra)`, `hide(count, prefix)`, `trickWinner(cards, strength, laterWins)`, `clone(x)`, `sum(list, fn)`, `SUITS`, `RANKS`, `SUIT_NAMES`, `RANK_NAMES`, `makeRng(seed)`, `t(text, language)`.
+
+### 3.3 Actions
+
+```js
+{ id: 'play:CQ.0', card: 'CQ.0' }                              // tap or drag a card
+{ id: 'bid:18', label: '18', tone: 'gold' }                    // button
+{ id: 'suit:H', label: kit.SUIT_NAMES.H, icon: 'H', group: { de: 'Trumpf wählen', en: 'Choose trumps' } }
+```
+
+`id` unique, at most 60 characters. `card` makes that card clickable. Actions without `card` become buttons with `label`. `icon`: `C S H D`, `G` (grand), `N` (null). `tone`: `gold` main action, `red`, `blue`, `green`, `muted`. `group`: heading above related buttons. `selected: true`: a switch is on or a card is already chosen. To choose several cards, offer single actions that select and deselect, plus a confirm button.
+
+### 3.4 View
+
+```js
+{
+  phase: 'play',
+  prompt: { de: '…', en: 'Your turn: follow hearts' },
+  seats: [{ cards: 10, tricks: 2, points: 34, badges: [{ text: 'Solo', tone: 'gold' }] }, …],
+  zones: [
+    { id: 'hand0', kind: 'hand', owner: 0, cards: [kit.show('CQ.0'), …] },
+    { id: 'hand1', kind: 'hand', owner: 1, cards: kit.hide(10, 'h1-') },
+    { id: 'trick', kind: 'trick', cards: [kit.show('HA.0', { by: 2 })] },
+  ],
+  facts: [{ label: { de: 'Trumpf', en: 'Trumps' }, value: kit.SUIT_NAMES.H, icon: 'H' }],
+  score: { left: 10, right: 3, op: '×', total: 30, leftLabel, rightLabel },
+  meters: [{ label, value: 34, max: 120, goal: 61, seat: 0 }],
+  lastTrick: { winner: 2, cards: [kit.show('HA.0', { by: 2 }), …] },
+}
+```
+
+`phase`, `prompt`, `seats` and `zones` are required, the rest is optional. Your game does not know player names: `{ label, seat: 2 }` in `facts` shows the name of that seat.
+
+| Zone `kind` | Display |
+|---|---|
+| `hand` | fan at the owner's place |
+| `trick` | centre; each card lies in front of the seat in `by` |
+| `row` | cards side by side |
+| `stack` | pile; `cards` holds only the top card, `count` the number |
+| `grid` | fixed spots; each card has a `slot`, `cols` sets the columns, `under: true` lies below the other card of the same spot |
+
+`owner` is the seat a zone belongs to; without it the zone lies in the centre. Cards: `{ id, face, by, slot, under, dim, mark }`, `face: null` is face down. **Never reveal the real id of a hidden card.** Use `kit.hide(count, prefix)`. A card whose `id` turns up in another zone flies there by itself.
+
+### 3.5 Events
+
+Everybody sees them, so no secrets.
+
+```js
+ctx.emit({ type: 'say', seat: 1, text: { de: 'Achtzehn', en: 'Eighteen' } });   // speech bubble
+ctx.emit({ type: 'trick', seat: 2, value: 21 });                               // trick won
+ctx.emit({ type: 'bonus', seat: 2, text: { de: 'Fuchs gefangen', en: 'Fox caught' }, value: 1 });
+ctx.emit({ type: 'deal' });  ctx.emit({ type: 'flip' });
+```
+
+### 3.6 Result
+
+```js
+{
+  points: [36, 0, 0],               // per seat, added to the match (may be negative)
+  winners: [0],
+  title: { de: 'Herz gewonnen', en: 'Hearts won' },
+  lines: [{ label: { de: 'Grundwert', en: 'Base value' }, value: '10' }, { label: 'with 2, game 3', value: '× 3' }],
+  total: '30', totalSeat: 0,        // optional
+  carry: null,                      // optional: handed to setup() of the next round
+  nextDealer: 1,                    // optional
+  matchOver: false,                 // optional: end the match early
+}
+```
+
+## 4. Opponents (`kind: "ai"`)
+
+An opponent pack brings **characters**: name, picture, strength, lines. Without `entry` they play with the brain of the respective game. With `entry` they think for themselves. See `examples/ki-zocker/` for a complete example.
+
+- `games`: list of game ids or `["*"]`
+- `characters`: `[{ id, name, level: 1|2|3, portrait: "x.png", about, lines: { start: […], trick: […], win: […], lose: […] } }]`
+- `portrait`: square PNG, 32 × 32 to 256 × 256 pixels
+
+```js
+export default (kit) => ({
+  choose({ view, legal, seat, level, rng, options, game, sample }) {
+    return legal[rng.int(legal.length)].id;   // must be the id of a legal action
+  },
+});
+```
+
+`view` and `legal` are exactly what a human in that seat sees. `sample()` returns a full state in which everything hidden is **randomly redistributed**; use `game.legal`, `game.apply` and `game.result` to look ahead. Take at most about 600 ms per move. Errors or invalid answers are replaced by a fallback move.
+
+## 5. Card sets (`kind: "cards"`)
+
+- `size`: `{ "w": 60, "h": 84 }`, size of **one** card in the image, recommended ratio 5 : 7
+- `back`: image of the back
+- `sheet`: `{ "image": "karten.png", "columns": 13, "order": ["C2", …, "X2"] }`, one image with all cards, no gaps, row by row; or `faces`: `{ "CA": "ace-of-clubs.png", … }`
+- `pixelated: true`: enlarge without smoothing
+- `names` (optional): other suit or rank names, e.g. for German decks
+
+If a set lacks a card a game needs, the app shows the standard one.
+
+## 6. Coin sets (`kind: "coins"`)
+
+- `coins`: `[{ "value": 1, "image": "1.png" }, { "value": 5, "image": "5.png" }]`; a coin worth 1 is required
+- `currency`: name of the currency per language
+- square PNGs with a transparent background, all the same size
+
+Coins are pure play money. Packs that involve real money are not allowed.

@@ -1,7 +1,7 @@
 /* Werkstatt: Kartensets, Münzen, Gegner und Spiele ansehen, importieren, auswählen. */
 import { h, fill } from '../dom.js';
 import { tr, tx } from '../i18n.js';
-import { setSetting } from '../store.js';
+import { settings, setSetting } from '../store.js';
 import * as packs from '../packs.js';
 import { config } from '../config.js';
 import { btn, sheet, chips, miniCard, toast, confirmSheet, levelMark } from './common.js';
@@ -20,7 +20,7 @@ export function openWorkshop(app, tab = 'cards') {
     game: () => h('div.packs', packs.all('game').map((p) => h('div.pack', h('b', tx(p.manifest.name)), h('small', tx(p.manifest.summary)), by(p), foot(p)))),
     import: () => importView(),
     help: () => h('div.stack-v', { style: { gap: '14px' } }, h('p', tr('Spiele, Karten, Münzen und Gegner sind Pakete: ein Ordner mit einer Beschreibung und ein paar Dateien, verpackt als ZIP. Kartensets und Münzen brauchen nur Bilder, keinen Programmcode.', 'Games, cards, coins and opponents are packs: a folder with a description and a few files, zipped up. Card sets and coins need only images, no code.')),
-      h('p', h('a', { href: `${config.source}/blob/main/docs/PAKETFORMAT.md`, target: '_blank', rel: 'noopener' }, tr('Anleitung zum Paketformat', 'Pack format guide')), tr(' beschreibt jedes Feld mit Beispiel.', ' describes every field with examples.')), h('h3.section-t', tr('Fertige Beispiele', 'Ready-made examples')), h('p.note', tr('Lade ein Beispiel herunter, ändere es und importiere es wieder. Oder importiere es direkt.', 'Download an example, change it and import it again. Or import it right away.')),
+      h('p', h('a', { href: `${config.source}/blob/main/docs/${settings.lang === 'de' ? 'PAKETFORMAT.md' : 'PACK-FORMAT.en.md'}`, target: '_blank', rel: 'noopener' }, tr('Anleitung zum Paketformat', 'Pack format guide')), tr(' beschreibt jedes Feld mit Beispiel.', ' describes every field with examples.')), h('h3.section-t', tr('Fertige Beispiele', 'Ready-made examples')), h('p.note', tr('Lade ein Beispiel herunter, ändere es und importiere es wieder. Oder importiere es direkt.', 'Download an example, change it and import it again. Or import it right away.')),
       h('div.packs', EXAMPLES.map(([id, label]) => h('div.pack', h('b', label), h('div.foot', btn(tr('Ausprobieren', 'Try it'), async (e) => { const b = e.currentTarget; b.disabled = true; await take(() => packs.importUrl(new URL(`examples/${id}.zip`, document.baseURI).href)); b.disabled = false; }, 'green small'), h('a.btn.small', { href: `examples/${id}.zip`, download: `${id}.zip` }, tr('Herunterladen', 'Download'))))))),
   };
   const take = async (fn) => {

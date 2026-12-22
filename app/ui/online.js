@@ -7,12 +7,19 @@ import * as packs from '../packs.js';
 import { theme } from '../backdrop.js';
 import { play } from '../audio.js';
 import { btn, sheet, chips, field, toggle, toast, errorText, optionControls, levelMark, confirmSheet } from './common.js';
-import { profileForm } from './settings.js';
+import { profileForm, openSettings } from './settings.js';
 import { pickOpponent } from './setup.js';
 import { chatParts } from './chat.js';
 
+function noServer(app) {
+  const s = sheet(tr('Noch kein Spielserver', 'No game server yet'));
+  s.body.append(h('p', tr('Für Online-Tische und die weltweite Bestenliste braucht die Kartenkammer einen Spielserver. Unter dieser Adresse ist noch keiner eingerichtet.', 'Online tables and the worldwide high scores need a game server. None has been set up at this address yet.')), h('p', tr('Kennst du einen? Dann trag seine Adresse in den Einstellungen ein. Gegen den Computer kannst du sofort spielen.', 'Know one? Enter its address in the settings. You can play against the computer right away.')));
+  s.footer(btn(tr('Einstellungen', 'Settings'), () => { s.close(); openSettings(app); }, 'muted'), btn(tr('Verstanden', 'Got it'), () => s.close(), 'gold'));
+}
+
 /** Sorgt für Name und Verbindung. Gibt true zurück, wenn man online ist. */
 export async function ensureOnline(app) {
+  if (!await app.backend.available()) { noServer(app); return false; }
   if (!settings.online || !settings.name) {
     const ok = await new Promise((resolve) => {
       let answer = false; const s = sheet(tr('Wie heißt du am Tisch?', 'What is your name at the table?'), { onclose: () => resolve(answer) });

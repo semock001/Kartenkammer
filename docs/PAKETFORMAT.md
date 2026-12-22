@@ -1,5 +1,7 @@
 # Paketformat
 
+*English version: [PACK-FORMAT.en.md](PACK-FORMAT.en.md)*
+
 Alles, was man in der Kartenkammer spielt, ist ein **Paket**: jedes Spiel, jedes Kartenset, jedes Münzset und jede Gegner-KI. Die mitgelieferten Spiele benutzen genau dasselbe Format wie deine eigenen. Du kannst also jedes Paket unter `packs/` als Vorlage nehmen.
 
 Ein Paket ist ein Ordner mit einer Datei `paket.json` und den Dateien, die darin genannt werden. Zum Weitergeben packst du den Ordner als ZIP. Importiert wird in der App unter **Werkstatt → Paket importieren** (ZIP auswählen oder Adresse eingeben).

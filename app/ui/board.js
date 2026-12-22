@@ -6,7 +6,7 @@ import * as packs from '../packs.js';
 import { btn, sheet, chips, field, errorText } from './common.js';
 
 export function openBoard(app, gameId) {
-  const playable = packs.all('game'); const q = { game: gameId || playable[0].id, scope: 'world', mode: 'online', period: 'all', country: settings.country || 'DE' };
+  const playable = packs.all('game'); const q = { game: gameId || playable[0].id, scope: app.backend.state === 'none' ? 'device' : 'world', mode: 'online', period: 'all', country: settings.country || 'DE' };
   const s = sheet(tr('Bestenliste', 'High scores'), { wide: true }); const box = h('div'); const filters = h('div.stack-v'); let run = 0;
   const draw = () => {
     fill(filters, playable.length > 1 && field(tr('Spiel', 'Game'), chips(playable.map((p) => ({ value: p.id, label: tx(p.manifest.name) })), q.game, (v) => { q.game = v; load(); })),

@@ -7,6 +7,9 @@ export class SelfhostBackend extends Emitter {
 
   #state(state) { if (this.state !== state) { this.state = state; this.emit('status', state); } }
 
+  /** Gibt es hier überhaupt einen Server? Fragt nur die eigene Adresse, meldet niemanden an. */
+  async available() { if (this.state === 'online') return true; const url = await this.resolve(); if (this.state === 'none' && url) this.#state('off'); if (!url) this.#state('none'); return !!url; }
+
   /** Verbindet und meldet an. Wirft bei Fehlschlag einen Fehler mit code. */
   async connect() {
     if (this.state === 'online') return this.you;

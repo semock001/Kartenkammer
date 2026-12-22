@@ -22,6 +22,7 @@ const code = /^#code=([A-Za-z0-9]{6})$/.exec(location.hash)?.[1];   // Einladung
 try {
   await loadPacks();
   await app.home();
+  app.backend.available().catch(() => {});
   if (code) { const { joinByCode } = await import('./ui/online.js'); joinByCode(app, code.toUpperCase()); }
 } catch (error) {
   console.error(error);
