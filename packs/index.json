@@ -11,7 +11,7 @@
     "en": "Doppelkopf"
    },
    "author": "semock001",
-   "license": "AGPL-3.0-or-later",
+   "license": "AGPL-3.0-only",
    "entry": "game.js",
    "ai": "ai.js",
    "players": [
@@ -183,7 +183,7 @@
     "en": "Officers' Skat"
    },
    "author": "semock001",
-   "license": "AGPL-3.0-or-later",
+   "license": "AGPL-3.0-only",
    "entry": "game.js",
    "ai": "ai.js",
    "players": [
@@ -296,7 +296,7 @@
     "en": "Skat"
    },
    "author": "semock001",
-   "license": "AGPL-3.0-or-later",
+   "license": "AGPL-3.0-only",
    "entry": "game.js",
    "ai": "ai.js",
    "players": [

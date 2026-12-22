@@ -1,0 +1,59 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "skat",
+  "version": "1.0.0",
+  "name": { "de": "Skat", "en": "Skat" },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "players": [3],
+  "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["7", "8", "9", "T", "J", "Q", "K", "A"], "copies": 1, "jokers": 0 },
+  "difficulty": 4,
+  "minutes": 20,
+  "category": "stich",
+  "summary": {
+    "de": "Einer gegen zwei, und schon beim Reizen beginnt das Spiel. Gespielt wird nach der Internationalen Skatordnung.",
+    "en": "One against two, and the game starts with the bidding. Played by the official international rules."
+  },
+  "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
+  "rounds": { "default": 3, "choices": [3, 6, 12, 36] },
+  "unit": { "de": "Punkte", "en": "points" },
+  "options": [
+    {
+      "id": "wertung", "type": "choice", "default": "seeger",
+      "label": { "de": "Abrechnung", "en": "Scoring" },
+      "help": {
+        "de": "Seeger-Fabian ist die Turnierwertung: 50 Punkte extra für jedes gewonnene Spiel, 50 Abzug für jedes verlorene, dazu 40 für jeden Gegenspieler. Klassisch zählt nur der Spielwert des Alleinspielers.",
+        "en": "Seeger-Fabian is the tournament system: 50 extra points for every game won, 50 off for every game lost, plus 40 for each defender. Classic counts only the declarer's game value."
+      },
+      "choices": [
+        { "value": "seeger", "label": { "de": "Turnier (Seeger-Fabian)", "en": "Tournament (Seeger-Fabian)" } },
+        { "value": "isko", "label": { "de": "Klassisch, nur Spielwerte", "en": "Classic, game values only" } }
+      ]
+    },
+    {
+      "id": "ramsch", "type": "toggle", "default": false,
+      "label": { "de": "Ramsch", "en": "Ramsch" },
+      "help": {
+        "de": "Passen alle drei, wird Ramsch gespielt: Wer die meisten Augen einsammelt, verliert. Ohne Ramsch wird eingepasst und neu gegeben.",
+        "en": "If all three pass, you play Ramsch: whoever collects the most card points loses. Without it the round is passed in and dealt again."
+      }
+    },
+    {
+      "id": "kontra", "type": "toggle", "default": false,
+      "label": { "de": "Kontra und Re", "en": "Double and redouble" },
+      "help": {
+        "de": "Nach der Ansage dürfen die Gegenspieler den Spielwert verdoppeln, der Alleinspieler darf zurück verdoppeln. Üblich in der Kneipe, nicht im Turnier.",
+        "en": "After the announcement the defenders may double the game value and the declarer may redouble. Common at the pub, not in tournaments."
+      }
+    }
+  ],
+  "phrases": [
+    { "id": "reizen", "text": { "de": "Wer nicht reizt, spielt nicht!", "en": "No bid, no game!" } },
+    { "id": "schmieren", "text": { "de": "Schmier doch mal!", "en": "Give me some points!" } },
+    { "id": "ohne-vieren", "text": { "de": "Ohne vieren spielt man auch mal!", "en": "You can win without four, too!" } },
+    { "id": "sechzig", "text": { "de": "Sechzig! Um ein Auge!", "en": "Sixty! One point short!" } }
+  ]
+}

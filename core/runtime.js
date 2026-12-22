@@ -403,6 +403,7 @@ export class Runner {
 
   act(seat, actionId) {
     const events = this.table.act(seat, actionId);
+    this.lastSeat = seat;
     this._changed(events);
   }
 
@@ -434,7 +435,10 @@ export class Runner {
     const started = Date.now();
     Promise.resolve(this.thinkFn(seat, this.seats[seat])).then((actionId) => {
       if (token !== this.token || this.stopped) return;
-      const wait = Math.max(0, (this.seats[seat].delay ?? 750) * this.pace - (Date.now() - started));
+      // Mehrere Schritte desselben Sitzes hintereinander (aufnehmen, drücken, ansagen) laufen zügiger.
+      const again = this.lastSeat === seat ? 0.45 : 1;
+      this.lastSeat = seat;
+      const wait = Math.max(0, (this.seats[seat].delay ?? 750) * again * this.pace - (Date.now() - started));
       this.timer = setTimeout(() => {
         if (token !== this.token || this.stopped) return;
         const legal = table.legal(seat);
