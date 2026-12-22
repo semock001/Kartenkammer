@@ -512,5 +512,5 @@ export function validateManifest(m) {
 /** Welche Blätter braucht ein Spiel, die ein Kartenset nicht hat? */
 export function missingFaces(cardManifest, deck) {
   const have = new Set(cardManifest.sheet ? cardManifest.sheet.order : Object.keys(cardManifest.faces || {}));
-  return [...new Set(buildDeck(deck).map(face))].filter((f) => !have.has(f));
+  return [...new Set(buildDeck(deck).map(face))].filter((f) => !have.has(f) && !(f[0] === 'X' && have.has('X1')));
 }

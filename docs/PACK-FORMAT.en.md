@@ -106,7 +106,7 @@ Always take randomness from `ctx.rng` (never `Math.random`): `rng()` 0 to 1, `rn
 { id: 'suit:H', label: kit.SUIT_NAMES.H, icon: 'H', group: { de: 'Trumpf wählen', en: 'Choose trumps' } }
 ```
 
-`id` unique, at most 60 characters. `card` makes that card clickable. Actions without `card` become buttons with `label`. `icon`: `C S H D`, `G` (grand), `N` (null). `tone`: `gold` main action, `red`, `blue`, `green`, `muted`. `group`: heading above related buttons. `selected`: `true` or `false` turns the action into a switch that reacts to the first tap. `quiet: true`: optional extra such as an announcement, shown as a small button at the side. `card` **and** `label` together give a tappable card plus a button. To choose several cards, offer single actions that select and deselect, plus a confirm button.
+`id` unique, at most 60 characters. `card` makes that card clickable. Actions without `card` become buttons with `label`. `icon`: `C S H D`, `G` (grand), `N` (null). `tone`: `gold` main action, `red`, `blue`, `green`, `muted`. `group`: heading above related buttons. `selected`: `true` or `false` turns the action into a switch that reacts to the first tap. `quiet: true`: optional extra such as an announcement, shown as a small button at the side. `zone: 'zone-id'` makes that zone in the centre tappable, e.g. to add chosen cards to a laid-out run. `card` **and** `label` together give a tappable card plus a button. To choose several cards, offer single actions that select and deselect, plus a confirm button.
 
 ### 3.4 View
 
@@ -128,7 +128,7 @@ Always take randomness from `ctx.rng` (never `Math.random`): `rng()` 0 to 1, `rn
 }
 ```
 
-`phase`, `prompt`, `seats` and `zones` are required, the rest is optional. Your game does not know player names: write `{s2}` in any text and the app inserts the name of seat 2. Likewise, `{ label, seat: 2 }` in `facts` shows the name of that seat.
+A seat may also carry `coins: 12`, shown with a coin from the selected coin set. `phase`, `prompt`, `seats` and `zones` are required, the rest is optional. Your game does not know player names: write `{s2}` in any text and the app inserts the name of seat 2. Likewise, `{ label, seat: 2 }` in `facts` shows the name of that seat.
 
 | Zone `kind` | Display |
 |---|---|

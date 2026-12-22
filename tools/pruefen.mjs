@@ -84,7 +84,7 @@ export function checkGame({ game, manifest }, { rounds = 300, seed = 1 } = {}) {
         if (!legal.length) { report(`Sitz ist am Zug, hat aber keine erlaubte Aktion (Phase ${table.view(seat).phase}). ${where}`); break; }
         const ids = legal.map((a) => a.id);
         if (new Set(ids).size !== ids.length) report(`legal(): doppelte Aktions-ID (Phase ${table.view(seat).phase}).`);
-        for (const a of legal) if (!a.card && !a.label) report(`legal(): Aktion ${a.id} hat weder "card" noch "label".`);
+        for (const a of legal) if (!a.card && !a.label && !a.zone) report(`legal(): Aktion ${a.id} hat weder "card" noch "label" noch "zone".`);
         // Gelegentlich Aktionen außerhalb des eigenen Zugs (z. B. Ansagen)
         const others = Array.from({ length: players }, (_, i) => i).filter((s) => !turns.includes(s) && table.legal(s).length);
         if (others.length && rng() < 0.05) { const s = rng.pick(others); table.act(s, rng.pick(table.legal(s)).id); continue; }

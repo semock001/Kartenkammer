@@ -121,16 +121,17 @@ export class TableView {
     const meta = [];
     if (i === this.view.table.dealer) meta.push(h('span.tag.muted', tr('Geber', 'Dealer')));
     for (const b of d.badges || []) meta.push(h(`span.tag.${b.tone || 'muted'}`, this.text(b.text)));
-    if (!d.badges?.length && d.tricks != null) meta.push(h('span', tr(`${d.tricks} ${d.tricks === 1 ? 'Stich' : 'Stiche'}`, `${d.tricks} ${d.tricks === 1 ? 'trick' : 'tricks'}`)));
-    fill(p, h('img.portrait', { src: s.url, alt: '' }), h('span.who', h('span.name', s.name), h('span.meta', meta)), active && this.deadline && h('i.clock'));
+    if (d.coins != null) meta.push(this.coins(d.coins));
+    if (!d.badges?.length && d.coins == null && d.tricks != null) meta.push(h('span', tr(`${d.tricks} ${d.tricks === 1 ? 'Stich' : 'Stiche'}`, `${d.tricks} ${d.tricks === 1 ? 'trick' : 'tricks'}`)));
+    fill(p, h('img.portrait', { src: s.url, alt: '' }), h('span.who', h('span.name', s.name), h('span.meta', meta)), active && this.deadline && h('i.clock'), h('b.many', String(d.cards ?? '')));
   }
 
   drawDock(note) {
     const v = this.view; const top = [];
     const groups = new Map();
-    for (const a of this.legal) if (!a.card || a.label || (this.selected === a.card && this.byCard.get(a.card).length > 1)) { const g = a.group ? this.text(a.group) : ''; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(a); }
+    for (const a of this.legal) if ((!a.card && !a.zone) || a.label || (this.selected === a.card && this.byCard.get(a.card).length > 1)) { const g = a.group ? this.text(a.group) : ''; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(a); }
     if (groups.size && !v.result) {
-      const side = this.legal.every((a) => a.card || a.quiet); const box = h(`div.acts${side ? '.side' : ''}`);   // Nebenaktionen kleiner
+      const side = this.legal.every((a) => a.card || a.zone || a.quiet); const box = h(`div.acts${side ? '.side' : ''}`);   // Nebenaktionen kleiner
       for (const [g, list] of groups) {
         if (g) box.append(h('span.group', h('span', g)));
         for (const a of list) box.append(btn([a.icon && suitIcon(a.icon), a.label ? (a.icon ? suitText(a.label, a.icon) : this.text(a.label)) : tr('Hierhin', 'Here')], () => this.act(a), `${a.tone || (a.icon ? 'paper' : 'blue')}${a.selected ? ' on' : ''}${this.tipCard === a.id ? ' on' : ''}`, a.selected !== undefined ? { 'aria-pressed': String(!!a.selected) } : {}));
@@ -138,6 +139,7 @@ export class TableView {
       top.push(box);
     }
     const mine = this.view.seats[this.me] || {}; const badges = [];
+    if (mine.coins != null) badges.push(this.coins(mine.coins));
     if (this.me === v.table.dealer) badges.push(h('span.tag.muted', tr('Du gibst', 'You deal')));
     for (const b of mine.badges || []) badges.push(h(`span.tag.${b.tone || 'muted'}`, this.text(b.text)));
     if (badges.length) top.push(h('div.row', { style: { gap: '5px', flexWrap: 'wrap', justifyContent: 'center' } }, badges));
@@ -147,6 +149,8 @@ export class TableView {
     if (this.myTurn && this.deadline) this.promptEl.append(h('i.clock', { style: { display: 'block', height: '4px', background: '#7c3f16', margin: '4px 0 0' } }));
     fill(this.dock, v.result ? [] : top);
   }
+
+  coins(n) { const c = packs.coinsFor(n)[0] || packs.coinsFor(1)[0]; return h('span.tag.coin', h('img', { src: c.url, alt: '' }), num(n)); }
 
   tick() {
     if (!this.deadline) return;
@@ -163,7 +167,9 @@ export class TableView {
     const ratio = packs.cardRatio(); const wide = W / H > 1.05; const n = v.table.players;
     const rel = (s) => (s - this.me + n) % n;
     const myGrid = v.zones.find((z) => z.kind === 'grid' && z.owner === this.me);
-    const pw = wide ? Math.min(230, W * 0.3) : Math.min(210, (W - 10) / Math.max(1, n - 1) - 6);
+    const tight = (W - 10) / Math.max(1, n - 1) < 84;   // viele Gegner: schmale Schilder ohne Fächer
+    this.felt.classList.toggle('tight', tight);
+    const pw = wide ? Math.min(230, W * 0.3, (W - 10) / Math.max(1, n - 1) - 6) : Math.min(210, (W - 10) / Math.max(1, n - 1) - 6);
     for (const p of this.plates.values()) p.style.setProperty('--pw', `${pw}px`);
     const tail = [...this.dock.children].filter((x) => !x.classList.contains('acts')).reduce((n, x) => n + x.offsetHeight + 7, 0);
     const plateH = Math.max(wide && H > 460 ? 58 : 46, ...[...this.plates.values()].map((p) => p.offsetHeight)); const dockH = clamp(54, tail, wide ? 110 : 128);
@@ -182,7 +188,8 @@ export class TableView {
       spots.set(s, { x, y, side: n === 2 || !wide ? 'top' : x < W * 0.35 ? 'left' : x > W * 0.65 ? 'right' : 'top' });
       const p = this.plates.get(s); if (p) { p.style.left = `${x}px`; p.style.top = `${y}px`; }
     }
-    const handH = myGrid ? gridRows * ch * 1.07 + 10 : ch * 0.92 + 8;
+    const own = v.zones.find((z) => z.kind === 'hand' && z.owner === this.me)?.cards.length || 0; const two = own > Math.floor((Math.min(W, 900) - 14 - cw) / 21) + 1;
+    const handH = myGrid ? gridRows * ch * 1.07 + 10 : ch * (two ? 1.38 : 0.92) + 8;
     const low = wide && H < 430; const ts = myGrid ? 1.04 : low ? 0.8 : 1;   // Stichkarten im flachen Querformat kleiner
     const top = 4 + plateH + (myGrid ? gridRows * ch * 1.07 + 8 : !wide ? ch * 0.42 : n === 4 || n > 4 ? ch * 0.4 : 0);
     const bottom = H - handH - dockH - 6;
@@ -191,11 +198,13 @@ export class TableView {
     const spread = Math.min(1, Math.max(0.42, (bottom - top) / (ch * ts * 1.75)));
 
     /* Zielplätze aller Karten */
-    const want = new Map(); const put = (c, x, y, r, s, z, extra) => want.set(c.id, { c, x, y, r, s, z, ...extra });
+    this.zoneBox = new Map(); const want = new Map(); const put = (c, x, y, r, s, z, extra) => want.set(c.id, { c, x, y, r, s, z, ...extra });
     this.labels?.forEach((l) => l.remove()); this.labels = [];
     const label = (text, x, y) => { if (!text) return; const l = h('span.zone-label', { style: { left: `${x}px`, top: `${y}px` } }, tx(text)); this.labels.push(l); this.layer.append(l); };
     const loose = v.zones.filter((z) => z.owner == null && z.kind !== 'trick'); const trickOn = v.zones.some((z) => z.kind === 'trick' && (z.cards.length || v.phase === 'play' || v.lastTrick));
-    loose.forEach((z, i) => {
+    const spread_ = loose.length > 2 || loose.some((z) => z.kind === 'row' && z.cards.length > 3);
+    if (spread_ && !trickOn) this.flow(loose, put, label, W, top, H - handH - this.dock.offsetHeight - ch * 0.2, wide);
+    else loose.forEach((z, i) => {
       const free = H - handH - this.dock.offsetHeight - ch * 0.2 - top - 26; const s = trickOn ? 0.5 : clamp(0.3, Math.min(loose.length > 2 ? 0.6 : 0.85, free / ch), 0.85); const x = trickOn ? cx - W * 0.5 + 14 + cw * s * (0.7 + i * 1.3) : cx + (i - (loose.length - 1) / 2) * cw * s * 1.35 * (z.kind === 'row' ? Math.max(1, z.cards.length * 0.7) : 1); const y = trickOn ? top + ch * s * 0.6 : top + Math.max(ch * s * 0.55, free / 2);
       this.placeZone(z, put, x, y, s, W * 0.8); if (trickOn || s > 0.45) label(z.label, x, y + ch * s * 0.55 + 4);
     });
@@ -212,6 +221,7 @@ export class TableView {
         continue;
       }
       const p = spots.get(z.owner); if (!p) continue;
+      if (tight && !z.cards.some((c) => c.face)) continue;
       if (z.kind === 'grid') { this.grid(z, put, cx, plateH + 8 + ch * 0.5, cw, ch, 2); continue; }
       const open = z.cards.some((c) => c.face); const s = open ? (wide ? 0.62 : 0.5) : wide ? 0.42 : 0.34; const m = z.cards.length;
       const room = wide ? pw * (open ? 1.5 : 0.95) : (W / (n - 1)) * (open ? 1.35 : 0.92); const step = m > 1 ? Math.min(cw * s * (open ? 0.5 : 0.34), (room - cw * s) / (m - 1)) : 0;
@@ -220,17 +230,39 @@ export class TableView {
       z.cards.forEach((c, i) => put(c, x0 + i * step, y + (second ? ch * s * 0.9 : 0), (i - (m - 1) / 2) * (open ? 0 : 2.2), s, 2 + i));
     }
     this.place(want, deal, spots);
-    this.spots = spots;
+    this.spots = spots; this.targets();
+  }
+  /** Viele Zonen in der Mitte (Stapel, ausgelegte Reihen): so groß wie möglich, zeilenweise umbrochen. */
+  flow(zones, put, label, W, top, bottom, wide) {
+    const H = Math.max(60, bottom - top - 6); const room = W - 16; const { cw, ch } = this;
+    const width = (z, s) => cw * s * (z.kind === 'row' ? 1 + Math.max(0, z.cards.length - 1) * 0.42 : 1.12) + 12;
+    const wrap = (s) => { const lines = [[]]; let x = 0; for (const z of zones) { const w = width(z, s); if (x + w > room && lines.at(-1).length) { lines.push([]); x = 0; } lines.at(-1).push(z); x += w; } return lines; };
+    let s = wide ? 0.8 : 0.78; let lines = wrap(s); const tall = (l, k) => l.length * (ch * k + (k > 0.5 ? 26 : 9)); while (s > 0.3 && (tall(lines, s) > H || zones.some((z) => width(z, s) > room))) { s -= 0.04; lines = wrap(s); }
+    let y = top + Math.max(0, (H - tall(lines, s)) / 2) + ch * s * 0.5;
+    for (const line of lines) {
+      let x = (W - line.reduce((n, z) => n + width(z, s), 0)) / 2;
+      for (const z of line) { const w = width(z, s); if (z.kind === 'row') z.cards.forEach((c, i) => put(c, x + 6 + cw * s * (0.5 + i * 0.42), y, 0, s, 5 + i)); else this.placeZone(z, put, x + w / 2, y, s, room); this.zoneBox.set(z.id, { x: x + w / 2, y, w: w - 4, h: ch * s + 8 }); if (s > 0.5) label(z.label, x + w / 2, y + ch * s * 0.5 + 3); x += w; }
+      y += ch * s + (s > 0.5 ? 26 : 9);
+    }
+  }
+  /** Antippbare Zonen: Aktionen mit zone (z. B. Karten an eine Reihe anlegen). */
+  targets() {
+    for (const el of this.zoneEls || []) el.remove(); this.zoneEls = [];
+    for (const a of this.legal) { if (!a.zone) continue; const b = this.zoneBox.get(a.zone); if (!b) continue; const el = h('button.zone-hit', { type: 'button', 'aria-label': a.label ? this.text(a.label) : tr('Hier anlegen', 'Add here'), style: { left: `${b.x - b.w / 2}px`, top: `${b.y - b.h / 2}px`, width: `${b.w}px`, height: `${b.h}px` }, onclick: () => this.act(a) }); this.zoneEls.push(el); this.felt.append(el); }
   }
   placeZone(z, put, x, y, s, room) {
+    this.zoneBox.set(z.id, { x, y, w: this.cw * s + 10, h: this.ch * s + 10 });
     const m = z.cards.length; const cw = this.cw * s;
     if (z.kind === 'row') { const step = m > 1 ? Math.min(cw * 1.06, (room - cw) / (m - 1)) : 0; z.cards.forEach((c, i) => put(c, x + (i - (m - 1) / 2) * step, y, 0, s, 5 + i)); } else z.cards.forEach((c, i) => put(c, x + i * 7 - (m - 1) * 3.5, y - i * 3, i * 3 - (m - 1) * 1.5, s, 5 + i, i === m - 1 && z.count > m ? { cnt: z.count } : null));
   }
   fan(cards, put, W, H, cw, ch) {
+    const most = Math.floor((Math.min(W, 900) - 14 - cw) / 21) + 1;
+    if (cards.length > most) { const half = Math.ceil(cards.length / 2); this.row2(cards.slice(0, half), put, W, H - ch * 0.46, cw, ch, 22); this.row2(cards.slice(half), put, W, H, cw, ch, 22 + half); return; }
     const m = cards.length; const room = Math.min(W - 14, m * cw * 0.82 + cw * 0.3); const step = m > 1 ? Math.min(cw * 0.8, (room - cw) / (m - 1)) : 0;
     const bend = Math.min(1.5, 16 / Math.max(m, 1)); const y = H - ch * 0.5 + ch * 0.06;
     cards.forEach((c, i) => { const k = i - (m - 1) / 2; put(c, W / 2 + k * step, y + k * k * bend * 0.42 - 4, k * bend, 1, 22 + i); });
   }
+  row2(cards, put, W, H, cw, ch, z) { const m = cards.length; const step = m > 1 ? Math.min(cw * 0.7, (W - 14 - cw) / (m - 1)) : 0; cards.forEach((c, i) => put(c, W / 2 + (i - (m - 1) / 2) * step, H - ch * 0.44, 0, 1, z + i)); }
   grid(z, put, cx, y0, cw, ch, facing) {
     const { cols } = this.gridShape; const gap = 1.07;
     for (const c of z.cards) { const row = Math.floor(c.slot / cols); const col = c.slot % cols; const under = c.under ? 1 : 0; put(c, cx + (col - (cols - 1) / 2) * cw * gap + under * 3, y0 + (facing === 2 ? row : row) * ch * gap + under * 4, 0, 0.97, (facing === 1 ? 23 : 4) + (facing === 1 ? c.slot * 2 : c.slot % 6) - under); }

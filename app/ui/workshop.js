@@ -6,7 +6,7 @@ import * as packs from '../packs.js';
 import { config } from '../config.js';
 import { btn, sheet, chips, miniCard, toast, confirmSheet, levelMark } from './common.js';
 
-const EXAMPLES = [['schwimmen', tr('Spiel: Schwimmen', 'Game: Schwimmen (31)')], ['kartenset-schlicht', tr('Kartenset', 'Card set')], ['muenzen-murmeln', tr('Münzset', 'Coin set')], ['ki-zocker', tr('Gegner mit eigenem Kopf', 'Opponent with its own brain')]];
+const EXAMPLES = [['mein-mau-mau', tr('Spiel: Mau-Mau zum Umbauen', 'Game: Mau-Mau to modify')], ['kartenset-schlicht', tr('Kartenset', 'Card set')], ['muenzen-murmeln', tr('Münzset', 'Coin set')], ['ki-zocker', tr('Gegner mit eigenem Kopf', 'Opponent with its own brain')]];
 
 export function openWorkshop(app, tab = 'cards') {
   const s = sheet(tr('Werkstatt', 'Workshop'), { wide: true }); const box = h('div.stack-v', { style: { gap: '16px' } }); let at = tab;

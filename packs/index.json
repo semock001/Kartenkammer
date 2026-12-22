@@ -392,6 +392,132 @@
   }
  },
  {
+  "path": "packs/games/schwimmen/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "schwimmen",
+   "version": "1.0.0",
+   "name": {
+    "de": "Schwimmen",
+    "en": "Thirty-One (Schwimmen)"
+   },
+   "author": "semock001",
+   "license": "CC0-1.0",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "players": {
+    "min": 2,
+    "max": 6
+   },
+   "deck": {
+    "suits": [
+     "C",
+     "S",
+     "H",
+     "D"
+    ],
+    "ranks": [
+     "7",
+     "8",
+     "9",
+     "T",
+     "J",
+     "Q",
+     "K",
+     "A"
+    ],
+    "copies": 1,
+    "jokers": 0
+   },
+   "difficulty": 1,
+   "minutes": 10,
+   "category": "sammeln",
+   "summary": {
+    "de": "Drei Karten, drei Leben und die Kunst, rechtzeitig zu klopfen.",
+    "en": "Three cards, three lives and the art of knocking in time."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "rounds": {
+    "default": 1,
+    "choices": [
+     1,
+     3,
+     5
+    ]
+   },
+   "unit": {
+    "de": "Punkte",
+    "en": "points"
+   },
+   "options": [
+    {
+     "id": "leben",
+     "type": "choice",
+     "default": 3,
+     "label": {
+      "de": "Leben",
+      "en": "Lives"
+     },
+     "help": {
+      "de": "Wer keines mehr hat, schwimmt. Wer dann noch einmal verliert, ist raus.",
+      "en": "With none left you are swimming. Lose once more and you are out."
+     },
+     "choices": [
+      {
+       "value": 1,
+       "label": "1"
+      },
+      {
+       "value": 2,
+       "label": "2"
+      },
+      {
+       "value": 3,
+       "label": "3"
+      },
+      {
+       "value": 5,
+       "label": "5"
+      }
+     ]
+    },
+    {
+     "id": "geberwahl",
+     "type": "toggle",
+     "default": true,
+     "label": {
+      "de": "Geber hat die Wahl",
+      "en": "Dealer's choice"
+     },
+     "help": {
+      "de": "Der Geber darf sein Blatt gegen drei verdeckte Karten tauschen, bevor sie auf den Tisch kommen.",
+      "en": "The dealer may swap their hand for the three hidden cards before these go on the table."
+     }
+    }
+   ],
+   "phrases": [
+    {
+     "id": "schwimmst",
+     "text": {
+      "de": "Du schwimmst schon!",
+      "en": "You are swimming already!"
+     }
+    },
+    {
+     "id": "klopf",
+     "text": {
+      "de": "Klopf doch endlich!",
+      "en": "Just knock already!"
+     }
+    }
+   ]
+  }
+ },
+ {
   "path": "packs/games/skat/",
   "manifest": {
    "format": "kartenkammer/paket@1",

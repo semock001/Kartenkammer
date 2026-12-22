@@ -4,6 +4,15 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { zip } from '../app/zip.js';
 
 const root = new URL('../examples/', import.meta.url);
+
+/** Mau-Mau als Vorlage: gleicher Code wie im Regal, aber unter eigener ID, damit man es umbauen und importieren kann. */
+const source = new URL('../packs/games/mau-mau/', import.meta.url);
+const template = {};
+for (const f of (await readdir(source)).sort()) template[`mein-mau-mau/${f}`] = new Uint8Array(await readFile(new URL(f, source)));
+const manifest = JSON.parse(new TextDecoder().decode(template['mein-mau-mau/paket.json']));
+Object.assign(manifest, { id: 'mein-mau-mau', name: { de: 'Mein Mau-Mau', en: 'My Mau-Mau' }, author: 'dein Name' });
+template['mein-mau-mau/paket.json'] = new TextEncoder().encode(JSON.stringify(manifest, null, 2));
+await writeFile(new URL('mein-mau-mau.zip', root), Buffer.from(await zip(template).arrayBuffer()));
 for (const entry of await readdir(root, { withFileTypes: true })) {
   if (!entry.isDirectory()) continue;
   const files = {};

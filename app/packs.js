@@ -128,7 +128,8 @@ export function faceStyle(face, set = currentCards()) {
   else if (m.sheet && m.sheet.order.includes(face)) {
     const i = m.sheet.order.indexOf(face); const cols = m.sheet.columns; const rows = Math.ceil(m.sheet.order.length / cols);
     style = { ...base, backgroundImage: `url("${fileUrl(set, m.sheet.image)}")`, backgroundSize: `${cols * 100}% ${rows * 100}%`, backgroundPosition: `${cols > 1 ? (i % cols) / (cols - 1) * 100 : 0}% ${rows > 1 ? Math.floor(i / cols) / (rows - 1) * 100 : 0}%` };
-  } else if (m.faces?.[face]) style = { ...base, backgroundImage: `url("${fileUrl(set, m.faces[face])}")`, backgroundSize: '100% 100%' };
+  } else if (face[0] === 'X' && face !== 'X1') style = faceStyle('X1', set);
+  else if (m.faces?.[face]) style = { ...base, backgroundImage: `url("${fileUrl(set, m.faces[face])}")`, backgroundSize: '100% 100%' };
   else if (set !== standardCards()) style = faceStyle(face, standardCards());
   else style = { ...base, backgroundColor: '#fff' };
   styleCache.set(key, style);
