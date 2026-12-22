@@ -1,0 +1,32 @@
+/* Online-Partie. Gleiche Schnittstelle wie LocalSession. */
+import { Emitter } from '../dom.js';
+import * as packs from '../packs.js';
+
+export class RemoteSession extends Emitter {
+  constructor(backend, lobby) {
+    super();
+    this.kind = 'remote'; this.backend = backend; this.lobby = lobby; this.gameId = lobby.game;
+    this.pack = packs.game(lobby.game) || { id: lobby.game, manifest: backend.games.find((g) => g.id === lobby.game), imported: false };
+    this.can = { hint: false, chat: true, pause: false };
+    this.seq = 0; this.last = null; this.match = null;
+    this.#seats();
+    this.off = [
+      backend.on('game', (m) => { this.seq = m.seq; this.last = m; this.emit('game', m); }),
+      backend.on('match', (m) => { this.match = m; this.emit('match', m); }),
+      backend.on('lobby', (m) => { this.lobby = m.lobby; this.#seats(); this.emit('lobby', m.lobby); }),
+      backend.on('lobbyLeft', (m) => this.emit('left', m)),
+      backend.on('chat', (m) => this.emit('chat', m)),
+      backend.on('status', (s) => this.emit('status', s)),
+      backend.on('error', (e) => this.emit('error', e)),
+    ];
+  }
+  #seats() { this.seats = this.lobby.seats; }
+  async start() { if (this.last) this.emit('game', this.last); }
+  act(action) { this.backend.act(this.seq, action); }
+  next() { this.backend.ready(); }
+  hint() {}
+  setPace() {}
+  chat(data) { this.backend.chat(data); }
+  leave() { this.off.forEach((f) => f()); this.clear(); this.backend.leaveLobby(); }
+  detach() { this.off.forEach((f) => f()); this.clear(); }
+}

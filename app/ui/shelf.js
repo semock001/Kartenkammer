@@ -1,0 +1,78 @@
+/* Startseite: das Bücherregal. */
+import { h, fill } from '../dom.js';
+import { tr, tx, num } from '../i18n.js';
+import { settings, purse, saves, events as storeEvents } from '../store.js';
+import * as packs from '../packs.js';
+import { btn, suitIcon, coinRow } from './common.js';
+import { openBook } from './book.js';
+import { openSettings } from './settings.js';
+import { openWorkshop } from './workshop.js';
+import { openOnline } from './online.js';
+import { openProfile } from './settings.js';
+
+export const CATEGORIES = [
+  ['stich', () => tr('Stichspiele', 'Trick-taking')], ['ablegen', () => tr('Ablegen und Loswerden', 'Shedding')], ['sammeln', () => tr('Sammeln und Auslegen', 'Collecting and melding')],
+  ['casino', () => tr('Am Spieltisch', 'Casino and poker')], ['familie', () => tr('Für die ganze Familie', 'Family games')], ['patience', () => tr('Patiencen', 'Solitaire')],
+];
+const COVERS = ['#7a2430', '#245444', '#2b4c86', '#7a4a1e', '#4d3070', '#8a3556', '#2f6270', '#6a5a20', '#42425e', '#8c4a2c', '#3c5a2c', '#5e2a48'];
+const PROPS = [['kerze', 20, 40], ['katze', 46, 26], ['pflanze', 32, 42], ['krug', 28, 34], ['wuerfel', 38, 24], ['sanduhr', 24, 38], ['globus', 32, 42]];
+const hash = (s) => { let x = 7; for (const c of s) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x; };
+
+/** Alle Bücher: Katalog plus importierte Spiele, die nicht im Katalog stehen. */
+export function books() {
+  const list = packs.catalog.map((c) => ({ ...c, pack: packs.game(c.id) }));
+  for (const p of packs.all('game')) if (!packs.catalog.some((c) => c.id === p.id)) list.push({ id: p.id, name: p.manifest.name, category: p.manifest.category || 'stich', pack: p });
+  return list;
+}
+export function coverOf(book) { const n = hash(book.id); const cover = { skat: '#8c2a30', doppelkopf: '#1f5a48', offiziersskat: '#2c5290' }[book.id] || COVERS[n % COVERS.length]; return { cover, n }; }
+
+function spine(book, H, phone) {
+  const { cover, n } = coverOf(book); const live = !!book.pack; const name = tx(book.name);
+  const w = (live ? (phone ? 62 : 78) : (phone ? 36 : 44)) + (n % 4) * (phone ? 2 : 4); const bh = Math.round(H * (live ? 0.93 : 0.74 + ((n >> 3) % 6) * 0.035));
+  const room = bh - 52 - (live ? 14 : 0); const fs = Math.max(15, Math.min(live ? w * 0.58 : w * 0.62, room / (name.length * 0.43)));
+  const el = h(`button.book${live ? '.live' : '.off'}`, {
+    type: 'button', 'data-id': book.id, 'aria-label': live ? tr(`${name}, spielbar`, `${name}, playable`) : tr(`${name}, noch nicht spielbar`, `${name}, not playable yet`), title: name,
+    style: { '--w': `${w}px`, '--bh': `${bh}px`, '--cover': cover, '--foil': live ? '#ffd37a' : null, '--band': live ? 'rgba(255, 211, 122, .75)' : 'rgba(255, 255, 255, .13)', '--band2': 'transparent', '--fs': `${fs.toFixed(1)}px` },
+    onclick: () => openBook(app_, book, el),
+  }, h('span', name), live && suitIcon(['C', 'S', 'H', 'D'][n % 4]), saves.get(book.id) && h('i.ribbon', { title: tr('Angefangene Partie', 'Game in progress') }));
+  return { el, w: w + 2 };
+}
+let app_;
+
+function cases(root, query) {
+  const phone = innerWidth < 720; const H = phone ? 176 : 214; const W = Math.min(1240, innerWidth) - (phone ? 32 : 32) - 28 - 12 - 8; const q = query.trim().toLowerCase();
+  const list = books().filter((b) => !q || [tx(b.name), ...(b.aka || [])].some((t) => t.toLowerCase().includes(q)));
+  const rows = []; const pushRows = (title, items, first) => {
+    let row = []; let used = 0; let label = title;
+    const flush = () => { if (row.length) { rows.push({ label, items: row, left: W - used, first }); label = null; } row = []; used = 0; };
+    for (const b of items) { const s = spine(b, H, phone); if (used + s.w > W) flush(); row.push(s.el); used += s.w; } flush();
+  };
+  const live = list.filter((b) => b.pack); if (live.length) pushRows(tr('Jetzt spielbar', 'Ready to play'), live, true);
+  for (const [key, title] of CATEGORIES) { const items = list.filter((b) => !b.pack && b.category === key); if (items.length) pushRows(title(), items); }
+  let prop = 0; const box = h('div.case', { style: { '--h': `${H}px` } });
+  for (const r of rows) {
+    const shelf = h('div.books', r.items); let left = r.left; const zoom = phone ? 2 : 2.6; const want = r.first ? 3 : 1; let placed = 0;
+    for (let i = 0; i < PROPS.length && placed < want; i++) { const [name, w, ph] = PROPS[prop % PROPS.length]; if (w * zoom + 14 > left) { if (r.first) prop++; else break; continue; } prop++; placed++; left -= w * zoom + 14; shelf.append(h('img.prop', { src: `assets/props/${name}.png`, alt: '', width: Math.round(w * zoom), height: Math.round(ph * zoom) })); }
+    box.append(h('section.shelf', { 'aria-label': r.label || null }, shelf, h('div.board', r.label && h('span.plate', r.label))));
+  }
+  if (!rows.length) box.append(h('div.empty', h('p', tr(`Kein Buch heißt „${query}“.`, `No book is called “${query}”.`)), btn(tr('Alle Bücher zeigen', 'Show all books'), () => { const f = root.querySelector('.search'); f.value = ''; f.dispatchEvent(new Event('input')); }, 'small')));
+  return box;
+}
+
+export function shelfView(app, focusGame) {
+  app_ = app; const holder = h('div'); let query = '';
+  const draw = () => fill(holder, cases(root, query));
+  const me = h('button.me', { type: 'button', onclick: () => openProfile(app), 'aria-label': tr('Dein Profil', 'Your profile') });
+  const drawMe = () => fill(me, h('span', h('b', settings.name || tr('Gast', 'Guest')), coinRow(purse.get(), num(purse.get()))), h('img.portrait', { src: packs.avatarUrl(settings.avatar), alt: '' }));
+  const search = h('input.input.search', { type: 'search', placeholder: tr('Spiel suchen', 'Find a game'), 'aria-label': tr('Spiel suchen', 'Find a game'), oninput: (e) => { query = e.target.value; draw(); } });
+  const free = books().filter((b) => b.pack).length;
+  const root = h('main.home', h('header.masthead', h('h1', 'Kartenkammer'), me, h('p', tr('Zieh ein Buch aus dem Regal und spiel los. Gegen den Computer sofort, online mit Freunden oder an offenen Tischen.', 'Pull a book from the shelf and play. Against the computer right away, online with friends or at open tables.'))),
+    h('nav.bar', btn(tr('Online spielen', 'Play online'), () => openOnline(app), 'gold'), btn(tr('Werkstatt', 'Workshop'), () => openWorkshop(app)), btn(tr('Einstellungen', 'Settings'), () => openSettings(app)), search), holder,
+    h('footer.legend', h('span', tr(`${free} von ${books().length} Büchern sind spielbar. Die grauen warten noch auf ihre Regeln.`, `${free} of ${books().length} books are playable. The grey ones are still waiting for their rules.`)), h('button', { type: 'button', onclick: () => import('./settings.js').then((m) => m.openAbout()) }, tr('Über, Impressum, Datenschutz', 'About, legal, privacy'))));
+  draw(); drawMe();
+  let width = innerWidth; const onResize = () => { if (!root.isConnected) { off(); return; } if (Math.abs(innerWidth - width) > 8) { width = innerWidth; draw(); } };
+  const offs = [storeEvents.on('settings', (k) => { if (!root.isConnected) return off(); if (k === 'lang') app.home(); else { drawMe(); if (k === 'cards') draw(); } return null; }), storeEvents.on('purse', drawMe), packs.events.on('change', () => { if (root.isConnected) draw(); })];
+  const off = () => { removeEventListener('resize', onResize); offs.forEach((f) => f()); }; addEventListener('resize', onResize);
+  if (focusGame) requestAnimationFrame(() => root.querySelector(`.book[data-id="${CSS.escape(focusGame)}"]`)?.focus({ preventScroll: true }));
+  return root;
+}

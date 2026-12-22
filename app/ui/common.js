@@ -1,0 +1,96 @@
+/* Wiederkehrende Bausteine: Fenster, Hinweise, Symbole, Bilder. */
+import { h, add } from '../dom.js';
+import { tr, tx } from '../i18n.js';
+import { play } from '../audio.js';
+import * as packs from '../packs.js';
+
+export function suitIcon(code) {
+  const german = 'CSHD'.includes(code) && packs.suitRename()?.[code];
+  return h('i.suit', { style: { backgroundImage: `url("assets/suits/${'CSHDGN'.includes(code) ? code : 'G'}${german ? '-de' : ''}.png")` }, 'aria-hidden': 'true' });
+}
+/** Farbnamen an das gewählte Kartenset anpassen („Kreuz“ → „Eichel“), wenn ein Farbsymbol dabei ist. */
+export function suitText(text, code) {
+  const n = code && packs.suitRename()?.[code];
+  return n ? tx(n) : tx(text);
+}
+
+export const btn = (label, onclick, cls = '', props = {}) => h(`button.btn${cls ? `.${cls.split(' ').join('.')}` : ''}`, { type: 'button', ...props, onclick: (e) => { play('tap'); onclick?.(e); } }, label);
+
+export function pips(n, max = 5) {
+  return h('span.pips', { role: 'img', 'aria-label': tr(`${n} von ${max}`, `${n} of ${max}`) }, Array.from({ length: max }, (_, i) => h(`i${i < n ? '.on' : ''}`)));
+}
+export const LEVELS = () => ['', tr('leicht', 'easy'), tr('mittel', 'medium'), tr('stark', 'strong')];
+export const levelMark = (l) => h('span.level', { 'data-l': l }, h('i.on'), h(l > 1 ? 'i.on' : 'i'), h(l > 2 ? 'i.on' : 'i'), ` ${LEVELS()[l] || ''}`);
+
+export function toast(text, bad) {
+  const area = document.getElementById('toasts');
+  const el = h(`div.toast.notch${bad ? '.bad' : ''}`, text);
+  area.append(el); if (bad) play('error');
+  setTimeout(() => el.remove(), Math.max(2600, text.length * 55));
+}
+
+const open = [];
+/** Öffnet ein Fenster. Gibt { el, body, foot, close } zurück. Zurück-Taste und Escape schließen es. */
+export function sheet(title, { wide, onclose } = {}) {
+  const before = document.activeElement;
+  const body = h('div.body'); const foot = h('footer', { hidden: true });
+  const el = h('div.sheet-back', { role: 'dialog', 'aria-modal': 'true', 'aria-label': title, onpointerdown: (e) => { if (e.target === el) api.close(); } },
+    h(`div.sheet.pop${wide ? '.wide' : ''}`, h('header', h('h2', title), h('button.icon', { type: 'button', 'aria-label': tr('Schließen', 'Close'), onclick: () => api.close() }, '✕')), body, foot));
+  const api = {
+    el, body, foot,
+    footer(...items) { foot.hidden = false; foot.replaceChildren(); add(foot, items); },
+    close() { if (!el.isConnected) return; el.remove(); open.splice(open.indexOf(api), 1); before?.focus?.({ preventScroll: true }); onclose?.(); },
+  };
+  document.body.append(el); open.push(api); el.querySelector('header button').focus({ preventScroll: true });
+  return api;
+}
+export const topSheet = () => open.at(-1);
+export const closeSheets = () => { while (open.length) open.at(-1).close(); };
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && open.length) { e.stopImmediatePropagation(); open.at(-1).close(); return; }
+  if (e.key !== 'Tab' || !open.length) return;
+  const items = [...open.at(-1).el.querySelectorAll('button, input, select, textarea, a[href], [tabindex="0"]')].filter((x) => !x.disabled && x.offsetParent);
+  if (!items.length) return;
+  const i = items.indexOf(document.activeElement);
+  if (e.shiftKey && i <= 0) { items.at(-1).focus(); e.preventDefault(); } else if (!e.shiftKey && (i === items.length - 1 || i < 0)) { items[0].focus(); e.preventDefault(); }
+});
+
+export function confirmSheet(title, text, yes, cls = 'red') {
+  return new Promise((resolve) => {
+    let answer = false;
+    const s = sheet(title, { onclose: () => resolve(answer) });
+    s.body.append(h('p', text)); s.footer(btn(tr('Abbrechen', 'Cancel'), () => s.close(), 'muted'), btn(yes, () => { answer = true; s.close(); }, cls));
+  });
+}
+
+export function toggle(label, value, onchange, help) {
+  const el = h('button.toggle', { type: 'button', role: 'switch', 'aria-checked': String(!!value), onclick: () => { value = !value; el.setAttribute('aria-checked', String(value)); play('tap'); onchange(value); } }, h('span', label), help && h('small', help), h('i'));
+  return el;
+}
+export function chips(items, value, onchange, label) {
+  const el = h('div.chips', { role: 'group', 'aria-label': label });
+  for (const it of items) el.append(h('button.chip.notch', { type: 'button', 'aria-pressed': String(it.value === value), onclick: (e) => { play('tap'); for (const c of el.children) c.setAttribute('aria-pressed', 'false'); e.currentTarget.setAttribute('aria-pressed', 'true'); onchange(it.value); } }, it.label));
+  return el;
+}
+export const field = (label, control) => h('div.field', h('span.label', label), control);
+
+/** Optionen eines Spiels als Bedienelemente. values wird direkt geändert. */
+export function optionControls(manifest, values, onchange = () => {}) {
+  return (manifest.options || []).map((o) => (o.type === 'toggle'
+    ? toggle(tx(o.label), values[o.id], (v) => { values[o.id] = v; onchange(); }, o.help && tx(o.help))
+    : h('div.stack-v', field(tx(o.label), chips(o.choices.map((c) => ({ value: c.value, label: tx(c.label) })), values[o.id], (v) => { values[o.id] = v; onchange(); }, tx(o.label))), o.help && h('p.note', tx(o.help)))));
+}
+
+/** Kleine Karte als Bild (für Vorschauen). */
+export function miniCard(face, set, cls = 'mini') { return h(`div.${cls}`, { style: packs.faceStyle(face, set) }); }
+
+export function coinRow(amount, text) {
+  const c = packs.coinsFor(amount).slice(0, 1)[0] || packs.coinsFor(1)[0];
+  return h('span.coins', h('img', { src: c.url, alt: '' }), text ?? String(amount));
+}
+export const currency = () => tx(packs.coinSet().manifest.currency || { de: 'Taler', en: 'talers' });
+
+export const errorText = (e) => (e?.text ? tx(e.text) : ({
+  'no-server': tr('Hier ist noch kein Spielserver eingerichtet.', 'No game server has been set up here yet.'),
+  offline: tr('Der Server ist gerade nicht erreichbar. Prüfe deine Verbindung und versuch es noch einmal.', 'The server cannot be reached right now. Check your connection and try again.'),
+}[e?.code] || tr('Das hat nicht geklappt. Versuch es noch einmal.', 'That did not work. Please try again.')));

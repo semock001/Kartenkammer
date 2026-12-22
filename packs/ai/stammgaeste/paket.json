@@ -1,0 +1,309 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "ai",
+  "id": "stammgaeste",
+  "version": "1.0.0",
+  "name": {
+    "de": "Die Stammgäste",
+    "en": "The regulars"
+  },
+  "author": "semock001",
+  "license": "CC0-1.0",
+  "games": [
+    "*"
+  ],
+  "characters": [
+    {
+      "id": "ben",
+      "name": "Ben",
+      "level": 1,
+      "portrait": "ben.png",
+      "about": {
+        "de": "Hat die Regeln gestern gelernt. Fast alle.",
+        "en": "Learned the rules yesterday. Most of them."
+      },
+      "lines": {
+        "start": [
+          {
+            "de": "Darf ich mischen?",
+            "en": "Can I shuffle?"
+          },
+          {
+            "de": "Ich hab geübt!",
+            "en": "I practised!"
+          }
+        ],
+        "trick": [
+          {
+            "de": "Wow, meiner!",
+            "en": "Wow, mine!"
+          }
+        ],
+        "win": [
+          {
+            "de": "Ich hab echt gewonnen?",
+            "en": "I actually won?"
+          }
+        ],
+        "lose": [
+          {
+            "de": "Nochmal, nochmal!",
+            "en": "Again, again!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hilde",
+      "name": "Tante Hilde",
+      "level": 1,
+      "portrait": "hilde.png",
+      "about": {
+        "de": "Spielt wegen des Kuchens mit.",
+        "en": "Mostly here for the cake."
+      },
+      "lines": {
+        "start": [
+          {
+            "de": "Noch jemand Käsekuchen?",
+            "en": "Anyone for cheesecake?"
+          }
+        ],
+        "trick": [
+          {
+            "de": "Ach, wie nett!",
+            "en": "Oh, how nice!"
+          }
+        ],
+        "win": [
+          {
+            "de": "Huch, war das gut?",
+            "en": "Oh my, was that good?"
+          }
+        ],
+        "lose": [
+          {
+            "de": "Hauptsache gemütlich.",
+            "en": "As long as it is cosy."
+          }
+        ]
+      }
+    },
+    {
+      "id": "fiete",
+      "name": "Käpt’n Fiete",
+      "level": 2,
+      "portrait": "fiete.png",
+      "about": {
+        "de": "Reizt gern hoch. Meistens zu hoch.",
+        "en": "Likes to bid high. Usually too high."
+      },
+      "lines": {
+        "start": [
+          {
+            "de": "Moin. Leinen los!",
+            "en": "Ahoy. Cast off!"
+          }
+        ],
+        "trick": [
+          {
+            "de": "An Bord damit!",
+            "en": "Bring it aboard!"
+          }
+        ],
+        "win": [
+          {
+            "de": "Volle Fahrt voraus!",
+            "en": "Full steam ahead!"
+          }
+        ],
+        "lose": [
+          {
+            "de": "Schiet ook.",
+            "en": "Well, blow me down."
+          }
+        ]
+      }
+    },
+    {
+      "id": "wilma",
+      "name": "Wirtin Wilma",
+      "level": 2,
+      "portrait": "wilma.png",
+      "about": {
+        "de": "Hat hinter dem Tresen alles gesehen.",
+        "en": "Has seen it all from behind the bar."
+      },
+      "lines": {
+        "start": [
+          {
+            "de": "Eine Runde geht aufs Haus.",
+            "en": "First round is on the house."
+          }
+        ],
+        "trick": [
+          {
+            "de": "Das schreib ich an.",
+            "en": "Putting that on the tab."
+          }
+        ],
+        "win": [
+          {
+            "de": "Letzte Runde, meine Runde!",
+            "en": "Last orders, my order!"
+          }
+        ],
+        "lose": [
+          {
+            "de": "Dafür zahlst du den Deckel.",
+            "en": "You are paying the tab, then."
+          }
+        ]
+      }
+    },
+    {
+      "id": "mau",
+      "name": "Kater Mau",
+      "level": 2,
+      "portrait": "mau.png",
+      "about": {
+        "de": "Legt die Pfote auf jeden Stich.",
+        "en": "Puts a paw on every trick."
+      },
+      "lines": {
+        "start": [
+          {
+            "de": "Mrrr.",
+            "en": "Purr."
+          }
+        ],
+        "trick": [
+          {
+            "de": "Miau.",
+            "en": "Meow."
+          }
+        ],
+        "win": [
+          {
+            "de": "Schnurrrr.",
+            "en": "Purrrr."
+          }
+        ],
+        "lose": [
+          {
+            "de": "Fauch!",
+            "en": "Hiss!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "erna",
+      "name": "Oma Erna",
+      "level": 3,
+      "portrait": "erna.png",
+      "about": {
+        "de": "Vergisst Geburtstage, aber keine Karte.",
+        "en": "Forgets birthdays, never a card."
+      },
+      "lines": {
+        "start": [
+          {
+            "de": "Na dann, zeigt mal her.",
+            "en": "Go on then, show me."
+          }
+        ],
+        "trick": [
+          {
+            "de": "Der ist meiner, Kindchen.",
+            "en": "That one is mine, dear."
+          }
+        ],
+        "win": [
+          {
+            "de": "Gelernt ist gelernt.",
+            "en": "Practice pays."
+          }
+        ],
+        "lose": [
+          {
+            "de": "Das üben wir noch mal.",
+            "en": "We shall try that again."
+          }
+        ]
+      }
+    },
+    {
+      "id": "null",
+      "name": "Professor Null",
+      "level": 3,
+      "portrait": "null.png",
+      "about": {
+        "de": "Rechnet mit allem. Auch mit dir.",
+        "en": "Counts on everything. Even you."
+      },
+      "lines": {
+        "start": [
+          {
+            "de": "Interessante Ausgangslage.",
+            "en": "An interesting position."
+          }
+        ],
+        "trick": [
+          {
+            "de": "Wie berechnet.",
+            "en": "As calculated."
+          }
+        ],
+        "win": [
+          {
+            "de": "Quod erat demonstrandum.",
+            "en": "Quod erat demonstrandum."
+          }
+        ],
+        "lose": [
+          {
+            "de": "Statistisch gesehen Pech.",
+            "en": "Statistically, bad luck."
+          }
+        ]
+      }
+    },
+    {
+      "id": "karl",
+      "name": "KARL-32",
+      "level": 3,
+      "portrait": "karl.png",
+      "about": {
+        "de": "Baujahr 1984, 32 Kilobyte, eins pro Karte.",
+        "en": "Built 1984, 32 kilobytes, one per card."
+      },
+      "lines": {
+        "start": [
+          {
+            "de": "BEREIT.",
+            "en": "READY."
+          }
+        ],
+        "trick": [
+          {
+            "de": "STICH GESPEICHERT.",
+            "en": "TRICK SAVED."
+          }
+        ],
+        "win": [
+          {
+            "de": "SIEG = WAHR",
+            "en": "WIN = TRUE"
+          }
+        ],
+        "lose": [
+          {
+            "de": "FEHLER IN ZEILE 10",
+            "en": "ERROR IN LINE 10"
+          }
+        ]
+      }
+    }
+  ]
+}

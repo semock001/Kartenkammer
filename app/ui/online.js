@@ -1,0 +1,90 @@
+/* Online: anmelden, Lobbys ansehen, erstellen, beitreten, Warteraum. */
+import { h, fill } from '../dom.js';
+import { tr, tx, countryName } from '../i18n.js';
+import { settings, setSetting } from '../store.js';
+import { defaultOptions, playerCounts } from '../../core/runtime.js';
+import * as packs from '../packs.js';
+import { theme } from '../backdrop.js';
+import { play } from '../audio.js';
+import { btn, sheet, chips, field, toggle, toast, errorText, optionControls, levelMark, confirmSheet } from './common.js';
+import { profileForm } from './settings.js';
+import { pickOpponent } from './setup.js';
+import { chatParts } from './chat.js';
+
+/** Sorgt für Name und Verbindung. Gibt true zurück, wenn man online ist. */
+export async function ensureOnline(app) {
+  if (!settings.online || !settings.name) {
+    const ok = await new Promise((resolve) => {
+      let answer = false; const s = sheet(tr('Wie heißt du am Tisch?', 'What is your name at the table?'), { onclose: () => resolve(answer) });
+      s.body.append(profileForm(), h('p.note', tr('Name, Avatar, Land und deine Ergebnisse werden auf dem Spielserver gespeichert und in der Bestenliste gezeigt. Eine E-Mail brauchst du nicht. Löschen kannst du alles jederzeit in den Einstellungen.', 'Your name, avatar, country and results are stored on the game server and shown in the high scores. No email needed. You can delete everything at any time in the settings.')));
+      s.footer(btn(tr('Verbinden', 'Connect'), () => { if (settings.name.trim().length < 2) { toast(tr('Bitte gib einen Namen mit mindestens zwei Zeichen ein.', 'Please enter a name with at least two characters.'), true); return; } answer = true; s.close(); }, 'gold big'));
+    });
+    if (!ok) return false; setSetting('online', true);
+  }
+  try { await app.backend.connect(); return true; } catch (e) { toast(errorText(e), true); if (e.code === 'name-invalid') setSetting('online', false); return false; }
+}
+
+const gameName = (id, app) => tx(packs.game(id)?.manifest.name || app.backend.games?.find((g) => g.id === id)?.name || id);
+
+export async function openOnline(app, gameId) {
+  if (!await ensureOnline(app)) return;
+  const b = app.backend; const playable = b.games?.length ? b.games : packs.all('game').map((p) => p.manifest); let filter = gameId || ''; let list = [];
+  if (b.lobby) { app.enterLobby(false); return; }
+  const s = sheet(tr('Offene Tische', 'Open tables'), { wide: true, onclose: () => { off(); b.unwatchLobbies(); } }); const box = h('div.stack-v');
+  const enter = async (p) => { try { await p; s.close(); app.enterLobby(); } catch (e) { toast(errorText(e), true); } };
+  const join = async (l) => {
+    if (!l.locked) { enter(b.joinLobby({ id: l.id })); return; }
+    const w = sheet(tr('Passwort', 'Password')); const input = h('input.input', { type: 'text', autocomplete: 'off', maxlength: '40', 'aria-label': tr('Passwort', 'Password') }); const send = async () => { try { await b.joinLobby({ id: l.id, password: input.value }); w.close(); s.close(); app.enterLobby(); } catch (e) { toast(errorText(e), true); input.select(); } };
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); }); w.body.append(h('p', tr(`„${l.name}“ ist mit einem Passwort geschützt.`, `“${l.name}” is protected by a password.`)), input); w.footer(btn(tr('Beitreten', 'Join'), send, 'gold')); input.focus();
+  };
+  const draw = () => {
+    const show = list.filter((l) => !filter || l.game === filter);
+    fill(box, show.length ? show.map((l) => h('div.lobby-row', h('b', l.name, l.locked && h('span.tag.gold', { style: { marginLeft: '8px', verticalAlign: '3px' } }, tr('Passwort', 'Password'))), h('small', `${gameName(l.game, app)}, ${tr(`${l.humans} von ${l.players} Plätzen`, `${l.humans} of ${l.players} seats`)}${l.host?.country ? `, ${countryName(l.host.country)}` : ''}${l.state === 'playing' ? `, ${tr('läuft', 'in progress')}` : ''}`), btn(tr('Beitreten', 'Join'), () => join(l), 'green small', { disabled: l.state !== 'open' || l.humans + l.bots >= l.players }))) : h('div.empty', h('p', tr('Gerade ist kein Tisch offen. Mach den ersten auf, andere sehen ihn sofort.', 'No table is open right now. Open the first one, others will see it at once.')), btn(tr('Tisch eröffnen', 'Open a table'), () => openCreate(app, filter, enter), 'gold')));
+  };
+  const off = b.on('lobbies', (m) => { list = m.list; if (box.isConnected) draw(); });
+  const code = h('input.input', { placeholder: tr('Einladungscode', 'Invite code'), maxlength: '6', autocapitalize: 'characters', autocomplete: 'off', 'aria-label': tr('Einladungscode', 'Invite code'), style: { textTransform: 'uppercase' } });
+  s.body.append(playable.length > 1 ? chips([{ value: '', label: tr('Alle Spiele', 'All games') }, ...playable.map((g) => ({ value: g.id, label: tx(g.name) }))], filter, (v) => { filter = v; draw(); }, tr('Spiel', 'Game')) : h('span'), box, h('form.row', { onsubmit: (e) => { e.preventDefault(); if (code.value.trim()) enter(b.joinLobby({ code: code.value.trim().toUpperCase() })); } }, h('div.grow', code), h('button.btn', { type: 'submit' }, tr('Mit Code beitreten', 'Join with code'))));
+  s.footer(btn(tr('Schnelles Spiel', 'Quick game'), () => enter(b.quick(filter || gameId || playable[0].id)), 'blue'), btn(tr('Tisch eröffnen', 'Open a table'), () => openCreate(app, filter, enter), 'gold')); draw(); b.watchLobbies();
+}
+
+function openCreate(app, gameId, enter) {
+  const games = app.backend.games?.length ? app.backend.games : packs.all('game').map((p) => p.manifest); const st = { game: gameId || games[0].id, password: '', listed: true };
+  const s = sheet(tr('Tisch eröffnen', 'Open a table')); const rest = h('div.stack-v');
+  const name = h('input.input', { maxlength: '30', value: tr(`Tisch von ${settings.name}`, `${settings.name}’s table`), 'aria-label': tr('Name des Tischs', 'Table name') });
+  const pass = h('input.input', { maxlength: '40', placeholder: tr('Leer lassen für einen offenen Tisch', 'Leave empty for an open table'), autocomplete: 'off', 'aria-label': tr('Passwort', 'Password'), oninput: () => { note(); } });
+  const info = h('p.note'); const note = () => { info.textContent = pass.value || !st.listed ? tr('Private Runde: freier Text im Chat ist erlaubt.', 'Private table: free text in the chat is allowed.') : tr('Offene Runde: Im Chat gibt es nur fertige Sätze.', 'Open table: ready-made phrases only in the chat.'); };
+  const draw = () => {
+    const m = games.find((g) => g.id === st.game); const counts = playerCounts(m); st.players = counts.includes(4) && !counts.includes(3) ? 4 : counts[0]; st.rounds = m.rounds?.default || 1; st.options = defaultOptions(m);
+    const more = h('div', { hidden: true }, optionControls(m, st.options));
+    fill(rest, counts.length > 1 && field(tr('Plätze', 'Seats'), chips(counts.map((n) => ({ value: n, label: String(n) })), st.players, (n) => { st.players = n; })), m.rounds?.choices?.length > 1 && field(tr('Runden', 'Rounds'), chips(m.rounds.choices.map((n) => ({ value: n, label: String(n) })), st.rounds, (n) => { st.rounds = n; })), m.options?.length > 0 && h('div', btn(tr('Hausregeln', 'House rules'), () => { more.hidden = !more.hidden; }, 'muted small'), more));
+  };
+  s.body.append(field(tr('Spiel', 'Game'), chips(games.map((g) => ({ value: g.id, label: tx(g.name) })), st.game, (v) => { st.game = v; draw(); })), field(tr('Name des Tischs', 'Table name'), name), field(tr('Passwort', 'Password'), pass), toggle(tr('In der Liste zeigen', 'Show in the list'), true, (v) => { st.listed = v; note(); }, tr('Ausgeschaltet kommt man nur mit dem Einladungscode herein.', 'When off, people can only join with the invite code.')), info, rest); draw(); note();
+  s.footer(btn(tr('Eröffnen', 'Open'), () => { s.close(); enter(app.backend.createLobby({ name: name.value.trim() || undefined, game: st.game, players: st.players, options: st.options, rounds: st.rounds, password: pass.value || undefined, listed: st.listed })); }, 'gold big'));
+}
+
+/** Warteraum einer Lobby. */
+export function lobbyRoom(app) {
+  theme('kammer'); const b = app.backend; const root = h('main.home', { style: { maxWidth: '760px' } }); const muted = new Set();
+  const manifest = () => packs.game(b.lobby.game)?.manifest || b.games.find((g) => g.id === b.lobby.game);
+  const chatApi = { backend: b, get lobby() { return b.lobby; }, pack: { manifest: manifest() }, chat: (d) => b.chat(d) };
+  const guard = async (p) => { try { await p; } catch (e) { toast(errorText(e), true); } };
+  const chatBox = h('div.lobby-chat');
+  const drawChat = () => { const { list, quick, form } = chatParts(chatApi, app.chatLog, muted, drawChat); const keep = chatBox.querySelector('input')?.value; fill(chatBox, list, quick, form); const i = chatBox.querySelector('input'); if (i && keep) i.value = keep; };
+  const draw = () => {
+    const l = b.lobby; if (!l) return; const host = l.hostId === b.you.id; const m = manifest(); const link = `${location.origin}${location.pathname}#code=${l.code}`; const humans = l.seats.filter((x) => x.kind === 'human').length;
+    fill(root, h('header.masthead', { style: { gridTemplateColumns: '1fr' } }, h('h1', { style: { fontSize: 'clamp(34px, 9vw, 56px)' } }, l.name), h('p', `${tx(m.name)}, ${tr(`${l.rounds} ${l.rounds === 1 ? 'Runde' : 'Runden'}`, `${l.rounds} ${l.rounds === 1 ? 'round' : 'rounds'}`)}`)),
+      h('div.stack-v', { style: { gap: '18px' } }, h('div.panel', { style: { padding: '14px 16px' } }, h('div.row.between', { style: { flexWrap: 'wrap' } }, h('div', h('div.note', tr('Einladungscode', 'Invite code')), h('div.code', l.code)), btn(tr('Link teilen', 'Share link'), async () => { const text = tr(`Komm an meinen Kartentisch: ${l.name}`, `Join my card table: ${l.name}`); try { if (navigator.share) await navigator.share({ title: 'Kartenkammer', text, url: link }); else { await navigator.clipboard.writeText(link); toast(tr('Link kopiert.', 'Link copied.')); } } catch { /* abgebrochen */ } }, 'blue'))),
+        h('div.stack-v', l.seats.map((x, i) => {
+          if (x.kind === 'human') return h('div.seat', h('img.portrait', { src: packs.avatarUrl(x.avatar), alt: '' }), h('div.grow', x.name, x.country && h('span.tag', { style: { marginLeft: '8px' } }, x.country), h('div.note', x.id === l.hostId ? tr('Gastgeber', 'Host') : x.online === false ? tr('nicht verbunden', 'not connected') : x.id === b.you.id ? tr('Du', 'You') : tr('Mitspieler', 'Player'))), host && x.id !== b.you.id && btn(tr('Entfernen', 'Remove'), () => guard(b.kick(x.id)), 'muted small'));
+          if (x.kind === 'ai') { const c = packs.character(x.character); return h('div.seat', h('img.portrait', { src: c?.url, alt: '' }), h('div.grow', x.name || tx(c?.name), h('div', levelMark(x.level))), host && btn(tr('Frei machen', 'Free up'), () => guard(b.setSeat({ seat: i, to: 'open' })), 'muted small')); }
+          return h('div.seat', h('div.free'), h('div.grow.note', tr('Freier Platz', 'Open seat')), host && btn(tr('KI setzen', 'Add AI'), async () => { const c = await pickOpponent(l.game); if (c) guard(b.setSeat({ seat: i, to: 'ai', character: c.key, level: c.level })); }, 'small'));
+        })),
+        host ? h('div.stack-v', btn(humans > 1 || l.seats.every((x) => x.kind !== 'open') ? tr('Partie starten', 'Start the game') : tr('Mit KI auffüllen und starten', 'Fill with AI and start'), () => guard(b.startLobby()), 'gold big wide')) : h('p.empty', tr('Der Gastgeber startet die Partie.', 'The host starts the game.')),
+        h('h3.section-t', 'Chat'), chatBox, btn(tr('Tisch verlassen', 'Leave the table'), async () => { if (humans > 1 && !await confirmSheet(tr('Tisch verlassen?', 'Leave the table?'), tr('Du kannst mit dem Code zurückkommen, solange ein Platz frei ist.', 'You can come back with the code while a seat is free.'), tr('Verlassen', 'Leave'))) return; stop(); b.leaveLobby(); app.home(l.game); }, 'muted')));
+  };
+  const offs = [b.on('lobby', () => { if (!root.isConnected && started) return; if (b.lobby.state === 'playing') { stop(); app.startRemote(); return; } draw(); }), b.on('lobbyLeft', (m) => { stop(); app.home(); toast(m.reason === 'kicked' ? tr('Der Gastgeber hat dich vom Tisch genommen.', 'The host removed you from the table.') : tr('Der Tisch wurde geschlossen.', 'The table was closed.')); }), b.on('chat', (m) => { app.chatLog.push(m); if (!muted.has(m.from.id)) { drawChat(); play('say'); } })];
+  let started = false; const stop = () => { offs.forEach((f) => f()); }; draw(); drawChat(); setTimeout(() => { started = true; }, 0); return root;
+}
+
+/** Einladungslink #code=ABC123 */
+export async function joinByCode(app, code) { if (!await ensureOnline(app)) return; try { await app.backend.joinLobby({ code }); app.enterLobby(); } catch (e) { toast(errorText(e), true); } }

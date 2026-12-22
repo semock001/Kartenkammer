@@ -1,0 +1,2511 @@
+[
+  {
+    "id": "skat",
+    "place": 1,
+    "name": {
+      "de": "Skat",
+      "en": "Skat"
+    },
+    "aka": [
+      "Einheitsskat"
+    ],
+    "category": "stich",
+    "players": [
+      3
+    ],
+    "cards": 32,
+    "deck": {
+      "de": "32 Blatt (7 bis Ass), französisch oder deutsch",
+      "en": "32 cards (7 to ace), French or German suits"
+    },
+    "difficulty": 4,
+    "minutes": 20,
+    "origin": {
+      "de": "Altenburg in Thüringen, frühes 19. Jahrhundert",
+      "en": "Altenburg in Thuringia, early 19th century"
+    },
+    "summary": {
+      "de": "Einer gegen zwei, und zwei verdeckte Karten können alles ändern.",
+      "en": "One against two, and two hidden cards can change everything."
+    },
+    "blurb": {
+      "de": "Drei Leute, 32 Karten und in jeder Runde dieselbe Frage: Traust du dich? Einer spielt allein, die beiden anderen halten dagegen.\n\n## Reizen\n\nJeder bekommt zehn Karten, zwei liegen als Skat verdeckt in der Mitte. Reihum bietet ihr Spielwerte, los geht es bei 18. Wer am höchsten geht, darf den Skat aufnehmen, legt zwei Karten ab und sagt das Spiel an.\n\n## Spielarten\n\n- **Farbspiel:** Die vier Buben und eine Farbe sind Trumpf.\n- **Grand:** Nur die Buben sind Trumpf.\n- **Null:** Es gibt keinen Trumpf, und der Alleinspieler darf keinen Stich machen.\n\n## Spielen\n\nDu musst bedienen, Trumpf gilt dabei als eigene Farbe. Kannst du nicht bedienen, ist jede Karte erlaubt. Bei Farbspiel und Grand braucht der Alleinspieler 61 der 120 Augen.\n\n## Wertung\n\nDer Grundwert (Karo 9, Herz 10, Pik 11, Kreuz 12, Grand 24) wird mit den Spielstufen malgenommen. Ein verlorenes Spiel zählt doppelt als Minus.",
+      "en": "Three people, 32 cards and the same question every round: do you dare? One player goes it alone while the other two team up.\n\n## Bidding\n\nEveryone gets ten cards, and two lie face down in the middle as the skat. You bid game values, starting at 18. The highest bidder may pick up the skat, puts two cards aside and names the game.\n\n## Games\n\n- **Suit game:** the four jacks and one suit are trumps.\n- **Grand:** only the jacks are trumps.\n- **Null:** there are no trumps, and the soloist must not win a single trick.\n\n## Play\n\nYou have to follow suit, and trumps count as a suit of their own. If you cannot follow, any card is allowed. In suit games and grand the soloist needs 61 of the 120 card points.\n\n## Scoring\n\nThe base value (diamonds 9, hearts 10, spades 11, clubs 12, grand 24) is multiplied by the game level. A lost game costs twice its value."
+    },
+    "effort": {
+      "size": "L",
+      "days": 12,
+      "rules": {
+        "de": "Reizen, Skataufnahme, Handspiel, Null mit eigener Kartenreihenfolge, Spitzen, Schneider, Schwarz, Kontra und Re, Überreizen. Viele Sonderfälle, die Tests brauchen."
+      },
+      "ai": {
+        "de": "Anspruchsvoll: Blattbewertung fürs Reizen, Drücken und ein Gegenspiel, in dem zwei Köpfe ohne Absprache zusammenarbeiten."
+      },
+      "ui": {
+        "de": "Reizknöpfe, zwei Karten zum Drücken auswählen, Ansagen in Gruppen, gut lesbare Abrechnung."
+      },
+      "needs": []
+    }
+  },
+  {
+    "id": "mau-mau",
+    "place": 2,
+    "name": {
+      "de": "Mau-Mau",
+      "en": "Mau-Mau"
+    },
+    "aka": [
+      "Tschau Sepp",
+      "Crazy Eights"
+    ],
+    "category": "ablegen",
+    "players": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "cards": 32,
+    "deck": {
+      "de": "32 Blatt (7 bis Ass), französisch oder deutsch",
+      "en": "32 cards (7 to ace), French or German suits"
+    },
+    "difficulty": 1,
+    "minutes": 8,
+    "summary": {
+      "de": "Karten loswerden, Sieben kontern und das letzte Wort nicht vergessen.",
+      "en": "Shed your cards, counter the sevens and never forget the magic word."
+    },
+    "blurb": {
+      "de": "Das Spiel, das fast jeder kennt und das überall ein bisschen anders geht. Hier stehen die verbreiteten Regeln.\n\n## Ziel\n\nWerde als Erster alle Karten los.\n\n## So läuft es\n\n1. Jeder bekommt fünf Karten. Eine Karte wird offen als Ablage hingelegt, der Rest ist der Stapel.\n2. Du legst eine Karte ab, die in Farbe oder Wert zur obersten passt.\n3. Kannst du nicht, ziehst du eine Karte. Passt sie, darfst du sie gleich legen.\n4. Bei der vorletzten Karte sagst du „Mau“.\n\n## Besondere Karten\n\n- **7:** Der Nächste zieht zwei Karten oder legt selbst eine Sieben. Dann sind es vier, sechs oder acht.\n- **8:** Der Nächste setzt aus.\n- **Bube:** Passt auf jede Karte außer auf einen Buben. Du wünschst dir eine Farbe.\n\n## Wertung\n\nWer fertig ist, gewinnt die Runde. Die anderen zählen ihre Restkarten als Minuspunkte, meist so: Bube 20, Ass 11, Zehn 10, König 4, Dame 3, die übrigen nach Zahl.",
+      "en": "Almost everyone in Germany knows this game, and every household plays it slightly differently. These are the common rules.\n\n## Goal\n\nBe the first to get rid of all your cards.\n\n## How it goes\n\n1. Everyone gets five cards. One card is turned up to start the pile, the rest form the stock.\n2. Play a card that matches the top one in suit or rank.\n3. If you cannot, draw a card. If it fits, you may play it straight away.\n4. Say \"Mau\" when you play your second-to-last card.\n\n## Special cards\n\n- **7:** the next player draws two cards or answers with another seven, which raises it to four, six or eight.\n- **8:** the next player misses a turn.\n- **Jack:** goes on anything except another jack. You name the suit to follow.\n\n## Scoring\n\nWhoever goes out wins the round. The others count what they still hold as penalty points, usually jack 20, ace 11, ten 10, king 4, queen 3 and all others at face value."
+    },
+    "effort": {
+      "size": "S",
+      "days": 2,
+      "rules": {
+        "de": "Wenige Regeln. Aufwand machen nur die Hausregeln als Optionen: Sieben stapeln, Bube auf Bube, Ziehen bis es passt."
+      },
+      "ai": {
+        "de": "Einfach. Die allgemeine KI reicht zum Start, wenn das Spiel determinize anbietet."
+      },
+      "ui": {
+        "de": "Ablage und Stapel sind vorhanden. Dazu kommt die Farbwahl nach dem Buben und das „Mau“ als Sprechblase."
+      },
+      "needs": []
+    }
+  },
+  {
+    "id": "romme",
+    "place": 3,
+    "name": {
+      "de": "Rommé",
+      "en": "Rummy"
+    },
+    "aka": [
+      "Rommee",
+      "Rummy"
+    ],
+    "category": "sammeln",
+    "players": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "cards": 110,
+    "deck": {
+      "de": "2 × 52 Blatt und 6 Joker",
+      "en": "2 × 52 cards plus 6 jokers"
+    },
+    "difficulty": 2,
+    "minutes": 30,
+    "summary": {
+      "de": "Sätze und Reihen sammeln, auslegen, anlegen und im richtigen Moment fertig sein.",
+      "en": "Collect sets and runs, lay them down and go out at the right moment."
+    },
+    "blurb": {
+      "de": "Ein Abend mit Rommé läuft fast von allein: ziehen, sortieren, ablegen und hoffen, dass die passende Karte kommt.\n\n## Ziel\n\nWerde als Erster alle Handkarten los, indem du Kombinationen auslegst.\n\n## Kombinationen\n\n- **Satz:** drei oder vier Karten mit gleichem Wert in verschiedenen Farben\n- **Reihe:** mindestens drei aufeinanderfolgende Karten einer Farbe\n\nJoker ersetzen jede Karte.\n\n## So läuft es\n\n1. Jeder bekommt 13 Karten.\n2. Du ziehst die oberste Karte vom Stapel oder vom Ablagestapel.\n3. Du darfst auslegen. Beim ersten Mal müssen deine Kombinationen zusammen mindestens 40 Punkte wert sein.\n4. Hast du schon ausgelegt, darfst du auch bei anderen anlegen und Joker gegen die echte Karte tauschen.\n5. Zum Schluss legst du eine Karte ab.\n\n## Wertung\n\nWer fertig ist, gewinnt die Runde. Die anderen bekommen Minuspunkte für ihre Handkarten: Bildkarten 10, Zahlen nach Wert, Ass 11, Joker 20. Die Mindestpunktzahl und das Tauschen der Joker unterscheiden sich je nach Runde.",
+      "en": "An evening of rummy almost runs itself: draw, sort, discard and hope the right card turns up.\n\n## Goal\n\nBe the first to empty your hand by laying down combinations.\n\n## Combinations\n\n- **Set:** three or four cards of the same rank in different suits\n- **Run:** at least three consecutive cards of one suit\n\nJokers replace any card.\n\n## How it goes\n\n1. Everyone gets 13 cards.\n2. Draw the top card of the stock or of the discard pile.\n3. You may lay down combinations. Your first ones must be worth at least 40 points in total.\n4. Once you are on the table, you may add to other players' combinations and swap a joker for the real card.\n5. End your turn by discarding one card.\n\n## Scoring\n\nWhoever goes out wins the round. The others get penalty points for the cards in hand: court cards 10, number cards at face value, ace 11, joker 20. These are the usual German rules. The opening minimum and joker swaps vary from table to table."
+    },
+    "effort": {
+      "size": "L",
+      "days": 9,
+      "rules": {
+        "de": "Gültige Kombinationen mit Jokern erkennen, Erstauslage berechnen, Anlegen und Jokertausch. Ass oben oder unten muss eindeutig geregelt sein."
+      },
+      "ai": {
+        "de": "Mittel: beste Zerlegung der Hand suchen, Ablage mit Blick auf die Auslagen der anderen wählen."
+      },
+      "ui": {
+        "de": "Hand mit 14 und mehr Karten sortieren, mehrere Karten zusammen auslegen, viele kleine Auslagen auf dem Handy lesbar halten."
+      },
+      "needs": [
+        "Mehrfachauswahl",
+        "Gruppen-Zone"
+      ]
+    }
+  },
+  {
+    "id": "solitaer",
+    "place": 4,
+    "name": {
+      "de": "Solitär (Klondike)",
+      "en": "Klondike Solitaire"
+    },
+    "aka": [
+      "Klondike",
+      "Patience"
+    ],
+    "category": "patience",
+    "players": [
+      1
+    ],
+    "cards": 52,
+    "deck": {
+      "de": "52 Blatt, französisch",
+      "en": "52 cards, French suits"
+    },
+    "difficulty": 2,
+    "minutes": 10,
+    "summary": {
+      "de": "Vier Farben, sieben Reihen und immer noch eine Runde.",
+      "en": "Four suits, seven columns and always one more game."
+    },
+    "blurb": {
+      "de": "Die bekannteste Patience der Welt. Du spielst allein gegen die Ordnung der Karten.\n\n## Ziel\n\nLege alle 52 Karten nach Farben sortiert auf vier Stapel, jeweils vom Ass bis zum König.\n\n## Aufbau\n\nEs gibt sieben Reihen. In der ersten liegt eine Karte, in der zweiten zwei, bis zur siebten mit sieben Karten. Nur die unterste Karte jeder Reihe ist offen. Die übrigen 24 Karten bilden den Stapel.\n\n## So läuft es\n\n- In den Reihen legst du absteigend und abwechselnd rot und schwarz an, zum Beispiel eine rote Neun auf eine schwarze Zehn.\n- Offene Folgen darfst du zusammen verschieben.\n- Wird eine verdeckte Karte frei, drehst du sie um.\n- Auf einen leeren Platz darf nur ein König oder eine Folge, die mit einem König beginnt.\n- Vom Stapel deckst du je nach Einstellung eine oder drei Karten auf. Nur die oberste ist spielbar.\n\n## Gewonnen\n\nDu hast gewonnen, wenn alle vier Farben vollständig sind. Nicht jede Ausgangslage lässt sich lösen. Mit einer Karte statt drei ist es deutlich leichter.",
+      "en": "The best-known patience in the world. It is just you against the order of the cards.\n\n## Goal\n\nMove all 52 cards onto four piles, one per suit, each running from ace to king.\n\n## Layout\n\nThere are seven columns. The first holds one card, the second two, and so on up to seven. Only the last card of each column is face up. The other 24 cards form the stock.\n\n## How it goes\n\n- Build down in the columns, alternating red and black, for example a red nine on a black ten.\n- Face-up sequences can be moved together.\n- When a face-down card is uncovered, turn it over.\n- Only a king, or a sequence starting with a king, may fill an empty column.\n- Turn up one or three cards from the stock, depending on your setting. Only the top one can be played.\n\n## Winning\n\nYou win when all four suits are complete. Not every deal can be solved. Turning one card at a time is much easier than turning three."
+    },
+    "effort": {
+      "size": "M",
+      "days": 5,
+      "rules": {
+        "de": "Einfach und gut prüfbar. Wer nur lösbare Ausgangslagen anbieten will, braucht zusätzlich ein Suchprogramm."
+      },
+      "ai": {
+        "de": "Keine Gegner. Sinnvoll sind ein Tippgeber und das automatische Ablegen am Ende."
+      },
+      "ui": {
+        "de": "Sieben lange Reihen auf schmalen Bildschirmen, ganze Folgen ziehen, Rücknahme. Diese Bausteine nützen danach allen Patiencen."
+      },
+      "needs": [
+        "Kaskaden-Zone",
+        "Kartenfolgen ziehen",
+        "Rückgängig",
+        "Einzelwertung"
+      ]
+    }
+  },
+  {
+    "id": "doppelkopf",
+    "place": 5,
+    "name": {
+      "de": "Doppelkopf",
+      "en": "Doppelkopf"
+    },
+    "aka": [
+      "Doko"
+    ],
+    "category": "stich",
+    "players": [
+      4
+    ],
+    "cards": 48,
+    "deck": {
+      "de": "2 × 24 Blatt (9 bis Ass)",
+      "en": "2 × 24 cards (9 to ace)"
+    },
+    "difficulty": 4,
+    "minutes": 25,
+    "origin": {
+      "de": "Deutschland, mit dem Schafkopf verwandt",
+      "en": "Germany, related to Schafkopf"
+    },
+    "summary": {
+      "de": "Zwei gegen zwei, nur weiß am Anfang niemand, wer zu wem gehört.",
+      "en": "Two against two, except that nobody knows who is with whom."
+    },
+    "blurb": {
+      "de": "Jede Karte gibt es zweimal, und dein Partner sitzt irgendwo am Tisch. Wer die beiden Kreuz-Damen hat, spielt zusammen, muss es aber nicht verraten.\n\n## Parteien\n\nDie beiden Spieler mit einer Kreuz-Dame sind **Re**, die anderen **Kontra**. Hat jemand beide, kann er eine Hochzeit ansagen und so einen Partner finden. Wer mag, spielt ein Solo.\n\n## Trumpf\n\nVon oben nach unten: Herz-Zehnen, alle Damen, alle Buben, dann Karo-Ass, Karo-Zehn, Karo-König und Karo-Neun. Alles andere sind Fehlfarben. Liegen zwei gleiche Karten im Stich, zählt die zuerst gespielte.\n\n## Spielen\n\nJeder hat zwölf Karten. Du musst bedienen, Trumpf gilt als eine Farbe. Im Spiel sind 240 Augen. Re gewinnt mit 121, Kontra mit 120.\n\n## Wertung\n\nDer Sieg zählt einen Punkt. Weitere Punkte gibt es für Ansagen, für hohe Siege und für Sonderpunkte:\n\n- **Fuchs:** ein gegnerisches Karo-Ass gefangen\n- **Doppelkopf:** ein Stich mit mindestens 40 Augen\n- **Karlchen:** letzter Stich mit dem Kreuz-Buben gewonnen",
+      "en": "Every card exists twice, and your partner is sitting somewhere at the table. The holders of the two queens of clubs play together, but they do not have to say so.\n\n## Teams\n\nThe two players holding a queen of clubs are **Re**, the others are **Kontra**. A player who holds both can announce a marriage to find a partner. Anyone may choose to play solo.\n\n## Trumps\n\nFrom the top: tens of hearts, all queens, all jacks, then ace, ten, king and nine of diamonds. Everything else is a plain suit. If two identical cards fall to a trick, the first one counts.\n\n## Play\n\nEveryone has twelve cards. You must follow suit; trumps are one suit. There are 240 card points. Re wins with 121, Kontra with 120.\n\n## Scoring\n\nA win is worth one point. There is more for announcements, for clear wins and for extras:\n\n- **Fox:** capturing an opponent's ace of diamonds\n- **Doppelkopf:** a trick worth 40 points or more\n- **Charlie:** winning the last trick with a jack of clubs"
+    },
+    "effort": {
+      "size": "XL",
+      "days": 14,
+      "rules": {
+        "de": "Doppelte Karten, geheime Parteien, Hochzeit, mehrere Soloarten, Ansagen mit Fristen, Sonderpunkte. Viele Hausregeln als Optionen."
+      },
+      "ai": {
+        "de": "Anspruchsvoll: Der Kopf muss schätzen, wer sein Partner ist, und darf sich selbst nicht vorschnell verraten."
+      },
+      "ui": {
+        "de": "Zwölf Handkarten, Ansagen auch außerhalb des eigenen Zugs, Anzeige der Parteien erst, wenn sie bekannt sind."
+      },
+      "needs": []
+    }
+  },
+  {
+    "id": "texas-holdem",
+    "place": 6,
+    "name": {
+      "de": "Poker (Texas Hold'em)",
+      "en": "Poker (Texas Hold'em)"
+    },
+    "aka": [
+      "Hold'em",
+      "Texas Hold'em"
+    ],
+    "category": "casino",
+    "players": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "cards": 52,
+    "deck": {
+      "de": "52 Blatt, französisch",
+      "en": "52 cards, French suits"
+    },
+    "difficulty": 3,
+    "minutes": 30,
+    "origin": {
+      "de": "Texas, 20. Jahrhundert",
+      "en": "Texas, 20th century"
+    },
+    "summary": {
+      "de": "Zwei eigene Karten, fünf für alle und ein Gesicht, das nichts verrät.",
+      "en": "Two cards of your own, five for everyone and a face that gives nothing away."
+    },
+    "blurb": {
+      "de": "Bei Poker gewinnt nicht immer das beste Blatt. Manchmal reicht es, dass alle anderen daran glauben. Gespielt wird hier nur mit Spielmünzen.\n\n## Ziel\n\nGewinne den Topf mit dem besten Blatt oder bringe alle anderen zum Aussteigen.\n\n## So läuft es\n\n1. Zwei Spieler setzen die Grundeinsätze, den Small Blind und den Big Blind.\n2. Jeder bekommt zwei verdeckte Karten, dann folgt die erste Setzrunde.\n3. In die Mitte kommen drei offene Karten, danach die vierte und die fünfte. Nach jedem Schritt wird gesetzt.\n4. Du kannst schieben, mitgehen, erhöhen oder aussteigen.\n5. Wer übrig ist, zeigt. Es zählt die beste Kombination aus fünf der sieben Karten.\n\n## Rangfolge\n\nRoyal Flush, Straight Flush, Vierling, Full House, Flush, Straße, Drilling, zwei Paare, ein Paar, höchste Karte.\n\n## Gut zu wissen\n\nBei gleichem Blatt wird der Topf geteilt. Geht jemand mit allen Münzen mit, kann er nur den Teil des Topfs gewinnen, den er mitbezahlt hat.",
+      "en": "In poker the best hand does not always win. Sometimes it is enough that everyone else believes in it. Here you only play with toy coins.\n\n## Goal\n\nWin the pot with the best hand, or make everyone else fold.\n\n## How it goes\n\n1. Two players post the forced bets, the small blind and the big blind.\n2. Everyone gets two face-down cards, followed by the first betting round.\n3. Three open cards go to the middle, then a fourth and a fifth. There is a betting round after each step.\n4. You can check, call, raise or fold.\n5. Those still in show their cards. The best five out of seven count.\n\n## Ranking\n\nRoyal flush, straight flush, four of a kind, full house, flush, straight, three of a kind, two pairs, one pair, high card.\n\n## Good to know\n\nEqual hands split the pot. A player who goes all in can only win the part of the pot they have matched."
+    },
+    "effort": {
+      "size": "L",
+      "days": 10,
+      "rules": {
+        "de": "Handvergleich ist überschaubar. Aufwendig sind Setzrunden, Nebentöpfe, Mindest-Erhöhungen und das Ausscheiden."
+      },
+      "ai": {
+        "de": "Schwierig: Gewinnchancen lassen sich ausrechnen, glaubwürdiges Bluffen und das Lesen der Gegner nicht so leicht."
+      },
+      "ui": {
+        "de": "Münzstapel vor jedem Platz, Topf in der Mitte, Auswahl der Einsatzhöhe mit Maus und Finger. Hinweis auf Spielgeld ohne Wert."
+      },
+      "needs": [
+        "Einsätze"
+      ]
+    }
+  },
+  {
+    "id": "schafkopf",
+    "place": 7,
+    "name": {
+      "de": "Schafkopf",
+      "en": "Schafkopf"
+    },
+    "aka": [
+      "Schafkopfen",
+      "Bayerischer Schafkopf"
+    ],
+    "category": "stich",
+    "players": [
+      4
+    ],
+    "cards": 32,
+    "deck": {
+      "de": "32 Blatt (7 bis Ass), bayerisches Bild",
+      "en": "32 cards (7 to ace), German suits"
+    },
+    "difficulty": 4,
+    "minutes": 20,
+    "origin": {
+      "de": "Bayern",
+      "en": "Bavaria"
+    },
+    "summary": {
+      "de": "Ruf ein Ass und finde heraus, wer es in der Hand hält.",
+      "en": "Call an ace and find out who is holding it."
+    },
+    "blurb": {
+      "de": "In bayerischen Wirtshäusern ist Schafkopf fast eine Muttersprache. Du spielst mit einem heimlichen Partner oder allein gegen drei.\n\n## Karten\n\nJeder bekommt acht Karten. Im Rufspiel sind Trumpf: die vier Ober, dann die vier Unter, jeweils in der Folge Eichel, Gras, Herz, Schellen, danach das restliche Herz.\n\n## Spielarten\n\n- **Rufspiel:** Der Spieler ruft ein Ass, das er nicht hat, aber nicht das Herz-Ass. Er braucht eine Karte dieser Farbe. Wer das Ass hält, ist sein Partner.\n- **Wenz:** Nur die vier Unter sind Trumpf, einer gegen drei.\n- **Solo:** Wie im Rufspiel, aber mit frei gewählter Trumpffarbe und allein.\n\n## Spielen\n\nDu musst bedienen, Trumpf zählt als eigene Farbe. Wird die gerufene Farbe zum ersten Mal ausgespielt, muss das Ass fallen.\n\n## Wertung\n\nDie Spielerpartei braucht 61 von 120 Augen, den Gegnern reichen 60. Extra zählen **Schneider**, **Schwarz** und **Laufende**, also eine lückenlose Reihe der höchsten Trümpfe.",
+      "en": "In Bavarian inns Schafkopf is almost a mother tongue. You play with a secret partner, or alone against three.\n\n## Cards\n\nEveryone gets eight cards. In the basic game the trumps are the four Obers, then the four Unters, each in the order acorns, leaves, hearts, bells, followed by the remaining hearts.\n\n## Contracts\n\n- **Rufspiel:** the declarer calls an ace they do not hold, never the ace of hearts. They need a card of that suit. Whoever holds the ace is their partner.\n- **Wenz:** only the four Unters are trumps, one against three.\n- **Solo:** as in the basic game, but alone and with a trump suit of your choice.\n\n## Play\n\nYou must follow suit, and trumps are a suit of their own. The first time the called suit is led, the ace has to be played.\n\n## Scoring\n\nThe declarer's side needs 61 of 120 card points, the opponents only 60. There are extras for **Schneider**, **Schwarz** and **runners**, an unbroken row of top trumps."
+    },
+    "effort": {
+      "size": "L",
+      "days": 10,
+      "rules": {
+        "de": "Rufspiel mit Sonderregeln fürs gerufene Ass, Davonlaufen, Wenz, Solo, Laufende, Stoß. Kurze Karte mit 24 Blatt als Option."
+      },
+      "ai": {
+        "de": "Anspruchsvoll, aber gut aus Skat und Doppelkopf ableitbar: verdeckte Partnerschaft und Trumpfzählung."
+      },
+      "ui": {
+        "de": "Kommt mit den vorhandenen Bausteinen aus. Bayerische Farbnamen müssen aus dem Kartenset übernommen werden."
+      },
+      "needs": []
+    }
+  },
+  {
+    "id": "canasta",
+    "place": 8,
+    "name": {
+      "de": "Canasta",
+      "en": "Canasta"
+    },
+    "aka": [],
+    "category": "sammeln",
+    "players": [
+      2,
+      3,
+      4
+    ],
+    "cards": 108,
+    "deck": {
+      "de": "2 × 52 Blatt und 4 Joker",
+      "en": "2 × 52 cards plus 4 jokers"
+    },
+    "difficulty": 3,
+    "minutes": 60,
+    "origin": {
+      "de": "Uruguay, 1939",
+      "en": "Uruguay, 1939"
+    },
+    "summary": {
+      "de": "Sieben gleiche Karten, zwei Teams und ein Ablagestapel, den alle haben wollen.",
+      "en": "Seven of a kind, two teams and a discard pile that everybody wants."
+    },
+    "blurb": {
+      "de": "Canasta heißt Korb, und genau darum geht es: gemeinsam mit deinem Partner große Körbe aus gleichen Karten füllen.\n\n## Ziel\n\nErreicht zuerst 5000 Punkte. Zu viert spielt ihr in zwei Teams mit je elf Karten.\n\n## Meldungen\n\n- Eine Meldung besteht aus mindestens drei Karten mit gleichem Wert.\n- Joker und Zweien sind wild. In jeder Meldung müssen mindestens zwei echte Karten liegen und höchstens drei wilde.\n- Sieben Karten ergeben ein **Canasta**: ohne wilde Karten 500 Punkte, mit wilden 300.\n\n## So läuft es\n\n1. Zieh eine Karte oder nimm den ganzen Ablagestapel, wenn du die oberste Karte sofort melden kannst.\n2. Melde, wenn du willst. Die erste Meldung braucht je nach Punktestand 50, 90 oder 120 Punkte.\n3. Leg eine Karte ab.\n\n## Dreien\n\nRote Dreien legst du sofort aus, sie bringen je 100 Punkte. Schwarze Dreien sperren den Ablagestapel für den Nächsten.\n\n## Schluss\n\nAusmachen darf nur, wessen Team mindestens ein Canasta hat. Das bringt 100 Punkte extra.",
+      "en": "Canasta means basket, and that is the whole idea: fill big baskets of matching cards together with your partner.\n\n## Goal\n\nBe the first side to reach 5000 points. Four players form two teams with eleven cards each.\n\n## Melds\n\n- A meld is three or more cards of the same rank.\n- Jokers and twos are wild. Every meld needs at least two natural cards and may hold no more than three wild ones.\n- Seven cards make a **canasta**: 500 points without wild cards, 300 with them.\n\n## How it goes\n\n1. Draw a card, or take the whole discard pile if you can meld its top card at once.\n2. Meld if you like. Your side's first meld needs 50, 90 or 120 points, depending on your score.\n3. Discard one card.\n\n## Threes\n\nRed threes are laid out at once and are worth 100 points each. Black threes block the discard pile for the next player.\n\n## Going out\n\nOnly a side with at least one canasta may go out. Doing so earns 100 extra points."
+    },
+    "effort": {
+      "size": "L",
+      "days": 11,
+      "rules": {
+        "de": "Viele Einzelheiten: eingefrorener Stapel, Erstmeldung nach Punktestand, rote und schwarze Dreien, verdecktes Ausmachen, Varianten zu zweit und zu dritt."
+      },
+      "ai": {
+        "de": "Mittel bis schwer: Entscheidung über den Ablagestapel, Rücksicht auf das Team, richtiger Zeitpunkt zum Ausmachen."
+      },
+      "ui": {
+        "de": "Große Hände, zwei Teamauslagen, mehrere Karten in einem Zug. Baut auf den Bausteinen von Rommé auf."
+      },
+      "needs": [
+        "Mehrfachauswahl",
+        "Gruppen-Zone",
+        "Punktziel"
+      ]
+    }
+  },
+  {
+    "id": "schwimmen",
+    "place": 9,
+    "name": {
+      "de": "Schwimmen",
+      "en": "Thirty-One (Schwimmen)"
+    },
+    "aka": [
+      "Einunddreißig",
+      "Schnauz",
+      "Knack"
+    ],
+    "category": "sammeln",
+    "players": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "cards": 32,
+    "deck": {
+      "de": "32 Blatt (7 bis Ass), französisch oder deutsch",
+      "en": "32 cards (7 to ace), French or German suits"
+    },
+    "difficulty": 1,
+    "minutes": 15,
+    "origin": {
+      "de": "Deutschsprachiger Raum",
+      "en": "German-speaking countries"
+    },
+    "summary": {
+      "de": "Drei Karten, drei Leben und die Kunst, rechtzeitig zuzumachen.",
+      "en": "Three cards, three lives and the art of closing in time."
+    },
+    "blurb": {
+      "de": "Schwimmen passt in jede Pause. Du tauschst dich an 31 heran und hoffst, dass jemand anders untergeht.\n\n## Ziel\n\nHab am Ende der Runde nicht das schlechteste Blatt. Wer das hat, verliert eines von drei Leben.\n\n## So läuft es\n\n1. Jeder hat drei Karten auf der Hand, drei weitere liegen offen in der Mitte.\n2. Bist du dran, tauschst du **eine** Karte oder **alle drei** mit der Mitte oder du schiebst.\n3. Schieben alle nacheinander, kommen drei neue Karten in die Mitte.\n4. Bist du zufrieden, machst du zu. Danach ist jeder andere noch einmal dran, dann wird aufgedeckt.\n\n## Was zählt\n\n- Es zählen nur Karten **einer Farbe**: Ass 11, Zehn und Bilder 10, sonst der Zahlenwert.\n- Drei Karten mit gleichem Wert zählen 30,5.\n- **31** (Ass und zwei Zehnerkarten einer Farbe) und **Feuer** (drei Asse) zeigst du sofort. Die Runde ist dann vorbei.\n\n## Schwimmen\n\nHast du kein Leben mehr, schwimmst du und darfst weiterspielen. Beim nächsten Verlust bist du draußen. Der Letzte gewinnt.",
+      "en": "Schwimmen fits into any break. You swap your way towards 31 and hope that somebody else goes under.\n\n## Goal\n\nDo not hold the worst hand at the end of the round. Whoever does loses one of three lives.\n\n## How it goes\n\n1. Everyone holds three cards, and three more lie face up in the middle.\n2. On your turn swap **one** card or **all three** with the middle, or pass.\n3. If everybody passes in a row, three new cards go to the middle.\n4. When you are happy, close the round. The others get one more turn, then hands are shown.\n\n## What counts\n\n- Only cards of **one suit** count: ace 11, tens and court cards 10, others at face value.\n- Three of a kind is worth 30.5.\n- **31** (an ace and two ten-point cards of one suit) and **fire** (three aces) are shown at once and end the round.\n\n## Swimming\n\nWith no lives left you are swimming and may keep playing. Lose once more and you are out. The last player left wins."
+    },
+    "effort": {
+      "size": "S",
+      "days": 3,
+      "rules": {
+        "de": "Kurz und eindeutig. Zu regeln sind die Startkarten des Gebers, Gleichstand und die Variante mit 32 Punkten für Feuer."
+      },
+      "ai": {
+        "de": "Einfach: erwarteten Wert der Tauschmöglichkeiten schätzen und einen Zeitpunkt zum Zumachen wählen."
+      },
+      "ui": {
+        "de": "Eine Karte tauschen heißt zwei Karten antippen. Leben als Marken am Platz zeigen, bis zu acht Plätze unterbringen."
+      },
+      "needs": []
+    }
+  },
+  {
+    "id": "blackjack",
+    "place": 10,
+    "name": {
+      "de": "Blackjack",
+      "en": "Blackjack"
+    },
+    "aka": [
+      "Black Jack"
+    ],
+    "category": "casino",
+    "players": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "cards": 312,
+    "deck": {
+      "de": "6 × 52 Blatt",
+      "en": "6 × 52 cards"
+    },
+    "difficulty": 2,
+    "minutes": 10,
+    "origin": {
+      "de": "Nachfahre des französischen Vingt-et-un",
+      "en": "Descended from the French game vingt-et-un"
+    },
+    "summary": {
+      "de": "Näher an 21 als die Bank, aber keinen Punkt darüber.",
+      "en": "Closer to 21 than the dealer, but not a single point over."
+    },
+    "blurb": {
+      "de": "Eine Karte noch? Bei Blackjack stellst du dir diese Frage in jeder Runde. Gegner ist immer die Bank, nie der Nachbar. Eingesetzt werden nur Spielmünzen.\n\n## Ziel\n\nKomm näher an 21 heran als die Bank, ohne darüber zu gehen.\n\n## Kartenwerte\n\n- Ass 1 oder 11\n- König, Dame, Bube 10\n- Zahlenkarten nach Wert\n\n## So läuft es\n\n1. Du setzt und bekommst zwei offene Karten. Die Bank zeigt eine Karte.\n2. Du nimmst weitere Karten oder bleibst stehen.\n3. **Verdoppeln:** Du verdoppelst den Einsatz und bekommst genau eine Karte.\n4. **Teilen:** Aus zwei Karten mit gleichem Wert machst du zwei Blätter mit eigenem Einsatz.\n5. Zum Schluss zieht die Bank. Bis 16 muss sie ziehen, ab 17 bleibt sie stehen.\n\n## Auszahlung\n\nBei einem Sieg bekommst du deinen Einsatz noch einmal dazu. Ass und Zehnerwert mit den ersten beiden Karten sind ein Blackjack und zahlen 3 zu 2. Bei Gleichstand behältst du den Einsatz.",
+      "en": "One more card? Blackjack asks you that in every round. Your opponent is always the dealer, never your neighbour. You only bet toy coins.\n\n## Goal\n\nGet closer to 21 than the dealer without going over.\n\n## Card values\n\n- Ace 1 or 11\n- King, queen, jack 10\n- Number cards at face value\n\n## How it goes\n\n1. Place your bet and receive two open cards. The dealer shows one card.\n2. Take more cards or stand.\n3. **Double:** double your bet and receive exactly one more card.\n4. **Split:** turn two cards of equal value into two hands, each with its own bet.\n5. The dealer plays last, drawing up to 16 and standing on 17 or more.\n\n## Payout\n\nA win pays the same amount as your bet. An ace and a ten-point card as your first two cards are a blackjack, which pays 3 to 2. In a tie you keep your bet."
+    },
+    "effort": {
+      "size": "M",
+      "days": 4,
+      "rules": {
+        "de": "Klein. Zu klären sind Teilen, Verdoppeln nach dem Teilen und das Mischen der sechs Blätter."
+      },
+      "ai": {
+        "de": "Einfach: Für Mitspieler gibt es eine bekannte Grundstrategie, die Bank folgt festen Regeln."
+      },
+      "ui": {
+        "de": "Einsatz mit Münzen legen, geteilte Blätter nebeneinander zeigen. Die Bank ist kein Sitz und braucht eine eigene Zone."
+      },
+      "needs": [
+        "Einsätze"
+      ]
+    }
+  },
+  {
+    "id": "praesident",
+    "place": 11,
+    "name": {
+      "de": "Präsident",
+      "en": "President"
+    },
+    "aka": [
+      "Bettler",
+      "Kapitalismus"
+    ],
+    "category": "ablegen",
+    "players": [
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "cards": 52,
+    "deck": {
+      "de": "52 Blatt, französisch",
+      "en": "52 cards, French suits"
+    },
+    "difficulty": 2,
+    "minutes": 15,
+    "summary": {
+      "de": "Heute Präsident, morgen Schlusslicht. Die Rangordnung entscheidet den Kartentausch.",
+      "en": "President today, bottom of the pile tomorrow. Your rank decides who swaps cards."
+    },
+    "blurb": {
+      "de": "Wer oben ist, bekommt gute Karten geschenkt. Wer unten ist, muss sie hergeben. Gerecht ist das nicht, aber es macht Spaß.\n\n## Ziel\n\nWerde deine Karten möglichst früh los. Die Reihenfolge bestimmt den Rang der nächsten Runde.\n\n## So läuft es\n\n1. Alle Karten werden verteilt. Die Drei ist am niedrigsten, die Zwei am höchsten.\n2. Wer beginnt, legt eine Karte oder mehrere mit gleichem Wert.\n3. Die anderen legen dieselbe Anzahl mit höherem Wert oder passen.\n4. Kommt niemand mehr darüber, beginnt der Letzte, der gelegt hat, mit neuen Karten.\n\n## Der Tausch\n\nVor der nächsten Runde gibt der Letzte dem Präsidenten seine zwei besten Karten und bekommt dafür zwei beliebige zurück. Der Vorletzte und der Vizepräsident tauschen je eine Karte.\n\n## Wertung\n\nDer Erste ist Präsident und bekommt die meisten Punkte, der Letzte geht leer aus. Wer neu beginnt und ob vier gleiche Karten den Stapel abräumen, regelt jede Runde für sich.",
+      "en": "Those at the top are handed good cards. Those at the bottom have to give them away. It is not fair, but it is fun.\n\n## Goal\n\nGet rid of your cards as early as you can. The finishing order sets the ranks for the next round.\n\n## How it goes\n\n1. All cards are dealt. Threes are lowest, twos are highest.\n2. The leader plays one card, or several of the same rank.\n3. Everyone else plays the same number of cards with a higher rank, or passes.\n4. When nobody can go higher, the last person who played starts afresh.\n\n## The swap\n\nBefore the next round, last place hands the president their two best cards and gets any two in return. Second-to-last and vice president swap one card each.\n\n## Scoring\n\nFirst place is president and scores the most points, last place gets nothing. Who leads the next round, and whether four of a kind clears the pile, differs from table to table."
+    },
+    "effort": {
+      "size": "M",
+      "days": 4,
+      "rules": {
+        "de": "Überschaubar. Der Kartentausch zwischen den Runden läuft über den Übertrag (carry). Hausregeln als Schalter."
+      },
+      "ai": {
+        "de": "Mittel: Die Hand in möglichst wenige Züge zerlegen und hohe Karten zum richtigen Zeitpunkt ausgeben."
+      },
+      "ui": {
+        "de": "Paare und Drillinge mit einem Tipp legen, Rang am Platz zeigen."
+      },
+      "needs": [
+        "Mehrfachauswahl"
+      ]
+    }
+  },
+  {
+    "id": "offiziersskat",
+    "place": 12,
+    "name": {
+      "de": "Bauernskat",
+      "en": "Officers' Skat"
+    },
+    "aka": [
+      "Offiziersskat",
+      "Skat zu zweit"
+    ],
+    "category": "stich",
+    "players": [
+      2
+    ],
+    "cards": 32,
+    "deck": {
+      "de": "32 Blatt (7 bis Ass), französisch oder deutsch",
+      "en": "32 cards (7 to ace), French or German suits"
+    },
+    "difficulty": 2,
+    "minutes": 8,
+    "summary": {
+      "de": "Skat für zwei, die Hälfte des Blatts liegt offen auf dem Tisch.",
+      "en": "Skat for two with half the cards face up on the table."
+    },
+    "blurb": {
+      "de": "Zwei Leute, 32 Karten, und die Hälfte davon liegt offen. Du siehst, was dein Gegenüber spielen kann, aber nicht, was darunter wartet.\n\n## Ziel\n\nHole in 16 Stichen mehr als die Hälfte der 120 Augen. Wer Trumpf angesagt hat, braucht 61.\n\n## So läuft es\n\n1. Jeder hat acht Plätze mit je zwei Karten: unten verdeckt, oben offen.\n2. Der Ansager sieht zuerst nur einen Teil seiner offenen Karten und wählt Trumpf: eine Farbe oder Grand.\n3. Dann werden alle oberen Karten aufgedeckt, und der Ansager spielt aus.\n4. Du musst bedienen, wenn du die Farbe offen liegen hast. Verdeckte Karten zählen nicht.\n5. Ist eine Karte gespielt, wird die darunter aufgedeckt.\n\n## Reihenfolge\n\nDie vier Buben sind die höchsten Trümpfe: Kreuz, Pik, Herz, Karo. Danach und in allen anderen Farben gilt Ass, Zehn, König, Dame, 9, 8, 7.\n\n## Wertung\n\nGerechnet wird wie beim Skat: Grundwert mal Spielstufen. Wer angesagt hat und verliert, bekommt den doppelten Wert abgezogen.",
+      "en": "Two people, 32 cards, and half of them lie face up. You see what the other side can play, but not what is waiting underneath.\n\n## Goal\n\nWin more than half of the 120 card points over 16 tricks. The player who chose trumps needs 61.\n\n## How it goes\n\n1. Each player has eight spots with two cards: one face down, one face up on top.\n2. The declarer first sees only some of their open cards and chooses trumps: a suit or grand.\n3. Then all top cards are turned up and the declarer leads.\n4. You must follow suit if you have it face up. Hidden cards do not count.\n5. Once a card has been played, the one underneath is turned up.\n\n## Card order\n\nThe four jacks are the highest trumps: clubs, spades, hearts, diamonds. After them, and in every other suit, the order is ace, ten, king, queen, 9, 8, 7.\n\n## Scoring\n\nIt works as in Skat: base value times game level. A declarer who loses has twice the value deducted."
+    },
+    "effort": {
+      "size": "M",
+      "days": 5,
+      "rules": {
+        "de": "Kleiner Regelkern, dazu Kontra und Re, Schneider, Schwarz und Buben, die erst im Lauf des Spiels auftauchen."
+      },
+      "ai": {
+        "de": "Gut machbar: Die Hälfte der Karten ist bekannt, der Rest lässt sich in Stichproben durchrechnen."
+      },
+      "ui": {
+        "de": "Zwei Raster mit je acht Plätzen und Karten, die unter anderen liegen. Dafür gibt es die Zone „grid“."
+      },
+      "needs": []
+    }
+  },
+  {
+    "id": "schwarzer-peter",
+    "place": 13,
+    "name": {
+      "de": "Schwarzer Peter",
+      "en": "Old Maid (Black Peter)"
+    },
+    "aka": [
+      "Old Maid",
+      "Black Peter"
+    ],
+    "category": "familie",
+    "players": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "cards": 31,
+    "deck": {
+      "de": "32 Blatt ohne den Kreuz-Buben",
+      "en": "32 cards without the jack of clubs"
+    },
+    "difficulty": 1,
+    "minutes": 10,
+    "summary": {
+      "de": "Paare ablegen und bloß nicht auf dem Pik-Buben sitzen bleiben.",
+      "en": "Discard your pairs and do not get stuck with the jack of spades."
+    },
+    "blurb": {
+      "de": "Ein Bube hat keinen Partner, und keiner will ihn haben. Das reicht für viel Gelächter, auch mit kleinen Kindern.\n\n## Vorbereitung\n\nDer Kreuz-Bube kommt aus dem Spiel. Damit bleibt der Pik-Bube allein: Er ist der Schwarze Peter. Alle 31 Karten werden verteilt. Es macht nichts, wenn manche eine Karte mehr haben.\n\n## So läuft es\n\n1. Alle legen ihre Paare offen ab. Ein Paar sind zwei Karten mit gleichem Wert und gleicher Farbe, also zwei rote oder zwei schwarze.\n2. Bist du an der Reihe, ziehst du verdeckt eine Karte aus der Hand deines Nachbarn.\n3. Passt sie zu einer deiner Karten, legst du das Paar ab.\n4. Dann zieht der Nächste bei dir.\n5. Wer keine Karten mehr hat, ist in Sicherheit.\n\n## Ende\n\nSind alle Paare abgelegt, bleibt nur noch eine Karte übrig. Wer den Schwarzen Peter hält, hat verloren.\n\n## Tipp\n\nMisch deine Karten, bevor jemand bei dir zieht, und achte auf Gesichter. Mehr Taktik gibt es nicht.",
+      "en": "One jack has no partner, and nobody wants him. That is enough for plenty of laughter, even with small children.\n\n## Setting up\n\nThe jack of clubs is taken out. That leaves the jack of spades on his own: he is Black Peter. All 31 cards are dealt. It does not matter if some players have one more than others.\n\n## How it goes\n\n1. Everyone puts their pairs face up on the table. A pair is two cards of the same rank and colour, so two red ones or two black ones.\n2. On your turn, draw one hidden card from your neighbour's hand.\n3. If it matches one of yours, discard the pair.\n4. Then the next player draws from you.\n5. Once you have no cards left, you are safe.\n\n## The end\n\nWhen all pairs are gone, a single card remains. Whoever holds Black Peter has lost.\n\n## Tip\n\nShuffle your hand before somebody draws from it, and watch the faces around you. That is all the strategy there is."
+    },
+    "effort": {
+      "size": "S",
+      "days": 2,
+      "rules": {
+        "de": "Sehr wenige Regeln. Die gezogene Karte darf nur der ziehende und der abgebende Spieler sehen."
+      },
+      "ai": {
+        "de": "Kaum nötig, das Ziehen ist Zufall. Reizvoll sind passende Sprüche der Figuren."
+      },
+      "ui": {
+        "de": "Beim Nachbarn eine verdeckte Karte antippen. Paare können von selbst abgelegt werden."
+      },
+      "needs": []
+    }
+  },
+  {
+    "id": "spider",
+    "place": 14,
+    "name": {
+      "de": "Spider",
+      "en": "Spider Solitaire"
+    },
+    "aka": [
+      "Spider Solitaire",
+      "Spider Solitär"
+    ],
+    "category": "patience",
+    "players": [
+      1
+    ],
+    "cards": 104,
+    "deck": {
+      "de": "2 × 52 Blatt",
+      "en": "2 × 52 cards"
+    },
+    "difficulty": 3,
+    "minutes": 15,
+    "summary": {
+      "de": "Zehn Reihen, 104 Karten und ein Netz, das du selbst entwirren musst.",
+      "en": "Ten columns, 104 cards and a web you have to untangle yourself."
+    },
+    "blurb": {
+      "de": "Spider sieht anfangs harmlos aus. Dann kommen zehn neue Karten auf einmal, und das Netz zieht sich zu.\n\n## Ziel\n\nBilde acht vollständige Folgen vom König bis zum Ass in einer Farbe. Jede fertige Folge verschwindet vom Tisch.\n\n## Aufbau\n\n54 Karten liegen in zehn Reihen, nur die unterste ist jeweils offen. Die übrigen 50 Karten bilden den Vorrat.\n\n## So läuft es\n\n- Du legst absteigend an, die Farbe ist dabei egal. Eine Sechs passt auf jede Sieben.\n- Mehrere Karten zusammen bewegst du nur, wenn sie eine absteigende Folge **derselben Farbe** bilden.\n- Wird eine verdeckte Karte frei, drehst du sie um.\n- In eine leere Reihe darf jede Karte.\n- Kommst du nicht weiter, gibst du aus dem Vorrat auf jede Reihe eine neue Karte. Dafür darf keine Reihe leer sein.\n\n## Schwierigkeit\n\nMit nur einer Farbe gelingt fast jedes Spiel. Mit zwei Farben wird es anspruchsvoll, mit allen vier ist Spider eine der schwersten bekannten Patiencen.",
+      "en": "Spider looks harmless at first. Then ten new cards arrive at once and the web tightens.\n\n## Goal\n\nBuild eight complete sequences from king to ace in a single suit. Each finished sequence leaves the table.\n\n## Layout\n\n54 cards lie in ten columns, with only the last card of each face up. The other 50 form the stock.\n\n## How it goes\n\n- Build downwards, regardless of suit. A six goes on any seven.\n- You may only move several cards together if they form a descending sequence of **the same suit**.\n- When a face-down card is uncovered, turn it over.\n- Any card may go into an empty column.\n- When you are stuck, deal one new card from the stock onto every column. No column may be empty when you do.\n\n## Difficulty\n\nWith a single suit almost every game can be won. Two suits are a real challenge, and with all four Spider is one of the hardest popular patiences around."
+    },
+    "effort": {
+      "size": "S",
+      "days": 3,
+      "rules": {
+        "de": "Kurz. Die Farbzahl (eine, zwei, vier) ist eine Option. Setzt die Patience-Bausteine aus Klondike voraus, sonst kommen etwa drei Tage dazu."
+      },
+      "ai": {
+        "de": "Keine Gegner. Ein Tippgeber, der sinnvolle Züge vorschlägt, reicht."
+      },
+      "ui": {
+        "de": "Zehn Reihen sind auf dem Handy eng: Karten müssen stark überlappen, bei langen Reihen noch stärker."
+      },
+      "needs": [
+        "Kaskaden-Zone",
+        "Kartenfolgen ziehen",
+        "Rückgängig",
+        "Einzelwertung"
+      ]
+    }
+  },
+  {
+    "id": "bridge",
+    "place": 15,
+    "name": {
+      "de": "Bridge",
+      "en": "Contract Bridge"
+    },
+    "aka": [
+      "Kontrakt-Bridge"
+    ],
+    "category": "stich",
+    "players": [
+      4
+    ],
+    "cards": 52,
+    "deck": {
+      "de": "52 Blatt, französisch",
+      "en": "52 cards, French suits"
+    },
+    "difficulty": 5,
+    "minutes": 30,
+    "origin": {
+      "de": "USA, 1925, aus dem Whist hervorgegangen",
+      "en": "USA, 1925, developed from whist"
+    },
+    "summary": {
+      "de": "Erst mit dem Partner eine Sprache finden, dann jeden Stich verdienen.",
+      "en": "First find a language with your partner, then earn every trick."
+    },
+    "blurb": {
+      "de": "Bridge ist zwei Spiele in einem: eine Unterhaltung aus Geboten und danach ein genauer Kampf um jeden Stich.\n\n## Teams\n\nVier Spieler, die Gegenüber sind Partner. Jeder hat 13 Karten, das Ass ist hoch.\n\n## Reizung\n\nEin Gebot nennt eine Zahl von 1 bis 7 und eine Farbe oder „Sans Atout“ (ohne Trumpf). Die Zahl meint die Stiche über sechs. Ein Gebot von „4 Pik“ verspricht also zehn Stiche mit Pik als Trumpf. Jedes neue Gebot muss höher sein. Die Rangfolge ist Treff, Karo, Coeur, Pik, Sans Atout.\n\n## Spiel\n\n1. Aus dem höchsten Gebot wird der Kontrakt. Wer seine Farbe für das Team zuerst genannt hat, ist Alleinspieler.\n2. Links von ihm wird ausgespielt.\n3. Danach legt der Partner sein Blatt offen hin. Der Alleinspieler führt beide Hände.\n4. Bedienen ist Pflicht, Trumpfen nicht.\n\n## Wertung\n\nJe Stich über sechs zählen Treff und Karo 20 Punkte, Coeur und Pik 30, Sans Atout 40 für den ersten und 30 für jeden weiteren. Ab 100 Punkten gibt es einen hohen Bonus. Wer den Kontrakt verfehlt, schenkt den Gegnern Punkte.",
+      "en": "Bridge is two games in one: a conversation made of bids, followed by a precise fight for every trick.\n\n## Partners\n\nPartners face each other. Everyone holds 13 cards; aces are high.\n\n## The auction\n\nA bid names a number from 1 to 7 and a suit or no trumps. The number means tricks above six, so \"4 spades\" promises ten tricks with spades as trumps. Every new bid must be higher. The ranking is clubs, diamonds, hearts, spades, no trumps.\n\n## Play\n\n1. The highest bid becomes the contract. Whoever on that side named the suit first is the declarer.\n2. The player to the declarer's left leads.\n3. The declarer's partner lays their hand open, and the declarer plays both.\n4. You must follow suit, but you never have to trump.\n\n## Scoring\n\nEach trick above six scores 20 in clubs or diamonds and 30 in hearts or spades. No trumps scores 40 for the first, then 30 each. From 100 points there is a large bonus. If the contract fails, the other side scores."
+    },
+    "effort": {
+      "size": "XL",
+      "days": 20,
+      "rules": {
+        "de": "Spielregeln einfach, Reizung mit Kontra und Rekontra sowie die Abrechnung mit Gefahrenlage umfangreich."
+      },
+      "ai": {
+        "de": "Sehr schwer: Die Gebote müssen nach einem gemeinsamen System gewählt und verstanden werden. Das Ausspielen ist mit Stichproben beherrschbar."
+      },
+      "ui": {
+        "de": "Bietkasten mit 35 Geboten, Verlauf der Reizung, offene Hand des Partners, die ein anderer spielt. Erklärung der Gebote für Einsteiger."
+      },
+      "needs": [
+        "Bietkasten"
+      ]
+    }
+  },
+  {
+    "id": "jass",
+    "place": 16,
+    "name": {
+      "de": "Jass (Schieber)",
+      "en": "Jass (Schieber)"
+    },
+    "aka": [
+      "Schieber",
+      "Schieberjass"
+    ],
+    "category": "stich",
+    "players": [
+      4
+    ],
+    "cards": 36,
+    "deck": {
+      "de": "36 Blatt (6 bis Ass), französisch oder deutschschweizerisch",
+      "en": "36 cards (6 to ace), French or Swiss German suits"
+    },
+    "difficulty": 4,
+    "minutes": 30,
+    "origin": {
+      "de": "Schweiz, seit dem 18. Jahrhundert",
+      "en": "Switzerland, since the 18th century"
+    },
+    "summary": {
+      "de": "Das Schweizer Nationalspiel: Trumpf wählen oder zum Partner schieben.",
+      "en": "The Swiss national game: choose trumps or push the choice to your partner."
+    },
+    "blurb": {
+      "de": "In der Schweiz wird gejasst, und der Schieber ist die bekannteste Art. Zwei Teams spielen gegeneinander, die Partner sitzen sich gegenüber.\n\n## Trumpf\n\nJeder hat neun Karten. Wer an der Reihe ist, wählt eine Trumpffarbe oder schiebt die Wahl zum Partner. Statt einer Farbe geht auch:\n\n- **Obenabe:** kein Trumpf, das Ass ist am höchsten\n- **Undenufe:** kein Trumpf, die Sechs ist am höchsten\n\n## Karten\n\nIm Trumpf ist der Bube (Buur) mit 20 Punkten am höchsten, danach kommt die Neun (Nell) mit 14. Es folgen Ass 11, König 4, Dame 3, Zehn 10, Acht, Sieben und Sechs. In den anderen Farben gilt Ass, König, Dame, Bube, Zehn, abwärts bis zur Sechs.\n\n## Spielen\n\nDu bedienst die Farbe oder stichst mit Trumpf. Ist schon gestochen, darfst du nicht niedriger trumpfen. Den Trumpf-Buben musst du nie zugeben.\n\n## Wertung\n\nIn jeder Runde gibt es 157 Punkte, fünf davon für den letzten Stich. Alle neun Stiche bringen 100 extra. Dazu kommen Punkte fürs Weisen von Folgen und Vierlingen. Gespielt wird bis zu einer vereinbarten Punktzahl.",
+      "en": "Switzerland plays Jass, and Schieber is its best-known form. Two teams compete, with partners facing each other.\n\n## Trumps\n\nEveryone has nine cards. The player whose turn it is picks a trump suit or pushes the choice to their partner. Instead of a suit you can name:\n\n- **Obenabe:** no trumps, aces are highest\n- **Undenufe:** no trumps, sixes are highest\n\n## Cards\n\nThe highest trump is the jack (Buur) with 20 points, then the nine (Nell) with 14. Then come ace 11, king 4, queen 3, ten 10, eight, seven and six. In the other suits the order is ace, king, queen, jack, ten and down to six.\n\n## Play\n\nFollow suit, or trump if you prefer. You may not undertrump a trick that is already trumped. You never have to give up the jack of trumps.\n\n## Scoring\n\nEach round holds 157 points, five of them for the last trick. Taking all nine tricks earns another 100. Sequences and four of a kind score extra when declared. You play to an agreed total."
+    },
+    "effort": {
+      "size": "L",
+      "days": 9,
+      "rules": {
+        "de": "Eigene Trumpfordnung, besondere Bedienregeln (Untertrumpfen, Buur), Weisen mit Vergleich, Stöck, Faktoren je Spielart."
+      },
+      "ai": {
+        "de": "Mittel bis schwer: Trumpfwahl bewerten und ein Teamspiel ohne Absprache führen."
+      },
+      "ui": {
+        "de": "Mit den vorhandenen Bausteinen machbar. Schweizer Farben brauchen ein eigenes Kartenset, Weisen eine kurze Anzeige."
+      },
+      "needs": [
+        "Punktziel"
+      ]
+    }
+  },
+  {
+    "id": "quartett",
+    "place": 17,
+    "name": {
+      "de": "Quartett",
+      "en": "Quartets"
+    },
+    "aka": [],
+    "category": "familie",
+    "players": [
+      3,
+      4,
+      5
+    ],
+    "cards": 32,
+    "deck": {
+      "de": "32 Blatt, je vier Karten mit gleichem Wert",
+      "en": "32 cards, four of each rank"
+    },
+    "difficulty": 1,
+    "minutes": 15,
+    "summary": {
+      "de": "Frag nach der richtigen Karte und merk dir, wer wonach gefragt hat.",
+      "en": "Ask for the right card and remember who asked for what."
+    },
+    "blurb": {
+      "de": "Fragen, merken, einsammeln. Quartett klingt nach Kinderspiel, belohnt aber alle, die gut zuhören.\n\n## Ziel\n\nSammle die meisten Quartette. Ein Quartett sind alle vier Karten mit gleichem Wert, zum Beispiel vier Könige.\n\n## So läuft es\n\n1. Alle 32 Karten werden verteilt.\n2. Du fragst jemanden am Tisch nach einer bestimmten Karte, etwa: „Hast du die Herz-Dame?“\n3. Fragen darfst du nur nach Karten, von deren Wert du selbst schon mindestens eine hast.\n4. Hat die Person die Karte, muss sie sie dir geben. Du fragst weiter, auch gern jemand anderen.\n5. Hat sie die Karte nicht, ist sie selbst an der Reihe.\n6. Ein vollständiges Quartett legst du offen vor dich hin.\n\n## Ende\n\nWer keine Karten mehr hat, scheidet aus und behält seine Quartette. Liegen alle acht auf dem Tisch, gewinnt, wer die meisten hat.\n\n## Tipp\n\nJede Frage verrät allen, dass du eine Karte mit diesem Wert hast. Warte also nicht zu lange, wenn du weißt, wo der Rest steckt.",
+      "en": "Ask, remember, collect. It sounds like a game for children, but it rewards everyone who listens closely.\n\n## Goal\n\nCollect the most quartets. A quartet is all four cards of one rank, for example the four kings.\n\n## How it goes\n\n1. All 32 cards are dealt.\n2. Ask anyone at the table for one particular card, such as \"Do you have the queen of hearts?\"\n3. You may only ask for a rank of which you already hold at least one card.\n4. If the person has the card, they must hand it over. You ask again, and you may pick somebody else.\n5. If they do not have it, it becomes their turn.\n6. Lay a complete quartet face up in front of you.\n\n## The end\n\nA player without cards drops out and keeps their quartets. When all eight are on the table, whoever has the most wins.\n\n## Tip\n\nEvery question tells everyone that you hold a card of that rank. So do not wait too long once you know where the rest are."
+    },
+    "effort": {
+      "size": "S",
+      "days": 3,
+      "rules": {
+        "de": "Kurz und eindeutig."
+      },
+      "ai": {
+        "de": "Mittel: Der Kopf muss sich gestellte Fragen merken. Auf leichter Stufe darf er vergessen, das wirkt menschlich."
+      },
+      "ui": {
+        "de": "Auswahl in zwei Schritten: erst Person, dann Karte. Die Frage erscheint als Sprechblase."
+      },
+      "needs": []
+    }
+  },
+  {
+    "id": "schnapsen",
+    "place": 18,
+    "name": {
+      "de": "Schnapsen",
+      "en": "Schnapsen"
+    },
+    "aka": [
+      "Schnapser"
+    ],
+    "category": "stich",
+    "players": [
+      2
+    ],
+    "cards": 20,
+    "deck": {
+      "de": "20 Blatt (Zehn, Bube, Dame, König, Ass)",
+      "en": "20 cards (ten, jack, queen, king, ace)"
+    },
+    "difficulty": 3,
+    "minutes": 15,
+    "origin": {
+      "de": "Österreich",
+      "en": "Austria"
+    },
+    "summary": {
+      "de": "Zwanzig Karten, zwei Köpfe und ein Rennen bis 66.",
+      "en": "Twenty cards, two minds and a race to 66."
+    },
+    "blurb": {
+      "de": "Schnapsen kommt mit 20 Karten aus und lässt trotzdem kaum einen Fehler ungestraft. In Österreich gehört es zu den beliebtesten Spielen für zwei.\n\n## Ziel\n\nErreiche zuerst 66 Augen: Ass 11, Zehn 10, König 4, Dame 3, Bube 2.\n\n## So läuft es\n\n1. Jeder bekommt fünf Karten. Eine Karte wird aufgedeckt und bestimmt Trumpf, der Rest liegt darauf als Talon.\n2. Solange der Talon offen ist, musst du nicht bedienen. Nach jedem Stich ziehen beide eine Karte.\n3. Hast du König und Dame einer Farbe und spielst eine davon aus, sagst du **20** an, in der Trumpffarbe **40**.\n4. Den Trumpf-Buben darfst du gegen die offene Trumpfkarte tauschen, wenn du am Ausspielen bist.\n5. Du darfst den Talon **zudrehen**. Ab dann, und sobald er leer ist, gilt: bedienen, möglichst stechen, sonst Trumpf spielen.\n\n## Wertung\n\nDer Sieg zählt einen Punkt, zwei, wenn der Gegner unter 33 Augen bleibt, und drei, wenn er keinen Stich hat. Ist der Talon aufgebraucht und niemand hat 66, entscheidet der letzte Stich. Wer zuerst sieben Punkte hat, gewinnt das **Bummerl**.",
+      "en": "Schnapsen needs only 20 cards and punishes almost every mistake. It is an Austrian favourite for two.\n\n## Goal\n\nBe the first to reach 66 card points: ace 11, ten 10, king 4, queen 3, jack 2.\n\n## How it goes\n\n1. Each player gets five cards. One card is turned up to set trumps; the rest are the stock.\n2. While the stock is open you need not follow suit. After each trick both players draw a card.\n3. Leading from a king and queen of one suit, you announce **20**, or **40** in trumps.\n4. On your lead you may swap the jack of trumps for the turned-up card.\n5. You may **close** the stock. From then on, or once it is empty, you must follow suit and win if you can, or else trump.\n\n## Scoring\n\nA win is worth one point, two if the opponent has fewer than 33, three if they have no trick. If nobody reaches 66, the last trick decides. The first to seven points wins the **Bummerl**."
+    },
+    "effort": {
+      "size": "M",
+      "days": 5,
+      "rules": {
+        "de": "Zwei Spielphasen mit verschiedenen Bedienregeln, Ansagen, Tauschen, Zudrehen und die Strafe bei verfehlten 66."
+      },
+      "ai": {
+        "de": "Gut machbar: Am Ende sind alle Karten bekannt und lassen sich vollständig durchrechnen. Heikel ist nur das Zudrehen."
+      },
+      "ui": {
+        "de": "Offene Trumpfkarte quer unter dem Talon zeigen, Knöpfe für 20, 40, Zudrehen und Ausmelden."
+      },
+      "needs": [
+        "Punktziel"
+      ]
+    }
+  },
+  {
+    "id": "luegen",
+    "place": 19,
+    "name": {
+      "de": "Lügen",
+      "en": "Cheat (I Doubt It)"
+    },
+    "aka": [
+      "Mogeln",
+      "Bluff",
+      "Cheat"
+    ],
+    "category": "ablegen",
+    "players": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "cards": 52,
+    "deck": {
+      "de": "52 Blatt, französisch (zu dritt auch 32)",
+      "en": "52 cards, French suits (32 also works for three)"
+    },
+    "difficulty": 1,
+    "minutes": 15,
+    "summary": {
+      "de": "Verdeckt legen, laut behaupten und hoffen, dass niemand nachschaut.",
+      "en": "Play face down, make a bold claim and hope that nobody checks."
+    },
+    "blurb": {
+      "de": "Hier ist Schummeln erlaubt, solange dich keiner erwischt.\n\n## Ziel\n\nWerde als Erster alle Karten los.\n\n## So läuft es\n\n1. Alle Karten werden verteilt.\n2. Wer beginnt, legt eine bis vier Karten verdeckt in die Mitte und nennt einen Wert, zum Beispiel „zwei Könige“. Das kann stimmen, muss aber nicht.\n3. Der Nächste legt ebenfalls verdeckt Karten dazu und behauptet **denselben Wert**, oder er zweifelt.\n4. Bei einem Zweifel werden die zuletzt gelegten Karten aufgedeckt. War es gelogen, nimmt der Lügner den ganzen Stapel. War es die Wahrheit, nimmt ihn der Zweifler.\n5. Wer beim Zweifeln recht behalten hat, eröffnet mit einem neuen Wert.\n\n## Ende\n\nWer seine letzten Karten legt und nicht beim Lügen erwischt wird, gewinnt.\n\n## Tipp\n\nZähl mit. Behaupten andere zusammen fünf Könige, stimmt etwas nicht. Und wer selbst zwei Damen hat, erkennt eine falsche Damenflut am schnellsten.",
+      "en": "Cheating is allowed here, as long as nobody catches you.\n\n## Goal\n\nBe the first to get rid of all your cards.\n\n## How it goes\n\n1. All cards are dealt.\n2. The first player puts one to four cards face down in the middle and names a rank, for example \"two kings\". That may be true, but it does not have to be.\n3. The next player also adds cards face down and claims **the same rank**, or challenges.\n4. After a challenge the cards played last are turned up. If it was a lie, the liar takes the whole pile. If it was the truth, the challenger takes it.\n5. Whoever was right about the challenge starts again with a new rank.\n\n## The end\n\nYou win when you play your last cards and are not caught lying.\n\n## Tip\n\nKeep count. If the others claim five kings between them, something is wrong. And if you hold two queens yourself, you will be the first to spot a flood of false ones."
+    },
+    "effort": {
+      "size": "S",
+      "days": 3,
+      "rules": {
+        "de": "Wenig. Zu regeln ist, ob nur der Nächste zweifeln darf oder alle, und ob Vierlinge abgelegt werden."
+      },
+      "ai": {
+        "de": "Mittel: Wahrscheinlichkeit einer Lüge schätzen und selbst glaubwürdig lügen."
+      },
+      "ui": {
+        "de": "Karten auswählen, Wert nennen, bestätigen. Kurzes Aufdecken mit Spannung."
+      },
+      "needs": [
+        "Mehrfachauswahl"
+      ]
+    }
+  },
+  {
+    "id": "sechsundsechzig",
+    "place": 20,
+    "name": {
+      "de": "Sechsundsechzig",
+      "en": "Sixty-Six"
+    },
+    "aka": [
+      "66"
+    ],
+    "category": "stich",
+    "players": [
+      2
+    ],
+    "cards": 24,
+    "deck": {
+      "de": "24 Blatt (9 bis Ass)",
+      "en": "24 cards (9 to ace)"
+    },
+    "difficulty": 2,
+    "minutes": 15,
+    "origin": {
+      "de": "Deutschland",
+      "en": "Germany"
+    },
+    "summary": {
+      "de": "Ein Duell um 66 Augen, bei dem der richtige Moment mehr zählt als das Blatt.",
+      "en": "A duel for 66 points in which timing matters more than the cards."
+    },
+    "blurb": {
+      "de": "Sechsundsechzig ist ein alter Bekannter unter den Spielen für zwei: schnell gelernt, aber mit Kniffen.\n\n## Ziel\n\nSammle zuerst 66 Augen und sag es rechtzeitig. Ass 11, Zehn 10, König 4, Dame 3, Bube 2, Neun 0.\n\n## So läuft es\n\n1. Jeder bekommt sechs Karten. Eine Karte liegt offen und bestimmt Trumpf, der Rest bildet den Talon.\n2. In der ersten Phase darfst du spielen, was du willst. Der höhere Trumpf oder die höhere Karte der ausgespielten Farbe gewinnt. Danach ziehen beide nach.\n3. König und Dame einer Farbe bringen beim Ausspielen **20**, in Trumpf **40**.\n4. Die Trumpf-Neun kannst du gegen die offene Trumpfkarte tauschen, sobald du einen Stich hast.\n5. Ist der Talon leer oder hat ihn jemand **gedeckt**, musst du bedienen und möglichst stechen. Fehlt dir die Farbe, spielst du Trumpf.\n\n## Wertung\n\nEin Sieg zählt einen Punkt, zwei bei weniger als 33 Augen des Gegners, drei ohne Stich. Kommt niemand auf 66, bringt der letzte Stich zehn Augen extra. Gespielt wird bis sieben Punkte.",
+      "en": "Sixty-Six is an old friend among games for two: quick to learn, but full of small tricks.\n\n## Goal\n\nBe the first to collect 66 card points and say so in time. Ace 11, ten 10, king 4, queen 3, jack 2, nine 0.\n\n## How it goes\n\n1. Each player gets six cards. One card is turned up to set trumps; the rest are the stock.\n2. At first you may play anything. The higher trump, or the higher card of the suit led, wins. Then both draw a card.\n3. Leading from a king and queen of one suit earns **20**, or **40** in trumps.\n4. Once you have a trick, you may swap the nine of trumps for the turned-up card.\n5. When the stock is empty or **closed**, you must follow suit and win if you can, or else trump.\n\n## Scoring\n\nA win is worth one point, two if the opponent has fewer than 33, three without a trick. If nobody reaches 66, the last trick earns ten extra. You play to seven."
+    },
+    "effort": {
+      "size": "S",
+      "days": 2,
+      "rules": {
+        "de": "Fast alles kommt vom Schnapsen: andere Handgröße, Neunen, Bonus für den letzten Stich. Ohne diese Vorlage eher fünf Tage."
+      },
+      "ai": {
+        "de": "Der Kopf des Schnapsens passt mit kleinen Änderungen."
+      },
+      "ui": {
+        "de": "Gleiche Oberfläche wie Schnapsen."
+      },
+      "needs": [
+        "Punktziel"
+      ]
+    }
+  },
+  {
+    "id": "watten",
+    "place": 21,
+    "name": {
+      "de": "Watten",
+      "en": "Watten"
+    },
+    "aka": [
+      "Wattn"
+    ],
+    "category": "stich",
+    "players": [
+      4
+    ],
+    "cards": 32,
+    "deck": {
+      "de": "32 Blatt (7 bis Ass), bayerisches Bild",
+      "en": "32 cards (7 to ace), German suits"
+    },
+    "difficulty": 3,
+    "minutes": 20,
+    "origin": {
+      "de": "Bayern und Tirol",
+      "en": "Bavaria and Tyrol"
+    },
+    "summary": {
+      "de": "Drei Stiche genügen, und oft gewinnt, wer am überzeugendsten erhöht.",
+      "en": "Three tricks are enough, and the boldest raise often wins."
+    },
+    "blurb": {
+      "de": "Watten ist laut, schnell und frech. Zwei Teams spielen gegeneinander, und oft gibt eine Seite auf, bevor alle Karten liegen.\n\n## Trumpf bestimmen\n\nJeder bekommt fünf Karten. Wer links vom Geber sitzt, nennt einen Wert, den **Schlag**. Der Geber nennt eine Farbe. Beides zusammen ergibt die Trümpfe.\n\n## Reihenfolge\n\n1. Die drei **Kritischen**: Herz-König (Maxi), Schellen-Sieben (Belli), Eichel-Sieben (Spitz)\n2. Der **Hauptschlag**, also der genannte Wert in der genannten Farbe\n3. Die anderen drei Karten mit diesem Wert, untereinander gleich stark\n4. Die übrigen Karten der Trumpffarbe\n5. Alle anderen Karten nach der ausgespielten Farbe\n\n## Spielen\n\nBedienen musst du im Normalfall nicht. Bei gleich starken Schlägen gewinnt der zuerst gelegte. Wer drei von fünf Stichen holt, gewinnt die Runde.\n\n## Erhöhen\n\nEin Sieg zählt zwei Punkte. Jede Seite darf erhöhen, die andere hält mit oder gibt auf. Gespielt wird bis elf oder fünfzehn Punkte. Hier steht die bayerische Art, in Tirol gelten andere Regeln.",
+      "en": "Watten is loud, quick and cheeky. Two teams compete, and one side often gives up before all the cards are down.\n\n## Setting trumps\n\nEveryone gets five cards. The player to the dealer's left names a rank, the **Schlag**. The dealer names a suit. Together they make the trumps.\n\n## Card order\n\n1. The three **critical cards**: king of hearts (Maxi), seven of bells (Belli), seven of acorns (Spitz)\n2. The **chief Schlag**, which is the named rank in the named suit\n3. The other three cards of that rank, all equally strong\n4. The remaining cards of the trump suit\n5. All other cards, according to the suit that was led\n\n## Play\n\nNormally you do not have to follow suit. Between equally strong cards the first one played wins. Three of the five tricks win the round.\n\n## Raising\n\nA win is worth two points. Either side may raise, and the other side stays in or gives up. You play to eleven or fifteen points. These are the Bavarian rules, and Tyrol plays differently."
+    },
+    "effort": {
+      "size": "M",
+      "days": 6,
+      "rules": {
+        "de": "Kartenreihenfolge und Erhöhen sind schnell gebaut. Schwieriger ist die Festlegung auf eine Hausregel, dazu die Ansage „Trumpf oder Kritisch“."
+      },
+      "ai": {
+        "de": "Mittel: fünf Karten sind schnell durchgerechnet, das Erhöhen und Aufgeben braucht aber Gefühl für Bluffs."
+      },
+      "ui": {
+        "de": "Wahl von Schlag und Farbe durch zwei Personen, Knöpfe fürs Erhöhen. Zeichen zwischen Partnern bleiben im Online-Spiel weg."
+      },
+      "needs": [
+        "Punktziel"
+      ]
+    }
+  },
+  {
+    "id": "gin-rummy",
+    "place": 22,
+    "name": {
+      "de": "Gin Rommé",
+      "en": "Gin Rummy"
+    },
+    "aka": [
+      "Gin"
+    ],
+    "category": "sammeln",
+    "players": [
+      2
+    ],
+    "cards": 52,
+    "deck": {
+      "de": "52 Blatt, französisch",
+      "en": "52 cards, French suits"
+    },
+    "difficulty": 2,
+    "minutes": 15,
+    "origin": {
+      "de": "New York, 1909",
+      "en": "New York, 1909"
+    },
+    "summary": {
+      "de": "Rommé im Duell: heimlich sammeln und im besten Moment klopfen.",
+      "en": "Rummy as a duel: collect in secret and knock at the perfect moment."
+    },
+    "blurb": {
+      "de": "Gin ist Rommé ohne Wartezeit. Nichts liegt auf dem Tisch, alles passiert in deiner Hand, und plötzlich klopft jemand.\n\n## Ziel\n\nOrdne deine zehn Karten zu Sätzen und Reihen und halte möglichst wenig übrig.\n\n## So läuft es\n\n1. Du ziehst eine Karte vom Stapel oder von der Ablage und legst eine ab.\n2. Ein **Satz** sind drei oder vier gleiche Werte, eine **Reihe** mindestens drei aufeinanderfolgende Karten einer Farbe. Das Ass ist niedrig.\n3. Sind deine übrigen Karten zusammen höchstens zehn Punkte wert, darfst du **klopfen**. Bilder zählen 10, das Ass 1.\n4. Beide decken auf. Der Gegner darf seine übrigen Karten an deine Kombinationen anlegen.\n\n## Wertung\n\n- Du bekommst den Unterschied der übrigen Punkte.\n- Bleibt gar nichts übrig, ist das **Gin**. Dafür gibt es einen Bonus, meist 25 Punkte, und der Gegner darf nicht anlegen.\n- Hat der Gegner gleich viel oder weniger übrig, bekommt er den Unterschied und einen Bonus.\n\nWer zuerst 100 Punkte hat, gewinnt.",
+      "en": "Gin is rummy without the waiting. Nothing lies on the table, everything happens in your hand, and suddenly somebody knocks.\n\n## Goal\n\nArrange your ten cards into sets and runs and keep as little as possible left over.\n\n## How it goes\n\n1. Draw a card from the stock or the discard pile, then discard one.\n2. A **set** is three or four cards of one rank, a **run** at least three consecutive cards of one suit. Aces are low.\n3. If your leftover cards are worth ten points or less in total, you may **knock**. Court cards count 10, aces 1.\n4. Both hands are shown. Your opponent may add their leftover cards to your combinations.\n\n## Scoring\n\n- You score the difference between the leftover points.\n- With nothing left over you have **gin**. It earns a bonus, usually 25 points, and your opponent may not add any cards.\n- If your opponent has the same or less left over, they score the difference plus a bonus.\n\nThe first to reach 100 points wins."
+    },
+    "effort": {
+      "size": "M",
+      "days": 4,
+      "rules": {
+        "de": "Beste Zerlegung der Hand berechnen, Klopfen, Anlegen, Unterbieten. Überschaubar, weil nur zum Schluss ausgelegt wird."
+      },
+      "ai": {
+        "de": "Gut machbar: Die Zerlegung liefert eine klare Bewertung, dazu ein Gedächtnis für aufgenommene Karten."
+      },
+      "ui": {
+        "de": "Hand automatisch gruppieren und die übrigen Punkte anzeigen. Zum Schluss beide Hände nebeneinander zeigen."
+      },
+      "needs": [
+        "Punktziel"
+      ]
+    }
+  },
+  {
+    "id": "freecell",
+    "place": 23,
+    "name": {
+      "de": "FreeCell",
+      "en": "FreeCell"
+    },
+    "aka": [],
+    "category": "patience",
+    "players": [
+      1
+    ],
+    "cards": 52,
+    "deck": {
+      "de": "52 Blatt, französisch",
+      "en": "52 cards, French suits"
+    },
+    "difficulty": 3,
+    "minutes": 10,
+    "origin": {
+      "de": "USA, 1978",
+      "en": "USA, 1978"
+    },
+    "summary": {
+      "de": "Alles liegt offen. Wenn es nicht aufgeht, liegt es an dir.",
+      "en": "Everything is face up. If it does not work out, it is down to you."
+    },
+    "blurb": {
+      "de": "FreeCell ist die Patience für alle, die dem Glück nicht trauen. Alle Karten liegen von Anfang an offen, und fast jede Ausgangslage ist lösbar.\n\n## Ziel\n\nLege alle Karten nach Farben sortiert vom Ass bis zum König auf vier Zielstapel.\n\n## Aufbau\n\nAcht Reihen: vier mit sieben und vier mit sechs offenen Karten. Dazu gibt es vier **freie Zellen**, in denen je eine Karte parken darf.\n\n## So läuft es\n\n- Spielbar ist immer die unterste Karte einer Reihe und jede Karte in einer Zelle.\n- In den Reihen legst du absteigend und abwechselnd rot und schwarz an.\n- In eine leere Reihe darf jede Karte.\n- Streng genommen bewegst du immer nur eine Karte. Folgen darfst du zusammen verschieben, wenn genug freie Zellen und leere Reihen für die Zwischenschritte da sind.\n\n## Tipp\n\nHalte die Zellen so lange wie möglich leer. Grab zuerst die Asse und Zweien aus und plane, wie du eine ganze Reihe räumen kannst. Eine leere Reihe ist mehr wert als eine freie Zelle.",
+      "en": "FreeCell is the patience for people who do not trust luck. All cards are face up from the start, and almost every deal can be solved.\n\n## Goal\n\nMove all cards onto four foundation piles, one per suit, from ace to king.\n\n## Layout\n\nThere are eight columns, four with seven open cards and four with six. Next to them are four **free cells**, each of which can hold a single card.\n\n## How it goes\n\n- You may play the last card of any column and any card in a cell.\n- Build down in the columns, alternating red and black.\n- Any card may go into an empty column.\n- Strictly speaking you move one card at a time. You may shift a sequence together if there are enough free cells and empty columns for the steps in between.\n\n## Tip\n\nKeep the cells empty for as long as you can. Dig out the aces and twos first, and plan how to clear a whole column. An empty column is worth more than a free cell."
+    },
+    "effort": {
+      "size": "S",
+      "days": 2,
+      "rules": {
+        "de": "Sehr kurz. Zu berechnen ist, wie viele Karten auf einmal verschoben werden dürfen. Setzt die Patience-Bausteine aus Klondike voraus."
+      },
+      "ai": {
+        "de": "Keine Gegner. Weil alles offen liegt, kann ein Suchprogramm echte Tipps geben."
+      },
+      "ui": {
+        "de": "Acht Reihen, vier Zellen und vier Zielstapel auf schmalen Bildschirmen unterbringen."
+      },
+      "needs": [
+        "Kaskaden-Zone",
+        "Kartenfolgen ziehen",
+        "Rückgängig",
+        "Einzelwertung"
+      ]
+    }
+  },
+  {
+    "id": "hearts",
+    "place": 24,
+    "name": {
+      "de": "Hearts",
+      "en": "Hearts"
+    },
+    "aka": [
+      "Black Lady"
+    ],
+    "category": "stich",
+    "players": [
+      3,
+      4,
+      5
+    ],
+    "cards": 52,
+    "deck": {
+      "de": "52 Blatt, französisch (zu dritt 51, zu fünft 50)",
+      "en": "52 cards, French suits (51 for three, 50 for five)"
+    },
+    "difficulty": 3,
+    "minutes": 25,
+    "origin": {
+      "de": "USA, 19. Jahrhundert",
+      "en": "USA, 19th century"
+    },
+    "summary": {
+      "de": "Stiche sind hier selten ein Geschenk, schon gar nicht mit der Pik-Dame.",
+      "en": "Tricks are rarely a gift here, least of all with the queen of spades."
+    },
+    "blurb": {
+      "de": "In den meisten Stichspielen willst du gewinnen. Bei Hearts gehst du dem Gewinn lieber aus dem Weg.\n\n## Ziel\n\nSammle möglichst wenige Strafpunkte. Jede Herz-Karte zählt einen Punkt, die Pik-Dame 13.\n\n## So läuft es\n\n1. Zu viert bekommt jeder 13 Karten.\n2. Vor dem Spiel gibst du drei Karten weiter: in der ersten Runde nach links, dann nach rechts, dann nach gegenüber, in der vierten Runde gar nicht.\n3. Wer die Kreuz-Zwei hat, spielt sie aus.\n4. Du musst bedienen. Die höchste Karte der ausgespielten Farbe gewinnt, Trumpf gibt es nicht.\n5. Im ersten Stich darf keine Strafkarte fallen.\n6. Herz darfst du erst ausspielen, wenn vorher ein Herz abgeworfen wurde.\n\n## Alles oder nichts\n\nHolst du **alle** 26 Strafpunkte, bekommst du keinen einzigen, und alle anderen bekommen 26.\n\n## Ende\n\nSobald jemand 100 Punkte erreicht, ist Schluss. Es gewinnt, wer dann die wenigsten hat.",
+      "en": "In most trick-taking games you want to win. In hearts you would rather stay out of the way.\n\n## Goal\n\nCollect as few penalty points as possible. Every heart is worth one point, the queen of spades 13.\n\n## How it goes\n\n1. With four players everyone gets 13 cards.\n2. Before play you pass on three cards: to the left in the first round, then to the right, then across, and not at all in the fourth.\n3. Whoever holds the two of clubs leads it.\n4. You must follow suit. The highest card of the suit led wins, and there are no trumps.\n5. No penalty cards may be played to the first trick.\n6. You may not lead hearts until a heart has been discarded earlier.\n\n## Shooting the moon\n\nIf you collect **all** 26 penalty points, you score nothing and everyone else gets 26.\n\n## The end\n\nThe game stops as soon as somebody reaches 100 points. Whoever has the fewest then wins."
+    },
+    "effort": {
+      "size": "M",
+      "days": 5,
+      "rules": {
+        "de": "Klar und gut dokumentiert. Dazu die Varianten für drei und fünf Personen und das gleichzeitige Weitergeben."
+      },
+      "ai": {
+        "de": "Mittel: Stiche vermeiden ist einfach, einen Durchmarsch erkennen und verhindern schwerer."
+      },
+      "ui": {
+        "de": "Drei Karten zum Weitergeben auswählen, alle gleichzeitig. Strafpunkte sichtbar mitzählen."
+      },
+      "needs": [
+        "Punktziel"
+      ]
+    }
+  },
+  {
+    "id": "krieg",
+    "place": 25,
+    "name": {
+      "de": "Krieg",
+      "en": "War"
+    },
+    "aka": [
+      "Leben und Tod",
+      "Tod und Leben"
+    ],
+    "category": "familie",
+    "players": [
+      2
+    ],
+    "cards": 52,
+    "deck": {
+      "de": "52 oder 32 Blatt",
+      "en": "52 or 32 cards"
+    },
+    "difficulty": 1,
+    "minutes": 10,
+    "summary": {
+      "de": "Aufdecken, vergleichen, einkassieren. Mehr muss man nicht können.",
+      "en": "Turn up, compare, collect. That is all you need to know."
+    },
+    "blurb": {
+      "de": "Für viele ist es das allererste Kartenspiel. Du brauchst keine Taktik, nur Glück und etwas Geduld.\n\n## Ziel\n\nGewinne alle Karten.\n\n## So läuft es\n\n1. Die Karten werden gleichmäßig verteilt. Jeder hat einen verdeckten Stapel vor sich.\n2. Beide decken gleichzeitig ihre oberste Karte auf.\n3. Die höhere Karte gewinnt beide. Das Ass ist am höchsten, die Farbe ist egal.\n4. Gewonnene Karten kommen unter den eigenen Stapel.\n\n## Gleichstand\n\nSind beide Karten gleich hoch, gibt es ein Stechen. Jeder legt eine Karte verdeckt und eine offen darauf. Die höhere offene Karte gewinnt alles, was auf dem Tisch liegt. Bei erneutem Gleichstand geht es genauso weiter. Wer dafür nicht mehr genug Karten hat, verliert.\n\n## Ende\n\nWer keine Karten mehr hat, hat verloren. Weil das lange dauern kann, lässt sich die Zahl der Runden begrenzen. Dann gewinnt, wer beim letzten Aufdecken mehr Karten besitzt.",
+      "en": "For many people this is their very first card game. You need no tactics, just luck and a bit of patience.\n\n## Goal\n\nWin all the cards.\n\n## How it goes\n\n1. The cards are split evenly. Each player keeps a face-down pile in front of them.\n2. Both turn up their top card at the same time.\n3. The higher card wins both. Aces are highest and suits do not matter.\n4. Cards you win go to the bottom of your pile.\n\n## Ties\n\nIf both cards are equal, there is a war. Each player adds one card face down and one face up. The higher open card wins everything on the table. If there is another tie, you do the same again. A player who runs out of cards during a war loses.\n\n## The end\n\nA player with no cards left has lost. Because this can take a long time, you can limit the number of turns. In that case whoever owns more cards at the end wins."
+    },
+    "effort": {
+      "size": "S",
+      "days": 1,
+      "rules": {
+        "de": "Winzig. Wichtig ist nur eine Obergrenze, damit die Runde sicher endet."
+      },
+      "ai": {
+        "de": "Nicht nötig, es gibt keine Entscheidungen."
+      },
+      "ui": {
+        "de": "Zwei Stapel und ein Knopf. Damit es Freude macht, braucht es Tempo und eine schöne Zuspitzung beim Gleichstand."
+      },
+      "needs": []
+    }
+  },
+  {
+    "id": "durak",
+    "place": 26,
+    "name": {
+      "de": "Durak",
+      "en": "Durak"
+    },
+    "aka": [
+      "Podkidnoi Durak"
+    ],
+    "category": "ablegen",
+    "players": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "cards": 36,
+    "deck": {
+      "de": "36 Blatt (6 bis Ass)",
+      "en": "36 cards (6 to ace)"
+    },
+    "difficulty": 2,
+    "minutes": 15,
+    "origin": {
+      "de": "Russland",
+      "en": "Russia"
+    },
+    "summary": {
+      "de": "Es gibt keinen Gewinner, nur einen, der am Ende noch Karten hat.",
+      "en": "There is no winner, only someone who still holds cards at the end."
+    },
+    "blurb": {
+      "de": "Durak ist in Russland und vielen Nachbarländern das Kartenspiel schlechthin. Der Name bedeutet Dummkopf, und so heißt, wer zuletzt noch Karten hat.\n\n## Aufbau\n\nJeder bekommt sechs Karten. Eine Karte wird aufgedeckt und bestimmt Trumpf. Sie liegt quer unter dem Stapel.\n\n## So läuft es\n\n1. Wer den niedrigsten Trumpf hat, greift zuerst an und legt eine Karte vor den linken Nachbarn.\n2. Der Verteidiger schlägt sie mit einer höheren Karte derselben Farbe oder mit Trumpf.\n3. Die anderen dürfen Karten nachlegen, deren Wert schon auf dem Tisch liegt. Mehr als sechs Angriffskarten sind nicht erlaubt und nie mehr, als der Verteidiger noch schlagen kann.\n4. Ist alles geschlagen, kommen die Karten weg, und der Verteidiger greift als Nächster an.\n5. Schafft er es nicht, nimmt er alle Karten auf und setzt mit dem Angriff aus.\n6. Danach füllen alle ihre Hand auf sechs Karten auf, solange der Stapel reicht.\n\n## Ende\n\nIst der Stapel leer, geht es darum, die Hand loszuwerden. Wer übrig bleibt, ist der Durak.",
+      "en": "Durak is the card game of choice in Russia and many neighbouring countries. The name means fool, and that is what the last player holding cards is called.\n\n## Setting up\n\nEveryone gets six cards. One card is turned up to set trumps and lies crosswise under the stock.\n\n## How it goes\n\n1. The holder of the lowest trump attacks first and plays a card to the neighbour on their left.\n2. The defender beats it with a higher card of the same suit or with a trump.\n3. The others may add cards whose rank is already on the table. No more than six attacking cards are allowed, and never more than the defender can answer.\n4. If everything is beaten, the cards are removed and the defender attacks next.\n5. If not, the defender takes all the cards and misses their attack.\n6. Then everyone refills their hand to six while the stock lasts.\n\n## The end\n\nOnce the stock is gone, just empty your hand. Whoever is left over is the durak."
+    },
+    "effort": {
+      "size": "M",
+      "days": 5,
+      "rules": {
+        "de": "Mittel: mehrere Angreifer zugleich, Obergrenzen beim Nachlegen, Reihenfolge beim Auffüllen. Variante mit Weiterschieben als Option."
+      },
+      "ai": {
+        "de": "Mittel: Trümpfe sparen, gefallene Karten merken, das Endspiel durchrechnen."
+      },
+      "ui": {
+        "de": "Paare aus Angriff und Abwehr übereinander zeigen. Nachlegen dürfen mehrere, deshalb braucht es einen Knopf „fertig“."
+      },
+      "needs": []
+    }
+  },
+  {
+    "id": "binokel",
+    "place": 27,
+    "name": {
+      "de": "Binokel",
+      "en": "Binokel"
+    },
+    "aka": [],
+    "category": "stich",
+    "players": [
+      3,
+      4
+    ],
+    "cards": 40,
+    "deck": {
+      "de": "2 × 20 Blatt (Unter, Ober, König, Zehn, Ass), württembergisches Bild",
+      "en": "2 × 20 cards (Unter, Ober, king, ten, ace), German suits"
+    },
+    "difficulty": 4,
+    "minutes": 40,
+    "origin": {
+      "de": "Württemberg, mit Bézique und Pinochle verwandt",
+      "en": "Württemberg, related to bezique and pinochle"
+    },
+    "summary": {
+      "de": "Erst melden, dann stechen: Schwabens Kartenspiel mit doppeltem Blatt.",
+      "en": "First meld, then take tricks: the Swabian game with a double deck."
+    },
+    "blurb": {
+      "de": "Im Schwäbischen sitzt man für Binokel gern den ganzen Abend. Punkte gibt es zweimal: für das, was du auf der Hand hast, und für das, was du daraus machst.\n\n## Reizen\n\nZu dritt bekommt jeder zwölf Karten, vier liegen als **Dabb** in der Mitte. Ihr bietet ab 150 in Zehnerschritten. Wer am höchsten bietet, nimmt den Dabb auf, drückt vier Karten und nennt Trumpf. Er spielt allein gegen die anderen.\n\n## Melden\n\n- König und Ober einer Farbe: 20, in Trumpf 40\n- Ass, Zehn, König, Ober, Unter einer Farbe: 100, in Trumpf 150\n- Vier Asse 100, vier Könige 80, vier Ober 60, vier Unter 40, je einer aus jeder Farbe\n- **Binokel** aus Schippen-Ober und Schellen-Unter: 40, doppelt 300\n\n## Spielen\n\nDu musst bedienen und möglichst überstechen. Kannst du nicht bedienen, spielst du Trumpf. Augen: Ass 11, Zehn 10, König 4, Ober 3, Unter 2. Der letzte Stich zählt zehn extra.\n\n## Wertung\n\nErreicht der Alleinspieler sein Gebot nicht, verliert er es doppelt. Zu viert spielt ihr in zwei Teams.",
+      "en": "In Swabia people happily spend a whole evening on Binokel. You score twice: for what you hold, and for what you make of it.\n\n## Bidding\n\nWith three players everyone gets twelve cards, and four form the **Dabb**. Bids start at 150 and rise in tens. The highest bidder takes the Dabb, puts four cards aside, names trumps and plays alone.\n\n## Melds\n\n- King and Ober of one suit: 20, in trumps 40\n- Ace, ten, king, Ober, Unter of one suit: 100, in trumps 150\n- Four aces 100, four kings 80, four Obers 60, four Unters 40, one from each suit\n- **Binokel**, the Ober of leaves with the Unter of bells: 40, double 300\n\n## Play\n\nYou must follow suit and beat the trick if you can. If you cannot follow, you must trump. Card points: ace 11, ten 10, king 4, Ober 3, Unter 2. The last trick is worth ten extra.\n\n## Scoring\n\nA soloist who misses their bid loses twice its value. With four players you form two teams."
+    },
+    "effort": {
+      "size": "L",
+      "days": 10,
+      "rules": {
+        "de": "Meldungen automatisch und eindeutig erkennen, Reizen, Drücken, Stichzwang. Regionale Unterschiede bei Kartenzahl und Punkten."
+      },
+      "ai": {
+        "de": "Schwer: Beim Reizen muss der Kopf Meldungen und spätere Stiche zusammen schätzen."
+      },
+      "ui": {
+        "de": "Gefundene Meldungen anzeigen und bestätigen lassen. Zwölf und mehr Handkarten mit Doppelten übersichtlich halten."
+      },
+      "needs": [
+        "Punktziel"
+      ]
+    }
+  },
+  {
+    "id": "tarock",
+    "place": 28,
+    "name": {
+      "de": "Tarock (Königrufen)",
+      "en": "Tarock (Königrufen)"
+    },
+    "aka": [
+      "Königrufen",
+      "Österreichisches Tarock"
+    ],
+    "category": "stich",
+    "players": [
+      4
+    ],
+    "cards": 54,
+    "deck": {
+      "de": "54 Tarockkarten: 22 Tarock und 32 Farbkarten",
+      "en": "54 tarock cards: 22 trumps and 32 suit cards"
+    },
+    "difficulty": 5,
+    "minutes": 40,
+    "origin": {
+      "de": "Österreich",
+      "en": "Austria"
+    },
+    "summary": {
+      "de": "Ruf einen König und hoffe, dass er auf deiner Seite steht.",
+      "en": "Call a king and hope that he turns out to be on your side."
+    },
+    "blurb": {
+      "de": "Tarock hat eigene Karten und eine eigene Sprache. Königrufen ist die beliebteste österreichische Art zu viert.\n\n## Karten\n\nEs gibt 22 **Tarock**, das sind immer die Trümpfe, und acht Karten in jeder Farbe. Der höchste ist der Sküs, dann kommen der Mond (XXI) und abwärts alle anderen bis zum Pagat (I). Diese drei bilden zusammen die **Trull**. In den Farben stehen König, Dame, Cavall und Bube über den Zahlenkarten.\n\n## So läuft es\n\n1. Jeder bekommt zwölf Karten, sechs liegen als Talon in der Mitte.\n2. Ihr lizitiert, wer Spieler wird und welches Spiel gilt.\n3. Beim einfachen Rufer nennt der Spieler einen König. Wer ihn hält, ist heimlich sein Partner.\n4. Der Spieler tauscht meist drei Karten mit dem Talon.\n5. Du musst Farbe bedienen. Kannst du das nicht, musst du Tarock spielen.\n\n## Wertung\n\nIm Spiel sind 70 Punkte, die Spielerpartei braucht 36. Extra zählen unter anderem die Trull, alle vier Könige und der **Pagat ultimo**, also ein letzter Stich mit dem Pagat. Es gibt viele weitere Spiele und Ansagen, die je nach Runde verschieden sind.",
+      "en": "Tarock has its own cards and its own language. Königrufen is the favourite Austrian version for four.\n\n## Cards\n\nThere are 22 **tarocks**, which are always trumps, and eight cards in each suit. The highest is the Sküs, then the Mond (XXI) and so on down to the Pagat (I). These three are the **Trull**. In the suits, king, queen, cavalier and jack rank above the number cards.\n\n## How it goes\n\n1. Everyone gets twelve cards, and six lie in the middle as the talon.\n2. An auction decides who becomes declarer and which contract is played.\n3. In the basic contract the declarer names a king. Whoever holds it is their secret partner.\n4. The declarer usually swaps three cards with the talon.\n5. You must follow suit, or else play a tarock.\n\n## Scoring\n\nThere are 70 points, and the declarer's side needs 36. Extras include the Trull, all four kings and the **Pagat ultimo**, winning the last trick with the Pagat. There are many more contracts, and they differ from group to group."
+    },
+    "effort": {
+      "size": "XL",
+      "days": 20,
+      "rules": {
+        "de": "Sehr viele Spiele und Ansagen, eigene Zählweise in Drittelpunkten, verdeckte Partnerschaft. Zuerst eine kleine Auswahl umsetzen."
+      },
+      "ai": {
+        "de": "Sehr schwer: Lizitieren über viele Spielarten, Partnersuche und Pagatspiel."
+      },
+      "ui": {
+        "de": "Eigenes Kartenset mit 54 Bildern. Lange Liste möglicher Ansagen übersichtlich gruppieren."
+      },
+      "needs": [
+        "Tarockblatt"
+      ]
+    }
+  },
+  {
+    "id": "siebzehn-und-vier",
+    "place": 29,
+    "name": {
+      "de": "Siebzehn und Vier",
+      "en": "Seventeen and Four"
+    },
+    "aka": [
+      "17 und 4",
+      "Einundzwanzig"
+    ],
+    "category": "casino",
+    "players": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "cards": 32,
+    "deck": {
+      "de": "32 Blatt (7 bis Ass)",
+      "en": "32 cards (7 to ace)"
+    },
+    "difficulty": 1,
+    "minutes": 10,
+    "summary": {
+      "de": "Die deutsche Kneipenschwester von Blackjack, mit 32 Karten und strenger Bank.",
+      "en": "The German pub cousin of blackjack, with 32 cards and a strict banker."
+    },
+    "blurb": {
+      "de": "Siebzehn und Vier ist die hiesige Verwandte von Blackjack und braucht nur ein Skatblatt. Hier geht es natürlich nur um Spielmünzen.\n\n## Ziel\n\nKomm so nah wie möglich an 21, aber nicht darüber.\n\n## Kartenwerte\n\nAss 11, König 4, Dame 3, Bube 2. Zehn, Neun, Acht und Sieben zählen ihren Zahlenwert.\n\n## So läuft es\n\n1. Einer hält die Bank. Alle anderen setzen gegen sie.\n2. Du bekommst verdeckt eine Karte und danach auf Wunsch weitere, immer eine nach der anderen.\n3. Hast du genug, bleibst du stehen. Liegst du über 21, hast du sofort verloren.\n4. Sind alle fertig, deckt die Bank ihre Karte auf und zieht ebenfalls, solange sie will.\n\n## Wertung\n\nWer näher an 21 ist, gewinnt den Einsatz. Bei Gleichstand gewinnt die Bank. Kommt die Bank über 21, gewinnen alle, die noch im Spiel sind.\n\n## Besonderheit\n\nZwei Asse in den ersten beiden Karten zählen in vielen Runden als sofortiger Gewinn, obwohl sie zusammen 22 ergeben.",
+      "en": "Seventeen and Four is the German relative of blackjack. All it needs is a 32-card Skat deck. Here, of course, only toy coins are at stake.\n\n## Goal\n\nGet as close to 21 as you can without going over.\n\n## Card values\n\nAce 11, king 4, queen 3, jack 2. Ten, nine, eight and seven count their number.\n\n## How it goes\n\n1. One player holds the bank. Everyone else bets against it.\n2. You get one card face down and may then ask for more, one at a time.\n3. Stop when you have enough. If you go over 21, you lose at once.\n4. When everyone has finished, the banker shows their card and draws as many as they like.\n\n## Scoring\n\nWhoever is closer to 21 wins the stake. The bank wins ties. If the bank goes over 21, everyone still in the game is paid.\n\n## Special case\n\nIn many circles two aces as the first two cards win immediately, although they add up to 22."
+    },
+    "effort": {
+      "size": "S",
+      "days": 2,
+      "rules": {
+        "de": "Sehr kurz. Zu regeln sind Bankwechsel, zwei Asse und die Höhe der Einsätze."
+      },
+      "ai": {
+        "de": "Einfach: Die Chance, sich zu überkaufen, lässt sich aus 32 Karten direkt ausrechnen."
+      },
+      "ui": {
+        "de": "Wie Blackjack, nur ohne Teilen. Die Bank ist hier ein Sitz am Tisch."
+      },
+      "needs": [
+        "Einsätze"
+      ]
+    }
+  },
+  {
+    "id": "go-fish",
+    "place": 30,
+    "name": {
+      "de": "Go Fish",
+      "en": "Go Fish"
+    },
+    "aka": [
+      "Fish"
+    ],
+    "category": "familie",
+    "players": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "cards": 52,
+    "deck": {
+      "de": "52 Blatt, französisch",
+      "en": "52 cards, French suits"
+    },
+    "difficulty": 1,
+    "minutes": 10,
+    "summary": {
+      "de": "Hast du Siebenen? Nein? Dann geh fischen.",
+      "en": "Got any sevens? No? Then go fish."
+    },
+    "blurb": {
+      "de": "Go Fish ist die lockere englische Verwandte von Quartett. Es gibt einen Teich voller Karten, und wer falsch fragt, muss fischen.\n\n## Ziel\n\nSammle die meisten Vierlinge, also alle vier Karten mit gleichem Wert.\n\n## So läuft es\n\n1. Zu zweit oder zu dritt bekommt jeder sieben Karten, ab vier Personen fünf. Der Rest liegt verdeckt als Teich in der Mitte.\n2. Du fragst jemanden nach einem Wert, zum Beispiel: „Hast du Siebenen?“ Du musst selbst mindestens eine davon haben.\n3. Hat die Person welche, gibt sie dir **alle**, und du fragst noch einmal.\n4. Hat sie keine, sagt sie: „Geh fischen!“ Du ziehst eine Karte aus dem Teich.\n5. Ziehst du zufällig den gefragten Wert, bist du noch einmal dran. Sonst ist der Nächste an der Reihe.\n6. Vierlinge legst du offen vor dir ab.\n\n## Leere Hand\n\nHast du keine Karten mehr, ziehst du eine neue aus dem Teich, solange dort noch welche liegen.\n\n## Ende\n\nSind alle 13 Vierlinge gesammelt, gewinnt, wer die meisten hat.",
+      "en": "Go Fish is the relaxed English-speaking relative of the German game Quartett. There is a pond full of cards, and anyone who asks in vain has to fish.\n\n## Goal\n\nCollect the most books. A book is all four cards of one rank.\n\n## How it goes\n\n1. Everyone gets seven cards, or five with four or more players. The rest lie face down as the pond.\n2. Ask someone for a rank, for example \"Got any sevens?\" You must hold at least one yourself.\n3. If they have any, they hand over **all** of them and you ask again.\n4. If they have none, they say \"Go fish!\" and you draw a card from the pond.\n5. If you happen to draw the rank you asked for, you get another turn. Otherwise play passes on.\n6. Lay completed books face up in front of you.\n\n## Empty hand\n\nIf you run out of cards, draw a new one from the pond while it lasts.\n\n## The end\n\nWhen all 13 books have been collected, whoever has the most wins."
+    },
+    "effort": {
+      "size": "S",
+      "days": 2,
+      "rules": {
+        "de": "Sehr kurz. Zu regeln ist nur, was bei leerer Hand und leerem Teich passiert."
+      },
+      "ai": {
+        "de": "Einfach: gestellte Fragen merken und die beste Nachfrage wählen, auf leichter Stufe mit Vergessen."
+      },
+      "ui": {
+        "de": "Wie Quartett: erst Person, dann Wert. Große Knöpfe, weil Kinder mitspielen."
+      },
+      "needs": []
+    }
+  },
+  {
+    "id": "spades",
+    "place": 31,
+    "name": {
+      "de": "Spades",
+      "en": "Spades"
+    },
+    "aka": [],
+    "category": "stich",
+    "players": [
+      4
+    ],
+    "cards": 52,
+    "deck": {
+      "de": "52 Blatt, französisch",
+      "en": "52 cards, French suits"
+    },
+    "difficulty": 3,
+    "minutes": 30,
+    "origin": {
+      "de": "USA, 1930er Jahre",
+      "en": "USA, 1930s"
+    },
+    "summary": {
+      "de": "Pik sticht immer. Sag vorher, wie viele Stiche ihr schafft.",
+      "en": "Spades always trump. Say in advance how many tricks you will take."
+    },
+    "blurb": {
+      "de": "Spades gehört in den USA zu den bekanntesten Kartenspielen. Trumpf steht fest, die Kunst liegt im Ansagen.\n\n## Teams\n\nVier Spieler, die Gegenüber sind Partner. Jeder hat 13 Karten, das Ass ist hoch.\n\n## Ansagen\n\nJeder nennt einmal, wie viele Stiche er erwartet. Die Zahlen beider Partner werden zusammengezählt. Wer glaubt, ganz ohne Stich auszukommen, sagt **Nil**.\n\n## Spielen\n\n1. Links vom Geber geht es los.\n2. Du musst bedienen. Hast du die Farbe nicht, darfst du mit Pik stechen oder abwerfen.\n3. Pik darfst du erst ausspielen, wenn vorher schon einmal damit gestochen wurde oder du nur noch Pik hast.\n\n## Wertung\n\n- Ansage geschafft: zehn Punkte je angesagtem Stich, dazu ein Punkt für jeden weiteren.\n- Ansage verfehlt: zehn Minuspunkte je angesagtem Stich.\n- Haben sich zehn überzählige Stiche gesammelt, kostet das 100 Punkte.\n- Nil bringt 100 Punkte oder kostet 100.\n\nGewonnen hat das Team, das zuerst 500 Punkte erreicht.",
+      "en": "Spades is one of the best-known card games in the USA. Trumps are fixed, so the art lies in the bidding.\n\n## Teams\n\nFour players, with partners facing each other. Everyone holds 13 cards and aces are high.\n\n## Bidding\n\nEach player says once how many tricks they expect to take. The two partners' numbers are added together. If you think you can avoid winning any trick at all, bid **nil**.\n\n## Play\n\n1. The player to the dealer's left leads.\n2. You must follow suit. If you cannot, you may trump with a spade or discard.\n3. You may not lead spades until one has been used to trump, unless you have nothing else.\n\n## Scoring\n\n- Bid made: ten points for every trick you bid, plus one for each extra.\n- Bid missed: minus ten points for every trick you bid.\n- Once ten extra tricks have piled up, they cost you 100 points.\n- Nil earns 100 points or costs 100.\n\nThe first team to reach 500 points wins."
+    },
+    "effort": {
+      "size": "M",
+      "days": 5,
+      "rules": {
+        "de": "Klar und kurz. Optionen für Nil, überzählige Stiche und verdeckte Ansagen."
+      },
+      "ai": {
+        "de": "Mittel: Stiche gut vorhersagen, dann gemeinsam mit dem Partner genau treffen."
+      },
+      "ui": {
+        "de": "Ansage über 14 Knöpfe, Teamstand und überzählige Stiche immer sichtbar."
+      },
+      "needs": [
+        "Punktziel"
+      ]
+    }
+  },
+  {
+    "id": "paare-finden",
+    "place": 32,
+    "name": {
+      "de": "Paare finden",
+      "en": "Concentration"
+    },
+    "aka": [
+      "Pairs",
+      "Pelmanism"
+    ],
+    "category": "familie",
+    "players": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "cards": 52,
+    "deck": {
+      "de": "52 oder 32 Blatt",
+      "en": "52 or 32 cards"
+    },
+    "difficulty": 1,
+    "minutes": 10,
+    "summary": {
+      "de": "Zwei Karten umdrehen und sich merken, wo die anderen lagen.",
+      "en": "Turn over two cards and remember where the others were."
+    },
+    "blurb": {
+      "de": "Alle Karten liegen verdeckt auf dem Tisch. Jetzt zählt nur, wer sich am besten merkt, was wo war.\n\n## Ziel\n\nSammle die meisten Paare. Ein Paar sind zwei Karten mit gleichem Wert, zum Beispiel zwei Achten.\n\n## Aufbau\n\nDie gemischten Karten werden verdeckt in Reihen ausgelegt. Für den Anfang reicht ein kleineres Blatt mit 32 Karten, mit 52 wird es deutlich schwerer.\n\n## So läuft es\n\n1. Du drehst zwei Karten nacheinander um. Alle dürfen sie sehen.\n2. Passen sie zusammen, nimmst du das Paar und bist gleich noch einmal dran.\n3. Passen sie nicht, drehst du beide wieder zurück, und der Nächste ist an der Reihe.\n\n## Ende\n\nSind alle Karten weg, werden die Paare gezählt. Wer die meisten hat, gewinnt.\n\n## Tipp\n\nDreh zuerst eine unbekannte Karte um. Weißt du dann, wo ihr Partner liegt, hast du das Paar sicher. Drehst du die bekannte Karte zuerst um, verschenkst du diese Chance.",
+      "en": "All cards lie face down on the table. Now it is simply a matter of who best remembers what was where.\n\n## Goal\n\nCollect the most pairs. A pair is two cards of the same rank, for example two eights.\n\n## Layout\n\nThe shuffled cards are laid out face down in rows. A smaller deck of 32 cards is enough to begin with, and 52 cards are a good deal harder.\n\n## How it goes\n\n1. Turn over two cards, one after the other. Everyone may look at them.\n2. If they match, you take the pair and go again straight away.\n3. If they do not, turn both back over and the next player takes a turn.\n\n## The end\n\nWhen all cards are gone, the pairs are counted. Whoever has the most wins.\n\n## Tip\n\nStart by turning over a card you do not know. If you then remember where its partner is, the pair is yours. If you turn over the known card first, you throw that chance away."
+    },
+    "effort": {
+      "size": "S",
+      "days": 2,
+      "rules": {
+        "de": "Winzig. Ein kurzer automatischer Schritt dreht falsche Karten wieder um."
+      },
+      "ai": {
+        "de": "Einfach: ein Gedächtnis, das je nach Stufe mehr oder weniger vergisst."
+      },
+      "ui": {
+        "de": "Die Zone „grid“ passt. 52 Karten müssen auf dem Handy noch groß genug zum Antippen sein."
+      },
+      "needs": []
+    }
+  },
+  {
+    "id": "belote",
+    "place": 33,
+    "name": {
+      "de": "Belote",
+      "en": "Belote"
+    },
+    "aka": [],
+    "category": "stich",
+    "players": [
+      4
+    ],
+    "cards": 32,
+    "deck": {
+      "de": "32 Blatt (7 bis Ass), französisch",
+      "en": "32 cards (7 to ace), French suits"
+    },
+    "difficulty": 3,
+    "minutes": 30,
+    "origin": {
+      "de": "Frankreich, frühes 20. Jahrhundert",
+      "en": "France, early 20th century"
+    },
+    "summary": {
+      "de": "Frankreichs Stammtischspiel: Der Bube regiert, aber nur im Trumpf.",
+      "en": "The French café classic: the jack rules, but only in trumps."
+    },
+    "blurb": {
+      "de": "Was der Skat in Deutschland ist, ist Belote in Frankreich. Zwei Teams spielen gegeneinander, und im Trumpf stehen Bube und Neun ganz oben.\n\n## Trumpf bestimmen\n\nJeder bekommt fünf Karten, eine weitere wird aufgedeckt. Reihum darf jeder ihre Farbe als Trumpf annehmen. Wollen alle nicht, darf in einer zweiten Runde eine andere Farbe genannt werden. Wer annimmt, bekommt die offene Karte. Danach wird auf acht Karten aufgefüllt.\n\n## Reihenfolge\n\n- **Trumpf:** Bube 20, Neun 14, Ass 11, Zehn 10, König 4, Dame 3, Acht, Sieben\n- **Andere Farben:** Ass 11, Zehn 10, König 4, Dame 3, Bube 2, Neun, Acht, Sieben\n\n## Spielen\n\nDu musst bedienen. Kannst du das nicht und führt ein Gegner, musst du trumpfen. Trümpfe musst du überbieten, wenn du kannst.\n\n## Wertung\n\nMit zehn Punkten für den letzten Stich gibt es 162 Punkte. Das Team, das Trumpf angenommen hat, darf nicht weniger haben als die Gegner, sonst bekommen diese alles. König und Dame im Trumpf auf einer Hand bringen 20 extra. Gespielt wird meist bis 1000.",
+      "en": "Belote is to France what Skat is to Germany. Two teams compete, and the jack and nine are the top trumps.\n\n## Setting trumps\n\nEveryone gets five cards, and one more is turned up. In turn, players may accept its suit as trumps. If nobody does, another suit can be named in a second round. Whoever accepts takes the open card. Then hands are filled to eight.\n\n## Card order\n\n- **Trumps:** jack 20, nine 14, ace 11, ten 10, king 4, queen 3, eight, seven\n- **Other suits:** ace 11, ten 10, king 4, queen 3, jack 2, nine, eight, seven\n\n## Play\n\nYou must follow suit. If you cannot and an opponent is winning, you must trump. Trumps have to be beaten with higher ones if you can.\n\n## Scoring\n\nWith ten for the last trick there are 162 points. If the team that accepted trumps scores less than their opponents, the opponents take everything. The king and queen of trumps in one hand earn 20 extra. You usually play to 1000."
+    },
+    "effort": {
+      "size": "M",
+      "days": 6,
+      "rules": {
+        "de": "Eigene Trumpfordnung und strenge Pflichten beim Stechen. Ansagen von Folgen und Vierlingen als Option."
+      },
+      "ai": {
+        "de": "Mittel: verwandt mit Jass. Trumpfannahme bewerten, dann Teamspiel mit Stichproben."
+      },
+      "ui": {
+        "de": "Vorhandene Bausteine reichen. Hinweis zeigen, warum eine Karte gerade nicht erlaubt ist."
+      },
+      "needs": [
+        "Punktziel"
+      ]
+    }
+  },
+  {
+    "id": "pyramide",
+    "place": 34,
+    "name": {
+      "de": "Pyramide",
+      "en": "Pyramid Solitaire"
+    },
+    "aka": [
+      "Pyramid"
+    ],
+    "category": "patience",
+    "players": [
+      1
+    ],
+    "cards": 52,
+    "deck": {
+      "de": "52 Blatt, französisch",
+      "en": "52 cards, French suits"
+    },
+    "difficulty": 2,
+    "minutes": 5,
+    "summary": {
+      "de": "Immer zwei Karten, immer 13. Trag die Pyramide Stein für Stein ab.",
+      "en": "Always two cards, always 13. Take the pyramid apart stone by stone."
+    },
+    "blurb": {
+      "de": "Eine kurze Patience zum Rechnen und Vorausdenken. Du räumst eine Pyramide aus Karten ab, immer zwei auf einmal.\n\n## Ziel\n\nEntferne alle 28 Karten der Pyramide.\n\n## Aufbau\n\nDie Pyramide hat sieben Reihen: oben liegt eine Karte, unten sieben. Jede Karte wird von zwei Karten der nächsten Reihe teilweise verdeckt. Die übrigen 24 Karten bilden den Stapel.\n\n## So läuft es\n\n- Du entfernst zwei freie Karten, die zusammen **13** ergeben. Das Ass zählt 1, der Bube 11, die Dame 12.\n- Der **König** zählt 13 und wird allein entfernt.\n- Frei ist eine Karte, wenn keine andere mehr auf ihr liegt.\n- Vom Stapel deckst du eine Karte nach der anderen auf. Die oberste offene Karte darfst du ebenfalls verwenden.\n- Ist der Stapel leer, darfst du ihn je nach Einstellung noch ein- oder zweimal durchgehen.\n\n## Passende Paare\n\nAss und Dame, 2 und Bube, 3 und 10, 4 und 9, 5 und 8, 6 und 7.\n\n## Tipp\n\nSchau zuerst, welche Karten sich gegenseitig blockieren. Nicht jede Pyramide lässt sich ganz abtragen.",
+      "en": "A short patience for counting and thinking ahead. You clear a pyramid of cards, always two at a time.\n\n## Goal\n\nRemove all 28 cards of the pyramid.\n\n## Layout\n\nThe pyramid has seven rows, from one card at the top to seven at the bottom. Each card is partly covered by two from the row below. The other 24 cards form the stock.\n\n## How it goes\n\n- Remove two free cards that add up to **13**. Aces count 1, jacks 11, queens 12.\n- The **king** counts 13 and is removed on its own.\n- A card is free when no other card covers it.\n- Turn up the stock one card at a time. You may use the top open card too.\n- Depending on your setting, you can go through the stock once or twice more.\n\n## Matching pairs\n\nAce and queen, 2 and jack, 3 and 10, 4 and 9, 5 and 8, 6 and 7.\n\n## Tip\n\nFirst check which cards block one another. Not every pyramid can be cleared completely."
+    },
+    "effort": {
+      "size": "S",
+      "days": 2,
+      "rules": {
+        "de": "Sehr kurz. Zu prüfen ist nur, welche Karten frei liegen. Setzt die Patience-Bausteine aus Klondike voraus."
+      },
+      "ai": {
+        "de": "Keine Gegner. Ein Tippgeber kann mögliche Paare hervorheben."
+      },
+      "ui": {
+        "de": "Versetzt überlappende Reihen gehen mit „grid“ noch nicht. Zwei Karten nacheinander antippen genügt als Bedienung."
+      },
+      "needs": [
+        "Kaskaden-Zone",
+        "Rückgängig",
+        "Einzelwertung"
+      ]
+    }
+  },
+  {
+    "id": "dou-dizhu",
+    "place": 35,
+    "name": {
+      "de": "Dou Dizhu",
+      "en": "Dou Dizhu (Fight the Landlord)"
+    },
+    "aka": [
+      "Fight the Landlord",
+      "Kampf gegen den Gutsherrn"
+    ],
+    "category": "ablegen",
+    "players": [
+      3
+    ],
+    "cards": 54,
+    "deck": {
+      "de": "52 Blatt und 2 Joker",
+      "en": "52 cards plus 2 jokers"
+    },
+    "difficulty": 3,
+    "minutes": 15,
+    "origin": {
+      "de": "China",
+      "en": "China"
+    },
+    "summary": {
+      "de": "Zwei gegen den Gutsherrn, mit Bomben, Raketen und langen Straßen.",
+      "en": "Two against the landlord, with bombs, rockets and long straights."
+    },
+    "blurb": {
+      "de": "Dou Dizhu ist in China sehr beliebt. Einer ist der Gutsherr, die beiden anderen verbünden sich gegen ihn.\n\n## Bieten\n\nJeder bekommt 17 Karten, drei bleiben verdeckt liegen. Ihr bietet 1, 2 oder 3. Wer am höchsten bietet, wird Gutsherr und nimmt die drei Karten dazu.\n\n## Rangfolge\n\nRoter Joker, schwarzer Joker, Zwei, Ass, König und so weiter abwärts bis zur Drei. Farben spielen keine Rolle.\n\n## So läuft es\n\nDer Gutsherr beginnt mit einer Kombination. Die anderen legen dieselbe Art mit gleicher Kartenzahl und höherem Wert oder passen. Passen zwei hintereinander, beginnt der Letzte neu.\n\n- Einzelkarte, Paar, Drilling, auch mit einer Karte oder einem Paar als Beigabe\n- Straße aus mindestens fünf Karten, Folge aus mindestens drei Paaren, beides ohne Zweien und Joker\n- **Bombe:** vier gleiche Karten, schlägt fast alles\n- **Rakete:** beide Joker, schlägt alles\n\n## Wertung\n\nIst der Gutsherr zuerst fertig, zahlen beide Gegner das Gebot, sonst zahlt er an beide. Jede Bombe und jede Rakete verdoppelt.",
+      "en": "Dou Dizhu is hugely popular in China. One player is the landlord, and the other two join forces.\n\n## Bidding\n\nEveryone gets 17 cards, and three stay face down. You bid 1, 2 or 3. The highest bidder becomes the landlord and takes the three extra cards.\n\n## Ranking\n\nRed joker, black joker, two, ace, king and so on down to three. Suits do not matter.\n\n## How it goes\n\nThe landlord starts with a combination. The others play the same type and number of cards with a higher rank, or pass. After two passes in a row, the last person who played starts afresh.\n\n- Single card, pair, triplet, also with a card or pair attached\n- Straight of at least five cards or run of at least three pairs, without twos or jokers\n- **Bomb:** four of a kind, beats almost everything\n- **Rocket:** both jokers, beats everything\n\n## Scoring\n\nIf the landlord goes out first, both opponents pay the bid. Otherwise the landlord pays each of them. Every bomb and every rocket doubles the amount."
+    },
+    "effort": {
+      "size": "L",
+      "days": 8,
+      "rules": {
+        "de": "Viele Kombinationen, die erkannt und verglichen werden müssen. Der Rest ist kurz."
+      },
+      "ai": {
+        "de": "Schwer: Sehr viele mögliche Züge. Die Hand muss klug zerlegt werden, zwei Köpfe spielen zusammen."
+      },
+      "ui": {
+        "de": "Bis zu 20 Handkarten, mehrere Karten in einem Zug, Vorschläge für gültige Kombinationen."
+      },
+      "needs": [
+        "Mehrfachauswahl"
+      ]
+    }
+  },
+  {
+    "id": "schlafmuetze",
+    "place": 36,
+    "name": {
+      "de": "Schlafmütze",
+      "en": "Pig"
+    },
+    "aka": [
+      "Pig",
+      "Spoons",
+      "Löffeln"
+    ],
+    "category": "familie",
+    "players": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "cards": 32,
+    "deck": {
+      "de": "Je Person ein Vierling, zu acht also 32 Karten",
+      "en": "One set of four per player, so 32 cards for eight"
+    },
+    "difficulty": 1,
+    "minutes": 5,
+    "summary": {
+      "de": "Vier Gleiche, Finger an die Nase, und einer merkt es garantiert zu spät.",
+      "en": "Four of a kind, finger on your nose, and someone always notices too late."
+    },
+    "blurb": {
+      "de": "Wer gewinnt, ist fast egal. Wichtig ist nur, dass du nicht als Letzter merkst, dass es vorbei ist.\n\n## Vorbereitung\n\nFür jede Person kommt ein Vierling ins Spiel, also vier Karten mit gleichem Wert. Zu fünft sind das 20 Karten. Alles wird gemischt, und jeder bekommt vier Karten.\n\n## So läuft es\n\n1. Alle legen gleichzeitig eine Karte, die sie nicht brauchen, verdeckt vor den linken Nachbarn.\n2. Dann nehmen alle gleichzeitig die Karte auf, die vor ihnen liegt.\n3. Das geht zügig weiter, bis jemand vier gleiche Karten hat.\n4. Wer den Vierling hat, legt ganz unauffällig einen Finger an die Nase.\n5. Sobald du das siehst, machst du es nach. Wer es als Letzter tut, ist die Schlafmütze.\n\n## Am Bildschirm\n\nStatt der Nase gibt es eine Taste, die für alle leise aufleuchtet, sobald der Erste sie gedrückt hat.\n\n## Wertung\n\nDie Schlafmütze bekommt einen Punkt. Wer nach der vereinbarten Zahl von Runden die wenigsten Punkte hat, gewinnt.",
+      "en": "It hardly matters who wins. The important thing is not to be the last to notice that it is over.\n\n## Setting up\n\nPut one set of four into the deck for each person, meaning four cards of the same rank. With five players that makes 20 cards. Shuffle and deal four to everyone.\n\n## How it goes\n\n1. At the same time, everyone puts an unwanted card face down in front of the neighbour on their left.\n2. Then everyone picks up the card in front of them, again all at once.\n3. This carries on briskly until someone has four of a kind.\n4. That person quietly puts a finger on their nose.\n5. As soon as you see it, do the same. The last one to do so is the pig.\n\n## On screen\n\nInstead of a nose there is a button, which lights up softly for everyone once the first player has pressed it.\n\n## Scoring\n\nThe pig gets one point. After an agreed number of rounds, whoever has the fewest points wins."
+    },
+    "effort": {
+      "size": "M",
+      "days": 5,
+      "rules": {
+        "de": "Winzig, aber alle handeln gleichzeitig."
+      },
+      "ai": {
+        "de": "Einfach. Figuren brauchen glaubwürdige Reaktionszeiten je nach Stufe."
+      },
+      "ui": {
+        "de": "Der Reiz ist die Reaktion. Online muss die Verzögerung der Verbindung fair ausgeglichen werden."
+      },
+      "needs": [
+        "Echtzeit"
+      ]
+    }
+  },
+  {
+    "id": "oh-hell",
+    "place": 37,
+    "name": {
+      "de": "Oh Hell",
+      "en": "Oh Hell"
+    },
+    "aka": [
+      "Blackout",
+      "Nomination Whist"
+    ],
+    "category": "stich",
+    "players": [
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "cards": 52,
+    "deck": {
+      "de": "52 Blatt, französisch",
+      "en": "52 cards, French suits"
+    },
+    "difficulty": 2,
+    "minutes": 30,
+    "origin": {
+      "de": "England, um 1930",
+      "en": "England, around 1930"
+    },
+    "summary": {
+      "de": "Sag genau, wie viele Stiche du machst. Einer zu viel ist auch daneben.",
+      "en": "Say exactly how many tricks you will take. One too many is wrong as well."
+    },
+    "blurb": {
+      "de": "Nicht viele Stiche sind gut, sondern die richtige Anzahl. Nach dieser Idee haben sich später etliche moderne Spiele gerichtet.\n\n## Ziel\n\nTriff deine Vorhersage in möglichst vielen Runden genau.\n\n## So läuft es\n\n1. Die Zahl der Handkarten ändert sich von Runde zu Runde, zum Beispiel von einer Karte aufwärts und wieder zurück.\n2. Nach dem Geben wird eine Karte aufgedeckt. Ihre Farbe ist Trumpf.\n3. Reihum sagt jeder an, wie viele Stiche er machen wird. Null ist erlaubt.\n4. Der Geber sagt als Letzter an. Seine Zahl darf die Summe nicht genau aufgehen lassen, also kann nie bei allen alles stimmen.\n5. Du musst bedienen. Kannst du nicht, darfst du trumpfen oder abwerfen.\n\n## Wertung\n\nWer genau richtig liegt, bekommt zehn Punkte und dazu einen Punkt für jeden Stich. Wer danebenliegt, bekommt nichts. Andere Runden rechnen strenger und ziehen Punkte ab.\n\n## Ende\n\nNach der letzten Runde gewinnt die höchste Punktzahl.",
+      "en": "It is not about taking many tricks but about taking the right number. Quite a few modern games later followed the same idea.\n\n## Goal\n\nGet your prediction exactly right in as many rounds as possible.\n\n## How it goes\n\n1. The number of cards per hand changes from round to round, for example from one card upwards and back down again.\n2. After the deal one card is turned up. Its suit is trumps.\n3. In turn, each player says how many tricks they will take. Zero is allowed.\n4. The dealer bids last. Their number must not make the total come out exactly even with the tricks available, so not everybody can be right.\n5. You must follow suit. If you cannot, you may trump or discard.\n\n## Scoring\n\nIf you are exactly right, you score ten points plus one for each trick. If you are wrong, you score nothing. Some groups are stricter and take points away.\n\n## The end\n\nAfter the last round the highest score wins."
+    },
+    "effort": {
+      "size": "S",
+      "days": 3,
+      "rules": {
+        "de": "Kurz. Die wechselnde Kartenzahl läuft über die Rundennummer. Wertung als Option."
+      },
+      "ai": {
+        "de": "Mittel: Stiche vorhersagen und das Spiel danach auf Gewinnen oder Vermeiden ausrichten. Stichproben helfen gut."
+      },
+      "ui": {
+        "de": "Knöpfe für die Ansage, am Platz „angesagt / gemacht“ zeigen. Vorhandene Bausteine reichen."
+      },
+      "needs": []
+    }
+  },
+  {
+    "id": "cribbage",
+    "place": 38,
+    "name": {
+      "de": "Cribbage",
+      "en": "Cribbage"
+    },
+    "aka": [
+      "Crib"
+    ],
+    "category": "sammeln",
+    "players": [
+      2,
+      3,
+      4
+    ],
+    "cards": 52,
+    "deck": {
+      "de": "52 Blatt, französisch",
+      "en": "52 cards, French suits"
+    },
+    "difficulty": 3,
+    "minutes": 25,
+    "origin": {
+      "de": "England, 17. Jahrhundert",
+      "en": "England, 17th century"
+    },
+    "summary": {
+      "de": "Fünfzehn für zwei: ein Wettlauf auf dem Holzbrett, seit Jahrhunderten.",
+      "en": "Fifteen for two: a race on a wooden board, going on for centuries."
+    },
+    "blurb": {
+      "de": "Cribbage zählt Punkte an jeder Ecke. Traditionell steckt man sie mit kleinen Stiften auf ein Holzbrett.\n\n## Ziel\n\nErreiche zuerst 121 Punkte.\n\n## So läuft es zu zweit\n\n1. Jeder bekommt sechs Karten und legt zwei davon verdeckt in die **Crib**. Sie gehört dem Geber.\n2. Eine Karte vom Stapel wird aufgedeckt, der **Starter**. Ist es ein Bube, bekommt der Geber zwei Punkte.\n3. Abwechselnd legt ihr Karten ab und zählt laut mit. Über 31 darf niemand gehen. Punkte gibt es für genau 15, genau 31, Paare, Folgen und die letzte Karte.\n4. Danach zählt jeder seine vier Karten zusammen mit dem Starter, der Geber zuletzt auch die Crib.\n\n## Punkte beim Zählen\n\n- Jede Kombination mit Summe 15: zwei Punkte\n- Jedes Paar: zwei Punkte\n- Jede Folge ab drei Karten: ein Punkt je Karte\n- Vier Handkarten einer Farbe: vier Punkte, mit dem Starter fünf\n- Der Bube in der Farbe des Starters: ein Punkt\n\nBilder zählen zehn, das Ass eins. Zu dritt und zu viert ändert sich die Kartenzahl.",
+      "en": "Cribbage hands out points around every corner. Traditionally you keep track of them with small pegs on a wooden board.\n\n## Goal\n\nBe the first to reach 121 points.\n\n## How it goes with two players\n\n1. Everyone gets six cards and puts two face down in the dealer's **crib**.\n2. One card is turned up as the **starter**. If it is a jack, the dealer scores two points.\n3. Take turns playing cards and counting out loud. Nobody may pass 31. Exactly 15, exactly 31, pairs, runs and the last card score.\n4. Then each player counts their four cards with the starter, and the dealer counts the crib last.\n\n## Points when counting\n\n- Each combination adding up to 15: two points\n- Each pair: two points\n- Each run of three or more: one point per card\n- Four hand cards of one suit: four points, five with the starter\n- The jack of the starter's suit: one point\n\nCourt cards count ten, aces one. The number of cards changes with three or four players."
+    },
+    "effort": {
+      "size": "M",
+      "days": 6,
+      "rules": {
+        "de": "Zwei Zählweisen, die im Spiel und die danach. Beide lassen sich sehr gut mit Tests absichern."
+      },
+      "ai": {
+        "de": "Mittel: Die beste Ablage in die Crib lässt sich ausrechnen, das Ausspielen mit Stichproben."
+      },
+      "ui": {
+        "de": "Das Steckbrett ist das Herz des Spiels und braucht eine eigene Anzeige. Zählschritte langsam vorführen."
+      },
+      "needs": [
+        "Punktziel",
+        "Punktebrett"
+      ]
+    }
+  },
+  {
+    "id": "euchre",
+    "place": 39,
+    "name": {
+      "de": "Euchre",
+      "en": "Euchre"
+    },
+    "aka": [],
+    "category": "stich",
+    "players": [
+      4
+    ],
+    "cards": 24,
+    "deck": {
+      "de": "24 Blatt (9 bis Ass)",
+      "en": "24 cards (9 to ace)"
+    },
+    "difficulty": 3,
+    "minutes": 20,
+    "origin": {
+      "de": "USA, 19. Jahrhundert",
+      "en": "USA, 19th century"
+    },
+    "summary": {
+      "de": "Fünf Karten, fünf Stiche und zwei Buben, die alles schlagen.",
+      "en": "Five cards, five tricks and two jacks that beat everything."
+    },
+    "blurb": {
+      "de": "Im Mittleren Westen der USA ist Euchre besonders verbreitet. Eine Runde dauert nur ein paar Minuten.\n\n## Teams\n\nVier Spieler, die Gegenüber sind Partner. Jeder bekommt fünf Karten.\n\n## Trumpf bestimmen\n\nEine Karte wird aufgedeckt. Reihum darf jeder ihre Farbe zum Trumpf machen. Dann nimmt der Geber sie auf und legt eine andere Karte weg. Wollen alle nicht, darf in einer zweiten Runde eine andere Farbe genannt werden.\n\n## Reihenfolge\n\nDer höchste Trumpf ist der Trumpf-Bube, der **Right Bower**. Danach kommt der Bube der anderen Farbe gleicher Farbgruppe, der **Left Bower**. Er zählt als Trumpf. Es folgen Ass, König, Dame, Zehn, Neun.\n\n## Spielen\n\nDu musst bedienen. Wer Trumpf bestimmt hat, darf auch allein ohne Partner spielen.\n\n## Wertung\n\n- Drei oder vier Stiche: ein Punkt\n- Alle fünf Stiche: zwei Punkte, allein gespielt vier\n- Weniger als drei Stiche: zwei Punkte für die Gegner\n\nGewonnen hat, wer zuerst zehn Punkte erreicht.",
+      "en": "Euchre is especially popular in the American Midwest. A round takes only a few minutes.\n\n## Teams\n\nFour players, with partners facing each other. Everyone gets five cards.\n\n## Setting trumps\n\nOne card is turned up. In turn, each player may make its suit trumps. The dealer then picks it up and puts another card aside. If nobody wants it, a different suit can be named in a second round.\n\n## Card order\n\nThe highest trump is the jack of trumps, the **right bower**. Next comes the other jack of the same colour, the **left bower**, which counts as a trump. Then follow ace, king, queen, ten, nine.\n\n## Play\n\nYou must follow suit. The player who set trumps may also choose to play alone, without their partner.\n\n## Scoring\n\n- Three or four tricks: one point\n- All five tricks: two points, or four when playing alone\n- Fewer than three tricks: two points for the other side\n\nThe first team to reach ten points wins."
+    },
+    "effort": {
+      "size": "M",
+      "days": 4,
+      "rules": {
+        "de": "Kurz. Der zweite Bube, der die Farbe wechselt, ist die einzige Falle."
+      },
+      "ai": {
+        "de": "Mittel: Trumpfannahme bewerten, fünf Karten sind schnell durchgerechnet."
+      },
+      "ui": {
+        "de": "Vorhandene Bausteine reichen. Beim Alleinspiel setzt der Partner sichtbar aus."
+      },
+      "needs": [
+        "Punktziel"
+      ]
+    }
+  },
+  {
+    "id": "scopa",
+    "place": 40,
+    "name": {
+      "de": "Scopa",
+      "en": "Scopa"
+    },
+    "aka": [],
+    "category": "sammeln",
+    "players": [
+      2,
+      3,
+      4
+    ],
+    "cards": 40,
+    "deck": {
+      "de": "40 Blatt, italienisch oder französisch ohne 8, 9 und 10",
+      "en": "40 cards, Italian suits, or French without 8, 9 and 10"
+    },
+    "difficulty": 2,
+    "minutes": 15,
+    "origin": {
+      "de": "Italien",
+      "en": "Italy"
+    },
+    "summary": {
+      "de": "Fege den Tisch leer und schnapp dir die goldene Sieben.",
+      "en": "Sweep the table clean and grab the golden seven."
+    },
+    "blurb": {
+      "de": "Scopa heißt Besen. Wer den Tisch mit einer Karte leer fegt, bekommt Applaus und einen Punkt.\n\n## Ziel\n\nSammle wertvolle Karten vom Tisch. Meist wird bis elf Punkte gespielt.\n\n## So läuft es\n\n1. Vier Karten liegen offen, jeder hat drei auf der Hand. Sind sie gespielt, gibt es drei neue.\n2. Du spielst eine Karte. Liegt eine mit gleichem Wert auf dem Tisch, nimmst du beide.\n3. Gibt es keine gleiche, darfst du mehrere Karten nehmen, die zusammen deinen Wert ergeben. Eine Sieben nimmt also zum Beispiel eine Fünf und eine Zwei.\n4. Passt nichts, bleibt deine Karte liegen.\n5. Nimmst du alles, was liegt, ist das eine **Scopa**.\n\nAss 1, Zahlen nach Wert, Bube 8, Dame (oder Reiter) 9, König 10.\n\n## Wertung\n\nJe einen Punkt gibt es für:\n\n- die meisten Karten\n- die meisten Münzen (im französischen Blatt Karo)\n- die Münz-Sieben, den **Settebello**\n- die beste **Primiera**, eine eigene Zählung mit einer Karte je Farbe\n- jede Scopa",
+      "en": "Scopa means broom. If you sweep the table with a single card, you earn applause and a point.\n\n## Goal\n\nCollect valuable cards from the table. Games usually go to eleven points.\n\n## How it goes\n\n1. Four cards lie face up and everyone holds three. Once these are played, three more are dealt.\n2. Play a card. If one of the same value is on the table, take both.\n3. If there is no equal card, you may take several cards that add up to yours. A seven could take a five and a two, for example.\n4. If nothing fits, your card stays on the table.\n5. Taking everything on the table is a **scopa**.\n\nAces count 1, number cards their value, jacks 8, queens (or knights) 9, kings 10.\n\n## Scoring\n\nThere is one point each for:\n\n- the most cards\n- the most coins (diamonds in a French deck)\n- the seven of coins, the **settebello**\n- the best **primiera**, a special count using one card from each suit\n- every scopa"
+    },
+    "effort": {
+      "size": "S",
+      "days": 3,
+      "rules": {
+        "de": "Kurz. Alle möglichen Summen finden und die Primiera berechnen."
+      },
+      "ai": {
+        "de": "Einfach bis mittel: Karten zählen, dem Gegner keine Scopa überlassen."
+      },
+      "ui": {
+        "de": "Gibt es mehrere Möglichkeiten zu nehmen, muss man wählen können. Ein Set mit italienischen Farben wäre schön, ist aber nicht nötig."
+      },
+      "needs": [
+        "Punktziel"
+      ]
+    }
+  },
+  {
+    "id": "katz-und-maus",
+    "place": 41,
+    "name": {
+      "de": "Katz und Maus",
+      "en": "Spite and Malice"
+    },
+    "aka": [
+      "Spite and Malice",
+      "Cat and Mouse"
+    ],
+    "category": "ablegen",
+    "players": [
+      2
+    ],
+    "cards": 104,
+    "deck": {
+      "de": "2 × 52 Blatt",
+      "en": "2 × 52 cards"
+    },
+    "difficulty": 2,
+    "minutes": 20,
+    "summary": {
+      "de": "Eine Patience zu zweit, bei der du dem anderen gern im Weg stehst.",
+      "en": "A patience for two in which you love to get in each other's way."
+    },
+    "blurb": {
+      "de": "Zwei Leute legen an denselben Stapeln an, und jeder will zuerst fertig sein. Freundlich bleibt das selten.\n\n## Ziel\n\nSpiel deinen Vorratsstapel mit 20 Karten vollständig leer.\n\n## Aufbau\n\nJeder hat einen Vorratsstapel, dessen oberste Karte offen liegt, fünf Handkarten und Platz für vier eigene Ablagestapel. In der Mitte entstehen bis zu drei gemeinsame Stapel.\n\n## So läuft es\n\n1. Zu Beginn deines Zugs füllst du deine Hand auf fünf Karten auf.\n2. In der Mitte beginnt jeder Stapel mit einem Ass und wächst Schritt für Schritt bis zur Dame. Die Farbe ist egal.\n3. **Könige** sind wild und ersetzen jede Karte.\n4. Du darfst anlegen: die oberste Karte deines Vorrats, Handkarten und die obersten Karten deiner Ablagestapel.\n5. Dein Zug endet, wenn du eine Handkarte auf einen deiner Ablagestapel legst.\n6. Ein fertiger Stapel kommt zurück in den Nachziehstapel.\n\n## Tipp\n\nBehalte den offenen Vorrat des Gegners im Blick. Manchmal ist es besser, eine Karte liegen zu lassen, die ihm helfen würde.",
+      "en": "Two people build on the same piles, and each wants to finish first. It rarely stays friendly.\n\n## Goal\n\nEmpty your pay-off pile of 20 cards.\n\n## Layout\n\nEach player has a pay-off pile with its top card face up, five hand cards and room for four discard piles. Up to three shared piles grow in the middle.\n\n## How it goes\n\n1. At the start of your turn, fill your hand up to five cards.\n2. Every pile in the middle starts with an ace and grows step by step up to the queen. Suits do not matter.\n3. **Kings** are wild and replace any card.\n4. You may play the top card of your pay-off pile, cards from your hand and the top cards of your discard piles.\n5. Your turn ends when you put a hand card on one of your discard piles.\n6. A finished pile goes back into the stock.\n\n## Tip\n\nKeep an eye on your opponent's open card. Sometimes it is better to hold back a card that would help them."
+    },
+    "effort": {
+      "size": "M",
+      "days": 5,
+      "rules": {
+        "de": "Überschaubar. Viele Karten sind im Umlauf, fertige Stapel werden wieder eingemischt."
+      },
+      "ai": {
+        "de": "Mittel: Lange Zugfolgen suchen und den Gegner blockieren."
+      },
+      "ui": {
+        "de": "Elf Stapel und zwei Vorräte zugleich. Ablagestapel sollten ihre Karten versetzt zeigen, damit man plant."
+      },
+      "needs": [
+        "Kaskaden-Zone"
+      ]
+    }
+  },
+  {
+    "id": "whist",
+    "place": 42,
+    "name": {
+      "de": "Whist",
+      "en": "Whist"
+    },
+    "aka": [],
+    "category": "stich",
+    "players": [
+      4
+    ],
+    "cards": 52,
+    "deck": {
+      "de": "52 Blatt, französisch",
+      "en": "52 cards, French suits"
+    },
+    "difficulty": 3,
+    "minutes": 25,
+    "origin": {
+      "de": "England, 18. Jahrhundert",
+      "en": "England, 18th century"
+    },
+    "summary": {
+      "de": "Der Urahn von Bridge: keine Gebote, nur gutes Stichspiel zu viert.",
+      "en": "The ancestor of bridge: no bids, just good trick play for four."
+    },
+    "blurb": {
+      "de": "Whist war lange das Spiel der feinen Gesellschaft. Die Regeln sind schnell erklärt, gutes Zusammenspiel braucht Übung.\n\n## Teams\n\nVier Spieler, die Gegenüber sind Partner. Absprachen am Tisch sind nicht erlaubt.\n\n## So läuft es\n\n1. Jeder bekommt 13 Karten. Die letzte Karte, die der Geber sich gibt, wird aufgedeckt. Ihre Farbe ist Trumpf. Danach nimmt er sie auf die Hand.\n2. Links vom Geber wird ausgespielt.\n3. Du musst bedienen. Kannst du nicht, darfst du trumpfen oder abwerfen.\n4. Der höchste Trumpf gewinnt den Stich, sonst die höchste Karte der ausgespielten Farbe. Das Ass ist am höchsten.\n5. Wer den Stich gewinnt, spielt als Nächster aus.\n\n## Wertung\n\nDie ersten sechs Stiche eines Teams zählen nichts. Jeder weitere Stich bringt einen Punkt. In der kurzen englischen Form gewinnt, wer zuerst fünf Punkte hat, in der amerikanischen sind es sieben.\n\n## Tipp\n\nAchte darauf, was dein Partner ausspielt. Oft zeigt er dir damit seine stärkste Farbe, und du solltest sie später zurückspielen.",
+      "en": "For a long time whist was the game of polite society. The rules are quickly explained, but playing well together takes practice.\n\n## Teams\n\nFour players, with partners facing each other. Agreements across the table are not allowed.\n\n## How it goes\n\n1. Everyone gets 13 cards. The last card, which goes to the dealer, is turned up. Its suit is trumps. Then the dealer takes it into their hand.\n2. The player to the dealer's left leads.\n3. You must follow suit. If you cannot, you may trump or discard.\n4. The highest trump wins the trick, otherwise the highest card of the suit led. Aces are highest.\n5. Whoever wins a trick leads the next one.\n\n## Scoring\n\nA team's first six tricks count for nothing. Each further trick earns one point. In the short English form the first side to five points wins, while the American form goes to seven.\n\n## Tip\n\nPay attention to what your partner leads. It often shows you their strongest suit, and you should play it back later."
+    },
+    "effort": {
+      "size": "S",
+      "days": 3,
+      "rules": {
+        "de": "Das einfachste Stichspiel mit Trumpf und Partnern. Gute Vorlage für andere Stichspiele."
+      },
+      "ai": {
+        "de": "Mittel: Stichproben genügen für ordentliches Spiel."
+      },
+      "ui": {
+        "de": "Vorhandene Bausteine reichen vollständig."
+      },
+      "needs": [
+        "Punktziel"
+      ]
+    }
+  },
+  {
+    "id": "tarot",
+    "place": 43,
+    "name": {
+      "de": "Französisches Tarot",
+      "en": "French Tarot"
+    },
+    "aka": [
+      "Tarot"
+    ],
+    "category": "stich",
+    "players": [
+      3,
+      4,
+      5
+    ],
+    "cards": 78,
+    "deck": {
+      "de": "78 Tarotkarten: 56 Farbkarten, 21 Trümpfe und der Excuse",
+      "en": "78 tarot cards: 56 suit cards, 21 trumps and the excuse"
+    },
+    "difficulty": 4,
+    "minutes": 40,
+    "origin": {
+      "de": "Frankreich",
+      "en": "France"
+    },
+    "summary": {
+      "de": "78 Karten, ein Hund auf dem Tisch und keine Wahrsagerei weit und breit.",
+      "en": "78 cards, a dog on the table and not a fortune teller in sight."
+    },
+    "blurb": {
+      "de": "Tarot ist in Frankreich ein richtiges Kartenspiel und hat mit Wahrsagen nichts zu tun. Einer spielt gegen alle anderen.\n\n## Karten\n\nVier Farben mit je 14 Karten, dazu 21 nummerierte Trümpfe und der **Excuse**. Die Eins, die 21 und der Excuse sind die drei **Bouts**. Sie entscheiden, wie viele Punkte du brauchst.\n\n## So läuft es zu viert\n\n1. Jeder bekommt 18 Karten, sechs liegen als **Hund** in der Mitte.\n2. Jeder darf einmal bieten. Bei den beiden niedrigen Geboten nimmt der Alleinspieler den Hund auf und legt sechs Karten weg.\n3. Du musst bedienen. Kannst du nicht, musst du trumpfen und dabei möglichst den höchsten Trumpf im Stich überbieten.\n4. Mit dem Excuse darfst du dich einmal freikaufen. Er gewinnt normalerweise keinen Stich.\n\n## Wertung\n\nIm Spiel sind 91 Punkte. Der Alleinspieler braucht:\n\n- ohne Bout 56\n- mit einem 51\n- mit zwei 41\n- mit allen drei 36\n\nZum Ergebnis kommen 25 Punkte dazu, und die Höhe des Gebots vervielfacht alles.",
+      "en": "In France tarot is a proper card game and has nothing to do with fortune telling. One player takes on everyone else.\n\n## Cards\n\nThere are four suits of 14 cards, 21 numbered trumps and the **excuse**. The one, the 21 and the excuse are the three **bouts**. They decide how many points you need.\n\n## How it goes with four players\n\n1. Everyone gets 18 cards, and six lie in the middle as the **dog**.\n2. Each player may bid once. With the two lower bids the soloist picks up the dog and puts six cards aside.\n3. You must follow suit. If you cannot, you must trump, beating the highest trump in the trick if possible.\n4. The excuse lets you off once, whatever was led. It normally does not win a trick.\n\n## Scoring\n\nThere are 91 points. The soloist needs:\n\n- 56 with no bouts\n- 51 with one\n- 41 with two\n- 36 with all three\n\nAnother 25 points are added to the result, and the level of the bid multiplies everything."
+    },
+    "effort": {
+      "size": "XL",
+      "days": 13,
+      "rules": {
+        "de": "Halbe Punkte, Excuse mit Ausgleichskarte, Trumpfpflicht, vier Gebote, Poignée und Petit au bout. Zu fünft mit gerufenem König."
+      },
+      "ai": {
+        "de": "Schwer: Bieten nach Bouts und Trumpflänge, langes Stichspiel mit 78 Karten."
+      },
+      "ui": {
+        "de": "Eigenes Kartenset mit 78 Bildern. 18 Handkarten auf dem Handy brauchen eine zweizeilige Hand."
+      },
+      "needs": [
+        "Tarockblatt"
+      ]
+    }
+  },
+  {
+    "id": "baccarat",
+    "place": 44,
+    "name": {
+      "de": "Baccarat",
+      "en": "Baccarat"
+    },
+    "aka": [
+      "Punto Banco",
+      "Bakkarat"
+    ],
+    "category": "casino",
+    "players": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "cards": 416,
+    "deck": {
+      "de": "8 × 52 Blatt",
+      "en": "8 × 52 cards"
+    },
+    "difficulty": 1,
+    "minutes": 5,
+    "origin": {
+      "de": "Frankreich, 19. Jahrhundert",
+      "en": "France, 19th century"
+    },
+    "summary": {
+      "de": "Punto oder Banco? Neun ist das Maß aller Dinge.",
+      "en": "Punto or banco? Nine is the measure of all things."
+    },
+    "blurb": {
+      "de": "Baccarat gilt als elegant und ist zugleich eines der einfachsten Spiele im Casino. Hier wird nur mit Spielmünzen gesetzt.\n\n## Ziel\n\nSag voraus, welche Seite näher an neun kommt: **Punto**, der Spieler, oder **Banco**, die Bank. Du kannst auch auf Gleichstand setzen.\n\n## Kartenwerte\n\n- Ass 1, Zwei bis Neun nach Wert\n- Zehn, Bube, Dame, König 0\n- Von der Summe zählt nur die letzte Ziffer. Sieben und Acht ergeben also 5.\n\n## So läuft es\n\n1. Alle setzen.\n2. Beide Seiten bekommen zwei Karten.\n3. Hat eine Seite acht oder neun, ist die Runde sofort vorbei.\n4. Sonst zieht Punto bei null bis fünf eine dritte Karte und bleibt bei sechs und sieben stehen.\n5. Ob Banco zieht, steht fest. Es hängt vom eigenen Wert und von Puntos dritter Karte ab.\n\n## Auszahlung\n\nPunto zahlt 1 zu 1. Banco zahlt ebenfalls 1 zu 1, abzüglich fünf Prozent. Gleichstand zahlt meist 8 zu 1, kommt aber selten vor. Setzt du auf eine Seite und es steht gleich, bekommst du den Einsatz zurück.",
+      "en": "Baccarat is the elegant one in the casino, and also one of the simplest games. You only bet toy coins.\n\n## Goal\n\nPredict which side will come closer to nine: **punto**, the player, or **banco**, the bank. You can also bet on a tie.\n\n## Card values\n\n- Ace 1, two to nine at face value\n- Ten, jack, queen, king 0\n- Only the last digit of the total counts, so seven and eight make 5.\n\n## How it goes\n\n1. Everyone places a bet.\n2. Both sides receive two cards.\n3. If either side has eight or nine, the round ends at once.\n4. Otherwise punto draws a third card on zero to five and stands on six or seven.\n5. Whether banco draws is fixed. It depends on its total and on punto's third card.\n\n## Payout\n\nPunto pays 1 to 1. Banco also pays 1 to 1, less five per cent. A tie usually pays 8 to 1 but is rare. If you bet on a side and the round is tied, you get your stake back."
+    },
+    "effort": {
+      "size": "S",
+      "days": 2,
+      "rules": {
+        "de": "Winzig. Die Ziehregel der Bank ist eine feste Tabelle."
+      },
+      "ai": {
+        "de": "Nicht nötig, Figuren setzen einfach nach ihrem Charakter."
+      },
+      "ui": {
+        "de": "Drei Felder zum Setzen, zwei Blätter in der Mitte, schöne Dramaturgie beim Aufdecken."
+      },
+      "needs": [
+        "Einsätze"
+      ]
+    }
+  },
+  {
+    "id": "pisti",
+    "place": 45,
+    "name": {
+      "de": "Pişti",
+      "en": "Pişti"
+    },
+    "aka": [
+      "Pishti",
+      "Pisti"
+    ],
+    "category": "sammeln",
+    "players": [
+      2,
+      4
+    ],
+    "cards": 52,
+    "deck": {
+      "de": "52 Blatt, französisch",
+      "en": "52 cards, French suits"
+    },
+    "difficulty": 1,
+    "minutes": 15,
+    "origin": {
+      "de": "Türkei",
+      "en": "Turkey"
+    },
+    "summary": {
+      "de": "Gleicher Wert nimmt den Stapel. Liegt nur eine Karte da, ruft alles Pişti!",
+      "en": "A match takes the pile. If only one card is there, everyone shouts pişti!"
+    },
+    "blurb": {
+      "de": "Pişti ist in der Türkei ein Spiel für zwischendurch, im Café wie in der Familie. Man lernt es in zwei Minuten.\n\n## Ziel\n\nSammle wertvolle Karten vom Stapel in der Mitte. Gespielt wird meist bis 151 Punkte.\n\n## So läuft es\n\n1. In der Mitte liegen vier Karten, nur die oberste ist offen. Jeder bekommt vier Karten auf die Hand.\n2. Reihum legst du eine Karte auf den Stapel.\n3. Hat sie denselben Wert wie die oberste, gehört dir der ganze Stapel.\n4. Ein **Bube** nimmt den Stapel immer.\n5. Sind die Hände leer, gibt es vier neue Karten, bis alle verteilt sind.\n\n## Pişti\n\nLiegt nur eine einzige Karte da und du nimmst sie mit dem gleichen Wert, ist das ein Pişti und bringt zehn Punkte. Bube auf Bube zählt 20.\n\n## Wertung\n\n- Die meisten Karten: drei Punkte\n- Karo-Zehn: drei Punkte\n- Kreuz-Zwei: zwei Punkte\n- Jedes Ass und jeder Bube: ein Punkt\n\nZu viert spielt ihr in zwei Teams, die Partner sitzen sich gegenüber.",
+      "en": "In Turkey pişti is a game for in between, in cafés as well as at home. You can learn it in two minutes.\n\n## Goal\n\nCollect valuable cards from the pile in the middle. Games usually go to 151 points.\n\n## How it goes\n\n1. Four cards lie in the middle, with only the top one face up. Everyone gets four cards.\n2. In turn, play one card onto the pile.\n3. If it has the same rank as the top card, the whole pile is yours.\n4. A **jack** always takes the pile.\n5. When all hands are empty, four new cards each are dealt until none are left.\n\n## Pişti\n\nIf there is just a single card and you take it with one of the same rank, that is a pişti and earns ten points. Jack on jack is worth 20.\n\n## Scoring\n\n- Most cards: three points\n- Ten of diamonds: three points\n- Two of clubs: two points\n- Every ace and every jack: one point\n\nWith four players you form two teams, and partners face each other."
+    },
+    "effort": {
+      "size": "S",
+      "days": 2,
+      "rules": {
+        "de": "Sehr kurz. Nur die Sonderfälle bei der letzten Karte und beim Buben beachten."
+      },
+      "ai": {
+        "de": "Einfach: gefallene Karten zählen, Buben aufsparen. Stichproben reichen."
+      },
+      "ui": {
+        "de": "Ein Stapel in der Mitte und ein kräftiger Effekt für den Pişti."
+      },
+      "needs": [
+        "Punktziel"
+      ]
+    }
+  },
+  {
+    "id": "briscola",
+    "place": 46,
+    "name": {
+      "de": "Briscola",
+      "en": "Briscola"
+    },
+    "aka": [],
+    "category": "stich",
+    "players": [
+      2,
+      3,
+      4
+    ],
+    "cards": 40,
+    "deck": {
+      "de": "40 Blatt, italienisch oder französisch ohne 8, 9 und 10",
+      "en": "40 cards, Italian suits, or French without 8, 9 and 10"
+    },
+    "difficulty": 2,
+    "minutes": 10,
+    "origin": {
+      "de": "Italien",
+      "en": "Italy"
+    },
+    "summary": {
+      "de": "Drei Karten auf der Hand, Trumpf auf dem Tisch und nichts muss bedient werden.",
+      "en": "Three cards in hand, trumps on the table and no need to follow suit."
+    },
+    "blurb": {
+      "de": "Briscola ist neben Scopa das bekannteste Kartenspiel Italiens. Es ist schnell, und du darfst jederzeit jede Karte spielen.\n\n## Ziel\n\nGewinne Stiche mit zusammen mehr als 60 der 120 Augen.\n\n## Kartenfolge\n\nAss 11, Drei 10, König 4, Reiter (Dame) 3, Bube 2. Danach folgen 7, 6, 5, 4 und 2 ohne Augen. Die Drei ist also fast so stark wie das Ass.\n\n## So läuft es\n\n1. Jeder bekommt drei Karten. Eine Karte wird aufgedeckt und bestimmt Trumpf, die **Briscola**. Der Rest liegt als Stapel darauf.\n2. Reihum spielt jeder eine Karte. Du musst **nicht** bedienen.\n3. Der höchste Trumpf gewinnt den Stich, sonst die höchste Karte der ausgespielten Farbe.\n4. Danach ziehen alle eine Karte nach, der Gewinner zuerst.\n5. Ist der Stapel leer, spielt ihr die letzten drei Karten zu Ende.\n\n## Spielerzahl\n\nZu dritt kommt eine Zwei aus dem Spiel, damit es aufgeht. Zu viert spielt ihr in zwei Teams.\n\n## Wertung\n\nMit 61 Augen ist die Runde gewonnen, 60 zu 60 ist unentschieden.",
+      "en": "Alongside scopa, briscola is Italy's best-known card game. It is quick, and you may play any card at any time.\n\n## Goal\n\nWin tricks worth more than 60 of the 120 card points in total.\n\n## Card order\n\nAce 11, three 10, king 4, knight (queen) 3, jack 2. Then come 7, 6, 5, 4 and 2, worth nothing.\n\n## How it goes\n\n1. Everyone gets three cards. One card is turned up to set trumps, the **briscola**. The rest are placed on it as the stock.\n2. In turn, everyone plays one card. You do **not** have to follow suit.\n3. The highest trump wins the trick, otherwise the highest card of the suit led.\n4. Then everyone draws a card, starting with the winner.\n5. Once the stock is empty, play out the last three cards.\n\n## Number of players\n\nWith three players one two is removed. With four you form two teams.\n\n## Scoring\n\nWith 61 card points you win the round, and 60 each is a draw."
+    },
+    "effort": {
+      "size": "S",
+      "days": 2,
+      "rules": {
+        "de": "Kurz und ohne Bedienpflicht, dadurch sehr wenige Sonderfälle."
+      },
+      "ai": {
+        "de": "Einfach bis mittel: Trümpfe sparen, Asse und Dreien heimbringen, das Endspiel ausrechnen."
+      },
+      "ui": {
+        "de": "Offene Trumpfkarte unter dem Stapel, sonst vorhandene Bausteine."
+      },
+      "needs": []
+    }
+  },
+  {
+    "id": "palace",
+    "place": 47,
+    "name": {
+      "de": "Palace",
+      "en": "Palace"
+    },
+    "aka": [
+      "Palast"
+    ],
+    "category": "ablegen",
+    "players": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "cards": 52,
+    "deck": {
+      "de": "52 Blatt, französisch",
+      "en": "52 cards, French suits"
+    },
+    "difficulty": 2,
+    "minutes": 15,
+    "summary": {
+      "de": "Erst die Hand, dann die offenen, dann die Karten, die niemand kennt.",
+      "en": "First your hand, then the open cards, then the ones nobody has seen."
+    },
+    "blurb": {
+      "de": "Palace ist ein Klassiker auf Reisen: ein Kartenspiel, keine Tischplatte nötig, und am Ende gibt es nur einen Verlierer.\n\n## Aufbau\n\nJeder bekommt drei verdeckte Karten vor sich, darauf drei offene, und drei Karten auf die Hand. Vor dem Start darfst du Handkarten gegen deine offenen tauschen. Der Rest ist der Nachziehstapel.\n\n## So läuft es\n\n1. Du legst eine Karte oder mehrere mit gleichem Wert. Sie müssen gleich hoch oder höher sein als die oberste Karte.\n2. Kannst du nicht, nimmst du den ganzen Ablagestapel auf.\n3. Solange der Nachziehstapel reicht, füllst du deine Hand auf drei Karten auf.\n4. Sind Stapel und Hand leer, spielst du deine offenen Karten.\n5. Danach kommen die verdeckten, eine nach der anderen und ohne vorher hinzusehen.\n\n## Besondere Karten\n\n- **2:** Darf immer gelegt werden, und danach ist jede Karte erlaubt.\n- **10:** Darf immer gelegt werden, räumt den Stapel ab, und du bist noch einmal dran.\n- Vier gleiche Karten übereinander räumen den Stapel ebenfalls ab.\n\n## Ende\n\nWer als Letzter noch Karten hat, verliert.",
+      "en": "Palace is a travellers' classic: one deck, no proper table needed, and only one loser.\n\n## Setting up\n\nEveryone gets three cards face down in front of them, three face up on top and three in hand. Before you start, you may swap hand cards with your open ones. The rest form the stock.\n\n## How it goes\n\n1. Play one card, or several of the same rank. They must equal or beat the top card of the pile.\n2. If you cannot, pick up the whole pile.\n3. As long as the stock lasts, refill your hand to three cards.\n4. When the stock and your hand are empty, play your open cards.\n5. Last come the hidden ones, one at a time and without looking first.\n\n## Special cards\n\n- **2:** can always be played, and any card may follow it.\n- **10:** can always be played, clears the pile and gives you another turn.\n- Four of a kind on top of each other also clear the pile.\n\n## The end\n\nThe last player still holding cards loses."
+    },
+    "effort": {
+      "size": "M",
+      "days": 4,
+      "rules": {
+        "de": "Kurz, aber drei Spielphasen und mehrere Sonderkarten, die je nach Runde anders gelten."
+      },
+      "ai": {
+        "de": "Einfach bis mittel: Sonderkarten sparen und beim Tausch am Anfang gut wählen."
+      },
+      "ui": {
+        "de": "Offene über verdeckten Karten zeigt die Zone „grid“ mit „under“. Mehrere gleiche Karten auf einmal legen."
+      },
+      "needs": [
+        "Mehrfachauswahl"
+      ]
+    }
+  },
+  {
+    "id": "speed",
+    "place": 48,
+    "name": {
+      "de": "Speed",
+      "en": "Speed"
+    },
+    "aka": [
+      "Spit"
+    ],
+    "category": "ablegen",
+    "players": [
+      2
+    ],
+    "cards": 52,
+    "deck": {
+      "de": "52 Blatt, französisch",
+      "en": "52 cards, French suits"
+    },
+    "difficulty": 2,
+    "minutes": 5,
+    "summary": {
+      "de": "Kein Warten, kein Zug: Wer schneller ist, legt zuerst.",
+      "en": "No waiting, no turns: whoever is faster plays first."
+    },
+    "blurb": {
+      "de": "Bei Speed gibt es keine Reihenfolge. Beide spielen gleichzeitig, und nach zwei Minuten sind alle außer Atem.\n\n## Ziel\n\nWerde als Erster alle Handkarten und deinen Nachziehstapel los.\n\n## Aufbau\n\nJeder bekommt fünf Karten auf die Hand und 15 als eigenen Nachziehstapel. In der Mitte liegen verdeckt zwei einzelne Karten und daneben zwei Reservestapel mit je fünf Karten.\n\n## So läuft es\n\n1. Auf ein Kommando werden die beiden mittleren Karten aufgedeckt.\n2. Beide legen gleichzeitig an. Eine Karte passt, wenn sie genau **einen höher oder einen niedriger** ist. Die Farbe ist egal.\n3. Das Ass verbindet König und Zwei.\n4. Du füllst deine Hand aus deinem Stapel immer wieder auf fünf Karten auf.\n5. Kann niemand mehr legen, wird von jedem Reservestapel eine neue Karte aufgedeckt.\n\n## Ende\n\nWer keine Karten mehr hat, gewinnt sofort.\n\n## Tipp\n\nSuch nicht nur nach der nächsten Karte, sondern nach kurzen Folgen. Mit 6, 7 und 8 hintereinander gewinnst du mehrere Züge auf einmal.",
+      "en": "Speed has no turns. Both players go at once, and two minutes later everyone is out of breath.\n\n## Goal\n\nBe the first to get rid of your hand and your draw pile.\n\n## Layout\n\nEach player gets a hand of five cards and a draw pile of 15. In the middle lie two single cards face down, next to two reserve piles of five cards each.\n\n## How it goes\n\n1. On a signal, both middle cards are turned up.\n2. Both players play at the same time. A card fits if it is exactly **one higher or one lower**. Suits do not matter.\n3. The ace connects king and two.\n4. Keep refilling your hand to five cards from your own pile.\n5. If nobody can play, one new card is turned up from each reserve pile.\n\n## The end\n\nWhoever runs out of cards first wins at once.\n\n## Tip\n\nDo not just look for the next card, look for short runs. With 6, 7 and 8 in a row you gain several plays in one go."
+    },
+    "effort": {
+      "size": "M",
+      "days": 6,
+      "rules": {
+        "de": "Winzig, aber ohne Reihenfolge der Züge."
+      },
+      "ai": {
+        "de": "Einfach. Entscheidend ist ein menschliches Tempo je nach Stufe."
+      },
+      "ui": {
+        "de": "Sehr schnelle Bedienung mit einem Tipp. Online zählt jede Zehntelsekunde, deshalb zuerst nur gegen die KI anbieten."
+      },
+      "needs": [
+        "Echtzeit"
+      ]
+    }
+  },
+  {
+    "id": "fan-tan",
+    "place": 49,
+    "name": {
+      "de": "Fan Tan",
+      "en": "Fan Tan (Sevens)"
+    },
+    "aka": [
+      "Sevens",
+      "Parliament"
+    ],
+    "category": "ablegen",
+    "players": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "cards": 52,
+    "deck": {
+      "de": "52 Blatt, französisch",
+      "en": "52 cards, French suits"
+    },
+    "difficulty": 1,
+    "minutes": 10,
+    "summary": {
+      "de": "Die Sieben macht den Anfang, und gemeine Leute halten die Acht zurück.",
+      "en": "The seven opens the row, and mean people hold back the eight."
+    },
+    "blurb": {
+      "de": "Aus vier Siebenen wachsen vier lange Reihen. Es klingt nach Teamarbeit, ist aber ein leises Ringen um die nötigen Karten.\n\n## Ziel\n\nWerde als Erster alle Karten los.\n\n## So läuft es\n\n1. Alle Karten werden verteilt.\n2. Wer die Karo-Sieben hat, legt sie in die Mitte.\n3. Reihum legt jeder genau eine Karte: entweder eine weitere **Sieben**, die eine neue Reihe eröffnet, oder die nächste Karte einer Reihe. Es geht nach oben bis zum König und nach unten bis zum Ass, immer in derselben Farbe.\n4. Kannst du legen, musst du es auch tun. Nur wer keine passende Karte hat, passt.\n\n## Ende\n\nWer die letzte Karte legt, gewinnt die Runde. Die anderen bekommen einen Minuspunkt für jede Karte, die sie noch haben.\n\n## Tipp\n\nHast du mehrere Möglichkeiten, dann öffne nur die Reihen, in denen du selbst noch Karten loswerden willst. Mit einer zurückgehaltenen Sechs oder Acht hältst du eine ganze Farbe auf.",
+      "en": "Four sevens grow into four long rows. It sounds like teamwork, but it is really a quiet struggle over the cards everyone needs.\n\n## Goal\n\nBe the first to get rid of all your cards.\n\n## How it goes\n\n1. All cards are dealt.\n2. Whoever has the seven of diamonds puts it in the middle.\n3. In turn, everyone adds exactly one card: either another **seven**, which opens a new row, or the next card of a row. Rows go up to the king and down to the ace, always in the same suit.\n4. If you can play, you must. Only players without a fitting card pass.\n\n## The end\n\nWhoever plays their last card wins the round. The others get one penalty point for every card they still hold.\n\n## Tip\n\nIf you have a choice, only open the rows in which you still want to get rid of cards yourself. By holding back a six or an eight you can stall a whole suit."
+    },
+    "effort": {
+      "size": "S",
+      "days": 2,
+      "rules": {
+        "de": "Sehr kurz. Startregel und Strafpunkte als Option."
+      },
+      "ai": {
+        "de": "Einfach bis mittel: abwägen, welche Reihen man öffnet. Die allgemeine KI reicht zum Start."
+      },
+      "ui": {
+        "de": "Vier Reihen mit bis zu 13 Karten, die als „grid“ mit festen Plätzen gut passen."
+      },
+      "needs": []
+    }
+  },
+  {
+    "id": "piquet",
+    "place": 50,
+    "name": {
+      "de": "Pikett",
+      "en": "Piquet"
+    },
+    "aka": [
+      "Piquet"
+    ],
+    "category": "stich",
+    "players": [
+      2
+    ],
+    "cards": 32,
+    "deck": {
+      "de": "32 Blatt (7 bis Ass), französisch",
+      "en": "32 cards (7 to ace), French suits"
+    },
+    "difficulty": 4,
+    "minutes": 30,
+    "origin": {
+      "de": "Frankreich, seit dem 16. Jahrhundert",
+      "en": "France, since the 16th century"
+    },
+    "summary": {
+      "de": "Fünfhundert Jahre alt und noch immer eines der feinsten Duelle.",
+      "en": "Five hundred years old and still one of the finest duels."
+    },
+    "blurb": {
+      "de": "Pikett ist ein Duell in drei Akten: tauschen, ansagen, stechen. Jede Partie besteht aus sechs Runden.\n\n## Tauschen\n\nJeder bekommt zwölf Karten, acht liegen als Talon bereit. Der Vorhand-Spieler tauscht eine bis fünf Karten, der Geber danach mindestens eine und höchstens so viele, wie übrig sind.\n\n## Ansagen\n\nIhr vergleicht drei Dinge. Nur wer jeweils besser ist, bekommt Punkte:\n\n- **Punkt:** die meisten Karten einer Farbe, ein Punkt je Karte\n- **Folge:** mindestens drei Karten in Reihe. Drei zählen 3, vier zählen 4, ab fünf gibt es zehn extra.\n- **Satz:** Drillinge ab der Zehn zählen 3, Vierlinge 14\n\n## Stechen\n\nEs gibt keinen Trumpf, aber du musst bedienen. Punkte bringen das Ausspielen und das Gewinnen von Stichen. Wer mehr Stiche hat, bekommt zehn extra, bei allen zwölf sind es 40.\n\n## Große Boni\n\nKommst du auf 30, bevor der Gegner etwas hat, gibt es 30 Punkte zusätzlich (**Pique**). Gelingt das schon mit den Ansagen, sind es 60 (**Repique**).",
+      "en": "Piquet is a duel in three acts: exchange, declare, take tricks. A full game consists of six rounds.\n\n## Exchanging\n\nEach player gets twelve cards, and eight lie ready as the talon. The non-dealer swaps one to five cards, then the dealer swaps at least one and no more than are left.\n\n## Declaring\n\nYou compare three things. Only the player with the better one scores:\n\n- **Point:** the most cards in one suit, one point per card\n- **Sequence:** at least three cards in a row. Three count 3, four count 4, and from five there are ten extra.\n- **Set:** three of a kind from the ten upwards counts 3, four of a kind 14\n\n## Tricks\n\nThere are no trumps, but you must follow suit. You score for leading and for winning tricks. Whoever has more tricks earns ten extra, or 40 for all twelve.\n\n## Big bonuses\n\nIf you reach 30 before your opponent has scored, you get another 30 points (**pique**). With declarations alone, it is 60 (**repique**)."
+    },
+    "effort": {
+      "size": "L",
+      "days": 7,
+      "rules": {
+        "de": "Viele Zählregeln und eine feste Reihenfolge beim Ansagen. Gut dokumentiert, gut testbar."
+      },
+      "ai": {
+        "de": "Schwer: Was man wegtauscht, entscheidet das Spiel. Stichproben über den Talon helfen."
+      },
+      "ui": {
+        "de": "Dialog aus Ansage und Antwort verständlich führen, bis zu fünf Karten zum Tauschen auswählen."
+      },
+      "needs": [
+        "Mehrfachauswahl"
+      ]
+    }
+  }
+]

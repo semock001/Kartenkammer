@@ -1,0 +1,31 @@
+{
+  "format": "kartenkammer/paket@1",
+  "author": "semock001",
+  "license": "CC0-1.0",
+  "pixelated": true,
+  "version": "1.0.0",
+  "kind": "coins",
+  "id": "hosenknoepfe",
+  "name": {
+    "de": "Hosenknöpfe",
+    "en": "Trouser buttons"
+  },
+  "currency": {
+    "de": "Knöpfe",
+    "en": "buttons"
+  },
+  "coins": [
+    {
+      "value": 1,
+      "image": "1.png"
+    },
+    {
+      "value": 10,
+      "image": "10.png"
+    },
+    {
+      "value": 50,
+      "image": "50.png"
+    }
+  ]
+}

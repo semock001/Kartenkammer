@@ -1,0 +1,35 @@
+{
+  "format": "kartenkammer/paket@1",
+  "author": "semock001",
+  "license": "CC0-1.0",
+  "pixelated": true,
+  "version": "1.0.0",
+  "kind": "coins",
+  "id": "messingtaler",
+  "name": {
+    "de": "Messingtaler",
+    "en": "Brass talers"
+  },
+  "currency": {
+    "de": "Taler",
+    "en": "talers"
+  },
+  "coins": [
+    {
+      "value": 1,
+      "image": "1.png"
+    },
+    {
+      "value": 5,
+      "image": "5.png"
+    },
+    {
+      "value": 25,
+      "image": "25.png"
+    },
+    {
+      "value": 100,
+      "image": "100.png"
+    }
+  ]
+}

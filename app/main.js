@@ -1,0 +1,30 @@
+/* Start der App. */
+import { settings, events } from './store.js';
+import { tr } from './i18n.js';
+import { app } from './app.js';
+import { loadPacks } from './packs.js';
+import { initBackdrop } from './backdrop.js';
+import { unlock } from './audio.js';
+import { h, fill } from './dom.js';
+
+const root = document.getElementById('app');
+function apply() {
+  document.documentElement.lang = settings.lang;
+  document.documentElement.classList.toggle('no-crt', !settings.crt);
+  document.documentElement.classList.toggle('calm', !settings.motion);
+}
+events.on('settings', apply); apply();
+initBackdrop(document.getElementById('backdrop'));
+for (const type of ['pointerdown', 'keydown']) addEventListener(type, unlock, { passive: true });
+app.mount(root);
+
+const code = /^#code=([A-Za-z0-9]{6})$/.exec(location.hash)?.[1];   // Einladungslink
+try {
+  await loadPacks();
+  await app.home();
+  if (code) { const { joinByCode } = await import('./ui/online.js'); joinByCode(app, code.toUpperCase()); }
+} catch (error) {
+  console.error(error);
+  fill(root, h('main.home', h('div.empty', h('p', tr('Die Kartenkammer konnte nicht geladen werden. Prüfe deine Verbindung und lade die Seite neu.', 'Kartenkammer could not be loaded. Check your connection and reload the page.')), h('button.btn.gold', { type: 'button', onclick: () => location.reload() }, tr('Neu laden', 'Reload')))));
+}
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

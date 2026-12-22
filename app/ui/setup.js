@@ -1,0 +1,43 @@
+/* Neue Partie gegen KI vorbereiten. */
+import { h, fill } from '../dom.js';
+import { tr, tx } from '../i18n.js';
+import { read, write } from '../store.js';
+import { defaultOptions, cleanOptions, playerCounts } from '../../core/runtime.js';
+import * as packs from '../packs.js';
+import { btn, sheet, chips, field, optionControls, levelMark, toggle, toast, errorText } from './common.js';
+
+/** Figur auswählen. */
+export function pickOpponent(gameId, current) {
+  return new Promise((resolve) => {
+    let done = null; const s = sheet(tr('Gegner wählen', 'Choose an opponent'), { wide: true, onclose: () => resolve(done) });
+    s.body.append(h('div.opponents', packs.characters(gameId).sort((a, b) => a.level - b.level).map((c) => h(`button.opp${c.key === current ? '.on' : ''}`, { type: 'button', onclick: () => { done = c; s.close(); } }, h('img.pix', { src: c.url, alt: '' }), h('b', tx(c.name)), levelMark(c.level), h('small', tx(c.about))))));
+  });
+}
+export function defaultCrew(gameId, n) {
+  const all = packs.characters(gameId); const easy = all.filter((c) => c.level === 1); const mid = all.filter((c) => c.level === 2);
+  return [easy[0], mid[0], easy[1], mid[1], ...all].filter(Boolean).slice(0, n).map((c) => c.key);
+}
+
+export function openSetup(app, book, go) {
+  const m = book.pack.manifest; const counts = playerCounts(m); const last = read(`setup.${book.id}`, null);
+  const state = { players: counts.includes(last?.players) ? last.players : counts.includes(4) && !counts.includes(3) ? 4 : counts[0], rounds: m.rounds?.choices?.includes(last?.rounds) ? last.rounds : m.rounds?.default || 1, options: last ? cleanOptions(m, last.options) : defaultOptions(m), crew: last?.crew || [], ranked: false };
+  const s = sheet(tr('Neue Partie', 'New game')); const opp = h('div.opponents');
+  const crew = () => { const known = packs.characters(book.id).map((c) => c.key); state.crew = state.crew.filter((k) => known.includes(k)); const fallback = defaultCrew(book.id, 8).filter((k) => !state.crew.includes(k)); while (state.crew.length < state.players - 1) state.crew.push(fallback.shift() || known[0]); return state.crew.slice(0, state.players - 1); };
+  const draw = () => fill(opp, crew().map((key, i) => { const c = packs.character(key); return h('button.opp', { type: 'button', 'aria-label': tr(`Gegner ${i + 1}: ${tx(c.name)}, ändern`, `Opponent ${i + 1}: ${tx(c.name)}, change`), onclick: async () => { const pick = await pickOpponent(book.id, key); if (pick) { const j = state.crew.indexOf(pick.key); if (j >= 0) state.crew[j] = key; state.crew[i] = pick.key; draw(); } } }, h('img.pix', { src: c.url, alt: '' }), h('b', tx(c.name)), levelMark(c.level), h('small', tr('Antippen zum Wechseln', 'Tap to change'))); }));
+  draw();
+  if (counts.length > 1) s.body.append(field(tr('Spieler am Tisch', 'Players at the table'), chips(counts.map((n) => ({ value: n, label: String(n) })), state.players, (n) => { state.players = n; draw(); })));
+  s.body.append(field(state.players > 2 ? tr('Deine Mitspieler', 'Your opponents') : tr('Dein Gegner', 'Your opponent'), opp));
+  if (m.rounds?.choices?.length > 1) s.body.append(field(tr('Runden', 'Rounds'), chips(m.rounds.choices.map((n) => ({ value: n, label: String(n) })), state.rounds, (n) => { state.rounds = n; })));
+  if (m.options?.length) { const more = h('div', { hidden: true }, optionControls(m, state.options)); const b = btn(tr('Hausregeln', 'House rules'), () => { more.hidden = !more.hidden; b.setAttribute('aria-expanded', String(!more.hidden)); }, 'muted small', { 'aria-expanded': 'false' }); s.body.append(h('div', b, more)); }
+  if (!book.pack.imported && app.backend.state !== 'none') s.body.append(toggle(tr('Für die weltweite Bestenliste spielen', 'Play for the worldwide high scores'), false, (v) => { state.ranked = v; }, tr('Die Partie läuft dann auf dem Server. Tipps gibt es dabei nicht.', 'The game then runs on the server. No hints in this mode.')));
+  s.footer(btn(tr('Karten geben', 'Deal the cards'), async () => {
+    write(`setup.${book.id}`, { players: state.players, rounds: state.rounds, options: state.options, crew: state.crew.slice(0, 7) });
+    const seats = [{ kind: 'human' }, ...crew().map((key) => { const c = packs.character(key); return { kind: 'ai', key, name: tx(c.name), level: c.level, pack: c.pack }; })];
+    if (state.ranked) {
+      const { ensureOnline } = await import('./online.js'); if (!await ensureOnline(app)) return;
+      try { await app.backend.solo({ game: book.id, players: state.players, options: state.options, rounds: state.rounds, bots: seats.slice(1).map((x) => ({ character: x.key, level: x.level })) }); s.close(); go(() => app.enterLobby())(); } catch (e) { toast(errorText(e), true); }
+      return;
+    }
+    s.close(); go(() => app.playLocal({ gameId: book.id, seats, options: state.options, rounds: state.rounds }))();
+  }, 'gold big'));
+}

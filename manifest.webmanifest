@@ -1,0 +1,2 @@
+{ "name": "Kartenkammer", "short_name": "Kartenkammer", "description": "Klassische Kartenspiele im Bücherregal", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#1d1429", "theme_color": "#1d1429", "lang": "de",
+  "icons": [ { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" } ] }

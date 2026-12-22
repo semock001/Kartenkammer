@@ -1,0 +1,56 @@
+/* Gespeicherte Einstellungen, Spielstände und Statistik. Alles bleibt auf dem Gerät. */
+import { Emitter } from './dom.js';
+
+const KEY = 'kartenkammer.';
+const memory = new Map();
+export function read(name, fallback) {
+  try { const v = localStorage.getItem(KEY + name); return v == null ? (memory.get(name) ?? fallback) : JSON.parse(v); } catch { return memory.get(name) ?? fallback; }
+}
+export function write(name, value) {
+  memory.set(name, value);
+  try { if (value === undefined) localStorage.removeItem(KEY + name); else localStorage.setItem(KEY + name, JSON.stringify(value)); } catch { /* privater Modus: bleibt im Speicher */ }
+}
+
+const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+const lang = (typeof navigator !== 'undefined' && (navigator.language || 'de').toLowerCase().startsWith('de')) ? 'de' : 'en';
+const region = (typeof navigator !== 'undefined' && /-([A-Z]{2})$/.exec(navigator.language || '')?.[1]) || null;
+
+const defaults = {
+  lang, name: '', avatar: 'fuchs', country: region,
+  sound: 0.6, crt: true, motion: true, pace: 1, tap: touch ? 'two' : 'one',
+  cards: '', coins: 'messingtaler', hints: true, server: '', online: false, table: 'filz',
+};
+export const events = new Emitter();
+export const settings = { ...defaults, ...read('settings', {}) };
+export function setSetting(key, value) { settings[key] = value; write('settings', settings); events.emit('settings', key); }
+
+/* --- Spielstände: je Spiel eine laufende Partie --- */
+export const saves = {
+  get: (game) => read(`save.${game}`, null),
+  set: (game, data) => write(`save.${game}`, data),
+  clear: (game) => write(`save.${game}`, undefined),
+};
+
+/* --- Statistik und lokale Bestenliste --- */
+export const stats = {
+  get: (game) => read(`stats.${game}`, { games: 0, wins: 0, rounds: 0, best: null, streak: 0, bestStreak: 0, list: [] }),
+  record(game, { points, won, rounds, level }) {
+    const s = stats.get(game);
+    s.games += 1; s.rounds += rounds;
+    if (won) { s.wins += 1; s.streak += 1; s.bestStreak = Math.max(s.bestStreak, s.streak); } else s.streak = 0;
+    if (s.best == null || points > s.best) s.best = points;
+    s.list.push({ points, won, rounds, level, name: settings.name || '', at: Date.now() });
+    s.list.sort((a, b) => b.points - a.points);
+    s.list = s.list.slice(0, 20);
+    write(`stats.${game}`, s);
+    return s;
+  },
+};
+export const purse = {
+  get: () => read('purse', 100),
+  add(n) { const v = Math.max(0, purse.get() + Math.round(n)); write('purse', v); events.emit('purse', v); return v; },
+};
+export function wipe() {
+  try { for (const k of Object.keys(localStorage)) if (k.startsWith(KEY)) localStorage.removeItem(k); } catch { /* egal */ }
+  memory.clear();
+}

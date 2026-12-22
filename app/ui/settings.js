@@ -1,0 +1,45 @@
+/* Einstellungen, Profil und Angaben zur App. */
+import { h, fill } from '../dom.js';
+import { tr, countries } from '../i18n.js';
+import { settings, setSetting, wipe } from '../store.js';
+import * as packs from '../packs.js';
+import { play, unlock } from '../audio.js';
+import { config, APP_VERSION } from '../config.js';
+import { btn, sheet, chips, field, toggle, toast, confirmSheet, errorText } from './common.js';
+
+export function profileForm() {
+  const name = h('input.input', { value: settings.name, maxlength: '20', placeholder: tr('Dein Name', 'Your name'), 'aria-label': tr('Name', 'Name'), autocomplete: 'nickname', oninput: (e) => setSetting('name', e.target.value.trim()) });
+  const avatars = h('div.avatars', packs.AVATARS.map((a) => h('button', { type: 'button', 'aria-pressed': String(a === settings.avatar), 'aria-label': `Avatar ${a}`, onclick: (e) => { play('tap'); for (const x of avatars.children) x.setAttribute('aria-pressed', 'false'); e.currentTarget.setAttribute('aria-pressed', 'true'); setSetting('avatar', a); } }, h('img.pix', { src: packs.avatarUrl(a), alt: '' }))));
+  const land = h('select.select', { 'aria-label': tr('Land', 'Country'), onchange: (e) => setSetting('country', e.target.value || null) }, h('option', { value: '' }, tr('Kein Land angeben', 'Do not show a country')), countries().map((c) => h('option', { value: c.code, selected: c.code === settings.country }, c.name)));
+  return h('div.stack-v', { style: { gap: '16px' } }, field(tr('Name', 'Name'), name), field('Avatar', avatars), field(tr('Land für die Bestenliste', 'Country for the high scores'), land));
+}
+export function openProfile(app) {
+  const s = sheet(tr('Dein Profil', 'Your profile'), { onclose: async () => { if (app.backend.state === 'online' && settings.name) { try { await app.backend.setProfile({ name: settings.name, country: settings.country, avatar: settings.avatar }); } catch (e) { toast(errorText(e), true); } } } });
+  s.body.append(profileForm()); s.footer(btn(tr('Fertig', 'Done'), () => s.close(), 'gold'));
+}
+
+export function openSettings(app) {
+  const s = sheet(tr('Einstellungen', 'Settings')); const head = (t) => h('h3.section-t', t);
+  const draw = () => {
+    const set = (k) => (v) => { setSetting(k, v); };
+    fill(s.body, field(tr('Sprache', 'Language'), chips([{ value: 'de', label: 'Deutsch' }, { value: 'en', label: 'English' }], settings.lang, (v) => { setSetting('lang', v); s.close(); openSettings(app); })),
+      head(tr('Spielen', 'Playing')),
+      field(tr('Karte spielen mit', 'Play a card with'), chips([{ value: 'one', label: tr('einmal tippen', 'one tap') }, { value: 'two', label: tr('zweimal tippen', 'two taps') }], settings.tap, set('tap'))),
+      field(tr('Tempo', 'Pace'), chips([{ value: 1.6, label: tr('gemütlich', 'relaxed') }, { value: 1, label: 'normal' }, { value: 0.45, label: tr('flott', 'fast') }], settings.pace, set('pace'))),
+      h('p.note', tr('Karten lassen sich auch immer auf den Tisch ziehen.', 'You can always drag cards onto the table as well.')),
+      head(tr('Karten und Münzen', 'Cards and coins')), h('div.row', { style: { flexWrap: 'wrap' } }, btn(tr('Aussehen wählen', 'Choose the look'), async () => { const { openWorkshop } = await import('./workshop.js'); s.close(); openWorkshop(app, 'cards'); })),
+      head(tr('Bild und Ton', 'Picture and sound')),
+      field(tr('Lautstärke', 'Volume'), h('input.range', { type: 'range', min: '0', max: '1', step: '0.1', value: String(settings.sound), 'aria-label': tr('Lautstärke', 'Volume'), oninput: (e) => { unlock(); setSetting('sound', Number(e.target.value)); play('trick'); } })),
+      toggle(tr('Röhrenmonitor', 'CRT screen'), settings.crt, set('crt'), tr('Feine Bildzeilen über allem', 'Fine scan lines over everything')), toggle(tr('Bewegung', 'Motion'), settings.motion, set('motion'), tr('Ausschalten für ein ruhiges Bild', 'Turn off for a calm picture')),
+      head('Online'), field(tr('Spielserver', 'Game server'), h('input.input', { value: settings.server, placeholder: config.server === 'auto' ? tr('automatisch', 'automatic') : config.server || tr('keiner', 'none'), 'aria-label': tr('Adresse des Spielservers', 'Game server address'), inputmode: 'url', autocapitalize: 'off', onchange: (e) => { const v = e.target.value.trim(); if (v && !/^wss?:\/\/.+/.test(v)) { toast(tr('Die Adresse beginnt mit wss:// oder ws://', 'The address starts with wss:// or ws://'), true); return; } setSetting('server', v); app.backend.close(); app.backend.state = 'off'; } })), h('p.note', tr('Nur nötig, wenn du einen eigenen Server betreibst.', 'Only needed if you run your own server.')),
+      h('div.stack-v', settings.online && btn(tr('Online-Profil löschen', 'Delete online profile'), async () => { if (!await confirmSheet(tr('Online-Profil löschen?', 'Delete online profile?'), tr('Dein Name und alle Einträge in den Bestenlisten werden vom Server gelöscht. Das lässt sich nicht rückgängig machen.', 'Your name and all high score entries are deleted from the server. This cannot be undone.'), tr('Löschen', 'Delete'))) return; try { await app.backend.connect(); await app.backend.forget(); setSetting('online', false); toast(tr('Dein Online-Profil ist gelöscht.', 'Your online profile has been deleted.')); draw(); } catch (e) { toast(errorText(e), true); } }, 'muted'),
+        btn(tr('Alles auf diesem Gerät zurücksetzen', 'Reset everything on this device'), async () => { if (await confirmSheet(tr('Alles zurücksetzen?', 'Reset everything?'), tr('Einstellungen, Statistik und angefangene Partien auf diesem Gerät gehen verloren. Importierte Pakete bleiben.', 'Settings, statistics and unfinished games on this device are lost. Imported packs stay.'), tr('Zurücksetzen', 'Reset'))) { wipe(); location.reload(); } }, 'muted')));
+  };
+  draw();
+}
+
+export function openAbout() {
+  const s = sheet(tr('Über die Kartenkammer', 'About Kartenkammer')); const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
+  s.body.append(h('p', tr('Eine freie Sammlung klassischer Kartenspiele. Gespielt wird um Spielgeld ohne Wert, es gibt keine Werbung und keine Käufe.', 'A free collection of classic card games. You play for worthless play money, with no ads and no purchases.')), h('p', `Version ${APP_VERSION}`),
+    h('div.stack-v', link(config.imprint || 'docs/IMPRESSUM.md', 'Impressum'), link(config.privacy || 'docs/DATENSCHUTZ.md', tr('Datenschutz', 'Privacy')), link(config.source, tr('Quelltext (AGPL-3.0)', 'Source code (AGPL-3.0)')), link('assets/fonts/LICENSE-Jersey.txt', tr('Schrift Jersey (OFL)', 'Jersey font (OFL)')), link('assets/fonts/LICENSE-Grenze.txt', tr('Schrift Grenze (OFL)', 'Grenze font (OFL)'))));
+}
