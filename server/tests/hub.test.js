@@ -213,7 +213,8 @@ test('Spielhilfe: jeder selbst oder eine Stufe für alle, Fehlgriffe zählen, ei
   assert.equal((await a.ask('lobby.create', { game: 'schnapsen', players: 2, help: 'x' })).code, 'bad-request');
   const { lobby: open } = await a.ask('lobby.create', { game: 'schnapsen', players: 2, options: { ziel: 3 } }); assert.equal(open.help, 'frei');
   const seen = await b.ask('lobbies.watch', {}); const list = (seen.list || b.last?.list || hub._list()); assert.deepEqual(list[0].options, { ziel: 3 }, 'die Liste nennt nur, was abweicht'); assert.equal(list[0].help, 'frei');
-  await b.ask('lobby.join', { id: open.id }); await a.ask('lobby.start'); const lobby = [...hub.lobbies.values()].at(-1); const { match } = lobby; assert.deepEqual(match.table.help, ['aus', 'aktiv'], 'jeder hat seine eigene');
+  // weiter mit Offiziersskat: Dort muss man vom ersten Stich an bedienen, der Test hängt also nicht am Kartenglück
+  await a.ask('lobby.leave'); const { lobby: next } = await a.ask('lobby.create', { game: 'offiziersskat', players: 2 }); await b.ask('lobby.join', { id: next.id }); await a.ask('lobby.start'); const lobby = [...hub.lobbies.values()].at(-1); const { match } = lobby; assert.deepEqual(match.table.help, ['aus', 'aktiv'], 'jeder hat seine eigene');
   // bis Anna etwas Unerlaubtes versuchen kann
   const people = [a, b]; for (let i = 0; i < 160 && !match.table.tries(0).some((x) => x.id[0] === '?'); i++) { await clock.advance(3000); if (match.table.roundOver) { await a.ask('ready'); await b.ask('ready'); continue; } const s = match.table.turns()[0]; const g = s === undefined || match.table.auto() ? null : people[s].game; if (!g?.legal.length) continue; await people[s].ask('act', { seq: g.seq, action: (g.legal.find((x) => x.card) || g.legal[0]).id }); }
   const wrong = match.table.tries(0).find((x) => x.id[0] === '?');
