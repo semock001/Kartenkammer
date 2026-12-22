@@ -29,8 +29,8 @@
       "id": "weiter", "type": "choice", "default": "neu",
       "label": { "de": "Alle sagen „weiter“", "en": "Everyone passes" },
       "help": {
-        "de": "Neu geben: Derselbe Geber gibt noch einmal (Turnierregel). Ramsch: Jeder spielt für sich, wer die meisten Augen einsammelt, verliert. Muss-Spiel: Wer die höchste Karte hat (Kreuz-Dame), muss spielen. Ihm genügen 60 Augen, und es gibt keinen Stoß.",
-        "en": "Deal again: the same dealer deals once more (tournament rule). Ramsch: everyone plays alone and whoever collects the most points loses. Forced game: whoever holds the highest card (queen of clubs) must play. They need only 60 points, and nobody may double."
+        "de": "Neu geben: Derselbe Geber gibt noch einmal (Turnierregel). Ramsch: Jeder spielt für sich, wer die meisten Augen einsammelt, verliert. Muss-Spiel: Wer den Eichel-Ober hat (Kreuz-Dame), muss spielen. Ihm genügen 60 Augen, und es gibt keinen Stoß.",
+        "en": "Deal again: the same dealer deals once more (tournament rule). Ramsch: everyone plays alone and whoever collects the most points loses. Forced game: whoever holds the Ober of acorns (queen of clubs) must play. They need only 60 points, and nobody may double."
       },
       "choices": [
         { "value": "neu", "label": { "de": "Neu geben", "en": "Deal again" } },
@@ -58,8 +58,8 @@
       "id": "geier", "type": "toggle", "default": false,
       "label": { "de": "Geier", "en": "Geier" },
       "help": {
-        "de": "Ein weiteres Spiel allein gegen drei: Nur die vier Damen sind Trumpf. Es zählt wie ein Wenz, steht beim Ansagen aber eine Stufe darunter.",
-        "en": "One more game alone against three: only the four queens are trumps. It scores like a Wenz but ranks one step below it in the bidding."
+        "de": "Ein weiteres Spiel allein gegen drei: Nur die vier Ober (Damen) sind Trumpf. Es zählt wie ein Wenz, steht beim Ansagen aber eine Stufe darunter.",
+        "en": "One more game alone against three: only the four Obers (queens) are trumps. It scores like a Wenz but ranks one step below it in the bidding."
       }
     },
     {
