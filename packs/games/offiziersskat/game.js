@@ -120,12 +120,12 @@ export default (kit) => {
     auto(state) {
       if (state.phase === 'dealing') return { id: 'deal', delay: 700 };
       if (state.trick.length === 2) return { id: 'collect', delay: 1100 };
-      if (state.flip.length) return { id: 'flip', delay: 350 };
+      if (state.flip.length && !state.trick.length) return { id: 'flip', delay: 350 };   // erst wenn der Stich vorbei ist
       return null;
     },
 
     legal(state, seat) {
-      if (seat !== state.turn || state.trick.length === 2 || state.flip.length) return [];
+      if (seat !== state.turn || state.trick.length === 2 || (state.flip.length && !state.trick.length)) return [];
       if (state.phase === 'trump') {
         const group = { de: 'Was soll Trumpf sein?', en: 'What should be trumps?' };
         return ['C', 'S', 'H', 'D', 'G'].map((s) => ({ id: `trump:${s}`, label: TRUMP_NAME[s], icon: s, group }));
@@ -280,7 +280,7 @@ export default (kit) => {
       else if (state.trick.length === 2) {
         const w = state.trick[kit.trickWinner(state.trick.map((x) => x.card), power(trump))].seat;
         prompt = w === seat ? { de: 'Dein Stich!', en: 'Your trick!' } : { de: `Stich für {s${w}}`, en: `{s${w}} takes the trick` };
-      } else if (state.flip.length) prompt = { de: 'Neue Karten werden aufgedeckt', en: 'New cards are turned up' };
+      } else if (state.flip.length && !state.trick.length) prompt = { de: 'Neue Karten werden aufgedeckt', en: 'New cards are turned up' };
       else if (me && state.trick.length) {
         const lead = state.trick[0].card;
         const must = openCards(state, seat).some((c) => follows(c, lead, trump));

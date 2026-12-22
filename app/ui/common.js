@@ -1,5 +1,6 @@
 /* Wiederkehrende Bausteine: Fenster, Hinweise, Symbole, Bilder. */
 import { h, fill, add } from '../dom.js';
+import { masculine } from '../words.js';
 import { tr, tx } from '../i18n.js';
 import { play } from '../audio.js';
 import * as packs from '../packs.js';
@@ -21,9 +22,8 @@ export function deckWords(text) {
   const names = packs.suitRename(); if (!names) return text;
   const pick = (k) => { const n = names[k]; return n && (typeof n === 'string' ? n : tx(n)); };
   const words = tr('Kreuz C|Pik S|Herz H|Karo D|Buben J|Bube J|Damen Q|Dame Q', 'clubs C|spades S|hearts H|diamonds D|jacks J|jack J|queens Q|queen Q').split('|').map((w) => w.split(' '));
-  // „Eine Dame“ wird im deutschen Blatt „Ein Ober“, nicht „Eine Ober“
-  let out = pick('Q') && tr(true, false) ? text.replace(/(?<!\p{L})([Ee])ine (?=Dame(?!\p{L}))/gu, '$1in ') : text; words.forEach(([w, k], i) => { if (pick(k)) out = out.replace(new RegExp(`(?<![\\p{L}])${w}(?![\\p{L}])`, 'giu'), (m) => (m[0] === m[0].toLowerCase() ? `\u0001${i}l\u0002` : `\u0001${i}u\u0002`)); });
-  return out.replace(/\u0001(\d)([lu])\u0002/g, (_, i, c) => { const n = pick(words[i][1]); return !tr(false, true) ? n : 'JQ'.includes(words[i][1]) ? n + (words[i][0].endsWith('s') ? 's' : '') : c === 'l' ? n.toLowerCase() : n; });
+  let out = /er$/.test(tr(pick('Q') || '', '')) ? masculine(text) : text; words.forEach(([w, k], i) => { if (pick(k)) out = out.replace(new RegExp(`(?<![\\p{L}])${w}(?![\\p{L}])`, 'giu'), (m) => (m[0] === m[0].toLowerCase() ? `\u0001${i}l\u0002` : `\u0001${i}u\u0002`)); });
+  out = out.replace(/\u0003/g, () => `${pick('Q')}n`); return out.replace(/\u0001(\d)([lu])\u0002/g, (_, i, c) => { const n = pick(words[i][1]); return !tr(false, true) ? n : 'JQ'.includes(words[i][1]) ? n + (words[i][0].endsWith('s') ? 's' : '') : c === 'l' ? n.toLowerCase() : n; });
 }
 
 export const btn = (label, onclick, cls = '', props = {}) => h(`button.btn${cls ? `.${cls.split(' ').join('.')}` : ''}`, { type: 'button', ...props, onclick: (e) => { play('tap'); onclick?.(e); } }, label);
