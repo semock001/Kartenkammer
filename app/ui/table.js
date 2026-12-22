@@ -255,7 +255,7 @@ export class TableView {
     if (!trickOn) {
       // Leere Zonen brauchen keinen Platz, außer man kann gerade etwas hineinlegen
       const aims = new Set((this.legal || []).map((a) => a.zone).filter(Boolean));
-      this.flow(loose.filter((z) => z.cards.length || z.keep || aims.has(z.id)), put, label, W, top, H - handH - this.dock.offsetHeight - ch * 0.2, wide, low ? (this.dock.querySelector('.acts.side')?.offsetWidth || 0) + 10 : 0);
+      if (loose.some((z) => z.band)) this.bands(loose, put, label, W, top, H - handH - this.dock.offsetHeight - ch * 0.2, wide); else this.flow(loose.filter((z) => z.cards.length || z.keep || aims.has(z.id)), put, label, W, top, H - handH - this.dock.offsetHeight - ch * 0.2, wide, low ? (this.dock.querySelector('.acts.side')?.offsetWidth || 0) + 10 : 0);
     } else loose.forEach((z, i) => {
       const duel = n === 2 && !myGrid; const s = duel ? (low ? 0.66 : 0.76) : 0.5;   // zu zweit ist neben dem Stich Platz für einen großen Stapel
       const x = duel ? (wide ? cx - cw * 2.7 : cw * s * 0.5 + 12) : cx - W * 0.5 + 14 + cw * s * (0.7 + i * 1.3); const y = duel ? cy : wide ? bottom + dockH - ch * s * 0.75 : top + ch * s * 0.6;
@@ -284,6 +284,38 @@ export class TableView {
     }
     this.place(want, deal, spots);
     this.spots = spots; this.targets();
+  }
+  /**
+   * Auslagen je Team (Canasta): hochkant oben die Gegner, dann Stapel und Paket, unten die eigenen. Im Breitformat
+   * stehen sie nebeneinander. Jede Auslage ist eine Spalte, in der die Karten nach unten überlappen.
+   */
+  bands(zones, put, label, W, top, bottom, wide) {
+    const { cw, ch } = this; const groups = new Map(); for (const z of zones) if (z.band) { if (!groups.has(z.band.id)) groups.set(z.band.id, { ...z.band, zones: [] }); groups.get(z.band.id).zones.push(z); }
+    const mid = zones.filter((z) => !z.band); const all = [...groups.values()]; const mine = all.filter((g) => g.mine); const theirs = all.filter((g) => !g.mine);
+    const H = Math.max(120, bottom - top); const slip = 0.21; const cap = 17; const deep = (z) => (z.kind === 'stack' ? 1 : z.cards.length);
+    const draw = (list, x, y, w, h, most) => {
+      // so groß wie möglich: Spalten nebeneinander, bei Bedarf in mehreren Zeilen
+      if (!list.length) return; const each = w / list.length;
+      list.forEach((g, i) => {
+        const x0 = x + i * each; const room = each - 8; let s = most; let lines;
+        for (; s > 0.2; s -= 0.02) { const per = Math.max(1, Math.floor(room / (cw * s * 1.1))); lines = []; for (let k = 0; k < g.zones.length; k += per) lines.push(g.zones.slice(k, k + per)); if (lines.reduce((n, l) => n + ch * s * (1 + (Math.max(...l.map(deep)) - 1) * slip) + 5, cap) <= h) break; }
+        label(g.label, x0 + each / 2, y - 1); let yy = y + cap;
+        for (const l of lines) {
+          const step = cw * s * 1.1; const x1 = x0 + each / 2 - step * (l.length - 1) / 2; const tall = Math.max(...l.map(deep));
+          l.forEach((z, k) => { const cx = x1 + k * step; const n = z.cards.length; const last = z.count ?? n; z.cards.forEach((c, j) => put(c, cx, yy + ch * s * 0.5 + j * ch * s * slip, 0, s, 5 + j, j === n - 1 && last > 2 ? { cnt: last } : null)); const hh = ch * s * (1 + (deep(z) - 1) * slip); this.zoneBox.set(z.id, { x: cx, y: yy + hh / 2, w: step - 2, h: hh + 4 }); });
+          yy += ch * s * (1 + (tall - 1) * slip) + 5;
+        }
+      });
+    };
+    const pile = (x, y, s, down) => mid.forEach((z, i) => { const k = i - (mid.length - 1) / 2; const px = x + (down ? 0 : k * cw * s * 1.6); const py = y + (down ? k * (ch * s + 24) : 0); this.placeZone(z, put, px, py, s, W); label(z.label, px, py + ch * s * 0.5 + 3); });
+    if (wide) {
+      const s = Math.min(0.8, (H - 24) / ch); const m = cw * s * 3.5; const edge = this.felt.clientHeight < 430 ? 146 : 0;   // flach: rechts stehen die Knöpfe
+      const side = (W - m - edge) / 2; draw(theirs, 6, top, side - 6, H, 0.62); draw(mine, side + m, top, side - 6, H, 0.62); pile(side + m / 2, top + H * 0.42, s);
+    } else if (H < 270) {
+      const s = clamp(0.3, (H / 2 - 24) / ch, 0.6); const m = cw * s * 1.9; draw(theirs, 0, top, W - m, H * 0.48, 0.5); draw(mine, 0, top + H * 0.5, W - m, H * 0.5, 0.5); pile(W - m * 0.55, top + H / 2 - 8, s, true);   // kleines Handy: Stapel an die Seite
+    } else {
+      const s = clamp(0.5, (H * 0.24) / ch, 0.72); const m = ch * s + 24; const rest = H - m; draw(theirs, 0, top, W, rest * 0.48, 0.52); pile(W / 2, top + rest * 0.48 + ch * s * 0.5 + 4, s); draw(mine, 0, top + rest * 0.48 + m, W, rest * 0.52, 0.56);
+    }
   }
   /** Viele Zonen in der Mitte (Stapel, ausgelegte Reihen): so groß wie möglich, zeilenweise umbrochen. */
   flow(zones, put, label, W, top, bottom, wide, edge = 0) {

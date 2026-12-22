@@ -161,6 +161,259 @@
   }
  },
  {
+  "path": "packs/games/canasta/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "canasta",
+   "version": "1.0.0",
+   "name": {
+    "de": "Canasta",
+    "en": "Canasta"
+   },
+   "author": "semock001",
+   "license": "AGPL-3.0-only",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "players": {
+    "min": 2,
+    "max": 4
+   },
+   "teams": {
+    "4": 2
+   },
+   "deck": {
+    "suits": [
+     "C",
+     "S",
+     "H",
+     "D"
+    ],
+    "ranks": [
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "T",
+     "J",
+     "Q",
+     "K",
+     "A"
+    ],
+    "copies": 2,
+    "jokers": 2
+   },
+   "difficulty": 3,
+   "minutes": 60,
+   "category": "sammeln",
+   "summary": {
+    "de": "Sieben gleiche Karten, zwei Teams und ein Ablagestapel, den alle haben wollen.",
+    "en": "Seven of a kind, two teams and a discard pile that everybody wants."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "rounds": {
+    "default": 99
+   },
+   "goal": "ziel",
+   "unit": {
+    "de": "Punkte",
+    "en": "points"
+   },
+   "options": [
+    {
+     "id": "ziel",
+     "type": "choice",
+     "default": 5000,
+     "label": {
+      "de": "Gespielt wird bis",
+      "en": "Play to"
+     },
+     "help": {
+      "de": "Bis 5000 dauert eine Partie etwa eine Stunde, bis 2000 geht es in 20 Minuten.",
+      "en": "A game to 5000 takes about an hour, one to 2000 about 20 minutes."
+     },
+     "choices": [
+      {
+       "value": 2000,
+       "label": {
+        "de": "2000 Punkte",
+        "en": "2000 points"
+       }
+      },
+      {
+       "value": 3000,
+       "label": {
+        "de": "3000 Punkte",
+        "en": "3000 points"
+       }
+      },
+      {
+       "value": 5000,
+       "label": {
+        "de": "5000 Punkte",
+        "en": "5000 points"
+       }
+      }
+     ]
+    },
+    {
+     "id": "schluss",
+     "type": "choice",
+     "default": 0,
+     "label": {
+      "de": "Canastas zum Schlussmachen",
+      "en": "Canastas needed to go out"
+     },
+     "help": {
+      "de": "Üblich sind zwei, wenn zwei Leute spielen, sonst reicht eines.",
+      "en": "Two is usual with two players, otherwise one is enough."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "wie üblich",
+        "en": "as usual"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "de": "eines",
+        "en": "one"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "de": "zwei",
+        "en": "two"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ziehen",
+     "type": "choice",
+     "default": 0,
+     "label": {
+      "de": "Karten ziehen",
+      "en": "Cards drawn"
+     },
+     "help": {
+      "de": "Üblich sind zwei Karten zu zweit und zu dritt, zu viert ist es eine. Abgeworfen wird immer nur eine.",
+      "en": "Two cards is usual with two or three players, one with four. You always discard just one."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "wie üblich",
+        "en": "as usual"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "de": "eine",
+        "en": "one"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "de": "zwei",
+        "en": "two"
+       }
+      }
+     ]
+    },
+    {
+     "id": "gefroren",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Paket immer gefroren",
+      "en": "Pile always frozen"
+     },
+     "help": {
+      "de": "Das Paket bekommt nur, wer zwei passende Karten auf der Hand hat.",
+      "en": "Only somebody with two matching cards in hand may take the pile."
+     }
+    },
+    {
+     "id": "fertig",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Kein Paket für fertige Canastas",
+      "en": "No pile for finished canastas"
+     },
+     "help": {
+      "de": "Liegt das Canasta schon, holt dir dieser Wert das Paket nicht mehr.",
+      "en": "Once a canasta is complete, its rank no longer lets you take the pile."
+     }
+    },
+    {
+     "id": "joker",
+     "type": "choice",
+     "default": 0,
+     "label": {
+      "de": "Joker-Canasta",
+      "en": "Wild canasta"
+     },
+     "help": {
+      "de": "Joker und Zweien dürfen eine eigene Reihe bilden. Sieben davon bringen die gewählten Punkte.",
+      "en": "Jokers and twos may form a meld of their own. Seven of them earn the points you pick."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "gibt es nicht",
+        "en": "not allowed"
+       }
+      },
+      {
+       "value": 1000,
+       "label": {
+        "de": "1000 Punkte",
+        "en": "1000 points"
+       }
+      },
+      {
+       "value": 2000,
+       "label": {
+        "de": "2000 Punkte",
+        "en": "2000 points"
+       }
+      }
+     ]
+    },
+    {
+     "id": "dreien",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Rote Dreien erst mit Canasta",
+      "en": "Red threes need a canasta"
+     },
+     "help": {
+      "de": "Ohne eigenes Canasta zählen rote Dreien am Ende als Minus. Sonst genügt es, dass ihr etwas ausgelegt habt.",
+      "en": "Without a canasta of your own, red threes count against you. Otherwise any meld is enough."
+     }
+    }
+   ]
+  }
+ },
+ {
   "path": "packs/games/doppelkopf/",
   "manifest": {
    "format": "kartenkammer/paket@1",

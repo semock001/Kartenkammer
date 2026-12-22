@@ -2,7 +2,7 @@
 
 # Hausregeln
 
-Alle Hausregeln, die wir für unsere 20 Spiele kennen und die sich als Einstellung einbauen lassen. 64 von 245 gibt es schon, sie sind mit ✔ markiert. Die übrigen 181 sind Vorschläge.
+Alle Hausregeln, die wir für unsere 20 Spiele kennen und die sich als Einstellung einbauen lassen. 71 von 245 gibt es schon, sie sind mit ✔ markiert. Die übrigen 174 sind Vorschläge.
 
 Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die Nummern bleiben gleich, neue Regeln kommen immer unten dazu.
 
@@ -22,7 +22,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Solitär](#solitaer) | 2 | 5 | 3 |
 | [Doppelkopf](#doppelkopf) | 6 | 17 | 11 |
 | [Schafkopf](#schafkopf) | 5 | 11 | 4 |
-| [Canasta](#canasta) | 0 | 13 | 8 |
+| [Canasta](#canasta) | 7 | 6 | 1 |
 | [Schwimmen](#schwimmen) | 2 | 11 | 9 |
 | [Blackjack](#blackjack) | 4 | 8 | 7 |
 | [Präsident](#praesident) | 4 | 10 | 6 |
@@ -200,14 +200,14 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 
 | Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
 |---:|---|---|---|---|
-| 1 | Gespielt wird bis | 5000 Punkte oder für kürzere Partien weniger. | häufig | offen, klein |
-| 2 | Paket immer gefroren | Das Paket gibt es nur mit zwei passenden Karten aus der Hand. | häufig | offen, klein |
-| 3 | Canastas zum Schlussmachen | Eins oder zwei. Zu zweit sind zwei üblich. | häufig | offen, klein |
+| 1 | Gespielt wird bis | 5000 Punkte oder für kürzere Partien weniger. | häufig | ✔ einstellbar, Vorgabe: 5000 Punkte |
+| 2 | Paket immer gefroren | Das Paket gibt es nur mit zwei passenden Karten aus der Hand. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 3 | Canastas zum Schlussmachen | Eins oder zwei. Zu zweit sind zwei üblich. | häufig | ✔ einstellbar, Vorgabe: wie üblich |
 | 4 | Partner fragen | „Darf ich ausmachen?“ Die Antwort des Partners gilt. | öfter | offen, mittel |
-| 5 | Joker-Canasta | Sieben Joker und Zweien sind ein eigenes Canasta und bringen 1000 oder 2000 Punkte. | häufig | offen, klein |
-| 6 | Eine oder zwei Karten ziehen | Zu zweit und zu dritt sind zwei üblich. | öfter | offen, klein |
-| 7 | Kein Paket für fertige Canastas | Liegt das Canasta schon, holt dir dieser Wert das Paket nicht. | öfter | offen, klein |
-| 8 | Rote Dreien erst mit Canasta | Ohne eigenes Canasta zählen sie minus. | öfter | offen, klein |
+| 5 | Joker-Canasta | Sieben Joker und Zweien sind ein eigenes Canasta und bringen 1000 oder 2000 Punkte. | häufig | ✔ einstellbar, Vorgabe: gibt es nicht |
+| 6 | Eine oder zwei Karten ziehen | Zu zweit und zu dritt sind zwei üblich. | öfter | ✔ einstellbar, Vorgabe: wie üblich |
+| 7 | Kein Paket für fertige Canastas | Liegt das Canasta schon, holt dir dieser Wert das Paket nicht. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 8 | Rote Dreien erst mit Canasta | Ohne eigenes Canasta zählen sie minus. | öfter | ✔ einstellbar, Vorgabe: aus |
 | 9 | Schwarze Dreien kosten | Auf der Hand zählen sie am Ende 50 oder 100 Minuspunkte. | selten | offen, klein |
 | 10 | Samba | Drei Kartenspiele, und Reihen aus sieben Karten einer Farbe zählen auch. | öfter | offen, groß |
 | 11 | Hand and Foot | Jeder hat zwei Blätter und spielt sie nacheinander. Fast ein eigenes Buch. | öfter | offen, groß |

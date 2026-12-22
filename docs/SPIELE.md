@@ -17,7 +17,7 @@ Die Tage sind Schätzungen in Personentagen für jemanden, der das Paketformat u
 | L | 7 bis 12 |
 | XL | ab 13 |
 
-Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 19 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 31 sind zusammen auf 182 Personentage geschätzt.
+Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 20 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 30 sind zusammen auf 174 Personentage geschätzt.
 
 ## Übersicht
 
@@ -30,7 +30,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 5 | [Doppelkopf](#doppelkopf) ★ | 48 | 4 | 4 | XL | 14 |
 | 6 | [Poker (Texas Hold'em)](#texas-holdem) | 52 | 2–8 | 3 | L | 8 |
 | 7 | [Schafkopf](#schafkopf) ★ | 32 | 4 | 4 | L | 10 |
-| 8 | [Canasta](#canasta) | 108 | 2–4 | 3 | L | 8 |
+| 8 | [Canasta](#canasta) ★ | 108 | 2–4 | 3 | L | 8 |
 | 9 | [Schwimmen](#schwimmen) ★ | 32 | 2–8 | 1 | S | 3 |
 | 10 | [Blackjack](#blackjack) ★ | 312 | 1–7 | 2 | S | 3 |
 | 11 | [Präsident](#praesident) ★ | 52 | 3–7 | 2 | M | 4 |
@@ -78,18 +78,18 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 
 Empfohlen nach Nutzen und Aufwand: zuerst, was viele kennen und wenig kostet, dann Spiele, deren Bausteine weitere Spiele billiger machen.
 
-1. **Canasta** (L, 8 Tage): Der Klassiker für Paare. Auslagen, Anlegen und Joker sind seit Rommé da, neu ist das Spiel in Teams.
-2. **Poker (Texas Hold'em)** (L, 8 Tage): Weltweit gesucht. Einsätze und Guthaben gibt es seit Siebzehn und Vier, neu sind Setzrunden, Nebentöpfe und eine KI, die blufft.
-3. **Jass (Schieber)** (L, 9 Tage): Der Einstieg in die Schweiz. Stiche, Teams und Trumpfwahl sind aus Doppelkopf und Schafkopf bekannt, neu sind Weis und das Schieben.
-4. **Durak** (M, 5 Tage): In Osteuropa das Volksspiel schlechthin. Angriff und Abwehr sind neu, Trumpf und Ablegen gibt es schon.
-5. **Watten** (M, 6 Tage): Bayern, Tirol und Südtirol warten darauf. Baut auf Schafkopf auf, neu sind das geheime Ansagen und das Bieten auf Punkte.
-6. **Spades** (M, 5 Tage): In den USA so verbreitet wie Skat hier. Stiche, Teams und Punktziel sind da, neu ist das Ansagen der Stichzahl.
-7. **Binokel** (L, 10 Tage): Das schwäbische Nationalspiel. Paare ansagen gibt es seit Schnapsen, neu sind Reizen und Melden.
-8. **Baccarat** (S, 2 Tage): Schnell gebaut: Tisch, Einsätze und Karten zählen kommen von Blackjack.
-9. **Schwarzer Peter** (S, 2 Tage): Das erste Buch für Kinder: ohne Vorwissen, schnell gebaut, auch zu zweit mit den Großeltern.
-10. **Oh Hell** (S, 3 Tage): Jeder sagt an, wie viele Stiche er holt, und jede Runde wird kürzer. Kommt nach Spades fast von selbst.
+1. **Poker (Texas Hold'em)** (L, 8 Tage): Weltweit gesucht. Einsätze und Guthaben gibt es seit Siebzehn und Vier, neu sind Setzrunden, Nebentöpfe und eine KI, die blufft.
+2. **Jass (Schieber)** (L, 9 Tage): Der Einstieg in die Schweiz. Stiche, Teams und Trumpfwahl sind aus Doppelkopf und Schafkopf bekannt, neu sind Weis und das Schieben.
+3. **Durak** (M, 5 Tage): In Osteuropa das Volksspiel schlechthin. Angriff und Abwehr sind neu, Trumpf und Ablegen gibt es schon.
+4. **Watten** (M, 6 Tage): Bayern, Tirol und Südtirol warten darauf. Baut auf Schafkopf auf, neu sind das geheime Ansagen und das Bieten auf Punkte.
+5. **Spades** (M, 5 Tage): In den USA so verbreitet wie Skat hier. Stiche, Teams und Punktziel sind da, neu ist das Ansagen der Stichzahl.
+6. **Binokel** (L, 10 Tage): Das schwäbische Nationalspiel. Paare ansagen gibt es seit Schnapsen, neu sind Reizen und Melden.
+7. **Baccarat** (S, 2 Tage): Schnell gebaut: Tisch, Einsätze und Karten zählen kommen von Blackjack.
+8. **Schwarzer Peter** (S, 2 Tage): Das erste Buch für Kinder: ohne Vorwissen, schnell gebaut, auch zu zweit mit den Großeltern.
+9. **Oh Hell** (S, 3 Tage): Jeder sagt an, wie viele Stiche er holt, und jede Runde wird kürzer. Kommt nach Spades fast von selbst.
+10. **Quartett** (S, 3 Tage): Das zweite Buch für Kinder. Fragen und Sammeln ist schnell erklärt, neu ist das Fragen selbst.
 
-Zusammen sind das etwa 58 Personentage.
+Zusammen sind das etwa 53 Personentage.
 
 ## Fehlende Bausteine
 
@@ -234,6 +234,7 @@ Ruf ein Ass und finde heraus, wer es in der Hand hält.
 
 Sieben gleiche Karten, zwei Teams und ein Ablagestapel, den alle haben wollen.
 
+- **Stand:** spielbar
 - **Art:** Sammelspiel
 - **Karten:** 108
 - **Blatt:** 2 × 52 Blatt und 4 Joker

@@ -193,7 +193,7 @@ export default (kit) => {
     let strong = 0; for (let s = 0; s < 4; s++) { let h = 12; while (h >= 0 && w.own[s] & (1 << h)) { strong += 1; h--; } } const lows = []; for (let s = 0; s < 4; s++) for (let x = w.own[s]; x; x &= x - 1) lows.push(s * 13 + low(x));
     if (strong >= 4) tries.push({ cards: lows.sort((a, b) => a % 13 - b % 13 + (((a / 13) | 0) === H ? -6 : 0) - (((b / 13) | 0) === H ? -6 : 0)).slice(0, 3), v: 0, shooter: seat });
     const g = fresh(w); const n = w.n; const step = state.weit; const sum = tries.map(() => 0); const stop = performance.now() + ms; let k = 0; const first = num(state.first);
-    for (; k < 400 && (k < 8 || performance.now() < stop); k++) {
+    for (; k < 110 && (k < 40 || performance.now() < stop); k++) {
       const seed = Math.floor(rng() * 2 ** 31);
       tries.forEach((t, i) => {
         const dice = kit.makeRng(seed); deal(w, dice, g); const { hand } = g; const gifts = [];
@@ -213,7 +213,8 @@ export default (kit) => {
     choose({ seat, level = 2, rng, legal, sample, game }) {
       const state = sample(); const w = world(state, seat, game);
       if (state.phase === 'geben') {
-        const key = `${seat}|${level}|${state.hands[seat].join()}`; if (memo?.key !== key) memo = { key, want: level > 2 ? gift(state, seat, w, rng, 220) : burden(w.own, 0, w.rules).map((x) => ({ c: name(x.c), v: x.v + (level === 1 ? rng() * 9 : 0) })).sort((a, b) => b.v - a.v).slice(0, 3).map((x) => x.c) };
+        const key = `${seat}|${level}|${state.hands[seat].join()}`; const dice = kit.makeRng([...key].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, 7));   // jeder Tipp wird neu gefragt, auch von einem anderen Rechen-Thread: gleiche Lage, gleiche Wahl
+        if (memo?.key !== key) memo = { key, want: level > 2 ? gift(state, seat, w, dice, 320) : burden(w.own, 0, w.rules).map((x) => ({ c: name(x.c), v: x.v + (level === 1 ? dice() * 9 : 0) })).sort((a, b) => b.v - a.v).slice(0, 3).map((x) => x.c) };
         const have = state.wahl[seat]; const { want } = memo; const wrong = have.find((c) => !want.includes(c)); if (wrong && (level > 2 || have.length === 3)) return `wahl:${wrong}`;
         const more = have.length < 3 && want.find((c) => !have.includes(c)); return more ? `wahl:${more}` : 'geben';
       }

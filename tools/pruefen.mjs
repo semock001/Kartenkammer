@@ -85,6 +85,7 @@ export function checkGame({ game, manifest }, { rounds = 300, seed = 1 } = {}) {
           const r = table.result;
           if (!Array.isArray(r.points) || r.points.length !== players || r.points.some((p) => !Number.isFinite(p))) report('result(): "points" braucht eine Zahl je Sitz.');
           if (!r.title) report('result(): "title" fehlt.');
+          if (table.round >= 3) break;                             // Partien mit Punktziel können sehr lang werden
           table.nextRound();
           continue;
         }
