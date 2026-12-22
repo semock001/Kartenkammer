@@ -172,6 +172,180 @@
   }
  },
  {
+  "path": "packs/games/luegen/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "luegen",
+   "version": "1.0.0",
+   "name": {
+    "de": "Lügen",
+    "en": "Cheat"
+   },
+   "author": "semock001",
+   "license": "AGPL-3.0-only",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "players": {
+    "min": 3,
+    "max": 8
+   },
+   "deck": {
+    "suits": [
+     "C",
+     "S",
+     "H",
+     "D"
+    ],
+    "ranks": [
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "T",
+     "J",
+     "Q",
+     "K",
+     "A"
+    ],
+    "copies": 1,
+    "jokers": 0
+   },
+   "difficulty": 1,
+   "minutes": 5,
+   "category": "ablegen",
+   "summary": {
+    "de": "Verdeckt legen, frech behaupten und hoffen, dass keiner nachschaut.",
+    "en": "Play face down, make a bold claim and hope that nobody checks."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "rounds": {
+    "default": 2,
+    "choices": [
+     1,
+     2,
+     3,
+     5
+    ]
+   },
+   "unit": {
+    "de": "Punkte",
+    "en": "points"
+   },
+   "options": [
+    {
+     "id": "karten",
+     "type": "choice",
+     "default": "auto",
+     "label": {
+      "de": "Karten im Spiel",
+      "en": "Cards in play"
+     },
+     "help": {
+      "de": "Passend heißt: 32 Karten zu dritt, sonst 52. Zu dritt dauert eine Runde mit 52 Karten fast doppelt so lange.",
+      "en": "Automatic means 32 cards for three players and 52 for more. With three players, 52 cards take almost twice as long."
+     },
+     "choices": [
+      {
+       "value": "auto",
+       "label": {
+        "de": "Passend",
+        "en": "Automatic"
+       }
+      },
+      {
+       "value": "32",
+       "label": "32"
+      },
+      {
+       "value": "52",
+       "label": "52"
+      }
+     ]
+    },
+    {
+     "id": "zweifeln",
+     "type": "choice",
+     "default": "next",
+     "label": {
+      "de": "Wer darf zweifeln?",
+      "en": "Who may doubt?"
+     },
+     "help": {
+      "de": "Bei „alle“ wird nach jeder Ansage reihum gefragt. Das ist gemeiner für Lügner und dauert etwas länger.",
+      "en": "With “everyone” the whole table is asked after each claim. That is harder on liars and takes a little longer."
+     },
+     "choices": [
+      {
+       "value": "next",
+       "label": {
+        "de": "Der Nächste",
+        "en": "The next player"
+       }
+      },
+      {
+       "value": "alle",
+       "label": {
+        "de": "Alle",
+        "en": "Everyone"
+       }
+      }
+     ]
+    },
+    {
+     "id": "vierlinge",
+     "type": "toggle",
+     "default": true,
+     "label": {
+      "de": "Vierlinge ablegen",
+      "en": "Discard fours"
+     },
+     "help": {
+      "de": "Wer am Zug alle vier Karten eines Werts hat, darf sie offen aus dem Spiel nehmen. Das tröstet nach einem dicken Stapel und macht die Runde kürzer.",
+      "en": "If you hold all four cards of a rank on your turn, you may take them out of the game. A comfort after a fat pile, and it shortens the round."
+     }
+    }
+   ],
+   "phrases": [
+    {
+     "id": "selbst-nicht",
+     "text": {
+      "de": "Das glaubst du doch selbst nicht!",
+      "en": "You don’t even believe that yourself!"
+     }
+    },
+    {
+     "id": "ehrenwort",
+     "text": {
+      "de": "Großes Ehrenwort!",
+      "en": "Cross my heart!"
+     }
+    },
+    {
+     "id": "nase",
+     "text": {
+      "de": "Deine Nase wird länger.",
+      "en": "Your nose is growing."
+     }
+    },
+    {
+     "id": "fuenf",
+     "text": {
+      "de": "Der fünfte König? Respekt.",
+      "en": "A fifth king? Impressive."
+     }
+    }
+   ]
+  }
+ },
+ {
   "path": "packs/games/mau-mau/",
   "manifest": {
    "format": "kartenkammer/paket@1",
@@ -392,6 +566,183 @@
   }
  },
  {
+  "path": "packs/games/romme/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "romme",
+   "version": "1.0.0",
+   "name": {
+    "de": "Rommé",
+    "en": "Rummy"
+   },
+   "author": "semock001",
+   "license": "AGPL-3.0-only",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "players": {
+    "min": 2,
+    "max": 6
+   },
+   "deck": {
+    "suits": [
+     "C",
+     "S",
+     "H",
+     "D"
+    ],
+    "ranks": [
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "T",
+     "J",
+     "Q",
+     "K",
+     "A"
+    ],
+    "copies": 2,
+    "jokers": 3
+   },
+   "difficulty": 2,
+   "minutes": 25,
+   "category": "sammeln",
+   "summary": {
+    "de": "Sätze und Reihen sammeln, auslegen, anlegen und im richtigen Moment fertig sein.",
+    "en": "Collect sets and runs, lay them down and go out at the right moment."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "rounds": {
+    "default": 3,
+    "choices": [
+     1,
+     3,
+     5,
+     10
+    ]
+   },
+   "unit": {
+    "de": "Punkte",
+    "en": "points"
+   },
+   "options": [
+    {
+     "id": "erst",
+     "type": "choice",
+     "default": 40,
+     "label": {
+      "de": "Erste Auslage",
+      "en": "First meld"
+     },
+     "help": {
+      "de": "So viele Punkte braucht deine erste Auslage zusammen. Ohne Grenze kommt jeder schneller auf den Tisch.",
+      "en": "Points your first cards on the table need in total. Without a limit everyone gets going sooner."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "Ohne Grenze",
+        "en": "No limit"
+       }
+      },
+      {
+       "value": 30,
+       "label": {
+        "de": "30 Punkte",
+        "en": "30 points"
+       }
+      },
+      {
+       "value": 40,
+       "label": {
+        "de": "40 Punkte",
+        "en": "40 points"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ablage",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Ablage immer frei",
+      "en": "Discard pile always open"
+     },
+     "help": {
+      "de": "Du darfst die offene Karte auch dann nehmen, wenn du noch nichts ausgelegt hast und sie nicht sofort brauchst.",
+      "en": "You may take the open card even if you have nothing on the table yet and do not use it right away."
+     }
+    },
+    {
+     "id": "tausch",
+     "type": "toggle",
+     "default": true,
+     "label": {
+      "de": "Joker tauschen",
+      "en": "Swap jokers"
+     },
+     "help": {
+      "de": "Wer die echte Karte hat, darf damit einen ausgelegten Joker auf die Hand holen.",
+      "en": "If you hold the real card, you may trade it for a joker on the table."
+     }
+    },
+    {
+     "id": "hand",
+     "type": "toggle",
+     "default": true,
+     "label": {
+      "de": "Hand-Rommé doppelt",
+      "en": "Hand rummy doubles"
+     },
+     "help": {
+      "de": "Wer alle Karten in einem einzigen Zug loswird, ohne vorher ausgelegt zu haben, bekommt das Doppelte.",
+      "en": "Going out in a single turn, with nothing laid down before, scores double."
+     }
+    }
+   ],
+   "phrases": [
+    {
+     "id": "eine-noch",
+     "text": {
+      "de": "Mir fehlt nur noch eine!",
+      "en": "I need just one more card!"
+     }
+    },
+    {
+     "id": "mein-joker",
+     "text": {
+      "de": "Der Joker gehört mir!",
+      "en": "That joker is mine!"
+     }
+    },
+    {
+     "id": "leg-aus",
+     "text": {
+      "de": "Leg doch endlich mal aus!",
+      "en": "Lay something down already!"
+     }
+    },
+    {
+     "id": "genau-die",
+     "text": {
+      "de": "Genau die habe ich gesucht.",
+      "en": "Exactly the card I was after."
+     }
+    }
+   ]
+  }
+ },
+ {
   "path": "packs/games/schwimmen/",
   "manifest": {
    "format": "kartenkammer/paket@1",
@@ -408,7 +759,7 @@
    "ai": "ai.js",
    "players": {
     "min": 2,
-    "max": 6
+    "max": 8
    },
    "deck": {
     "suits": [
@@ -518,6 +869,201 @@
   }
  },
  {
+  "path": "packs/games/siebzehn-und-vier/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "siebzehn-und-vier",
+   "version": "1.0.0",
+   "name": {
+    "de": "Siebzehn und Vier",
+    "en": "Seventeen and Four"
+   },
+   "author": "semock001",
+   "license": "AGPL-3.0-only",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "players": {
+    "min": 2,
+    "max": 7
+   },
+   "deck": {
+    "suits": [
+     "C",
+     "S",
+     "H",
+     "D"
+    ],
+    "ranks": [
+     "7",
+     "8",
+     "9",
+     "T",
+     "J",
+     "Q",
+     "K",
+     "A"
+    ],
+    "copies": 1,
+    "jokers": 0
+   },
+   "difficulty": 1,
+   "minutes": 10,
+   "category": "casino",
+   "summary": {
+    "de": "Noch eine Karte? Wer zu gierig ist, verliert. Wer zu brav ist, auch.",
+    "en": "One more card? Too greedy and you lose. Too timid, and you lose as well."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "rounds": {
+    "default": 3,
+    "choices": [
+     1,
+     2,
+     3,
+     5
+    ]
+   },
+   "unit": {
+    "de": "Münzen",
+    "en": "coins"
+   },
+   "options": [
+    {
+     "id": "guthaben",
+     "type": "choice",
+     "default": 50,
+     "label": {
+      "de": "Spielmünzen zu Beginn",
+      "en": "Toy coins to start with"
+     },
+     "help": {
+      "de": "Mit mehr Münzen steigen auch die Einsätze. Bei 100 setzt du bis zu 20.",
+      "en": "More coins mean higher stakes. With 100 you can stake up to 20."
+     },
+     "choices": [
+      {
+       "value": 20,
+       "label": "20"
+      },
+      {
+       "value": 50,
+       "label": "50"
+      },
+      {
+       "value": 100,
+       "label": "100"
+      }
+     ]
+    },
+    {
+     "id": "bank",
+     "type": "choice",
+     "default": "reihum",
+     "label": {
+      "de": "Die Bank wandert",
+      "en": "The bank moves on"
+     },
+     "help": {
+      "de": "Entweder nach jedem Blatt an den Nächsten oder erst, wenn sie verliert: Dann bekommt sie, wer am meisten gewonnen hat.",
+      "en": "Either to the next player after every hand, or only when it loses: then it goes to whoever won the most."
+     },
+     "choices": [
+      {
+       "value": "reihum",
+       "label": {
+        "de": "nach jedem Blatt",
+        "en": "after every hand"
+       }
+      },
+      {
+       "value": "bleibt",
+       "label": {
+        "de": "wenn sie verliert",
+        "en": "when it loses"
+       }
+      }
+     ]
+    },
+    {
+     "id": "feuer",
+     "type": "choice",
+     "default": 2,
+     "label": {
+      "de": "Zwei Asse bringen",
+      "en": "Two aces pay"
+     },
+     "help": {
+      "de": "Zwei Asse heißen Feuer und gewinnen sofort.",
+      "en": "Two aces are called Fire and win at once."
+     },
+     "choices": [
+      {
+       "value": 1,
+       "label": {
+        "de": "einfach",
+        "en": "single"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "de": "doppelt",
+        "en": "double"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "de": "dreifach",
+        "en": "triple"
+       }
+      }
+     ]
+    },
+    {
+     "id": "blind",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Blind setzen",
+      "en": "Blind stakes"
+     },
+     "help": {
+      "de": "Alle setzen, bevor sie ihre erste Karte sehen.",
+      "en": "Everyone stakes before seeing their first card."
+     }
+    }
+   ],
+   "phrases": [
+    {
+     "id": "gierig",
+     "text": {
+      "de": "Nicht zu gierig werden!",
+      "en": "Don't get greedy!"
+     }
+    },
+    {
+     "id": "eine-noch",
+     "text": {
+      "de": "Eine geht noch!",
+      "en": "One more won't hurt!"
+     }
+    },
+    {
+     "id": "bank-zittert",
+     "text": {
+      "de": "Die Bank zittert schon!",
+      "en": "The bank is trembling!"
+     }
+    }
+   ]
+  }
+ },
+ {
   "path": "packs/games/skat/",
   "manifest": {
    "format": "kartenkammer/paket@1",
@@ -533,7 +1079,8 @@
    "entry": "game.js",
    "ai": "ai.js",
    "players": [
-    3
+    3,
+    4
    ],
    "deck": {
     "suits": [
@@ -567,13 +1114,14 @@
     "en": "regeln.en.md"
    },
    "rounds": {
-    "default": 3,
+    "default": 1,
     "choices": [
-     3,
-     6,
-     12,
-     36
-    ]
+     1,
+     2,
+     4,
+     12
+    ],
+    "perPlayer": true
    },
    "unit": {
     "de": "Punkte",
@@ -589,8 +1137,8 @@
       "en": "Scoring"
      },
      "help": {
-      "de": "Seeger-Fabian ist die Turnierwertung: 50 Punkte extra für jedes gewonnene Spiel, 50 Abzug für jedes verlorene, dazu 40 für jeden Gegenspieler. Klassisch zählt nur der Spielwert des Alleinspielers.",
-      "en": "Seeger-Fabian is the tournament system: 50 extra points for every game won, 50 off for every game lost, plus 40 for each defender. Classic counts only the declarer's game value."
+      "de": "Seeger-Fabian ist die Turnierwertung: 50 Punkte extra für jedes gewonnene Spiel, 50 Abzug für jedes verlorene, dazu 40 für jeden Gegenspieler (30 zu viert). Klassisch zählt nur der Spielwert des Alleinspielers.",
+      "en": "Seeger-Fabian is the tournament system: 50 extra points for every game won, 50 off for every game lost, plus 40 for each defender (30 with four at the table). Classic counts only the declarer's game value."
      },
      "choices": [
       {

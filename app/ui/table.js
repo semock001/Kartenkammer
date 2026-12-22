@@ -191,7 +191,7 @@ export class TableView {
     const rel = (s) => (s - this.me + n) % n;
     const myGrid = v.zones.find((z) => z.kind === 'grid' && z.owner === this.me);
     const tight = (W - 10) / Math.max(1, n - 1) < 84;   // viele Gegner: schmale Schilder ohne Fächer
-    this.felt.classList.toggle('tight', tight);
+    this.felt.classList.toggle('tight', tight); this.felt.classList.toggle('crowd', !tight && n > 5);   // viele Fächer: Kartenzahl dazuschreiben
     const pw = wide ? Math.min(230, W * 0.3, (W - 10) / Math.max(1, n - 1) - 6) : Math.min(210, (W - 10) / Math.max(1, n - 1) - 6);
     for (const p of this.plates.values()) p.style.setProperty('--pw', `${pw}px`);
     const tail = [...this.dock.children].filter((x) => !x.classList.contains('acts')).reduce((n, x) => n + x.offsetHeight + 7, 0);
@@ -223,7 +223,7 @@ export class TableView {
     /* Zielplätze aller Karten */
     this.zoneBox = new Map(); const want = new Map(); const put = (c, x, y, r, s, z, extra) => want.set(c.id, { c, x, y, r, s, z, ...extra });
     this.labels?.forEach((l) => l.remove()); this.labels = [];
-    const label = (text, x, y) => { if (!text) return; const l = h('span.zone-label', { style: { left: `${x}px`, top: `${y}px` } }, tx(text)); this.labels.push(l); this.layer.append(l); };
+    const label = (text, x, y) => { if (!text) return; const l = h('span.zone-label', { style: { left: `${x}px`, top: `${y}px` } }, this.text(text)); this.labels.push(l); this.layer.append(l); };
     const loose = v.zones.filter((z) => z.owner == null && z.kind !== 'trick'); const trickOn = v.zones.some((z) => z.kind === 'trick' && (z.cards.length || v.phase === 'play' || v.lastTrick));
     if (!trickOn) {
       // Leere Zonen brauchen keinen Platz, außer man kann gerade etwas hineinlegen
@@ -251,7 +251,7 @@ export class TableView {
       const open = z.cards.some((c) => c.face); const s = open ? (wide ? 0.62 : tight ? 0.36 : 0.5) : wide ? 0.42 : 0.34; const m = z.cards.length;
       const room = wide ? pw * (open ? 1.5 : 0.95) : (W / (n - 1)) * (open && !tight ? 1.35 : 0.92); const step = m > 1 ? Math.min(cw * s * (open ? 0.5 : 0.34), (room - cw * s) / (m - 1)) : 0;
       let x0 = p.x - step * (m - 1) / 2; x0 = clamp(cw * s / 2 + 4, x0, W - cw * s / 2 - 4 - step * (m - 1));
-      const y = p.y + plateH + ch * s * 0.42; const second = z.kind !== 'hand' && v.zones.some((o) => o !== z && o.owner === z.owner && o.kind === 'hand' && o.cards.length);
+      const y = p.y + plateH + ch * s * 0.52; const second = z.kind !== 'hand' && v.zones.some((o) => o !== z && o.owner === z.owner && o.kind === 'hand' && o.cards.length);
       z.cards.forEach((c, i) => put(c, x0 + i * step, y + (second ? ch * s * 0.9 : 0), (i - (m - 1) / 2) * (open ? 0 : 2.2), s, 2 + i));
     }
     this.place(want, deal, spots);
@@ -427,7 +427,7 @@ export class TableView {
   /* ------------------------------------------------------------ Hilfen */
   showHint({ action, why }) {
     this.hintBtn.disabled = !this.myTurn; const a = this.legal.find((x) => x.id === action); if (!a) return; this.tipCard = action; play('bonus');
-    const what = a.label ? (a.icon ? suitText(a.label, a.icon) : this.text(a.label)).trim() : packs.cardLabel(a.card); const because = why ? `, ${this.text(why)}` : '';
+    const what = a.label ? (a.icon ? suitText(a.label, a.icon) : this.text(a.label)).trim().replace(/[.!?]+$/, '') : packs.cardLabel(a.card); const because = why ? `, ${this.text(why)}` : '';
     if (a.card) { this.selected = null; this.remark(); }
     this.tipNote = tr(`Tipp: ${what}${because}`, `Hint: ${what}${because}`); this.drawDock(this.tipNote);
   }

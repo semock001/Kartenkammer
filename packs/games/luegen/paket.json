@@ -1,0 +1,64 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "luegen",
+  "version": "1.0.0",
+  "name": { "de": "Lügen", "en": "Cheat" },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "players": { "min": 3, "max": 8 },
+  "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["2", "3", "4", "5", "6", "7", "8", "9", "T", "J", "Q", "K", "A"], "copies": 1, "jokers": 0 },
+  "difficulty": 1,
+  "minutes": 5,
+  "category": "ablegen",
+  "summary": {
+    "de": "Verdeckt legen, frech behaupten und hoffen, dass keiner nachschaut.",
+    "en": "Play face down, make a bold claim and hope that nobody checks."
+  },
+  "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
+  "rounds": { "default": 2, "choices": [1, 2, 3, 5] },
+  "unit": { "de": "Punkte", "en": "points" },
+  "options": [
+    {
+      "id": "karten", "type": "choice", "default": "auto",
+      "label": { "de": "Karten im Spiel", "en": "Cards in play" },
+      "help": {
+        "de": "Passend heißt: 32 Karten zu dritt, sonst 52. Zu dritt dauert eine Runde mit 52 Karten fast doppelt so lange.",
+        "en": "Automatic means 32 cards for three players and 52 for more. With three players, 52 cards take almost twice as long."
+      },
+      "choices": [
+        { "value": "auto", "label": { "de": "Passend", "en": "Automatic" } },
+        { "value": "32", "label": "32" },
+        { "value": "52", "label": "52" }
+      ]
+    },
+    {
+      "id": "zweifeln", "type": "choice", "default": "next",
+      "label": { "de": "Wer darf zweifeln?", "en": "Who may doubt?" },
+      "help": {
+        "de": "Bei „alle“ wird nach jeder Ansage reihum gefragt. Das ist gemeiner für Lügner und dauert etwas länger.",
+        "en": "With “everyone” the whole table is asked after each claim. That is harder on liars and takes a little longer."
+      },
+      "choices": [
+        { "value": "next", "label": { "de": "Der Nächste", "en": "The next player" } },
+        { "value": "alle", "label": { "de": "Alle", "en": "Everyone" } }
+      ]
+    },
+    {
+      "id": "vierlinge", "type": "toggle", "default": true,
+      "label": { "de": "Vierlinge ablegen", "en": "Discard fours" },
+      "help": {
+        "de": "Wer am Zug alle vier Karten eines Werts hat, darf sie offen aus dem Spiel nehmen. Das tröstet nach einem dicken Stapel und macht die Runde kürzer.",
+        "en": "If you hold all four cards of a rank on your turn, you may take them out of the game. A comfort after a fat pile, and it shortens the round."
+      }
+    }
+  ],
+  "phrases": [
+    { "id": "selbst-nicht", "text": { "de": "Das glaubst du doch selbst nicht!", "en": "You don’t even believe that yourself!" } },
+    { "id": "ehrenwort", "text": { "de": "Großes Ehrenwort!", "en": "Cross my heart!" } },
+    { "id": "nase", "text": { "de": "Deine Nase wird länger.", "en": "Your nose is growing." } },
+    { "id": "fuenf", "text": { "de": "Der fünfte König? Respekt.", "en": "A fifth king? Impressive." } }
+  ]
+}

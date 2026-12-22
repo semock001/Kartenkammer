@@ -432,7 +432,7 @@ Verdeckt legen, laut behaupten und hoffen, dass niemand nachschaut.
 - **Auch bekannt als oder nah verwandt:** Mogeln, Bluff, Cheat
 - **Karten:** 52
 - **Blatt:** 52 Blatt, französisch (zu dritt auch 32)
-- **Spieler:** 3–8, etwa 12 Minuten, Schwierigkeit 1 von 5
+- **Spieler:** 3–8, etwa 5 Minuten, Schwierigkeit 1 von 5
 - **Aufwand:** S, 3 Tage
   - Regeln: Wenig. Zu regeln ist, ob nur der Nächste zweifeln darf oder alle, und ob Vierlinge abgelegt werden.
   - KI: Mittel: Wahrscheinlichkeit einer Lüge schätzen und selbst glaubwürdig lügen.

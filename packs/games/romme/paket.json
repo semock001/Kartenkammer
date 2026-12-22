@@ -1,0 +1,37 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "romme",
+  "version": "1.0.0",
+  "name": { "de": "Rommé", "en": "Rummy" },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "players": { "min": 2, "max": 6 },
+  "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["2", "3", "4", "5", "6", "7", "8", "9", "T", "J", "Q", "K", "A"], "copies": 2, "jokers": 3 },
+  "difficulty": 2,
+  "minutes": 25,
+  "category": "sammeln",
+  "summary": { "de": "Sätze und Reihen sammeln, auslegen, anlegen und im richtigen Moment fertig sein.", "en": "Collect sets and runs, lay them down and go out at the right moment." },
+  "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
+  "rounds": { "default": 3, "choices": [1, 3, 5, 10] },
+  "unit": { "de": "Punkte", "en": "points" },
+  "options": [
+    { "id": "erst", "type": "choice", "default": 40, "label": { "de": "Erste Auslage", "en": "First meld" },
+      "help": { "de": "So viele Punkte braucht deine erste Auslage zusammen. Ohne Grenze kommt jeder schneller auf den Tisch.", "en": "Points your first cards on the table need in total. Without a limit everyone gets going sooner." },
+      "choices": [ { "value": 0, "label": { "de": "Ohne Grenze", "en": "No limit" } }, { "value": 30, "label": { "de": "30 Punkte", "en": "30 points" } }, { "value": 40, "label": { "de": "40 Punkte", "en": "40 points" } } ] },
+    { "id": "ablage", "type": "toggle", "default": false, "label": { "de": "Ablage immer frei", "en": "Discard pile always open" },
+      "help": { "de": "Du darfst die offene Karte auch dann nehmen, wenn du noch nichts ausgelegt hast und sie nicht sofort brauchst.", "en": "You may take the open card even if you have nothing on the table yet and do not use it right away." } },
+    { "id": "tausch", "type": "toggle", "default": true, "label": { "de": "Joker tauschen", "en": "Swap jokers" },
+      "help": { "de": "Wer die echte Karte hat, darf damit einen ausgelegten Joker auf die Hand holen.", "en": "If you hold the real card, you may trade it for a joker on the table." } },
+    { "id": "hand", "type": "toggle", "default": true, "label": { "de": "Hand-Rommé doppelt", "en": "Hand rummy doubles" },
+      "help": { "de": "Wer alle Karten in einem einzigen Zug loswird, ohne vorher ausgelegt zu haben, bekommt das Doppelte.", "en": "Going out in a single turn, with nothing laid down before, scores double." } }
+  ],
+  "phrases": [
+    { "id": "eine-noch", "text": { "de": "Mir fehlt nur noch eine!", "en": "I need just one more card!" } },
+    { "id": "mein-joker", "text": { "de": "Der Joker gehört mir!", "en": "That joker is mine!" } },
+    { "id": "leg-aus", "text": { "de": "Leg doch endlich mal aus!", "en": "Lay something down already!" } },
+    { "id": "genau-die", "text": { "de": "Genau die habe ich gesucht.", "en": "Exactly the card I was after." } }
+  ]
+}
