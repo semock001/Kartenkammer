@@ -11,7 +11,7 @@ const KATALOG = fileURLToPath(new URL('../catalog/games.json', import.meta.url))
 const ZIEL = fileURLToPath(new URL('../docs/SPIELE.md', import.meta.url));
 
 /** Spiele der ersten Version. Kommt eines dazu, hier ergänzen. */
-export const ERSTE_VERSION = ['skat', 'doppelkopf', 'offiziersskat', 'mau-mau', 'romme', 'schwimmen', 'siebzehn-und-vier', 'luegen', 'solitaer', 'spider', 'blackjack', 'schafkopf', 'freecell', 'pyramide', 'praesident', 'schnapsen', 'sechsundsechzig', 'gin-rummy', 'hearts', 'canasta'];
+export const ERSTE_VERSION = ['skat', 'doppelkopf', 'offiziersskat', 'mau-mau', 'romme', 'schwimmen', 'siebzehn-und-vier', 'luegen', 'solitaer', 'spider', 'blackjack', 'schafkopf', 'freecell', 'pyramide', 'praesident', 'schnapsen', 'sechsundsechzig', 'gin-rummy', 'hearts', 'canasta', 'quartett'];
 
 export const KATEGORIEN = {
   stich: 'Stichspiel', ablegen: 'Ablegespiel', sammeln: 'Sammelspiel',
@@ -40,7 +40,7 @@ export const NAECHSTE = [
   ['baccarat', 'Schnell gebaut: Tisch, Einsätze und Karten zählen kommen von Blackjack.'],
   ['schwarzer-peter', 'Das erste Buch für Kinder: ohne Vorwissen, schnell gebaut, auch zu zweit mit den Großeltern.'],
   ['oh-hell', 'Jeder sagt an, wie viele Stiche er holt, und jede Runde wird kürzer. Kommt nach Spades fast von selbst.'],
-  ['quartett', 'Das zweite Buch für Kinder. Fragen und Sammeln ist schnell erklärt, neu ist das Fragen selbst.'],
+  ['go-fish', 'Das zweite Buch für Kinder. Fragen, Nachziehstapel und Merkzettel gibt es seit Quartett, es fehlt fast nur noch das eigene Buch.'],
 ];
 
 const zahl = (n) => n.toLocaleString('de-DE');

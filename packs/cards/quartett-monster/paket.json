@@ -1,0 +1,188 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "cards",
+  "id": "quartett-monster",
+  "version": "1.0.0",
+  "name": {
+    "de": "Kammermonster",
+    "en": "Chamber monsters"
+  },
+  "author": "semock001",
+  "license": "CC0-1.0",
+  "for": "quartett",
+  "size": {
+    "w": 60,
+    "h": 84
+  },
+  "pixelated": true,
+  "large": true,
+  "back": "back.png",
+  "sheet": {
+    "image": "karten.png",
+    "columns": 8,
+    "order": [
+      "C7",
+      "S7",
+      "H7",
+      "D7",
+      "C8",
+      "S8",
+      "H8",
+      "D8",
+      "C9",
+      "S9",
+      "H9",
+      "D9",
+      "CT",
+      "ST",
+      "HT",
+      "DT",
+      "CJ",
+      "SJ",
+      "HJ",
+      "DJ",
+      "CQ",
+      "SQ",
+      "HQ",
+      "DQ",
+      "CK",
+      "SK",
+      "HK",
+      "DK",
+      "CA",
+      "SA",
+      "HA",
+      "DA"
+    ]
+  },
+  "titles": {
+    "C7": {
+      "de": "A1 Mottrich",
+      "en": "A1 Mottrich"
+    },
+    "S7": {
+      "de": "A2 Gurkuline",
+      "en": "A2 Gurkuline"
+    },
+    "H7": {
+      "de": "A3 Klimper",
+      "en": "A3 Klimper"
+    },
+    "D7": {
+      "de": "A4 Knollbert",
+      "en": "A4 Knollbert"
+    },
+    "C8": {
+      "de": "B1 Modderik",
+      "en": "B1 Modderik"
+    },
+    "S8": {
+      "de": "B2 Blubbine",
+      "en": "B2 Blubbine"
+    },
+    "H8": {
+      "de": "B3 Quabbo",
+      "en": "B3 Quabbo"
+    },
+    "D8": {
+      "de": "B4 Lulatsch",
+      "en": "B4 Lulatsch"
+    },
+    "C9": {
+      "de": "C1 Schmökrat",
+      "en": "C1 Schmökrat"
+    },
+    "S9": {
+      "de": "C2 Tintula",
+      "en": "C2 Tintula"
+    },
+    "H9": {
+      "de": "C3 Leselotte",
+      "en": "C3 Leselotte"
+    },
+    "D9": {
+      "de": "C4 Foliantus",
+      "en": "C4 Foliantus"
+    },
+    "CT": {
+      "de": "D1 Pladder",
+      "en": "D1 Pladder"
+    },
+    "ST": {
+      "de": "D2 Blitzine",
+      "en": "D2 Blitzine"
+    },
+    "HT": {
+      "de": "D3 Bibberich",
+      "en": "D3 Bibberich"
+    },
+    "DT": {
+      "de": "D4 Pustolin",
+      "en": "D4 Pustolin"
+    },
+    "CJ": {
+      "de": "E1 Brodulf",
+      "en": "E1 Brodulf"
+    },
+    "SJ": {
+      "de": "E2 Toastav",
+      "en": "E2 Toastav"
+    },
+    "HJ": {
+      "de": "E3 Zwiebella",
+      "en": "E3 Zwiebella"
+    },
+    "DJ": {
+      "de": "E4 Teekla",
+      "en": "E4 Teekla"
+    },
+    "CQ": {
+      "de": "F1 Gerölf",
+      "en": "F1 Gerölf"
+    },
+    "SQ": {
+      "de": "F2 Glitzberta",
+      "en": "F2 Glitzberta"
+    },
+    "HQ": {
+      "de": "F3 Lavinia",
+      "en": "F3 Lavinia"
+    },
+    "DQ": {
+      "de": "F4 Kieselinde",
+      "en": "F4 Kieselinde"
+    },
+    "CK": {
+      "de": "G1 Mondolin",
+      "en": "G1 Mondolin"
+    },
+    "SK": {
+      "de": "G2 Ringolf",
+      "en": "G2 Ringolf"
+    },
+    "HK": {
+      "de": "G3 Kometa",
+      "en": "G3 Kometa"
+    },
+    "DK": {
+      "de": "G4 Antenno",
+      "en": "G4 Antenno"
+    },
+    "CA": {
+      "de": "H1 Zotteline",
+      "en": "H1 Zotteline"
+    },
+    "SA": {
+      "de": "H2 Wuschka",
+      "en": "H2 Wuschka"
+    },
+    "HA": {
+      "de": "H3 Sockrates",
+      "en": "H3 Sockrates"
+    },
+    "DA": {
+      "de": "H4 Knuddolf",
+      "en": "H4 Knuddolf"
+    }
+  }
+}
