@@ -1,10 +1,17 @@
 #!/usr/bin/env node
-/* Baut packs/index.json, precache.json und den Stand in sw.js. Vor jeder Veröffentlichung ausführen. */
+/* Baut packs/index.json, precache.json und den Stand in sw.js. Vor jeder Veröffentlichung ausführen.
+   Mit --pruefen wird nichts geschrieben, nur gemeldet, was veraltet ist. */
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { validateManifest } from '../core/runtime.js';
 
 const root = new URL('../packs/', import.meta.url);
+const check = process.argv.includes('--pruefen');   // nur nachsehen, ob alles aktuell ist
+async function save(url, text) {
+  const old = await readFile(url, 'utf8').catch(() => '');
+  if (old === text) return;
+  if (check) { console.error(`${url.pathname.split('/').at(-1)} ist veraltet. Bitte node tools/index.mjs ausführen.`); process.exitCode = 1; } else await writeFile(url, text);
+}
 const list = [];
 for (const kind of ['games', 'cards', 'coins', 'ai']) {
   for (const name of (await readdir(new URL(`${kind}/`, root))).sort()) {
@@ -15,7 +22,7 @@ for (const kind of ['games', 'cards', 'coins', 'ai']) {
     list.push({ path: `packs/${kind}/${name}/`, manifest });
   }
 }
-await writeFile(new URL('index.json', root), JSON.stringify(list, null, 1) + '\n');
+await save(new URL('index.json', root), JSON.stringify(list, null, 1) + '\n');
 console.log(`${list.length} Pakete im Index`);
 
 // Liste aller Dateien für den Offline-Betrieb (sw.js)
@@ -28,10 +35,10 @@ async function walk(dir) {
   }
 }
 for (const dir of ['app/', 'assets/', 'catalog/', 'core/', 'packs/']) await walk(dir);
-await writeFile(new URL('precache.json', base), JSON.stringify(files, null, 0) + '\n');
+await save(new URL('precache.json', base), JSON.stringify(files, null, 0) + '\n');
 // Neuer Stand, neuer Speichername: So holen Geräte neue Spiele auch für den Offline-Betrieb nach.
 const hash = createHash('sha256');
 for (const f of files) hash.update(f).update(await readFile(new URL(f, base)));
 const sw = new URL('sw.js', base); const id = hash.digest('hex').slice(0, 10);
-await writeFile(sw, (await readFile(sw, 'utf8')).replace(/kartenkammer-[\w]+/, `kartenkammer-${id}`));
+await save(sw, (await readFile(sw, 'utf8')).replace(/kartenkammer-[\w]+/, `kartenkammer-${id}`));
 console.log(`${files.length} Dateien für den Offline-Betrieb, Stand ${id}`);
