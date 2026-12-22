@@ -94,7 +94,7 @@ export class TableView {
     this.myTurn = v.turns.includes(this.me) && this.legal.length > 0;
     if (newRound && !v.result) { this.verdict?.remove(); this.verdict = null; this.lastCount = null; }
     if (newRound) for (const c of this.cards.values()) { c.el.remove(); } if (newRound) this.cards.clear();
-    this.sub.textContent = v.table.rounds > 1 ? tr(`Runde ${v.table.round} von ${v.table.rounds}`, `Round ${v.table.round} of ${v.table.rounds}`) : '';
+    this.sub.textContent = v.table.goal ? tr(`Runde ${v.table.round}, bis ${v.table.goal} Punkte`, `Round ${v.table.round}, to ${v.table.goal} points`) : v.table.rounds > 1 ? tr(`Runde ${v.table.round} von ${v.table.rounds}`, `Round ${v.table.round} of ${v.table.rounds}`) : '';
     this.lastBtn.hidden = !v.lastTrick;
     this.hintBtn.disabled = !this.myTurn;
     this.redeal = (m.events || []).some((e) => e.type === 'deal');
@@ -255,7 +255,8 @@ export class TableView {
       const aims = new Set((this.legal || []).map((a) => a.zone).filter(Boolean));
       this.flow(loose.filter((z) => z.cards.length || aims.has(z.id)), put, label, W, top, H - handH - this.dock.offsetHeight - ch * 0.2, wide, low ? (this.dock.querySelector('.acts.side')?.offsetWidth || 0) + 10 : 0);
     } else loose.forEach((z, i) => {
-      const s = 0.5; const x = cx - W * 0.5 + 14 + cw * s * (0.7 + i * 1.3); const y = wide ? bottom + dockH - ch * s * 0.75 : top + ch * s * 0.6;
+      const duel = n === 2 && !myGrid; const s = duel ? (low ? 0.66 : 0.76) : 0.5;   // zu zweit ist neben dem Stich Platz für einen großen Stapel
+      const x = duel ? (wide ? cx - cw * 2.7 : cw * s * 0.5 + 12) : cx - W * 0.5 + 14 + cw * s * (0.7 + i * 1.3); const y = duel ? cy : wide ? bottom + dockH - ch * s * 0.75 : top + ch * s * 0.6;
       this.placeZone(z, put, x, y, s, W * 0.8); label(z.label, x, y + ch * s * 0.55 + 4);
     });
     for (const z of v.zones) {
@@ -306,6 +307,8 @@ export class TableView {
   }
   placeZone(z, put, x, y, s, room) {
     this.zoneBox.set(z.id, { x, y, w: this.cw * s + 10, h: this.ch * s + 10 });
+    const flat = z.cards.filter((c) => c.turned);   // quer unter dem Stapel, z. B. die offene Trumpfkarte
+    flat.forEach((c) => put(c, x + this.ch * s * 0.36, y, 90, s, 4)); if (flat.length) z = { ...z, cards: z.cards.filter((c) => !c.turned) };
     const m = z.cards.length; const cw = this.cw * s;
     if (z.kind === 'row') { const step = m > 1 ? Math.min(cw * 1.06, (room - cw) / (m - 1)) : 0; z.cards.forEach((c, i) => put(c, x + (i - (m - 1) / 2) * step, y, 0, s, 5 + i)); } else z.cards.forEach((c, i) => put(c, x + i * 7 - (m - 1) * 3.5, y - i * 3, i * 3 - (m - 1) * 1.5, s, 5 + i, i === m - 1 && z.count > m ? { cnt: z.count } : null));
   }

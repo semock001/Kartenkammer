@@ -156,6 +156,7 @@ export class Table {
     this.players = cfg.players;
     this.options = { ...defaultOptions(cfg.manifest), ...(cfg.options || {}) };
     this.rounds = cfg.rounds || roundChoices(cfg.manifest, cfg.players).default;
+    this.goal = goalOf(cfg.manifest, this.options);
     this.rng = makeRng(cfg.seed ?? Math.floor(Math.random() * 2 ** 32));
     this.round = 0;
     this.totals = new Array(this.players).fill(0);
@@ -212,8 +213,10 @@ export class Table {
   }
 
   get roundOver() { return this.result !== null; }
-  /** Die Partie ist vorbei: alle Runden gespielt oder das Spiel beendet sie selbst (result.matchOver). */
-  get over() { return this.roundOver && (this.round >= this.rounds || !!this.result.matchOver); }
+  /** Die Partie ist vorbei: alle Runden gespielt, Punktziel erreicht oder das Spiel beendet sie selbst (result.matchOver). */
+  get over() { return this.roundOver && (this.round >= this.rounds || this.reached || !!this.result.matchOver); }
+  /** Punktziel erreicht, und zwar von einem allein vorn. Bei Gleichstand geht es weiter. */
+  get reached() { if (!this.goal) return false; const best = Math.max(...this.totals); return best >= this.goal && this.totals.filter((x) => x === best).length === 1; }
 
   /** Sitze, die gerade am Zug sind (immer eine Liste). */
   turns() {
@@ -264,7 +267,7 @@ export class Table {
       turns,
       result: this.result,
       table: {
-        round: this.round, rounds: this.rounds, dealer: this.dealer, players: this.players,
+        round: this.round, rounds: this.rounds, goal: this.goal, dealer: this.dealer, players: this.players,
         totals: this.totals.slice(), history: this.history, over: this.over, moves: this.moves,
         options: this.options,
       },
@@ -296,6 +299,9 @@ export function cleanOptions(manifest, given = {}) {
   }
   return out;
 }
+
+/** Punktziel einer Partie: der Wert der Option, die im Manifest unter "goal" steht. null heißt feste Rundenzahl. */
+export const goalOf = (manifest, options = {}) => (manifest.goal ? options[manifest.goal] ?? defaultOptions(manifest)[manifest.goal] ?? null : null);
 
 /** Dieselben Optionen ohne die, die nur für eine einzelne Partie gelten (once: true). */
 export function withoutOnce(manifest, options) {
@@ -524,6 +530,7 @@ export function validateManifest(m, lang = 'de') {
     need(isText(m.summary), '"summary" fehlt.', '"summary" is missing.');
     need(m.rounds === undefined || (m.rounds && isInt(m.rounds.default, 1, 200) && (m.rounds.choices === undefined || isList(m.rounds.choices, (n) => isInt(n, 1, 200)))), '"rounds": { "default": 3, "choices": [1, 3, 5] }.', '"rounds": { "default": 3, "choices": [1, 3, 5] }.');
     need(m.phrases === undefined || isList(m.phrases, (x) => x && typeof x.id === 'string' && isText(x.text)), '"phrases": Liste aus { "id", "text" }.', '"phrases": list of { "id", "text" }.');
+    need(m.goal === undefined || (Array.isArray(m.options) && m.options.some((o) => o?.id === m.goal && o.type === 'choice' && isList(o.choices, (c) => isInt(c?.value, 1, 1e6)))), '"goal": id einer choice-Option, deren Werte ganze Zahlen sind.', '"goal": id of a choice option whose values are whole numbers.');
     if (need(m.options === undefined || Array.isArray(m.options), '"options" muss eine Liste sein.', '"options" must be a list.')) {
       for (const o of m.options || []) {
         if (!need(o && typeof o.id === 'string' && isText(o.label), 'Jede Option braucht "id" und "label".', 'Every option needs "id" and "label".')) continue;

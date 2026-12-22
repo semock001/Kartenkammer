@@ -13,7 +13,7 @@
  * Nachrichten: docs/PROTOKOLL.md
  */
 import { createHash, randomBytes, randomInt, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
-import { RUNTIME_VERSION, cleanOptions, withoutOnce, playerCounts, roundChoices } from '../core/runtime.js';
+import { RUNTIME_VERSION, cleanOptions, goalOf, withoutOnce, playerCounts, roundChoices } from '../core/runtime.js';
 import { ProtocolError, fail } from './errors.js';
 import { isObject, int, string, chatText, cleanName, profile, country } from './checks.js';
 import { Buckets, DEFAULT_LIMITS } from './limits.js';
@@ -292,7 +292,7 @@ export class Hub {
       const count = (kind) => l.seats.filter((s) => s.kind === kind).length;
       return {
         id: l.id, name: l.name, game: l.pack.id, players: l.seats.length, humans: count('human'), bots: count('ai'),
-        locked: !!l.secret, state: l.state, rounds: l.rounds, host: { name: host?.name ?? '', country: host?.country ?? null },
+        locked: !!l.secret, state: l.state, rounds: l.rounds, goal: goalOf(l.pack.manifest, l.options), host: { name: host?.name ?? '', country: host?.country ?? null },
       };
     });
   }
@@ -316,7 +316,7 @@ export class Hub {
     const isPrivate = !!lobby.secret || !lobby.listed;
     return {
       id: lobby.id, code: lobby.code, name: lobby.name, game: lobby.pack.id, state: lobby.state,
-      private: isPrivate, locked: !!lobby.secret, hostId: lobby.hostId, rounds: lobby.rounds,
+      private: isPrivate, locked: !!lobby.secret, hostId: lobby.hostId, rounds: lobby.rounds, goal: goalOf(lobby.pack.manifest, lobby.options),
       options: lobby.options, players: lobby.seats.length, freeText: isPrivate, startsAt: lobby.startsAt,
       seats: lobby.seats.map((s, i) => {
         if (s.kind === 'open') return { kind: 'open' };

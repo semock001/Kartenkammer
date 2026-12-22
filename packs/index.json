@@ -1544,6 +1544,129 @@
   }
  },
  {
+  "path": "packs/games/schnapsen/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "schnapsen",
+   "version": "1.0.0",
+   "name": {
+    "de": "Schnapsen",
+    "en": "Schnapsen"
+   },
+   "author": "semock001",
+   "license": "AGPL-3.0-only",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "players": [
+    2
+   ],
+   "deck": {
+    "suits": [
+     "C",
+     "S",
+     "H",
+     "D"
+    ],
+    "ranks": [
+     "T",
+     "J",
+     "Q",
+     "K",
+     "A"
+    ],
+    "copies": 1,
+    "jokers": 0
+   },
+   "difficulty": 3,
+   "minutes": 15,
+   "category": "stich",
+   "summary": {
+    "de": "Zwanzig Karten, zwei Köpfe und ein Rennen bis 66.",
+    "en": "Twenty cards, two minds and a race to 66."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "rounds": {
+    "default": 99
+   },
+   "goal": "ziel",
+   "unit": {
+    "de": "Punkte",
+    "en": "points"
+   },
+   "options": [
+    {
+     "id": "ziel",
+     "type": "choice",
+     "default": 7,
+     "label": {
+      "de": "Gespielt wird bis",
+      "en": "Play to"
+     },
+     "help": {
+      "de": "Jede Runde bringt dem Sieger einen, zwei oder drei Punkte.",
+      "en": "Every round earns the winner one, two or three points."
+     },
+     "choices": [
+      {
+       "value": 3,
+       "label": {
+        "de": "3 Punkte",
+        "en": "3 points"
+       }
+      },
+      {
+       "value": 7,
+       "label": {
+        "de": "7 Punkte",
+        "en": "7 points"
+       }
+      },
+      {
+       "value": 11,
+       "label": {
+        "de": "11 Punkte",
+        "en": "11 points"
+       }
+      }
+     ]
+    },
+    {
+     "id": "zaehlen",
+     "type": "choice",
+     "default": "tisch",
+     "label": {
+      "de": "Augen zählt",
+      "en": "Points are counted by"
+     },
+     "help": {
+      "de": "Zählst du selbst mit, siehst du keine Augen und musst die 66 rechtzeitig melden. Wer sich verzählt, schenkt dem Gegner Punkte.",
+      "en": "If you count yourself, no points are shown and you must call 66 in time. A miscount hands points to your opponent."
+     },
+     "choices": [
+      {
+       "value": "tisch",
+       "label": {
+        "de": "der Tisch",
+        "en": "the table"
+       }
+      },
+      {
+       "value": "selbst",
+       "label": {
+        "de": "jeder selbst",
+        "en": "the players"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
   "path": "packs/games/schwimmen/",
   "manifest": {
    "format": "kartenkammer/paket@1",
@@ -1664,6 +1787,143 @@
      "text": {
       "de": "Klopf doch endlich!",
       "en": "Just knock already!"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "path": "packs/games/sechsundsechzig/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "sechsundsechzig",
+   "version": "1.0.0",
+   "name": {
+    "de": "Sechsundsechzig",
+    "en": "Sixty-Six"
+   },
+   "author": "semock001",
+   "license": "AGPL-3.0-only",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "players": [
+    2
+   ],
+   "deck": {
+    "suits": [
+     "C",
+     "S",
+     "H",
+     "D"
+    ],
+    "ranks": [
+     "9",
+     "T",
+     "J",
+     "Q",
+     "K",
+     "A"
+    ],
+    "copies": 1,
+    "jokers": 0
+   },
+   "difficulty": 2,
+   "minutes": 15,
+   "category": "stich",
+   "summary": {
+    "de": "Ein Duell um 66 Augen, bei dem der richtige Moment mehr zählt als das Blatt.",
+    "en": "A duel for 66 points in which timing matters more than the cards."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "rounds": {
+    "default": 99
+   },
+   "goal": "ziel",
+   "unit": {
+    "de": "Punkte",
+    "en": "points"
+   },
+   "options": [
+    {
+     "id": "ziel",
+     "type": "choice",
+     "default": 7,
+     "label": {
+      "de": "Gespielt wird bis",
+      "en": "Play to"
+     },
+     "help": {
+      "de": "Jede Runde bringt dem Sieger einen, zwei oder drei Punkte.",
+      "en": "Every round earns the winner one, two or three points."
+     },
+     "choices": [
+      {
+       "value": 3,
+       "label": {
+        "de": "3 Punkte",
+        "en": "3 points"
+       }
+      },
+      {
+       "value": 7,
+       "label": {
+        "de": "7 Punkte",
+        "en": "7 points"
+       }
+      },
+      {
+       "value": 11,
+       "label": {
+        "de": "11 Punkte",
+        "en": "11 points"
+       }
+      }
+     ]
+    },
+    {
+     "id": "zaehlen",
+     "type": "choice",
+     "default": "tisch",
+     "label": {
+      "de": "Augen zählt",
+      "en": "Points are counted by"
+     },
+     "help": {
+      "de": "Zählst du selbst mit, siehst du keine Augen und musst die 66 rechtzeitig melden. Wer sich verzählt, schenkt dem Gegner Punkte.",
+      "en": "If you count yourself, no points are shown and you must call 66 in time. A miscount hands points to your opponent."
+     },
+     "choices": [
+      {
+       "value": "tisch",
+       "label": {
+        "de": "der Tisch",
+        "en": "the table"
+       }
+      },
+      {
+       "value": "selbst",
+       "label": {
+        "de": "jeder selbst",
+        "en": "the players"
+       }
+      }
+     ]
+    },
+    {
+     "id": "spaet",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Paare auch später ansagen",
+      "en": "Announce pairs later too"
+     },
+     "help": {
+      "de": "König und Dame zählen auch dann noch, wenn der Talon leer oder gedeckt ist.",
+      "en": "King and queen still count once the stock is empty or closed."
      }
     }
    ]
