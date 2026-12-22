@@ -14,6 +14,7 @@
    "license": "AGPL-3.0-only",
    "entry": "game.js",
    "ai": "ai.js",
+   "lessons": "lektionen.json",
    "players": {
     "min": 1,
     "max": 7
@@ -1531,6 +1532,7 @@
    "license": "AGPL-3.0-only",
    "entry": "game.js",
    "ai": "ai.js",
+   "lessons": "lektionen.json",
    "players": {
     "min": 3,
     "max": 8
@@ -1710,6 +1712,7 @@
    "author": "semock001",
    "license": "CC0-1.0",
    "entry": "game.js",
+   "lessons": "lektionen.json",
    "players": {
     "min": 2,
     "max": 5
@@ -1943,6 +1946,7 @@
    "license": "AGPL-3.0-only",
    "entry": "game.js",
    "ai": "ai.js",
+   "lessons": "lektionen.json",
    "players": {
     "min": 3,
     "max": 7
@@ -3516,6 +3520,7 @@
    "license": "AGPL-3.0-only",
    "entry": "game.js",
    "ai": "ai.js",
+   "lessons": "lektionen.json",
    "players": {
     "min": 2,
     "max": 7
