@@ -12,6 +12,11 @@
  *  4. Partnersuche: Verteilungen, in denen die Mitspieler unverständlich gespielt
  *     hätten, zählen weniger.
  *
+ *  5. Hausregeln: Armut, Genscher und Schwarze Sau ändern, wer mit wem spielt. Der
+ *     Rechenkern führt dafür je Sitz Buch und rechnet nach jedem Wechsel neu zusammen.
+ *     Für jede neue Frage (nehmen, zurückgeben, Klärungsstich, Partner, Solo) werden die
+ *     Antworten auf denselben Verteilungen durchgespielt und verglichen.
+ *
  * Alles Wissen stammt aus sample(). Dort ist Verborgenes neu gemischt.
  */
 export default (kit) => {
@@ -19,6 +24,8 @@ export default (kit) => {
   /* Karten als Zahlen                                                  */
   /* ---------------------------------------------------------------- */
   const SUITS = 'CSHD';
+  const MODES = ['Q', 'J', 'C', 'S', 'H', 'D', 'N'];
+  const ALL_MODES = [...MODES, 'K'];
   const RANKS = '9JQKTA';
   const CODE = {};
   for (let t = 0; t < 24; t++) for (const c of [0, 1]) CODE[`${SUITS[t / 6 | 0]}${RANKS[t % 6]}.${c}`] = t;
@@ -26,16 +33,20 @@ export default (kit) => {
   const EYE = Uint8Array.from({ length: 24 }, (_, t) => [0, 2, 3, 4, 10, 11][t % 6]);
   const CJ = 1;
   const CQ = 2;
+  const SQ = 8;
   const HT = 16;
+  const D9 = 18;
+  const DK = 21;
+  const DT = 22;
   const DA = 23;
   const TRUMP = 4;
   /** Wahrscheinlichkeit, dass eine von drei Händen keine von n Karten hat. */
   const NONE = Float64Array.from({ length: 49 }, (_, n) => (2 / 3) ** n);
 
   const tables = new Map();
-  /** Gruppe (0 bis 3 Fehlfarbe, 4 Trumpf) und Stärke je Blatt für eine Trumpfart. */
-  function table(mode, dullen, pigs) {
-    const key = `${mode}${dullen}${pigs}`;
+  /** Gruppe (0 bis 3 Fehlfarbe, 4 Trumpf) und Stärke je Blatt für eine Trumpfart. supers: Blatt der Superschweinchen oder -1. */
+  function table(mode, dullen, pigs, supers) {
+    const key = `${mode}${dullen}${pigs}${supers}`;
     if (tables.has(key)) return tables.get(key);
     const grp = new Uint8Array(24);
     const pow = new Uint8Array(24);
@@ -44,8 +55,9 @@ export default (kit) => {
       const r = RANKS[t % 6];
       const fehl = t % 6;
       let p = -1;
-      if (mode === 'Q' || mode === 'J') { if (r === mode) p = 60 + 3 - s; } else if (mode !== 'N') {
-        if (t === HT && dullen) p = 80;
+      if (mode === 'Q' || mode === 'J' || mode === 'K') { if (r === mode) p = 60 + 3 - s; } else if (mode !== 'N') {
+        if (t === supers && mode === 'D') p = 95;
+        else if (t === HT && dullen) p = 80;
         else if (t === DA && pigs && mode === 'D') p = 90;
         else if (r === 'Q') p = 70 + 3 - s;
         else if (r === 'J') p = 60 + 3 - s;
@@ -55,7 +67,7 @@ export default (kit) => {
       pow[t] = p >= 0 ? p : fehl;
     }
     const list = (g) => Uint8Array.from(Array.from({ length: 24 }, (_, t) => t).filter((t) => grp[t] === g).sort((a, b) => pow[b] - pow[a]));
-    const made = { grp, pow, lists: [0, 1, 2, 3, 4].map(list), special: mode === 'D' };
+    const made = { mode, supers, grp, pow, lists: [0, 1, 2, 3, 4].map(list), special: mode === 'D' };
     tables.set(key, made);
     return made;
   }
@@ -80,39 +92,56 @@ export default (kit) => {
   // tn: Karten im Stich, leader: Ausspieler, best: Platz der höchsten Karte, pot: Augen im Stich,
   // nr: fertige Stiche, solo: Alleinspieler, pending: Hochzeit ohne Partner, normal: Normalspiel
   const lean = new Float64Array(4); // öffentliche Vermutung über die Partei, -1 bis 1
-  const early = new Uint8Array(4);  // Füchse, die vor der Klärung einer Hochzeit verloren gingen
+  /*
+   * Buch je Sitz. Gebraucht, solange die Parteien offen sind (Hochzeit, Schwarze Sau) oder noch
+   * wechseln können (Genscher). tally() rechnet daraus die Zahlen der Parteien aus.
+   */
+  const own = new Uint8Array(4);    // Augen
+  const took = new Uint8Array(4);   // Stiche
+  const free = new Uint8Array(4);   // Sonderpunkte, die immer zählen (Doppelkopf)
+  const prey = new Uint8Array(16);  // Gefangenes: [Fänger * 4 + Besitzer], zählt nur gegen die andere Partei
+  let undecided = false; let ledger = false;
+  // Hausregeln, von build() gesetzt. clear: Klärungsstich (0 jeder, 1 Trumpf, 2 Fehl)
+  let firstLast = false; let dfang = false; let kfang = false; let foxEnd = false; let twice = false; let coward = false; let must = false;
+  let clear = 0; let poor = -1; let sauGame = false; let sowMode = null; let modes = [];
+  let force = 0;                    // Partei, die der erste Stich zu einer Ansage zwang
+  const look = { dullen: true, pigs: false }; // womit die Trumpftafel gebaut wurde
+  let superT = -1;                  // Blatt der Superschweinchen, falls die Regel gilt
   let tn = 0; let leader = 0; let best = 0; let pot = 0; let nr = 0;
   let eyesRe = 0; let eyesKo = 0; let tricksRe = 0; let tricksKo = 0; let bonus = 0;
   let solo = -1; let pending = -1; let normal = true; let karlchen = true;
 
-  const nBytes = 181;
+  const nBytes = 205;
   /** Merkt sich die laufende Welt. */
   function save(slot) {
     const b = slot.b;
-    b.set(has, 0); b.set(inGroup, 96); b.set(queens, 116); b.set(shown, 120); b.set(gone, 124); b.set(none, 148); b.set(runs, 168); b.set(trick, 173); b.set(early, 177);
+    b.set(has, 0); b.set(inGroup, 96); b.set(queens, 116); b.set(shown, 120); b.set(gone, 124); b.set(none, 148); b.set(runs, 168); b.set(trick, 173); b.set(own, 177); b.set(took, 181); b.set(free, 185); b.set(prey, 189);
     slot.i.set(party, 0); slot.i.set(pub, 4); slot.i.set(rel, 8);
     const v = slot.v;
-    v[0] = tn; v[1] = leader; v[2] = best; v[3] = pot; v[4] = nr; v[5] = eyesRe; v[6] = eyesKo; v[7] = tricksRe; v[8] = tricksKo; v[9] = bonus; v[10] = solo; v[11] = pending; v[12] = normal ? 1 : 0; v[13] = lean[0]; v[14] = lean[1]; v[15] = lean[2]; v[16] = lean[3];
+    v[0] = tn; v[1] = leader; v[2] = best; v[3] = pot; v[4] = nr; v[5] = eyesRe; v[6] = eyesKo; v[7] = tricksRe; v[8] = tricksKo; v[9] = bonus; v[10] = solo; v[11] = pending; v[12] = normal ? 1 : 0; v[13] = lean[0]; v[14] = lean[1]; v[15] = lean[2]; v[16] = lean[3]; v[17] = undecided ? 1 : 0; v[18] = ledger ? 1 : 0;
     slot.table = current;
     return slot;
   }
-  const slotOf = () => ({ b: new Uint8Array(nBytes), i: new Int8Array(24), v: new Float64Array(17), table: null });
+  const slotOf = () => ({ b: new Uint8Array(nBytes), i: new Int8Array(24), v: new Float64Array(19), table: null });
   let current = null;
   function use(made) { current = made; grp = made.grp; pow = made.pow; lists = made.lists; foxes = made.special; }
   function load(slot) {
     const b = slot.b;
     for (let i = 0; i < 96; i++) has[i] = b[i];
     for (let i = 0; i < 20; i++) { inGroup[i] = b[96 + i]; none[i] = b[148 + i]; }
-    for (let i = 0; i < 4; i++) { queens[i] = b[116 + i]; shown[i] = b[120 + i]; trick[i] = b[173 + i]; early[i] = b[177 + i]; party[i] = slot.i[i]; pub[i] = slot.i[4 + i]; }
+    for (let i = 0; i < 4; i++) { queens[i] = b[116 + i]; shown[i] = b[120 + i]; trick[i] = b[173 + i]; party[i] = slot.i[i]; pub[i] = slot.i[4 + i]; }
     for (let i = 0; i < 24; i++) gone[i] = b[124 + i];
     for (let i = 0; i < 5; i++) runs[i] = b[168 + i];
     for (let i = 0; i < 16; i++) rel[i] = slot.i[8 + i];
     const v = slot.v;
     tn = v[0]; leader = v[1]; best = v[2]; pot = v[3]; nr = v[4]; eyesRe = v[5]; eyesKo = v[6]; tricksRe = v[7]; tricksKo = v[8]; bonus = v[9]; solo = v[10]; pending = v[11]; normal = v[12] === 1; lean[0] = v[13]; lean[1] = v[14]; lean[2] = v[15]; lean[3] = v[16];
+    undecided = v[17] === 1; ledger = v[18] === 1; force = 0;
     use(slot.table);
+    if (ledger) { for (let i = 0; i < 4; i++) { own[i] = b[177 + i]; took[i] = b[181 + i]; free[i] = b[185 + i]; } for (let i = 0; i < 16; i++) prey[i] = b[189 + i]; }
+    if (sauGame) setBrains(undecided ? '' : current.mode, solo);
   }
 
-  const beats = (a, b) => (grp[a] === grp[b] ? pow[a] > pow[b] || (second && a === HT && b === HT && grp[a] === TRUMP) : grp[a] === TRUMP);
+  const beats = (a, b) => (grp[a] === grp[b] ? pow[a] > pow[b] || (second && a === HT && b === HT && grp[a] === TRUMP && !(firstLast && nr === size - 1)) : grp[a] === TRUMP);
 
   /** Folgerungen aus öffentlichem Wissen und was jeder für sich weiß. */
   function learn() {
@@ -169,6 +198,8 @@ export default (kit) => {
       if (beats(t, trick[best])) best = tn;
     }
     tn++;
+    if (t === DA && superT >= 0) armSupers();
+    if (p === poor && inGroup[p * 5 + TRUMP] === 0) none[p * 5 + TRUMP] = 1; // Wie viele Trümpfe die Armut zurückbekam, weiß jeder
     if (t === CQ && normal) { shown[p]++; news = true; }
     if (news && normal) learn();
     if (tn === 4) finish();
@@ -177,26 +208,107 @@ export default (kit) => {
   function finish() {
     const w = (leader + best) & 3;
     nr++;
-    if (pending >= 0) {
-      eyesRe += pot; tricksRe++;
-      if (w === pending) {
-        if (pot >= 40) bonus++;
-        for (let i = 0; i < 4; i++) if (trick[i] === DA && i !== best) early[(leader + i) & 3]++;
-      }
-      if (w !== pending || nr === 3) {
-        for (let s = 0; s < 4; s++) { party[s] = s === w || s === pending ? 1 : -1; pub[s] = party[s]; }
-        if (w === pending) solo = w;
-        else if (foxes) for (let s = 0; s < 4; s++) if (party[s] < 0) bonus += early[s];
-        pending = -1;
-        learn();
-      }
-    } else if (party[w] === 1) { eyesRe += pot; tricksRe++; } else { eyesKo += pot; tricksKo++; }
-    if (pending < 0 && solo < 0) {
-      if (pot >= 40) bonus += party[w];
-      if (foxes) for (let i = 0; i < 4; i++) if (trick[i] === DA && party[(leader + i) & 3] !== party[w]) bonus += party[w];
-      if (karlchen && nr === size && trick[best] === CJ) bonus += party[w];
+    const fox = foxes && pow[DA] < 60; // Schweinchen sind keine Füchse mehr
+    if (ledger) {
+      own[w] += pot; took[w]++;
+      if (pot >= 40) free[w]++;
+      for (let i = 0; i < 4; i++) if (i !== best && ((fox && trick[i] === DA) || (dfang && trick[i] === HT && grp[HT] === TRUMP))) prey[w * 4 + ((leader + i) & 3)]++;
     }
+    if (undecided) {
+      if (pending >= 0) {
+        const fits = w !== pending && (clear === 0 || (clear === 1) === (grp[trick[0]] === TRUMP));
+        if (fits || nr === 3) {
+          for (let s = 0; s < 4; s++) { party[s] = s === pending || (fits && s === w) ? 1 : -1; pub[s] = party[s]; }
+          if (!fits) solo = pending;
+          pending = -1; undecided = false;
+          tally(); learn();
+        }
+      } else if (gone[SQ] === 2) sowTurns(w);
+    } else {
+      if (party[w] === 1) { eyesRe += pot; tricksRe++; } else { eyesKo += pot; tricksKo++; }
+      if (solo < 0) {
+        if (pot >= 40) bonus += party[w];
+        if (fox || dfang) for (let i = 0; i < 4; i++) if (((fox && trick[i] === DA) || (dfang && trick[i] === HT)) && party[(leader + i) & 3] !== party[w]) bonus += party[w];
+        if (nr === size) {
+          if (karlchen && trick[best] === CJ) bonus += party[w];
+          if (foxEnd && fox && trick[best] === DA) bonus += party[w];
+          if (kfang) for (let i = 0; i < 4; i++) if (trick[i] === CJ && party[(leader + i) & 3] !== party[w]) bonus += party[w];
+        }
+      }
+    }
+    if (must && nr === 1 && pot >= 30) force = party[w];
     leader = w; tn = 0; pot = 0; best = 0;
+  }
+
+  /** Rechnet aus dem Buch je Sitz die Zahlen der Parteien aus. */
+  function tally() {
+    eyesRe = 0; eyesKo = 0; tricksRe = 0; tricksKo = 0; bonus = 0;
+    for (let s = 0; s < 4; s++) if (party[s] === 1) { eyesRe += own[s]; tricksRe += took[s]; } else { eyesKo += own[s]; tricksKo += took[s]; }
+    if (solo >= 0) return;
+    for (let s = 0; s < 4; s++) {
+      bonus += free[s] * party[s];
+      for (let q = 0; q < 4; q++) if (party[q] !== party[s]) bonus += prey[s * 4 + q] * party[s];
+    }
+  }
+
+  /** Genscher: seat bleibt bei seiner Partei und holt sich mate dazu. */
+  function change(seat, mate, side) {
+    normal = false; solo = -1;
+    for (let s = 0; s < 4; s++) party[s] = pub[s] = s === seat || s === mate ? side : -side;
+    tally(); learn();
+  }
+
+  /** Schwarze Sau: w hat die zweite Pik-Dame und spielt den Rest allein, mit neuer Trumpfart. */
+  function sowTurns(w) {
+    solo = w; undecided = false;
+    for (let s = 0; s < 4; s++) party[s] = pub[s] = s === w ? 1 : -1;
+    tally();
+    if (nr < size) retrump(sowMode || bestMode(w));
+    learn();
+  }
+  /** Mit dem ersten Schweinchen werden beide Karo-Neunen auf einer Hand zu Superschweinchen. */
+  function armSupers() {
+    if (!look.pigs || !current.special || current.supers >= 0) return;
+    for (let s = 0; s < 4; s++) if (has[s * 24 + superT] === 2) { use(table('D', look.dullen, true, superT)); return; }
+  }
+  const dry = new Uint8Array(20);
+  function retrump(mode) {
+    const color = SUITS.indexOf(mode);
+    dry.set(none);
+    use(table(mode, look.dullen, look.pigs, current.supers));
+    setBrains(mode, solo);
+    inGroup.fill(0); none.fill(0); runs.fill(0);
+    for (let s = 0; s < 4; s++) {
+      for (let t = 0; t < 24; t++) inGroup[s * 5 + grp[t]] += has[s * 24 + t];
+      // Was von „kann nicht bedienen“ unter der neuen Trumpfart noch stimmt
+      const k = s * 5;
+      if (mode === 'Q' || mode === 'J') none[k + TRUMP] = dry[k + TRUMP];
+      else if (color >= 0) {
+        for (let g = 0; g < 3; g++) if (g !== color) none[k + g] = dry[k + g];
+        if (color < 3) none[k + 3] = dry[k + TRUMP];
+        none[k + TRUMP] = dry[k + TRUMP] && (color === 3 || dry[k + color]) ? 1 : 0;
+      }
+    }
+  }
+  /** Schnelle Wahl der Trumpfart nach den Restkarten: Trümpfe zählen nach ihrer Höhe, Fehl nur, wenn es steht. */
+  function bestMode(w) {
+    let top = -1; let pick = 'D';
+    for (const mode of modes) {
+      const made = table(mode, look.dullen, look.pigs, current.supers);
+      let v = 0;
+      for (let g = 0; g < 5; g++) {
+        const l = made.lists[g];
+        let up = 0; // fremde Karten derselben Gruppe, die höher sind
+        for (let i = 0; i < l.length; i++) {
+          const t = l[i];
+          const n = has[w * 24 + t];
+          if (n) v += n * (g === TRUMP ? 0.35 + 0.65 * Math.exp(-0.5 * up) : mode === 'N' ? (up === 0 ? 1 : up === 1 ? 0.3 : 0) : up === 0 ? 0.8 : up === 1 ? 0.35 : 0.05);
+          up += cnt[t] - gone[t] - n;
+        }
+      }
+      if (v > top) { top = v; pick = mode; }
+    }
+    return pick;
   }
 
   /* ---------------------------------------------------------------- */
@@ -224,6 +336,13 @@ export default (kit) => {
     none: { alone: weights([-1.18, 0.92, 0.53, 0.93, 54.19, 1, -2.16, 0.38, 9.26, 8.34, 15.76, 4.49, 0.18, -3.45, -6.18, 4.12, 9.68, 1.84, 11.57, 3.6, -1.4, 0.5, 6, 1, -0.06]), team: weights([5.25, 0.67, 0.53, 0.84, 25.48, 0.24, 2.36, 15.85, 0.9, 8.34, 15.76, 4.49, 1.35, -6, -0.37, 4.19, -3.38, 1.24, 11.57, 3.6, 1.19, 0.5, 6, 1, 0]) },
   };
   const brain = [TUNED, TUNED, TUNED, TUNED];
+  /** Faustregeln je Sitz: im Solo andere als im Normalspiel. mode '' heißt Normalspiel. */
+  function setBrains(mode, seat) {
+    const set = !mode ? null : SOLO[mode === 'N' ? 'none' : mode === 'Q' || mode === 'J' || mode === 'K' ? 'court' : 'color'];
+    for (let s = 0; s < 4; s++) brain[s] = !set ? TUNED : s === seat ? set.alone : set.team;
+  }
+  /** Schwarze Sau, in Augen: den Stich mit der zweiten Pik-Dame bekommen oder verschenken. */
+  const SOW = { take: 30, give: 12 };
 
   const higher = new Uint8Array(24); // höhere Karten derselben Gruppe, die p nicht sieht
   const open = new Uint8Array(5);    // fremde, noch nicht gespielte Karten je Gruppe
@@ -281,9 +400,11 @@ export default (kit) => {
     let v = sum * (2 * ours - 1);
     if (foxes && t === DA && pow[t] < 60) v += ours * W.foxHome - (1 - ours) * W.foxLost;
     if (foxes && wins && tn > 0) for (let i = 0; i < tn; i++) if (trick[i] === DA && rel[p * 4 + ((leader + i) & 3)] !== 1) v += W.catchFox * ours;
-    if (t === CJ && karlchen && nr >= size - 3) v -= W.charlie;
+    if (dfang && wins && tn > 0) for (let i = 0; i < tn; i++) if (trick[i] === HT && rel[p * 4 + ((leader + i) & 3)] !== 1) v += W.catchFox * ours;
+    if (t === CJ && (karlchen || kfang) && nr >= size - 3) v -= W.charlie;
+    if (undecided && pending < 0 && gone[SQ] + (t === SQ ? 1 : 0) === 2) v += wins ? (1 - ours) * SOW.give - ours * SOW.take : SOW.give;
     if (pot + e + rest * 4 >= 40) v += (2 * ours - 1) * W.doko * (rest === 0 ? 1 : 0.4);
-    if (pending >= 0 && p !== pending && wins) v += W.bride * ours;
+    if (pending >= 0 && p !== pending && wins && (clear === 0 || (clear === 1) === (lg === TRUMP))) v += W.bride * ours;
 
     // Was die Karte später noch wert wäre
     if (nr < size - 1) {
@@ -357,19 +478,22 @@ export default (kit) => {
     const only = koCall >= 0 && reCall < 0;
     const re = made(reCall, koCall, eRe, eKo, tRe, tKo, only ? 120 : 121);
     const ko = !re && made(koCall, reCall, eKo, eRe, tKo, tRe, only ? 121 : 120);
-    const w = re ? 1 : ko ? -1 : 0;
+    let w = re ? 1 : ko ? -1 : 0;
     let v = 0;
     const under = (e, t) => (t === 0 ? 4 : e < 30 ? 3 : e < 60 ? 2 : e < 90 ? 1 : 0);
     const uKo = under(eKo, tKo);
     const uRe = under(eRe, tRe);
+    // Feigheit: mehr als zwei Stufen über der eigenen Ansage gewonnen heißt verloren
+    if (coward && !alone && w && (w > 0 ? uKo - reCall : uRe - koCall) > 2) w = -w;
     let overRe = 0; let overKo = 0;
     for (let l = 1; l <= koCall; l++) if (eRe >= 150 - 30 * l) overRe++;
     for (let l = 1; l <= reCall; l++) if (eKo >= 150 - 30 * l) overKo++;
     if (w) {
       v = 1 + uKo + uRe + overRe + overKo;
-      if (reCall >= 0) v += 2 + reCall;
-      if (koCall >= 0) v += 2 + koCall;
+      if (reCall >= 0) v += (twice ? 0 : 2) + reCall;
+      if (koCall >= 0) v += (twice ? 0 : 2) + koCall;
       if (w < 0 && !alone) v += 1;
+      if (twice) { if (reCall >= 0) v *= 2; if (koCall >= 0) v *= 2; }
       v *= w;
     } else v = uKo - uRe + overRe - overKo;
     return alone ? v : v + extra;
@@ -389,21 +513,31 @@ export default (kit) => {
   /** Augen, die eine Ansage verspricht. */
   const PROMISE = [121, 151, 181, 211, 240];
 
+  const CLEAR = { fremd: 0, trumpf: 1, fehl: 2 };
   /**
    * Baut aus einer Stichprobe die Welt am Rundenanfang auf und spielt den bisherigen
    * Verlauf nach. Rückgabe: wie gut die Züge der anderen zu dieser Verteilung passen
    * (Logarithmus der Wahrscheinlichkeit), oder 0 ohne Bewertung.
-   * soloMode: so tun, als spielte soloSeat dieses Solo oder 'hochzeit' (für die Vorbehaltsrunde).
+   * as: so tun, als würde dieses Spiel gespielt, z. B. { type: 'solo', solo: 'Q', seat: 1 }.
+   * Damit rechnet die KI vor der Entscheidung aus, was dabei herauskäme.
    */
-  function build(state, me, judgeOthers, soloMode, soloSeat) {
-    const g = soloMode === 'hochzeit' ? { type: 'hochzeit', seat: soloSeat } : soloMode ? { type: 'solo', solo: soloMode, seat: soloSeat } : state.game || { type: 'normal' };
+  function build(state, me, judgeOthers, as) {
+    const real = as || state.game || { type: 'normal' };
+    const swap = real.type === 'genscher' ? real : null;
+    const g = swap ? swap.from : real;
     const mode = g.type === 'solo' ? g.solo : 'D';
     const { log, opt } = state;
     size = state.size;
-    second = opt.zweiteDulle;
-    karlchen = opt.karlchen;
+    second = opt.zweiteDulle; firstLast = opt.letztedulle;
+    karlchen = opt.karlchen; kfang = opt.karlchenfang; foxEnd = opt.fuchsend; dfang = opt.dullenfang;
+    twice = opt.verdoppeln; coward = opt.feigheit; must = opt.pflichtansage;
+    clear = CLEAR[g.by] || 0;
+    sauGame = g.type === 'sau'; sowMode = sauGame ? g.solo : null;
+    poor = g.type === 'armut' ? g.seat : -1;
+    modes = opt.koenigssolo ? ALL_MODES : MODES;
     for (let t = 0; t < 24; t++) cnt[t] = size === 10 && t % 6 === 0 ? 0 : 2;
-    has.fill(0); inGroup.fill(0); queens.fill(0); shown.fill(0); gone.fill(0); none.fill(0); runs.fill(0); early.fill(0); lean.fill(0); pub.fill(0); rel.fill(0);
+    has.fill(0); inGroup.fill(0); queens.fill(0); shown.fill(0); gone.fill(0); none.fill(0); runs.fill(0); lean.fill(0); pub.fill(0); rel.fill(0);
+    own.fill(0); took.fill(0); free.fill(0); prey.fill(0);
     for (let s = 0; s < 4; s++) for (const c of state.hands[s]) has[s * 24 + code(c)]++;
     for (const x of log) has[x.seat * 24 + code(x.card)]++;
     let pigs = false;
@@ -411,22 +545,30 @@ export default (kit) => {
       const early = log.find((x) => x.card[0] === 'D' && x.card[1] === 'A');
       for (let s = 0; s < 4; s++) if (has[s * 24 + DA] === 2) pigs = state.pigs !== null || !early;
     }
-    use(table(mode, opt.dullen, pigs));
+    superT = opt.superschweinchen && pigs ? (opt.neunen ? D9 : DT) : -1;
+    look.dullen = opt.dullen; look.pigs = pigs;
+    use(table(mode, opt.dullen, pigs, -1));
     for (let s = 0; s < 4; s++) {
       for (let t = 0; t < 24; t++) inGroup[s * 5 + grp[t]] += has[s * 24 + t];
       queens[s] = has[s * 24 + CQ];
     }
-    tn = 0; best = 0; pot = 0; nr = 0; eyesRe = 0; eyesKo = 0; tricksRe = 0; tricksKo = 0; bonus = 0;
-    leader = state.first; solo = -1; pending = -1; normal = g.type === 'normal';
+    tn = 0; best = 0; pot = 0; nr = 0; eyesRe = 0; eyesKo = 0; tricksRe = 0; tricksKo = 0; bonus = 0; force = 0;
+    leader = as && as.lead !== undefined ? as.lead : state.lead; solo = -1; pending = -1; normal = g.type === 'normal';
+    undecided = g.type === 'hochzeit' || sauGame;
+    ledger = undecided || opt.genscher;
     for (let s = 0; s < 4; s++) {
-      if (normal) { party[s] = queens[s] ? 1 : -1; if (queens[s] === 2) solo = s; } else if (g.type === 'solo') { party[s] = pub[s] = s === g.seat ? 1 : -1; solo = g.seat; } else { party[s] = pub[s] = s === g.seat ? 1 : 0; pending = g.seat; }
+      if (normal) { party[s] = queens[s] ? 1 : -1; if (queens[s] === 2) solo = s; } else if (g.type === 'solo') { party[s] = pub[s] = s === g.seat ? 1 : -1; solo = g.seat; } else if (g.type === 'armut') party[s] = pub[s] = s === g.seat || s === g.partner ? 1 : -1;
+      else if (sauGame) party[s] = 0;
+      else { party[s] = pub[s] = s === g.seat ? 1 : 0; pending = g.seat; }
     }
-    for (let s = 0; s < 4; s++) brain[s] = g.type === 'solo' ? SOLO[mode === 'N' ? 'none' : mode === 'Q' || mode === 'J' ? 'court' : 'color'][s === g.seat ? 'alone' : 'team'] : TUNED;
+    if (poor >= 0 && inGroup[poor * 5 + TRUMP] === 0) none[poor * 5 + TRUMP] = 1;
+    setBrains(g.type === 'solo' ? mode : '', g.seat);
     learn();
     let fit = 0;
     for (let i = 0; i <= log.length; i++) {
       for (let s = 0; s < 4; s++) if (state.saidAt[s] === i && normal) { pub[s] = state.said[s] === 're' ? 1 : -1; learn(); }
       if (i === log.length) break;
+      if (swap && swap.at === i) change(swap.seat, swap.mate, swap.side === 're' ? 1 : -1);
       const p = log[i].seat;
       const t = code(log[i].card);
       if (judgeOthers && p !== me) {
@@ -434,13 +576,14 @@ export default (kit) => {
         if (n > 1) {
           let top = -1e9;
           for (let k = 0; k < n; k++) if (marks[k] > top) top = marks[k];
-          let all = 0; let own = 0;
-          for (let k = 0; k < n; k++) { const x = Math.exp((marks[k] - top) / BELIEF.heat); all += x; if (options[k] === t) own = x; }
-          fit += Math.log(0.9 * own / all + 0.1 / n);
+          let all = 0; let own_ = 0;
+          for (let k = 0; k < n; k++) { const x = Math.exp((marks[k] - top) / BELIEF.heat); all += x; if (options[k] === t) own_ = x; }
+          fit += Math.log(0.9 * own_ / all + 0.1 / n);
         }
       }
       play(p, t);
     }
+    force = 0; // Was schon angesagt ist, steht im Zustand
     return fit * BELIEF.trust;
   }
 
@@ -454,13 +597,14 @@ export default (kit) => {
     let top = -1e9;
     for (let i = 0; i < tries; i++) {
       const state = sample();
-      let fit = build(state, me, tries > keep, null, 0);
+      let fit = build(state, me, tries > keep, null);
       save(pool[i]);
       if (tries > keep) {
         // Wer ansagt, glaubt daran: Verteilungen, in denen die Ansage scheitern würde, zählen weniger.
         let re = -1; let ko = -1;
         for (let s = 0; s < 4; s++) {
-          if (s === me || !state.said[s]) continue;
+          if (s === me || !state.said[s] || state.last[s] === null) continue;
+          if (state.must && state.must.seat === s && state.must.level === state.last[s]) continue; // gezwungen, das sagt nichts über das Blatt
           if (state.said[s] === 're') re = Math.max(re, state.last[s]); else ko = Math.max(ko, state.last[s]);
         }
         if (re >= 0 || ko >= 0) {
@@ -516,8 +660,11 @@ export default (kit) => {
         has[h]--; inGroup[k]--;
         if (tn === 0) { best = 0; pot = EYE[t]; trick[0] = t; } else { trick[tn] = t; pot += EYE[t]; if (beats(t, trick[best])) best = tn; }
         tn++;
+        const wasTable = current;
+        if (t === DA && superT >= 0) armSupers();
         if (tn === 4) finish();
         const v = solve(alpha, beta);
+        if (current !== wasTable) use(wasTable);
         if (wasTn === 3) { nr--; eyesRe = x1; eyesKo = x2; tricksRe = x3; tricksKo = x4; bonus = x5; trick[0] = a; trick[1] = b; trick[2] = c; trick[3] = d; }
         leader = wasLeader; best = wasBest; pot = wasPot; tn = wasTn;
         has[h]++; inGroup[k]++;
@@ -528,10 +675,12 @@ export default (kit) => {
     return value;
   }
 
+  /** Hausregel Pflichtansage: Der erste Stich hebt die Ansage dieser Partei um eine Stufe. */
+  const raise = (call, forced) => (forced ? Math.min(4, call + 1) : call);
   const callOf = (calls, side) => (calls[side] ? calls[side].level : -1);
   /** Punkte der laufenden (fertig gespielten) Welt für mich. */
   function mine(me, reCall, koCall) {
-    const v = points(eyesRe, eyesKo, tricksRe, tricksKo, bonus, solo >= 0, reCall, koCall);
+    const v = points(eyesRe, eyesKo, tricksRe, tricksKo, bonus, solo >= 0, raise(reCall, force > 0), raise(koCall, force < 0));
     return party[me] * v * (solo === me ? 3 : 1);
   }
 
@@ -543,7 +692,7 @@ export default (kit) => {
    * share: Chance, dass der Führende im Stich mein Partner ist (zählt, solange es offen ist).
    */
   function sensible(me, list, share) {
-    if (tn === 0 || pending >= 0 || list.length < 2) return list;
+    if (tn === 0 || undecided || list.length < 2) return list;
     const last = tn === 3;
     let holder = rel[me * 4 + ((leader + best) & 3)];
     // Unbekannt, aber eher Gegner: wie einen Gegner behandeln
@@ -598,7 +747,7 @@ export default (kit) => {
     // Ein Fuchs im Stich der Gegner muss sich deutlich lohnen, nicht nur im Mittel der Stichproben
     const risky = foxes && tn > 0 && rel[me * 4 + ((leader + best) & 3)] === -1 && !beats(DA, trick[best]);
     const open_ = size * 4 - nr * 4 - tn;
-    const exact = open_ <= EXACT && pending < 0;
+    const exact = open_ <= EXACT && !undecided;
     const holder = (leader + best) & 3;
     let mates = 0; let all = 0;
     for (const i of worlds) { all += heavy[i]; if (pool[i].i[holder] === party[me]) mates += heavy[i]; }
@@ -614,13 +763,14 @@ export default (kit) => {
         load(slot);
         play(me, o.t);
         if (exact) {
+          ledger = false; // solve() nimmt Züge zurück, das Buch je Sitz bliebe dabei stehen
           o.sum += party[me] * solve(-1e9, 1e9) * (solo === me ? 3 : 1) * w; o.w += w;
           continue;
         }
         finishGame();
         const v = mine(me, re, ko) + party[me] * (eyesRe - 120) * BELIEF.eye;
         o.sum += v * w; o.w += w;
-        o.ends.push([w, eyesRe, eyesKo, tricksRe, tricksKo, bonus, solo, party[me]]);
+        o.ends.push([w, eyesRe, eyesKo, tricksRe, tricksKo, bonus, solo, party[me], force]);
       }
       // Nach einem Teil der Welten nur noch die aussichtsreichen Karten weiterverfolgen
       if (list.length > 3 && (i + 1) % cut === 0) {
@@ -645,10 +795,10 @@ export default (kit) => {
     const ko = callOf(calls, 'kontra');
     const next = action === 're' || action === 'kontra' ? 0 : LEVEL[action];
     let sum = 0; let all = 0;
-    for (const [w, eRe, eKo, tRe, tKo, extra, alone, side] of ends) {
+    for (const [w, eRe, eKo, tRe, tKo, extra, alone, side, forced] of ends) {
       const f = side * (alone === me ? 3 : 1);
-      const before = points(eRe, eKo, tRe, tKo, extra, alone >= 0, re, ko);
-      const after = points(eRe, eKo, tRe, tKo, extra, alone >= 0, side > 0 ? next : re, side > 0 ? ko : next);
+      const before = points(eRe, eKo, tRe, tKo, extra, alone >= 0, raise(re, forced > 0), raise(ko, forced < 0));
+      const after = points(eRe, eKo, tRe, tKo, extra, alone >= 0, raise(side > 0 ? next : re, forced > 0), raise(side > 0 ? ko : next, forced < 0));
       sum += w * f * (after - before); all += w;
     }
     return sum / all;
@@ -670,11 +820,11 @@ export default (kit) => {
     return eyes >= LIMIT[theirs.level] / 2 || (theirs.level === 1 && high >= 3);
   }
 
-  /** Mittlere Punkte in der Vorbehaltsrunde für ein Solo (oder das Normalspiel mit mode = null). */
-  function forecast(states, me, mode) {
+  /** Mittlere Punkte für ein Spiel, das noch nicht begonnen hat (as wie bei build, null = Normalspiel). */
+  function forecast(states, me, as) {
     let sum = 0; let wins = 0;
     for (const state of states) {
-      build(state, me, false, mode, me);
+      build(state, me, false, as);
       finishGame();
       sum += mine(me, -1, -1);
       if (eyesRe > 120) wins++;
@@ -688,58 +838,230 @@ export default (kit) => {
     3: { tries: 1200, keep: 600, ms: 330, bid: 150, call: 0.3, solo: 0.5 },
   };
 
+  /* ---------------------------------------------------------------- */
+  /* Vorbehalte                                                         */
+  /* ---------------------------------------------------------------- */
+  /**
+   * Pflichtsolo: Ab welchem Vorteil gegenüber dem Normalspiel lohnt es sich, wenn noch n
+   * Gelegenheiten kommen? Gemessen an vielen Blättern (bestes Solo minus Normalspiel);
+   * bei n = 0 würde man beim nächsten Mal ohne Wahl vorgeführt.
+   */
+  const DUTY = [-6.1, -5.1, -4.5, -4, -3.5, -3.2, -2.9, -2.6, -2.4, -2.2, -2, -1.8, -1.6, -1.5, -1.4, -1.2, -1.1, -1, -0.9, -0.8];
+  /** Was eine Armut im Mittel bringt, wenn man sie anbietet (nimmt niemand, wird neu gegeben). */
+  const POOR = 1.2;
+
+  function bid({ can, legal, seat, level, sample, skill, rules }) {
+    const plain = ['hochzeit', 'armut', 'gesund'].find(can);
+    const menu = legal.some((a) => a.id.startsWith('solo:')); // die Trumpfart steht zur Wahl
+    const simple = can('schmeissen') ? 'schmeissen' : can('hochzeit:fremd') ? 'hochzeit:fremd' : plain;
+    if (level === 1 && !menu && !(rules && rules.pflichtsolo)) return simple;
+    const one = sample();
+    // Mehr Möglichkeiten, also weniger Verteilungen je Möglichkeit: Die Bedenkzeit bleibt gleich.
+    const choices = 8 + (one.opt.koenigssolo ? 1 : 0) + (one.opt.klaerung && can('hochzeit') ? 2 : 0);
+    const states = [one, ...Array.from({ length: Math.round((skill.bid || 12) * 8 / choices) - 1 }, () => sample())];
+    const due = !!one.pflicht && !one.pflicht.done[seat];
+    if (level === 1 && !menu && !due) return simple; // Stufe 1 rechnet nur für ihr Pflichtsolo
+    const lead = due ? seat : one.lead; // im Pflichtsolo spielt man selbst aus
+    if (can('hochzeit:fremd')) return `hochzeit:${bestClear(states, seat).by}`;
+    let top = null;
+    for (const m of one.opt.koenigssolo ? ALL_MODES : MODES) {
+      const f = forecast(states, seat, { type: 'solo', solo: m, seat, lead });
+      if (!top || f.mean > top.mean) top = { ...f, m };
+    }
+    if (menu) return `solo:${top.m}`;
+
+    const sow = one.opt.schwarzesau === 'immer' || (one.sau > 0 && !one.bock);
+    const healthy = () => forecast(states, seat, sow ? { type: 'sau', seat: null, solo: null } : null);
+    let base = can('hochzeit') ? (one.opt.klaerung ? bestClear(states, seat).mean : forecast(states, seat, { type: 'hochzeit', seat }).mean) : healthy().mean;
+    let answer = can('hochzeit') ? 'hochzeit' : 'gesund';
+    if (can('armut') && base < POOR) { base = POOR; answer = 'armut'; }
+    if (due) {
+      const later = one.pflicht.left - 1 - one.pflicht.done.filter((d) => !d).length;
+      if (top.mean - base > DUTY[Math.max(0, Math.min(DUTY.length - 1, later))]) return 'solo';
+      if (level === 1) return simple;
+    } else if (top.wins >= 0.6 && top.mean > base + skill.solo) return 'solo';
+    if (can('schmeissen') && base < -0.1) return 'schmeissen';
+    if (level === 3 && answer === 'hochzeit' && !sow) {
+      // Stilles Solo nur mit einem Blatt, das auch allein klar gewinnt
+      const quiet = healthy();
+      if (quiet.wins >= 0.75 && quiet.mean > base + 2) return 'gesund';
+    }
+    return answer;
+  }
+  /** Hochzeit: Welcher Klärungsstich bringt im Mittel am meisten? */
+  function bestClear(states, seat) {
+    return ['fremd', 'trumpf', 'fehl'].map((by) => ({ by, mean: forecast(states, seat, { type: 'hochzeit', seat, by }).mean })).reduce((a, b) => (b.mean > a.mean + 0.05 ? b : a));
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Armut                                                              */
+  /* ---------------------------------------------------------------- */
+  /** Was Ablehnen im Mittel bringt, je nachdem wie viele danach noch gefragt werden. */
+  const REFUSE = [0, -0.6, -0.8];
+  const isFehl = (t) => grp[t] !== TRUMP;
+  /** Was ein Restblatt nach dem Zurückgeben wert ist: blanke Farben gut, einzelne Zehnen und Könige schlecht. */
+  function shape(codes) {
+    const n = [0, 0, 0, 0];
+    let v = 0;
+    for (const t of codes) {
+      if (!isFehl(t)) { v += 3 + (pow[t] - 50) / 10; continue; }
+      n[grp[t]]++;
+      v += t % 6 === 5 ? 3 : t % 6 === 4 ? -2.5 : -1.5;
+    }
+    for (let g = 0; g < 4; g++) if (!n[g] && lists[g].length) v += 4;
+    return v;
+  }
+  /** Die besten Möglichkeiten, drei Karten abzugeben. fixed: schon gewählte Karten, die dabei sein müssen. */
+  function discards(hand, fixed, n) {
+    const out = [];
+    const rest = hand.filter((c) => !fixed.includes(c));
+    const go = (from, chosen) => {
+      if (chosen.length === 3) { out.push({ cards: chosen, v: shape(hand.filter((c) => !chosen.includes(c)).map(code)) }); return; }
+      for (let i = from; i < rest.length; i++) if (i === from || code(rest[i]) !== code(rest[i - 1])) go(i + 1, chosen.concat(rest[i])); // gleiche Blätter nur einmal
+    };
+    rest.sort((a, b) => code(a) - code(b));
+    go(0, fixed.slice());
+    return out.sort((a, b) => b.v - a.v).slice(0, n);
+  }
+  /** Zustand nach dem Tausch: Sitz me hat hand und gibt back an die Armut zurück. */
+  const traded = (state, me, hand, rest, back) => ({ ...state, hands: state.hands.map((h, s) => (s === me ? hand.filter((c) => !back.includes(c)) : s === state.armut.seat ? rest.concat(back) : h)) });
+
+  function poverty({ can, legal, view, seat, level, sample, skill }) {
+    const picked = legal.filter((a) => a.selected).map((a) => a.card);
+    const first = sample();
+    use(table('D', first.opt.dullen, false, -1));
+
+    if (view.phase === 'armut-legen') {
+      if (can('hinlegen')) return 'hinlegen';
+      // Auffüllen mit der Karte, die am wenigsten nützt: kurze Farbe, keine Asse
+      const left = first.hands[seat].filter((c) => isFehl(code(c)) && !picked.includes(c));
+      const cost = (c) => left.filter((x) => x[0] === c[0]).length * 10 + EYE[code(c)] + (c[1] === 'A' ? 30 : 0);
+      return `wahl:${left.sort((a, b) => cost(a) - cost(b))[0]}`;
+    }
+
+    const as = { type: 'armut', seat: first.armut.seat, partner: seat };
+    if (view.phase === 'armut-fragen') {
+      const own_ = first.hands[seat].map(code).filter((t) => !isFehl(t));
+      if (level === 1) return own_.length >= 7 && own_.filter((t) => pow[t] >= 70).length >= 3 ? 'nehmen' : 'ablehnen';
+      let sum = 0;
+      const until = Date.now() + skill.ms * 0.8;
+      let n = 0;
+      while (n < skill.bid && (n < 12 || Date.now() < until)) {
+        const state = n ? sample() : first;
+        const { cards } = state.armut;
+        const hand = state.hands[seat].concat(cards);
+        use(table('D', first.opt.dullen, false, -1));
+        const back = discards(hand, [], 1)[0].cards;
+        build(traded(state, seat, hand, state.hands[as.seat].filter((c) => !cards.includes(c)), back), seat, false, as);
+        finishGame();
+        sum += mine(seat, -1, -1); n++;
+      }
+      // Wer ablehnt, spielt womöglich gleich gegen den Nächsten, der sie nimmt. Beim Letzten wird neu gegeben.
+      const after = (as.seat + 3 - seat) % 4; // so viele werden nach mir noch gefragt
+      return sum / n > REFUSE[after] ? 'nehmen' : 'ablehnen';
+    }
+
+    // Drei Karten zurückgeben
+    if (can('zurueckgeben')) return 'zurueckgeben';
+    const hand = first.hands[seat];
+    let list = discards(hand, picked, level === 1 ? 1 : level === 2 ? 4 : 10);
+    if (level > 1 && list.length > 1) {
+      const states = [first];
+      while (states.length < (level === 2 ? 12 : 60)) states.push(sample());
+      for (const o of list) o.v = forecast(states.map((s) => traded(s, seat, s.hands[seat], s.hands[as.seat], o.cards)), seat, as).mean;
+      list = list.sort((a, b) => b.v - a.v);
+    }
+    return `wahl:${list[0].cards.find((c) => !picked.includes(c))}`;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Schwarze Sau und Genscher                                          */
+  /* ---------------------------------------------------------------- */
+  /** Welches Solo passt am besten zu den Restkarten? */
+  function sowSolo({ seat, level, sample }) {
+    const states = Array.from({ length: [0, 8, 24, 100][level] }, () => sample());
+    let top = null;
+    for (const solo of states[0].opt.koenigssolo ? ALL_MODES : MODES) {
+      const { mean } = forecast(states, seat, { ...states[0].game, solo });
+      if (!top || mean > top.mean) top = { solo, mean };
+    }
+    return `solo:${top.solo}`;
+  }
+
+  /** Genscher: Punkte je neuem Partner, auf denselben Welten wie die Kartenwahl. Absagen verfallen dabei. */
+  function swapValues(me, worlds, calls) {
+    const re = Math.min(0, callOf(calls, 're'));
+    const ko = Math.min(0, callOf(calls, 'kontra'));
+    return [1, 2, 3].map((d) => {
+      const mate = (me + d) & 3;
+      let sum = 0; let all = 0;
+      for (const i of worlds) {
+        load(pool[i]);
+        change(me, mate, party[me]);
+        play(me, DK);
+        finishGame();
+        sum += heavy[i] * (mine(me, re, ko) + party[me] * (eyesRe - 120) * BELIEF.eye); all += heavy[i];
+      }
+      return { mate, mean: sum / all };
+    }).reduce((a, b) => (b.mean > a.mean ? b : a));
+  }
+
+  function choose({ view, legal, seat, level, rng, options: rules, sample }) {
+    const skill = SKILL[level] || SKILL[2];
+    const until = Date.now() + skill.ms;
+    const can = (id) => legal.some((a) => a.id === id);
+
+    if (view.phase === 'vorbehalt') return bid({ can, legal, seat, level, sample, skill, rules });
+    if (view.phase.startsWith('armut')) return poverty({ can, legal, view, seat, level, sample, skill });
+    if (view.phase === 'sau') return sowSolo({ seat, level, sample });
+
+    const cards = legal.filter((a) => a.card);
+    const call = legal.find((a) => a.id.startsWith('sagen:'));
+    const chosen = (t) => cards.find((a) => code(a.card) === t).id;
+    const state = sample();
+    const asking = can('zurueck'); // Genscher ist angesagt, es fehlt nur noch der neue Partner
+
+    if (level === 1) {
+      if (asking || can('genscher')) {
+        // Einfache Regel: Wer schon viele Augen hat, ist ein guter Partner
+        const rich = [1, 2, 3].map((d) => (seat + d) % 4).reduce((a, b) => (state.eyes[b] > state.eyes[a] ? b : a));
+        if (asking) return `partner:${rich}`;
+        if (state.eyes[rich] >= 40 && rng() < 0.5) return 'genscher';
+      }
+      if (rng() < 0.2) return rng.pick(cards).id;
+      build(state, seat, false, null);
+      const n = weighAll(seat, brain[seat]);
+      if (n === 1) return cards[0].id;
+      let b = 0; let top = -1e9;
+      for (let i = 0; i < n; i++) { const v = marks[i] + (rng() + rng() - 1) * 14; if (v > top) { top = v; b = i; } }
+      return chosen(options[b]);
+    }
+
+    const worlds = imagine(sample, seat, skill.tries, skill.keep, rng, until - skill.ms * 0.6);
+    if (asking) return `partner:${swapValues(seat, worlds.slice(0, 200), state.calls).mate}`;
+    const found = explore(seat, worlds, state.calls, until);
+    if (can('genscher')) {
+      const swap = swapValues(seat, worlds.slice(0, 100), state.calls);
+      if (swap.mean > found[0].sum / found[0].w + (level === 3 ? 0.3 : 0.8)) return 'genscher';
+    }
+    if (call && found[0].ends.length) {
+      const what = call.id.slice(6);
+      let gain = callGain(found[0].ends, seat, state.calls, what);
+      if (!backed(state, seat, what)) gain = Math.min(gain, 0);
+      const left = state.hands[seat].length;
+      const game = state.game.from || state.game;
+      const last = left <= state.size - 1 - (game.clarified ? game.clarified - 1 : 0) - (LEVEL[what] || 0);
+      if (gain > (last ? skill.call : skill.call + 0.9)) return call.id;
+    }
+    return chosen(found[0].t);
+  }
+
   return {
-    choose({ view, legal, seat, level, rng, sample }) {
-      const skill = SKILL[level] || SKILL[2];
-      const until = Date.now() + skill.ms;
-
-      if (view.phase === 'vorbehalt') {
-        const can = (id) => legal.some((a) => a.id === id);
-        const plain = can('hochzeit') ? 'hochzeit' : 'gesund';
-        if (level === 1 && !can('zurueck')) return plain;
-        const states = Array.from({ length: skill.bid || 12 }, () => sample());
-        let top = null;
-        for (const m of ['Q', 'J', 'C', 'S', 'H', 'D', 'N']) {
-          const f = forecast(states, seat, m);
-          if (!top || f.mean > top.mean) top = { ...f, m };
-        }
-        if (can('zurueck')) return `solo:${top.m}`;
-        const base = forecast(states, seat, can('hochzeit') ? 'hochzeit' : null).mean;
-        if (top.wins >= 0.6 && top.mean > base + skill.solo) return 'solo';
-        if (level === 3 && can('hochzeit')) {
-          // Stilles Solo nur mit einem Blatt, das auch allein klar gewinnt
-          const quiet = forecast(states, seat, null);
-          if (quiet.wins >= 0.75 && quiet.mean > base + 2) return 'gesund';
-        }
-        return plain;
-      }
-
-      const cards = legal.filter((a) => a.card);
-      const call = legal.find((a) => a.id.startsWith('sagen:'));
-      const chosen = (t) => cards.find((a) => code(a.card) === t).id;
-      const state = sample();
-
-      if (level === 1) {
-        if (rng() < 0.2) return rng.pick(cards).id;
-        build(state, seat, false, null, 0);
-        const n = weighAll(seat, brain[seat]);
-        if (n === 1) return cards[0].id;
-        let b = 0; let top = -1e9;
-        for (let i = 0; i < n; i++) { const v = marks[i] + (rng() + rng() - 1) * 14; if (v > top) { top = v; b = i; } }
-        return chosen(options[b]);
-      }
-
-      const worlds = imagine(sample, seat, skill.tries, skill.keep, rng, until - skill.ms * 0.6);
-      const found = explore(seat, worlds, state.calls, until);
-      if (call && found[0].ends.length) {
-        const what = call.id.slice(6);
-        let gain = callGain(found[0].ends, seat, state.calls, what);
-        if (!backed(state, seat, what)) gain = Math.min(gain, 0);
-        const left = state.hands[seat].length;
-        const last = state.game.type === 'hochzeit' ? left <= state.size - 1 - (state.game.clarified - 1) - (LEVEL[what] || 0) : left <= state.size - 1 - (LEVEL[what] || 0);
-        if (gain > (last ? skill.call : skill.call + 0.9)) return call.id;
-      }
-      return chosen(found[0].t);
+    choose(input) {
+      if (input.view.seats.length !== 5) return choose(input);
+      // Zu fünft setzt der Geber aus, innen sitzen vier (siehe game.js)
+      const { sits } = input.sample();
+      return choose({ ...input, seat: sits.indexOf(input.seat), sample: () => input.sample().inner });
     },
     /** Nur für tests/doppelkopf.test.js: prüft, dass der Rechenkern wie game.js abrechnet. */
     _lab: { build, mine },

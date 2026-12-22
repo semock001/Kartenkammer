@@ -124,6 +124,54 @@ That makes 3 points. Both Re players gain 3, both Kontra players lose 3.
 - Two Dullen or many high queens? Think about an announcement.
 - Only you can see the badge “You are Re”.
 
+## Five players
+
+With five at the table the dealer always sits out and scores nothing in that deal. The other four play as usual. A Bock round then lasts five deals.
+
 ## House rules
 
-Before you start you can choose: play without nines, treat the ten of hearts as an ordinary heart, second Dulle beats the first, piglets (both foxes in one hand become the highest trumps), Charlie and Bock rounds. Without nines everyone holds only ten cards, and all announcement limits are two cards lower.
+Almost every table plays Doppelkopf a little differently. Before you start you can choose what applies to yours. Without changes you play by the tournament rules.
+
+### Cards and trumps
+
+- **Without nines:** everyone holds only ten cards, and all announcement limits are two cards lower.
+- **Without Dullen:** the ten of hearts is an ordinary heart.
+- **Second Dulle beats the first:** if both fall in one trick, the later one wins. If you like, the first one still wins in the last trick.
+- **Piglets:** both foxes in one hand are the highest trumps, even above the Dullen. They are announced automatically when you play the first one. As piglets they can no longer be caught and do not count as foxes.
+- **Super piglets:** once piglets have been announced, both nines of diamonds in one hand rank above them. If you have already played one of the nines, it is too late. Without nines the rule applies to the tens of diamonds.
+
+### Special deals
+
+- **Throwing in a hand:** when it is your turn to report, you may ask for a new deal with five nines, five kings, eight aces and tens, or if your highest trump is a fox or lower. This comes before all reservations. The same dealer deals again.
+- **Poverty:** with three trumps or fewer you may announce poverty as a reservation and put three cards face down: all your trumps, filled up with other cards if necessary. In turn, everyone may take them. Whoever does gives you any three cards back and becomes your partner. You are Re and the others are Kontra, no matter who holds the queens of clubs. The whole table hears how many trumps are given back. If nobody takes them, the cards are dealt again. A solo ranks above poverty, a marriage does not.
+- **Choose the clarifying trick:** in a marriage you also announce which trick decides your partner: the first trick won by someone else, the first such trump trick or the first such plain-suit trick. A trump trick is one to which a trump was led. It must still happen within the first three tricks, otherwise you play alone.
+- **Kings solo:** only the kings are trumps, from the top clubs, spades, hearts, diamonds. In each suit the order is ace, ten, queen, jack, nine.
+- **Compulsory solo:** everyone must play one announced solo per match. Your first solo counts. It ranks above all other reservations and you lead to it yourself. Afterwards the same dealer deals again. Once there are only as many deals left as solos due, the next player in line has to play one straight away, and nobody can make a reservation. The rule needs at least eight deals, or ten with five players. In shorter matches it is suspended. A silent solo or a marriage without a partner does not count.
+- **Genscher:** if you hold both kings of diamonds, you may choose a new partner when you play the first one. You keep your side and take someone with you, and the other two play against you. All tricks so far move with their players. “Re” and “Kontra” stay with their side, all further announcements are cancelled. This works in a normal game and after a marriage has found its partner, but not in an announced solo, in poverty or in the Black Sow. The rule is named after a German politician whose party changed coalition partners.
+- **Black Sow:** if everybody says “healthy”, there are no sides yet, and the queens of clubs do not decide them. Whoever takes the trick with the second queen of spades plays alone against three from then on. They choose a solo with their remaining cards and lead to the next trick. All tricks from the start count, and the deal is scored like a solo. Announcements are only possible once the soloist is known. If the second queen of spades falls in the last trick, there is nothing left to choose. You can use the rule in every deal or only in the round after a Bock round.
+
+### Bonus points
+
+Like the fox and the Doppelkopf, they only count when two play against two.
+
+- **Charlie:** your jack of clubs wins the last trick.
+- **Catching Charlie:** you win the last trick and an opponent has lost a jack of clubs in it.
+- **Fox at the end:** an ace of diamonds wins the last trick.
+- **Catching a Dulle:** you win a trick containing an opponent's ten of hearts. This is only possible if the second Dulle beats the first.
+
+### Announcements and scoring
+
+- **Re and Kontra double:** each of the two announcements doubles the value of the game instead of adding two points. Bonus points such as fox and Doppelkopf are added afterwards and are not doubled.
+- **Forced announcement:** if the first trick holds 30 card points or more, its winner must say “Re” or “Kontra”. If their side has already done so, the next step is announced, usually “no 90”. This happens automatically. If it is not yet settled which side they belong to, nothing is forced.
+- **Cowardice:** if you win by far more than you announced, you lose the deal. The steps are: nothing said, Re or Kontra, no 90, no 60, no 30, schwarz. More than two steps above is too much. Without a call you may keep the others under 90, but not under 60. After “Re” or “Kontra”, under 30 is too much, and after “no 90” winning every trick is. All points then go to the other side. This does not apply when someone plays alone.
+
+### Bock rounds
+
+In a Bock round every deal counts double, one deal for everyone at the table. If a new occasion comes up in the middle, it gets longer. You choose the occasions one by one:
+
+- **Hearts trick:** all four players follow to hearts in one trick.
+- **Zero points:** the deal cancels out exactly.
+- **120 to 120:** both sides have the same number of card points.
+- **Lost announcement:** a side has announced something and loses.
+
+A solo never triggers a Bock round.

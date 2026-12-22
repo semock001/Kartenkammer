@@ -124,6 +124,54 @@ Das macht 3 Punkte. Beide Re-Spieler bekommen 3 dazu, beiden Kontra-Spielern wer
 - Zwei Dullen oder viele hohe Damen? Dann denk an eine Ansage.
 - Das Abzeichen „Du bist Re“ siehst nur du.
 
+## Zu fünft
+
+Sitzt ihr zu fünft am Tisch, setzt immer der Geber aus und bekommt in dieser Runde keine Punkte. Die anderen vier spielen ganz normal. Eine Bockrunde dauert dann fünf Spiele.
+
 ## Hausregeln
 
-Vor dem Start kannst du einstellen: ohne Neunen spielen, die Herz 10 als gewöhnliche Herzkarte, zweite Dulle schlägt die erste, Schweinchen (beide Füchse auf einer Hand sind die höchsten Trümpfe), Karlchen und Bockrunden. Ohne Neunen hat jeder nur zehn Karten. Alle Fristen für Ansagen liegen dann um zwei Karten niedriger.
+Doppelkopf wird fast an jedem Tisch etwas anders gespielt. Vor dem Start kannst du einstellen, was bei euch gilt. Ohne Änderung gelten die Turnierregeln.
+
+### Karten und Trumpf
+
+- **Ohne Neunen:** Jeder hat nur zehn Karten. Alle Fristen für Ansagen liegen dann um zwei Karten niedriger.
+- **Ohne Dullen:** Die Herz 10 ist eine gewöhnliche Herzkarte.
+- **Zweite Dulle schlägt die erste:** Liegen beide in einem Stich, gewinnt die später gespielte. Auf Wunsch gilt im letzten Stich doch die erste.
+- **Schweinchen:** Beide Füchse auf einer Hand sind die höchsten Trümpfe, noch über den Dullen. Angesagt werden sie von selbst, wenn du den ersten spielst. Als Schweinchen können sie nicht mehr gefangen werden und zählen nicht als Fuchs.
+- **Superschweinchen:** Sind Schweinchen angesagt, stehen beide Karo-Neunen auf einer Hand noch darüber. Wer vorher eine Neun gespielt hat, kann das nicht mehr. Ohne Neunen gilt die Regel für die Karo-Zehnen.
+
+### Besondere Spiele
+
+- **Schmeißen:** Bist du mit Melden dran, darfst du neu geben lassen: mit fünf Neunen, fünf Königen, acht Vollen (Assen und Zehnen) oder wenn dein höchster Trumpf ein Fuchs oder kleiner ist. Das geht allen Vorbehalten vor. Derselbe Geber gibt noch einmal.
+- **Armut:** Hast du höchstens drei Trümpfe, meldest du als Vorbehalt eine Armut und legst drei Karten verdeckt hin: alle deine Trümpfe, dazu wenn nötig andere Karten. Reihum darf jeder sie nehmen. Wer sie nimmt, gibt dir drei beliebige Karten zurück und wird dein Partner. Ihr seid Re, die anderen Kontra, egal wer die Kreuz-Damen hat. Wie viele Trümpfe zurückgehen, erfährt der ganze Tisch. Nimmt niemand, wird neu gegeben. Ein Solo geht vor, eine Hochzeit nicht.
+- **Klärungsstich wählen:** Bei der Hochzeit sagst du mit an, welcher Stich den Partner bestimmt: der erste fremde Stich, der erste fremde Trumpfstich oder der erste fremde Fehlstich. Ein Trumpfstich ist ein Stich, in dem Trumpf ausgespielt wurde. Auch hier muss es in den ersten drei Stichen passieren, sonst spielst du allein.
+- **Königssolo:** Nur die Könige sind Trumpf, von oben Kreuz, Pik, Herz, Karo. In den Farben gilt Ass, 10, Dame, Bube, 9.
+- **Pflichtsolo:** Jeder muss in der Partie einmal ein angesagtes Solo spielen. Dein erstes Solo zählt dafür. Es geht vor allen anderen Vorbehalten, und du spielst selbst aus. Danach gibt derselbe Geber noch einmal. Sind nur noch so viele Runden übrig, wie Pflichtsoli fehlen, muss der Nächste in der Reihe sofort eines spielen, ohne dass jemand etwas anmelden kann. Die Regel braucht mindestens acht Runden, zu fünft zehn. Bei kürzeren Partien ruht sie. Ein stilles Solo oder eine Hochzeit ohne Partner zählt nicht.
+- **Genscher:** Hast du beide Karo-Könige, darfst du dir beim Ausspielen des ersten einen neuen Partner aussuchen. Du behältst deine Partei und holst dir jemanden dazu, die beiden anderen spielen gegen euch. Alle bisherigen Stiche wandern mit ihren Spielern. „Re“ und „Kontra“ bleiben bei ihrer Partei stehen, alle Absagen verfallen. Das geht im Normalspiel und nach einer geklärten Hochzeit, nicht im angesagten Solo, in der Armut und in der Schwarzen Sau.
+- **Schwarze Sau:** Sagen alle „Gesund“, gibt es noch keine Parteien, und die Kreuz-Damen zählen dafür nicht. Wer den Stich mit der zweiten Pik-Dame bekommt, spielt ab da allein gegen drei. Er sucht sich mit den restlichen Karten ein Solo aus und spielt den nächsten Stich aus. Alle Stiche seit dem Anfang zählen mit, abgerechnet wird wie im Solo. Ansagen darf man erst, wenn der Alleinspieler feststeht. Fällt die zweite Pik-Dame erst im letzten Stich, gibt es nichts mehr zu wählen. Du kannst die Regel für jedes Spiel einstellen oder nur für die Runde nach einer Bockrunde.
+
+### Sonderpunkte
+
+Wie Fuchs und Doppelkopf zählen sie nur, wenn zwei gegen zwei spielen.
+
+- **Karlchen:** Dein Kreuz-Bube gewinnt den letzten Stich.
+- **Karlchen fangen:** Du gewinnst den letzten Stich, und ein Gegner hat darin einen Kreuz-Buben verloren.
+- **Fuchs am End:** Ein Karo-Ass gewinnt den letzten Stich.
+- **Dulle fangen:** Du gewinnst einen Stich mit einer Herz 10 der Gegner. Das geht nur, wenn die zweite Dulle die erste schlägt.
+
+### Ansagen und Abrechnung
+
+- **Re und Kontra verdoppeln:** Jede der beiden Ansagen verdoppelt den Wert des Spiels, statt zwei Punkte zu bringen. Sonderpunkte wie Fuchs und Doppelkopf werden danach einfach dazugezählt.
+- **Pflichtansage:** Liegen im ersten Stich 30 Augen oder mehr, muss der Gewinner „Re“ oder „Kontra“ sagen. Hat seine Partei das schon getan, sagt sie die nächste Stufe an, also meist „keine 90“. Das geschieht von selbst. Steht noch nicht fest, zu wem er gehört, entfällt die Pflicht.
+- **Feigheit:** Wer viel höher gewinnt als angesagt, verliert das Spiel. Die Stufen sind: nichts gesagt, Re oder Kontra, keine 90, keine 60, keine 30, schwarz. Mehr als zwei Stufen darüber sind zu viel. Ohne Ansage darfst du die anderen also unter 90 halten, aber nicht unter 60. Nach „Re“ oder „Kontra“ ist unter 30 zu viel, nach „keine 90“ schwarz. Alle Punkte gehen dann an die Gegner. Spielt einer allein, gilt das nicht.
+
+### Bockrunden
+
+In einer Bockrunde zählt jedes Spiel doppelt, und zwar ein Spiel für jeden am Tisch. Kommt mittendrin ein neuer Anlass dazu, verlängert sie sich. Welche Anlässe gelten, wählst du einzeln:
+
+- **Herzstich:** Alle vier bedienen in einem Stich Herz.
+- **Null Punkte:** Das Spiel geht am Ende genau auf.
+- **120 zu 120:** Beide Parteien haben gleich viele Augen.
+- **Verlorene Ansage:** Eine Partei hat etwas angesagt und verliert.
+
+Ein Solo löst nie eine Bockrunde aus.
