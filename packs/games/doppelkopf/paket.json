@@ -8,6 +8,7 @@
   "license": "AGPL-3.0-only",
   "entry": "game.js",
   "ai": "ai.js",
+  "lessons": "lektionen.json",
   "players": [4, 5],
   "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["9", "T", "J", "Q", "K", "A"], "copies": 2, "jokers": 0 },
   "difficulty": 4,
