@@ -131,7 +131,7 @@ Always take randomness from `ctx.rng` (never `Math.random`): `rng()` 0 to 1, `rn
 }
 ```
 
-A seat may also carry `coins: 12`, shown with a coin from the selected coin set. `phase`, `prompt`, `seats` and `zones` are required, the rest is optional. Your game does not know player names: write `{s2}` in any text and the app inserts the name of seat 2. Likewise, `{ label, seat: 2 }` in `facts` shows the name of that seat.
+A seat may also carry `coins: 12`, shown with a coin from the selected coin set. The app labels the dealer by itself. If someone else deals in your game, name the seat in `dealer`, or hide the label with `dealer: null`. `phase`, `prompt`, `seats` and `zones` are required, the rest is optional. Your game does not know player names: write `{s2}` in any text and the app inserts the name of seat 2. Likewise, `{ label, seat: 2 }` in `facts` shows the name of that seat.
 
 | Zone `kind` | Display |
 |---|---|

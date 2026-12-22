@@ -184,6 +184,8 @@ Mehrere Karten auswählen löst man mit einzelnen Aktionen, die an- und abwähle
 
 In `seats` gibt es außerdem `coins: 12`: zeigt Einsatz oder Guthaben des Sitzes mit einer Münze aus dem gewählten Münzset.
 
+Das Schild „Geber“ setzt die App selbst. Gibt in deinem Spiel jemand anders, nenne den Sitz in `dealer`, oder lass das Schild mit `dealer: null` weg.
+
 Pflicht sind `phase`, `prompt`, `seats` und `zones`. Der Rest ist optional. Dein Spiel kennt keine Spielernamen. Schreib in Texten `{s2}`, dann setzt die App den Namen von Sitz 2 ein (`"{s2} ist dran"`). Mit `{ label, seat: 2 }` zeigt ein Eintrag in `facts` den Namen des Sitzes statt eines Werts.
 
 **Zonen**

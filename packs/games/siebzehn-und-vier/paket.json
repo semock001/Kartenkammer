@@ -1,0 +1,38 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "siebzehn-und-vier",
+  "version": "1.0.0",
+  "name": { "de": "Siebzehn und Vier", "en": "Seventeen and Four" },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "players": { "min": 2, "max": 7 },
+  "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["7", "8", "9", "T", "J", "Q", "K", "A"], "copies": 1, "jokers": 0 },
+  "difficulty": 1,
+  "minutes": 10,
+  "category": "casino",
+  "summary": { "de": "Noch eine Karte? Wer zu gierig ist, verliert. Wer zu brav ist, auch.", "en": "One more card? Too greedy and you lose. Too timid, and you lose as well." },
+  "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
+  "rounds": { "default": 3, "choices": [1, 2, 3, 5] },
+  "unit": { "de": "Münzen", "en": "coins" },
+  "options": [
+    { "id": "guthaben", "type": "choice", "default": 50, "label": { "de": "Spielmünzen zu Beginn", "en": "Toy coins to start with" },
+      "help": { "de": "Mit mehr Münzen steigen auch die Einsätze. Bei 100 setzt du bis zu 20.", "en": "More coins mean higher stakes. With 100 you can stake up to 20." },
+      "choices": [ { "value": 20, "label": "20" }, { "value": 50, "label": "50" }, { "value": 100, "label": "100" } ] },
+    { "id": "bank", "type": "choice", "default": "reihum", "label": { "de": "Die Bank wandert", "en": "The bank moves on" },
+      "help": { "de": "Entweder nach jedem Blatt an den Nächsten oder erst, wenn sie verliert: Dann bekommt sie, wer am meisten gewonnen hat.", "en": "Either to the next player after every hand, or only when it loses: then it goes to whoever won the most." },
+      "choices": [ { "value": "reihum", "label": { "de": "nach jedem Blatt", "en": "after every hand" } }, { "value": "bleibt", "label": { "de": "wenn sie verliert", "en": "when it loses" } } ] },
+    { "id": "feuer", "type": "choice", "default": 2, "label": { "de": "Zwei Asse bringen", "en": "Two aces pay" },
+      "help": { "de": "Zwei Asse heißen Feuer und gewinnen sofort.", "en": "Two aces are called Fire and win at once." },
+      "choices": [ { "value": 1, "label": { "de": "einfach", "en": "single" } }, { "value": 2, "label": { "de": "doppelt", "en": "double" } }, { "value": 3, "label": { "de": "dreifach", "en": "triple" } } ] },
+    { "id": "blind", "type": "toggle", "default": false, "label": { "de": "Blind setzen", "en": "Blind stakes" },
+      "help": { "de": "Alle setzen, bevor sie ihre erste Karte sehen.", "en": "Everyone stakes before seeing their first card." } }
+  ],
+  "phrases": [
+    { "id": "gierig", "text": { "de": "Nicht zu gierig werden!", "en": "Don't get greedy!" } },
+    { "id": "eine-noch", "text": { "de": "Eine geht noch!", "en": "One more won't hurt!" } },
+    { "id": "bank-zittert", "text": { "de": "Die Bank zittert schon!", "en": "The bank is trembling!" } }
+  ]
+}

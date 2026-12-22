@@ -53,6 +53,9 @@ export class TableView {
     this.el.append(this.bannerEl);
   }
 
+  /** Wer gibt? Ein Spiel kann das mit view.dealer selbst sagen (null: Schild weglassen). */
+  dealer() { const d = this.view.dealer; return d === undefined ? this.view.table.dealer : d; }
+
   later(fn, ms) { const id = setTimeout(() => { this.timers.delete(id); if (this.el.isConnected) fn(); }, ms); this.timers.add(id); return id; }
 
   /* ------------------------------------------------------------ Aufbau */
@@ -83,7 +86,7 @@ export class TableView {
   /* ------------------------------------------------------------ Aktualisieren */
   update(m) {
     const first = !this.view; const before = this.view;
-    this.me = Math.max(0, m.seat); this.view = m.view; this.legal = m.legal || []; this.deadline = m.deadline || null; this.pending = false; this.selected = null; this.tipCard = null;
+    this.me = Math.max(0, m.seat); this.view = m.view; this.legal = m.legal || []; this.deadline = m.deadline || null; this.pending = false; this.selected = null; if (!this.legal.some((a) => a.id === this.tipCard) || before?.phase !== this.view.phase) this.tipCard = this.tipNote = null;
     const v = this.view; const newRound = !before || before.table.round !== v.table.round || (!!before.result && !v.result);
     if (newRound && before?.table.over) { this.recorded = false; this.match = null; this.record = false; }   // Revanche am selben Tisch
     this.byCard = new Map(); for (const a of this.legal) if (a.card) { if (!this.byCard.has(a.card)) this.byCard.set(a.card, []); this.byCard.get(a.card).push(a); }
@@ -93,7 +96,7 @@ export class TableView {
     this.sub.textContent = v.table.rounds > 1 ? tr(`Runde ${v.table.round} von ${v.table.rounds}`, `Round ${v.table.round} of ${v.table.rounds}`) : '';
     this.lastBtn.hidden = !v.lastTrick;
     this.hintBtn.disabled = !this.myTurn;
-    this.drawInfo(before); this.drawPlates(); this.drawDock(); this.layout(newRound);
+    this.drawInfo(before); this.drawPlates(); this.drawDock(this.tipNote); this.layout(newRound);
     for (const e of m.events || []) this.event(e);
     if (this.myTurn && !(before && before.turns.includes(this.me) && this.wasLegal)) { play('turn'); buzz(12); }
     this.wasLegal = this.legal.length > 0;
@@ -136,7 +139,7 @@ export class TableView {
     p.classList.toggle('active', active); p.classList.toggle('away', s.kind === 'human' && s.online === false);
     const meta = [];
     if (s.kind === 'human' && s.away) meta.push(h('span.tag.blue', tr('KI spielt', 'AI plays'))); else if (s.kind === 'human' && s.online === false) meta.push(h('span.tag.red', tr('nicht verbunden', 'offline')));
-    if (i === this.view.table.dealer) meta.push(h('span.tag.muted', tr('Geber', 'Dealer')));
+    if (i === this.dealer()) meta.push(h('span.tag.muted', tr('Geber', 'Dealer')));
     for (const b of d.badges || []) meta.push(h(`span.tag.${b.tone || 'muted'}`, this.text(b.text)));
     if (d.coins != null) meta.push(this.coins(d.coins));
     if (!d.badges?.length && d.coins == null && d.tricks != null) meta.push(h('span', tr(`${d.tricks} ${d.tricks === 1 ? 'Stich' : 'Stiche'}`, `${d.tricks} ${d.tricks === 1 ? 'trick' : 'tricks'}`)));
@@ -157,7 +160,7 @@ export class TableView {
     }
     const mine = this.view.seats[this.me] || {}; const badges = [];
     if (mine.coins != null) badges.push(this.coins(mine.coins));
-    if (this.me === v.table.dealer) badges.push(h('span.tag.muted', tr('Du gibst', 'You deal')));
+    if (this.me === this.dealer()) badges.push(h('span.tag.muted', tr('Du gibst', 'You deal')));
     for (const b of mine.badges || []) badges.push(h(`span.tag.${b.tone || 'muted'}`, this.text(b.text)));
     if (badges.length) top.push(h('div.row', { style: { gap: '5px', flexWrap: 'wrap', justifyContent: 'center' } }, badges));
     this.promptEl = h(`div.prompt.notch${this.myTurn ? '.mine' : '.wait'}`, note || this.text(v.prompt)); top.push(this.promptEl);
@@ -245,8 +248,8 @@ export class TableView {
       const p = spots.get(z.owner); if (!p) continue;
       if (tight && !z.cards.some((c) => c.face)) continue;
       if (z.kind === 'grid') { this.grid(z, put, cx, plateH + 8 + ch * 0.5, cw, ch, 2); continue; }
-      const open = z.cards.some((c) => c.face); const s = open ? (wide ? 0.62 : 0.5) : wide ? 0.42 : 0.34; const m = z.cards.length;
-      const room = wide ? pw * (open ? 1.5 : 0.95) : (W / (n - 1)) * (open ? 1.35 : 0.92); const step = m > 1 ? Math.min(cw * s * (open ? 0.5 : 0.34), (room - cw * s) / (m - 1)) : 0;
+      const open = z.cards.some((c) => c.face); const s = open ? (wide ? 0.62 : tight ? 0.36 : 0.5) : wide ? 0.42 : 0.34; const m = z.cards.length;
+      const room = wide ? pw * (open ? 1.5 : 0.95) : (W / (n - 1)) * (open && !tight ? 1.35 : 0.92); const step = m > 1 ? Math.min(cw * s * (open ? 0.5 : 0.34), (room - cw * s) / (m - 1)) : 0;
       let x0 = p.x - step * (m - 1) / 2; x0 = clamp(cw * s / 2 + 4, x0, W - cw * s / 2 - 4 - step * (m - 1));
       const y = p.y + plateH + ch * s * 0.42; const second = z.kind !== 'hand' && v.zones.some((o) => o !== z && o.owner === z.owner && o.kind === 'hand' && o.cards.length);
       z.cards.forEach((c, i) => put(c, x0 + i * step, y + (second ? ch * s * 0.9 : 0), (i - (m - 1) / 2) * (open ? 0 : 2.2), s, 2 + i));
@@ -424,9 +427,9 @@ export class TableView {
   /* ------------------------------------------------------------ Hilfen */
   showHint({ action, why }) {
     this.hintBtn.disabled = !this.myTurn; const a = this.legal.find((x) => x.id === action); if (!a) return; this.tipCard = action; play('bonus');
-    const what = a.label ? (a.icon ? suitText(a.label, a.icon) : this.text(a.label)) : packs.cardLabel(a.card); const because = why ? `, ${this.text(why)}` : '';
+    const what = a.label ? (a.icon ? suitText(a.label, a.icon) : this.text(a.label)).trim() : packs.cardLabel(a.card); const because = why ? `, ${this.text(why)}` : '';
     if (a.card) { this.selected = null; this.remark(); }
-    this.drawDock(tr(`Tipp: ${what}${because}`, `Hint: ${what}${because}`));
+    this.tipNote = tr(`Tipp: ${what}${because}`, `Hint: ${what}${because}`); this.drawDock(this.tipNote);
   }
   showLast() {
     const l = this.view.lastTrick; if (!l) return; const s = sheet(tr('Letzter Stich', 'Last trick'));

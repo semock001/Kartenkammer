@@ -448,7 +448,9 @@ export class Runner {
       // Mehrere Schritte desselben Sitzes hintereinander (aufnehmen, drücken, ansagen) laufen zügiger.
       const again = this.lastSeat === seat ? 0.45 : 1;
       this.lastSeat = seat;
-      const wait = Math.max(0, (this.seats[seat].delay ?? 750) * again * this.pace - (Date.now() - started));
+      // Ein bloßes „Weiter“ geht schnell. Bei Karten nicht: Eilige Züge würden verraten, dass es keine Wahl gab.
+      const all = table.legal(seat); const only = all.length === 1 && !all[0].card ? 0.2 : 1;
+      const wait = Math.max(0, (this.seats[seat].delay ?? 750) * again * only * this.pace - (Date.now() - started));
       this.timer = setTimeout(() => {
         if (token !== this.token || this.stopped) return;
         const legal = table.legal(seat);

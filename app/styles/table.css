@@ -46,7 +46,7 @@
 .prompt { max-width: 100%; padding: 5px 14px 7px; font-size: 20px; line-height: 1.15; text-align: center; background: rgba(22, 14, 32, .82); color: #fff; } .prompt.mine { background: var(--brass); color: #2a1608; } .prompt.wait { color: #d9cbe8; }
 .acts { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; max-width: 620px; } .acts .group { flex-basis: 100%; text-align: center; font-size: 18px; color: #fff; } .acts .group span { display: inline-block; padding: 2px 10px 4px; background: rgba(22, 14, 32, .82); }
 .coach { display: flex; align-items: center; gap: 6px; max-width: 560px; padding: 4px 4px 5px 12px; background: rgba(36, 89, 138, .94); color: #fff; font-size: 17px; line-height: 1.2; } .coach button { flex: none; width: 34px; height: 34px; color: #cfe6ff; }
-.acts .btn { min-height: 46px; padding-inline: 13px; font-size: 21px; } .acts.side .btn { min-height: 40px; font-size: 18px; padding-inline: 11px; } .acts.side .group { font-size: 16px; }
+.acts .btn { min-height: 46px; min-width: 54px; padding-inline: 13px; font-size: 21px; } .acts.side .btn { min-height: 40px; font-size: 18px; padding-inline: 11px; } .acts.side .group { font-size: 16px; }
 .shake { animation: shake .28s; } @keyframes shake { 20% { transform: translate(5px, -3px); } 45% { transform: translate(-5px, 2px); } 70% { transform: translate(3px, 2px); } }
 
 .verdict { position: absolute; inset: 0; z-index: 50; display: grid; place-items: center; padding: 10px; background: rgba(16, 8, 26, .6); overflow: auto; }

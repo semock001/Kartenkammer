@@ -279,7 +279,7 @@ export default (kit) => {
       if (state.knocker !== null && !open) facts.push({ label: { de: 'Geklopft', en: 'Knocked' }, seat: state.knocker });
 
       return {
-        phase, prompt, tip, seats, facts,
+        phase, dealer: state.dealer, prompt, tip, seats, facts,
         zones: [
           ...state.hands.map((h, i) => ({ id: `hand${i}`, kind: 'hand', owner: i, cards: i === seat || open ? sorted(h).map((c) => show(c)) : hide(h.length, `h${i}-`) })),
           { id: 'tisch', kind: 'row', label: { de: 'Tisch', en: 'Table' }, cards: phase === 'geber' ? hide(3, 'extra') : state.table.map((c) => show(c)) },
