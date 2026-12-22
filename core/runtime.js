@@ -627,7 +627,7 @@ export class Tutor {
   /** Was der Tisch anzeigt: Text, erwartete Aktionen, Antworten. */
   view() {
     const s = this.step; const kind = this.waits ? 'say' : this.busy ? 'watch' : s.end ? 'end' : s.free ? 'free' : s.ask ? 'ask' : s.do || s.all ? 'do' : s.then ? 'watch' : 'say';
-    const before = this.lesson.steps.slice(0, this.at).findLast((x) => x.say || x.ask); const text = kind === 'watch' ? (s.then && s.say) || before?.say || null : s.say || s.ask || s.free || s.end;
+    const before = this.lesson.steps.slice(0, this.at).findLast((x) => x.say || x.ask); const text = kind === 'watch' ? (s.then && s.say) || s.free || before?.say || null : s.say || s.ask || s.free || s.end;
     return { id: this.lesson.id, at: this.at, count: this.lesson.steps.length, kind, text, note: this.note, back: kind !== 'watch' && this._before() >= 0, expect: kind === 'do' ? this._wanted() : [], mark: (kind === 'watch' ? s.mark || before?.mark : s.mark) || [], answers: kind === 'ask' ? s.answers.map((a) => a.text) : null, answered: this.answered, cover: !!s.cover };
   }
   /** Was noch zu tun ist. Bei Karten, die man auswählt, zählt die echte Auswahl: Das Spiel kann eine Karte auch wieder abwählen. */

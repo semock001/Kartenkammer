@@ -54,7 +54,7 @@ export function layoutTableau(t, deal) {
     } else z.cards.forEach((c, i) => put(c, i, x, y, i === n - 1 && z.count > n ? { cnt: z.badge || z.count } : null));
     t.zoneBox.set(z.id, { x, y: (y + end.y) / 2, w: cw, h: ch + end.y - y, end });
     if (z.empty !== undefined) {
-      const e = z.empty || {}; const slot = h('span.slot', { style: { left: `${x}px`, top: `${y}px` }, 'aria-hidden': 'true' }, e.icon ? suitIcon(e.icon) : e.text ? h('b', t.text(e.text)) : null);
+      const e = z.empty || {}; const slot = h(`span.slot${t.lesson && t.pointed.has(z.id) ? '.point' : ''}`, { style: { left: `${x}px`, top: `${y}px` }, 'aria-hidden': 'true' }, e.icon ? suitIcon(e.icon) : e.text ? h('b', t.text(e.text)) : null);
       t.labels.push(slot); t.layer.prepend(slot);
     }
   }

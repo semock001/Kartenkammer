@@ -123,3 +123,4 @@ button.fact.rules { border: 0; font: inherit; cursor: pointer; background: var(-
 .pot { position: absolute; transform: translate(-50%, 0); display: flex; align-items: center; gap: 8px; padding: 3px 12px 5px 8px; background: rgba(16, 8, 26, .72); color: var(--brass); pointer-events: none; } .pot b { font: 26px/1 var(--head); } .pot .pile img { width: 24px; height: 24px; }
 .scale { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; width: min(460px, 100%); } .scale .range { flex: 1 1 110px; min-width: 90px; } .scale .step { min-width: 44px; padding-inline: 0; } .scale .marks { display: flex; gap: 5px; flex: 0 0 auto; } .scale .marks .btn { min-height: 40px; font-size: 17px; padding-inline: 9px; } .scale .marks .btn.on { box-shadow: inset 0 0 0 3px var(--brass); }
 .acts.side .scale { width: 210px; }
+.slot.point { box-shadow: inset 0 0 0 4px #5fb4ff; }

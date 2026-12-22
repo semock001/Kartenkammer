@@ -97,6 +97,7 @@ export class TableView {
     if (newRound && before?.table.over) { this.recorded = false; this.match = null; this.record = false; }   // Revanche am selben Tisch
     this.plain = !!v.table.help && v.table.help.mode !== 'aktiv'; if (this.plain) this.tipCard = this.tipNote = null; this.felt.classList.toggle('nohelp', this.plain); this.trials = new Map((v.tries || []).filter((a) => a.id[0] === '?').map((a) => [a.card, a]));   // ohne Spielhilfe sieht Erlaubtes und Unerlaubtes gleich aus
     if (this.plain) this.legal = this.legal.filter((a) => !a.assist);
+    if (this.lesson && this.lesson.kind !== 'free') this.legal = this.legal.filter((a) => !a.confirm || this.wanted.has(a.id));   // Aufgeben und Neu geben gehören nicht in geführte Schritte
     this.byCard = new Map(); for (const a of this.legal) if (a.card) { if (!this.byCard.has(a.card)) this.byCard.set(a.card, []); this.byCard.get(a.card).push(a); }
     this.myTurn = v.turns.includes(this.me) && this.legal.length > 0;
     if (newRound && !v.result) { this.verdict?.remove(); this.verdict = null; this.lastCount = null; }
@@ -114,7 +115,7 @@ export class TableView {
     const icon = (v.facts || []).find((f) => f.icon)?.icon; theme(icon || 'filz');
     if (first && !v.result && !(v.table.moves > 0)) this.later(() => this.quip('start', null, 1), 900);
     if (first && this.session.kind !== 'local') { const odd = deviations(this.manifest, v.table.options); const { help } = this.session.lobby; const list = [...(help && help !== 'frei' ? [tr(`Spielhilfe ${helpName(help)}`, `game help ${helpName(help)}`)] : []), ...odd.map(ruleWord)]; if (list.length) toast(tr(`An diesem Tisch gilt: ${list.join(', ')}`, `At this table: ${list.join(', ')}`)); }   // am Online-Tisch soll niemand von Hausregeln überrascht werden
-    if (this.lesson) { if (this.lesson.kind === 'end' && !this.verdict) { this.verdict = h('div'); this.later(() => lessonEnd(this), 500); } if (this.keyboard && this.lesson.kind === 'say') this.later(() => this.el.querySelector('.teacher .onward')?.focus({ preventScroll: true }), 60); } else if (v.result && !this.verdict) { this.verdict = h('div'); const at = this.view; this.later(() => { if (this.view === at || this.view.result) this.showVerdict(); }, before && !before.result ? (v.board && v.result.winners?.length && settings.motion ? 3900 : ((m.events || []).some((e) => e.type === 'say') ? 1700 : 700) * clamp(0.4, settings.pace, 2)) : 0); }   // erst lesen lassen, was gesagt wurde
+    if (this.lesson) { if (this.lesson.kind === 'end' && !this.verdict) { this.verdict = h('div'); this.later(() => lessonEnd(this), v.board && v.result?.winners?.length && settings.motion ? 3900 : 500); } if (this.keyboard && this.lesson.kind === 'say') this.later(() => this.el.querySelector('.teacher .onward')?.focus({ preventScroll: true }), 60); } else if (v.result && !this.verdict) { this.verdict = h('div'); const at = this.view; this.later(() => { if (this.view === at || this.view.result) this.showVerdict(); }, before && !before.result ? (v.board && v.result.winners?.length && settings.motion ? 3900 : ((m.events || []).some((e) => e.type === 'say') ? 1700 : 700) * clamp(0.4, settings.pace, 2)) : 0); }   // erst lesen lassen, was gesagt wurde
     this.announce(before); this.banner();
   }
 
