@@ -96,6 +96,7 @@ export class TableView {
     this.sub.textContent = v.table.rounds > 1 ? tr(`Runde ${v.table.round} von ${v.table.rounds}`, `Round ${v.table.round} of ${v.table.rounds}`) : '';
     this.lastBtn.hidden = !v.lastTrick;
     this.hintBtn.disabled = !this.myTurn;
+    this.redeal = (m.events || []).some((e) => e.type === 'deal');
     this.drawInfo(before); this.drawPlates(); this.drawDock(this.tipNote); this.layout(newRound);
     for (const e of m.events || []) this.event(e);
     if (this.myTurn && !(before && before.turns.includes(this.me) && this.wasLegal)) { play('turn'); buzz(12); }
@@ -328,7 +329,7 @@ export class TableView {
           if (deal) k.el.style.transitionDelay = `${Math.min(900, order++ * 26)}ms`;
         }
       } else if (k.el.style.transitionDelay) k.el.style.transitionDelay = '';
-      const news = !deal && w.c.face != null && z.owner == null && z.kind === 'row' && k.owner !== this.me && !this.view.result && (k.zone !== z.id || k.face == null) && this.view.table.moves > 0;
+      const news = !deal && !this.redeal && w.c.face != null && z.owner == null && z.kind === 'row' && k.owner !== this.me && !this.view.result && (k.zone !== z.id || k.face == null) && this.view.table.moves > 0;
       if (news) { k.el.classList.remove('news'); void k.el.offsetWidth; k.el.classList.add('news'); setTimeout(() => k.el.classList.remove('news'), 1500); }
       k.id = id; k.zone = z.id; k.owner = z.owner; k.slot = w.c.slot;
       if (k.face !== w.c.face) this.paint(k, w.c.face);

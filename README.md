@@ -8,6 +8,10 @@ Klassische Kartenspiele im Bücherregal. Zieh ein Buch heraus, lies die Regeln u
 
 ## Ausprobieren
 
+Ohne Installation, gegen Computergegner: **https://semock001.github.io/Kartenkammer/**
+
+Mit eigenem Server, auch für Online-Partien:
+
 ```
 git clone https://github.com/semock001/Kartenkammer
 cd Kartenkammer
