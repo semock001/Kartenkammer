@@ -1210,7 +1210,7 @@ export default (kit) => {
       return { de: 'Bedienen heißt: dieselbe Farbe legen. Die Reihenfolge ist Ass, Zehn, König, Dame, Neun.', en: 'You must follow suit. The order is ace, ten, king, queen, nine.' };
     }
     if (seat === declarer && state.ann.spitze && state.hands[seat].includes(lowTrump(game))) return { de: `Zieh alle Trümpfe und heb ${lowName(game).de} für den letzten Stich auf.`, en: `Draw all the trumps and keep the ${lowName(game).en} for the last trick.` };
-    if (seat === declarer && state.eyes[seat] + skatEyes(state) > 60 && !state.ann.schneider) return { de: 'Mit über 60 Augen hast du schon gewonnen. Ab 90 zählt es als Schneider.', en: 'With more than 60 card points you have already won. From 90 it counts as Schneider.' };
+    if (seat === declarer && state.eyes[seat] + (state.hand ? 0 : skatEyes(state)) > 60 && !state.ann.schneider) return { de: 'Mit über 60 Augen hast du schon gewonnen. Ab 90 zählt es als Schneider.', en: 'With more than 60 card points you have already won. From 90 it counts as Schneider.' };
     if (seat === declarer) return { de: 'Spiel hohe Trümpfe aus, damit die anderen ihre verlieren. Du brauchst 61 Augen.', en: 'Lead high trumps so the others lose theirs. You need 61 card points.' };
     return { de: 'Ihr spielt zu zweit gegen den Alleinspieler. 60 Augen reichen euch.', en: 'The two of you play against the declarer. 60 card points are enough.' };
   }
