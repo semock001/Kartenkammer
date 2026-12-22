@@ -1,7 +1,7 @@
 /* Offene Tische filtern: nach Spiel, Plätzen, Spielhilfe und einzelnen Hausregeln. */
 import { h, fill } from '../dom.js';
 import { tr, tx } from '../i18n.js';
-import { defaultOptions, playerCounts } from '../../core/runtime.js';
+import { defaultOptions, optionOpen, playerCounts } from '../../core/runtime.js';
 import { btn, chips, field, helpName, sheet, toggle } from './common.js';
 
 export const emptyFilter = (game = '') => ({ game, seats: 0, help: '', free: false, open: false, usual: false, rules: {} });
@@ -33,14 +33,18 @@ export function openFilter(games, start, count, done) {
     const rule = (o) => {
       if (o.type === 'number' || o.once) return null;
       const list = o.type === 'toggle' ? [{ value: true, label: tr('an', 'on') }, { value: false, label: tr('aus', 'off') }] : o.choices.map((c) => ({ value: c.value, label: tx(c.label) }));
-      return field(tx(o.label), chips([any, ...list], o.id in f.rules ? f.rules[o.id] : '', (v) => { if (v === '') delete f.rules[o.id]; else f.rules[o.id] = v; changed(); }, tx(o.label)));
+      const pick = chips([any, ...list], o.id in f.rules ? f.rules[o.id] : '', (v) => { if (v === '') delete f.rules[o.id]; else f.rules[o.id] = v; reveal(); changed(); }, tx(o.label));
+      return o.type === 'toggle' ? h('div.rule-row', h('span', tx(o.label)), pick) : field(tx(o.label), pick);
     };
+    /** Nach Gruppen geordnet. Was an einer anderen Regel hängt, erscheint erst, wenn nach dieser gesucht wird. */
+    const rows = []; const reveal = () => { const values = { ...defaultOptions(m), ...f.rules }; for (const r of rows) { const on = optionOpen(r.o, values); r.el.hidden = !on; if (!on) delete f.rules[r.o.id]; } };
+    const rules = () => { let group = null; const out = []; for (const o of m.options) { const el = rule(o); if (!el) continue; const g = o.group ? tx(o.group) : null; if (g && g !== group) out.push(h('h4.group-t', g)); group = g; rows.push({ o, el }); out.push(el); } reveal(); return out; };
     fill(s.body, field(tr('Spiel', 'Game'), gameSelect(games, f.game, (v) => { f.game = v; f.rules = {}; draw(); })),
       field(tr('Plätze am Tisch', 'Seats at the table'), chips([any, ...seats.map((n) => ({ value: n, label: String(n) }))], f.seats || '', (v) => { f.seats = v || 0; changed(); }, tr('Plätze am Tisch', 'Seats at the table'))),
       field(tr('Spielhilfe', 'Game help'), chips([any, ...['frei', 'aktiv', 'aus', 'faul'].map((x) => ({ value: x, label: helpName(x) }))], f.help, (v) => { f.help = v; changed(); }, tr('Spielhilfe', 'Game help'))),
       toggle(tr('Nur mit freiem Platz', 'Only with a free seat'), f.free, (v) => { f.free = v; changed(); }), toggle(tr('Nur ohne Passwort', 'Only without a password'), f.open, (v) => { f.open = v; changed(); }),
       toggle(tr('Nur übliche Regeln', 'Usual rules only'), f.usual, (v) => { f.usual = v; if (v) f.rules = {}; draw(); }),
-      !f.usual && h('h3.section-t', tr('Hausregeln', 'House rules')), !f.usual && (m ? (m.options?.length ? m.options.map(rule) : h('p.note', tr('Dieses Spiel hat keine einstellbaren Regeln.', 'This game has no adjustable rules.'))) : h('p.note', tr('Wähl oben ein Spiel, dann kannst du nach seinen Hausregeln filtern.', 'Pick a game above to filter by its house rules.'))));
+      !f.usual && h('h3.section-t', tr('Hausregeln', 'House rules')), !f.usual && (m ? (m.options?.length ? rules() : h('p.note', tr('Dieses Spiel hat keine einstellbaren Regeln.', 'This game has no adjustable rules.'))) : h('p.note', tr('Wähl oben ein Spiel, dann kannst du nach seinen Hausregeln filtern.', 'Pick a game above to filter by its house rules.'))));
     changed();
   };
   draw(); s.footer(btn(tr('Zurücksetzen', 'Reset'), () => { Object.assign(f, emptyFilter(f.game)); draw(); }, 'muted'), show);

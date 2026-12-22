@@ -18,3 +18,7 @@
 .lessons { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; } .lesson { width: 100%; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; text-align: left; padding: 10px 12px; background: var(--plum-2); color: inherit; border: 0; font: inherit; cursor: pointer; } .lesson:hover, .lesson:focus-visible { background: var(--plum-3); } .lesson.next { box-shadow: inset 0 0 0 3px var(--brass); }
 .lesson .nr { font: 32px/1 var(--head); color: var(--brass); text-align: center; } .lesson.done .nr { color: var(--mint); } .lesson .name { display: block; font-size: 22px; line-height: 1.1; } .lesson .about { display: block; font-size: 17px; line-height: 1.2; color: var(--muted); } .lesson .state { font-size: 16px; color: var(--muted); white-space: nowrap; }
 @media (max-width: 420px) { .lesson { grid-template-columns: 30px minmax(0, 1fr); padding: 9px 10px; } .lesson .state { grid-column: 2; } }
+
+/* Tische filtern: eine Zeile je Regel */
+.rule-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; font-size: 19px; line-height: 1.15; } .rule-row[hidden] { display: none; } .rule-row .chips { flex-wrap: nowrap; gap: 4px; } .rule-row .chip { min-height: 38px; padding-inline: 11px; font-size: 18px; } .group-t { margin: 6px 0 -4px; font: 400 21px/1.1 var(--head); color: var(--brass); }
+.rules-form { margin-top: 14px; }
