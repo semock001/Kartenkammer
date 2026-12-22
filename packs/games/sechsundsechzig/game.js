@@ -20,7 +20,7 @@ export default (kit) => {
     sechsundsechzig: { size: 6, low: '9', last: 10, late: false, needTrick: true, fixed: false, winnerDeals: true,
       words: { shut: { de: 'Decken', en: 'Close the stock' }, shutSay: { de: 'Ich decke!', en: 'I close!' }, isShut: { de: 'gedeckt', en: 'closed' }, swapSay: { de: 'Den Trumpf raube ich', en: 'I take that trump' } } },
   };
-  const low = { de: (s) => ({ J: 'Trumpf-Bube', 9: 'Trumpf-Neun' }[s]), en: (s) => ({ J: 'jack of trumps', 9: 'nine of trumps' }[s]) };
+  const low = { de: (s) => ({ J: 'Trumpf-Buben', 9: 'Trumpf-Neun' }[s]), en: (s) => ({ J: 'jack of trumps', 9: 'nine of trumps' }[s]) };   // im Akkusativ: „den Trumpf-Buben tauschen“
 
   /* ------------------------------------------------------------ Regeln */
   const strict = (state) => !!state.closed || !state.talon.length;               // Bedienen und Stechen ist Pflicht
@@ -58,13 +58,13 @@ export default (kit) => {
 
   function finish(state, winner, why) {
     let pay = 0;
-    if (why === 'falsch') pay = state.tricks[winner] ? 2 : 3;
+    if (why === 'falsch') pay = state.closed?.seat === 1 - winner ? failed(state) : state.tricks[winner] ? 2 : 3;
     else if (winner !== null) pay = state.closed && winner !== state.closed.seat ? failed(state) : why === 'letzter' ? 1 : worth(state, winner);
     state.end = { winner, why, pay }; state.phase = 'ende'; state.turn = null;
   }
   /** Alle Karten sind gespielt, und niemand hat 66 gemeldet. */
   function playedOut(state, winner) {
-    if (state.closed) { finish(state, 1 - state.closed.seat, 'gescheitert'); return; }
+    if (state.closed) { finish(state, 1 - state.closed.seat, points(state, state.closed.seat) >= GOAL ? 'vergessen' : 'gescheitert'); return; }
     if (!state.rules.last) { finish(state, winner, 'letzter'); return; }
     const [a, b] = [points(state, 0), points(state, 1)]; finish(state, a === b ? null : a > b ? 0 : 1, a === b ? 'gleich' : 'mehr');
   }
@@ -82,7 +82,7 @@ export default (kit) => {
   function collect(state, ctx) {
     const [a, b] = state.trick; const winner = beats(state, b.card, a.card) ? b.seat : a.seat; const gain = eyes(a.card) + eyes(b.card);
     state.eyes[winner] += gain; state.tricks[winner] += 1; state.last = { winner, cards: state.trick }; state.trick = []; state.turn = winner;
-    ctx.emit({ type: 'trick', seat: winner, value: gain });
+    ctx.emit({ type: 'trick', seat: winner, value: state.self ? 0 : gain });                       // wer selbst zählt, sieht keine Augen
     const out = !state.hands[0].length && !state.hands[1].length;
     if (out && !state.closed && state.rules.last) { state.eyes[winner] += state.rules.last; ctx.emit({ type: 'bonus', seat: winner, text: { de: `Letzter Stich +${state.rules.last}`, en: `Last trick +${state.rules.last}` } }); }
     if (!state.self && points(state, winner) >= GOAL) { finish(state, winner, 'genug'); ctx.emit({ type: 'say', seat: winner, sound: 'done', text: { de: 'Danke, genug!', en: 'That is enough!' } }); return; }
@@ -121,7 +121,7 @@ export default (kit) => {
     const hand = state.hands[seat]; const { rules } = state;
     if (state.phase === 'paar') return { de: 'Das Paar zählt nur, wenn du schon einen Stich hast. Meldest du zu früh, bekommt dein Gegner Punkte.', en: 'The pair only counts once you have a trick. If you call too early, your opponent scores.' };
     if (!state.trick.length) {
-      if (canSwap(state, seat)) return { de: `Den ${low.de(rules.low).replace('Trumpf-Neun', 'niedrigsten Trumpf')} darfst du gegen die offene Karte tauschen. Das lohnt sich fast immer.`, en: `You may swap your ${low.en(rules.low)} for the open card. That is almost always worth it.` };
+      if (canSwap(state, seat)) return { de: `${rules.low === 'J' ? 'Den' : 'Die'} ${low.de(rules.low)} darfst du gegen die offene Karte tauschen. Das lohnt sich fast immer.`, en: `You may swap your ${low.en(rules.low)} for the open card. That is almost always worth it.` };
       if (hand.some((c) => pairValue(state, seat, c))) return { de: 'König und Dame einer Farbe: Spiel eine davon aus und du bekommst 20 Augen, in Trumpf 40.', en: 'King and queen of a suit: lead one of them for 20 points, or 40 in trumps.' };
       if (state.closed) return { de: 'Niemand zieht mehr nach. Spiel zuerst, was sicher sticht.', en: 'Nobody draws any more. First play what is sure to win.' };
       if (!state.talon.length) return { de: 'Der Talon ist leer. Ab jetzt muss jeder bedienen und stechen, wenn er kann.', en: 'The stock is empty. From now on everyone must follow suit and win if they can.' };
@@ -136,7 +136,7 @@ export default (kit) => {
 
   return {
     /* Für ai.js: die KI rechnet mit denselben Werten. */
-    GOAL, points, canSwap,
+    GOAL, points, canSwap, pairValue,
 
     setup(ctx) {
       const cards = kit.shuffle(kit.buildDeck(ctx.manifest.deck), ctx.rng); const first = 1 - ctx.dealer;
@@ -166,9 +166,9 @@ export default (kit) => {
       const call = { id: 'melden', label: { de: '66 melden', en: 'Call 66' }, tone: 'gold' };
       if (state.phase === 'paar') return [{ id: 'weiter', label: { de: 'Weiterspielen', en: 'Play on' }, tone: 'blue' }, ...(canCall(state, seat) ? [call] : [])];
       const list = playable(state, seat).map((card) => ({ id: `play:${card}`, card }));
-      if (canSwap(state, seat)) list.push({ id: 'tauschen', label: { de: `${low.de(state.rules.low)} tauschen`, en: `Swap the ${low.en(state.rules.low)}` }, tone: 'gold' });
+      if (canSwap(state, seat)) list.push({ id: 'tauschen', drop: { card: `${state.trump}${state.rules.low}.0`, zone: 'talon' }, label: { de: `${low.de(state.rules.low)} tauschen`, en: `Swap the ${low.en(state.rules.low)}` }, tone: 'gold' });
       if (canCall(state, seat)) list.push(call);
-      if (canShut(state, seat)) list.push({ id: 'zu', label: state.rules.words.shut, tone: 'muted', quiet: true, confirm: { de: 'Niemand zieht mehr nach, und ab jetzt muss jeder bedienen und stechen. Schaffst du die 66 nicht, bekommt dein Gegner zwei oder drei Punkte.', en: 'Nobody draws any more, and from now on everyone must follow suit and win if they can. If you do not reach 66, your opponent scores two or three points.' } });
+      if (canShut(state, seat)) list.push({ id: 'zu', label: state.rules.words.shut, tone: 'muted', quiet: true, confirm: { de: 'Niemand zieht mehr nach, und ab jetzt muss jeder bedienen und stechen. Schaffst du die 66 nicht, bekommt dein Gegner ' + (state.tricks[1 - seat] ? '2 Punkte.' : '3 Punkte, weil er noch keinen Stich hat.'), en: 'Nobody draws any more, and from now on everyone must follow suit and win if they can. If you do not reach 66, your opponent scores ' + (state.tricks[1 - seat] ? '2 game points.' : '3 game points, because they have no trick yet.') } });
       return list;
     },
 
@@ -195,8 +195,8 @@ export default (kit) => {
       if (value) {
         state.bonus[seat] += value; state.said.push({ seat, suit: suit(card), value }); if (!state.known[seat].includes(other)) state.known[seat].push(other);
         ctx.emit({ type: 'say', sound: 'pair', seat, text: { de: `${value} in ${suitWord(suit(card)).de}!`, en: `${value} in ${suitWord(suit(card)).en.toLowerCase()}!` } });
-        if (state.self) { state.phase = 'paar'; return; }
-        if (points(state, seat) >= GOAL) { finish(state, seat, 'genug'); return; }
+        if (state.self && state.tricks[seat]) { state.phase = 'paar'; return; }
+        if (!state.self && points(state, seat) >= GOAL) { finish(state, seat, 'genug'); state.end.pair = { value, suit: suit(card) }; return; }
       }
       state.turn = 1 - seat;
     },
@@ -211,8 +211,13 @@ export default (kit) => {
       const value = pairValue(state, seat, card);
       if (value) return points(state, seat) + value >= GOAL && state.tricks[seat] ? { de: 'das Paar bringt dich über 66', en: 'the pair takes you past 66' } : { de: `das Paar bringt ${value} Augen`, en: `the pair is worth ${value} points` };
       if (!state.trick.length) {
+        // Ungesehen sind Gegnerhand und Talon zusammen, das kann sich jeder ausrechnen. Bei leerem Talon ist es genau die Gegnerhand.
+        const out = [...state.hands[1 - seat], ...state.talon.slice(1)]; const over = out.filter((c) => suit(c) === suit(card) && beats(state, c, card)); const trumps = out.filter((c) => suit(c) === state.trump); const same = out.some((c) => suit(c) === suit(card)); const open = !state.talon.length;
+        const sure = !over.length && (suit(card) === state.trump || !trumps.length || (open && same)); const lost = open && (over.length || (!same && trumps.length > 0 && suit(card) !== state.trump));
+        if (sure) return { de: 'das ist ein sicherer Stich', en: 'that is a sure trick' };
+        if (lost) return eyes(card) < 5 ? { de: 'mehr als diese kleine Karte verlierst du dabei nicht', en: 'you lose no more than this small card' } : { de: 'den Stich gibst du ohnehin ab', en: 'you will lose this trick anyway' };
         if (suit(card) === state.trump) return strict(state) ? { de: 'so verliert dein Gegner Trumpf', en: 'your opponent loses trumps this way' } : { de: 'der Trumpf ist hier gut angelegt', en: 'the trump is well spent here' };
-        return eyes(card) >= 10 ? { de: 'die Karte sticht jetzt am ehesten', en: 'this is the best moment for that card' } : { de: 'damit gibst du wenig preis', en: 'this gives little away' };
+        return eyes(card) >= 10 ? { de: 'so kommt sie am ehesten durch', en: 'this is its best chance to win' } : { de: 'damit gibst du wenig preis', en: 'this gives little away' };
       }
       const lead = state.trick[0].card; const sum = eyes(card) + eyes(lead);
       if (beats(state, card, lead)) return { de: `damit holst du ${sum} Augen`, en: `this wins ${sum} points` };
@@ -230,17 +235,17 @@ export default (kit) => {
       zones.push({ id: 'trick', kind: 'trick', cards: state.trick.map((x) => show(x.card, { by: x.seat })) });
       const open = !state.self || over;
       const badges = (s) => [
-        ...(closed?.seat === s ? [{ text: { de: `hat ${rules.words.isShut.de}`, en: 'closed' }, tone: 'red' }] : []),
+        ...(closed?.seat === s ? [{ text: rules.words.isShut, tone: 'red' }] : []),
         ...state.said.filter((x) => x.seat === s).map((x) => ({ text: String(x.value), icon: x.suit, tone: 'gold' })),
       ];
       const facts = [{ label: { de: 'Trumpf', en: 'Trumps' }, value: suitWord(trump), icon: trump }];
-      if (n && !closed) facts.push({ label: { de: 'Talon', en: 'Stock' }, value: { de: `${n} Karten`, en: `${n} cards` } });
+      if (seat >= 0 && !over) facts.push({ label: { de: 'Stiche', en: 'Tricks' }, value: `${state.tricks[seat]} : ${state.tricks[1 - seat]}` });      // ohne Stich kostet es drei Punkte
       if (open && seat >= 0 && !over && !state.tricks[seat] && state.bonus[seat]) facts.push({ label: { de: 'Zählt ab dem ersten Stich', en: 'Counts after your first trick' }, value: String(state.bonus[seat]) });
       return {
         phase, prompt: prompt(state, seat), tip: mine ? tip(state, seat) : null, dealer: state.dealer,
         seats: [0, 1].map((s) => ({ cards: state.hands[s].length, tricks: state.tricks[s], badges: badges(s) })),
         zones, facts,
-        meters: open ? [0, 1].map((s) => ({ label: { de: 'Augen', en: 'Points' }, value: points(state, s), max: GOAL, seat: s })) : null,
+        meters: open ? [0, 1].map((s) => ({ label: { de: 'Augen', en: 'Points' }, value: points(state, s), max: GOAL, goal: 33, seat: s })) : null,
         lastTrick: state.last && { winner: state.last.winner, cards: state.last.cards.map((x) => show(x.card, { by: x.seat })) },
       };
     },
@@ -250,19 +255,19 @@ export default (kit) => {
       const { winner, why, pay } = state.end; const { closed, rules } = state; const p = [0, 0]; if (winner !== null) p[winner] = pay;
       const w = `{s${winner}}`; const loser = winner === null ? null : 1 - winner; const l = `{s${loser}}`;
       const title = {
-        genug: { de: `66 geschafft: ${w}`, en: `Reached 66: ${w}` }, letzter: { de: `Letzter Stich: ${w}`, en: `Last trick: ${w}` }, mehr: { de: `Mehr Augen: ${w}`, en: `More points: ${w}` },
-        gescheitert: { de: `${rules.words.isShut.de[0].toUpperCase()}${rules.words.isShut.de.slice(1)} und die 66 verfehlt: ${l}`, en: `Closed and missed 66: ${l}` }, falsch: { de: `Zu früh gemeldet: ${l}`, en: `Called too early: ${l}` }, gleich: { de: 'Gleichstand', en: 'A draw' },
+        genug: state.end.pair ? { de: `66 geschafft mit ${state.end.pair.value} in ${suitWord(state.end.pair.suit).de}: ${w}`, en: `Reached 66 with ${state.end.pair.value} in ${suitWord(state.end.pair.suit).en.toLowerCase()}: ${w}` } : { de: `66 geschafft: ${w}`, en: `Reached 66: ${w}` }, letzter: { de: `Letzter Stich: ${w}`, en: `Last trick: ${w}` }, mehr: { de: `Mehr Augen: ${w}`, en: `More points: ${w}` },
+        gescheitert: { de: `${rules.words.isShut.de[0].toUpperCase()}${rules.words.isShut.de.slice(1)} und die 66 verfehlt: ${l}`, en: `Closed and missed 66: ${l}` }, vergessen: { de: `66 nicht gemeldet: ${l}`, en: `Did not call 66: ${l}` }, falsch: { de: `Zu früh gemeldet: ${l}`, en: `Called too early: ${l}` }, gleich: { de: 'Gleichstand', en: 'A draw' },
       }[why];
-      const lines = [0, 1].map((s) => ({ label: `{s${s}}`, value: { de: `${points(state, s)} Augen`, en: `${points(state, s)} points` } }));
+      const lines = [0, 1].map((s) => ({ label: `{s${s}}`, value: { de: `${points(state, s)} Augen`, en: `${points(state, s)} card points` } }));
       if (winner !== null) {
         const lost = closed && winner !== closed.seat; const at = closed && rules.fixed && !lost ? { de: ' beim Zudrehen', en: ' when the stock was closed' } : { de: '', en: '' };
         const reason = why === 'falsch' ? { de: 'Falsch gemeldet', en: 'Wrong call' } : lost ? { de: `${l} hatte ${rules.words.isShut.de}${pay === 3 ? ', bevor der andere einen Stich hatte' : ''}`, en: `${l} had closed${pay === 3 ? ' before the other side had a trick' : ''}` }
-          : pay === 3 ? { de: `Gegner ohne Stich${at.de}`, en: `Opponent without a trick${at.en}` } : pay === 2 ? { de: `Gegner unter 33${at.de}`, en: `Opponent below 33${at.en}` } : { de: 'Einfacher Sieg', en: 'Plain win' };
-        lines.push({ label: reason, value: { de: `+${pay} ${pay === 1 ? 'Punkt' : 'Punkte'}`, en: `+${pay} ${pay === 1 ? 'point' : 'points'}` } });
+          : pay === 3 ? { de: `Ohne Stich${at.de}: ${l}`, en: `Without a trick${at.en}: ${l}` } : pay === 2 ? { de: `Unter 33${at.de}: ${l}`, en: `Below 33${at.en}: ${l}` } : { de: 'Einfacher Sieg', en: 'Plain win' };
+        lines.push({ label: reason, value: { de: `+${pay} ${pay === 1 ? 'Punkt' : 'Punkte'}`, en: `+${pay} game ${pay === 1 ? 'point' : 'points'}` } });
       }
       const sum = state.sum.map((x, i) => x + p[i]); const notes = [];
       if (why === 'gleich') notes.push({ de: 'Beide haben gleich viele Augen. Niemand bekommt einen Punkt, und es wird noch einmal gegeben.', en: 'Both have the same number of points. Nobody scores, and the cards are dealt again.' });
-      if (winner !== null && sum[winner] >= state.goal && sum[loser] === 0 && state.goal >= 7) notes.push(rules.low === 'J' ? { de: 'Schneiderbummerl: Der Gegner hat keinen einzigen Punkt. Das zählt unter Schnapsern doppelt.', en: 'Schneiderbummerl: the opponent did not score a single point. Among Schnapsen players that counts twice.' } : { de: 'Zu null gewonnen!', en: 'Won to nil!' });
+      if (winner !== null && sum[winner] >= state.goal && sum[loser] === 0 && state.goal >= 7) notes.push(rules.low === 'J' ? { de: `Schneiderbummerl, kein einziger Punkt: ${l}. Unter Schnapsern zählt das doppelt.`, en: `Schneiderbummerl, not a single point: ${l}. Among Schnapsen players that counts twice.` } : { de: 'Zu null gewonnen!', en: 'Won to nil!' });
       return {
         points: p, winners: winner === null ? [] : [winner], ...(winner === null ? { aside: [0, 1] } : {}), title, lines, notes,
         ...(rules.winnerDeals ? { nextDealer: winner ?? state.dealer } : {}),

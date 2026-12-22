@@ -2,31 +2,31 @@ Schnapsen needs only 20 cards and still punishes almost every mistake. In Austri
 
 ## Goal
 
-Be the first to reach **66 points** in a round. That earns one to three game points. The first to seven game points wins the **Bummerl**.
+Be the first to reach **66 points** in a round. That earns one to three game points. The first to seven game points wins the match, and the loser is given a **Bummerl**.
 
 ## The cards
 
 From high to low: ace 11 points, ten 10, king 4, queen 3, jack 2. So the ten beats the king.
 
-Each player gets five cards. One card is turned up and sets the trump suit. The rest lie on top of it as the **stock**.
+Each player gets five cards. One card is turned up and sets the trump suit. The rest lie on top of it as the **stock**. The deal alternates.
 
 ## How it goes
 
-- One player leads a card, the other adds one. The higher card of the same suit wins, and a **trump** beats everything else.
-- While the stock is open you may play anything. After each trick both draw a card, the winner first. The winner also leads next.
+- Whoever did not deal leads a card, and the other player adds one. The higher card of the same suit wins, and a **trump** beats everything else.
+- While the stock is open you may play anything. After each trick both draw a card, the winner first. The winner also leads next. The open trump card is drawn last and goes to the loser of that trick.
 - Once the stock is empty it gets strict: you must **follow suit** and win the trick if you can. Without that suit you must play a trump. Only then may you play anything.
 
 ## 20 and 40
 
-If you hold the king and queen of a suit, lead one of them. That is worth **20** points, or **40** in trumps. The points count as soon as you have a trick.
+If you hold the king and queen of a suit, lead one of them. That is worth **20** points, or **40** in trumps. The points count as soon as you have a trick. This still works once the stock is empty or closed.
 
 ## Swapping the trump
 
-With the **jack of trumps** you may take the open trump card when it is your lead and the stock is still open.
+With the **jack of trumps** you may take the open trump card when it is your lead and the stock is still open. You can also simply drag it onto the stock.
 
 ## Closing
 
-When it is your lead you may **close** the stock. Nobody draws any more, and the strict rules apply at once. In return you must reach 66. If you fail, your opponent scores two points, or three if they had no trick when you closed.
+When it is your lead you may **close** the stock, even with only two cards left in it. Nobody draws any more, and the strict rules apply at once. In return you must reach 66. If you fail, your opponent scores two points, or three if they had no trick when you closed.
 
 ## Scoring
 

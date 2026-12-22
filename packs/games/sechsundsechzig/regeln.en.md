@@ -12,8 +12,8 @@ Each player gets six cards. One card is turned up and sets the trump suit. The r
 
 ## How it goes
 
-- One player leads a card, the other adds one. The higher card of the same suit wins, and a **trump** beats everything else.
-- While the stock is open you may play anything. After each trick both draw a card, the winner first. The winner also leads next.
+- Whoever did not deal leads a card, and the other player adds one. The higher card of the same suit wins, and a **trump** beats everything else.
+- While the stock is open you may play anything. After each trick both draw a card, the winner first. The winner also leads next. The open trump card is drawn last and goes to the loser of that trick.
 - Once the stock is empty it gets strict: you must **follow suit** and win the trick if you can. Without that suit you must play a trump. Only then may you play anything.
 - The last trick is worth **10 points** extra, unless the stock was closed.
 
@@ -21,9 +21,9 @@ Each player gets six cards. One card is turned up and sets the trump suit. The r
 
 If you hold the king and queen of a suit, lead one of them. That is worth **20** points, or **40** in trumps. The points count as soon as you have a trick. Once the stock is empty or closed, pairs no longer count. Only the player who closes may still start with one.
 
-## Taking the trump
+## Swapping the trump
 
-With the **nine of trumps** you may take the open trump card when it is your lead, the stock is still open and you already have a trick.
+With the **nine of trumps** you may take the open trump card when it is your lead, the stock is still open and you already have a trick. You can also simply drag it onto the stock.
 
 ## Closing
 
@@ -35,7 +35,7 @@ When it is your lead you may **close** the stock. Nobody draws any more, and the
 - **2 points** if they have fewer
 - **3 points** if they have no trick
 
-If all cards are played and nobody has called 66, whoever has more points wins. At 65 to 65 nobody scores. The winner of a round deals the next one.
+If all cards are played and nobody has reached 66, whoever has more points wins. At 65 to 65 nobody scores. The winner of a round deals the next one.
 
 ## Controls
 

@@ -6,7 +6,7 @@ import { playerCounts, buildDeck } from '../../core/runtime.js';
 import * as packs from '../packs.js';
 import { play } from '../audio.js';
 import { layer } from '../nav.js';
-import { btn, pips, sheet } from './common.js';
+import { btn, pips, sheet, deckWords } from './common.js';
 import { openSetup } from './setup.js';
 import { openBoard } from './board.js';
 import { openOnline } from './online.js';
@@ -43,4 +43,4 @@ export function openBook(app, book, from) {
 }
 
 /** Regeln als Fenster, z. B. mitten im Spiel. */
-export async function openRules(pack) { const s = sheet(tr('Regeln', 'Rules'), { wide: true }); const box = h('div.blurb', { style: { overflow: 'visible', fontFamily: 'var(--book)', padding: '18px 20px', background: 'var(--paper)', color: '#33211c' } }); s.body.append(box); fill(box, markdown(pack.manifest.rules && (pack.path || pack.imported) ? await rulesText({ pack }) : tr('Die Regeln stehen im Buch dieses Spiels.', 'You can find the rules in this game’s book.'))); }
+export async function openRules(pack) { const s = sheet(tr('Regeln', 'Rules'), { wide: true }); const box = h('div.blurb', { style: { overflow: 'visible', fontFamily: 'var(--book)', padding: '18px 20px', background: 'var(--paper)', color: '#33211c' } }); s.body.append(box); fill(box, markdown(pack.manifest.rules && (pack.path || pack.imported) ? deckWords(await rulesText({ pack })) : tr('Die Regeln stehen im Buch dieses Spiels.', 'You can find the rules in this game’s book.'))); }

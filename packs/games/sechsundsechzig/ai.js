@@ -151,6 +151,8 @@ export default (kit) => {
       const has = (id) => legal.some((a) => a.id === id); const state = sample();
       if (has('melden') && game.points(state, seat) >= GOAL) return 'melden';
       if (has('weiter')) return 'weiter';
+      // Bringt ein Paar die 66, ist die Runde sofort gewonnen
+      const wins = !state.self && state.tricks[seat] && legal.find((a) => a.card && game.points(state, seat) + game.pairValue(state, seat, a.card) >= GOAL && game.pairValue(state, seat, a.card)); if (wins) return wins.id;
       if (has('tauschen') && (level > 1 || rng() < 0.7)) return 'tauschen';
       const plays = legal.filter((a) => a.card); if (plays.length === 1 && !has('zu')) return plays[0].id;
       const w = world(state, seat); const idOf = (c) => (c === SHUT ? 'zu' : `play:${SUITS[(c / 6) | 0]}${RANKS[c % 6]}.0`);
@@ -163,7 +165,7 @@ export default (kit) => {
         for (const a of plays) { const n = copy(g); play(n, num(a.card)); const v = (seat === 0 ? 1 : -1) * solve(n, -9, 9) - VAL[num(a.card)] * 0.001; if (v > top) { top = v; best = a.id; } }
         return best;
       }
-      search(w, rng, level === 2 ? { rounds: 60, ms: 80 } : { rounds: 9000, ms: 260 });
+      search(w, rng, level === 2 ? { rounds: 130, ms: 110 } : { rounds: 9000, ms: 260 });
       let best = null; let most = -1;
       for (const a of legal) { const c = a.id === 'zu' ? SHUT : a.card ? num(a.card) : -1; if (c < 0) continue; const k = kids[c]; if (k && seen[k] > most) { most = seen[k]; best = a.id; } }
       return best || plays[0].id;

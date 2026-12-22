@@ -48,7 +48,7 @@
   "goal": "ziel",
   "unit": {
     "de": "Punkte",
-    "en": "points"
+    "en": "game points"
   },
   "options": [
     {
@@ -61,7 +61,7 @@
       },
       "help": {
         "de": "Jede Runde bringt dem Sieger einen, zwei oder drei Punkte.",
-        "en": "Every round earns the winner one, two or three points."
+        "en": "Every round earns the winner one, two or three game points."
       },
       "choices": [
         {
@@ -93,11 +93,11 @@
       "default": "tisch",
       "label": {
         "de": "Augen zählt",
-        "en": "Points are counted by"
+        "en": "Card points are counted by"
       },
       "help": {
         "de": "Zählst du selbst mit, siehst du keine Augen und musst die 66 rechtzeitig melden. Wer sich verzählt, schenkt dem Gegner Punkte.",
-        "en": "If you count yourself, no points are shown and you must call 66 in time. A miscount hands points to your opponent."
+        "en": "If you count yourself, no card points are shown and you must call 66 in time. A miscount hands game points to your opponent."
       },
       "choices": [
         {

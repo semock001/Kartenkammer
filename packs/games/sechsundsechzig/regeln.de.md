@@ -12,8 +12,8 @@ Jeder bekommt sechs Karten. Eine Karte liegt offen und bestimmt die Trumpffarbe.
 
 ## So läuft es
 
-- Einer spielt eine Karte aus, der andere legt eine dazu. Die höhere Karte derselben Farbe gewinnt, **Trumpf** schlägt alles andere.
-- Solange der Talon offen ist, darfst du legen, was du willst. Nach jedem Stich ziehen beide eine Karte, der Sieger des Stichs zuerst. Er spielt auch als Nächster aus.
+- Wer nicht gegeben hat, spielt aus. Danach legt der andere eine Karte dazu. Die höhere Karte derselben Farbe gewinnt, **Trumpf** schlägt alles andere.
+- Solange der Talon offen ist, darfst du legen, was du willst. Nach jedem Stich ziehen beide eine Karte, der Sieger des Stichs zuerst. Er spielt auch als Nächster aus. Die offene Trumpfkarte wird als letzte gezogen und geht an den Verlierer dieses Stichs.
 - Ist der Talon leer, wird es streng: Du musst **bedienen** und dabei stechen, wenn du kannst. Hast du die Farbe nicht, musst du Trumpf spielen. Erst danach hast du freie Wahl.
 - Der letzte Stich bringt **10 Augen** extra, außer wenn gedeckt wurde.
 
@@ -21,9 +21,9 @@ Jeder bekommt sechs Karten. Eine Karte liegt offen und bestimmt die Trumpffarbe.
 
 Hast du König und Dame einer Farbe, spiel eine davon aus. Das bringt **20** Augen, in der Trumpffarbe **40**. Die Augen zählen, sobald du einen Stich hast. Ist der Talon leer oder gedeckt, geht das nicht mehr. Nur wer deckt, darf noch mit einem Paar beginnen.
 
-## Trumpf rauben
+## Trumpf tauschen
 
-Mit der **Trumpf-Neun** darfst du dir die offene Trumpfkarte holen, wenn du ausspielst, der Talon noch offen ist und du schon einen Stich hast.
+Mit der **Trumpf-Neun** darfst du dir die offene Trumpfkarte holen (auch „rauben“ genannt), wenn du ausspielst, der Talon noch offen ist und du schon einen Stich hast. Du kannst sie auch einfach auf den Talon ziehen.
 
 ## Decken
 
@@ -35,7 +35,7 @@ Wenn du ausspielst, darfst du den Talon **decken**. Dann zieht niemand mehr nach
 - **2 Punkte**, wenn er weniger hat
 - **3 Punkte**, wenn er keinen Stich hat
 
-Sind alle Karten gespielt und niemand hat 66 gemeldet, gewinnt, wer mehr Augen hat. Bei 65 zu 65 bekommt niemand etwas. Der Sieger einer Runde gibt die nächste.
+Sind alle Karten gespielt und niemand hat 66 erreicht, gewinnt, wer mehr Augen hat. Bei 65 zu 65 bekommt niemand etwas. Der Sieger einer Runde gibt die nächste.
 
 ## Bedienung
 

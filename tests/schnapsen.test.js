@@ -53,7 +53,7 @@ test('Paare: 20 und 40, zählen erst mit einem Stich, die zweite Karte ist bekan
   t.act(0, 'play:CQ.0'); assert.deepEqual([t.state.bonus[0], game.points(t.state, 0)], [20, 0]); assert.deepEqual(t.state.known[0], ['CK.0']);
   assert.match(t.view(0).facts.at(-1).label.de, /ersten Stich/); t.act(1, 'play:DT.0'); go(t); assert.equal(game.points(t.state, 0), 33);
   const forty = setup({ haende: ['HK HQ', 'CA SJ'], trumpf: 'H', eyes: [26, 0], tricks: [1, 1] }); forty.act(0, 'play:HQ.0');
-  assert.ok(forty.roundOver, 'mit dem Paar sind es 66, der Stich wird nicht mehr gespielt'); assert.deepEqual(forty.result.points, [2, 0]);
+  assert.ok(forty.roundOver, 'mit dem Paar sind es 66, der Stich wird nicht mehr gespielt'); assert.deepEqual(forty.result.points, [2, 0]); assert.match(forty.result.title.de, /mit 40 in Herz/);
 });
 
 test('Sechsundsechzig: Paare nur bei offenem Talon, oder direkt beim Decken', () => {
@@ -99,7 +99,17 @@ test('Selbst zählen: keine Augen sichtbar, melden, verzählen, Paar abwarten', 
   t.act(0, 'play:CQ.0'); assert.equal(t.state.phase, 'paar'); assert.deepEqual(t.turns(), [0]); t.act(0, 'melden'); assert.deepEqual(t.result.points, [2, 0]);
   const w = setup({ ...lage, eyes: [45, 40] }); w.act(0, 'play:CQ.0'); w.act(0, 'weiter'); assert.deepEqual(w.turns(), [1]);
   const f = setup({ ...lage, eyes: [45, 40] }); f.act(0, 'melden'); assert.deepEqual(f.result.points, [0, 2]); assert.match(f.result.title.de, /Zu früh/);
-  const no = setup({ ...lage, tricks: [0, 0] }); assert.ok(!verbs(no, 0).includes('melden'));
+  const no = setup({ ...lage, tricks: [0, 0] }); assert.ok(!verbs(no, 0).includes('melden')); no.act(0, 'play:CQ.0'); assert.deepEqual(no.turns(), [1], 'ohne Stich gibt es nichts zu melden');
+  // Falsch melden darf nie billiger sein als scheitern
+  const z = setup({ options: { zaehlen: 'selbst' }, haende: ['CA SJ', 'CJ SQ'], talon: 'HA DJ DQ DK', eyes: [20, 0], tricks: [1, 0] }); z.act(0, 'zu'); play(z, 0, 'CA'); play(z, 1, 'CJ'); play(z, 0, 'SJ'); play(z, 1, 'SQ'); assert.deepEqual(z.result.points, [0, 3]);
+  const v = setup({ options: { zaehlen: 'selbst' }, haende: ['SJ CA CK', 'SQ CJ CT'], talon: 'HA DJ DQ DK', eyes: [20, 0], tricks: [1, 0] }); v.act(0, 'zu'); play(v, 0, 'SJ'); play(v, 1, 'SQ'); play(v, 1, 'CJ'); play(v, 0, 'CA'); v.act(0, 'melden'); assert.deepEqual(v.result.points, [0, 3]);
+  const x = setup({ options: { zaehlen: 'selbst' }, haende: ['CA SJ', 'CT SA'], talon: 'HA DJ DQ DK', eyes: [50, 0], tricks: [2, 1] }); x.act(0, 'zu'); play(x, 0, 'CA'); play(x, 1, 'CT'); play(x, 0, 'SJ'); play(x, 1, 'SA'); assert.match(x.result.title.de, /66 nicht gemeldet/);
+});
+
+test('Tipps begründen richtig: sicherer Stich, verlorener Stich, Trumpf ziehen', () => {
+  const why = (haende, card, more = {}) => { const t = setup({ haende, trumpf: 'H', tricks: [2, 2], ...more }); return game.explain(t.state, 0, `play:${card}.0`).de; };
+  assert.match(why(['CA SJ', 'CT SA'], 'CA'), /sicherer Stich/); assert.match(why(['CT SJ', 'CA SK'], 'CT'), /ohnehin/); assert.match(why(['CJ SA', 'CA SK'], 'CJ'), /kleine Karte/); assert.match(why(['HT SA', 'HA SK'], 'HT'), /ohnehin/);
+  assert.match(why(['HA SA', 'HT SK'], 'HA'), /sicherer Stich/); assert.match(why(['CA SJ', 'HJ SK'], 'CA'), /ohnehin/); assert.doesNotMatch(why(['CA SJ CQ', 'HJ SK CT'], 'CA', { talon: 'HK DJ DQ DA' }), /sicherer/);
 });
 
 test('Punktziel: gespielt wird, bis einer genug hat, danach steht der Sieger fest', () => {
@@ -127,6 +137,7 @@ test('Geheim bleibt geheim: gezeigte Karten bleiben, Unmögliches wird nicht ver
 test('KI: nimmt sichere Siege mit und rechnet das Ende genau', () => {
   const rng = makeRng(1);
   const t = setup({ haende: ['CK CQ SA', 'CA HJ DT'], talon: 'HT DJ DQ SK', eyes: [46, 40], tricks: [2, 2] }); assert.match(think(t, 0, brain, 3, rng), /play:C[KQ]/);
+  const now = setup({ haende: ['HK HQ SJ', 'CA CT ST'], trumpf: 'H', eyes: [40, 33], tricks: [3, 3] }); for (const level of [1, 2, 3]) assert.match(think(now, 0, brain, level, rng), /play:H[KQ]/, 'die 40 gewinnt sofort');
   const sure = setup({ haende: ['HA HT SA ST CA', 'SJ SQ CJ CQ DJ'], talon: 'HK DQ DK DT', eyes: [10, 0], tricks: [1, 0] }); assert.equal(think(sure, 0, brain, 3, rng), 'zu');
   const last = setup({ haende: ['CQ SA', 'CA SJ'], trumpf: 'H', eyes: [53, 53], tricks: [4, 4] }); for (const level of [2, 3]) assert.equal(think(last, 0, brain, level, rng), 'play:SA.0', 'mit der Dame käme der Gegner zuerst auf 66');
   const self = setup({ options: { zaehlen: 'selbst' }, haende: ['CJ SJ', 'CA HJ'], talon: 'HT DJ DQ SA', eyes: [66, 40], tricks: [2, 2] }); for (const level of [1, 2, 3]) assert.equal(think(self, 0, brain, level, rng), 'melden');
