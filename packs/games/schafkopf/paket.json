@@ -1,0 +1,80 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "schafkopf",
+  "version": "1.0.0",
+  "name": { "de": "Schafkopf", "en": "Schafkopf" },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "players": [4],
+  "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["7", "8", "9", "T", "J", "Q", "K", "A"], "copies": 1, "jokers": 0 },
+  "cards": {
+    "prefer": "deutsches-blatt",
+    "names": { "S": { "de": "Gras", "en": "Leaves" }, "H": { "de": "Herz", "en": "Hearts" } }
+  },
+  "difficulty": 4,
+  "minutes": 20,
+  "category": "stich",
+  "summary": {
+    "de": "Ruf ein Ass und finde heraus, wer es in der Hand hält. Gespielt wird nach den Regeln des Bayerischen Schafkopf-Vereins.",
+    "en": "Call an ace and find out who is holding it. Played by the rules of the Bavarian Schafkopf Association."
+  },
+  "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
+  "rounds": { "default": 1, "choices": [1, 2, 4, 8], "perPlayer": true },
+  "unit": { "de": "Punkte", "en": "points" },
+  "options": [
+    {
+      "id": "weiter", "type": "choice", "default": "neu",
+      "label": { "de": "Alle sagen „weiter“", "en": "Everyone passes" },
+      "help": {
+        "de": "Neu geben: Derselbe Geber gibt noch einmal (Turnierregel). Ramsch: Jeder spielt für sich, wer die meisten Augen einsammelt, verliert. Muss-Spiel: Wer die höchste Karte hat (Kreuz-Dame), muss spielen. Ihm genügen 60 Augen, und es gibt keinen Stoß.",
+        "en": "Deal again: the same dealer deals once more (tournament rule). Ramsch: everyone plays alone and whoever collects the most points loses. Forced game: whoever holds the highest card (queen of clubs) must play. They need only 60 points, and nobody may double."
+      },
+      "choices": [
+        { "value": "neu", "label": { "de": "Neu geben", "en": "Deal again" } },
+        { "value": "ramsch", "label": { "de": "Ramsch", "en": "Ramsch" } },
+        { "value": "muss", "label": { "de": "Muss-Spiel", "en": "Forced game" } }
+      ]
+    },
+    {
+      "id": "stoss", "type": "toggle", "default": true,
+      "label": { "de": "Stoß und Re", "en": "Stoß and Re (doubling)" },
+      "help": {
+        "de": "Ein Gegenspieler darf den Wert des Spiels verdoppeln, solange er noch keine Karte gespielt hat. Der Spieler darf bis zu seiner zweiten Karte mit Re noch einmal verdoppeln.",
+        "en": "An opponent may double the value of the game until they have played their first card. The declarer may redouble until playing their second card."
+      }
+    },
+    {
+      "id": "legen", "type": "toggle", "default": false,
+      "label": { "de": "Legen (Klopfen)", "en": "Laying coins (knocking)" },
+      "help": {
+        "de": "Nach der ersten Hälfte der Karten darf jeder eine Münze legen. Jede Münze verdoppelt das ganze Spiel, für alle.",
+        "en": "After seeing the first half of their cards, everyone may lay a coin. Each coin doubles the whole deal, for everybody."
+      }
+    },
+    {
+      "id": "geier", "type": "toggle", "default": false,
+      "label": { "de": "Geier", "en": "Geier" },
+      "help": {
+        "de": "Ein weiteres Spiel allein gegen drei: Nur die vier Damen sind Trumpf. Es zählt wie ein Wenz, steht beim Ansagen aber eine Stufe darunter.",
+        "en": "One more game alone against three: only the four queens are trumps. It scores like a Wenz but ranks one step below it in the bidding."
+      }
+    },
+    {
+      "id": "kurz", "type": "toggle", "default": false,
+      "label": { "de": "Kurze Karte", "en": "Short deck" },
+      "help": {
+        "de": "Ohne Siebener und Achter: 24 Karten, sechs für jeden. Zum Davonlaufen genügen dann das Ruf-Ass und zwei weitere Karten der Farbe.",
+        "en": "Without sevens and eights: 24 cards, six each. To run away you then need the called ace and only two more cards of the suit."
+      }
+    }
+  ],
+  "phrases": [
+    { "id": "alte", "text": { "de": "Wer hat denn den Alten?", "en": "Who has the old one?" } },
+    { "id": "schmier", "text": { "de": "Schmier, der gehört uns!", "en": "Throw in points, it is ours!" } },
+    { "id": "wenz", "text": { "de": "Da ist doch ein Wenz drin!", "en": "There is a Wenz in there!" } },
+    { "id": "schneider", "text": { "de": "Wir sind aus dem Schneider!", "en": "At least we are out of Schneider!" } }
+  ]
+}

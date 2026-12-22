@@ -17,6 +17,9 @@ function noServer(app) {
   s.footer(btn(tr('Einstellungen', 'Settings'), () => { s.close(); openSettings(app); }, 'muted'), btn(tr('Verstanden', 'Got it'), () => s.close(), 'gold'));
 }
 
+/** Patiencen spielt man allein, sie gehören nicht an einen Online-Tisch. */
+const together = (games) => games.filter((g) => playerCounts(g).some((n) => n > 1));
+
 /** Sorgt für Name und Verbindung. Gibt true zurück, wenn man online ist. */
 export async function ensureOnline(app) {
   if (!await app.backend.available()) { noServer(app); return false; }
@@ -35,7 +38,7 @@ const gameName = (id, app) => tx(packs.game(id)?.manifest.name || app.backend.ga
 
 export async function openOnline(app, gameId) {
   if (!await ensureOnline(app)) return;
-  const b = app.backend; const playable = b.games?.length ? b.games : packs.all('game').map((p) => p.manifest); let filter = gameId || ''; let list = [];
+  const b = app.backend; const playable = together(b.games?.length ? b.games : packs.all('game').map((p) => p.manifest)); let filter = gameId || ''; let list = [];
   if (b.lobby) { app.enterLobby(false); return; }
   const quick = async () => {
     // Der vollste offene Tisch gewinnt, egal welches Spiel. Gibt es keinen, wird nach dem Spiel gefragt.
@@ -62,13 +65,13 @@ export async function openOnline(app, gameId) {
 }
 
 function openCreate(app, gameId, enter) {
-  const games = app.backend.games?.length ? app.backend.games : packs.all('game').map((p) => p.manifest); const st = { game: gameId || games[0].id, password: '', listed: true };
+  const games = together(app.backend.games?.length ? app.backend.games : packs.all('game').map((p) => p.manifest)); const st = { game: gameId || games[0].id, password: '', listed: true };
   const s = sheet(tr('Tisch eröffnen', 'Open a table')); const rest = h('div.stack-v');
   const name = h('input.input', { maxlength: '30', value: tr(`Tisch von ${settings.name}`, `${settings.name}’s table`), 'aria-label': tr('Name des Tischs', 'Table name') });
   const pass = h('input.input', { maxlength: '40', placeholder: tr('Leer lassen für einen offenen Tisch', 'Leave empty for an open table'), autocomplete: 'off', 'aria-label': tr('Passwort', 'Password'), oninput: () => { note(); } });
   const info = h('p.note'); const note = () => { info.textContent = pass.value || !st.listed ? tr('Private Runde: freier Text im Chat ist erlaubt.', 'Private table: free text in the chat is allowed.') : tr('Offene Runde: Im Chat gibt es nur fertige Sätze.', 'Open table: ready-made phrases only in the chat.'); };
   const draw = () => {
-    const m = games.find((g) => g.id === st.game); const counts = playerCounts(m); st.players = counts.includes(4) && !counts.includes(3) ? 4 : counts[0]; st.rounds = null; st.options = defaultOptions(m); const rounds = roundsField(m, st);
+    const m = games.find((g) => g.id === st.game); const counts = playerCounts(m).filter((n) => n > 1); st.players = counts.includes(4) && !counts.includes(3) ? 4 : counts[0]; st.rounds = null; st.options = defaultOptions(m); const rounds = roundsField(m, st);
     const more = h('div', { hidden: true }, optionControls(m, st.options));
     fill(rest, counts.length > 1 && field(tr('Plätze', 'Seats'), chips(counts.map((n) => ({ value: n, label: String(n) })), st.players, (n) => { st.players = n; rounds.redraw(); })), rounds, m.options?.length > 0 && h('div', btn(tr('Hausregeln', 'House rules'), () => { more.hidden = !more.hidden; }, 'muted small'), more));
   };

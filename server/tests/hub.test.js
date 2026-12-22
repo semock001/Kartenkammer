@@ -200,6 +200,40 @@ test('Partie zu zweit bis zum Ende: keine fremden Karten, Wertung, Bestenlisten'
   assert.equal((await c.ask('board', { game: 'hoechste', mode: 'online', scope: 'world', period: 'all' })).total, 2);
 });
 
+test('Patiencen: allein gewertet, geordnet nach der besten Partie, ohne Lobby', async () => {
+  const { hub, clock } = makeHub();
+  const game = 'solitaer';
+  const best = {};
+  for (const [name, tries] of [['Anna', 2], ['Ben', 1]]) {
+    const c = await join(hub, clock, name, {}, name);
+    assert.equal((await c.ask('lobby.create', { game })).code, 'bad-request');
+    assert.equal((await c.ask('lobby.quick', { game })).code, 'bad-request');
+    for (let k = 0; k < tries; k++) {
+      assert.equal((await c.ask('lobby.solo', { game, players: 1, options: { loesbar: false } })).lobby?.state, 'playing', name);
+      for (let i = 0; i < 40; i++) {   // Züge, die Punkte bringen können, zuerst
+        const g = c.game;
+        const move = g.legal.find((a) => a.card && a.zone) || g.legal.find((a) => a.id === 'geben');
+        if (!move) break;
+        await c.ask('act', { seq: g.seq, action: move.id });
+        await clock.advance(50);
+      }
+      await c.ask('act', { seq: c.game.seq, action: 'aufgeben' });
+      await clock.advance(5000);
+      const { totals, unrated } = c.last('match');
+      assert.equal(unrated, null);
+      best[name] = Math.max(best[name] ?? -1, totals[0]);
+      if (k + 1 < tries) await c.ask('lobby.leave');
+    }
+  }
+  const c = await join(hub, clock, 'Cem');
+  const { rows } = await c.ask('board', { game, mode: 'solo', scope: 'world', period: 'all' });
+  const want = Object.entries(best).sort((a, b) => b[1] - a[1]);
+  assert.deepEqual(rows.map((r) => [r.best, r.wins]), want.map(([, points]) => [points, 0]));
+  assert.equal(rows.find((r) => r.name === 'Anna').games, 2);
+  const alone = await c.ask('lobby.solo', { game: 'blackjack', players: 1 });
+  assert.equal(alone.code, 'bad-request', 'ohne Mitspieler gibt es bei Blackjack nichts zu werten');
+});
+
 test('Revanche, und höchstens zwölf gewertete Partien am Tag mit denselben Leuten', async () => {
   const { hub, clock } = makeHub();
   const a = await join(hub, clock, 'Anna');

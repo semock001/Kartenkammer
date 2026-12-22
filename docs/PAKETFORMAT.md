@@ -99,6 +99,7 @@ Kartensets liefern Bilder je **Blatt**. Ein deutsches Blatt benutzt dieselben K�
 - `category`: `stich`, `ablegen`, `sammeln`, `casino`, `familie` oder `patience`.
 - `rounds`: Wie viele Runden eine Partie hat. Ohne Angabe eine. Endet deine Partie nach einer eigenen Regel (drei Leben, bis einer übrig ist), gib hier reichlich Runden an und beende sie im Ergebnis mit `matchOver: true`. Mit `"perPlayer": true` gelten die Zahlen je Sitz: 1 heißt, dass jeder einmal gibt.
 - `unit`: was gezählt wird (Punkte, Münzen, Leben). Steht in der Abrechnung über dem Gesamtstand.
+- `cards`: Kartenbild, das zu diesem Spiel gehört, z. B. `{ "prefer": "deutsches-blatt", "names": { "S": { "de": "Gras", "en": "Leaves" } } }`. Gilt, solange der Spieler selbst kein Kartenset gewählt hat. `names` ersetzt einzelne Namen, wenn ein deutsches Blatt auf dem Tisch liegt.
 - `phrases`: zusätzliche fertige Sätze für den Chat (optional).
 - `ai`: eigener KI-Kopf für dieses Spiel (optional, siehe Abschnitt 4). Ohne ihn spielt die allgemeine KI, wenn dein Spiel `determinize` anbietet.
 
@@ -154,6 +155,7 @@ Zufall kommt immer aus `ctx.rng` (nie `Math.random`): `rng()` 0 bis 1, `rng.int(
 - `group`: Überschrift über zusammengehörigen Knöpfen.
 - `selected`: `true` oder `false` macht aus der Aktion einen Schalter (Knopf an/aus, Karte gewählt/nicht gewählt). Er reagiert auf den ersten Tipp.
 - `quiet: true`: Nebensache, die man auch lassen kann (z. B. eine Ansage). Der Knopf erscheint kleiner am Rand.
+- `confirm`: Rückfrage vor endgültigen Aktionen, z. B. `{ de: 'Die Partie zählt dann als verloren.', en: '…' }`.
 - `zone: 'zonen-id'`: Diese Zone in der Mitte wird antippbar, z. B. um gewählte Karten an eine ausgelegte Reihe anzulegen. Ohne `label` gibt es dafür keinen Knopf.
 - `pace`: wie lange eine KI vor dieser Aktion zögert. 1 ist normal, 0.2 passt für ein bloßes „Weiter“, 2 für etwas, das alle lesen sollen. Für Menschen ändert sich nichts. Unsichtbare Zwischenschritte (Karten an- und abwählen) laufen von selbst schnell durch.
 - `card` **und** `label` zusammen: Die Karte ist antippbar und es gibt einen Knopf (z. B. Ziehstapel: `card: '?stock0'`).
@@ -210,7 +212,34 @@ Pflicht sind `phase`, `prompt`, `seats` und `zones`. Der Rest ist optional. Dein
 
 Liegt eine Karte mit derselben `id` plötzlich in einer anderen Zone, fliegt sie dorthin. Um Animationen musst du dich nicht kümmern.
 
-### 3.5 Ereignisse
+### 3.5 Brett für Patiencen
+
+Patiencen brauchen feste Plätze statt eines Tischs mit Gegnern. Dafür nennt `view` ein `board`, und jede Zone sagt mit `at`, wo sie steht. Vorlagen: `packs/games/solitaer` und `packs/games/spider`.
+
+```js
+board: { cols: 7, wide: 10.5, dock: [8.5, 2], source: 'stapel' },
+zones: [
+  { id: 'fC', kind: 'stack', home: true, at: [0, 0], wide: [8.5, 0], empty: { icon: 'C' }, cards: [/* die obersten zwei */] },
+  { id: 'offen', kind: 'row', at: [5, 0], wide: [0, 1.06, 'down'], cards: [kit.show('H7.0', { from: 'stapel' })] },
+  { id: 't0', kind: 'column', at: [0, 1.14], wide: [1.25, 0], empty: {}, label: { de: 'Reihe 1', en: 'Column 1' }, cards: [...] },
+]
+```
+
+- `at: [x, y]`: Platz in Kartenbreiten und Kartenhöhen von links oben, Bruchteile sind erlaubt. `wide` gilt im Breitformat.
+- `board.cols` und `board.wide`: Breite des Bretts in Karten, hochkant und im Breitformat. `dock: [x, breite]` stellt die Knöpfe im Breitformat in eine freie Ecke. `source` ist die Zone, aus der beim Geben alles kommt.
+- `kind: 'column'`: Reihe, in der sich die Karten nach unten überlappen. Wird sie zu lang, rückt die App sie zusammen.
+- `row` fächert nach links auf, mit `'right'` oder `'down'` als drittem Wert in die genannte Richtung.
+- `empty`: So sieht der leere Platz aus: `{}`, `{ icon: 'H' }` oder `{ text: 'K' }`.
+- `from` an einer Karte: Zone, aus der sie beim ersten Auftauchen kommt. `home: true` kennzeichnet die Zielstapel.
+- `label` wird nicht gezeichnet, aber vorgelesen.
+
+**Züge** sind Aktionen mit `card` **und** `zone`: `{ id: '3.2>5', card: 'H7.0', zone: 't5' }`. Die Karte lässt sich dorthin ziehen, in einer Reihe mit allem, was auf ihr liegt. Antippen führt den ersten Zug dieser Karte aus, also den besten zuerst nennen. Mit `drag: true` geht ein Zug nur durch Ziehen. Eine Aktion mit `zone` ohne `card` (Stapel antippen) bekommt mit `title` einen Namen zum Vorlesen.
+
+**Zurücknehmen** baust du selbst ein: Merk dir im Zustand je Zug einen kurzen Eintrag und biete eine Aktion mit `quiet: true` an. Biete auch „Aufgeben“ mit `confirm` an, sonst kann eine festgefahrene Partie nie enden.
+
+**Allein spielen:** Mit `players: [1]` gibt es keine Gegner. `winners: [0]` heißt gewonnen, `[]` verloren. `pay` im Ergebnis sagt, wie viele Taler es gibt. In der Bestenliste zählt die höchste Punktzahl. Der Tipp-Knopf braucht eine `ai`-Datei.
+
+### 3.6 Ereignisse
 
 Mit `ctx.emit(...)` gibst du dem Tisch Leben. Alle sehen dasselbe, also keine Geheimnisse hineinschreiben. Sprechblasen (`say`) haben Platz für ein bis vier Wörter.
 
@@ -220,9 +249,10 @@ ctx.emit({ type: 'trick', seat: 2, value: 21 });                               /
 ctx.emit({ type: 'bonus', seat: 2, text: { de: 'Fuchs gefangen', en: 'Fox caught' }, value: 1 });
 ctx.emit({ type: 'deal' });                                                    // Kartengeben
 ctx.emit({ type: 'flip' });                                                    // Aufdecken
+ctx.emit({ type: 'cheer', faces: ['CK', 'HK'] });                              // Patience gewonnen: Karten springen vom Brett
 ```
 
-### 3.6 Ergebnis
+### 3.7 Ergebnis
 
 ```js
 {
@@ -239,6 +269,7 @@ ctx.emit({ type: 'flip' });                                                    /
   carry: null,                        // optional: an setup() der nächsten Runde
   nextDealer: 1,                      // optional: sonst wandert der Geber weiter
   matchOver: false,                   // optional: Partie vorzeitig beenden
+  pay: 25,                            // optional: Taler für die Partie, sonst zählt der Abstand zu den Mitspielern
 }
 ```
 

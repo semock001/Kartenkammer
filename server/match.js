@@ -192,6 +192,9 @@ export class Match {
     return { t: 'game', seq: this.seq, seat, view: this.table.view(seat), legal, events, deadline: this._deadline(seat) };
   }
 
+  /** Allein am Tisch: gewonnen, wenn das Spiel es sagt oder über mehrere Runden ein Plus steht. */
+  won() { const r = this.table.result; return this.table.rounds > 1 ? this.table.totals[0] > 0 : !!r?.winners?.includes(0); }
+
   /** Endstand: Plätze und wer als gegangen gilt. */
   standing(complete) {
     const rounds = this.table.history.length;

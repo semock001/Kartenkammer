@@ -1,0 +1,101 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "spider",
+  "version": "1.0.0",
+  "name": {
+    "de": "Spider",
+    "en": "Spider Solitaire"
+  },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "players": [
+    1
+  ],
+  "deck": {
+    "suits": [
+      "C",
+      "S",
+      "H",
+      "D"
+    ],
+    "ranks": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "T",
+      "J",
+      "Q",
+      "K",
+      "A"
+    ],
+    "copies": 2,
+    "jokers": 0
+  },
+  "difficulty": 3,
+  "minutes": 12,
+  "category": "patience",
+  "summary": {
+    "de": "Zehn Reihen, 104 Karten und ein Netz, das du selbst entwirren musst.",
+    "en": "Ten columns, 104 cards and a web you have to untangle yourself."
+  },
+  "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+  },
+  "rounds": {
+    "default": 1,
+    "choices": [
+      1
+    ]
+  },
+  "unit": {
+    "de": "Punkte",
+    "en": "points"
+  },
+  "options": [
+    {
+      "id": "farben",
+      "type": "choice",
+      "default": 1,
+      "label": {
+        "de": "Farben im Spiel",
+        "en": "Suits in play"
+      },
+      "help": {
+        "de": "Mit einer Farbe gelingt fast jedes Spiel. Mit zwei zählen die Punkte doppelt, mit vier dreifach.",
+        "en": "With one suit almost every game can be won. Two suits double the points, four suits triple them."
+      },
+      "choices": [
+        {
+          "value": 1,
+          "label": {
+            "de": "eine, leicht",
+            "en": "one, easy"
+          }
+        },
+        {
+          "value": 2,
+          "label": {
+            "de": "zwei, knifflig",
+            "en": "two, tricky"
+          }
+        },
+        {
+          "value": 4,
+          "label": {
+            "de": "vier, sehr schwer",
+            "en": "four, very hard"
+          }
+        }
+      ]
+    }
+  ]
+}

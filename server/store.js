@@ -39,6 +39,7 @@ export function settle(match, rate, get) {
   const changes = [];
   const writes = [];
   const allFirst = match.seats.every((s) => s.place === 1) && match.seats.length > 1;
+  const first = (s) => s.won ?? s.place === 1;   // allein am Tisch sagt das Spiel, ob gewonnen wurde
   for (const period of ['all', match.month]) {
     const old = match.seats.map((s) => (s.playerId ? get(s.playerId, period) : null));
     const before = match.seats.map((s, i) => (s.playerId ? old[i]?.rating ?? START_RATING : s.fixed));
@@ -48,7 +49,7 @@ export function settle(match, rate, get) {
       const row = old[i] || { games: 0, wins: 0, best: null };
       writes.push({
         playerId: s.playerId, period, rating: after[i], games: row.games + 1,
-        wins: row.wins + (s.place === 1 && !allFirst ? 1 : 0),
+        wins: row.wins + (first(s) && !allFirst ? 1 : 0),
         best: row.best == null ? s.points : Math.max(row.best, s.points),
       });
       if (period === 'all') changes.push({ seat: i, before: Math.round(before[i]), after: Math.round(after[i]) });
@@ -64,7 +65,7 @@ const boardRow = (r, place, playerId) => ({
 });
 
 /** Gleiche Wertung, gleicher Platz. */
-const placeOf = (sorted, row) => sorted.findIndex((r) => Math.round(r.rating) === Math.round(row.rating)) + 1;
+const placeOf = (sorted, row, by = 'rating') => sorted.findIndex((r) => Math.round(r[by]) === Math.round(row[by])) + 1;
 
 /* ------------------------------------------------------------------ RAM */
 
@@ -116,17 +117,17 @@ export class RamStore {
     return { rated: true, changes };
   }
 
-  async board({ game, mode, period, country = null, playerId = null, limit = 100 }) {
+  async board({ game, mode, period, country = null, playerId = null, limit = 100, by = 'rating' }) {
     const list = [];
     for (const [id, row] of this._table(game, mode, period)) {
       const p = this.players.get(id);
       if (p && (!country || p.country === country)) list.push({ ...row, id, name: p.name, country: p.country, avatar: p.avatar });
     }
-    list.sort((a, b) => b.rating - a.rating || b.best - a.best || (a.id < b.id ? -1 : 1));
+    list.sort((a, b) => (by === 'best' ? b.best - a.best : 0) || b.rating - a.rating || b.best - a.best || (a.id < b.id ? -1 : 1));
     const mine = list.findIndex((r) => r.id === playerId);
     return {
-      rows: list.slice(0, limit).map((r) => boardRow(r, placeOf(list, r), playerId)),
-      you: mine < 0 ? null : boardRow(list[mine], placeOf(list, list[mine]), playerId),
+      rows: list.slice(0, limit).map((r) => boardRow(r, placeOf(list, r, by), playerId)),
+      you: mine < 0 ? null : boardRow(list[mine], placeOf(list, list[mine], by), playerId),
       total: list.length,
     };
   }
@@ -243,20 +244,21 @@ export class SqliteStore {
     });
   }
 
-  async board({ game, mode, period, country = null, playerId = null, limit = 100 }) {
+  async board({ game, mode, period, country = null, playerId = null, limit = 100, by = 'rating' }) {
+    const key = by === 'best' ? 'best' : 'rating';   // nie Fremdes in die Abfrage
     const from = `FROM ratings r JOIN players p ON p.id = r.player
       WHERE r.game = ? AND r.mode = ? AND r.period = ?${country ? ' AND p.country = ?' : ''}`;
     const args = country ? [game, mode, period, country] : [game, mode, period];
     const fields = 'p.id, p.name, p.country, p.avatar, r.rating, r.games, r.wins, r.best';
-    const rows = this._q(`SELECT ${fields} ${from} ORDER BY r.rating DESC, r.best DESC, r.player LIMIT ?`).all(...args, limit);
+    const rows = this._q(`SELECT ${fields} ${from} ORDER BY r.${key} DESC, r.rating DESC, r.best DESC, r.player LIMIT ?`).all(...args, limit);
     const { n: total } = this._q(`SELECT count(*) AS n ${from}`).get(...args);
     let you = null;
     const me = playerId && this._q(`SELECT ${fields} ${from} AND p.id = ?`).get(...args, playerId);
     if (me) {
-      const { n } = this._q(`SELECT count(*) AS n ${from} AND round(r.rating) > round(?)`).get(...args, me.rating);
+      const { n } = this._q(`SELECT count(*) AS n ${from} AND round(r.${key}) > round(?)`).get(...args, me[key]);
       you = boardRow(me, n + 1, playerId);
     }
-    return { rows: rows.map((r) => boardRow(r, placeOf(rows, r), playerId)), you, total };
+    return { rows: rows.map((r) => boardRow(r, placeOf(rows, r, key), playerId)), you, total };
   }
 
   async addReport({ at, game, reporterId, offenderId, offenderName, text, reason }) {

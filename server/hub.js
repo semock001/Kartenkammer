@@ -355,7 +355,7 @@ export class Hub {
   /** Übliche Spielerzahl: der erste Eintrag einer Liste, sonst möglichst vier. */
   _usualPlayers(pack) {
     const p = pack.manifest.players;
-    return Array.isArray(p) ? p[0] : Math.max(p.min, Math.min(p.max, 4));
+    return Array.isArray(p) ? p.find((n) => n > 1) || p[0] : Math.max(p.min, Math.min(p.max, 4));
   }
 
   _rounds(pack, players, value) {
@@ -442,7 +442,7 @@ export class Hub {
 
   async onCreate(link, msg, rid) {
     const { player } = link;
-    const pack = this._game(msg.game);
+    const pack = this._game(msg.game); this._forTwo(pack);
     const players = this._players(pack, msg.players);
     const cfg = {
       pack, name: this._tableName(player, msg.name), players,
@@ -507,9 +507,13 @@ export class Hub {
     this._lobbyChanged(lobby, { link, rid });
   }
 
+  /** Patiencen spielt man allein (lobby.solo), nicht an einem offenen Tisch. */
+  _alone(pack) { return Math.max(...playerCounts(pack.manifest)) === 1; }
+  _forTwo(pack) { if (this._alone(pack)) fail('bad-request', 'Dieses Spiel spielt man allein.', 'This game is played alone.'); }
+
   onQuick(link, msg, rid) {
     const { player } = link;
-    const pack = this._game(msg.game);
+    const pack = this._game(msg.game); this._forTwo(pack);
     this._mustBeFree(player);
     if (player.lobby?.quick && player.lobby.pack === pack && player.lobby.state === 'open') { this._lobbyChanged(player.lobby, { link, rid }); return; }
     const free = (l) => l.seats.filter((s) => s.kind === 'open').length;
@@ -527,6 +531,7 @@ export class Hub {
     const { player } = link;
     const pack = this._game(msg.game);
     const players = this._players(pack, msg.players);
+    if (players === 1 && !this._alone(pack)) fail('bad-request', 'Für eine Wertung braucht es mindestens einen Mitspieler.', 'A rated game needs at least one other player.');
     const bots = msg.bots == null ? [] : msg.bots;
     if (!Array.isArray(bots) || bots.length > players - 1 || !bots.every(isObject)) fail('bad-request');
     const wishes = bots.map((b) => this._bot(pack, b.character, b.level));
@@ -752,7 +757,7 @@ export class Hub {
         const result = await this.store.recordMatch({
           id, game: lobby.pack.id, mode: solo ? 'solo' : 'online', at, day, month: day.slice(0, 7),
           group: solo ? null : sha256(humans.slice().sort().join(' ')), dailyLimit: DAILY_LIMIT,
-          seats: match.seats.map((s, i) => ({ playerId: s.playerId, fixed: s.playerId ? null : AI_RATING[s.level], place: placement[i], points: totals[i] })),
+          seats: match.seats.map((s, i) => ({ playerId: s.playerId, fixed: s.playerId ? null : AI_RATING[s.level], place: placement[i], points: totals[i], ...(match.seats.length === 1 ? { won: match.won() } : {}) })),
         }, rate);
         if (result.rated) rating = result.changes;
         else unrated = { code: 'daily-limit', text: { de: `In dieser Runde zählen höchstens ${DAILY_LIMIT} Partien am Tag. Diese war außer Konkurrenz.`, en: `Only ${DAILY_LIMIT} matches a day count with the same people. This one was just for fun.` } };
@@ -832,7 +837,7 @@ export class Hub {
     }
     this._limit('board', link.id);
     const period = msg.period === 'all' ? 'all' : new Date(this.clock.now()).toISOString().slice(0, 7);
-    link.send({ t: 'board', ...(rid === undefined ? {} : { rid }), ...await this.store.board({ game: pack.id, mode: msg.mode, period, country: land, playerId: player.id, limit: 100 }) });
+    link.send({ t: 'board', ...(rid === undefined ? {} : { rid }), ...await this.store.board({ game: pack.id, mode: msg.mode, period, country: land, playerId: player.id, limit: 100, by: this._alone(pack) ? 'best' : 'rating' }) });
   }
 
   /* ======================================================== Aufräumen */

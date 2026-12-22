@@ -121,7 +121,14 @@ export async function removePack(id) {
 
 /* ---------------------------------------------------------- Karten, Münzen, Figuren */
 export const standardCards = () => packs.get(settings.lang === 'de' ? 'kammerblatt' : 'kammerblatt-int');
-export const currentCards = () => (packs.get(settings.cards)?.kind === 'cards' ? packs.get(settings.cards) : standardCards());
+/**
+ * Manche Spiele gehören zu einem bestimmten Bild, Schafkopf etwa zum deutschen Blatt. Solange
+ * niemand selbst ein Kartenset gewählt hat, gilt am Tisch der Wunsch des Spiels (manifest.cards).
+ */
+let wish = null;
+export const forGame = (manifest) => { wish = manifest?.cards || null; };
+const setOf = (id) => (packs.get(id)?.kind === 'cards' ? packs.get(id) : null);
+export const currentCards = () => setOf(settings.cards) || setOf(wish?.prefer) || standardCards();
 export const missing = (cardPack, gameManifest) => missingFaces(cardPack.manifest, gameManifest.deck).length;
 
 const styleCache = new Map();
@@ -150,7 +157,7 @@ export const cardRatio = (set = currentCards()) => set.manifest.size.h / set.man
 /** Name einer Karte im gewählten Kartenset, z. B. „Eichel Ober“. */
 export function cardLabel(id) {
   const f = faceOf(id); if (f[0] === 'X') return 'Joker'; if (!SUIT_NAMES[f[0]] || !RANK_NAMES[f[1]]) return settings.lang === 'de' ? 'Karte' : 'Card';
-  const names = currentCards().manifest.names || {};
+  const names = suitRename() || {};
   const pick = (k, std) => { const n = names[k] || std[k]; return typeof n === 'string' ? n : n[settings.lang] ?? n.en ?? n.de; };
   const s = pick(f[0], SUIT_NAMES); const r = pick(f[1], RANK_NAMES);
   return settings.lang === 'de' ? `${s}-${r}` : `${r} of ${s}`;
@@ -158,7 +165,7 @@ export function cardLabel(id) {
 /** Buchstabe, der bei Bube, Dame oder König in der Kartenecke steht. */
 export const rankLetter = (r) => currentCards().manifest.letters?.[r] || cardLabel(`S${r}.0`).split(/[- ]/).at(settings.lang === 'de' ? -1 : 0).charAt(0);
 /** Eigene Farbnamen des Kartensets (z. B. Eichel statt Kreuz) oder null. */
-export const suitRename = () => currentCards().manifest.names || null;
+export const suitRename = () => { const { names } = currentCards().manifest; return names ? { ...names, ...(wish?.names || {}) } : null; };
 
 export function coinSet() { const p = packs.get(settings.coins); return p?.kind === 'coins' ? p : packs.get('messingtaler'); }
 /** Zerlegt einen Betrag in Münzen, größte zuerst. */

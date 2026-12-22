@@ -11,7 +11,7 @@ const KATALOG = fileURLToPath(new URL('../catalog/games.json', import.meta.url))
 const ZIEL = fileURLToPath(new URL('../docs/SPIELE.md', import.meta.url));
 
 /** Spiele der ersten Version. Kommt eines dazu, hier ergänzen. */
-export const ERSTE_VERSION = ['skat', 'doppelkopf', 'offiziersskat', 'mau-mau', 'romme', 'schwimmen', 'siebzehn-und-vier', 'luegen'];
+export const ERSTE_VERSION = ['skat', 'doppelkopf', 'offiziersskat', 'mau-mau', 'romme', 'schwimmen', 'siebzehn-und-vier', 'luegen', 'solitaer', 'spider', 'blackjack', 'schafkopf'];
 
 export const KATEGORIEN = {
   stich: 'Stichspiel', ablegen: 'Ablegespiel', sammeln: 'Sammelspiel',
@@ -24,10 +24,6 @@ export const GROESSEN = { S: [1, 3], M: [4, 6], L: [7, 12], XL: [13, Infinity] }
 export const BAUSTEINE = {
   'Punktziel': 'Eine Partie läuft bis zu einem Punktestand statt über eine feste Rundenzahl. Vorzeitig beenden geht schon (`matchOver`), es fehlt die Auswahl im Buch und der Gesamtstand in `setup()`.',
   'Mehrfachauswahl': 'Mehrere Karten antippen und zusammen spielen, mit Vorschlägen für gültige Kombinationen. Heute geht das nur über einzelne An- und Abwahl-Aktionen im Spiel selbst.',
-  'Kaskaden-Zone': 'Karten, die sich versetzt überlappen, zum Beispiel lange Reihen in Patiencen.',
-  'Rückgängig': 'Züge zurücknehmen, wo niemand sonst betroffen ist.',
-  'Einzelwertung': 'Bestenliste nach Zeit, Zügen oder Punkten für Spiele ohne Gegner. Die jetzige Wertung vergleicht immer Gegner.',
-  'Kartenfolgen ziehen': 'Mehrere zusammenhängende Karten als Block verschieben.',
   'Echtzeit': 'Alle spielen gleichzeitig ohne Reihenfolge. Braucht ein eigenes Tempo für die KI und einen fairen Ausgleich der Verbindungszeiten.',
   'Tarockblatt': 'Kartenkürzel über die vier Farben und zwei Joker hinaus: nummerierte Trümpfe, Reiter, Sküs und Excuse.',
   'Bietkasten': 'Viele Gebote als kompaktes Feld, dazu der Verlauf der Reizung.',
@@ -36,16 +32,16 @@ export const BAUSTEINE = {
 
 /** Empfohlene nächste Spiele: erst Nutzen, dann Aufwand, dann was darauf aufbaut. */
 export const NAECHSTE = [
-  ['solitaer', 'Das bekannteste Spiel für eine Person. Der Aufwand steckt in den Patience-Bausteinen, die danach Spider, FreeCell und Pyramide billig machen.'],
-  ['spider', 'Mit den Bausteinen aus Klondike in wenigen Tagen fertig. Gut für alle, denen Klondike zu leicht geworden ist.'],
-  ['schafkopf', 'Holt Bayern an den Tisch. Viel Arbeit, aber Regeln, KI und Tests lassen sich von Skat und Doppelkopf übernehmen, solange dieses Wissen frisch ist.'],
-  ['blackjack', 'Weltweit bekannt und schnell gebaut: Einsätze, Karte und Genug gibt es seit Siebzehn und Vier.'],
+  ['freecell', 'Alles liegt offen, fast jedes Spiel geht auf. Reihen, Ziehen und Zurücknehmen sind seit Solitär da, es fehlen nur die vier Zellen.'],
+  ['pyramide', 'Kurz und schnell gebaut. Zeigt, dass das Patience-Brett auch andere Formen kann.'],
   ['praesident', 'Ein lockeres Spiel für drei bis sieben Personen. Die Auswahl mehrerer Karten bekommt hier Vorschläge für gültige Kombinationen, die auch Canasta und Dou Dizhu brauchen.'],
   ['schnapsen', 'Ein kurzes, tiefes Spiel für zwei und der Einstieg nach Österreich. Führt das Punktziel ein, das viele weitere Spiele brauchen.'],
   ['sechsundsechzig', 'Wenig Arbeit, sobald Schnapsen steht, denn Regeln, KI und Oberfläche sind fast gleich.'],
   ['gin-rummy', 'Der Klassiker für zwei Personen weltweit. Übernimmt das Suchen nach Sätzen und Reihen von Rommé.'],
   ['hearts', 'International bekannt und klar geregelt. Nutzt das Punktziel und zeigt, wie gleichzeitiges Weitergeben von Karten geht.'],
   ['canasta', 'Der Klassiker für Paare. Auslagen, Anlegen und Joker sind seit Rommé da, neu ist das Spiel in Teams.'],
+  ['texas-holdem', 'Weltweit gesucht. Einsätze und Guthaben gibt es seit Siebzehn und Vier, neu sind Setzrunden, Nebentöpfe und eine KI, die blufft.'],
+  ['jass', 'Der Einstieg in die Schweiz. Stiche, Teams und Trumpfwahl sind aus Doppelkopf und Schafkopf bekannt, neu sind Weis und das Schieben.'],
 ];
 
 const zahl = (n) => n.toLocaleString('de-DE');

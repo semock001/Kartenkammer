@@ -1,0 +1,107 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "solitaer",
+  "version": "1.0.0",
+  "name": {
+    "de": "Solitär (Klondike)",
+    "en": "Klondike Solitaire"
+  },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "players": [
+    1
+  ],
+  "deck": {
+    "suits": [
+      "C",
+      "S",
+      "H",
+      "D"
+    ],
+    "ranks": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "T",
+      "J",
+      "Q",
+      "K",
+      "A"
+    ],
+    "copies": 1,
+    "jokers": 0
+  },
+  "difficulty": 2,
+  "minutes": 8,
+  "category": "patience",
+  "summary": {
+    "de": "Vier Farben, sieben Reihen und immer noch eine Runde.",
+    "en": "Four suits, seven columns and always one more game."
+  },
+  "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+  },
+  "rounds": {
+    "default": 1,
+    "choices": [
+      1
+    ]
+  },
+  "unit": {
+    "de": "Punkte",
+    "en": "points"
+  },
+  "options": [
+    {
+      "id": "ziehen",
+      "type": "choice",
+      "default": 1,
+      "label": {
+        "de": "Vom Stapel aufdecken",
+        "en": "Turn up from the stock"
+      },
+      "help": {
+        "de": "Mit drei Karten auf einmal ist es deutlich schwerer. Dafür zählen alle Punkte anderthalbfach.",
+        "en": "Turning three at once is much harder. In return, all points count one and a half times."
+      },
+      "choices": [
+        {
+          "value": 1,
+          "label": {
+            "de": "eine Karte",
+            "en": "one card"
+          }
+        },
+        {
+          "value": 3,
+          "label": {
+            "de": "drei Karten",
+            "en": "three cards"
+          }
+        }
+      ]
+    },
+    {
+      "id": "loesbar",
+      "type": "toggle",
+      "default": true,
+      "label": {
+        "de": "Nur lösbare Spiele",
+        "en": "Only solvable deals"
+      },
+      "help": {
+        "de": "Vor dem Geben wird geprüft, ob es einen Weg zum Gewinn gibt.",
+        "en": "Before dealing, the game checks that there is a way to win."
+      }
+    }
+  ]
+}

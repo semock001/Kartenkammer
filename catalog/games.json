@@ -166,7 +166,7 @@
       "en": "52 cards, French suits"
     },
     "difficulty": 2,
-    "minutes": 10,
+    "minutes": 8,
     "summary": {
       "de": "Vier Farben, sieben Reihen und immer noch eine Runde.",
       "en": "Four suits, seven columns and always one more game."
@@ -187,12 +187,7 @@
       "ui": {
         "de": "Sieben lange Reihen auf schmalen Bildschirmen, ganze Folgen ziehen, Rücknahme. Diese Bausteine nützen danach allen Patiencen."
       },
-      "needs": [
-        "Kaskaden-Zone",
-        "Kartenfolgen ziehen",
-        "Rückgängig",
-        "Einzelwertung"
-      ]
+      "needs": []
     }
   },
   {
@@ -480,7 +475,7 @@
       "en": "6 × 52 cards"
     },
     "difficulty": 2,
-    "minutes": 10,
+    "minutes": 5,
     "origin": {
       "de": "Nachfahre des französischen Vingt-et-un",
       "en": "Descended from the French game vingt-et-un"
@@ -674,7 +669,7 @@
       "en": "2 × 52 cards"
     },
     "difficulty": 3,
-    "minutes": 15,
+    "minutes": 12,
     "summary": {
       "de": "Zehn Reihen, 104 Karten und ein Netz, das du selbst entwirren musst.",
       "en": "Ten columns, 104 cards and a web you have to untangle yourself."
@@ -695,12 +690,7 @@
       "ui": {
         "de": "Zehn Reihen sind auf dem Handy eng: Karten müssen stark überlappen, bei langen Reihen noch stärker."
       },
-      "needs": [
-        "Kaskaden-Zone",
-        "Kartenfolgen ziehen",
-        "Rückgängig",
-        "Einzelwertung"
-      ]
+      "needs": []
     }
   },
   {
@@ -1134,7 +1124,7 @@
       "size": "S",
       "days": 2,
       "rules": {
-        "de": "Sehr kurz. Zu berechnen ist, wie viele Karten auf einmal verschoben werden dürfen. Setzt die Patience-Bausteine aus Klondike voraus."
+        "de": "Sehr kurz. Zu berechnen ist, wie viele Karten auf einmal verschoben werden dürfen. Reihen, Ziehen und Zurücknehmen kommen von Solitär."
       },
       "ai": {
         "de": "Keine Gegner. Weil alles offen liegt, kann ein Suchprogramm echte Tipps geben."
@@ -1142,12 +1132,7 @@
       "ui": {
         "de": "Acht Reihen, vier Zellen und vier Zielstapel auf schmalen Bildschirmen unterbringen."
       },
-      "needs": [
-        "Kaskaden-Zone",
-        "Kartenfolgen ziehen",
-        "Rückgängig",
-        "Einzelwertung"
-      ]
+      "needs": []
     }
   },
   {
@@ -1675,19 +1660,15 @@
       "size": "S",
       "days": 2,
       "rules": {
-        "de": "Sehr kurz. Zu prüfen ist nur, welche Karten frei liegen. Setzt die Patience-Bausteine aus Klondike voraus."
+        "de": "Sehr kurz. Zu prüfen ist nur, welche Karten frei liegen."
       },
       "ai": {
         "de": "Keine Gegner. Ein Tippgeber kann mögliche Paare hervorheben."
       },
       "ui": {
-        "de": "Versetzt überlappende Reihen gehen mit „grid“ noch nicht. Zwei Karten nacheinander antippen genügt als Bedienung."
+        "de": "Das Patience-Brett erlaubt halbe Kartenbreiten, damit liegen die Reihen versetzt. Zwei Karten nacheinander antippen genügt als Bedienung."
       },
-      "needs": [
-        "Kaskaden-Zone",
-        "Rückgängig",
-        "Einzelwertung"
-      ]
+      "needs": []
     }
   },
   {
@@ -2040,9 +2021,7 @@
       "ui": {
         "de": "Elf Stapel und zwei Vorräte zugleich. Ablagestapel sollten ihre Karten versetzt zeigen, damit man plant."
       },
-      "needs": [
-        "Kaskaden-Zone"
-      ]
+      "needs": []
     }
   },
   {

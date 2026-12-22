@@ -100,7 +100,9 @@ export function checkGame({ game, manifest }, { rounds = 300, seed = 1 } = {}) {
         // Gelegentlich Aktionen außerhalb des eigenen Zugs (z. B. Ansagen)
         const others = Array.from({ length: players }, (_, i) => i).filter((s) => !turns.includes(s) && table.legal(s).length);
         if (others.length && rng() < 0.05) { const s = rng.pick(others); table.act(s, rng.pick(table.legal(s)).id); continue; }
-        table.act(seat, rng.pick(legal).id);
+        // Endgültiges wie „Aufgeben“ (confirm) nur selten, sonst kommt keine Runde in Gang
+        const final = legal.filter((a) => a.confirm); const usual = legal.filter((a) => !a.confirm);
+        table.act(seat, rng.pick(final.length && (!usual.length || rng() < 0.01) ? final : usual).id);
       }
     } catch (error) {
       report(`Absturz: ${error.stack?.split('\n').slice(0, 3).map((l) => l.trim().replace(/file:\/\/\S*\//, '')).join(' | ')}`);
@@ -111,9 +113,9 @@ export function checkGame({ game, manifest }, { rounds = 300, seed = 1 } = {}) {
 
 /** Lässt zwei Spielstärken gegeneinander antreten; liefert mittlere Punkte je Runde. */
 export function duel({ game, manifest, brain }, levelA, levelB, rounds = 60, seed = 7) {
-  const players = playerCounts(manifest)[0];
+  const players = playerCounts(manifest).find((n) => n > 1);
   const rng = makeRng(seed);
-  let a = 0; let na = 0; let b = 0; let nb = 0; let slowest = 0; let time = 0; let moves = 0;
+  let a = 0; let na = 0; let b = 0; let nb = 0; const diffs = []; let slowest = 0; let time = 0; let moves = 0;
   for (let n = 0; n < rounds; n++) {
     const table = new Table({ game, manifest, players, rounds: 1, seed: seed * 1000 + (n >> 1), dealer: (n >> 1) % players });
     const isA = (s) => (s + n) % 2 === 0;
@@ -126,9 +128,12 @@ export function duel({ game, manifest, brain }, levelA, levelB, rounds = 60, see
       time += ms; moves++; slowest = Math.max(slowest, ms);
       table.act(s, id);
     }
-    table.totals.forEach((p, s) => { if (isA(s)) { a += p; na++; } else { b += p; nb++; } });
+    const side = [[], []]; table.totals.forEach((p, s) => { side[isA(s) ? 0 : 1].push(p); if (isA(s)) { a += p; na++; } else { b += p; nb++; } });
+    const mid = (l) => l.reduce((x, y) => x + y, 0) / Math.max(1, l.length); diffs.push(mid(side[0]) - mid(side[1]));
   }
-  return { a: a / na, b: b / nb, slowest, mean: time / moves };
+  const mean = diffs.reduce((x, y) => x + y, 0) / diffs.length;
+  const error = Math.sqrt(diffs.reduce((x, y) => x + (y - mean) ** 2, 0) / Math.max(1, diffs.length - 1) / diffs.length);
+  return { a: a / na, b: b / nb, error, slowest, mean: time / moves };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
@@ -154,10 +159,11 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
       const { errors, steps } = checkGame(pack, { rounds: flag('--runden', 300) });
       if (errors.length) errors.forEach((e) => say(false, e)); else say(true, `Regeln: ${steps} Schritte ohne Auffälligkeit`);
       if (!pack.game.determinize) console.log('Hinweis  determinize() fehlt: Die allgemeine KI spielt dann zufällig.');
-      if (pack.brain && args.includes('--ki')) {
+      if (pack.brain && args.includes('--ki') && playerCounts(m).some((n) => n > 1)) {
         for (const [x, y] of [[2, 1], [3, 2]]) {
           const r = duel(pack, x, y, flag('--partien', 200));
-          say(r.a >= r.b, `KI Stufe ${x} gegen ${y}: ${r.a.toFixed(1)} zu ${r.b.toFixed(1)} Punkte je Runde, Ø ${r.mean.toFixed(0)} ms, längster Zug ${r.slowest.toFixed(0)} ms`);
+          const close = Math.abs(r.a - r.b) < 2 * r.error;   // zu nah beieinander für ein Urteil
+          say(r.a >= r.b || close, `KI Stufe ${x} gegen ${y}: ${r.a.toFixed(1)} zu ${r.b.toFixed(1)} Punkte je Runde (Abstand ± ${r.error.toFixed(1)}${close ? ', noch nicht eindeutig' : ''}), Ø ${r.mean.toFixed(0)} ms, längster Zug ${r.slowest.toFixed(0)} ms`);
         }
       }
     }

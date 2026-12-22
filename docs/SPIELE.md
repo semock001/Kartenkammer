@@ -17,7 +17,7 @@ Die Tage sind Schätzungen in Personentagen für jemanden, der das Paketformat u
 | L | 7 bis 12 |
 | XL | ab 13 |
 
-Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 8 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 42 sind zusammen auf 226 Personentage geschätzt.
+Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 12 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 38 sind zusammen auf 205 Personentage geschätzt.
 
 ## Übersicht
 
@@ -26,17 +26,17 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 1 | [Skat](#skat) ★ | 32 | 3 oder 4 | 4 | L | 12 |
 | 2 | [Mau-Mau](#mau-mau) ★ | 32 | 2–5 | 1 | S | 2 |
 | 3 | [Rommé](#romme) ★ | 110 | 2–6 | 2 | L | 9 |
-| 4 | [Solitär (Klondike)](#solitaer) | 52 | 1 | 2 | M | 5 |
+| 4 | [Solitär (Klondike)](#solitaer) ★ | 52 | 1 | 2 | M | 5 |
 | 5 | [Doppelkopf](#doppelkopf) ★ | 48 | 4 | 4 | XL | 14 |
 | 6 | [Poker (Texas Hold'em)](#texas-holdem) | 52 | 2–8 | 3 | L | 8 |
-| 7 | [Schafkopf](#schafkopf) | 32 | 4 | 4 | L | 10 |
+| 7 | [Schafkopf](#schafkopf) ★ | 32 | 4 | 4 | L | 10 |
 | 8 | [Canasta](#canasta) | 108 | 2–4 | 3 | L | 8 |
 | 9 | [Schwimmen](#schwimmen) ★ | 32 | 2–8 | 1 | S | 3 |
-| 10 | [Blackjack](#blackjack) | 312 | 1–7 | 2 | S | 3 |
+| 10 | [Blackjack](#blackjack) ★ | 312 | 1–7 | 2 | S | 3 |
 | 11 | [Präsident](#praesident) | 52 | 3–7 | 2 | M | 4 |
 | 12 | [Bauernskat](#offiziersskat) ★ | 32 | 2 | 2 | M | 5 |
 | 13 | [Schwarzer Peter](#schwarzer-peter) | 31 | 2–6 | 1 | S | 2 |
-| 14 | [Spider](#spider) | 104 | 1 | 3 | S | 3 |
+| 14 | [Spider](#spider) ★ | 104 | 1 | 3 | S | 3 |
 | 15 | [Bridge](#bridge) | 52 | 4 | 5 | XL | 20 |
 | 16 | [Jass (Schieber)](#jass) | 36 | 4 | 4 | L | 9 |
 | 17 | [Quartett](#quartett) | 32 | 3–5 | 1 | S | 3 |
@@ -78,16 +78,16 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 
 Empfohlen nach Nutzen und Aufwand: zuerst, was viele kennen und wenig kostet, dann Spiele, deren Bausteine weitere Spiele billiger machen.
 
-1. **Solitär (Klondike)** (M, 5 Tage): Das bekannteste Spiel für eine Person. Der Aufwand steckt in den Patience-Bausteinen, die danach Spider, FreeCell und Pyramide billig machen.
-2. **Spider** (S, 3 Tage): Mit den Bausteinen aus Klondike in wenigen Tagen fertig. Gut für alle, denen Klondike zu leicht geworden ist.
-3. **Schafkopf** (L, 10 Tage): Holt Bayern an den Tisch. Viel Arbeit, aber Regeln, KI und Tests lassen sich von Skat und Doppelkopf übernehmen, solange dieses Wissen frisch ist.
-4. **Blackjack** (S, 3 Tage): Weltweit bekannt und schnell gebaut: Einsätze, Karte und Genug gibt es seit Siebzehn und Vier.
-5. **Präsident** (M, 4 Tage): Ein lockeres Spiel für drei bis sieben Personen. Die Auswahl mehrerer Karten bekommt hier Vorschläge für gültige Kombinationen, die auch Canasta und Dou Dizhu brauchen.
-6. **Schnapsen** (M, 5 Tage): Ein kurzes, tiefes Spiel für zwei und der Einstieg nach Österreich. Führt das Punktziel ein, das viele weitere Spiele brauchen.
-7. **Sechsundsechzig** (S, 2 Tage): Wenig Arbeit, sobald Schnapsen steht, denn Regeln, KI und Oberfläche sind fast gleich.
-8. **Gin Rommé** (S, 3 Tage): Der Klassiker für zwei Personen weltweit. Übernimmt das Suchen nach Sätzen und Reihen von Rommé.
-9. **Hearts** (M, 5 Tage): International bekannt und klar geregelt. Nutzt das Punktziel und zeigt, wie gleichzeitiges Weitergeben von Karten geht.
-10. **Canasta** (L, 8 Tage): Der Klassiker für Paare. Auslagen, Anlegen und Joker sind seit Rommé da, neu ist das Spiel in Teams.
+1. **FreeCell** (S, 2 Tage): Alles liegt offen, fast jedes Spiel geht auf. Reihen, Ziehen und Zurücknehmen sind seit Solitär da, es fehlen nur die vier Zellen.
+2. **Pyramide** (S, 2 Tage): Kurz und schnell gebaut. Zeigt, dass das Patience-Brett auch andere Formen kann.
+3. **Präsident** (M, 4 Tage): Ein lockeres Spiel für drei bis sieben Personen. Die Auswahl mehrerer Karten bekommt hier Vorschläge für gültige Kombinationen, die auch Canasta und Dou Dizhu brauchen.
+4. **Schnapsen** (M, 5 Tage): Ein kurzes, tiefes Spiel für zwei und der Einstieg nach Österreich. Führt das Punktziel ein, das viele weitere Spiele brauchen.
+5. **Sechsundsechzig** (S, 2 Tage): Wenig Arbeit, sobald Schnapsen steht, denn Regeln, KI und Oberfläche sind fast gleich.
+6. **Gin Rommé** (S, 3 Tage): Der Klassiker für zwei Personen weltweit. Übernimmt das Suchen nach Sätzen und Reihen von Rommé.
+7. **Hearts** (M, 5 Tage): International bekannt und klar geregelt. Nutzt das Punktziel und zeigt, wie gleichzeitiges Weitergeben von Karten geht.
+8. **Canasta** (L, 8 Tage): Der Klassiker für Paare. Auslagen, Anlegen und Joker sind seit Rommé da, neu ist das Spiel in Teams.
+9. **Poker (Texas Hold'em)** (L, 8 Tage): Weltweit gesucht. Einsätze und Guthaben gibt es seit Siebzehn und Vier, neu sind Setzrunden, Nebentöpfe und eine KI, die blufft.
+10. **Jass (Schieber)** (L, 9 Tage): Der Einstieg in die Schweiz. Stiche, Teams und Trumpfwahl sind aus Doppelkopf und Schafkopf bekannt, neu sind Weis und das Schieben.
 
 Zusammen sind das etwa 48 Personentage.
 
@@ -98,11 +98,7 @@ Diese Fähigkeiten hat das Paketformat in Version 1 noch nicht oder nur über Um
 | Baustein | Spiele | Was fehlt |
 |---|---:|---|
 | Punktziel | 15 | Eine Partie läuft bis zu einem Punktestand statt über eine feste Rundenzahl. Vorzeitig beenden geht schon (`matchOver`), es fehlt die Auswahl im Buch und der Gesamtstand in `setup()`. |
-| Kaskaden-Zone | 5 | Karten, die sich versetzt überlappen, zum Beispiel lange Reihen in Patiencen. |
 | Mehrfachauswahl | 5 | Mehrere Karten antippen und zusammen spielen, mit Vorschlägen für gültige Kombinationen. Heute geht das nur über einzelne An- und Abwahl-Aktionen im Spiel selbst. |
-| Einzelwertung | 4 | Bestenliste nach Zeit, Zügen oder Punkten für Spiele ohne Gegner. Die jetzige Wertung vergleicht immer Gegner. |
-| Rückgängig | 4 | Züge zurücknehmen, wo niemand sonst betroffen ist. |
-| Kartenfolgen ziehen | 3 | Mehrere zusammenhängende Karten als Block verschieben. |
 | Echtzeit | 2 | Alle spielen gleichzeitig ohne Reihenfolge. Braucht ein eigenes Tempo für die KI und einen fairen Ausgleich der Verbindungszeiten. |
 | Tarockblatt | 2 | Kartenkürzel über die vier Farben und zwei Joker hinaus: nummerierte Trümpfe, Reiter, Sküs und Excuse. |
 | Bietkasten | 1 | Viele Gebote als kompaktes Feld, dazu der Verlauf der Reizung. |
@@ -168,17 +164,18 @@ Sätze und Reihen sammeln, auslegen, anlegen und im richtigen Moment fertig sein
 
 Vier Farben, sieben Reihen und immer noch eine Runde.
 
+- **Stand:** spielbar
 - **Art:** Patience
 - **Englisch:** Klondike Solitaire
 - **Auch bekannt als oder nah verwandt:** Klondike, Patience
 - **Karten:** 52
 - **Blatt:** 52 Blatt, französisch
-- **Spieler:** 1, etwa 10 Minuten, Schwierigkeit 2 von 5
+- **Spieler:** 1, etwa 8 Minuten, Schwierigkeit 2 von 5
 - **Aufwand:** M, 5 Tage
   - Regeln: Einfach und gut prüfbar. Wer nur lösbare Ausgangslagen anbieten will, braucht zusätzlich ein Suchprogramm.
   - KI: Keine Gegner. Sinnvoll sind ein Tippgeber und das automatische Ablegen am Ende.
   - Oberfläche: Sieben lange Reihen auf schmalen Bildschirmen, ganze Folgen ziehen, Rücknahme. Diese Bausteine nützen danach allen Patiencen.
-  - Fehlende Bausteine: Kaskaden-Zone, Kartenfolgen ziehen, Rückgängig, Einzelwertung
+  - Fehlende Bausteine: keine
 
 <a id="doppelkopf"></a>
 ### 5. Doppelkopf
@@ -220,6 +217,7 @@ Zwei eigene Karten, fünf für alle und ein Gesicht, das nichts verrät.
 
 Ruf ein Ass und finde heraus, wer es in der Hand hält.
 
+- **Stand:** spielbar
 - **Art:** Stichspiel
 - **Auch bekannt als oder nah verwandt:** Schafkopfen, Bayerischer Schafkopf
 - **Karten:** 32
@@ -272,11 +270,12 @@ Drei Karten, drei Leben und die Kunst, rechtzeitig zuzumachen.
 
 Näher an 21 als die Bank, aber keinen Punkt darüber.
 
+- **Stand:** spielbar
 - **Art:** Casino (nur Spielgeld)
 - **Auch bekannt als oder nah verwandt:** Black Jack
 - **Karten:** 312
 - **Blatt:** 6 × 52 Blatt
-- **Spieler:** 1–7, etwa 10 Minuten, Schwierigkeit 2 von 5
+- **Spieler:** 1–7, etwa 5 Minuten, Schwierigkeit 2 von 5
 - **Herkunft:** Nachfahre des französischen Vingt-et-un
 - **Aufwand:** S, 3 Tage
   - Regeln: Klein. Zu klären sind Teilen, Verdoppeln nach dem Teilen und das Mischen der sechs Blätter.
@@ -341,17 +340,18 @@ Paare ablegen und bloß nicht auf dem Pik-Buben sitzen bleiben.
 
 Zehn Reihen, 104 Karten und ein Netz, das du selbst entwirren musst.
 
+- **Stand:** spielbar
 - **Art:** Patience
 - **Englisch:** Spider Solitaire
 - **Auch bekannt als oder nah verwandt:** Spider Solitaire, Spider Solitär
 - **Karten:** 104
 - **Blatt:** 2 × 52 Blatt
-- **Spieler:** 1, etwa 15 Minuten, Schwierigkeit 3 von 5
+- **Spieler:** 1, etwa 12 Minuten, Schwierigkeit 3 von 5
 - **Aufwand:** S, 3 Tage
   - Regeln: Kurz. Die Farbzahl (eine, zwei, vier) ist eine Option. Setzt die Patience-Bausteine aus Klondike voraus, sonst kommen etwa drei Tage dazu.
   - KI: Keine Gegner. Ein Tippgeber, der sinnvolle Züge vorschlägt, reicht.
   - Oberfläche: Zehn Reihen sind auf dem Handy eng: Karten müssen stark überlappen, bei langen Reihen noch stärker.
-  - Fehlende Bausteine: Kaskaden-Zone, Kartenfolgen ziehen, Rückgängig, Einzelwertung
+  - Fehlende Bausteine: keine
 
 <a id="bridge"></a>
 ### 15. Bridge
@@ -503,10 +503,10 @@ Alles liegt offen. Wenn es nicht aufgeht, liegt es an dir.
 - **Spieler:** 1, etwa 10 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** USA, 1978
 - **Aufwand:** S, 2 Tage
-  - Regeln: Sehr kurz. Zu berechnen ist, wie viele Karten auf einmal verschoben werden dürfen. Setzt die Patience-Bausteine aus Klondike voraus.
+  - Regeln: Sehr kurz. Zu berechnen ist, wie viele Karten auf einmal verschoben werden dürfen. Reihen, Ziehen und Zurücknehmen kommen von Solitär.
   - KI: Keine Gegner. Weil alles offen liegt, kann ein Suchprogramm echte Tipps geben.
   - Oberfläche: Acht Reihen, vier Zellen und vier Zielstapel auf schmalen Bildschirmen unterbringen.
-  - Fehlende Bausteine: Kaskaden-Zone, Kartenfolgen ziehen, Rückgängig, Einzelwertung
+  - Fehlende Bausteine: keine
 
 <a id="hearts"></a>
 ### 24. Hearts
@@ -687,10 +687,10 @@ Immer zwei Karten, immer 13. Trag die Pyramide Stein für Stein ab.
 - **Blatt:** 52 Blatt, französisch
 - **Spieler:** 1, etwa 5 Minuten, Schwierigkeit 2 von 5
 - **Aufwand:** S, 2 Tage
-  - Regeln: Sehr kurz. Zu prüfen ist nur, welche Karten frei liegen. Setzt die Patience-Bausteine aus Klondike voraus.
+  - Regeln: Sehr kurz. Zu prüfen ist nur, welche Karten frei liegen.
   - KI: Keine Gegner. Ein Tippgeber kann mögliche Paare hervorheben.
-  - Oberfläche: Versetzt überlappende Reihen gehen mit „grid“ noch nicht. Zwei Karten nacheinander antippen genügt als Bedienung.
-  - Fehlende Bausteine: Kaskaden-Zone, Rückgängig, Einzelwertung
+  - Oberfläche: Das Patience-Brett erlaubt halbe Kartenbreiten, damit liegen die Reihen versetzt. Zwei Karten nacheinander antippen genügt als Bedienung.
+  - Fehlende Bausteine: keine
 
 <a id="dou-dizhu"></a>
 ### 35. Dou Dizhu
@@ -808,7 +808,7 @@ Eine Patience zu zweit, bei der du dem anderen gern im Weg stehst.
   - Regeln: Überschaubar. Viele Karten sind im Umlauf, fertige Stapel werden wieder eingemischt.
   - KI: Mittel: Lange Zugfolgen suchen und den Gegner blockieren.
   - Oberfläche: Elf Stapel und zwei Vorräte zugleich. Ablagestapel sollten ihre Karten versetzt zeigen, damit man plant.
-  - Fehlende Bausteine: Kaskaden-Zone
+  - Fehlende Bausteine: keine
 
 <a id="whist"></a>
 ### 42. Whist

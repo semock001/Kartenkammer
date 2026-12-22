@@ -1,0 +1,36 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "blackjack",
+  "version": "1.0.0",
+  "name": { "de": "Blackjack", "en": "Blackjack" },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "players": { "min": 1, "max": 7 },
+  "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["2", "3", "4", "5", "6", "7", "8", "9", "T", "J", "Q", "K", "A"], "copies": 6, "jokers": 0 },
+  "difficulty": 2,
+  "minutes": 5,
+  "category": "casino",
+  "summary": { "de": "Näher an 21 als die Bank, aber keinen Punkt darüber.", "en": "Closer to 21 than the dealer, but not a single point over." },
+  "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
+  "rounds": { "default": 3, "choices": [1, 3, 5, 10] },
+  "unit": { "de": "Münzen", "en": "coins" },
+  "options": [
+    { "id": "guthaben", "type": "choice", "default": 100, "label": { "de": "Spielmünzen zu Beginn", "en": "Toy coins to start with" },
+      "help": { "de": "Mit mehr Münzen steigen auch die Einsätze. Bei 200 setzt du bis zu 50.", "en": "More coins mean higher stakes. With 200 you can stake up to 50." },
+      "choices": [ { "value": 50, "label": "50" }, { "value": 100, "label": "100" }, { "value": 200, "label": "200" } ] },
+    { "id": "weich17", "type": "toggle", "default": false, "label": { "de": "Bank zieht bei Soft 17", "en": "Dealer hits soft 17" },
+      "help": { "de": "Zählt ein Ass als 11 und die Bank hat damit 17, nimmt sie noch eine Karte. Das hilft der Bank ein wenig.", "en": "If the dealer has 17 with an ace counted as 11, they take another card. This helps the dealer a little." } },
+    { "id": "aufgeben", "type": "toggle", "default": false, "label": { "de": "Aufgeben erlaubt", "en": "Surrender allowed" },
+      "help": { "de": "Mit deinen ersten zwei Karten darfst du aussteigen. Das kostet nur den halben Einsatz.", "en": "With your first two cards you may drop out. That costs only half your stake." } },
+    { "id": "versicherung", "type": "toggle", "default": false, "label": { "de": "Versicherung anbieten", "en": "Offer insurance" },
+      "help": { "de": "Zeigt die Bank ein Ass, kannst du auf ihren Blackjack wetten. Ehrlich gesagt: Auf Dauer verlierst du damit Münzen.", "en": "If the dealer shows an ace, you can bet on their blackjack. To be honest: in the long run you lose coins with it." } }
+  ],
+  "phrases": [
+    { "id": "keine-zehn", "text": { "de": "Jetzt bloß keine Zehn!", "en": "Anything but a ten!" } },
+    { "id": "bank-zieht", "text": { "de": "Komm, Bank, eine noch!", "en": "Come on, dealer, one more!" } },
+    { "id": "sechzehn", "text": { "de": "Schon wieder sechzehn!", "en": "Sixteen again!" } }
+  ]
+}

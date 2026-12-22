@@ -1,0 +1,102 @@
+/*
+ * Feste Anordnung für Patiencen: Das Spiel nennt mit view.board und zone.at,
+ * wo jede Zone steht (docs/PAKETFORMAT.md, Abschnitt „Brett“). Diese Datei
+ * rechnet daraus Kartengröße und Plätze, zeichnet leere Felder und kümmert
+ * sich um das Ziehen ganzer Folgen. Wird vom Spieltisch (table.js) benutzt.
+ */
+import { h } from '../dom.js';
+import { tr } from '../i18n.js';
+import { settings } from '../store.js';
+import * as packs from '../packs.js';
+import { suitIcon } from './common.js';
+
+const GAP = 1.07;          // Abstand der Spalten in Kartenbreiten
+const OPEN = [0.3, 0.42];  // so viel einer offenen Karte schaut unter der nächsten hervor, je nach Platz
+const HIDDEN = 0.13;
+
+/** Rechnet die Plätze aus und setzt alle Karten. t ist der Spieltisch. */
+export function layoutTableau(t, deal) {
+  const v = t.view; const W = t.felt.clientWidth; const H = t.felt.clientHeight; const ratio = packs.cardRatio();
+  const wide = W / H > 1.05; const flat = wide && H < 430;
+  t.felt.classList.add('board'); t.felt.classList.toggle('flat', flat); t.felt.classList.remove('tight', 'crowd');
+  const cols = (wide && v.board.wide) || v.board.cols; const at = (z) => (wide && z.wide) || z.at || [0, 0];
+  const beside = wide && !!v.board.dock;   // Knöpfe in einer freien Spalte statt unter den Reihen
+  const dockH = beside ? 0 : t.dock.offsetHeight; const pad = flat ? 4 : 8; const room = H - dockH - pad - (dockH ? 12 : 4);
+  const need = Math.max(...v.zones.map((z) => at(z)[1] * GAP + (z.kind === 'column' ? 2.15 : 1)));
+  const cw = Math.max(28, Math.min((W - 8) / (cols * GAP), room / (need * ratio), 126)); const ch = cw * ratio;
+  t.cw = cw; t.ch = ch; t.handTop = H; t.felt.style.setProperty('--cw', `${cw}px`); t.felt.style.setProperty('--ch', `${ch}px`);
+  const left = (W - cols * cw * GAP) / 2; const px = (x) => left + (x + 0.5) * cw * GAP; const py = (y) => pad + ch * (y * GAP + 0.5);
+  Object.assign(t.dock.style, beside ? { left: `${px(v.board.dock[0]) - cw * 0.5}px`, right: "auto", width: `${cw * (1 + (v.board.dock[1] - 1) * GAP)}px`, bottom: '8px' } : { left: '', right: '', width: '', bottom: '6px' });
+  t.felt.classList.toggle('beside', beside);
+
+  const deep = Math.max(0, ...v.zones.filter((z) => z.kind === 'column').map((z) => at(z)[1])); const open = Math.min(OPEN[1], Math.max(OPEN[0], (room / ch - deep * GAP - 1 - 6 * HIDDEN) / 9));   // reicht ohne Zusammenrücken für neun offene Karten
+
+  t.labels?.forEach((l) => l.remove()); t.labels = []; t.zoneBox = new Map(); const want = new Map();
+  for (const z of v.zones) {
+    const [zx, zy, dir] = at(z); const x = px(zx); const y = py(zy); const n = z.cards.length;
+    const put = (c, i, cx, cy, extra) => want.set(c.id, { c: { slot: `${z.id}.${i}`, ...c }, x: cx, y: cy, r: 0, s: 1, z: 3 + i, ...extra });
+    let end = { x, y };
+    if (z.kind === 'column' || (z.kind === 'row' && dir === 'down')) {
+      const steps = z.cards.slice(0, -1).map((c) => (c.face == null ? HIDDEN : z.kind === 'row' ? 0.28 : open) * ch);
+      const free = room + pad - (y - ch / 2) - ch; const sum = (l) => l.reduce((a, b) => a + b, 0);
+      if (sum(steps) > free) {   // Lange Reihe: erst verdeckte Karten enger, dann alle
+        z.cards.slice(0, -1).forEach((c, i) => { if (c.face == null) steps[i] = 0.05 * ch; });
+        const seen = sum(steps.filter((_, i) => z.cards[i].face != null)); const shut = sum(steps) - seen; const k = seen > 0 ? Math.max(ch * 0.05, free - shut) / seen : 1;
+        if (k < 1) z.cards.slice(0, -1).forEach((c, i) => { if (c.face != null) steps[i] *= k; });
+      }
+      let cy = y; z.cards.forEach((c, i) => { put(c, i, x, cy); if (i < n - 1) cy += steps[i]; });
+      end = { x, y: cy };
+    } else if (z.kind === 'row') {
+      const step = cw * 0.34; z.cards.forEach((c, i) => put(c, i, dir === 'right' ? x + i * step : x - (n - 1 - i) * step, y));
+    } else z.cards.forEach((c, i) => put(c, i, x, y, i === n - 1 && z.count > n ? { cnt: z.count } : null));
+    t.zoneBox.set(z.id, { x, y: (y + end.y) / 2, w: cw, h: ch + end.y - y, end });
+    if (z.empty !== undefined) {
+      const e = z.empty || {}; const slot = h('span.slot', { style: { left: `${x}px`, top: `${y}px` }, 'aria-hidden': 'true' }, e.icon ? suitIcon(e.icon) : e.text ? h('b', t.text(e.text)) : null);
+      t.labels.push(slot); t.layer.prepend(slot);
+    }
+  }
+  const source = v.zones.find((z) => z.id === v.board.source); const s = source && t.zoneBox.get(source.id); t.center = s ? { x: s.x, y: s.y } : { x: W / 2, y: H / 2 };
+  t.spots = new Map(); t.place(want, deal, t.spots); t.targets();
+}
+
+/** Alle Karten, die mitkommen, wenn man k zieht: in einer Reihe auch die darüberliegenden. */
+export function runOf(t, k) {
+  const z = t.view.zones.find((x) => x.id === k.zone); if (!z || z.kind !== 'column') return [k];
+  return z.cards.slice(z.cards.findIndex((c) => c.id === k.id)).map((c) => t.cards.get(c.id)).filter(Boolean);
+}
+
+/** Erlaubte Ziele beim Ziehen hervorheben. */
+export function showAims(t, k) {
+  hideAims(t); t.aims = [];
+  for (const a of t.byCard.get(k.id) || []) {
+    const b = t.zoneBox.get(a.zone); if (!b) continue;
+    const el = h('span.aim', { style: { left: `${b.end.x}px`, top: `${b.end.y}px` } }); t.aims.push(el); t.layer.append(el);
+  }
+}
+export function hideAims(t) { for (const el of t.aims || []) el.remove(); t.aims = null; }
+
+/** Wo wurde losgelassen? Liefert die Aktion mit der größten Überdeckung oder null. */
+export function dropAction(t, k, x, y) {
+  let best = null; let most = 0;
+  for (const a of t.byCard.get(k.id) || []) {
+    const b = t.zoneBox.get(a.zone); if (!b) continue;
+    // Gezählt wird auch der Platz unterhalb der Reihe: Dort lässt man lange Folgen gern los.
+    const w = Math.min(x, b.x) + t.cw - Math.max(x, b.x); const top = b.y - b.h / 2; const hh = Math.min(y + t.ch / 2, top + b.h + t.ch * 0.6) - Math.max(y - t.ch / 2, top - t.ch * 0.2);
+    const area = w > t.cw * 0.2 && hh > t.ch * 0.1 ? w * hh : 0; if (area > most) { most = area; best = a; }
+  }
+  return best;
+}
+
+/** Gewonnen: Die Karten springen von den Ablagen, wie es sich gehört. */
+export function cheer(t, faces) {
+  if (!settings.motion || !t.layer.animate) return;
+  const homes = [...t.zoneBox.entries()].filter(([id]) => t.view.zones.find((z) => z.id === id)?.home).map(([, b]) => b.end); if (!homes.length) return;
+  const H = t.felt.clientHeight; const W = t.felt.clientWidth;
+  faces.forEach((face, i) => {
+    const from = homes[i % homes.length]; let { x, y } = from; let vx = (Math.random() < 0.5 ? -1 : 1) * (3 + Math.random() * 9) * (W / 700); let vy = -Math.random() * 9; const frames = [];
+    for (let f = 0; f < 46; f++) { frames.push({ transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)` }); x += vx * 2; vy += 2.1; y += vy * 2; if (y > H - t.ch / 2) { y = H - t.ch / 2; vy *= -0.74; } }
+    const el = h('div.card.party', h('div.in', h('div.f.a'))); Object.assign(el.querySelector('.f').style, packs.faceStyle(face)); el.style.transform = frames[0].transform; el.style.zIndex = String(300 - i); t.layer.append(el);
+    el.animate(frames, { duration: 1700, delay: i * 55, easing: 'linear', fill: 'forwards' }).onfinish = () => el.remove();
+  });
+}
+export const zoneName = (t, id) => { const z = t.view.zones.find((x) => x.id === id); return z?.label ? t.text(z.label) : tr('Tisch', 'Table'); };

@@ -63,6 +63,7 @@ Besides the common fields:
 | `rounds` | `{ "default": 3, "choices": [1, 3, 5] }`. If your match ends by its own rule (three lives, last one standing), allow plenty of rounds and end it with `matchOver: true` in the result. With `"perPlayer": true` the numbers count per seat: 1 means everyone deals once |
 | `options` | house rules: `{ id, type: "toggle", default, label, help }` or `{ id, type: "choice", default, label, choices: [{ value, label }] }` |
 | `unit` | what is counted (points, coins, lives), shown above the total in the scoring |
+| `cards` | card set that belongs to this game, e.g. `{ "prefer": "deutsches-blatt", "names": { "S": { "de": "Gras", "en": "Leaves" } } }`; used until the player picks a set. `names` replaces single names while a German deck is on the table |
 | `phrases` | extra ready-made chat phrases: `[{ id, text }]` |
 
 ### 3.2 game.js
@@ -109,7 +110,7 @@ Always take randomness from `ctx.rng` (never `Math.random`): `rng()` 0 to 1, `rn
 { id: 'suit:H', label: kit.SUIT_NAMES.H, icon: 'H', group: { de: 'Trumpf wählen', en: 'Choose trumps' } }
 ```
 
-`id` unique, at most 60 characters. `card` makes that card clickable. Actions without `card` become buttons with `label`. `icon`: `C S H D`, `G` (grand), `N` (null). `tone`: `gold` main action, `red`, `blue`, `green`, `muted`. `group`: heading above related buttons. `selected`: `true` or `false` turns the action into a switch that reacts to the first tap. `quiet: true`: optional extra such as an announcement, shown as a small button at the side. `zone: 'zone-id'` makes that zone in the centre tappable, e.g. to add chosen cards to a laid-out run. `pace` tells an AI how long to hesitate before this action: 1 is normal, 0.2 suits a mere “Continue”, 2 suits something everyone should read. `card` **and** `label` together give a tappable card plus a button. To choose several cards, offer single actions that select and deselect, plus a confirm button. Swapping two cards works the same way: select your own card (`selected`), then tap the card in the centre.
+`id` unique, at most 60 characters. `card` makes that card clickable. Actions without `card` become buttons with `label`. `icon`: `C S H D`, `G` (grand), `N` (null). `tone`: `gold` main action, `red`, `blue`, `green`, `muted`. `group`: heading above related buttons. `selected`: `true` or `false` turns the action into a switch that reacts to the first tap. `quiet: true`: optional extra such as an announcement, shown as a small button at the side. `confirm` asks before a drastic action such as giving up: `{ de: '…', en: 'The game then counts as lost.' }`. `zone: 'zone-id'` makes that zone in the centre tappable, e.g. to add chosen cards to a laid-out run. `pace` tells an AI how long to hesitate before this action: 1 is normal, 0.2 suits a mere “Continue”, 2 suits something everyone should read. `card` **and** `label` together give a tappable card plus a button. To choose several cards, offer single actions that select and deselect, plus a confirm button. Swapping two cards works the same way: select your own card (`selected`), then tap the card in the centre.
 
 ### 3.4 View
 
@@ -143,7 +144,34 @@ A seat may also carry `coins: 12`, shown with a coin from the selected coin set,
 
 `owner` is the seat a zone belongs to; without it the zone lies in the centre. Cards: `{ id, face, by, slot, under, dim, mark }`, `face: null` is face down. `mark` is a short note such as `'!'`; `mark: { rank: 'J' }` shows the letter the selected card set uses for that rank. **Never reveal the real id of a hidden card.** Use `kit.hide(count, prefix)`. A card whose `id` turns up in another zone flies there by itself.
 
-### 3.5 Events
+### 3.5 Board for solitaire games
+
+Solitaire games need fixed places instead of a table with opponents. `view` provides a `board`, and every zone says with `at` where it stands. See `packs/games/solitaer` and `packs/games/spider`.
+
+```js
+board: { cols: 7, wide: 10.5, dock: [8.5, 2], source: 'stock' },
+zones: [
+  { id: 'fC', kind: 'stack', home: true, at: [0, 0], wide: [8.5, 0], empty: { icon: 'C' }, cards: [/* top two */] },
+  { id: 'waste', kind: 'row', at: [5, 0], wide: [0, 1.06, 'down'], cards: [kit.show('H7.0', { from: 'stock' })] },
+  { id: 't0', kind: 'column', at: [0, 1.14], wide: [1.25, 0], empty: {}, label: { de: 'Reihe 1', en: 'Column 1' }, cards: [...] },
+]
+```
+
+- `at: [x, y]`: place in card widths and heights from the top left, fractions allowed. `wide` is used in landscape.
+- `board.cols` and `board.wide`: width of the board in cards, portrait and landscape. `dock: [x, width]` puts the buttons into a free corner in landscape. `source` is the zone all cards are dealt from.
+- `kind: 'column'`: cards overlap downwards. Long columns are squeezed to fit.
+- `row` fans to the left, or towards the third value, `'right'` or `'down'`.
+- `empty`: how the empty place looks: `{}`, `{ icon: 'H' }` or `{ text: 'K' }`.
+- `from` on a card: the zone it comes from when it first appears. `home: true` marks the target piles.
+- `label` is not drawn, only read out.
+
+**Moves** are actions with `card` **and** `zone`: `{ id: '3.2>5', card: 'H7.0', zone: 't5' }`. The card can be dragged there, together with everything on top of it in a column. A tap performs the first move of that card, so name the best one first. `drag: true` limits a move to dragging. Give an action with `zone` but no `card` (tapping the stock) a `title` to be read out.
+
+**Undo** is up to you: keep a short entry per move in the state and offer an action with `quiet: true`. Also offer “Give up” with `confirm`, otherwise a stuck game can never end.
+
+**Playing alone:** with `players: [1]` there are no opponents. `winners: [0]` means won, `[]` lost. `pay` in the result says how many talers the match earns. High scores use the best number of points. The hint button needs an `ai` file.
+
+### 3.6 Events
 
 Everybody sees them, so no secrets. Speech bubbles (`say`) have room for one to four words.
 
@@ -154,7 +182,7 @@ ctx.emit({ type: 'bonus', seat: 2, text: { de: 'Fuchs gefangen', en: 'Fox caught
 ctx.emit({ type: 'deal' });  ctx.emit({ type: 'flip' });
 ```
 
-### 3.6 Result
+### 3.7 Result
 
 ```js
 {

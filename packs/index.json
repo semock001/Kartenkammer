@@ -1,5 +1,166 @@
 [
  {
+  "path": "packs/games/blackjack/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "blackjack",
+   "version": "1.0.0",
+   "name": {
+    "de": "Blackjack",
+    "en": "Blackjack"
+   },
+   "author": "semock001",
+   "license": "AGPL-3.0-only",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "players": {
+    "min": 1,
+    "max": 7
+   },
+   "deck": {
+    "suits": [
+     "C",
+     "S",
+     "H",
+     "D"
+    ],
+    "ranks": [
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "T",
+     "J",
+     "Q",
+     "K",
+     "A"
+    ],
+    "copies": 6,
+    "jokers": 0
+   },
+   "difficulty": 2,
+   "minutes": 5,
+   "category": "casino",
+   "summary": {
+    "de": "Näher an 21 als die Bank, aber keinen Punkt darüber.",
+    "en": "Closer to 21 than the dealer, but not a single point over."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "rounds": {
+    "default": 3,
+    "choices": [
+     1,
+     3,
+     5,
+     10
+    ]
+   },
+   "unit": {
+    "de": "Münzen",
+    "en": "coins"
+   },
+   "options": [
+    {
+     "id": "guthaben",
+     "type": "choice",
+     "default": 100,
+     "label": {
+      "de": "Spielmünzen zu Beginn",
+      "en": "Toy coins to start with"
+     },
+     "help": {
+      "de": "Mit mehr Münzen steigen auch die Einsätze. Bei 200 setzt du bis zu 50.",
+      "en": "More coins mean higher stakes. With 200 you can stake up to 50."
+     },
+     "choices": [
+      {
+       "value": 50,
+       "label": "50"
+      },
+      {
+       "value": 100,
+       "label": "100"
+      },
+      {
+       "value": 200,
+       "label": "200"
+      }
+     ]
+    },
+    {
+     "id": "weich17",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Bank zieht bei Soft 17",
+      "en": "Dealer hits soft 17"
+     },
+     "help": {
+      "de": "Zählt ein Ass als 11 und die Bank hat damit 17, nimmt sie noch eine Karte. Das hilft der Bank ein wenig.",
+      "en": "If the dealer has 17 with an ace counted as 11, they take another card. This helps the dealer a little."
+     }
+    },
+    {
+     "id": "aufgeben",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Aufgeben erlaubt",
+      "en": "Surrender allowed"
+     },
+     "help": {
+      "de": "Mit deinen ersten zwei Karten darfst du aussteigen. Das kostet nur den halben Einsatz.",
+      "en": "With your first two cards you may drop out. That costs only half your stake."
+     }
+    },
+    {
+     "id": "versicherung",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Versicherung anbieten",
+      "en": "Offer insurance"
+     },
+     "help": {
+      "de": "Zeigt die Bank ein Ass, kannst du auf ihren Blackjack wetten. Ehrlich gesagt: Auf Dauer verlierst du damit Münzen.",
+      "en": "If the dealer shows an ace, you can bet on their blackjack. To be honest: in the long run you lose coins with it."
+     }
+    }
+   ],
+   "phrases": [
+    {
+     "id": "keine-zehn",
+     "text": {
+      "de": "Jetzt bloß keine Zehn!",
+      "en": "Anything but a ten!"
+     }
+    },
+    {
+     "id": "bank-zieht",
+     "text": {
+      "de": "Komm, Bank, eine noch!",
+      "en": "Come on, dealer, one more!"
+     }
+    },
+    {
+     "id": "sechzehn",
+     "text": {
+      "de": "Schon wieder sechzehn!",
+      "en": "Sixteen again!"
+     }
+    }
+   ]
+  }
+ },
+ {
   "path": "packs/games/doppelkopf/",
   "manifest": {
    "format": "kartenkammer/paket@1",
@@ -743,6 +904,204 @@
   }
  },
  {
+  "path": "packs/games/schafkopf/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "schafkopf",
+   "version": "1.0.0",
+   "name": {
+    "de": "Schafkopf",
+    "en": "Schafkopf"
+   },
+   "author": "semock001",
+   "license": "AGPL-3.0-only",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "players": [
+    4
+   ],
+   "deck": {
+    "suits": [
+     "C",
+     "S",
+     "H",
+     "D"
+    ],
+    "ranks": [
+     "7",
+     "8",
+     "9",
+     "T",
+     "J",
+     "Q",
+     "K",
+     "A"
+    ],
+    "copies": 1,
+    "jokers": 0
+   },
+   "cards": {
+    "prefer": "deutsches-blatt",
+    "names": {
+     "S": {
+      "de": "Gras",
+      "en": "Leaves"
+     },
+     "H": {
+      "de": "Herz",
+      "en": "Hearts"
+     }
+    }
+   },
+   "difficulty": 4,
+   "minutes": 20,
+   "category": "stich",
+   "summary": {
+    "de": "Ruf ein Ass und finde heraus, wer es in der Hand hält. Gespielt wird nach den Regeln des Bayerischen Schafkopf-Vereins.",
+    "en": "Call an ace and find out who is holding it. Played by the rules of the Bavarian Schafkopf Association."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "rounds": {
+    "default": 1,
+    "choices": [
+     1,
+     2,
+     4,
+     8
+    ],
+    "perPlayer": true
+   },
+   "unit": {
+    "de": "Punkte",
+    "en": "points"
+   },
+   "options": [
+    {
+     "id": "weiter",
+     "type": "choice",
+     "default": "neu",
+     "label": {
+      "de": "Alle sagen „weiter“",
+      "en": "Everyone passes"
+     },
+     "help": {
+      "de": "Neu geben: Derselbe Geber gibt noch einmal (Turnierregel). Ramsch: Jeder spielt für sich, wer die meisten Augen einsammelt, verliert. Muss-Spiel: Wer die höchste Karte hat (Kreuz-Dame), muss spielen. Ihm genügen 60 Augen, und es gibt keinen Stoß.",
+      "en": "Deal again: the same dealer deals once more (tournament rule). Ramsch: everyone plays alone and whoever collects the most points loses. Forced game: whoever holds the highest card (queen of clubs) must play. They need only 60 points, and nobody may double."
+     },
+     "choices": [
+      {
+       "value": "neu",
+       "label": {
+        "de": "Neu geben",
+        "en": "Deal again"
+       }
+      },
+      {
+       "value": "ramsch",
+       "label": {
+        "de": "Ramsch",
+        "en": "Ramsch"
+       }
+      },
+      {
+       "value": "muss",
+       "label": {
+        "de": "Muss-Spiel",
+        "en": "Forced game"
+       }
+      }
+     ]
+    },
+    {
+     "id": "stoss",
+     "type": "toggle",
+     "default": true,
+     "label": {
+      "de": "Stoß und Re",
+      "en": "Stoß and Re (doubling)"
+     },
+     "help": {
+      "de": "Ein Gegenspieler darf den Wert des Spiels verdoppeln, solange er noch keine Karte gespielt hat. Der Spieler darf bis zu seiner zweiten Karte mit Re noch einmal verdoppeln.",
+      "en": "An opponent may double the value of the game until they have played their first card. The declarer may redouble until playing their second card."
+     }
+    },
+    {
+     "id": "legen",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Legen (Klopfen)",
+      "en": "Laying coins (knocking)"
+     },
+     "help": {
+      "de": "Nach der ersten Hälfte der Karten darf jeder eine Münze legen. Jede Münze verdoppelt das ganze Spiel, für alle.",
+      "en": "After seeing the first half of their cards, everyone may lay a coin. Each coin doubles the whole deal, for everybody."
+     }
+    },
+    {
+     "id": "geier",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Geier",
+      "en": "Geier"
+     },
+     "help": {
+      "de": "Ein weiteres Spiel allein gegen drei: Nur die vier Damen sind Trumpf. Es zählt wie ein Wenz, steht beim Ansagen aber eine Stufe darunter.",
+      "en": "One more game alone against three: only the four queens are trumps. It scores like a Wenz but ranks one step below it in the bidding."
+     }
+    },
+    {
+     "id": "kurz",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Kurze Karte",
+      "en": "Short deck"
+     },
+     "help": {
+      "de": "Ohne Siebener und Achter: 24 Karten, sechs für jeden. Zum Davonlaufen genügen dann das Ruf-Ass und zwei weitere Karten der Farbe.",
+      "en": "Without sevens and eights: 24 cards, six each. To run away you then need the called ace and only two more cards of the suit."
+     }
+    }
+   ],
+   "phrases": [
+    {
+     "id": "alte",
+     "text": {
+      "de": "Wer hat denn den Alten?",
+      "en": "Who has the old one?"
+     }
+    },
+    {
+     "id": "schmier",
+     "text": {
+      "de": "Schmier, der gehört uns!",
+      "en": "Throw in points, it is ours!"
+     }
+    },
+    {
+     "id": "wenz",
+     "text": {
+      "de": "Da ist doch ein Wenz drin!",
+      "en": "There is a Wenz in there!"
+     }
+    },
+    {
+     "id": "schneider",
+     "text": {
+      "de": "Wir sind aus dem Schneider!",
+      "en": "At least we are out of Schneider!"
+     }
+    }
+   ]
+  }
+ },
+ {
   "path": "packs/games/schwimmen/",
   "manifest": {
    "format": "kartenkammer/paket@1",
@@ -1212,6 +1571,220 @@
       "de": "Sechzig! Um ein Auge!",
       "en": "Sixty! One point short!"
      }
+    }
+   ]
+  }
+ },
+ {
+  "path": "packs/games/solitaer/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "solitaer",
+   "version": "1.0.0",
+   "name": {
+    "de": "Solitär (Klondike)",
+    "en": "Klondike Solitaire"
+   },
+   "author": "semock001",
+   "license": "AGPL-3.0-only",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "players": [
+    1
+   ],
+   "deck": {
+    "suits": [
+     "C",
+     "S",
+     "H",
+     "D"
+    ],
+    "ranks": [
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "T",
+     "J",
+     "Q",
+     "K",
+     "A"
+    ],
+    "copies": 1,
+    "jokers": 0
+   },
+   "difficulty": 2,
+   "minutes": 8,
+   "category": "patience",
+   "summary": {
+    "de": "Vier Farben, sieben Reihen und immer noch eine Runde.",
+    "en": "Four suits, seven columns and always one more game."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "rounds": {
+    "default": 1,
+    "choices": [
+     1
+    ]
+   },
+   "unit": {
+    "de": "Punkte",
+    "en": "points"
+   },
+   "options": [
+    {
+     "id": "ziehen",
+     "type": "choice",
+     "default": 1,
+     "label": {
+      "de": "Vom Stapel aufdecken",
+      "en": "Turn up from the stock"
+     },
+     "help": {
+      "de": "Mit drei Karten auf einmal ist es deutlich schwerer. Dafür zählen alle Punkte anderthalbfach.",
+      "en": "Turning three at once is much harder. In return, all points count one and a half times."
+     },
+     "choices": [
+      {
+       "value": 1,
+       "label": {
+        "de": "eine Karte",
+        "en": "one card"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "de": "drei Karten",
+        "en": "three cards"
+       }
+      }
+     ]
+    },
+    {
+     "id": "loesbar",
+     "type": "toggle",
+     "default": true,
+     "label": {
+      "de": "Nur lösbare Spiele",
+      "en": "Only solvable deals"
+     },
+     "help": {
+      "de": "Vor dem Geben wird geprüft, ob es einen Weg zum Gewinn gibt.",
+      "en": "Before dealing, the game checks that there is a way to win."
+     }
+    }
+   ]
+  }
+ },
+ {
+  "path": "packs/games/spider/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "spider",
+   "version": "1.0.0",
+   "name": {
+    "de": "Spider",
+    "en": "Spider Solitaire"
+   },
+   "author": "semock001",
+   "license": "AGPL-3.0-only",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "players": [
+    1
+   ],
+   "deck": {
+    "suits": [
+     "C",
+     "S",
+     "H",
+     "D"
+    ],
+    "ranks": [
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "T",
+     "J",
+     "Q",
+     "K",
+     "A"
+    ],
+    "copies": 2,
+    "jokers": 0
+   },
+   "difficulty": 3,
+   "minutes": 12,
+   "category": "patience",
+   "summary": {
+    "de": "Zehn Reihen, 104 Karten und ein Netz, das du selbst entwirren musst.",
+    "en": "Ten columns, 104 cards and a web you have to untangle yourself."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "rounds": {
+    "default": 1,
+    "choices": [
+     1
+    ]
+   },
+   "unit": {
+    "de": "Punkte",
+    "en": "points"
+   },
+   "options": [
+    {
+     "id": "farben",
+     "type": "choice",
+     "default": 1,
+     "label": {
+      "de": "Farben im Spiel",
+      "en": "Suits in play"
+     },
+     "help": {
+      "de": "Mit einer Farbe gelingt fast jedes Spiel. Mit zwei zählen die Punkte doppelt, mit vier dreifach.",
+      "en": "With one suit almost every game can be won. Two suits double the points, four suits triple them."
+     },
+     "choices": [
+      {
+       "value": 1,
+       "label": {
+        "de": "eine, leicht",
+        "en": "one, easy"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "de": "zwei, knifflig",
+        "en": "two, tricky"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "de": "vier, sehr schwer",
+        "en": "four, very hard"
+       }
+      }
+     ]
     }
    ]
   }
