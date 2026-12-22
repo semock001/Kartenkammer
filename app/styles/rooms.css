@@ -22,3 +22,6 @@
 /* Tische filtern: eine Zeile je Regel */
 .rule-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; font-size: 19px; line-height: 1.15; } .rule-row[hidden] { display: none; } .rule-row .chips { flex-wrap: nowrap; gap: 4px; } .rule-row .chip { min-height: 38px; padding-inline: 11px; font-size: 18px; } .group-t { margin: 6px 0 -4px; font: 400 21px/1.1 var(--head); color: var(--brass); }
 .rules-form { margin-top: 14px; }
+
+/* Regeln am Tisch: ein Tipp klappt die Erklärung auf */
+.rule-help summary { cursor: pointer; padding: 3px 0; font-size: 18px; list-style: none; } .rule-help summary::-webkit-details-marker { display: none; } .rule-help summary::after { content: ' ?'; color: var(--brass); } .rule-help[open] summary::after { content: ''; } .rule-help p { margin: 2px 0 8px 12px; }

@@ -551,7 +551,7 @@ export default (kit) => {
       if (phase === 'schieben') {
         return [
           { id: 'aufnehmen', label: { de: 'Skat aufnehmen', en: 'Pick up the skat' }, tone: 'gold' },
-          { id: 'schieben', label: { de: 'Schieben, mal 2', en: 'Pass on, times 2' }, tone: 'red' },
+          { id: 'schieben', label: { de: 'Schieben und verdoppeln', en: 'Pass on and double' }, tone: 'red' },
         ];
       }
 
@@ -854,7 +854,7 @@ export default (kit) => {
             ctx.emit({ type: 'bonus', seat: winner, text: { de: 'Der Skat kommt dazu', en: 'Plus the skat' }, value: skatEyes(state) });
           }
           state.eyes[winner] += gain;
-          ctx.emit({ type: 'trick', seat: winner, value: gain });
+          ctx.emit({ type: 'trick', seat: winner, value: state.game === 'N' ? 0 : gain });     // beim Null zählen keine Augen
           if (state.declarer !== null && state.game !== 'N') {
             const solo = winner === state.declarer;
             const now = solo ? state.eyes[winner] : sum(defenders(state), (s) => state.eyes[s]);
@@ -921,7 +921,7 @@ export default (kit) => {
         lines.push(...doubled, { label: { de: 'Im Ramsch sind das Minuspunkte', en: 'In Ramsch these count against you' }, value: `−${lost * twice}` });
         return closing(state, {
           points, winners: [0, 1, 2].filter((s) => !losers.includes(s)),
-          title: foul !== null ? { de: `Foul: {s${foul}}`, en: `Foul: {s${foul}}` } : losers.length > 1 ? { de: `Ramsch verloren mit je ${most} Augen`, en: `Ramsch lost with ${most} card points each` } : { de: `Ramsch verloren mit ${most} Augen`, en: `Ramsch lost with ${most} card points` },
+          title: foul !== null ? { de: `Foul: {s${foul}}`, en: `Foul: {s${foul}}` } : losers.length === 1 ? { de: `Ramsch verloren hat {s${losers[0]}} mit ${most} Augen`, en: `Ramsch lost by {s${losers[0]}} with ${most} card points` } : losers.length > 1 ? { de: `Ramsch verloren mit je ${most} Augen`, en: `Ramsch lost with ${most} card points each` } : { de: `Ramsch verloren mit ${most} Augen`, en: `Ramsch lost with ${most} card points` },
           lines, total: String(-lost * twice),
         });
       }
@@ -1210,6 +1210,7 @@ export default (kit) => {
       return { de: 'Bedienen heißt: dieselbe Farbe legen. Die Reihenfolge ist Ass, Zehn, König, Dame, Neun.', en: 'You must follow suit. The order is ace, ten, king, queen, nine.' };
     }
     if (seat === declarer && state.ann.spitze && state.hands[seat].includes(lowTrump(game))) return { de: `Zieh alle Trümpfe und heb ${lowName(game).de} für den letzten Stich auf.`, en: `Draw all the trumps and keep the ${lowName(game).en} for the last trick.` };
+    if (seat === declarer && state.eyes[seat] + skatEyes(state) > 60 && !state.ann.schneider) return { de: 'Mit über 60 Augen hast du schon gewonnen. Ab 90 zählt es als Schneider.', en: 'With more than 60 card points you have already won. From 90 it counts as Schneider.' };
     if (seat === declarer) return { de: 'Spiel hohe Trümpfe aus, damit die anderen ihre verlieren. Du brauchst 61 Augen.', en: 'Lead high trumps so the others lose theirs. You need 61 card points.' };
     return { de: 'Ihr spielt zu zweit gegen den Alleinspieler. 60 Augen reichen euch.', en: 'The two of you play against the declarer. 60 card points are enough.' };
   }

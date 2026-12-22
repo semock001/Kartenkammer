@@ -6,7 +6,7 @@ import { cleanOptions, defaultOptions, playerCounts } from '../../core/runtime.j
 import * as packs from '../packs.js';
 import { theme } from '../backdrop.js';
 import { play } from '../audio.js';
-import { btn, sheet, chips, field, toggle, toast, errorText, optionControls, levelMark, confirmSheet, helpField, helpName, ruleTags, ruleList } from './common.js';
+import { btn, sheet, chips, field, toggle, toast, errorText, optionControls, rulesDrawer, levelMark, confirmSheet, helpField, helpName, ruleTags, ruleList } from './common.js';
 import { emptyFilter, filterCount, fits, gameSelect, openFilter } from './tischsuche.js';
 import { profileForm, openSettings } from './settings.js';
 import { pickOpponent, roundsField } from './setup.js';
@@ -91,8 +91,7 @@ function openCreate(app, gameId, enter, wish = {}) {
   const info = h('p.note'); const note = () => { info.textContent = pass.value || !st.listed ? tr('Private Runde: freier Text im Chat ist erlaubt.', 'Private table: free text in the chat is allowed.') : tr('Offene Runde: Im Chat gibt es nur fertige Sätze.', 'Open table: ready-made phrases only in the chat.'); };
   const draw = () => {
     const m = games.find((g) => g.id === st.game); const counts = playerCounts(m).filter((n) => n > 1); const wanted = st.game === gameId ? wish : {}; st.players = counts.includes(wanted.players) ? wanted.players : counts.includes(4) && !counts.includes(3) ? 4 : counts[0]; st.rounds = null; st.options = cleanOptions(m, wanted.options); const rounds = roundsField(m, st);
-    const more = h('div', { hidden: true }, optionControls(m, st.options, () => rounds.redraw()));
-    fill(rest, counts.length > 1 && field(tr('Plätze', 'Seats'), chips(counts.map((n) => ({ value: n, label: String(n) })), st.players, (n) => { st.players = n; rounds.redraw(); })), rounds, helpField(st.help, (v) => { st.help = v; }, m, true), m.options?.length > 0 && h('div', btn(tr('Hausregeln', 'House rules'), () => { more.hidden = !more.hidden; }, 'muted small'), more));
+    fill(rest, counts.length > 1 && field(tr('Plätze', 'Seats'), chips(counts.map((n) => ({ value: n, label: String(n) })), st.players, (n) => { st.players = n; rounds.redraw(); })), rounds, helpField(st.help, (v) => { st.help = v; }, m, true), m.options?.length > 0 && rulesDrawer(m, st.options, () => rounds.redraw()));
   };
   s.body.append(field(tr('Spiel', 'Game'), h('select.select', { 'aria-label': tr('Spiel', 'Game'), onchange: (e) => { st.game = e.target.value; draw(); } }, games.map((g) => h('option', { value: g.id, selected: g.id === st.game }, tx(g.name))))), field(tr('Name des Tischs', 'Table name'), name), field(tr('Passwort', 'Password'), pass), toggle(tr('In der Liste zeigen', 'Show in the list'), true, (v) => { st.listed = v; note(); }, tr('Ausgeschaltet kommt man nur mit dem Einladungscode herein.', 'When off, people can only join with the invite code.')), info, rest); draw(); note();
   s.footer(btn(tr('Eröffnen', 'Open'), () => { s.close(); enter(app.backend.createLobby({ name: name.value.trim() || undefined, game: st.game, players: st.players, options: st.options, rounds: st.rounds, help: st.help, password: pass.value || undefined, listed: st.listed })); }, 'gold big'));

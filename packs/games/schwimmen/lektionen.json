@@ -11,9 +11,9 @@
       "hands": [["HK", "H7", "C9"], ["SK", "S9", "D7"], ["CT", "C7", "DJ"]],
       "rest": ["HA", "S8", "DQ"],
       "steps": [
-        { "say": { "de": "Willkommen beim Schwimmen! Jeder hat drei Karten. Du willst möglichst viele Punkte in einer einzigen Farbe sammeln.", "en": "Welcome to Thirty-One! Everyone holds three cards. You want as many points as possible in one single suit." }, "mark": ["hand0"] },
-        { "say": { "de": "So zählen die Karten: Das Ass 11 Punkte, König, Dame, Bube und Zehn je 10. Neun, Acht und Sieben zählen, was draufsteht.", "en": "This is what cards are worth: an ace 11 points, king, queen, jack and ten 10 each. Nine, eight and seven count their number." } },
-        { "ask": { "de": "Du hast Herz-König, Herz-Sieben und Kreuz-Neun. Wie viele Punkte sind das?", "en": "You hold the king of hearts, the seven of hearts and the nine of clubs. How many points is that?" }, "mark": ["hand0"],
+        { "say": { "de": "Willkommen beim Schwimmen! Jeder hat drei Karten. Du sammelst Punkte in einer einzigen Farbe, also nur Kreuz, nur Pik, nur Herz oder nur Karo.", "en": "Welcome to Thirty-One! Everyone holds three cards. You collect points in one single suit: only clubs, only spades, only hearts or only diamonds." }, "mark": ["hand0"], "cover": true },
+        { "say": { "de": "So zählen die Karten: Das Ass 11 Punkte, König, Dame, Bube und Zehn je 10. Neun, Acht und Sieben zählen, was draufsteht.", "en": "This is what cards are worth: an ace 11 points, king, queen, jack and ten 10 each. Nine, eight and seven count their number." }, "cover": true },
+        { "ask": { "de": "Du hast Herz-König, Herz-Sieben und Kreuz-Neun. Wie viele Punkte sind das?", "en": "You hold the king of hearts, the seven of hearts and the nine of clubs. How many points is that?" }, "mark": ["hand0"], "cover": true,
           "answers": [
             { "text": { "de": "26", "en": "26" }, "say": { "de": "Das wären alle drei zusammen. Es zählt aber nur eine Farbe.", "en": "That would be all three together. But only one suit counts." } },
             { "text": { "de": "17", "en": "17" }, "right": true, "say": { "de": "Genau: Herz-König 10 und Herz-Sieben 7. Die Kreuz-Neun zählt nicht mit.", "en": "Right: king of hearts 10 plus seven of hearts 7. The nine of clubs does not count." } },
@@ -55,12 +55,12 @@
         { "ask": { "de": "{s1} hat eine Karte abgelegt, die du gut gebrauchen kannst. Welche ist es?", "en": "{s1} has put down a card that is just what you need. Which one?" }, "mark": ["tisch"],
           "answers": [
             { "text": { "de": "Kreuz-Sieben", "en": "Seven of clubs" }, "say": { "de": "Die passt zu keiner deiner Karten. Du hast zwei Damen.", "en": "That fits none of your cards. You have two queens." } },
-            { "text": { "de": "Kreuz-Acht", "en": "Eight of clubs" }, "say": { "de": "Damit hättest du zwei Paare auf drei Karten, das zählt nichts.", "en": "That would only give you another pair, which counts nothing." } },
+            { "text": { "de": "Kreuz-Acht", "en": "Eight of clubs" }, "say": { "de": "Dann hättest du immer noch keine drei gleichen Karten.", "en": "You still would not have three cards of the same rank." } },
             { "text": { "de": "Kreuz-Dame", "en": "Queen of clubs" }, "right": true, "say": { "de": "Ja! Mit ihr hast du drei Damen.", "en": "Yes! With it you have three queens." } }
           ] },
         { "all": ["hand:H8.0", "tisch:CQ.0"], "say": { "de": "Tausche die Herz-Acht gegen die Kreuz-Dame.", "en": "Swap the eight of hearts for the queen of clubs." }, "no": { "any": { "de": "Behalte deine beiden Damen und gib die Herz-Acht ab.", "en": "Keep your two queens and give away the eight of hearts." } } },
-        { "say": { "de": "30½ Punkte! Mehr zählt nur noch 31: ein Ass und zwei Zehner-Karten derselben Farbe. Wer 31 hat, legt sofort auf, und das Blatt ist vorbei.", "en": "30½ points! Only 31 is better: an ace and two ten-point cards of the same suit. Whoever has 31 shows it at once, and the hand is over." }, "mark": ["hand0"] },
-        { "say": { "de": "Und dann gibt es noch Feuer: drei Asse. Auch dann ist sofort Schluss, und alle anderen verlieren ein Leben.", "en": "And then there is fire: three aces. That also ends the hand at once, and everyone else loses a life." } },
+        { "say": { "de": "30½ Punkte! Noch besser ist 31: ein Ass und zwei Zehner-Karten derselben Farbe. Wer 31 hat, legt sofort auf, und das Blatt ist vorbei.", "en": "30½ points! Even better is 31: an ace and two ten-point cards of the same suit. Whoever has 31 shows it at once, and the hand is over." }, "mark": ["hand0"] },
+        { "say": { "de": "Und ganz oben steht Feuer: drei Asse. Auch dann ist sofort Schluss, und alle anderen verlieren ein Leben.", "en": "And at the very top there is fire: three aces. That also ends the hand at once, and everyone else loses a life." } },
         { "then": ["schieben", "schieben"], "say": { "de": "Die beiden anderen schieben. Sie sind mit ihrem Blatt zufrieden.", "en": "The other two pass. They are happy with their hands." } },
         { "do": "klopfen", "say": { "de": "Besser wird es nicht. Klopf, bevor jemand 31 zusammenbekommt!", "en": "It will not get better. Knock before someone reaches 31!" }, "no": { "any": { "de": "Du hast schon 30½ Punkte. Klopf!", "en": "You already have 30½ points. Knock!" } } },
         { "then": ["schieben", "schieben"] },

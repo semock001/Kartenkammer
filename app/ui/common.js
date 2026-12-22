@@ -120,10 +120,20 @@ export function ruleTags(manifest, options, most = 99) {
   return list.length ? h('span.rule-tags', shown.map((d) => h('span.tag.blue', ruleWord(d))), list.length > most && h('span.tag.muted', tr(`und ${list.length - most} weitere`, `and ${list.length - most} more`))) : null;
 }
 /** Regeln am Tisch: zuerst, was abweicht, auf Wunsch alles. */
+/** Eine Regel mit ihrer Erklärung, die ein Tipp aufklappt. */
+const ruleLine = (o, text) => (o.help ? h('details.rule-help', h('summary', text), h('p.note', tx(o.help))) : h('p.note', text));
 export function ruleList(manifest, options) {
-  const tags = ruleTags(manifest, options); const all = h('div.stack-v', { hidden: true, style: { gap: '2px' } }, manifest.options.filter((o) => optionOpen(o, options)).map((o) => h('p.note', `${tx(o.label)}: ${o.type === 'toggle' ? (options[o.id] ? tr('an', 'on') : tr('aus', 'off')) : o.type === 'number' ? options[o.id] || tr('zufällig', 'random') : tx(o.choices.find((c) => c.value === options[o.id])?.label)}`)));
+  const odd = manifest ? deviations(manifest, options) : []; const tags = odd.length ? h('div.stack-v', { style: { gap: '2px' } }, odd.map((d) => ruleLine(manifest.options.find((o) => o.id === d.id), h('span.tag.blue', ruleWord(d))))) : null; const all = h('div.stack-v', { hidden: true, style: { gap: '2px' } }, manifest.options.filter((o) => optionOpen(o, options)).map((o) => ruleLine(o, `${tx(o.label)}: ${o.type === 'toggle' ? (options[o.id] ? tr('an', 'on') : tr('aus', 'off')) : o.type === 'number' ? options[o.id] || tr('zufällig', 'random') : tx(o.choices.find((c) => c.value === options[o.id])?.label)}`)));
   const more = btn(tr('Alle Regeln zeigen', 'Show all rules'), () => { all.hidden = !all.hidden; more.textContent = all.hidden ? tr('Alle Regeln zeigen', 'Show all rules') : tr('Weniger zeigen', 'Show less'); }, 'muted small');
   return h('div.stack-v', tags || h('p.note', tr('Es gelten die üblichen Regeln.', 'The usual rules apply.')), h('div', more), all);
+}
+
+/** Hausregeln zum Aufklappen. Am Knopf steht, wie viele vom Üblichen abweichen. */
+export function rulesDrawer(manifest, values, onchange = () => {}) {
+  const name = () => { const n = deviations(manifest, values).length; return `${tr('Hausregeln', 'House rules')}${n ? ` (${n})` : ''}`; };
+  const more = h('div', { hidden: true }, optionControls(manifest, values, () => { b.textContent = name(); onchange(); }));
+  const b = btn(name(), () => { more.hidden = !more.hidden; b.setAttribute('aria-expanded', String(!more.hidden)); }, 'muted small', { 'aria-expanded': 'false' });
+  return h('div', b, more);
 }
 
 /** Zahl eintippen. Leer heißt 0, also „egal“. */

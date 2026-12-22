@@ -202,7 +202,7 @@ export class Table {
   _ctx(events) {
     return {
       players: this.players, options: this.options, dealer: this.dealer, round: this.round,
-      rounds: this.rounds, goal: this.goal, teams: this.teams, totals: this.totals.slice(), carry: this.carry, rng: this.rng, manifest: this.manifest,
+      rounds: this.rounds, goal: this.goal, teams: this.teams, totals: this.totals.slice(), carry: this.carry, rng: this.rng, manifest: this.manifest, guided: !!this.guided,
       emit: (event) => { events.push(event); },
     };
   }
@@ -611,27 +611,31 @@ export function stackFor({ game, manifest, players, options = {}, dealer = 0, ha
  * Mit hold: true wartet eine Erklärung nicht, bis der Tisch aufgeräumt hat (der Stich liegt noch).
  */
 export class Tutor {
-  constructor({ game, manifest, lesson, brain, onUpdate, pace = 1 }) {
+  constructor({ game, manifest, lesson, brain, onUpdate, pace = 1 }) {   // guided steht in ctx: Das Spiel wählt dann nichts von sich aus wieder ab
     const players = lesson.players || playerCounts(manifest)[0]; const options = { ...defaultOptions(manifest), ...(lesson.options || {}) }; const dealer = lesson.dealer ?? 0;
     const stack = lesson.deck ? lesson.deck.map(longId) : lesson.hands ? stackFor({ game, manifest, players, options, dealer, hands: lesson.hands, rest: lesson.rest, stock: lesson.stock }) : null;
-    this.fresh = () => new Table({ game, manifest, players, options, rounds: 1, seed: lesson.seed ?? 1, dealer, stack }); this.table = this.fresh(); this.lesson = lesson; this.brain = brain || fallbackBrain; this.onUpdate = onUpdate || (() => {}); this.pace = pace;
-    this.at = 0; this.queue = null; this.open = null; this.note = null; this.answered = null; this.timer = null; this.me = 0; this.done = new Map();   // done: was der Lernende je Schritt getan hat
+    this.fresh = () => Object.assign(new Table({ game, manifest, players, options, rounds: 1, seed: lesson.seed ?? 1, dealer, stack }), { guided: true }); this.table = this.fresh(); this.lesson = lesson; this.brain = brain || fallbackBrain; this.onUpdate = onUpdate || (() => {}); this.pace = pace;
+    this.at = 0; this.queue = null; this.got = new Set(); this.waits = false; this.note = null; this.answered = null; this.timer = null; this.me = 0; this.done = new Map();   // done: was der Lernende je Schritt getan hat
   }
   get step() { return this.lesson.steps[this.at] || { end: { de: 'Geschafft!', en: 'Done!' } }; }
   start() { this._show(this.table.opening); }
   stop() { clearTimeout(this.timer); this.stopped = true; }
   setPace(pace) { this.pace = pace; }
 
-  /** Muss der Tisch erst selbst etwas tun (Stich einsammeln), bevor es weitergeht? */
-  get busy() { return !this.table.roundOver && !!this.table.auto() && !this.step.hold; }
+  /** Muss der Tisch erst selbst etwas tun (Stich einsammeln), bevor es weitergeht? Solange jemand liest, wartet er. */
+  get busy() { return !this.table.roundOver && !!this.table.auto() && !this.step.hold && !this.waits; }
   /** Was der Tisch anzeigt: Text, erwartete Aktionen, Antworten. */
   view() {
-    const s = this.step; const kind = this.busy ? 'watch' : s.end ? 'end' : s.free ? 'free' : s.ask ? 'ask' : s.do || s.all ? 'do' : s.then ? 'watch' : 'say';
+    const s = this.step; const kind = this.waits ? 'say' : this.busy ? 'watch' : s.end ? 'end' : s.free ? 'free' : s.ask ? 'ask' : s.do || s.all ? 'do' : s.then ? 'watch' : 'say';
     const before = this.lesson.steps.slice(0, this.at).findLast((x) => x.say || x.ask); const text = kind === 'watch' ? (s.then && s.say) || before?.say || null : s.say || s.ask || s.free || s.end;
-    return { id: this.lesson.id, at: this.at, count: this.lesson.steps.length, kind, text, note: this.note, back: kind !== 'watch' && this._before() >= 0, expect: kind === 'do' ? this._wanted() : [], mark: (kind === 'watch' ? s.mark || before?.mark : s.mark) || [], answers: kind === 'ask' ? s.answers.map((a) => a.text) : null, answered: this.answered };
+    return { id: this.lesson.id, at: this.at, count: this.lesson.steps.length, kind, text, note: this.note, back: kind !== 'watch' && this._before() >= 0, expect: kind === 'do' ? this._wanted() : [], mark: (kind === 'watch' ? s.mark || before?.mark : s.mark) || [], answers: kind === 'ask' ? s.answers.map((a) => a.text) : null, answered: this.answered, cover: !!s.cover };
   }
-  _wanted() { const s = this.step; return s.all ? (this.open || (this.open = s.all.slice())) : Array.isArray(s.do) ? s.do : [s.do]; }
-  _forward() { this.at += 1; this.queue = null; this.open = null; this.note = null; this.answered = null; }
+  /** Was noch zu tun ist. Bei Karten, die man auswählt, zählt die echte Auswahl: Das Spiel kann eine Karte auch wieder abwählen. */
+  _wanted() {
+    const s = this.step; if (!s.all) return Array.isArray(s.do) ? s.do : [s.do]; const legal = new Map(this.table.legal(this.me).map((a) => [a.id, a]));
+    return s.all.filter((id) => { const a = legal.get(id); return a && a.selected !== undefined ? !a.selected : !this.got.has(id); });
+  }
+  _forward() { this.at += 1; this.queue = null; this.got.clear(); this.waits = false; this.note = null; this.answered = null; }
   _show(events = []) { this.onUpdate({ events }); this._go(); }
   /** Der letzte Schritt davor, an dem man etwas lesen oder tun konnte. Vor eine freie Strecke geht es nicht zurück. */
   _before() { for (let i = this.at - 1; i >= 0; i--) { const s = this.lesson.steps[i]; if (s.free) return -1; if (!s.then) return i; } return -1; }
@@ -640,18 +644,19 @@ export class Tutor {
   replay(to = 0) {
     clearTimeout(this.timer); this.table = this.fresh(); this.at = 0; const { table, lesson } = this;
     for (; this.at < to; this.at++) { const s = lesson.steps[this.at]; this._settle(s); if (s.then) for (const id of s.then) { this._settle(s); this._play(id); } else if (s.all) for (const id of s.all) table.act(this.me, id); else if (s.do) table.act(this.me, this.done.get(this.at) || [s.do].flat()[0]); }
-    this.queue = null; this.open = null; this.note = null; this.answered = null; this._show();
+    this.queue = null; this.got.clear(); this.waits = false; this.note = null; this.answered = null; this._show();
   }
   _settle(step) { while (!step.hold && !this.table.roundOver && this.table.auto()) this.table.runAuto(); }
   _later(ms, fn) { clearTimeout(this.timer); this.timer = setTimeout(() => { if (!this.stopped) fn(); }, ms * this.pace); }
 
   _go() {
     clearTimeout(this.timer); const { table } = this;
-    if (!table.roundOver) { const auto = table.auto(); if (auto && !this.step.hold) { this._later(auto.delay ?? 700, () => this._show(table.runAuto())); return; } }
+    if (!table.roundOver) { const auto = table.auto(); if (auto && !this.step.hold && !this.waits) { this._later(auto.delay ?? 700, () => this._show(table.runAuto())); return; } }
     const s = this.step;
     if (s.then) {
-      this.queue ||= s.then.slice(); if (!this.queue.length) { this._forward(); this._show(); return; }
-      this._later(s.fast ? 260 : 850, () => { const id = this.queue.shift(); const events = this._play(id); if (!this.queue.length) this._forward(); this._show(events); }); return;
+      if (this.waits) return; this.queue ||= s.then.slice(); if (!this.queue.length) { this._forward(); this._show(); return; }
+      // Steht ein Satz dabei, geht es erst weiter, wenn man ihn gelesen hat.
+      this._later(s.fast ? 260 : 850, () => { const id = this.queue.shift(); const events = this._play(id); if (!this.queue.length) { if (s.say) this.waits = true; else this._forward(); } this._show(events); }); return;
     }
     if (s.free) {
       if (table.roundOver) { this._forward(); this._show(); return; } const seat = table.turns().find((x) => x !== this.me);
@@ -666,10 +671,10 @@ export class Tutor {
     const s = this.step; if (this.busy) throw new RuleError('busy'); if (s.free) { this._show(this.table.act(this.me, id)); return; }
     if (!s.do && !s.all) throw new RuleError('illegal'); const wanted = this._wanted();
     if (this.lesson.allow?.includes(id) && !wanted.includes(id)) { this._show(this.table.act(this.me, id)); return; }   // z. B. sortieren: geht immer nebenbei
-    if (!wanted.includes(id)) { if (!this.table.legal(this.me).some((a) => a.id === id)) throw new RuleError('illegal'); this.note = s.no?.[id] || s.no?.any || { de: 'Das ginge auch, aber probier jetzt den markierten Zug.', en: 'You could do that, but try the marked move for now.' }; this._show(); return; }
-    const events = this.table.act(this.me, id); this.note = null; this.done.set(this.at, id); if (s.all) { this.open = wanted.filter((x) => x !== id); if (this.open.length) { this._show(events); return; } } this._forward(); this._show(events);
+    if (!wanted.includes(id)) { if (!this.table.legal(this.me).some((a) => a.id === id)) throw new RuleError('illegal'); this.note = s.no?.[id] || s.no?.any || { de: 'Für diese Übung nimm den markierten Zug.', en: 'For this exercise, use the marked move.' }; this._show(); return; }
+    const events = this.table.act(this.me, id); this.note = null; this.done.set(this.at, id); if (s.all) { this.got.add(id); if (this._wanted().length) { this._show(events); return; } } this._forward(); this._show(events);
   }
-  next() { const s = this.step; if (this.busy || s.do || s.all || s.then || s.free || s.end || (s.ask && this.answered?.right !== true)) return; this._forward(); this._show(); }
+  next() { const s = this.step; if (this.waits) { this._forward(); this._show(); return; } if (this.busy || s.do || s.all || s.then || s.free || s.end || (s.ask && this.answered?.right !== true)) return; this._forward(); this._show(); }
   answer(i) { const a = this.step.answers?.[i]; if (!a) return; this.answered = { i, right: !!a.right, say: a.say || null }; this._show(); }
 }
 

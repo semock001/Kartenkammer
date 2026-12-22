@@ -379,10 +379,11 @@ export default (kit) => {
    * den übrigen gewählten, beginnt eine neue Auswahl: So wechselt man mit einem Tipp die Karte.
    * Beim Umbauen sammelt man Karten von überall her, da bleibt immer alles gewählt.
    */
-  function tap(state, card) {
+  function tap(state, card, keep) {
     const { pick, rules } = state; const hand = state.hands[state.turn];
     if (pick.includes(card)) { state.pick = drop(pick, [card]); return; }
     if ([...pick, card].some((c) => !hand.includes(c))) { state.pick = [...pick, card]; return; }
+    if (keep) { state.pick = [...pick, card]; return; }                               // Lernpartie: Die Auswahl gibt die Lektion vor
     let k = pick.length;
     while (k > 0 && !plan(pick.slice(0, k), EXACT, null, rules)) k -= 1;
     const loose = natural([...pick.slice(k), card], rules);
@@ -576,7 +577,7 @@ export default (kit) => {
       if (verb === 'sortieren') { state.sort[seat] = (state.sort[seat] + 1) % 3; return; }
       state.steps += 1; if (state.prize?.seat === seat) state.prize = null;
       const hand = state.hands[seat]; state.swaps ||= [];
-      if (verb === 'wahl') { tap(state, arg); brake(state, ctx); return; }
+      if (verb === 'wahl') { tap(state, arg, ctx.guided); brake(state, ctx); return; }
       if (verb === 'leeren') { state.pick = []; return; }
       if (verb === 'fertige') { state.pick = ready(state, seat).cards.slice(); return; }
       if (verb === 'stapel') {
@@ -871,7 +872,7 @@ export default (kit) => {
     if (verb === 'zurueck') return { de: 'ziehen lohnt sich mehr', en: 'drawing is better' };
     if (verb !== 'wahl') return null;
     if (state.pick.includes(card)) return { de: 'lieber wieder abwählen', en: 'better to deselect it' };
-    if (!hand.includes(card)) return { de: 'die kannst du für eine eigene Kombination nehmen', en: 'you can use it for a meld of your own' };
+    if (!hand.includes(card)) return { de: 'passt in eine eigene Kombination', en: 'it fits a meld of your own' };
     if (state.out[seat] && rules.swap && state.melds.some((m) => swap(m, card, rules))) return { de: 'holt dir einen Joker', en: 'wins you a joker' };
     if (state.out[seat] && state.melds.some((m) => extend(m, [card], rules))) return { de: 'passt an eine Auslage', en: 'fits onto the table' };
     return plan(hand, FULL, null, rules)?.cards.includes(card) ? { de: 'gehört in eine Kombination', en: 'belongs in a meld' } : { de: 'passt zu nichts', en: 'fits nothing' };

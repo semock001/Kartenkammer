@@ -123,8 +123,8 @@ export default (kit) => {
   }
 
   /** Karte antippen. Passt eine andere Karte nicht zu den bisher gewählten, beginnt eine neue Auswahl. Was schon ausliegen könnte und Joker bleiben gewählt. */
-  function tap(state, seat, card) {
-    const { pick } = state; if (pick.includes(card)) { state.pick = drop(pick, [card]); return; } if (isWild(card)) { state.pick = [...pick, card]; return; }
+  function tap(state, seat, card, keep) {
+    const { pick } = state; if (pick.includes(card)) { state.pick = drop(pick, [card]); return; } if (keep || isWild(card)) { state.pick = [...pick, card]; return; }
     const own = state.melds[state.team[seat]]; const wild = pick.some(isWild); const size = {}; for (const c of pick) if (!isWild(c)) size[c[1]] = (size[c[1]] || 0) + 1;
     state.pick = [...pick.filter((c) => isWild(c) || c[1] === card[1] || own[c[1]] || size[c[1]] >= 3 || (wild && size[c[1]] === 2)), card];
   }
@@ -236,7 +236,7 @@ export default (kit) => {
 
     apply(state, seat, id, ctx) {
       const [verb, arg] = id.split(':'); state.steps += 1; if (state.steps > BRAKE) { state.dry = true; finish(state, null, ctx); return; }
-      if (verb === 'wahl') { tap(state, seat, arg); return; }
+      if (verb === 'wahl') { tap(state, seat, arg, ctx.guided); return; }
       if (verb === 'leeren') { state.pick = []; return; }
       if (verb === 'fertige') { state.pick = ready(state, seat).slice(); return; }
       if (verb === 'schluss') { state.dry = true; finish(state, null, ctx); return; }
