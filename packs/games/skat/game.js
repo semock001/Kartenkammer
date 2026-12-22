@@ -2,7 +2,10 @@
  * Skat nach der Internationalen Skatordnung (ISkO).
  *
  * Ablauf einer Runde:
- *   reizen → skat (aufnehmen oder Hand) → druecken → ansage → [kontra → re] → play → end
+ *   reizen → skat (aufnehmen oder Hand) → druecken → ansage → [kontra → re → bock → hirsch] → [tausch] → play → end
+ * Passen alle oder läuft eine Ramschrunde:
+ *   [grandhand] → [schieben → abgeben, dreimal] → play → end
+ * Was in Klammern steht, gibt es nur mit der passenden Hausregel (state.rules).
  *
  * Eine Partie besteht aus mehreren Runden. Der Geber ist zu dritt immer
  * Hinterhand, der Sitz links von ihm ist Vorhand. Zu viert setzt der Geber
@@ -21,22 +24,33 @@ export default (kit) => {
     ...SUIT_NAMES,
     G: { de: 'Grand', en: 'Grand' }, N: { de: 'Null', en: 'Null' }, R: { de: 'Ramsch', en: 'Ramsch' },
   };
+  /** Grundwert. Nach alter Zählung ist der Grand nur 20 wert. */
+  const baseOf = (rules, game) => (game === 'G' && rules.grand20 ? 20 : BASE[game]);
   /** Nullwerte: [mit Skat, Hand, ouvert, ouvert Hand] */
   const NULLS = [23, 35, 46, 59];
-  const nullValue = (hand, ouvert) => NULLS[(hand ? 1 : 0) + (ouvert ? 2 : 0)];
+  const REVOLUTION = 92;
+  const nullValue = (hand, { ouvert, revolution }) => (revolution ? REVOLUTION : NULLS[(hand ? 1 : 0) + (ouvert ? 2 : 0)]);
 
   const ORDER = { 7: 0, 8: 1, 9: 2, Q: 3, K: 4, T: 5, A: 6 };
   const NULL_ORDER = { 7: 0, 8: 1, 9: 2, T: 3, J: 4, Q: 5, K: 6, A: 7 };
   const JACKS = { D: 0, H: 1, S: 2, C: 3 };
 
   /** Alle Reizwerte: jedes Vielfache eines Grundwerts, das ein Spiel wert sein kann, und die Nullwerte. */
-  const BIDS = (() => {
+  const ladder = (rules) => {
     const set = new Set(NULLS);
-    for (const s of SUITS) for (let k = 2; k <= 18; k++) set.add(BASE[s] * k);
-    for (let k = 2; k <= 11; k++) set.add(BASE.G * k);
+    // Mit einer angesagten Spitze kann jedes Spiel eine Stufe mehr wert sein.
+    const more = rules.spitze ? 1 : 0;
+    for (const s of SUITS) for (let k = 2; k <= 18 + more; k++) set.add(BASE[s] * k);
+    for (let k = 2; k <= 11 + more; k++) set.add(baseOf(rules, 'G') * k);
+    if (rules.revolution) set.add(REVOLUTION);
     return [...set].sort((a, b) => a - b);
-  })();
-  const nextBid = (value) => BIDS.find((b) => b > value) ?? null;
+  };
+  const LADDERS = {};
+  const nextBid = (state, value = state.bid.value) => {
+    const { rules } = state;
+    const list = LADDERS[`${rules.grand20}${rules.spitze}${rules.revolution}`] ||= ladder(rules);
+    return list.find((b) => b > value) ?? null;
+  };
 
   /** Farbgruppe einer Karte: 'T' ist Trumpf, sonst die Farbe. */
   const group = (card, game) => {
@@ -69,6 +83,7 @@ export default (kit) => {
     { de: 'Vorhand', en: 'Forehand' }, { de: 'Mittelhand', en: 'Middlehand' }, { de: 'Hinterhand', en: 'Rearhand' },
   ];
   const defenders = (state) => [0, 1, 2].map((i) => (forehand(state) + i) % 3).filter((s) => s !== state.declarer);
+  const mateOf = (state, seat) => defenders(state).find((s) => s !== seat);
   const skatEyes = (state) => sum(state.skat, eyes);
 
   /* ---------------------------------------------------------------- */
@@ -95,6 +110,13 @@ export default (kit) => {
   }
 
   const isOpen = (state) => !!state.game && state.ann.ouvert;
+
+  /** Spitze: der kleinste Trumpf, der den letzten Stich holen soll. Ohne Trumpf (Null) gibt es keine. */
+  const lowTrump = (game) => (game === 'G' ? 'DJ.0' : `${game}7.0`);
+  const canSpitze = (state, game) => state.rules.spitze && !!game && game !== 'N' && state.hands[state.declarer].includes(lowTrump(game));
+  /** Hat der kleinste Trumpf den letzten Stich geholt? */
+  const spitzeMade = (state) => sum(state.tricks) === 10 && state.last?.winner === state.declarer
+    && state.last.cards.some((x) => x.seat === state.declarer && x.card === lowTrump(state.game));
 
   /** Was weiß ein Sitz über den Besitz einer Karte? Grundlage der Wertanzeige. */
   function ownerSeenBy(state, seat) {
@@ -129,32 +151,84 @@ export default (kit) => {
     if (schwarz || ann.schwarz) out.push([{ de: 'Schwarz', en: 'Schwarz' }, 1]);
     if (ann.schwarz) out.push([{ de: 'Schwarz angesagt', en: 'Schwarz announced' }, 1]);
     if (ann.ouvert) out.push([{ de: 'Ouvert', en: 'Ouvert' }, 1]);
+    if (ann.spitze) out.push([{ de: 'Spitze angesagt', en: 'Spitze announced' }, 1]);
     return out;
   }
   const factor = (list) => sum(list, (x) => x[1]);
 
   /** Endabrechnung eines normalen Spiels (nicht Ramsch, nicht eingepasst). */
   function settle(state) {
-    const { declarer, game, hand, ann, kontra } = state;
+    const { declarer, game, hand, ann, kontra, rules, gift } = state;
     const bid = state.bid.value;
     const taken = state.tricks[declarer];
+    // Nach alter Zählung kostet ein verlorenes Handspiel nur den einfachen Wert.
+    const lose = hand && rules.handEinfach ? -1 : -2;
+    const given = !!gift?.done;
     if (game === 'N') {
       const won = taken === 0;
-      const value = nullValue(hand, ann.ouvert);
-      return { won, base: value, factor: 1, value, steps: [], overbid: false, own: null, points: value * kontra * (won ? 1 : -2) };
+      const value = nullValue(hand, ann);
+      return { won, base: value, factor: 1, value, steps: [], overbid: false, own: null, given, lose, points: value * kontra * (won ? 1 : lose) };
     }
+    const base = baseOf(rules, game);
     const own = state.eyes[declarer] + skatEyes(state);
     const cards = state.played[declarer].concat(state.hands[declarer], state.skat);
+    // Geschenkt zählt einfach gewonnen. Nur was angesagt oder schon erreicht war, kommt dazu.
     const steps = levels(exactRun(cards, game), {
-      hand, ann, schneider: own >= 90 || own <= 30, schwarz: taken === 10 || taken === 0,
+      hand, ann, schneider: own >= 90 || (!given && own <= 30), schwarz: !given && (taken === 10 || taken === 0),
     });
-    const missed = ann.schwarz ? taken < 10 : ann.schneider ? own < 90 : false;
+    const noSpitze = !given && !!ann.spitze && !spitzeMade(state);
+    const refused = !!gift?.must && own < 90;
+    const missed = !given && ((ann.schwarz ? taken < 10 : ann.schneider ? own < 90 : false) || noSpitze || refused);
     let f = factor(steps);
-    let won = own >= 61 && !missed;
-    const overbid = BASE[game] * f < bid;
-    if (overbid) { won = false; f = Math.ceil(bid / BASE[game]); }
-    const value = BASE[game] * f;
-    return { won, base: BASE[game], factor: f, value, steps, overbid, missed, own, points: value * kontra * (won ? 1 : -2) };
+    let won = given || (own >= 61 && !missed);
+    const overbid = base * f < bid;
+    if (overbid) { won = false; f = Math.ceil(bid / base); }
+    const value = base * f;
+    return { won, base, factor: f, value, steps, overbid, missed, noSpitze, refused, own, given, lose, points: value * kontra * (won ? 1 : lose) };
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Bockrunden und Ramschrunden                                       */
+  /* ---------------------------------------------------------------- */
+  // state.queue ist die Warteschlange: [{ kind: 'bock' | 'ramsch', left, size }].
+  // Der erste Eintrag gilt gerade. Sie wandert mit carry in die nächste Runde.
+  const stake = (state) => (state.queue[0]?.kind === 'bock' ? 2 : 1);
+
+  /** Was löst dieses Spiel aus? Höchstens eine Bockrunde, auch wenn mehreres zusammenkommt. */
+  function bockCause(state, r) {
+    if (!state.rules.bock || !r) return null;
+    if (r.own === 60 && !r.given) return { de: '60 zu 60', en: '60 to 60' };
+    if (!r.won && state.kontra > 1) return { de: 'Kontra gewonnen', en: 'Double succeeded' };
+    if (!r.won && state.game === 'G') return { de: 'Grand verloren', en: 'Grand lost' };
+    return null;
+  }
+
+  /** Verdoppelt in der Bockrunde, rückt die Warteschlange weiter und beendet den Bierlachs am Ziel. */
+  function closing(state, out, r) {
+    const { rules, queue, table } = state;
+    if (stake(state) > 1) out.points = out.points.map((p) => p * 2);
+    // Im Bierlachs endet die Partie, sobald einer das Ziel erreicht, auch wenn die anderen gleichauf liegen.
+    if (rules.bierlachs && out.points.some((p, s) => p < 0 && state.totals[s] + p <= -rules.bierlachs)) out.matchOver = true;
+    if (!rules.bock) return out;
+    const next = clone(queue);
+    // Ein Grand Hand ersetzt in der Ramschrunde keinen Ramsch: Derselbe Geber gibt noch einmal.
+    const again = state.forced && state.game !== 'R';
+    if (again) out.nextDealer = state.dealer;
+    else if (next.length && --next[0].left === 0) next.shift();
+    const cause = bockCause(state, r);
+    const waits = next.length > 0;                             // Es läuft noch etwas, die neue Runde hängt sich hinten an
+    if (cause) {
+      const last = next[next.length - 1];
+      if (last?.kind === 'bock') { last.left += table; last.size += table; } else next.push({ kind: 'bock', left: table, size: table });
+      if (rules.ramschrunde) next.push({ kind: 'ramsch', left: table, size: table });
+    }
+    out.carry = { queue: next };
+    if (state.final || out.matchOver) return out;
+    out.notes = (out.notes || []).slice();
+    if (cause) out.notes.push({ de: `${cause.de}: ${waits ? 'Hinten kommt' : 'Jetzt kommt'} eine Bockrunde${waits ? ' dazu' : ''}, ${table} Spiele zählen doppelt.`, en: `${cause.en}: a Bock round ${waits ? 'is added at the end' : 'comes next'}, ${table} games count double.` });
+    if (again) out.notes.push({ de: 'Der Ramsch wird nachgeholt, derselbe Geber gibt noch einmal.', en: 'The Ramsch is still to be played, the same dealer deals again.' });
+    else if (next[0]?.kind === 'ramsch' && next[0].left === next[0].size) out.notes.push({ de: `Als Nächstes kommt die Ramschrunde, ${next[0].size} Spiele Ramsch.`, en: `The Ramsch round comes next, ${next[0].size} games of Ramsch.` });
+    return out;
   }
 
   /* ---------------------------------------------------------------- */
@@ -193,14 +267,14 @@ export default (kit) => {
   }
 
   /** Bis wohin trägt das Blatt? { limit, game, run, good } oder null, wenn es zu schwach ist. */
-  function hint(cards, first) {
+  function hint(cards, first, rules) {
     const p = chances(cards, first);
     for (const least of [0.62, 0.45]) {
       let best = null;
       for (const g of [...SUITS, 'G', 'N']) {
         if (p[g] < least) continue;
         const run = g === 'N' ? null : exactRun(cards, g);
-        const limit = run ? BASE[g] * (run.n + 1) : NULLS[0];
+        const limit = run ? baseOf(rules, g) * (run.n + 1) : NULLS[0];
         if (!best || limit > best.limit) best = { limit, game: g, run, good: least > 0.6 };
       }
       if (best) return best;
@@ -242,6 +316,8 @@ export default (kit) => {
   function gameName(game, hand, ann) {
     const n = NAME[game];
     if (game === 'R') return n;
+    if (ann.spitze) { const x = gameName(game, hand, { ...ann, spitze: false }); return { de: `${x.de}${ann.schneider && !ann.ouvert ? ' und' : ' mit'} Spitze`, en: `${x.en}${ann.schneider && !ann.ouvert ? ' and' : ' with'} Spitze` }; }
+    if (ann.revolution) return { de: 'Revolution', en: 'Revolution' };
     const de = n.de + (hand ? ' Hand' : '');
     const en = n.en + (hand ? ' Hand' : '');
     if (game === 'N') return ann.ouvert ? { de: `Null ouvert${hand ? ' Hand' : ''}`, en: `Null Ouvert${hand ? ' Hand' : ''}` } : { de, en };
@@ -252,17 +328,20 @@ export default (kit) => {
   }
 
   /** Muss Null offen gespielt werden, damit es den Reizwert erreicht? */
-  const nullNeedsOpen = (state) => nullValue(state.hand, false) < state.bid.value;
-  const nullPossible = (state) => nullValue(state.hand, true) >= state.bid.value;
+  const nullNeedsOpen = (state) => nullValue(state.hand, {}) < state.bid.value;
+  /** Hoch gereizt trägt nur noch die Revolution. Es gibt sie nur aus der Hand. */
+  const canRevolt = (state) => state.rules.revolution && state.hand;
+  const nullNeedsRevolution = (state) => canRevolt(state) && nullValue(true, { ouvert: true }) < state.bid.value;
+  const nullPossible = (state) => nullValue(state.hand, { ouvert: true, revolution: canRevolt(state) }) >= state.bid.value;
 
   /** Wert eines Entwurfs, soweit der Alleinspieler ihn kennt. Beim Handspiel ist der Skat unbekannt. */
   function draftValue(state, draft) {
     const { declarer, hand } = state;
-    if (draft.game === 'N') { const v = nullValue(hand, draft.ouvert); return { base: v, factor: 1, value: v, max: v }; }
-    const cards = state.hands[declarer].concat(hand ? [] : state.skat);
+    if (draft.game === 'N') { const v = nullValue(hand, draft); return { base: v, factor: 1, value: v, max: v }; }
+    const cards = state.played[declarer].concat(state.hands[declarer], hand ? [] : state.skat);
     const steps = (n, all) => n + 1 + (hand ? 1 : 0)
-      + (draft.schneider ? 2 : all ? 1 : 0) + (draft.schwarz ? 2 : all ? 1 : 0) + (draft.ouvert ? 1 : 0);
-    const base = BASE[draft.game];
+      + (draft.schneider ? 2 : all ? 1 : 0) + (draft.schwarz ? 2 : all ? 1 : 0) + (draft.ouvert ? 1 : 0) + (draft.spitze ? 1 : 0);
+    const base = baseOf(state.rules, draft.game);
     let low = exactRun(cards, draft.game).n;
     let high = low;
     if (hand) {
@@ -291,9 +370,56 @@ export default (kit) => {
   /* Ablauf                                                            */
   /* ---------------------------------------------------------------- */
   function startPlay(state, ctx) {
+    if (isOpen(state)) ctx.emit({ type: 'flip' });
+    // Revolution: Die Alleinspielerkarten liegen offen, jetzt sortieren die Gegenspieler ihre zwanzig Karten.
+    if (state.ann.revolution && !state.swap) {
+      state.swap = { asked: 0, pick: null, n: 0 };
+      state.phase = 'tausch';
+      state.turn = defenders(state)[0];
+      return;
+    }
     state.phase = 'play';
     state.turn = forehand(state);
-    if (isOpen(state)) ctx.emit({ type: 'flip' });
+  }
+
+  /** Wer bei 18 gepasst hat, darf mit der Hausregel kein Kontra geben. Beim Grand Hand statt Ramsch hat niemand gelauert, dort dürfen alle. */
+  const mayKontra = (state) => defenders(state).filter((s) => !state.rules.kontra18 || state.instead || !state.bid.shy[s]);
+  function askKontra(state, ctx) {
+    const next = state.allowKontra ? mayKontra(state)[state.asked] : undefined;
+    if (next === undefined) { startPlay(state, ctx); return; }
+    state.phase = 'kontra';
+    state.turn = next;
+  }
+
+  /* --- Ramsch: erst Grand Hand anbieten, dann schieben, dann spielen --- */
+  function startRamsch(state, ctx) {
+    state.game = 'R';
+    ctx.emit({ type: 'say', sound: 'announce', seat: forehand(state), text: state.forced ? { de: 'Ramschrunde!', en: 'Ramsch round!' } : { de: 'Dann Ramsch!', en: 'Ramsch it is!' } });
+    if (state.rules.grandHand) askRound(state, 'grandhand'); else startPush(state, ctx);
+  }
+  function startPush(state, ctx) {
+    if (state.rules.schieben) askRound(state, 'schieben'); else startPlay(state, ctx);
+  }
+  function askRound(state, phase) { state.phase = phase; state.asked = 0; state.turn = forehand(state); }
+  /** Der Nächste in der Runde, ab Vorhand. false: Alle drei waren dran. */
+  function askNext(state) {
+    if (state.asked === 2) return false;
+    state.asked += 1;
+    state.turn = (state.turn + 1) % 3;
+    return true;
+  }
+  function pushNext(state, ctx) {
+    if (askNext(state)) state.phase = 'schieben'; else startPlay(state, ctx);
+  }
+  /** Jeder, der ungesehen schiebt, verdoppelt den Ramsch. */
+  const pushFactor = (state) => 2 ** (state.push?.blind.length || 0);
+
+  /** Darf dieser Gegenspieler das Spiel gerade verloren geben? Je Runde einmal, ab dem zweiten Stich. */
+  function canGive(state, seat) {
+    const { rules, phase, game, gift, declarer, tricks } = state;
+    if (!rules.schenken || phase !== 'play' || game === 'R' || declarer === null || seat === declarer || seat < 0) return false;
+    if (gift.used.includes(seat) || gift.must || state.trick.length === 3 || sum(tricks) < 1 || sum(tricks) > 8) return false;
+    return game === 'N' || sum(defenders(state), (s) => state.eyes[s]) < 60;
   }
 
   function winBid(state, seat) {
@@ -311,17 +437,27 @@ export default (kit) => {
       Object.assign(bid, { stage: 3, speaker: survivor, listener: null, ask: 'say' });
       state.turn = survivor;
     } else if (bid.stage === 2) winBid(state, survivor);
-    else if (state.ramsch) {
-      state.game = 'R';
-      ctx.emit({ type: 'say', sound: 'announce', seat: forehand(state), text: { de: 'Dann Ramsch!', en: 'Ramsch it is!' } });
-      startPlay(state, ctx);
-    } else state.phase = 'end';
+    else if (state.ramsch) startRamsch(state, ctx);
+    else state.phase = 'end';
+  }
+
+  /** Mehr als zehn Tausche braucht keine Umverteilung von zweimal zehn Karten. */
+  const SWAPS = 10;
+  function giveGame(state, ctx) {
+    state.gift.done = true;
+    state.phase = 'end';
+    ctx.emit({ type: 'flip' });
   }
 
   const T = {
     pass: { de: 'Passe', en: 'Pass' },
     chooseGame: { de: 'Welches Spiel?', en: 'Which game?' },
     extra: { de: 'Zusätzlich ansagen', en: 'Also announce' },
+    ouvert: { de: 'Ouvert (Karten offen)', en: 'Ouvert (cards open)' },
+  };
+  const KONTRA = {
+    2: { de: 'Kontra', en: 'Doubled' }, 4: { de: 'Kontra und Re', en: 'Doubled and redoubled' },
+    8: { de: 'Kontra, Re und Bock', en: 'Double, redouble and Bock' }, 16: { de: 'Kontra, Re, Bock und Hirsch', en: 'Double, redouble, Bock and Hirsch' },
   };
 
   const three = {
@@ -330,16 +466,33 @@ export default (kit) => {
       const dealer = ctx.dealer;
       const v = (dealer + 1) % 3;
       const m = (dealer + 2) % 3;
+      const on = (id) => !!ctx.options[id];
+      const bierlachs = Number(ctx.options.bierlachs) || 0;
+      const rules = {
+        schieben: on('schieben'), grandHand: on('grandhand'), bock: on('bock'), ramschrunde: on('bock') && on('ramschrunde'),
+        hirsch: on('hirsch'), kontra18: on('kontra18'), bierlachs, spitze: on('spitze'), schenken: on('schenken'),
+        revolution: on('revolution'), grand20: on('grand20'), handEinfach: on('handeinfach'),
+      };
+      const queue = rules.bock ? clone(ctx.carry?.queue || []) : [];
       ctx.emit({ type: 'deal' });
-      return {
+      const state = {
         phase: 'reizen', dealer, turn: m,
-        seeger: ctx.options.wertung !== 'isko', ramsch: !!ctx.options.ramsch, allowKontra: !!ctx.options.kontra,
+        // Im Bierlachs zählen nur die Spielwerte, die Turnierpunkte fallen weg.
+        seeger: ctx.options.wertung !== 'isko' && !bierlachs, ramsch: !!ctx.options.ramsch, allowKontra: !!ctx.options.kontra,
+        rules, queue, forced: queue[0]?.kind === 'ramsch', table: ctx.table || ctx.players,
+        totals: ctx.totals ? ctx.totals.slice(0, 3) : [0, 0, 0], final: !ctx.goal && ctx.round >= ctx.rounds,
         hands: [0, 1, 2].map((s) => cards.slice(s * 10, s * 10 + 10)), skat: cards.slice(30),
-        bid: { value: 0, stage: 1, speaker: m, listener: v, ask: 'say', said: [null, null, null], top: [0, 0, 0] },
+        bid: { value: 0, stage: 1, speaker: m, listener: v, ask: 'say', said: [null, null, null], top: [0, 0, 0], shy: [false, false, false] },
         declarer: null, hand: false, pick: [], fresh: [], draft: noDraft(),
         game: null, ann: { schneider: false, schwarz: false, ouvert: false }, kontra: 1, kontraBy: null, asked: 0,
         trick: [], tricks: [0, 0, 0], eyes: [0, 0, 0], played: [[], [], []], voids: [[], [], []], last: null,
+        instead: false,                                          // Grand Hand statt Ramsch
+        push: { blind: [], took: [], laid: [[], [], []] },       // Schieberamsch: wer ungesehen schob, wer aufnahm, was er weitergab
+        swap: null,                                              // Revolution: Tausch der Gegenspieler
+        gift: { used: [], back: null, must: false, done: false }, // Schenken
       };
+      if (state.forced) startRamsch(state, ctx);
+      return state;
     },
 
     explain,
@@ -349,16 +502,17 @@ export default (kit) => {
     auto: (state) => (state.trick.length === 3 ? { id: 'collect', delay: 1200 } : null),
 
     legal(state, seat) {
-      if (seat !== state.turn || state.phase === 'end' || state.trick.length === 3) return [];
-      const { phase, bid, draft, hand } = state;
+      const { phase, bid, draft, hand, rules } = state;
+      const give = canGive(state, seat) ? [{ id: 'schenken', label: { de: 'Spiel schenken', en: 'Concede the game' }, tone: 'muted', quiet: true }] : [];
+      if (seat !== state.turn || phase === 'end' || state.trick.length === 3) return give;
 
       if (phase === 'reizen') {
         const pass = { id: 'pass', label: T.pass, tone: 'muted' };
-        const own = hint(state.hands[seat], seat === forehand(state));
+        const own = hint(state.hands[seat], seat === forehand(state), rules);
         const tone = (value) => (own && own.good && value <= own.limit ? 'gold' : 'blue');   // Gold nur, wenn das Blatt es hergibt
-        if (tone(bid.ask === 'hold' ? bid.value : nextBid(bid.value) ?? 999) !== 'gold') pass.tone = 'gold';
+        if (tone(bid.ask === 'hold' ? bid.value : nextBid(state) ?? 999) !== 'gold') pass.tone = 'gold';
         if (bid.ask === 'hold') return [{ id: `hold:${bid.value}`, label: { de: `Ja, ${bid.value} halte ich`, en: `Yes, I hold ${bid.value}` }, tone: tone(bid.value) }, pass];
-        const next = nextBid(bid.value);
+        const next = nextBid(state);
         if (next === null) return [pass];
         const out = [{ id: `bid:${next}`, label: { de: `${next} sagen`, en: `Bid ${next}` }, tone: tone(next) }];
         // Abkürzung, sobald sich zwei hochschaukeln. Hohe Grands bleiben außen vor: So weit springt niemand freiwillig.
@@ -375,30 +529,49 @@ export default (kit) => {
         ];
       }
 
-      if (phase === 'druecken') {
-        const out = sortHand(state.hands[seat], null).map((card) => ({ id: `wahl:${card}`, card, selected: state.pick.includes(card) }));
-        if (state.pick.length === 2) out.push({ id: 'druecken', label: { de: 'Diese beiden drücken', en: 'Discard these two' }, tone: 'gold' });
+      if (phase === 'druecken' || phase === 'abgeben') {
+        const push = phase === 'abgeben';                        // Beim Schieben bleiben die Buben auf der Hand
+        const out = sortHand(state.hands[seat], null).filter((card) => !push || rank(card) !== 'J').map((card) => ({ id: `wahl:${card}`, card, selected: state.pick.includes(card) }));
+        if (state.pick.length === 2) {
+          out.push(!push ? { id: 'druecken', label: { de: 'Diese beiden drücken', en: 'Discard these two' }, tone: 'gold' }
+            : { id: 'weitergeben', label: state.asked === 2 ? { de: 'Weglegen', en: 'Put away' } : { de: 'Weitergeben', en: 'Pass on' }, tone: 'gold' });
+        }
         return out;
       }
 
+      if (phase === 'grandhand') {
+        return [
+          { id: 'mitspielen', label: { de: 'Ramsch spielen', en: 'Play Ramsch' }, tone: 'gold' },
+          { id: 'grandhand', label: { de: 'Grand Hand', en: 'Grand Hand' }, icon: 'G' },
+        ];
+      }
+      if (phase === 'schieben') {
+        return [
+          { id: 'aufnehmen', label: { de: 'Skat aufnehmen', en: 'Pick up the skat' }, tone: 'gold' },
+          { id: 'schieben', label: { de: 'Schieben, mal 2', en: 'Pass on, times 2' }, tone: 'red' },
+        ];
+      }
+
       if (phase === 'ansage') {
-        const games = ['C', 'S', 'H', 'D', 'G'];
-        if (nullPossible(state)) games.push('N');
+        const games = state.instead ? [] : ['C', 'S', 'H', 'D', 'G'];      // Statt Ramsch gibt es nur den Grand Hand
+        if (!state.instead && nullPossible(state)) games.push('N');
         const out = games.map((g) => ({
           id: `spiel:${g}`, icon: g, group: T.chooseGame, selected: draft.game === g,
-          label: g === 'N' && nullNeedsOpen(state) ? { de: 'Null ouvert', en: 'Null Ouvert' } : NAME[g],
+          label: g === 'N' && nullNeedsRevolution(state) ? { de: 'Revolution', en: 'Revolution' } : g === 'N' && nullNeedsOpen(state) ? { de: 'Null ouvert', en: 'Null Ouvert' } : NAME[g],
         }));
-        if (draft.game === 'N' && !nullNeedsOpen(state)) out.push({ id: 'zusatz:ouvert', label: { de: 'Ouvert (Karten offen)', en: 'Ouvert (cards open)' }, group: T.extra, selected: draft.ouvert });
+        if (draft.game === 'N' && !nullNeedsOpen(state)) out.push({ id: 'zusatz:ouvert', label: T.ouvert, group: T.extra, selected: draft.ouvert });
+        if (draft.game === 'N' && canRevolt(state) && !nullNeedsRevolution(state)) out.push({ id: 'zusatz:revolution', label: { de: 'Revolution (92)', en: 'Revolution (92)' }, group: T.extra, selected: !!draft.revolution });
         if (draft.game && draft.game !== 'N' && hand) {
           out.push({ id: 'zusatz:schneider', label: { de: 'Schneider', en: 'Schneider' }, group: T.extra, selected: draft.schneider });
           out.push({ id: 'zusatz:schwarz', label: { de: 'Schwarz', en: 'Schwarz' }, group: T.extra, selected: draft.schwarz });
-          out.push({ id: 'zusatz:ouvert', label: { de: 'Ouvert (Karten offen)', en: 'Ouvert (cards open)' }, group: T.extra, selected: draft.ouvert });
+          out.push({ id: 'zusatz:ouvert', label: T.ouvert, group: T.extra, selected: draft.ouvert });
         }
+        if (canSpitze(state, draft.game)) out.push({ id: 'zusatz:spitze', label: { de: 'Spitze', en: 'Spitze' }, group: T.extra, selected: !!draft.spitze });
         if (draft.game) {
           const n = gameName(draft.game, hand, draft);
           out.push({ id: 'ansagen', label: { de: `${n.de} spielen`, en: `Play ${n.en}` }, tone: 'gold' });
         }
-        out.push({ id: 'zurueck', label: hand ? { de: 'Doch den Skat aufnehmen', en: 'Pick up the skat after all' } : { de: 'Anders drücken', en: 'Change the discard' }, tone: 'muted' });
+        if (!state.instead) out.push({ id: 'zurueck', label: hand ? { de: 'Doch den Skat aufnehmen', en: 'Pick up the skat after all' } : { de: 'Anders drücken', en: 'Change the discard' }, tone: 'muted' });
         return out;
       }
 
@@ -414,7 +587,43 @@ export default (kit) => {
           { id: 'weiter', label: { de: 'Ohne Re weiter', en: 'No redouble' }, tone: 'muted' },
         ];
       }
-      return playable(state, seat).map((card) => ({ id: `play:${card}`, card }));
+      if (phase === 'bock') {
+        return [
+          { id: 'bock', label: { de: 'Bock, mal 8', en: 'Bock, times 8' }, tone: 'red' },
+          { id: 'weiter', label: { de: 'Ohne Bock weiter', en: 'No Bock' }, tone: 'muted' },
+        ];
+      }
+      if (phase === 'hirsch') {
+        return [
+          { id: 'hirsch', label: { de: 'Hirsch, mal 16', en: 'Hirsch, times 16' }, tone: 'red' },
+          { id: 'weiter', label: { de: 'Ohne Hirsch weiter', en: 'No Hirsch' }, tone: 'muted' },
+        ];
+      }
+
+      if (phase === 'tausch') {
+        const { pick: own, n } = state.swap;
+        const out = [];
+        if (n < SWAPS) {
+          for (const card of sortHand(state.hands[seat], 'N')) out.push({ id: `eigene:${card}`, card, selected: own === card });
+          if (own) for (const card of sortHand(state.hands[mateOf(state, seat)], 'N')) out.push({ id: `tausch:${card}`, card });
+        }
+        out.push({ id: 'fertig', label: { de: 'Fertig', en: 'Done' }, tone: 'gold', quiet: true });
+        return out;
+      }
+
+      if (phase === 'schenken') {
+        return [
+          { id: 'zustimmen', label: { de: 'Ja, schenken', en: 'Yes, concede' }, tone: 'gold' },
+          { id: 'weiterspielen', label: { de: 'Weiterspielen', en: 'Play on' }, tone: 'muted' },
+        ];
+      }
+      if (phase === 'geschenk') {
+        return [
+          { id: 'annehmen', label: { de: 'Annehmen', en: 'Accept' }, tone: 'gold' },
+          { id: 'ablehnen', label: { de: 'Nein, Schneider', en: 'No, Schneider' }, tone: 'red' },
+        ];
+      }
+      return playable(state, seat).map((card) => ({ id: `play:${card}`, card })).concat(give);
     },
 
     apply(state, seat, actionId, ctx) {
@@ -441,6 +650,7 @@ export default (kit) => {
           state.turn = bid.speaker;
           return;
         case 'pass':
+          if ((bid.ask === 'hold' ? bid.value : nextBid(state)) === 18) bid.shy[seat] = true;
           bid.said[seat] = { what: 'pass' };
           ctx.emit({ type: 'say', sound: 'pass', seat, text: T.pass });
           afterPass(state, seat === bid.speaker ? bid.listener : bid.speaker, ctx);
@@ -468,6 +678,36 @@ export default (kit) => {
           state.pick = [];
           state.phase = 'ansage';
           return;
+
+        /* --- Ramsch: Grand Hand statt Ramsch, Schieben --- */
+        case 'mitspielen':
+          if (!askNext(state)) startPush(state, ctx);
+          return;
+        case 'grandhand':
+          Object.assign(state, { declarer: seat, hand: true, instead: true, game: null, phase: 'ansage', draft: { ...noDraft(), game: 'G' } });
+          return;
+        case 'aufnehmen':
+          state.fresh = state.skat;
+          state.hands[seat] = state.hands[seat].concat(state.skat);
+          state.skat = [];
+          state.phase = 'abgeben';
+          ctx.emit({ type: 'say', sound: 'take', seat, text: { de: 'Ich nehme auf', en: 'I pick up' } });
+          return;
+        case 'schieben':
+          state.push.blind.push(seat);
+          ctx.emit({ type: 'say', sound: 'slide', seat, text: { de: 'Ungesehen weiter!', en: 'Passed on unseen!' } });
+          pushNext(state, ctx);
+          return;
+        case 'weitergeben':
+          state.skat = state.pick;
+          state.hands[seat] = state.hands[seat].filter((c) => !state.pick.includes(c));
+          state.push.took.push(seat);
+          state.push.laid[seat] = state.pick;
+          state.pick = [];
+          state.fresh = [];
+          pushNext(state, ctx);
+          return;
+
         case 'zurueck':
           state.draft = noDraft();
           if (state.hand) { state.hand = false; state.phase = 'skat'; return; }
@@ -478,10 +718,18 @@ export default (kit) => {
           return;
         case 'spiel':
           state.draft = { ...noDraft(), game: arg, ouvert: arg === 'N' && nullNeedsOpen(state) };
+          if (arg === 'N' && nullNeedsRevolution(state)) state.draft.revolution = true;
           return;
         case 'zusatz':
           draft[arg] = !draft[arg];
-          if (draft.game === 'N') return;
+          if (draft.game === 'N') {
+            // Revolution heißt immer auch ouvert.
+            if (arg === 'revolution' && draft.revolution) draft.ouvert = true;
+            if (arg === 'ouvert' && !draft.ouvert) draft.revolution = false;
+            if (arg === 'revolution' && !draft.revolution) draft.ouvert = nullNeedsOpen(state);
+            return;
+          }
+          if (arg === 'spitze') return;
           // Schwarz schließt Schneider ein, Ouvert schließt beides ein.
           if (draft[arg]) { if (arg !== 'schneider') draft.schneider = true; if (arg === 'ouvert') draft.schwarz = true; }
           else { if (arg !== 'ouvert') draft.ouvert = false; if (arg === 'schneider') draft.schwarz = false; }
@@ -489,10 +737,12 @@ export default (kit) => {
         case 'ansagen': {
           state.game = draft.game;
           state.ann = { schneider: draft.schneider, schwarz: draft.schwarz, ouvert: draft.ouvert };
+          for (const extra of ['spitze', 'revolution']) if (draft[extra]) state.ann[extra] = true;
           state.draft = noDraft();
           state.fresh = [];
           ctx.emit({ type: 'say', sound: 'announce', seat, text: gameName(state.game, state.hand, state.ann) });
-          if (state.allowKontra) { state.phase = 'kontra'; state.asked = 0; state.turn = defenders(state)[0]; } else startPlay(state, ctx);
+          state.asked = 0;
+          askKontra(state, ctx);
           return;
         }
 
@@ -507,10 +757,72 @@ export default (kit) => {
         case 're':
           state.kontra = 4;
           ctx.emit({ type: 'say', sound: 'redouble', seat, text: { de: 'Re!', en: 'Redouble!' } });
+          if (state.rules.hirsch) { state.phase = 'bock'; state.turn = state.kontraBy; } else startPlay(state, ctx);
+          return;
+        case 'bock':
+          state.kontra = 8;
+          state.phase = 'hirsch';
+          state.turn = state.declarer;
+          ctx.emit({ type: 'say', sound: 'redouble', seat, text: { de: 'Bock!', en: 'Bock!' } });
+          return;
+        case 'hirsch':
+          state.kontra = 16;
+          ctx.emit({ type: 'say', sound: 'redouble', seat, text: { de: 'Hirsch!', en: 'Hirsch!' } });
           startPlay(state, ctx);
           return;
         case 'weiter':
-          if (state.phase === 'kontra' && state.asked === 0) { state.asked = 1; state.turn = defenders(state)[1]; } else startPlay(state, ctx);
+          if (state.phase === 'kontra') { state.asked += 1; askKontra(state, ctx); } else startPlay(state, ctx);
+          return;
+
+        /* --- Revolution: Die Gegenspieler tauschen untereinander --- */
+        case 'eigene':
+          state.swap.pick = state.swap.pick === arg ? null : arg;
+          return;
+        case 'tausch': {
+          const mate = mateOf(state, seat);
+          const own = state.swap.pick;
+          state.hands[seat] = state.hands[seat].map((c) => (c === own ? arg : c));
+          state.hands[mate] = state.hands[mate].map((c) => (c === arg ? own : c));
+          state.swap.pick = null;
+          state.swap.n += 1;
+          return;
+        }
+        case 'fertig':
+          ctx.emit({ type: 'say', sound: 'swap', seat, text: { de: 'So passt es', en: 'That will do' } });
+          if (state.swap.asked === 0) { state.swap = { asked: 1, pick: null, n: 0 }; state.turn = mateOf(state, seat); return; }
+          state.swap = { asked: 2, pick: null, n: 0 };
+          startPlay(state, ctx);
+          return;
+
+        /* --- Schenken --- */
+        case 'schenken':
+          state.gift.used.push(seat);
+          state.gift.back = state.turn;
+          state.phase = 'schenken';
+          state.turn = mateOf(state, seat);
+          ctx.emit({ type: 'say', sound: 'pass', seat, text: { de: 'Schenken wir?', en: 'Shall we concede?' } });
+          return;
+        case 'weiterspielen':
+          state.phase = 'play';
+          state.turn = state.gift.back;
+          ctx.emit({ type: 'say', sound: 'announce', seat, text: { de: 'Nein, weiter!', en: 'No, play on!' } });
+          return;
+        case 'zustimmen':
+          ctx.emit({ type: 'say', sound: 'announce', seat, text: { de: 'Geschenkt!', en: 'We concede!' } });
+          // Beim Null und bei angesagtem Schneider gibt es nichts mehr zu holen, da wird nicht gefragt.
+          if (state.game === 'N' || state.ann.schneider) { giveGame(state, ctx); return; }
+          state.phase = 'geschenk';
+          state.turn = state.declarer;
+          return;
+        case 'annehmen':
+          ctx.emit({ type: 'say', sound: 'announce', seat, text: { de: 'Danke!', en: 'Thank you!' } });
+          giveGame(state, ctx);
+          return;
+        case 'ablehnen':
+          state.gift.must = true;
+          state.phase = 'play';
+          state.turn = state.gift.back;
+          ctx.emit({ type: 'say', sound: 'announce', seat, text: { de: 'Nein, Schneider!', en: 'No, Schneider!' } });
           return;
 
         /* --- Stiche --- */
@@ -547,6 +859,10 @@ export default (kit) => {
             if (crossed(90)) ctx.emit({ type: 'bonus', sound: 'announce', seat: winner, text: { de: 'Schneider!', en: 'Schneider!' }, value: 1 });
             else if (!solo && crossed(60)) ctx.emit({ type: 'bonus', seat: winner, text: { de: 'Spiel gekippt', en: 'Contract broken' }, value: now });
           }
+          if (count === 10 && state.ann.spitze) {
+            const made = spitzeMade(state);
+            ctx.emit({ type: 'bonus', sound: made ? 'announce' : 'bust', seat: state.declarer, text: made ? { de: 'Spitze!', en: 'Spitze!' } : { de: 'Spitze verfehlt', en: 'Spitze missed' }, ...(made ? { value: 1 } : {}) });
+          }
           if (count === 10 || (state.game === 'N' && winner === state.declarer)) { state.phase = 'end'; ctx.emit({ type: 'flip' }); }
         }
       }
@@ -555,40 +871,51 @@ export default (kit) => {
     result(state) {
       if (state.phase !== 'end') return null;
       const { declarer, game, bid } = state;
+      const { bierlachs } = state.rules;
       const points = [0, 0, 0];
+      const twice = stake(state);
+      const bockLine = { label: { de: 'Bockrunde', en: 'Bock round' }, value: '× 2' };
 
       if (game === null) {
-        return {
+        return closing(state, {
           points, winners: [],
           title: { de: 'Eingepasst, niemand wollte spielen', en: 'Passed in, nobody wanted to play' },
           lines: [{ label: { de: 'Alle drei haben gepasst', en: 'All three passed' }, value: '0' }],
           total: '0',
-        };
+        });
       }
 
       if (game === 'R') {
+        const pushed = pushFactor(state);
+        const doubled = [];
+        if (pushed > 1) doubled.push({ label: [{ de: 'Einmal ungesehen geschoben', en: 'Passed on unseen once' }, { de: 'Zweimal ungesehen geschoben', en: 'Passed on unseen twice' }, { de: 'Dreimal ungesehen geschoben', en: 'Passed on unseen three times' }][state.push.blind.length - 1], value: `× ${pushed}` });
+        if (twice > 1) doubled.push(bockLine);
         const swept = state.tricks.indexOf(10);
         if (swept >= 0) {
-          points[swept] = 120;
-          return {
+          const worth = 120 * pushed;
+          // Im Bierlachs gibt es kein Plus, dafür schreiben die beiden anderen an.
+          if (bierlachs) { for (const s of [0, 1, 2]) if (s !== swept) points[s] = -worth; } else points[swept] = worth;
+          const lines = [{ label: { de: 'Durchmarsch', en: 'Clean sweep' }, value: '120' }, ...doubled];
+          if (bierlachs) lines.push({ label: { de: 'Bierlachs: Minus für jeden der anderen', en: 'Bierlachs: minus for each of the others' }, value: `−${worth * twice}` });
+          return closing(state, {
             points, winners: [swept],
             title: { de: 'Durchmarsch! Alle Stiche im Ramsch', en: 'Clean sweep! Every trick in Ramsch' },
-            lines: [{ label: { de: 'Durchmarsch', en: 'Clean sweep' }, value: '120' }],
-            total: '120',
-          };
+            lines, ...(bierlachs ? {} : { total: String(worth * twice) }),
+          });
         }
         const most = Math.max(...state.eyes);
         const virgin = state.tricks.includes(0) ? 2 : 1;
         const losers = [0, 1, 2].filter((s) => state.eyes[s] === most);
-        for (const s of losers) points[s] = -most * virgin;
+        const lost = most * virgin * pushed;
+        for (const s of losers) points[s] = -lost;
         const lines = [{ label: { de: 'Meiste Augen', en: 'Most card points' }, value: String(most) }];
         if (virgin > 1) lines.push({ label: { de: 'Jungfrau: jemand blieb ohne Stich', en: 'Virgin: someone took no trick' }, value: '× 2' });
-        lines.push({ label: { de: 'Im Ramsch sind das Minuspunkte', en: 'In Ramsch these count against you' }, value: `−${most * virgin}` });
-        return {
+        lines.push(...doubled, { label: { de: 'Im Ramsch sind das Minuspunkte', en: 'In Ramsch these count against you' }, value: `−${lost * twice}` });
+        return closing(state, {
           points, winners: [0, 1, 2].filter((s) => !losers.includes(s)),
           title: losers.length > 1 ? { de: `Ramsch verloren mit je ${most} Augen`, en: `Ramsch lost with ${most} card points each` } : { de: `Ramsch verloren mit ${most} Augen`, en: `Ramsch lost with ${most} card points` },
-          lines, total: String(-most * virgin),
-        };
+          lines, total: String(-lost * twice),
+        });
       }
 
       const r = settle(state);
@@ -604,8 +931,8 @@ export default (kit) => {
         lines.push({ label: { de: `${r.base} mal ${raw}`, en: `${r.base} times ${raw}` }, value: `= ${r.base * raw}` });
         if (r.overbid) lines.push({ label: { de: `Überreizt: gereizt ${bid.value}, also ${r.base} mal ${r.factor}`, en: `Overbid: bid ${bid.value}, so ${r.base} times ${r.factor}` }, value: `= ${r.value}` });
       }
-      if (state.kontra > 1) lines.push({ label: state.kontra === 4 ? { de: 'Kontra und Re', en: 'Doubled and redoubled' } : { de: 'Kontra', en: 'Doubled' }, value: `× ${state.kontra}` });
-      if (!r.won) lines.push({ label: { de: 'Verloren zählt doppelt', en: 'Lost games count double' }, value: '× −2' });
+      if (state.kontra > 1) lines.push({ label: KONTRA[state.kontra], value: `× ${state.kontra}` });
+      if (!r.won) lines.push(r.lose === -2 ? { label: { de: 'Verloren zählt doppelt', en: 'Lost games count double' }, value: '× −2' } : { label: { de: 'Verlorenes Handspiel zählt einfach', en: 'A lost Hand game counts single' }, value: '× −1' });
       points[declarer] = r.points;
       if (state.seeger) {
         points[declarer] += r.won ? 50 : -50;
@@ -614,13 +941,26 @@ export default (kit) => {
           : { label: { de: 'Seeger-Fabian: Spiel verloren', en: 'Seeger-Fabian: game lost' }, value: '− 50' });
         if (!r.won) {
           for (const s of others) points[s] = 40;
-          notes.push({ de: 'Jeder Gegenspieler bekommt 40 Punkte.', en: 'Each defender gets 40 points.' });
+          notes.push({ de: `Jeder Gegenspieler bekommt ${40 * twice} Punkte.`, en: `Each defender gets ${40 * twice} points.` });
         }
       }
+      if (twice > 1) lines.push(bockLine);
+      // Bierlachs kennt nur Minus: Ein gewonnenes Spiel schreiben die beiden Gegenspieler an.
+      const credit = bierlachs > 0 && r.won;
+      if (credit) {
+        points[declarer] = 0;
+        for (const s of others) points[s] = -r.points;
+        lines.push({ label: { de: 'Bierlachs: Minus für jeden Gegenspieler', en: 'Bierlachs: minus for each defender' }, value: `−${r.points * twice}` });
+      }
+      if (r.given) notes.push({ de: 'Geschenkt: Die Gegenspieler haben aufgegeben. Das zählt als einfach gewonnen.', en: 'Conceded: the defenders gave up. That counts as a simple win.' });
+      else if (r.refused) notes.push({ de: 'Wer das Geschenk ablehnt, braucht 90 Augen.', en: 'Whoever refuses the concession needs 90 card points.' });
       let title;
       const own = r.own;
-      if (game === 'N') title = r.won ? { de: `${name.de} gewonnen, kein Stich`, en: `${name.en} won, not a single trick` } : { de: `${name.de} verloren, ein Stich ging an den Alleinspieler`, en: `${name.en} lost, the declarer took a trick` };
+      if (r.given && r.won) title = { de: `${name.de} gewonnen, geschenkt`, en: `${name.en} won, conceded` };
+      else if (game === 'N') title = r.won ? { de: `${name.de} gewonnen, kein Stich`, en: `${name.en} won, not a single trick` } : { de: `${name.de} verloren, ein Stich ging an den Alleinspieler`, en: `${name.en} lost, the declarer took a trick` };
       else if (r.overbid) title = { de: `${name.de} überreizt, ${own} zu ${120 - own} Augen`, en: `${name.en} overbid, ${own} to ${120 - own}` };
+      else if (r.noSpitze && own >= 61) title = { de: `${name.de} verloren, die Spitze hat gefehlt`, en: `${name.en} lost, the Spitze was missed` };
+      else if (r.refused && own >= 61) title = { de: `${name.de} verloren, Schneider verfehlt mit ${own} Augen`, en: `${name.en} lost, Schneider missed with ${own}` };
       else if (r.missed && own >= 61) title = { de: `${name.de} verloren, Ansage verfehlt mit ${own} Augen`, en: `${name.en} lost, announcement missed with ${own}` };
       else {
         const all = state.tricks[declarer] === 10 || state.tricks[declarer] === 0;
@@ -628,7 +968,10 @@ export default (kit) => {
         title = { de: `${name.de} ${r.won ? 'gewonnen' : 'verloren'}${extra}, ${own} zu ${120 - own} Augen`, en: `${name.en} ${r.won ? 'won' : 'lost'}${extra}, ${own} to ${120 - own}` };
       }
       const lead = (t) => ({ de: `{s${declarer}}: ${t.de}`, en: `{s${declarer}}: ${t.en}` });
-      return { points, winners: r.won ? [declarer] : others, title: lead(title), lines, notes, total: String(points[declarer]), totalSeat: declarer };
+      return closing(state, {
+        points, winners: r.won ? [declarer] : others, title: lead(title), lines, notes,
+        ...(credit ? {} : { total: String(points[declarer] * twice), totalSeat: declarer }),
+      }, r);
     },
 
     view(state, seat) {
@@ -636,21 +979,30 @@ export default (kit) => {
       const myTurn = seat >= 0 && phase !== 'end' && seat === state.turn && state.trick.length < 3;
       const solo = declarer !== null && seat === declarer;
       const over = phase === 'end';
+      const swapping = phase === 'tausch' && seat >= 0 && !solo;     // Revolution: Beide Gegenspieler sehen alles außer dem Skat
 
       /* Zonen */
       const zones = [];
       for (const s of [0, 1, 2]) {
         const cards = state.hands[s];
-        const visible = s === seat || over || (s === declarer && isOpen(state));
+        const shared = !!state.swap && seat >= 0 && !solo && s !== declarer;
+        const visible = s === seat || over || (s === declarer && isOpen(state)) || (shared && !swapping);
         const kind = game || (s === seat && solo ? draft.game : null);
         zones.push({
           id: `hand${s}`, kind: 'hand', owner: s,
-          cards: visible ? sortHand(cards, kind).map((c) => show(c, s === seat && solo && phase === 'druecken' && state.fresh.includes(c) ? { mark: '+' } : undefined)) : hide(cards.length, `h${s}-`),
+          cards: visible ? sortHand(cards, kind).map((c) => show(c, s === seat && s === state.turn && (phase === 'druecken' || phase === 'abgeben') && state.fresh.includes(c) ? { mark: '+' } : undefined)) : hide(cards.length, `h${s}-`),
         });
+      }
+      if (swapping) {
+        // In zwei Hälften, damit die Karten auch im Querformat neben die offenen des Alleinspielers passen
+        const m = mateOf(state, seat);
+        const cards = sortHand(state.hands[m], 'N').map((c) => show(c));
+        const name = { de: `Karten von {s${m}}`, en: `Cards of {s${m}}` };
+        zones.push({ id: 'partner', kind: 'row', label: name, cards: cards.slice(0, 5) }, { id: 'partner2', kind: 'row', cards: cards.slice(5) });
       }
       zones.push({ id: 'trick', kind: 'trick', cards: state.trick.map((x) => show(x.card, { by: x.seat })) });
       if (over && state.skat.length) zones.push({ id: 'skat', kind: 'row', label: { de: 'Skat', en: 'Skat' }, cards: state.skat.map((c) => show(c)) });
-      else if (state.skat.length) {
+      else if (state.skat.length && !swapping) {   // Beim Tausch der Revolution braucht das Blatt des Partners den Platz
         const laid = declarer !== null && !state.hand && phase !== 'skat';
         zones.push({ id: 'skat', kind: 'stack', label: laid ? { de: 'Gedrückt', en: 'Discard' } : { de: 'Skat', en: 'Skat' }, count: 2, cards: hide(1, 'skat') });
       }
@@ -663,7 +1015,7 @@ export default (kit) => {
       if (phase === 'ansage' && solo && draft.game) {
         const v = draftValue(state, draft);
         score = draft.game === 'N' ? fixed(v) : { left: v.base, right: v.factor, op: '×', total: v.value, leftLabel: label(draft.game), rightLabel: grades(!state.hand) };
-      } else if (game === 'N') score = fixed({ value: nullValue(state.hand, state.ann.ouvert) });
+      } else if (game === 'N') score = fixed({ value: nullValue(state.hand, state.ann) });
       else if (game && game !== 'R') {
         let f;
         let exact = over;
@@ -675,20 +1027,28 @@ export default (kit) => {
           f = factor(levels(run, { hand: state.hand, ann: state.ann, schneider: mine >= 90 || theirs >= 90, schwarz: false }));
           exact = run.exact;
         }
-        score = { left: BASE[game], right: f * state.kontra, op: '×', total: BASE[game] * f * state.kontra, leftLabel: label(game), rightLabel: state.kontra > 1 ? { de: `Stufen mal ${state.kontra} (Kontra)`, en: `Multiplier times ${state.kontra} (doubled)` } : grades(exact) };
+        const base = baseOf(state.rules, game);
+        score = { left: base, right: f * state.kontra, op: '×', total: base * f * state.kontra, leftLabel: label(game), rightLabel: state.kontra > 1 ? { de: `Stufen mal ${state.kontra} (Kontra)`, en: `Multiplier times ${state.kontra} (doubled)` } : grades(exact) };
       }
 
       /* Fakten und Augen */
       const facts = [];
+      const series = state.queue[0];
+      if (series) {
+        const no = series.size - series.left + 1;
+        const twice = series.kind === 'bock' ? ' (× 2)' : '';
+        facts.push({ label: series.kind === 'bock' ? { de: 'Bockrunde', en: 'Bock round' } : { de: 'Ramschrunde', en: 'Ramsch round' }, value: { de: `${no} von ${series.size}${twice}`, en: `${no} of ${series.size}${twice}` } });
+      }
       if (game) facts.push({ label: { de: 'Spiel', en: 'Game' }, value: gameName(game, state.hand, state.ann), ...(game === 'R' ? {} : { icon: game }) });
       if (bid.value) facts.push({ label: phase === 'reizen' ? { de: 'Gereizt bis', en: 'Bidding at' } : { de: 'Reizwert', en: 'Bid' }, value: String(bid.value) });
+      if (state.push.blind.length) facts.push({ label: { de: 'Geschoben', en: 'Passed unseen' }, value: `× ${pushFactor(state)}` });
       if (declarer !== null) facts.push({ label: { de: 'Alleinspieler', en: 'Declarer' }, seat: declarer });
       if (solo && !state.hand && game && game !== 'N' && !over) facts.push({ label: { de: 'Gedrückt', en: 'Discarded' }, value: { de: `${skatEyes(state)} Augen`, en: `${skatEyes(state)} points` } });
       let meters = null;
-      if (game === 'R') meters = [0, 1, 2].map((s) => ({ label: { de: 'Augen', en: 'Card points' }, value: state.eyes[s], max: 120, seat: s }));
+      if (game === 'R') meters = phase !== 'play' && !over ? [] : [0, 1, 2].map((s) => ({ label: { de: 'Augen', en: 'Card points' }, value: state.eyes[s], max: 120, seat: s }));
       else if (game && game !== 'N') {
         const both = sum(defenders(state), (s) => state.eyes[s]);
-        const goal = state.ann.schneider ? 90 : 61;
+        const goal = state.ann.schneider || state.gift.must ? 90 : 61;
         meters = [
           { label: { de: 'Alleinspieler', en: 'Declarer' }, value: state.eyes[declarer] + (over ? skatEyes(state) : 0), max: 120, goal, seat: declarer },
           { label: solo || seat < 0 ? { de: 'Gegenspieler', en: 'Defenders' } : { de: `Du und {s${defenders(state).find((d) => d !== seat)}}`, en: `You and {s${defenders(state).find((d) => d !== seat)}}` }, value: both, max: 120, goal: 121 - goal, mine: !solo && seat >= 0 },
@@ -708,8 +1068,10 @@ export default (kit) => {
           else if (s === bid.listener) out.push({ text: { de: 'hört', en: 'listens' }, tone: 'blue' });
         } else if (s === forehand(state) && !over && !state.last) out.push({ text: POSITION[0], tone: 'muted' });
         if (game && game !== 'R' && !solo && seat >= 0 && s !== declarer && s !== seat) out.push({ text: { de: 'Partner', en: 'Partner' }, tone: 'green' });
-        if (s === state.kontraBy) out.push({ text: { de: 'Kontra', en: 'Double' }, tone: 'red' });
-        if (s === declarer && state.kontra === 4) out.push({ text: { de: 'Re', en: 'Redouble' }, tone: 'red' });
+        if (s === state.kontraBy) out.push({ text: state.kontra >= 8 ? { de: 'Bock', en: 'Bock' } : { de: 'Kontra', en: 'Double' }, tone: 'red' });
+        if (s === declarer && state.kontra >= 4) out.push({ text: state.kontra === 16 ? { de: 'Hirsch', en: 'Hirsch' } : { de: 'Re', en: 'Redouble' }, tone: 'red' });
+        if (s === declarer && state.gift.must) out.push({ text: { de: 'braucht 90', en: 'needs 90' }, tone: 'red' });
+        if (state.push.blind.includes(s) && !state.last) out.push({ text: { de: 'schiebt blind', en: 'passed unseen' }, tone: 'red' });
         return out;
       };
 
@@ -719,6 +1081,7 @@ export default (kit) => {
         tip: myTurn ? tip(state, seat) : null,
         seats: [0, 1, 2].map((s) => ({ cards: state.hands[s].length, tricks: state.tricks[s], points: state.eyes[s], badges: badges(s) })),
         zones, facts, score, meters: meters || [],
+        ...(myTurn && phase === 'abgeben' ? { why: Object.fromEntries(state.hands[seat].filter((c) => rank(c) === 'J').map((c) => [c, { de: 'Buben dürfen nicht weitergegeben werden', en: 'Jacks must not be passed on' }])) } : {}),
         lastTrick: state.last && { winner: state.last.winner, cards: state.last.cards.map((x) => show(x.card, { by: x.seat })) },
       };
     },
@@ -729,14 +1092,27 @@ export default (kit) => {
      */
     determinize(state, seat, rng) {
       const s = clone(state);
-      if (seat !== s.declarer) { s.pick = []; s.fresh = []; s.draft = noDraft(); }
+      const busy = s.phase === 'abgeben' ? s.turn : s.declarer;     // Wer gerade Karten auswählt, tut das verdeckt
+      if (seat !== busy) { s.pick = []; s.fresh = []; s.draft = noDraft(); }
+      const mine = s.push.laid[seat] || [];                         // Schieberamsch: die eigenen weitergegebenen Karten kennt nur dieser Sitz
+      s.push.laid = s.push.laid.map((l, p) => (p === seat ? l : []));
+      if (s.swap) {
+        if (seat !== s.turn) s.swap.pick = null;
+        // Nach dem Aufdecken kennen die Gegenspieler alle dreißig Karten und damit auch den Skat.
+        if (seat >= 0 && seat !== s.declarer) return s;
+      }
       const knowsSkat = s.declarer !== null && seat === s.declarer && !s.hand && s.phase !== 'skat';
       const secret = [0, 1, 2].filter((p) => p !== seat && !(p === s.declarer && isOpen(s)));
       const pool = secret.flatMap((p) => s.hands[p]).concat(knowsSkat ? [] : s.skat);
       const skatSize = knowsSkat ? 0 : s.skat.length;
       const [a, b] = secret;
       const sizeA = a === undefined ? 0 : s.hands[a].length;
-      const blocked = (p, card) => p === undefined || s.voids[p].includes(group(card, s.game));
+      // Geschobene Karten: Wo können die eigenen zwei jetzt sein, und wo kein Bube? Beim Schieben ist
+      // jeder nur einmal dran, also haben sie nur Spieler, die danach aufgenommen haben, oder sie liegen im Skat.
+      const { took } = s.push;
+      const later = mine.length ? took.slice(took.indexOf(seat) + 1).concat(s.phase === 'abgeben' ? s.turn : []) : [];
+      const blocked = (p, card) => p === undefined || s.voids[p].includes(group(card, s.game)) || (mine.includes(card) && !later.includes(p));
+      const notInSkat = (card) => took.length > 0 && rank(card) === 'J';
       if (secret.length === 3) { // Zuschauer: niemandes Blatt ist bekannt
         const cards = kit.shuffle(pool, rng);
         for (const p of secret) s.hands[p] = cards.splice(0, s.hands[p].length);
@@ -745,7 +1121,8 @@ export default (kit) => {
       }
       // Klassen: 0 = nur Skat, 1 = nur a, 2 = nur b, 3 = beide (jeweils oder Skat)
       const cls = [[], [], [], []];
-      for (const c of kit.shuffle(pool, rng)) cls[(s.game && blocked(a, c) ? 0 : a === undefined ? 0 : 1) + (s.game && blocked(b, c) ? 0 : b === undefined ? 0 : 2)].push(c);
+      const kept = [[], [], [], []];                                // dieselben Klassen für Karten, die nicht im Skat liegen können
+      for (const c of kit.shuffle(pool, rng)) (notInSkat(c) ? kept : cls)[(s.game && blocked(a, c) ? 0 : a === undefined ? 0 : 1) + (s.game && blocked(b, c) ? 0 : b === undefined ? 0 : 2)].push(c);
       const choose = (n, k) => { if (k < 0 || k > n) return 0; let r = 1; for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i; return r; };
       const cases = [];
       let total = 0;
@@ -753,8 +1130,8 @@ export default (kit) => {
       for (let x = 0; x <= left; x++) {
         for (let y = 0; x + y <= left; y++) {
           const z = left - x - y;
-          const needA = sizeA - (cls[1].length - x);
-          const ways = choose(cls[1].length, x) * choose(cls[2].length, y) * choose(cls[3].length, z) * choose(cls[3].length - z, needA);
+          const needA = sizeA - (cls[1].length - x) - kept[1].length;
+          const ways = choose(cls[1].length, x) * choose(cls[2].length, y) * choose(cls[3].length, z) * choose(cls[3].length - z + kept[3].length, needA);
           if (ways > 0) { total += ways; cases.push([ways, x, y, z, needA]); }
         }
       }
@@ -763,9 +1140,9 @@ export default (kit) => {
       for (const c of cases) { r -= c[0]; if (r < 0) { pickCase = c; break; } }
       const [, x, y, z, needA] = pickCase;
       const skat = cls[0].concat(cls[1].slice(0, x), cls[2].slice(0, y), cls[3].slice(0, z));
-      const free = cls[3].slice(z);
-      if (a !== undefined) s.hands[a] = cls[1].slice(x).concat(free.slice(0, needA));
-      if (b !== undefined) s.hands[b] = cls[2].slice(y).concat(free.slice(needA));
+      const free = kept[3].length ? kit.shuffle(cls[3].slice(z).concat(kept[3]), rng) : cls[3].slice(z);
+      if (a !== undefined) s.hands[a] = cls[1].slice(x).concat(kept[1], free.slice(0, needA));
+      if (b !== undefined) s.hands[b] = cls[2].slice(y).concat(kept[2], free.slice(needA));
       if (!knowsSkat) s.skat = skat;
       return s;
     },
@@ -776,7 +1153,7 @@ export default (kit) => {
   /* ---------------------------------------------------------------- */
   /** Wie weit trägt das eigene Blatt beim Reizen? */
   function reach(state, seat, need) {
-    const h = hint(state.hands[seat], seat === forehand(state));
+    const h = hint(state.hands[seat], seat === forehand(state), state.rules);
     let de = 'Dein Blatt ist schwach, Passen ist vernünftig.';
     let en = 'Your hand is weak, passing is sensible.';
     if (h) {
@@ -789,17 +1166,28 @@ export default (kit) => {
     return { de, en };
   }
 
+  /** „die Herz-Sieben“, „den Karo-Buben“ */
+  const lowName = (game) => (game === 'G' ? { de: 'den Karo-Buben', en: 'jack of diamonds' } : { de: `die ${SUIT_NAMES[game].de}-Sieben`, en: `seven of ${SUIT_NAMES[game].en.toLowerCase()}` });
+
   function tip(state, seat) {
     const { phase, bid, draft, declarer, game } = state;
     if (phase === 'reizen') {
-      const r = reach(state, seat, bid.ask === 'hold' ? bid.value : nextBid(bid.value) ?? 999);
+      const r = reach(state, seat, bid.ask === 'hold' ? bid.value : nextBid(state) ?? 999);
       if (bid.ask === 'hold') return { de: `${r.de} Mit Ja bleibst du im Rennen um das Alleinspiel.`, en: `${r.en} Yes keeps you in the race to play alone.` };
       return { de: `${r.de} Wer am höchsten bietet, spielt allein gegen die zwei anderen.`, en: `${r.en} The highest bidder plays alone against the other two.` };
     }
     if (phase === 'skat') return { de: 'Der Skat sind die zwei Karten in der Mitte. Meist lohnt es sich, sie zu nehmen.', en: 'The skat is the two cards in the middle. Picking them up is usually worth it.' };
     if (phase === 'druecken') return { de: 'Drücken heißt weglegen. Am besten werden dabei ganze Farben leer, dann kannst du dort trumpfen.', en: 'Discard so that a whole suit runs out, then you can trump it later.' };
+    if (phase === 'grandhand') return { de: 'Grand Hand heißt: allein gegen beide, nur die Buben sind Trumpf, und der Skat bleibt liegen. Lohnt sich mit Buben und Assen.', en: 'Grand Hand means alone against both, only jacks are trumps, and the skat stays down. Good with jacks and aces.' };
+    if (phase === 'schieben') return { de: 'Wer aufnimmt, wird zwei schlechte Karten los. Wer ungesehen schiebt, verdoppelt, was der Verlierer bezahlt.', en: 'Picking up gets rid of two bad cards. Passing on unseen doubles what the loser pays.' };
+    if (phase === 'abgeben') return { de: 'Hohe Karten bringen Augen, und die will hier niemand. Buben musst du behalten.', en: 'High cards bring card points, and nobody wants those here. You have to keep jacks.' };
+    if (phase === 'tausch') return state.swap.pick ? null : { de: 'Am besten sammelt einer von euch eine Farbe, die der andere gar nicht hat.', en: 'It works best if one of you collects a suit that the other does not have at all.' };
+    if (phase === 'schenken') return { de: 'Schenken heißt aufgeben. Der Alleinspieler gewinnt dann einfach, ohne Schneider und Schwarz.', en: 'Conceding means giving up. The declarer then wins a simple game, without Schneider or Schwarz.' };
+    if (phase === 'geschenk') return { de: 'Nimmst du an, hast du einfach gewonnen. Lehnst du ab, brauchst du 90 Augen, sonst ist das Spiel verloren.', en: 'If you accept, you have a simple win. If you refuse, you need 90 card points or the game is lost.' };
+    if (phase === 'ansage' && draft.revolution) return { de: 'Sicher bist du nur mit dichten Farben wie Sieben, Neun, Bube: Unter jeder Karte fehlen dir höchstens so viele, wie du selbst hast.', en: 'You are only safe with tight suits such as seven, nine, jack: below each card you lack no more cards than you hold.' };
+    if (phase === 'ansage' && draft.spitze) return { de: 'Klappt die Spitze nicht, ist das Spiel verloren. Heb die Karte also bis zum Schluss auf.', en: 'If the Spitze fails, the game is lost. So keep that card until the end.' };
     if (phase === 'ansage') return draft.game && draft.game !== 'N' ? { de: 'Oben siehst du, was dein Spiel wert ist: Grundwert mal Stufen.', en: 'At the top you see what your game is worth: base value times multiplier.' } : { de: 'Nimm die Farbe, von der du die meisten Karten hast. Buben sind immer Trumpf.', en: 'Take the suit you hold most cards of. Jacks are always trumps.' };
-    if (phase === 'kontra' || phase === 're') return { de: 'Damit verdoppelt sich der Wert des Spiels, für beide Seiten.', en: 'This doubles the value of the game for both sides.' };
+    if (phase === 'kontra' || phase === 're' || phase === 'bock' || phase === 'hirsch') return { de: 'Damit verdoppelt sich der Wert des Spiels, für beide Seiten.', en: 'This doubles the value of the game for both sides.' };
     if (phase !== 'play') return null;
     if (game === 'R') return { de: 'Ramsch: Jeder spielt für sich, und die meisten Augen verlieren.', en: 'Ramsch: everyone for themselves, and the most card points lose.' };
     if (game === 'N') return seat === declarer ? { de: 'Bei Null zählt nur eins: keinen Stich bekommen. Hier ist die Zehn klein.', en: 'In Null only one thing counts: no tricks. The ten ranks low here.' } : { de: 'Ein einziger Stich für den Alleinspieler genügt euch zum Sieg.', en: 'A single trick for the declarer wins the game for you.' };
@@ -811,6 +1199,7 @@ export default (kit) => {
       if (g === 'T') return { de: game === 'G' ? 'Beim Grand sind nur die vier Buben Trumpf.' : `Trumpf sind alle ${SUIT_NAMES[game].de}-Karten und die vier Buben.`, en: game === 'G' ? 'In Grand only the four jacks are trumps.' : `Trumps are all ${SUIT_NAMES[game].en.toLowerCase()} and the four jacks.` };
       return { de: 'Bedienen heißt: dieselbe Farbe legen. Die Reihenfolge ist Ass, Zehn, König, Dame, Neun.', en: 'You must follow suit. The order is ace, ten, king, queen, nine.' };
     }
+    if (seat === declarer && state.ann.spitze && state.hands[seat].includes(lowTrump(game))) return { de: `Zieh alle Trümpfe und heb ${lowName(game).de} für den letzten Stich auf.`, en: `Draw all the trumps and keep the ${lowName(game).en} for the last trick.` };
     if (seat === declarer) return { de: 'Spiel hohe Trümpfe aus, damit die anderen ihre verlieren. Du brauchst 61 Augen.', en: 'Lead high trumps so the others lose theirs. You need 61 card points.' };
     return { de: 'Ihr spielt zu zweit gegen den Alleinspieler. 60 Augen reichen euch.', en: 'The two of you play against the declarer. 60 card points are enough.' };
   }
@@ -820,6 +1209,21 @@ export default (kit) => {
     const [verb, card] = actionId.split(/:(.*)/);
     if (verb === 'pass') return { de: 'dein Blatt gibt nicht mehr her', en: 'your hand is not worth more' };
     if (verb === 'bid' || verb === 'hold') return { de: 'das trägt dein Blatt', en: 'your hand supports it' };
+    if (verb === 'mitspielen') return { de: 'für einen Grand Hand reicht dein Blatt nicht', en: 'your hand is not good enough for Grand Hand' };
+    if (verb === 'grandhand') return { de: 'mit Buben und Assen gewinnst du allein', en: 'with these jacks and aces you win alone' };
+    if (verb === 'aufnehmen') return { de: 'so wirst du zwei schlechte Karten los', en: 'this gets rid of two bad cards' };
+    if (verb === 'schieben') return { de: 'dein Blatt ist sicher, die anderen zahlen doppelt', en: 'your hand is safe, the others pay double' };
+    if (verb === 'kontra' || verb === 'bock') return { de: 'der Alleinspieler verliert hier wahrscheinlich', en: 'the declarer will probably lose this' };
+    if (verb === 're' || verb === 'hirsch') return { de: 'dein Spiel ist so gut wie sicher', en: 'your game is as good as won' };
+    if (verb === 'weiter') return { de: 'Verdoppeln ist hier zu riskant', en: 'doubling is too risky here' };
+    if (verb === 'eigene') return { de: 'diese Karte passt besser zu deinem Partner', en: 'this card suits your partner better' };
+    if (verb === 'tausch') return { de: 'diese Karte fehlt dir', en: 'this is the card you need' };
+    if (verb === 'fertig') return state.swap.n || state.swap.asked ? { de: 'so stehen eure Karten gut', en: 'your cards are well placed now' } : { de: 'Tauschen bringt hier nichts mehr', en: 'swapping does not help here' };
+    if (verb === 'schenken' || verb === 'zustimmen') return { de: 'das Spiel ist verloren, so bleibt es wenigstens einfach', en: 'the game is lost, this way it stays a simple one' };
+    if (verb === 'weiterspielen') return { de: 'ihr könnt das Spiel noch kippen', en: 'you can still break the contract' };
+    if (verb === 'annehmen') return { de: 'ein sicherer Gewinn ist besser als ein Risiko', en: 'a sure win beats a risk' };
+    if (verb === 'ablehnen') return { de: 'du holst auch 90 Augen', en: 'you will reach 90 card points too' };
+    if (verb === 'zusatz') return card === 'spitze' ? { de: 'dein kleinster Trumpf bleibt sicher bis zum Schluss', en: 'your lowest trump is safe until the end' } : { de: 'das schaffst du, und es zählt mehr', en: 'you can do it, and it is worth more' };
     if (verb === 'wahl') return { de: 'diese Karte brauchst du am wenigsten', en: 'you need this card least' };
     if (verb === 'spiel') return { de: 'damit hast du die besten Aussichten', en: 'this gives you the best chances' };
     if (verb !== 'play' || state.game === 'R') return null;
@@ -850,7 +1254,7 @@ export default (kit) => {
     const who = { de: `{s${state.turn}}`, en: `{s${state.turn}}` };   // Die Oberfläche setzt den Namen ein
 
     if (phase === 'reizen') {
-      const next = nextBid(bid.value);
+      const next = nextBid(state);
       if (!myTurn) {
         if (bid.ask === 'hold') return { de: `${who.de} überlegt, ob ${bid.value} noch geht`, en: `${who.en} considers holding ${bid.value}` };
         return next ? { de: `${who.de} überlegt: ${next} oder passen?`, en: `${who.en} considers: ${next} or pass?` } : { de: `${who.de} ist dran`, en: `${who.en} to speak` };
@@ -873,14 +1277,53 @@ export default (kit) => {
       return { de: `Du drückst ${e} Augen. Bestätigen oder anders wählen`, en: `You discard ${e} card points. Confirm or choose differently` };
     }
 
+    if (phase === 'grandhand') {
+      if (!myTurn) return { de: `${who.de} überlegt: Ramsch oder Grand Hand?`, en: `${who.en} considers: Ramsch or Grand Hand?` };
+      return state.forced ? { de: 'Ramschrunde: mitspielen oder Grand Hand?', en: 'Ramsch round: join in or play Grand Hand?' }
+        : { de: 'Alle haben gepasst: Ramsch oder Grand Hand?', en: 'Everyone passed: Ramsch or Grand Hand?' };
+    }
+    if (phase === 'schieben') {
+      if (!myTurn) return { de: `${who.de} überlegt: aufnehmen oder ungesehen schieben?`, en: `${who.en} considers: pick up or pass on unseen?` };
+      return { de: 'Skat aufnehmen oder ungesehen schieben?', en: 'Pick up the skat or pass it on unseen?' };
+    }
+    if (phase === 'abgeben') {
+      if (!myTurn) return { de: `${who.de} sucht zwei Karten aus`, en: `${who.en} chooses two cards` };
+      const n = state.pick.length;
+      const where = state.asked === 2 ? { de: 'zum Weglegen. Wer den letzten Stich macht, bekommt sie', en: 'to put away. Whoever takes the last trick gets them' } : { de: `für {s${(seat + 1) % 3}}. Buben musst du behalten`, en: `for {s${(seat + 1) % 3}}. You have to keep jacks` };
+      if (n < 2) return { de: `Wähle ${n ? 'noch eine Karte' : 'zwei Karten'} ${where.de}`, en: `Choose ${n ? 'one more card' : 'two cards'} ${where.en}` };
+      const e = sum(state.pick, eyes);
+      return state.asked === 2 ? { de: `${e} Augen weglegen, oder anders wählen?`, en: `Put ${e} card points away, or choose again?` } : { de: `${e} Augen weitergeben, oder anders wählen?`, en: `Pass on ${e} card points, or choose again?` };
+    }
+    if (phase === 'tausch') {
+      const [first, second] = defenders(state);
+      if (seat === declarer) return { de: `{s${first}} und {s${second}} sehen deine Karten und tauschen untereinander`, en: `{s${first}} and {s${second}} see your cards and swap among themselves` };
+      if (seat < 0) return { de: `{s${first}} und {s${second}} tauschen ihre Karten untereinander`, en: `{s${first}} and {s${second}} swap cards among themselves` };
+      const m = mateOf(state, seat);
+      if (!myTurn) return { de: `${who.de} sortiert eure Karten${state.swap.asked ? '' : ', danach bist du dran'}`, en: `${who.en} is sorting your cards${state.swap.asked ? '' : ', then it is your turn'}` };
+      if (state.swap.n >= SWAPS) return { de: 'Zehnmal getauscht, mehr geht nicht', en: 'Ten swaps, that is the limit' };
+      return state.swap.pick ? { de: `Welche Karte von {s${m}} dafür?`, en: `Which card of {s${m}} in return?` }
+        : { de: `Tausch mit {s${m}}: Wähle eine eigene Karte`, en: `Swap with {s${m}}: choose one of your cards` };
+    }
+    if (phase === 'schenken') return myTurn ? { de: `{s${mateOf(state, seat)}} will aufgeben. Einverstanden?`, en: `{s${mateOf(state, seat)}} wants to give up. Do you agree?` }
+      : { de: `${who.de} überlegt, ob das Spiel verloren ist`, en: `${who.en} considers whether the game is lost` };
+    if (phase === 'geschenk') {
+      if (!myTurn) return { de: `${who.de} überlegt: annehmen oder Schneider versuchen?`, en: `${who.en} considers: accept or go for Schneider?` };
+      // Einfach gewonnen reicht nicht, wenn höher gereizt wurde.
+      const v = draftValue(state, { game, ...state.ann });
+      return v.value < bid.value ? { de: `Achtung: Einfach zählt dein Spiel nur ${v.value}, gereizt sind ${bid.value}. Du brauchst Schneider`, en: `Careful: a simple win is only worth ${v.value} against your bid of ${bid.value}. You need Schneider` }
+        : { de: 'Die Gegenspieler geben auf. Nimmst du an?', en: 'The defenders give up. Do you accept?' };
+    }
+
     if (phase === 'ansage') {
       if (!myTurn) return { de: `${who.de} sagt gleich das Spiel an`, en: `${who.en} is about to announce the game` };
       if (!draft.game) return { de: `Was spielst du? Gereizt sind ${bid.value}`, en: `What do you play? You bid ${bid.value}` };
       const warn = overbidNote(state, draft);
       if (warn) return warn;
+      if (draft.revolution) return { de: 'Revolution: Du darfst keinen Stich machen, und die Gegner sortieren ihre Karten passend zu deinen', en: 'Revolution: you must not take a trick, and the defenders arrange their cards to suit yours' };
       if (draft.game === 'N') return draft.ouvert ? { de: 'Null ouvert: Du darfst keinen Stich machen, und alle sehen deine Karten', en: 'Null Ouvert: you must not take a trick, and everyone sees your cards' } : { de: 'Null: Du darfst keinen einzigen Stich machen', en: 'Null: you must not take a single trick' };
       if (draft.ouvert) return { de: 'Ouvert: Du musst alle Stiche machen, mit offenen Karten', en: 'Ouvert: you must take every trick, with your cards open' };
       if (draft.schwarz) return { de: 'Schwarz angesagt: Du musst alle zehn Stiche machen', en: 'Schwarz announced: you must take all ten tricks' };
+      if (draft.spitze) return { de: `Spitze: Du brauchst ${draft.schneider ? 90 : 61} Augen, und ${lowName(draft.game).de.replace(/^den Karo-Buben/, 'der Karo-Bube')} muss den letzten Stich holen`, en: `Spitze: you need ${draft.schneider ? 90 : 61} card points, and the ${lowName(draft.game).en} has to win the last trick` };
       if (draft.schneider) return { de: 'Schneider angesagt: Du brauchst 90 Augen', en: 'Schneider announced: you need 90 card points' };
       const n = NAME[draft.game];
       return { de: `${n.de}: Du brauchst 61 von 120 Augen`, en: `${n.en}: you need 61 of 120 card points` };
@@ -891,6 +1334,8 @@ export default (kit) => {
       return myTurn ? { de: `${n.de} ist angesagt. Hältst du dagegen?`, en: `${n.en} is announced. Do you double?` } : { de: `${who.de} überlegt, ob Kontra lohnt`, en: `${who.en} considers doubling` };
     }
     if (phase === 're') return myTurn ? { de: 'Kontra! Bleibst du dabei und sagst Re?', en: 'Doubled! Do you redouble?' } : { de: `${who.de} überlegt, ob Re kommt`, en: `${who.en} considers redoubling` };
+    if (phase === 'bock') return myTurn ? { de: 'Re! Legst du mit Bock nach?', en: 'Redoubled! Do you answer with Bock?' } : { de: `${who.de} überlegt, ob noch ein Bock kommt`, en: `${who.en} considers saying Bock` };
+    if (phase === 'hirsch') return myTurn ? { de: 'Bock! Antwortest du mit Hirsch?', en: 'Bock! Do you answer with Hirsch?' } : { de: `${who.de} überlegt, ob noch ein Hirsch kommt`, en: `${who.en} considers saying Hirsch` };
     if (phase === 'end') return { de: 'Runde beendet', en: 'Round over' };
 
     /* Stiche */
@@ -937,7 +1382,8 @@ export default (kit) => {
   const four = {
     setup(ctx) {
       const sits = [1, 2, 3].map((n) => (ctx.dealer + n) % 4);
-      return { sits, out: ctx.dealer, inner: three.setup({ ...wrap(ctx, sits), dealer: 2, players: 3 }) };
+      const totals = sits.map((s) => ctx.totals?.[s] || 0);
+      return { sits, out: ctx.dealer, inner: three.setup({ ...wrap(ctx, sits), dealer: 2, players: 3, table: 4, totals }) };
     },
     turn(state) { const t = three.turn(state.inner); return t === null ? null : state.sits[t]; },
     auto: (state) => three.auto(state.inner),
@@ -953,11 +1399,13 @@ export default (kit) => {
       out.points = spread(r.points, state, 0);
       out.winners = r.winners.map((s) => state.sits[s]);
       out.aside = [state.out];
+      if ('nextDealer' in r) out.nextDealer = state.out;   // Am Vierertisch gibt, wer aussetzt
       if (lost && seeger) {   // Am Vierertisch 30 statt 40, dafür auch für den Geber
-        out.points = out.points.map((p, s) => (s === state.sits[declarer] ? p : 30));
+        const extra = 30 * stake(state.inner);
+        out.points = out.points.map((p, s) => (s === state.sits[declarer] ? p : extra));
         out.winners.push(state.out);
         out.aside = [];
-        out.notes = [{ de: 'Alle anderen bekommen 30 Punkte, auch der Geber.', en: 'Everyone else gets 30 points, including the dealer.' }];
+        out.notes = [{ de: `Alle anderen bekommen ${extra} Punkte, auch der Geber.`, en: `Everyone else gets ${extra} points, including the dealer.` }, ...out.notes.slice(1)];
       }
       return out;
     },
