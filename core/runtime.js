@@ -590,7 +590,7 @@ const longId = (card) => (/\.\d+$/.test(card) ? card : `${card}.0`);
 export function stackFor({ game, manifest, players, options = {}, dealer = 0, hands = [], rest = [], stock = [] }) {
   const all = { ...defaultOptions(manifest), ...options }; const deal = (rng) => game.setup({ players, options: all, dealer, round: 1, rounds: 1, goal: goalOf(manifest, all), teams: teamsOf(manifest, players), totals: new Array(players).fill(0), carry: null, rng, manifest, emit() {} });
   let deck = null; const spy = makeRng(1); spy.look = (list) => { deck ||= list.slice(); }; deal(spy); if (!deck) throw new Error('setup() mischt nicht mit kit.shuffle(karten, ctx.rng)');
-  const fixed = makeRng(1); fixed.stack = deck.slice(); const state = deal(fixed); const owner = new Map(); state.hands.forEach((h, s) => h.forEach((c) => owner.set(c, s)));
+  const fixed = makeRng(1); fixed.stack = deck.slice(); const state = deal(fixed); const owner = new Map(); (state.hands || []).forEach((h, s) => [h].flat(3).forEach((c) => { if (typeof c === 'string') owner.set(c, s); }));
   const want = hands.map((h) => h.map(longId)); const loose = rest.map(longId); const tail = stock.map(longId); const named = [...want.flat(), ...loose, ...tail];
   for (const c of named) if (!deck.includes(c)) throw new Error(`Karte ${c} gibt es in diesem Blatt nicht`); if (new Set(named).size !== named.length) throw new Error('Eine Karte kommt doppelt vor');
   const spare = deck.filter((c) => !named.includes(c)); const out = deck.map((c) => { const s = owner.get(c); return s === undefined ? loose.shift() || null : want[s]?.shift() || null; });
@@ -663,8 +663,10 @@ export class Tutor {
       if (seat !== undefined && !table.turns().includes(this.me)) this._later(800, () => this._show(table.act(seat, think(table, seat, this.brain, s.level || 2))));
     }
   }
-  /** Zug eines anderen: der Erste am Zug, der diese Aktion hat. */
-  _play(id) { const seat = this.table.turns().find((x) => x !== this.me && this.table.legal(x).some((a) => a.id === id)); if (seat === undefined) throw new Error(`Lektion ${this.lesson.id}, Schritt ${this.at}: ${id} geht gerade nicht`); return this.table.act(seat, id); }
+  /** Zug eines anderen: der Erste am Zug, der diese Aktion hat, oder mit „2|id“ genau Sitz 2. */
+  _play(step) {
+    const at = /^(\d)\|(.+)$/.exec(step); const id = at ? at[2] : step; const seats = at ? [Number(at[1])] : this.table.turns(); const seat = seats.find((x) => x !== this.me && this.table.legal(x).some((a) => a.id === id)); if (seat === undefined) throw new Error(`Lektion ${this.lesson.id}, Schritt ${this.at}: ${step} geht gerade nicht`); return this.table.act(seat, id);
+  }
 
   /** Der Lernende tut etwas. Erlaubt, aber nicht gemeint: Es passiert nichts, und er liest warum. */
   act(id) {
@@ -768,6 +770,8 @@ export function validateManifest(m, lang = 'de') {
     need(isImage(m.back), '"back": Bild der Rückseite (PNG, JPG, WebP, GIF).', '"back": image of the back (PNG, JPG, WebP, GIF).');
     const sheetOk = m.sheet && isImage(m.sheet.image) && isInt(m.sheet.columns, 1, 200) && isList(m.sheet.order, (x) => typeof x === 'string') && m.sheet.order.length > 0;
     const facesOk = m.faces && typeof m.faces === 'object' && Object.keys(m.faces).length > 0 && Object.values(m.faces).every(isImage);
+    need(m.titles === undefined || (m.titles && typeof m.titles === 'object' && Object.values(m.titles).every(isText)), '"titles": eigener Name je Blatt, z. B. { "C7": { "de": "…", "en": "…" } }.', '"titles": own name per face, e.g. { "C7": { "de": "…", "en": "…" } }.');
+    need(m.for === undefined || typeof m.for === 'string', '"for": id des Spiels, zu dem dieses Blatt gehört.', '"for": id of the game this deck belongs to.');
     need(sheetOk || facesOk, 'Entweder "sheet" (image, columns, order) oder "faces" (Blatt zu Bilddatei) angeben. Bilder als PNG, JPG, WebP oder GIF.', 'Give either "sheet" (image, columns, order) or "faces" (face to image file). Images as PNG, JPG, WebP or GIF.');
   }
   if (m.kind === 'coins') {

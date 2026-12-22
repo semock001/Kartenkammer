@@ -137,12 +137,14 @@ export class TableView {
     const rules = odd.length > 0 && !this.lesson && h('button.fact.rules', { type: 'button', 'aria-label': tr('Abweichende Regeln zeigen', 'Show special rules'), onclick: () => this.showRules() }, h('span', tr('Regeln', 'Rules')), h('span', { style: { color: '#fff' } }, odd.length === 1 && ruleWord(odd[0]).length < 22 ? ruleWord(odd[0]) : tr(`${odd.length} geändert`, `${odd.length} changed`)));
     if (v.facts?.length || rules) parts.push(h('div.t-facts', (this.lesson?.cover ? [] : v.facts || []).filter((f) => !f.assist || !this.plain).map((f) => h('span.fact', h('span', tx(f.label)), h('span.row', { style: { gap: '6px', color: '#fff' } }, f.icon && suitIcon(f.icon), f.seat != null ? (f.seat === this.me ? tr('Du', 'You') : this.seat(f.seat).name)   : f.icon ? suitText(f.value, f.icon) : this.text(f.value)))), rules));
     if (v.meters?.length) parts.push(h('div.meters', v.meters.map((m) => h(`div.meter${m.seat === this.me || m.mine ? '.mine' : ''}`, h('span', m.seat != null ? this.seat(m.seat).name : this.text(m.label)), h('b', String(m.value)), h('div.track', h('i', { style: { width: `${clamp(0, m.value / (m.max || 1), 1) * 100}%` } }), m.goal && h('u', { style: { left: `${m.goal / m.max * 100}%` } }))))));
-    if (this.lesson && this.flat() && this.lesson.kind !== 'end') parts.unshift(teacher(this)); else if (this.lowBoard() && this.coachText()) parts.push(this.coach());   // flaches Querformat: neben dem Brett ist kein Platz, hier schon
+    if (this.lesson && this.aside() && this.lesson.kind !== 'end') parts.unshift(teacher(this)); else if (this.lowBoard() && this.coachText()) parts.push(this.coach());   // flaches Querformat: neben dem Brett ist kein Platz, hier schon
     fill(this.info, parts); this.info.hidden = !parts.length;
   }
 
   /** Handy im Querformat: niedrig und breit. */
   flat() { return this.felt.clientWidth > this.felt.clientHeight * 1.05 && this.felt.clientHeight < 430; }
+  /** Im Tutorial steht die Sprechtafel links, wenn unten kein Platz ist: Handy quer oder Patience im Breitformat. */
+  aside() { return this.flat() || (!!this.view.board && this.felt.clientWidth > this.felt.clientHeight * 1.05); }
   lowBoard() { return (!!this.view.board || !this.view.zones.some((z) => z.kind === 'trick')) && this.felt.clientWidth > this.felt.clientHeight * 1.05 && this.felt.clientHeight < 430; }
   /** Einsteigerhilfe, bei anderen Kartenbildern mit einem Satz, was als rot und schwarz zählt. */
   coachText() {
@@ -180,34 +182,49 @@ export class TableView {
     if (groups.size && !v.result) {
       // Nebenaktionen kleiner: im Breitformat am Rand, am Handy in derselben Zeile
       const wide = this.felt.clientWidth > this.felt.clientHeight * 1.05; const low = wide && this.felt.clientHeight < 430;
-      const all = [...groups.values()].flat(); const side = all.every((a) => a.quiet) || (low && all.length < 5);
+      const all = [...groups.values()].flat(); const many = all.filter((a) => !a.scale).length + (all.some((a) => a.scale) ? 1 : 0); const side = all.every((a) => a.quiet) || (low && many < 5);
       const box = h(`div.acts${side ? '.side' : ''}`); const edge = !side && wide ? h('div.acts.side') : null;
       for (const [g, list] of groups) {
         const row = h('div.set', g && h('span.group', h('span', g))); box.append(row);   // im flachen Querformat eine Zeile je Gruppe
-        for (const a of list) (a.quiet && edge || row).append(btn([a.icon && suitIcon(a.icon), a.label ? (a.icon ? suitText(a.label, a.icon) : this.text(a.label)) : tr('Hierhin', 'Here')], (e) => this.push(a, e), `${a.tone || (a.icon ? 'paper' : 'blue')}${a.selected ? ' on' : ''}${this.tipCard === a.id ? ' on' : ''}${this.lesson && this.wanted.has(a.id) ? ' want' : ''}${a.quiet && !side && !edge ? ' q' : ''}`, a.selected !== undefined ? { 'aria-pressed': String(!!a.selected) } : {}));
+        for (const id of new Set(list.map((a) => a.scale).filter(Boolean))) row.append(this.slider(id, list.filter((a) => a.scale === id)));
+        for (const a of list.filter((x) => !x.scale)) (a.quiet && edge || row).append(btn([a.icon && suitIcon(a.icon), a.label ? (a.icon ? suitText(a.label, a.icon) : this.text(a.label)) : tr('Hierhin', 'Here')], (e) => this.push(a, e), `${a.tone || (a.icon ? 'paper' : 'blue')}${a.selected ? ' on' : ''}${this.tipCard === a.id ? ' on' : ''}${this.lesson && this.wanted.has(a.id) ? ' want' : ''}${a.quiet && !side && !edge ? ' q' : ''}`, a.selected !== undefined ? { 'aria-pressed': String(!!a.selected) } : {}));
       }
       if (edge?.children.length) top.push(edge);
       top.push(box);
     }
     if (v.idle && !v.result && this.session.kind === 'local' && !this.fast && !this.lesson) top.push(h(`div.acts${low0 ? '.side' : ''}`, btn(tr('Vorspulen', 'Fast forward'), () => { this.fast = true; this.session.setPace(settings.pace * 0.25); this.drawDock(); }, 'muted')));
     const mine = this.view.seats[this.me] || {}; const badges = [];
-    if (mine.coins != null) badges.push(this.coins(mine.coins));
+    if (mine.coins != null) badges.push(this.coins(mine.coins)); if (mine.bet) badges.push(this.bet(mine.bet));
     if (this.me === this.dealer()) badges.push(h('span.tag.muted', tr('Du gibst', 'You deal')));
     for (const b of mine.badges || []) badges.push(this.badge(b));
     const fails = this.plain && this.failText(this.me); if (fails) badges.push(h('span.tag.red', fails));
     const flatish = this.flat(); const small = this.felt.clientWidth <= this.felt.clientHeight * 1.05 && this.felt.clientHeight < 560; const quiet = small && groups.size > 0 && top.length === 1 && top[0].classList.contains('side') && !v.board;   // kleines Handy: Abzeichen neben den Nebenknopf, damit der Stich frei bleibt
     if (badges.length && quiet) top[0].prepend(...badges); else if (badges.length && !(this.lesson && (small || flatish))) top.push(h('div.row', { style: { gap: '5px', flexWrap: 'wrap', justifyContent: 'center' } }, badges));
-    this.promptEl = h(`div.prompt.notch${this.myTurn ? '.mine' : '.wait'}`, note || this.promptText()); const guided = this.lesson && this.lesson.kind !== 'end'; if (!guided || this.lesson.kind === 'free') top.push(this.promptEl); if (guided && !this.flat()) top.push(this.teachEl = teacher(this, this.lesson.kind === 'free' ? null : note));
+    this.promptEl = h(`div.prompt.notch${this.myTurn ? '.mine' : '.wait'}`, note || this.promptText()); const guided = this.lesson && this.lesson.kind !== 'end'; if (!guided || this.lesson.kind === 'free') top.push(this.promptEl); if (guided && !this.aside()) top.push(this.teachEl = teacher(this, this.lesson.kind === 'free' ? null : note));
     const flat = this.felt.clientWidth > this.felt.clientHeight * 1.05 && this.felt.clientHeight < 430;
     const coach = this.coachText() && !(flat && (groups.size || this.lowBoard())) && !(note && note === this.tipNote) && !(small && ([...groups.values()].flat().length > 1 || quiet)) && this.felt.clientHeight > (this.felt.clientWidth > this.felt.clientHeight ? 330 : v.zones.some((z) => z.band) ? 620 : 470);
     if (coach) top.push(this.coach());
     if (this.myTurn && this.deadline) this.promptEl.append(h('i.clock', { style: { display: 'block', height: '4px', background: '#7c3f16', margin: '4px 0 0' } }));
     const hadFocus = this.keyboard && (this.dock.contains(document.activeElement) || document.activeElement === document.body);
-    fill(this.dock, v.result ? (guided && !this.flat() ? [this.teachEl] : []) : top);
+    fill(this.dock, v.result ? (guided && !this.aside() ? [this.teachEl] : []) : top);
     // Wer mit der Tastatur spielt, behält den Fokus auf dem nächsten sinnvollen Element
     if (hadFocus && this.myTurn) this.later(() => { if (document.activeElement !== document.body) return; (this.dock.querySelector('.acts:not(.side) .btn') || [...this.cards.values()].filter((c) => c.el.tabIndex === 0).sort((a, b) => a.x - b.x)[0]?.el || this.dock.querySelector('.btn'))?.focus({ preventScroll: true }); }, 60);
   }
 
+  /** Einsatz, der vor einem Sitz liegt, und der Topf in der Mitte: ein paar Münzen und die Summe. */
+  bet(n) { return h('span.tag.bet', h('span.pile', this.pile(n, 3)), num(n)); }
+  pile(n, most) { return packs.coinsFor(n).flatMap((c) => Array.from({ length: Math.min(c.n, 3) }, () => c.url)).slice(0, most).map((u) => h('img', { src: u, alt: '' })); }
+  /** Viele Aktionen derselben Art mit Zahlen (scale, z. B. Erhöhen um …): ein Schieber statt vieler Knöpfe. */
+  slider(id, all) {
+    const list = all.slice().sort((a, b) => a.value - b.value); const last = list.length - 1; const key = `${id}:${list[0].value}:${list[last].value}:${list.length}`; if (this.scale?.key !== key) this.scale = { key, at: Math.max(0, list.findIndex((a) => a.start)) };
+    const goal = list.findIndex((a) => a.id === this.tipCard || (this.lesson && this.wanted.has(a.id))); if (goal >= 0) this.scale.at = goal;
+    const go = btn('', (e) => this.push(list[this.scale.at], e), `${list[0].tone || 'gold'}${goal >= 0 ? this.lesson ? ' want' : ' on' : ''}`); const step = (d) => () => set(clamp(0, this.scale.at + d, last));
+    const less = btn('−', step(-1), 'muted step', { 'aria-label': tr('Weniger', 'Less') }); const more = btn('+', step(1), 'muted step', { 'aria-label': tr('Mehr', 'More') });
+    const range = h('input.range', { type: 'range', min: '0', max: String(last), step: '1', 'aria-label': this.text(list[0].group || list[0].label), oninput: (e) => set(Number(e.target.value)) });
+    const marks = list.map((a, i) => a.mark && btn(this.text(a.mark), () => set(i), 'paper small', { 'data-at': String(i) })).filter(Boolean);
+    const set = (i) => { this.scale.at = i; range.value = String(i); range.style.setProperty('--at', `${last ? i / last * 100 : 0}%`); range.setAttribute('aria-valuetext', this.text(list[i].label)); go.textContent = this.text(list[i].label); less.disabled = i === 0; more.disabled = i === last; for (const m of marks) m.classList.toggle('on', Number(m.dataset.at) === i); };
+    set(clamp(0, this.scale.at, last)); return h('div.scale', { onpointerdown: (e) => e.stopPropagation() }, last > 0 && less, last > 0 && range, last > 0 && more, marks.length > 0 && h('span.marks', marks), go);
+  }
   /** Fehlerzähler am Schild: Fouls dieser Runde mit ihren Strafpunkten, sonst die Fehlversuche der Partie. */
   failText(i) {
     const { help } = this.view.table; const n = help?.fails[i]; const fouls = help?.fouls?.[i]; const fine = this.manifest.foul?.points;
@@ -270,7 +287,7 @@ export class TableView {
     const handH = myGrid ? gridRows * ch * 1.07 + 10 : ch * (two ? 1.38 : 0.92) + 8;
     const fans = v.zones.some((z) => z.owner != null && z.owner !== this.me && z.cards.some((c) => c.face));   // offene Blätter bei den Gegnern
     const low = wide && H < 430; let ts = myGrid ? 1.04 : low ? 0.8 : 1;   // Stichkarten im flachen Querformat kleiner
-    const top = 4 + plateH + (myGrid ? gridRows * ch * 1.07 + 8 : tight && !fans ? 6 : !wide ? ch * 0.42 : n === 4 || rowTop ? ch * (low && !fans ? 0.38 : 0.44) : 0);
+    const top = 4 + plateH + (myGrid ? gridRows * ch * 1.07 + 8 : tight && !fans ? 6 : !wide ? ch * 0.42 : n === 4 || rowTop ? ch * (low && !fans ? 0.38 : 0.44) : 0) + (v.pot != null ? 26 : 0);
     // Knöpfe während eines Stichs (Ansagen) sollen die Karten nicht verdecken: Der Stich rückt hoch und wird bei Bedarf kleiner
     const over = !wide && !this.lesson && v.zones.some((z) => z.kind === 'trick' && z.cards.length) ? [...this.dock.children].filter((x) => x.classList.contains('acts')).reduce((n, x) => n + x.offsetHeight + 7, 0) + Math.max(0, tail - dockH) : 0;
     const bottom = H - handH - dockH - 6 - over; if (over) ts = clamp(0.7, (bottom - top) / (ch * 1.45), ts);
@@ -313,6 +330,7 @@ export class TableView {
       const y = p.y + plateH + ch * s * 0.52; const second = z.kind !== 'hand' && v.zones.some((o) => o !== z && o.owner === z.owner && o.kind === 'hand' && o.cards.length);
       z.cards.forEach((c, i) => put(c, x0 + i * step, y + (second ? ch * s * 0.9 : 0), (i - (m - 1) / 2) * (open ? 0 : 2.2), s, 2 + i, i < m - 1 ? { vis: step / s } : null));
     }
+    for (const [i, p] of spots) { const n = v.seats[i]?.bet; if (!n) continue; const el = this.bet(n); el.classList.add('put'); this.labels.push(el); this.layer.append(el); el.style.left = `${p.x}px`; el.style.top = `${top - 25}px`; }
     this.place(want, deal, spots);
     this.spots = spots; this.targets();
   }
@@ -350,6 +368,7 @@ export class TableView {
   }
   /** Viele Zonen in der Mitte (Stapel, ausgelegte Reihen): so groß wie möglich, zeilenweise umbrochen. */
   flow(zones, put, label, W, top, bottom, wide, edge = 0) {
+    if (this.view.pot != null) { const el = h('span.pot', h('span.pile', this.pile(this.view.pot, 7)), h('b', num(this.view.pot))); el.setAttribute('aria-label', tr(`Topf: ${this.view.pot}`, `Pot: ${this.view.pot}`)); this.labels.push(el); this.layer.append(el); el.style.left = `${W / 2}px`; el.style.top = `${zones.some((z) => z.cards.length) ? top : (top + bottom) / 2 - 18}px`; top += 38; }
     if (!zones.length) return;
     const H = Math.max(60, bottom - top - 6); const room = W - 16 - edge * 2; const { cw, ch } = this;
     let step = zones.filter((z) => z.kind === 'row').length > 1 ? 0.42 : 1.06;   // eine Reihe liegt offen nebeneinander, mehrere (Auslagen) überlappen
@@ -523,7 +542,7 @@ export class TableView {
     if (this.pending || this.calm(at)) return; const all = this.byCard.get(k.id) || [];
     if (this.plain && !this.view.board.pair && this.tapPlain(k, all)) return;
     if (this.view.board.pair && this.tapPair(k, all)) return;
-    const tip = all.find((a) => a.id === this.tipCard); const acts = all.filter((a) => !a.drag); const old = this.tried;
+    const tip = all.find((a) => a.id === this.tipCard || (this.lesson && this.wanted.has(a.id))); const acts = all.filter((a) => !a.drag); const old = this.tried;
     if (!acts.length && !tip) {
       const stock = k.zone === this.view.board.source; if (k.face == null && !stock) return; if (this.plain && this.trials.has(k.id)) { this.attempt(this.trials.get(k.id).id); k.el.classList.remove('nope'); void k.el.offsetWidth; k.el.classList.add('nope'); return; }
       k.el.classList.remove('nope'); void k.el.offsetWidth; k.el.classList.add('nope'); play('error'); const why = this.view.board.why?.[k.id]; if (why) this.drawDock(this.text(why)); if (stock || why) this.shakePrompt(); return;

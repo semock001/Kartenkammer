@@ -106,6 +106,7 @@ Kartensets liefern Bilder je **Blatt**. Ein deutsches Blatt benutzt dieselben K�
 - `penalty`: `true` heißt Strafpunkte, also gewinnt, wer am wenigsten hat. Gib `points` dann negativ an (−13 statt 13). Der Tisch zeigt sie ohne Minus, und mit `goal` ist Schluss, sobald jemand so viele Strafpunkte hat. Vorlage: `packs/games/hearts`.
 - `unit`: was gezählt wird (Punkte, Münzen, Leben). Steht in der Abrechnung über dem Gesamtstand.
 - `cards`: Kartenbild, das zu diesem Spiel gehört, z. B. `{ "prefer": "deutsches-blatt", "names": { "S": { "de": "Gras", "en": "Leaves" } } }`. Gilt, solange der Spieler selbst kein Kartenset gewählt hat. `names` ersetzt einzelne Namen, wenn ein deutsches Blatt auf dem Tisch liegt.
+  Hat das Spiel ein ganz eigenes Blatt (Quartett), nenne es mit `"only": "paket-id"`. Dann gilt immer dieses Kartenset. Das Set selbst bekommt `"for": "spiel-id"`, damit es nicht in der Auswahl steht, und mit `titles` eigene Kartennamen: `{ "C7": { "de": "Kellergeist", "en": "Cellar ghost" } }`.
 - `phrases`: zusätzliche fertige Sätze für den Chat (optional).
 - `ai`: eigener KI-Kopf für dieses Spiel (optional, siehe Abschnitt 4). Ohne ihn spielt die allgemeine KI, wenn dein Spiel `determinize` anbietet.
 
@@ -163,6 +164,7 @@ Zufall kommt immer aus `ctx.rng` (nie `Math.random`): `rng()` 0 bis 1, `rng.int(
 - `quiet: true`: Nebensache, die man auch lassen kann (z. B. eine Ansage). Der Knopf erscheint kleiner am Rand.
 - `confirm`: Rückfrage vor endgültigen Aktionen, z. B. `{ de: 'Die Partie zählt dann als verloren.', en: '…' }`.
 - `zone: 'zonen-id'`: Diese Zone in der Mitte wird antippbar, z. B. um gewählte Karten an eine ausgelegte Reihe anzulegen. Ohne `label` gibt es dafür keinen Knopf.
+- `scale: 'raise'` und `value: 40`: Viele Knöpfe derselben Art mit Zahlen (Erhöhen auf 20, 30, 40 …) werden zu einem Schieber mit − und +. Jede Stufe bleibt eine eigene Aktion mit eigenem `label`. `start: true` nennt die Stufe, auf der er anfängt, `mark: { de: 'Topf', en: 'Pot' }` gibt ihr einen Knopf zum Springen. Höchstens etwa 40 Stufen.
 - `assist: true`: Der Knopf nimmt dem Spieler Arbeit ab („Fertige wählen“). Ohne Spielhilfe fehlt er.
 - `pace`: wie lange eine KI vor dieser Aktion zögert. 1 ist normal, 0.2 passt für ein bloßes „Weiter“, 2 für etwas, das alle lesen sollen. Für Menschen ändert sich nichts. Unsichtbare Zwischenschritte (Karten an- und abwählen) laufen von selbst schnell durch.
 - `card` **und** `label` zusammen: Die Karte ist antippbar und es gibt einen Knopf (z. B. Ziehstapel: `card: '?stock0'`).
@@ -193,6 +195,8 @@ Mehrere Karten auswählen löst man mit einzelnen Aktionen, die an- und abwähle
   lastTrick: { winner: 2, cards: [kit.show('HA.0', { by: 2 }), …] },
 }
 ```
+
+`pot: 120` zeigt einen Topf mit Münzen in der Mitte, `seats[i].bet: 20` Münzen vor einem Sitz (Einsatz in dieser Runde).
 
 In `seats` gibt es außerdem `coins: 12`: zeigt Einsatz oder Guthaben des Sitzes mit einer Münze aus dem gewählten Münzset. Ein Abzeichen in `badges` darf neben `text` und `tone` ein `icon` haben (`C S H D G N`).
 
@@ -338,7 +342,7 @@ Jeder Spieler wählt eine von drei Stufen. `aktiv` hebt Mögliches hervor, und n
 | `{ say }` | Erklärung mit „Weiter“. |
 | `{ do, say, no }` | Der Lernende soll diese Aktion wählen, eine Liste lässt mehrere zu. Andere erlaubte Aktionen passieren nicht, stattdessen steht dort der Satz aus `no` (je Aktion oder `any`). |
 | `{ all, say, no }` | Mehrere Aktionen in beliebiger Reihenfolge, zum Beispiel Karten auswählen. |
-| `{ then, say }` | Züge der Mitspieler, `say` ist optional. |
+| `{ then, say }` | Züge der Mitspieler, `say` ist optional. Können mehrere dasselbe tun, nennt `"2\|glauben"` den Sitz. |
 | `{ ask, answers }` | Frage. `answers`: `[{ "text", "right": true, "say" }]`, genau eine ist richtig. |
 | `{ free }` | Ab hier spielt er allein, die anderen übernimmt die KI, bis die Runde vorbei ist. |
 | `{ end }` | Schluss, muss am Ende stehen. War die Runde zu Ende gespielt, erscheint die Abrechnung dazu. |

@@ -128,7 +128,10 @@ export const standardCards = () => packs.get(settings.lang === 'de' ? 'kammerbla
 let wish = null;
 export const forGame = (manifest) => { wish = manifest?.cards || null; };
 const setOf = (id) => (packs.get(id)?.kind === 'cards' ? packs.get(id) : null);
-export const currentCards = () => setOf(settings.cards) || setOf(wish?.prefer) || standardCards();
+/** "only": Das Spiel hat ein eigenes Blatt (Quartett), da hilft kein anderes Kartenset. */
+export const currentCards = () => setOf(wish?.only) || setOf(settings.cards) || setOf(wish?.prefer) || standardCards();
+/** Kartensets zum Aussuchen: ohne die, die nur zu einem bestimmten Spiel gehören. */
+export const cardSets = () => all('cards').filter((p) => !p.manifest.for);
 export const missing = (cardPack, gameManifest) => missingFaces(cardPack.manifest, gameManifest.deck).length;
 
 const styleCache = new Map();
@@ -156,7 +159,7 @@ export const cardRatio = (set = currentCards()) => set.manifest.size.h / set.man
 
 /** Name einer Karte im gewählten Kartenset, z. B. „Eichel Ober“. */
 export function cardLabel(id) {
-  const f = faceOf(id); if (f[0] === 'X') return 'Joker'; if (!SUIT_NAMES[f[0]] || !RANK_NAMES[f[1]]) return settings.lang === 'de' ? 'Karte' : 'Card';
+  const f = faceOf(id); const own = currentCards().manifest.titles?.[f]; if (own) return typeof own === 'string' ? own : own[settings.lang] ?? own.en ?? own.de; if (f[0] === 'X') return 'Joker'; if (!SUIT_NAMES[f[0]] || !RANK_NAMES[f[1]]) return settings.lang === 'de' ? 'Karte' : 'Card';
   const names = suitRename() || {};
   const pick = (k, std) => { const n = names[k] || std[k]; return typeof n === 'string' ? n : n[settings.lang] ?? n.en ?? n.de; };
   const s = pick(f[0], SUIT_NAMES); const r = pick(f[1], RANK_NAMES);

@@ -61,7 +61,7 @@ export function layoutTableau(t, deal) {
   const source = v.zones.find((z) => z.id === v.board.source); const s = source && t.zoneBox.get(source.id); t.center = s ? { x: s.x, y: s.y } : { x: W / 2, y: H / 2 };
   if (t.aims && !t.dragging) hideAims(t);
   t.spots = new Map(); t.place(want, deal, t.spots); t.targets();
-  const tip = t.legal?.find((a) => a.id === t.tipCard && a.card && a.zone);   // Rahmen nach dem Drehen wieder zeigen
+  const tip = t.legal?.find((a) => (a.id === t.tipCard || (t.lesson && t.wanted.has(a.id))) && a.card && a.zone);   // Rahmen nach dem Drehen wieder zeigen
   if (!t.dragging && tip) showAims(t, { id: tip.card }, tip); else if (!t.dragging && v.board.pair && t.selected) showAims(t, { id: t.selected });
 }
 

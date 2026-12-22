@@ -14,7 +14,7 @@ function update({ events }) {
 }
 /** Lernpartie: Gespielt wird nach Drehbuch. Antippen kann man alles Erlaubte, weiter geht es nur mit dem gemeinten Zug. */
 function teach({ events }) {
-  const { table } = tutor; const lesson = tutor.view(); const mine = !table.auto() && table.turns().includes(me) && (lesson.kind === 'do' || lesson.kind === 'free');
+  const { table } = tutor; const lesson = tutor.view(); const mine = !table.auto() && !table.roundOver && (lesson.kind === 'do' || lesson.kind === 'free');
   send({ t: 'game', seat: me, view: table.view(me), legal: mine ? table.legal(me) : [], events, lesson, busy: false });
 }
 let safe = false;   // nach einem Hänger spielt nur noch die allgemeine KI
