@@ -175,7 +175,7 @@ export class Table {
     this.totals = new Array(this.players).fill(0);
     this.history = [];
     this.dealer = cfg.dealer ?? this.rng.int(this.players);
-    this.carry = null;
+    this.carry = cfg.carry ?? null;
     this.state = null;
     this.result = null;
     this.moves = 0;
@@ -587,8 +587,8 @@ const longId = (card) => (/\.\d+$/.test(card) ? card : `${card}.0`);
  * hands: je Sitz eine Liste (leer heißt egal), rest: die übrigen Karten vom Anfang des Stapels an.
  * stock: dasselbe vom Ende her, für Spiele, die mit pop() ziehen: erst die offene Karte, dann die erste gezogene …
  */
-export function stackFor({ game, manifest, players, options = {}, dealer = 0, hands = [], rest = [], stock = [] }) {
-  const all = { ...defaultOptions(manifest), ...options }; const deal = (rng) => game.setup({ players, options: all, dealer, round: 1, rounds: 1, goal: goalOf(manifest, all), teams: teamsOf(manifest, players), totals: new Array(players).fill(0), carry: null, rng, manifest, emit() {} });
+export function stackFor({ game, manifest, players, options = {}, dealer = 0, hands = [], rest = [], stock = [], carry = null }) {
+  const all = { ...defaultOptions(manifest), ...options }; const deal = (rng) => game.setup({ players, options: all, dealer, round: 1, rounds: 1, goal: goalOf(manifest, all), teams: teamsOf(manifest, players), totals: new Array(players).fill(0), carry: carry && clone(carry), rng, manifest, emit() {} });
   let deck = null; const spy = makeRng(1); spy.look = (list) => { deck ||= list.slice(); }; deal(spy); if (!deck) throw new Error('setup() mischt nicht mit kit.shuffle(karten, ctx.rng)');
   const fixed = makeRng(1); fixed.stack = deck.slice(); const state = deal(fixed); const owner = new Map(); (state.hands || []).forEach((h, s) => [h].flat(3).forEach((c) => { if (typeof c === 'string') owner.set(c, s); }));
   const want = hands.map((h) => h.map(longId)); const loose = rest.map(longId); const tail = stock.map(longId); const named = [...want.flat(), ...loose, ...tail];
@@ -613,8 +613,8 @@ export function stackFor({ game, manifest, players, options = {}, dealer = 0, ha
 export class Tutor {
   constructor({ game, manifest, lesson, brain, onUpdate, pace = 1 }) {   // guided steht in ctx: Das Spiel wählt dann nichts von sich aus wieder ab
     const players = lesson.players || playerCounts(manifest)[0]; const options = { ...defaultOptions(manifest), ...(lesson.options || {}) }; const dealer = lesson.dealer ?? 0;
-    const stack = lesson.deck ? lesson.deck.map(longId) : lesson.hands ? stackFor({ game, manifest, players, options, dealer, hands: lesson.hands, rest: lesson.rest, stock: lesson.stock }) : null;
-    this.fresh = () => Object.assign(new Table({ game, manifest, players, options, rounds: 1, seed: lesson.seed ?? 1, dealer, stack }), { guided: true }); this.table = this.fresh(); this.lesson = lesson; this.brain = brain || fallbackBrain; this.onUpdate = onUpdate || (() => {}); this.pace = pace;
+    const stack = lesson.deck ? lesson.deck.map(longId) : lesson.hands ? stackFor({ game, manifest, players, options, dealer, hands: lesson.hands, rest: lesson.rest, stock: lesson.stock, carry: lesson.carry }) : null;
+    this.fresh = () => Object.assign(new Table({ game, manifest, players, options, rounds: 1, seed: lesson.seed ?? 1, dealer, stack, carry: lesson.carry }), { guided: true }); this.table = this.fresh(); this.lesson = lesson; this.brain = brain || fallbackBrain; this.onUpdate = onUpdate || (() => {}); this.pace = pace;
     this.at = 0; this.queue = null; this.got = new Set(); this.waits = false; this.note = null; this.answered = null; this.timer = null; this.me = 0; this.done = new Map();   // done: was der Lernende je Schritt getan hat
   }
   get step() { return this.lesson.steps[this.at] || { end: { de: 'Geschafft!', en: 'Done!' } }; }
@@ -623,7 +623,9 @@ export class Tutor {
   setPace(pace) { this.pace = pace; }
 
   /** Muss der Tisch erst selbst etwas tun (Stich einsammeln), bevor es weitergeht? Solange jemand liest, wartet er. */
-  get busy() { return !this.table.roundOver && !!this.table.auto() && !this.step.hold && !this.waits; }
+  get busy() { return this._runs(this.step) && !this.waits; }
+  /** Läuft gerade ein Schritt des Tisches, den dieser Schritt nicht anhält? hold: true hält jeden an, hold: "urteil" nur den mit dieser id. */
+  _runs(step) { const auto = !this.table.roundOver && this.table.auto(); return !!auto && step.hold !== true && step.hold !== auto.id; }
   /** Was der Tisch anzeigt: Text, erwartete Aktionen, Antworten. */
   view() {
     const s = this.step; const kind = this.waits ? 'say' : this.busy ? 'watch' : s.end ? 'end' : s.free ? 'free' : s.ask ? 'ask' : s.do || s.all ? 'do' : s.then ? 'watch' : 'say';
@@ -646,12 +648,12 @@ export class Tutor {
     for (; this.at < to; this.at++) { const s = lesson.steps[this.at]; this._settle(s); if (s.then) for (const id of s.then) { this._settle(s); this._play(id); } else if (s.all) for (const id of s.all) table.act(this.me, id); else if (s.do) table.act(this.me, this.done.get(this.at) || [s.do].flat()[0]); }
     this.queue = null; this.got.clear(); this.waits = false; this.note = null; this.answered = null; this._show();
   }
-  _settle(step) { while (!step.hold && !this.table.roundOver && this.table.auto()) this.table.runAuto(); }
+  _settle(step) { while (this._runs(step)) this.table.runAuto(); }
   _later(ms, fn) { clearTimeout(this.timer); this.timer = setTimeout(() => { if (!this.stopped) fn(); }, ms * this.pace); }
 
   _go() {
     clearTimeout(this.timer); const { table } = this;
-    if (!table.roundOver) { const auto = table.auto(); if (auto && !this.step.hold && !this.waits) { this._later(auto.delay ?? 700, () => this._show(table.runAuto())); return; } }
+    if (!table.roundOver) { const auto = table.auto(); if (auto && this._runs(this.step) && !this.waits) { this._later(auto.delay ?? 700, () => this._show(table.runAuto())); return; } }
     const s = this.step;
     if (s.then) {
       if (this.waits) return; this.queue ||= s.then.slice(); if (!this.queue.length) { this._forward(); this._show(); return; }

@@ -349,7 +349,8 @@ Jeder Spieler wählt eine von drei Stufen. `aktiv` hebt Mögliches hervor, und n
 
 - `"allow": ["sortieren"]` neben `steps`: Aktionen, die immer nebenbei gehen, ohne dass die Lektion weiterläuft.
 - `mark` hebt Karten (`"HA"`), ganze Zonen (`"tisch"`) oder Mitspieler (`"sitz1"`) hervor.
-- `hold: true` an einem `say` hält den Tisch an, bevor er selbst weitermacht. So bleibt ein Stich liegen, bis er erklärt ist.
+- `hold: true` an einem `say` hält den Tisch an, bevor er selbst weitermacht. So bleibt ein Stich liegen, bis er erklärt ist. Mit der `id` eines `auto`-Schritts (`hold: "urteil"`) laufen die Schritte davor noch, erst dieser wartet.
+- `carry` neben `steps`: was eine Vorrunde an `setup()` weitergegeben hätte, z. B. die Ränge beim Präsidenten.
 - Kurz fassen: höchstens etwa 170 Zeichen je Schritt, sonst verdeckt die Tafel am Handy den Tisch. `{s1}` wird zum Namen von Platz 1.
 - `node tools/lektionen.mjs <ordner> --zeigen` spielt alles durch und druckt nach jedem Schritt Blätter und erlaubte Aktionen. `tools/pruefen.mjs` prüft die Lektionen mit.
 

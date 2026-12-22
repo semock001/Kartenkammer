@@ -243,7 +243,8 @@ ctx.emit({ type: 'deal' });  ctx.emit({ type: 'flip' });
 
 - `"allow": ["sortieren"]` next to `steps`: actions that always work on the side without moving the lesson on.
 - `mark` highlights cards (`"HA"`), whole zones (`"tisch"`) or players (`"sitz1"`).
-- `hold: true` on a `say` stops the table before it moves on by itself, so a trick stays until it is explained.
+- `hold: true` on a `say` stops the table before it moves on by itself, so a trick stays until it is explained. With the `id` of an `auto` step (`hold: "urteil"`) earlier steps still run and only that one waits.
+- `carry` next to `steps`: what an earlier round would have passed to `setup()`, such as the ranks in President.
 - Keep it short: about 170 characters per step at most, otherwise the panel covers the table on a phone. `{s1}` becomes the name of seat 1.
 - `node tools/lektionen.mjs <folder> --zeigen` plays everything and prints hands and legal actions after each step. `tools/pruefen.mjs` checks the lessons too.
 
