@@ -183,7 +183,8 @@
    "ai": "ai.js",
    "players": {
     "min": 2,
-    "max": 4
+    "max": 4,
+    "usual": 4
    },
    "teams": {
     "4": 2
@@ -1278,7 +1279,8 @@
    "ai": "ai.js",
    "players": {
     "min": 3,
-    "max": 5
+    "max": 5,
+    "usual": 4
    },
    "deck": {
     "suits": [

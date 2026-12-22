@@ -123,7 +123,7 @@ export default (kit) => {
     if (!trick.length) return !state.broken && !rules.offen ? { de: 'Herz darfst du erst ausspielen, wenn schon eines gefallen ist. Niedrige Karten sind sicher.', en: 'You may not lead hearts until one has been played. Low cards are safe.' } : { de: 'Mit niedrigen Karten gibst du den Stich ab.', en: 'Low cards hand the trick to somebody else.' };
     const led = suit(trick[0].card); const follow = hand.some((c) => suit(c) === led);
     if (!follow) return state.count === 0 && !rules.erster ? { de: 'Im ersten Stich sind Herz und Pik-Dame verboten. Wirf eine hohe Karte ab.', en: 'Hearts and the queen of spades are not allowed in the first trick. Throw off a high card.' } : hand.includes(QUEEN) ? { de: 'Gute Gelegenheit, die Pik-Dame loszuwerden.', en: 'A good moment to get rid of the queen of spades.' } : { de: 'Jetzt darfst du abwerfen. Hohe Herzen gehen zuerst.', en: 'You may throw off now. High hearts go first.' };
-    if (state.count === 0 && !rules.erster) return { de: 'Der erste Stich ist harmlos. Hier wirst du hohes Kreuz los.', en: 'The first trick is harmless. A good place for a high club.' };
+    if (state.count === 0 && !rules.erster) return { de: 'Im ersten Stich gibt es keine Strafpunkte. Hohes Kreuz wirst du hier los, musst dann aber vielleicht ausspielen.', en: 'There are no penalty points in the first trick. You can shed a high club here, but may then have to lead.' };
     if (led === 'S' && !queen) return { de: 'Vorsicht mit Pik-Ass und Pik-König: Die Dame ist noch im Spiel.', en: 'Careful with the ace and king of spades: the queen is still out.' };
     return { de: 'Die höchste Karte der Farbe nimmt den Stich. Bleib möglichst darunter.', en: 'The highest card of the suit takes the trick. Try to stay below it.' };
   }
@@ -188,12 +188,19 @@ export default (kit) => {
     },
 
     explain(state, seat, id) {
-      const [verb, card] = id.split(':'); const { trick, rules } = state;
+      const [verb, card] = id.split(':'); const { trick, rules } = state; const hand = state.hands[seat]; const same = card ? hand.filter((c) => suit(c) === suit(card)) : []; const name = card && SUIT[suit(card)];
       if (verb === 'geben') return { de: 'die machen am ehesten Ärger', en: 'these are the likeliest to cause trouble' };
-      if (verb === 'wahl') return state.wahl[seat].includes(card) ? { de: 'die behältst du besser', en: 'you had better keep that one' } : suit(card) === 'S' && height(card) >= 10 ? { de: 'hohes Pik ist gefährlich, solange die Dame im Spiel ist', en: 'high spades are dangerous while the queen is out' } : suit(card) === 'H' ? { de: 'hohe Herzen holen Strafpunkte', en: 'high hearts pull in penalty points' } : { de: 'so wirst du eine hohe Karte los', en: 'that gets rid of a high card' };
-      if (!trick.length) return height(card) <= 5 ? { de: 'niedrig, damit nimmt den Stich eher ein anderer', en: 'low, so somebody else will probably take the trick' } : { de: 'die anderen Karten sind hier riskanter', en: 'your other cards are riskier here' };
-      if (suit(card) !== suit(trick[0].card)) return cost(rules, card) ? { de: 'so gibst du Strafpunkte ab', en: 'that hands penalty points to somebody else' } : { de: 'eine hohe Karte weniger, die später sticht', en: 'one high card fewer to win tricks later' };
+      const high = card && height(card) >= 9;                                       // Bube und höher
+      if (verb === 'wahl') {
+        if (state.wahl[seat].includes(card)) return { de: 'die behältst du besser', en: 'you had better keep that one' };
+        if (suit(card) === 'S' && height(card) >= 10) return card === QUEEN ? { de: 'sie allein kostet 13 Punkte', en: 'it costs 13 points by itself' } : { de: 'hohes Pik ist gefährlich, solange die Dame im Spiel ist', en: 'high spades are dangerous while the queen is out' };
+        if (high) return suit(card) === 'H' ? { de: 'hohe Herzen holen Stiche mit Strafpunkten', en: 'high hearts take tricks with penalty points' } : { de: 'so wirst du eine hohe Karte los', en: 'that gets rid of a high card' };
+        return same.length <= 3 ? { de: `mit wenig ${name.de} kannst du früher abwerfen`, en: `with few ${name.en} you can throw cards away sooner` } : { de: 'die übrigen Karten brauchst du dringender', en: 'you need your other cards more' };
+      }
+      if (!trick.length) return height(card) <= 5 ? { de: 'niedrig, damit nimmt den Stich eher ein anderer', en: 'low, so somebody else will probably take the trick' } : same.length <= 2 ? { de: `danach hast du ${same.length === 1 ? 'kein' : 'kaum noch'} ${name.de} und kannst bald abwerfen`, en: `that leaves you ${same.length === 1 ? 'without' : 'with hardly any'} ${name.en}, so you can soon throw cards away` } : { de: 'das ist hier das kleinste Übel', en: 'it is the least of all evils here' };
+      if (suit(card) !== suit(trick[0].card)) return cost(rules, card) > 0 ? { de: 'so gibst du Strafpunkte ab', en: 'that hands penalty points to somebody else' } : high ? { de: 'eine hohe Karte weniger, die später sticht', en: 'one high card fewer to win tricks later' } : same.length <= 2 ? { de: `bald hast du kein ${name.de} mehr`, en: `soon you will have no ${name.en} left` } : { de: 'die brauchst du am wenigsten', en: 'it is the one you need least' };
       const pain = kit.sum(trick, (t) => cost(rules, t.card)); const top = Math.max(...trick.filter((t) => suit(t.card) === suit(trick[0].card)).map((t) => height(t.card)));
+      if (state.count === 0 && !rules.erster && height(card) === Math.max(...same.map(height))) return { de: 'der erste Stich kostet nichts, also weg mit der höchsten', en: 'the first trick costs nothing, so off goes the highest' };
       if (height(card) < top) return { de: 'damit bleibst du unter der höchsten Karte', en: 'that stays below the highest card' };
       return trick.length === state.hands.length - 1 && !pain ? { de: 'der Stich kostet nichts, also weg mit der hohen Karte', en: 'the trick is free, so off goes the high card' } : { de: 'darunter kommst du ohnehin nicht', en: 'you cannot get below it anyway' };
     },

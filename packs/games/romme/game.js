@@ -695,11 +695,10 @@ export default (kit) => {
       if (me && !over) {
         if (!state.out[seat] && state.rules.first) {
           const n = (ready(state, seat) || plan(me, MOST, null, how(state, seat)))?.points || 0; const { first } = state.rules;
-          facts.push({ label: { de: 'Zum Auslegen', en: 'To lay down' }, value: { de: `${n} von ${first}`, en: `${n} of ${first}` } });
+          facts.push({ assist: true, label: { de: 'Zum Auslegen', en: 'To lay down' }, value: { de: `${n} von ${first}`, en: `${n} of ${first}` } });
         }
         facts.push({ label: { de: 'Handpunkte', en: 'Hand points' }, value: String(costs(me, state.rules)) });
       }
-      facts.push({ label: { de: 'Stapel', en: 'Stock' }, value: String(state.stock.length) });
 
       const seats = state.hands.map((h, i) => {
         const badges = [];
@@ -720,7 +719,7 @@ export default (kit) => {
       // Darf man tiefer greifen, liegen die letzten Karten der Ablage nebeneinander.
       const pile = state.rules.deep ? { kind: 'row', cards: state.pile.slice(-DEEP).map((c) => show(c)) } : { kind: 'stack', cards: state.pile.slice(-2).map((c) => show(c)) };
       return {
-        phase, prompt: prompt(state, seat), tip: mine ? tip(state, seat) : null, seats, facts,
+        phase, prompt: prompt(state, seat), ...(mine && phase === 'play' ? { plain: state.pick.length ? { de: `Du hast ${state.pick.length} ${state.pick.length === 1 ? 'Karte' : 'Karten'} gewählt`, en: `You have selected ${state.pick.length} ${state.pick.length === 1 ? 'card' : 'cards'}` } : { de: 'Leg aus oder wirf eine Karte ab', en: 'Lay cards down or discard one' } } : null), tip: mine ? tip(state, seat) : null, seats, facts,
         zones: [
           ...state.hands.map((h, i) => ({ id: `hand${i}`, kind: 'hand', owner: i, cards: i === seat || over ? sorted(state, i, i === seat ? state.sort[i] : 0, mine && !asked ? state.fresh : null).map(i === seat ? note : (c) => show(c)) : hide(h.length, `h${i}-`) })),
           { id: 'stock', kind: 'stack', label: { de: 'Stapel', en: 'Stock' }, cards: state.stock.length ? hide(1, 'stock') : [], count: state.stock.length },

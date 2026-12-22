@@ -77,6 +77,7 @@ a { color: var(--brass); }
 .pop { animation: pop .18s cubic-bezier(.2, 1.4, .4, 1); } @keyframes pop { from { translate: 0 14px; scale: .97; opacity: 0; } }
 
 .toast-area { position: fixed; z-index: 95; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: grid; gap: 8px; width: min(440px, calc(100% - 24px)); pointer-events: none; }
+body:has(.table) .toast-area { top: max(64px, calc(env(safe-area-inset-top) + 56px)); bottom: auto; }
 .toast { padding: 10px 16px 12px; background: var(--paper); color: #2a1a2e; font-size: 20px; text-align: center; animation: pop .18s; } .toast.bad { background: #ffd9cf; }
 
 .note { font-size: 18px; color: var(--muted); line-height: 1.3; }

@@ -171,20 +171,21 @@ export default (kit) => {
   function prompt(state, seat) {
     const { phase, turn } = state; if (phase === 'ende') return { de: 'Runde beendet', en: 'Round over' };
     if (turn !== seat) return { de: `${s(turn)} ist dran`, en: `${s(turn)} to play` };
-    if (phase === 'ziehen') { const x = pickup(state, seat); const n = state.rules.draw; if (!state.stock.length) return { de: 'Der Stapel ist leer: Paket nehmen oder Schluss', en: 'The stock is empty: take the pile or stop' }; return x ? { de: `Zieh, oder nimm das Paket mit ${state.pile.length} Karten`, en: `Draw, or take the pile of ${state.pile.length}` } : n > 1 ? { de: 'Zieh zwei Karten vom Stapel', en: 'Draw two cards from the stock' } : { de: 'Zieh eine Karte vom Stapel', en: 'Draw a card from the stock' }; }
+    if (phase === 'ziehen') { const x = pickup(state, seat); const n = state.rules.draw; if (!state.stock.length) return { de: 'Der Stapel ist leer: Paket nehmen oder Schluss', en: 'The stock is empty: take the pile or stop' }; return x ? { de: state.pile.length === 1 ? 'Zieh, oder nimm die offene Karte' : `Zieh, oder nimm das Paket mit ${state.pile.length} Karten`, en: `Draw, or take the pile of ${state.pile.length}` } : n > 1 ? { de: 'Zieh zwei Karten vom Stapel', en: 'Draw two cards from the stock' } : { de: 'Zieh eine Karte vom Stapel', en: 'Draw a card from the stock' }; }
     if (!state.pick.length) return { de: 'Leg aus oder wirf eine Karte ab', en: 'Lay cards down or discard one' };
     const x = lay(state, seat, state.pick); if (x.ok) return { de: `Auslegen bringt ${x.points} Punkte`, en: `Laying these down is worth ${x.points} points` };
+    if (state.pick.length === 1 && isWild(state.pick[0]) && Object.keys(state.melds[state.team[seat]]).some((r) => lay(state, seat, state.pick, { to: r }).ok)) return { de: 'Tipp eine Reihe an, oder wirf ab und friere das Paket ein', en: 'Tap a meld, or discard to freeze the pile' };
     return state.pick.length === 1 && !(state.melds[state.team[seat]][rankOf(state.pick[0])]) ? { de: 'Diese Karte abwerfen?', en: 'Discard this card?' } : x.why;
   }
   function tip(state, seat) {
     const { phase, turn } = state; if (turn !== seat || phase === 'ende') return null; const t = state.team[seat]; const min = need(state, t);
     if (phase === 'ziehen') {
-      const card = top(state); if (pickup(state, seat)) return { de: 'Das ganze Paket zu nehmen ist fast immer gut: Mehr Karten heißt mehr Canastas.', en: 'Taking the whole pile is almost always good: more cards mean more canastas.' };
+      const card = top(state); if (pickup(state, seat)) return state.pile.length > 3 ? { de: 'Das ganze Paket zu nehmen ist fast immer gut: Mehr Karten heißt mehr Canastas.', en: 'Taking the whole pile is almost always good: more cards mean more canastas.' } : { de: `Mit der offenen Karte legst du gleich aus. Vom Stapel bekommst du dafür ${state.rules.draw > 1 ? 'zwei neue Karten' : 'eine neue Karte'}.`, en: `The open card lets you lay down right away. The stock gives you ${state.rules.draw > 1 ? 'two new cards' : 'one new card'} instead.` };
       if (card && isBlack(card)) return { de: 'Eine schwarze Drei sperrt das Paket für dich.', en: 'A black three blocks the pile for you.' };
       if (card && isWild(card)) return { de: 'Auf Joker und Zweien darf niemand das Paket nehmen.', en: 'Nobody may take the pile when a wild card is on top.' };
-      return frozen(state, seat) ? { de: min ? 'Vor eurer ersten Auslage brauchst du für das Paket zwei passende Karten auf der Hand.' : 'Das Paket ist gefroren: Du brauchst zwei passende Karten auf der Hand.', en: min ? 'Before your first meld you need two matching cards in hand to take the pile.' : 'The pile is frozen: you need two matching cards in hand.' } : { de: 'Für das Paket muss die oberste Karte zu euren Reihen oder zu deiner Hand passen.', en: 'To take the pile, its top card must fit your melds or your hand.' };
+      return frozen(state, seat) ? { de: min ? `Vor ${state.hands.length === 4 ? 'eurer' : 'deiner'} ersten Auslage brauchst du für das Paket zwei passende Karten auf der Hand.` : 'Das Paket ist gefroren: Du brauchst zwei passende Karten auf der Hand.', en: min ? 'Before your first meld you need two matching cards in hand to take the pile.' : 'The pile is frozen: you need two matching cards in hand.' } : { de: 'Für das Paket muss die oberste Karte zu euren Reihen oder zu deiner Hand passen.', en: 'To take the pile, its top card must fit your melds or your hand.' };
     }
-    if (min) return { de: `Drei gleiche Karten sind eine Reihe. Eure erste Auslage braucht zusammen ${min} Punkte.`, en: `Three of a kind make a meld. Your first one needs ${min} points in total.` };
+    if (min) return { de: `Drei gleiche Karten sind eine Reihe. ${state.hands.length === 4 ? 'Eure' : 'Deine'} erste Auslage braucht zusammen ${min} Punkte.`, en: `Three of a kind make a meld. Your first one needs ${min} points in total.` };
     if (!done(state.melds[t]).length) return { de: 'Sieben gleiche sind ein Canasta. Joker und Zweien helfen, höchstens drei je Reihe.', en: 'Seven of a kind are a canasta. Wild cards help, at most three in each.' };
     return { de: 'Wirf ab, was die anderen nicht brauchen können. Eine schwarze Drei ist immer sicher.', en: 'Discard what the others cannot use. A black three is always safe.' };
   }
@@ -254,13 +255,23 @@ export default (kit) => {
       follow(state, ctx);
     },
 
-    explain(state, seat, id) {
-      const [verb] = id.split(':'); const card = state.pick[0];
+    /** goal: was die KI insgesamt vorhat, { cards, act } aus goal() in ai.js. So sagt der Tipp zu jeder Karte, wofür sie gut ist. */
+    explain(state, seat, id, goal) {
+      const [verb, arg] = id.split(':'); const card = state.pick[0];
+      if (verb === 'leeren') return { de: 'diese Karten passen nicht zusammen', en: 'these cards do not go together' };
+      if (verb === 'wahl') {
+        if (state.pick.includes(arg)) return { de: 'wieder abwählen, die brauchst du gerade nicht', en: 'deselect it, you do not need it right now' };
+        const act = goal?.act || ''; const rest = (goal?.cards || []).filter((c) => c !== arg);
+        if (act === 'abwerfen') return isWild(arg) ? { de: 'abwerfen, das friert das Paket ein', en: 'discard it, that freezes the pile' } : isBlack(arg) ? { de: 'abwerfen, das sperrt das Paket für den Nächsten', en: 'discard it, that blocks the pile for the next player' } : { de: 'abwerfen, damit kann der Nächste wohl wenig anfangen', en: 'discard it, the next player can probably do little with it' };
+        if (act.startsWith('an:')) { const r = NAME[act.slice(3)]; return { de: `an die ${r[0]} anlegen`, en: `add it to the ${r[1]}` }; }
+        if (act === 'auslegen') return !isWild(arg) && state.melds[state.team[seat]][rankOf(arg)] ? { de: `passt an ${state.hands.length === 4 ? 'eure' : 'deine'} Reihe`, en: 'it fits your meld' } : rest.length ? { de: `zusammen mit ${rest.length === 1 ? 'einer weiteren Karte' : `${rest.length} weiteren Karten`} auslegen`, en: `lay it down with ${rest.length} more ${rest.length === 1 ? 'card' : 'cards'}` } : { de: 'auslegen', en: 'lay it down' };
+        return { de: 'damit geht es weiter', en: 'that is the next step' };
+      }
       if (verb === 'paket') return state.pile.length > 4 ? { de: `das sind ${state.pile.length} Karten auf einmal`, en: `that is ${state.pile.length} cards at once` } : { de: 'damit legst du gleich etwas aus', en: 'you lay something down right away' };
       if (verb === 'stapel') return { de: 'das Paket lohnt sich gerade nicht oder ist gesperrt', en: 'the pile is blocked or not worth it' };
-      if (verb === 'auslegen' || verb === 'fertige' || verb === 'an') return { de: 'was liegt, zählt für euch', en: 'cards on the table count for you' };
+      if (verb === 'auslegen' || verb === 'fertige' || verb === 'an') return { de: `was liegt, zählt für ${state.hands.length === 4 ? 'euch' : 'dich'}`, en: 'cards on the table count for you' };
       if (verb === 'abwerfen') return isBlack(card) ? { de: 'die sperrt das Paket für den Nächsten', en: 'it blocks the pile for the next player' } : isWild(card) ? { de: 'das friert das Paket ein', en: 'that freezes the pile' } : { de: 'damit kann der Nächste wohl wenig anfangen', en: 'the next player can probably do little with it' };
-      return { de: 'die gehört zum besten Zug', en: 'it is part of the best move' };
+      return null;
     },
 
     view(state, seat) {
@@ -287,7 +298,7 @@ export default (kit) => {
       const facts = []; const min = seat >= 0 && !over ? need(state, mineTeam) : 0;
       if (min) { const x = state.pick.length && state.turn === seat ? worth(state.pick) : 0; facts.push({ label: { de: 'Erste Auslage', en: 'First meld' }, value: x ? { de: `${x} von ${min}`, en: `${x} of ${min}` } : { de: `ab ${min} Punkten`, en: `${min} points` } }); }
       if (seat >= 0 && !over) state.melds.forEach((_, t) => { const sum = state.sum[t] + 0; if (state.sum.some((x) => x)) facts.push(t === mineTeam ? { label: duo ? { de: 'Wir', en: 'Us' } : { de: 'Du', en: 'You' }, value: String(sum).replace('-', '−') } : { label: duo ? { de: 'Gegner', en: 'Them' } : { de: s(mates(state, t)[0]), en: s(mates(state, t)[0]) }, value: String(sum).replace('-', '−') }); });
-      return { phase: over ? 'ende' : 'auslegen', prompt: prompt(state, seat), tip: tip(state, seat), seats, zones, facts, counts: true, dealer: null };
+      return { phase: over ? 'ende' : 'auslegen', prompt: prompt(state, seat), ...(state.turn === seat && phase === 'spielen' ? { plain: state.pick.length ? { de: `Du hast ${state.pick.length} ${state.pick.length === 1 ? 'Karte' : 'Karten'} gewählt`, en: `You have selected ${state.pick.length} ${state.pick.length === 1 ? 'card' : 'cards'}` } : { de: 'Leg aus oder wirf eine Karte ab', en: 'Lay cards down or discard one' } } : null), tip: tip(state, seat), seats, zones, facts, counts: true, dealer: null };
     },
 
     result(state) {

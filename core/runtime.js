@@ -147,6 +147,12 @@ export const kit = Object.freeze({
 /* ------------------------------------------------------------------ */
 export class RuleError extends Error {}
 
+/** Warum eine Karte nicht geht, wenn das Spiel es nicht selbst sagt: „Du bist dran: Herz bedienen“ wird zu „Herz bedienen“. */
+function reasonOf(prompt) {
+  const cut = (t) => { const m = /^(?:Du bist dran|Your turn): (.+)$/.exec(t || ''); return m && m[1][0].toUpperCase() + m[1].slice(1); };
+  const de = cut(prompt?.de); const en = cut(prompt?.en); return de && en ? { de, en } : null;
+}
+
 export class Table {
   /**
    * @param {object} cfg  { game, manifest, players, options, rounds, seed, dealer }
@@ -255,8 +261,12 @@ export class Table {
       const v = this.game.view(this.state, seat); const at = v.zones.find((z) => z.cards.some((c) => c.id === card && c.face != null)); if (at && v.zones.some((z) => z.id === zone) && at.id !== zone && !this.legal(seat).some((a) => a.card === card && a.zone === zone)) found = { why: null };
     }
     if (!found) throw new RuleError('illegal');
-    this.fails[seat] += 1; const open = this.help[seat] === 'faul'; const events = [{ type: open ? 'foul' : 'fail', seat, text: found.why || null }];
-    if (open) { this.fouls[seat] += 1; if (this.game.foul) { this.game.foul(this.state, seat, this._ctx(events)); this.moves += 1; } this._settle(); }
+    const why = found.why || reasonOf(this.game.view(this.state, seat).prompt);
+    this.fails[seat] += 1; const open = this.help[seat] === 'faul'; const events = [{ type: open ? 'foul' : 'fail', seat, text: why, points: open ? this.manifest.foul?.points || 0 : 0 }];
+    if (open) {
+      this.fouls[seat] += 1; if (this.game.foul) { this.game.foul(this.state, seat, this._ctx(events)); this.moves += 1; } this._settle();
+      if (this.result && found.card) { const n = cardName(found.card); this.result = { ...this.result, notes: [{ de: `Falsche Karte: ${n.de}. ${why ? `${why.de}.` : ''}`.trim(), en: `Wrong card: ${n.en}. ${why ? `${why.en}.` : ''}`.trim() }, ...(this.result.notes || [])] }; }
+    }
     return events;
   }
 
@@ -322,7 +332,7 @@ export class Table {
         round: this.round, rounds: this.rounds, goal: this.goal, teams: this.teams, dealer: this.dealer, players: this.players,
         totals: this.totals.slice(), history: this.history, over: this.over, moves: this.moves,
         options: this.options,
-        help: { mode: this.help[seat] || 'aktiv', fails: this.fails.map((n, i) => (i === seat || this.help[i] === 'faul' ? n : null)) },
+        help: { mode: this.help[seat] || 'aktiv', fails: this.fails.map((n, i) => (i === seat || this.help[i] === 'faul' ? n : null)), fouls: this.fouls.map((n, i) => (this.help[i] === 'faul' ? n : null)) },
       },
     };
   }

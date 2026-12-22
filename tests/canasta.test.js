@@ -101,3 +101,9 @@ test('KI: spielt auf allen Stufen erlaubt zu Ende, nimmt ein großes Paket und l
   for (const [n, options] of [[2, {}], [3, { gefroren: true }], [4, { joker: 1000, fertig: true, dreien: true }]]) { const t = newTable(n, options, 5); const rng = makeRng(2); let steps = 0; while (!t.roundOver) { assert.ok(steps++ < 3000, 'hängt'); const s = t.state.turn; t.act(s, think(t, s, brain, (s % 3) + 1, rng)); } assert.equal(t.result.points.length, n); }
   const t = setup({ hands: ['CK HK C7 C6 C5', 'C8 C4 D4 D5 D6', 'D8 S4 S5 S6 D7', 'H8 H4 H5 H6 H7'], melds: [{ A: 'SA HA DA' }], pile: 'S4 H5 D9 C9 CT D8 DK', stock: 'S5 S6 S7 S8 S9 ST SJ SQ C4 C5 C6 C7 C8 C9' }); for (const level of [2, 3]) assert.equal(think(t, 0, brain, level, makeRng(1)), 'paket');
 });
+
+test('Tipp: Von zwei gleichen Karten ist jede recht, der Tipp dreht sich nicht im Kreis', () => {
+  const t = new Table({ game, manifest, players: 2, rounds: 1, seed: 8, dealer: 1 }); t.act(0, 'stapel'); const s = t.state; s.melds[0] = {}; s.hands[0] = ['C3.0', 'C3.1', 'S9.0', 'HK.0']; s.pick = ['C3.1'];
+  let id = null; for (let i = 0; i < 6; i++) { id = think(t, 0, brain, 3, makeRng(1)); if (id === 'abwerfen') break; t.act(0, id); } const { goal } = brain; assert.equal(id, 'abwerfen'); assert.ok(goal().cards.length === 1);
+  const why = game.explain(s, 0, `wahl:${goal().cards[0]}`, goal()); assert.ok(why.de.length > 8);
+});

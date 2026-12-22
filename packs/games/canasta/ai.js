@@ -176,13 +176,18 @@ export default (kit) => {
 
   let last = { key: '', goal: null };
   return {
+    /** Das Vorhaben hinter dem letzten Zug, für die Begründung im Tipp (explain). */
+    goal: () => last.goal,
     choose({ seat, level = 2, legal, sample, game }) {
       const state = sample(); const can = new Set(legal.map((a) => a.id)); const key = JSON.stringify([seat, level, state.turns, state.phase, state.hands[seat], state.pile.length, state.melds, state.rules]);
       if (last.key !== key) last = { key, goal: decide(state, seat, level, game, legal) };
-      const { cards, act } = last.goal; const { pick } = state; const extra = pick.find((c) => !cards.includes(c));
-      if (extra) return can.has('leeren') ? 'leeren' : `wahl:${extra}`; if (pick.length === cards.length && can.has(act)) return act;
+      const { cards, act } = last.goal; const { pick } = state;
+      // Zwei gleiche Karten sind austauschbar: Es zählt, was gewählt ist, nicht welches Exemplar
+      const rest = cards.slice(); const spare = []; for (const c of pick) { const i = rest.indexOf(c); if (i >= 0) rest.splice(i, 1); else spare.push(c); }
+      const extra = spare.find((c) => { const i = rest.findIndex((x) => code(x) === code(c)); if (i < 0) return true; rest.splice(i, 1); return false; });
+      if (extra) return can.has('leeren') ? 'leeren' : `wahl:${extra}`; if (!rest.length && can.has(act)) return act;
       if (cards.length > 2 && !pick.length && can.has('fertige')) { const quick = game.ready(state, seat); if (quick.length === cards.length && quick.every((c) => cards.includes(c))) return 'fertige'; }
-      const more = cards.find((c) => !pick.includes(c)); if (more) return `wahl:${more}`;
+      if (rest.length) return `wahl:${rest[0]}`;
       return can.has('abwerfen') ? 'abwerfen' : can.has('stapel') ? 'stapel' : legal[0].id;
     },
   };

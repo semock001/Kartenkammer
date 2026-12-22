@@ -14,7 +14,7 @@ export function pickOpponent(gameId, current) {
   });
 }
 /** Übliche Spielerzahl: vier, wenn drei nicht geht, sonst drei, wenn es Auswahl gibt. */
-const usual = (counts) => (counts.includes(4) && !counts.includes(3) ? 4 : counts.length > 2 && counts.includes(3) ? 3 : counts[0]);
+const usual = (counts, m) => (counts.includes(m?.players?.usual) ? m.players.usual : counts.includes(4) && !counts.includes(3) ? 4 : counts.length > 2 && counts.includes(3) ? 3 : counts[0]);
 export function defaultCrew(gameId, n) {
   const all = packs.characters(gameId); const easy = all.filter((c) => c.level === 1); const mid = all.filter((c) => c.level === 2);
   return [...new Set([easy[0], mid[0], easy[1], mid[1], ...all].filter(Boolean).map((c) => c.key))].slice(0, n);
@@ -24,7 +24,7 @@ export function defaultCrew(gameId, n) {
 export function quickStart(app) {
   const last = read('last', null); const id = packs.game(last) ? last : 'offiziersskat';
   if (saves.get(id)) { app.resume(id); return; }
-  const m = packs.game(id).manifest; const counts = playerCounts(m); const old = read(`setup.${id}`, null); const players = counts.includes(old?.players) ? old.players : usual(counts);
+  const m = packs.game(id).manifest; const counts = playerCounts(m); const old = read(`setup.${id}`, null); const players = counts.includes(old?.players) ? old.players : usual(counts, m);
   const known = packs.characters(id).map((c) => c.key); const crew = (old?.crew || []).filter((k) => known.includes(k)); while (crew.length < players - 1) crew.push(defaultCrew(id, 8).find((k) => !crew.includes(k)) || known[0]);
   const seats = [{ kind: 'human' }, ...crew.slice(0, players - 1).map((key) => { const c = packs.character(key); return { kind: 'ai', key, name: tx(c.name), level: c.level, pack: c.pack }; })];
   app.playLocal({ gameId: id, seats, options: old ? cleanOptions(m, old.options) : defaultOptions(m), rounds: goodRounds(m, players, old?.rounds) });
@@ -42,7 +42,7 @@ export function roundsField(m, state) {
 
 export function openSetup(app, book, go) {
   const m = book.pack.manifest; const counts = playerCounts(m); const last = read(`setup.${book.id}`, null);
-  const state = { players: counts.includes(last?.players) ? last.players : usual(counts), rounds: last?.rounds, options: last ? cleanOptions(m, last.options) : defaultOptions(m), crew: last?.crew || [], ranked: false };
+  const state = { players: counts.includes(last?.players) ? last.players : usual(counts, m), rounds: last?.rounds, options: last ? cleanOptions(m, last.options) : defaultOptions(m), crew: last?.crew || [], ranked: false };
   const s = sheet(tr('Neue Partie', 'New game')); const opp = h('div.opponents');
   const crew = () => { const known = packs.characters(book.id).map((c) => c.key); state.crew = state.crew.filter((k) => known.includes(k)); const fallback = defaultCrew(book.id, 8).filter((k) => !state.crew.includes(k)); while (state.crew.length < state.players - 1) state.crew.push(fallback.shift() || known[0]); return state.crew.slice(0, state.players - 1); };
   const people = h('div');

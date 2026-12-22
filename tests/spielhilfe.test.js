@@ -106,3 +106,15 @@ test('Voraussetzungen: eine Liste heißt eine davon genügt, und eine Kette lös
   const { manifest } = packs.skat; const open = (given) => cleanOptions(manifest, given);
   assert.equal(open({ schieben: true }).schieben, false); assert.equal(open({ schieben: true, ramsch: true }).schieben, true); assert.equal(open({ schieben: true, bock: true, ramschrunde: true }).schieben, true); assert.equal(open({ schieben: true, ramschrunde: true }).schieben, false, 'Ramschrunden gibt es nur mit Bock');
 });
+
+test('Fehlversuche nennen einen Grund, und ein Foul am Rundenende sagt, welche Karte es war', () => {
+  for (const id of ['skat', 'schafkopf', 'offiziersskat', 'doppelkopf', 'mau-mau']) {
+    let told = 0; for (let seed = 1; seed < 30 && told < 2; seed++) { const t = table(id, 'aus', { seed }); const x = untilTry(t, makeRng(seed)); if (!x) continue; const [e] = t.attempt(x.seat, x.id); assert.equal(e.type, 'fail'); if (e.text) { told++; assert.ok(!/dran|turn/.test(e.text.de + e.text.en), e.text.de); } } assert.ok(told, `${id}: nie ein Grund`);
+  }
+  const t = table('skat', 'faul', { seed: 3 }); const x = untilTry(t, makeRng(3)); t.attempt(x.seat, x.id); assert.match(t.result.notes[0].de, /^Falsche Karte: .+\. .+bedienen\.$/);
+});
+
+test('Ohne Spielhilfe verraten Rommé und Canasta nicht, was noch fehlt', () => {
+  for (const id of ['romme', 'canasta']) { const t = table(id, 'aus', { players: 2, seed: 4 }); const s = t.turns()[0]; t.act(s, 'stapel'); for (const c of t.state.hands[s].slice(0, 2)) t.act(s, `wahl:${c}`); const v = t.view(s); assert.match(v.plain.de, /^Du hast \d Karten? gewählt$/); }
+  const v = table('romme', 'aus', { players: 2 }).view(1); assert.ok(v.facts.find((f) => f.label.de === 'Zum Auslegen').assist);
+});

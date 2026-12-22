@@ -57,7 +57,7 @@ const handlers = {
     if (!tipped || tipped.now !== now) tipped = { now, action: rt.think(table, me, brains.house || rt.fallbackBrain, 3) };
     const { action } = tipped;
     let why = null;
-    try { why = game.explain?.(rt.clone(table.state), me, action) || null; } catch (e) { send({ t: 'warn', text: `explain(): ${e.message}` }); }
+    try { why = game.explain?.(rt.clone(table.state), me, action, brains.house?.goal?.() || null) || null; } catch (e) { send({ t: 'warn', text: `explain(): ${e.message}` }); }
     return send({ t: 'hint', action, why });
   },
   /** Probelauf beim Import: geben, ansehen, einen Zug machen. */

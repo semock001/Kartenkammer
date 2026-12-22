@@ -95,7 +95,7 @@ export class TableView {
     if (this.lesson && this.lesson.kind !== 'end' && this.verdict) { this.verdict.remove(); this.verdict = null; }
     const v = this.view; const newRound = !before || before.table.round !== v.table.round || (!!before.result && !v.result);
     if (newRound && before?.table.over) { this.recorded = false; this.match = null; this.record = false; }   // Revanche am selben Tisch
-    this.plain = !!v.table.help && v.table.help.mode !== 'aktiv'; this.felt.classList.toggle('nohelp', this.plain); this.trials = new Map((v.tries || []).filter((a) => a.id[0] === '?').map((a) => [a.card, a]));   // ohne Spielhilfe sieht Erlaubtes und Unerlaubtes gleich aus
+    this.plain = !!v.table.help && v.table.help.mode !== 'aktiv'; if (this.plain) this.tipCard = this.tipNote = null; this.felt.classList.toggle('nohelp', this.plain); this.trials = new Map((v.tries || []).filter((a) => a.id[0] === '?').map((a) => [a.card, a]));   // ohne Spielhilfe sieht Erlaubtes und Unerlaubtes gleich aus
     if (this.plain) this.legal = this.legal.filter((a) => !a.assist);
     this.byCard = new Map(); for (const a of this.legal) if (a.card) { if (!this.byCard.has(a.card)) this.byCard.set(a.card, []); this.byCard.get(a.card).push(a); }
     this.myTurn = v.turns.includes(this.me) && this.legal.length > 0;
@@ -122,7 +122,7 @@ export class TableView {
   announce(before) {
     const old = new Set((before?.zones || []).flatMap((z) => (z.kind === 'trick' ? z.cards.map((c) => c.id) : [])));
     const said = this.view.zones.filter((z) => z.kind === 'trick').flatMap((z) => z.cards).filter((c) => c.face && c.by != null && c.by !== this.me && !old.has(c.id)).map((c) => tr(`${this.seat(c.by).name} spielt ${packs.cardLabel(c.id)}.`, `${this.seat(c.by).name} plays ${packs.cardLabel(c.id)}.`));
-    this.live.textContent = [...said, ...(this.lesson ? [] : [this.text(this.view.prompt)])].join(' ');
+    this.live.textContent = [...said, ...(this.lesson ? [] : [this.promptText()])].join(' ');
   }
 
   drawInfo(before) {
@@ -135,7 +135,7 @@ export class TableView {
     }
     const odd = deviations(this.manifest, v.table.options);      // abweichende Regeln sind immer zu sehen, ein Tipp zeigt sie genau
     const rules = odd.length > 0 && !this.lesson && h('button.fact.rules', { type: 'button', 'aria-label': tr('Abweichende Regeln zeigen', 'Show special rules'), onclick: () => this.showRules() }, h('span', tr('Regeln', 'Rules')), h('span', { style: { color: '#fff' } }, odd.length === 1 && ruleWord(odd[0]).length < 22 ? ruleWord(odd[0]) : tr(`${odd.length} geändert`, `${odd.length} changed`)));
-    if (v.facts?.length || rules) parts.push(h('div.t-facts', (v.facts || []).map((f) => h('span.fact', h('span', tx(f.label)), h('span.row', { style: { gap: '6px', color: '#fff' } }, f.icon && suitIcon(f.icon), f.seat != null ? (f.seat === this.me ? tr('Du', 'You') : this.seat(f.seat).name)   : f.icon ? suitText(f.value, f.icon) : this.text(f.value)))), rules));
+    if (v.facts?.length || rules) parts.push(h('div.t-facts', (v.facts || []).filter((f) => !f.assist || !this.plain).map((f) => h('span.fact', h('span', tx(f.label)), h('span.row', { style: { gap: '6px', color: '#fff' } }, f.icon && suitIcon(f.icon), f.seat != null ? (f.seat === this.me ? tr('Du', 'You') : this.seat(f.seat).name)   : f.icon ? suitText(f.value, f.icon) : this.text(f.value)))), rules));
     if (v.meters?.length) parts.push(h('div.meters', v.meters.map((m) => h(`div.meter${m.seat === this.me || m.mine ? '.mine' : ''}`, h('span', m.seat != null ? this.seat(m.seat).name : this.text(m.label)), h('b', String(m.value)), h('div.track', h('i', { style: { width: `${clamp(0, m.value / (m.max || 1), 1) * 100}%` } }), m.goal && h('u', { style: { left: `${m.goal / m.max * 100}%` } }))))));
     if (this.lesson && this.flat() && this.lesson.kind !== 'end') parts.unshift(teacher(this)); else if (this.lowBoard() && this.coachText()) parts.push(this.coach());   // flaches Querformat: neben dem Brett ist kein Platz, hier schon
     fill(this.info, parts); this.info.hidden = !parts.length;
@@ -150,7 +150,7 @@ export class TableView {
     const odd = v.board?.colors && v.table.moves < 12 && (packs.suitRename() || packs.currentCards().manifest.colors);
     return [v.tip && this.text(v.tip), odd && this.text({ de: 'Als rot zählen Herz und Karo, als schwarz Kreuz und Pik.', en: 'Hearts and diamonds count as red, clubs and spades as black.' })].filter(Boolean).join(' ');
   }
-  coach() { return h('div.coach', h('span', this.coachText()), h('button', { type: 'button', 'aria-label': tr('Hilfe ausblenden', 'Hide help'), onclick: () => { setSetting('hints', false); this.drawInfo(); this.drawDock(this.tipNote); toast(tr('Hilfe aus. In den Einstellungen kannst du sie wieder einschalten.', 'Help is off. You can turn it on again in the settings.')); } }, '✕')); }
+  coach() { return h('div.coach', h('span', this.coachText()), h('button', { type: 'button', 'aria-label': tr('Hilfe ausblenden', 'Hide help'), onclick: () => { setSetting('hints', false); this.drawInfo(); this.drawDock(this.tipNote); toast(tr('Einsteigerhilfe ausgeblendet. In den Einstellungen kannst du sie wieder einschalten.', 'Beginner help hidden. You can turn it on again in the settings.')); } }, '✕')); }
   drawPlates() {
     const n = this.view.table.players;
     for (let i = 0; i < n; i++) {
@@ -167,7 +167,7 @@ export class TableView {
     if (s.kind === 'human' && s.away) meta.push(h('span.tag.blue', tr('KI spielt', 'AI plays'))); else if (s.kind === 'human' && s.online === false) meta.push(h('span.tag.red', tr('nicht verbunden', 'offline')));
     if (i === this.dealer()) meta.push(h('span.tag.muted', tr('Geber', 'Dealer')));
     for (const b of d.badges || []) meta.push(this.badge(b));
-    const fails = this.view.table.help?.fails[i]; if (fails) meta.push(h('span.tag.red', this.failText(fails)));
+    const fails = this.failText(i); if (fails) meta.push(h('span.tag.red', fails));
     if (d.coins != null) meta.push(this.coins(d.coins));
     if (!d.badges?.length && !fails && d.coins == null && d.tricks != null) meta.push(h('span', tr(`${d.tricks} ${d.tricks === 1 ? 'Stich' : 'Stiche'}`, `${d.tricks} ${d.tricks === 1 ? 'trick' : 'tricks'}`)));
     fill(p, h('img.portrait', { src: s.url, alt: '' }), h('span.who', h('span.name', s.name), h('span.meta', meta)), active && this.deadline && h('i.clock'), this.view.zones.some((z) => z.owner === i && z.cards.some((c) => c.face)) ? null : h('b.many', String(d.cards || '')));
@@ -194,12 +194,12 @@ export class TableView {
     if (mine.coins != null) badges.push(this.coins(mine.coins));
     if (this.me === this.dealer()) badges.push(h('span.tag.muted', tr('Du gibst', 'You deal')));
     for (const b of mine.badges || []) badges.push(this.badge(b));
-    const fails = v.table.help?.fails[this.me]; if (fails && this.plain) badges.push(h('span.tag.red', this.failText(fails)));
+    const fails = this.plain && this.failText(this.me); if (fails) badges.push(h('span.tag.red', fails));
     const small = this.felt.clientWidth <= this.felt.clientHeight * 1.05 && this.felt.clientHeight < 560; const quiet = small && groups.size > 0 && top.length === 1 && top[0].classList.contains('side') && !v.board;   // kleines Handy: Abzeichen neben den Nebenknopf, damit der Stich frei bleibt
     if (badges.length && quiet) top[0].prepend(...badges); else if (badges.length && !(this.lesson && small)) top.push(h('div.row', { style: { gap: '5px', flexWrap: 'wrap', justifyContent: 'center' } }, badges));
     this.promptEl = h(`div.prompt.notch${this.myTurn ? '.mine' : '.wait'}`, note || this.promptText()); const guided = this.lesson && this.lesson.kind !== 'end'; if (!guided || this.flat() || this.lesson.kind === 'free') top.push(this.promptEl); if (guided && !this.flat()) top.push(this.teachEl = teacher(this, this.lesson.kind === 'free' ? null : note));
     const flat = this.felt.clientWidth > this.felt.clientHeight * 1.05 && this.felt.clientHeight < 430;
-    const coach = this.coachText() && !(flat && (groups.size || this.lowBoard())) && !(note && note === this.tipNote) && !(small && ([...groups.values()].flat().length > 1 || quiet)) && this.felt.clientHeight > (this.felt.clientWidth > this.felt.clientHeight ? 330 : 470);
+    const coach = this.coachText() && !(flat && (groups.size || this.lowBoard())) && !(note && note === this.tipNote) && !(small && ([...groups.values()].flat().length > 1 || quiet)) && this.felt.clientHeight > (this.felt.clientWidth > this.felt.clientHeight ? 330 : v.zones.some((z) => z.band) ? 620 : 470);
     if (coach) top.push(this.coach());
     if (this.myTurn && this.deadline) this.promptEl.append(h('i.clock', { style: { display: 'block', height: '4px', background: '#7c3f16', margin: '4px 0 0' } }));
     const hadFocus = this.keyboard && (this.dock.contains(document.activeElement) || document.activeElement === document.body);
@@ -208,15 +208,20 @@ export class TableView {
     if (hadFocus && this.myTurn) this.later(() => { if (document.activeElement !== document.body) return; (this.dock.querySelector('.acts:not(.side) .btn') || [...this.cards.values()].filter((c) => c.el.tabIndex === 0).sort((a, b) => a.x - b.x)[0]?.el || this.dock.querySelector('.btn'))?.focus({ preventScroll: true }); }, 60);
   }
 
-  failText(n) { return tr(`${n} Fehler`, `${n} ${n === 1 ? 'mistake' : 'mistakes'}`); }
+  /** Fehlerzähler am Schild: Fouls dieser Runde mit ihren Strafpunkten, sonst die Fehlversuche der Partie. */
+  failText(i) {
+    const { help } = this.view.table; const n = help?.fails[i]; const fouls = help?.fouls?.[i]; const fine = this.manifest.foul?.points;
+    if (fouls && fine) return `${fouls} ${fouls === 1 ? 'Foul' : 'Fouls'} (−${fouls * fine})`;
+    return n ? tr(`${n} Fehler`, `${n} ${n === 1 ? 'mistake' : 'mistakes'}`) : '';
+  }
   /** Ohne Spielhilfe verrät der Satz unten nicht, was erlaubt ist: „Du bist dran: Herz bedienen“ wird zu „Du bist dran“. */
   promptText() { const v = this.view; const text = this.text(this.plain && v.plain ? v.plain : v.prompt); if (!this.plain || !this.myTurn || v.plain) return text; return v.phase === 'play' && v.zones.some((z) => z.kind === 'trick') ? tr('Du bist dran', 'Your turn') : text.replace(/^(Du bist dran|Your turn):.*$/, '$1'); }
   /** Etwas Unerlaubtes versuchen: gezählt und je nach Stufe bestraft wird im Tisch. */
   attempt(id) { if (this.pending) return; this.pending = true; this.selected = null; this.session.attempt(id); this.later(() => { if (this.pending) { this.pending = false; this.remark(); } }, 2500); }
   /** Fehlgriff: mit Ton, bei „Foul“ für alle sichtbar. */
   failed(e) {
-    const open = e.type === 'foul'; const mine = e.seat === this.me; play(open ? 'foul' : 'fail'); if (mine) buzz(60); const why = e.text ? this.text(e.text) : tr('Das geht nicht', 'That is not allowed');
-    if (open) { if (mine) this.float(this.me, tr('Gefailt!', 'Foul!'), true); else this.bubble(e.seat, tr('Gefailt!', 'Foul!'), 2600); const p = mine ? null : this.plates.get(e.seat); if (p) { p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake'); } }
+    const open = e.type === 'foul'; const mine = e.seat === this.me; play(open ? 'foul' : 'fail'); if (mine) buzz(60); const why = e.text ? this.text(e.text) : this.view.board ? tr('Diese Karte passt da nicht', 'That card does not fit there') : tr('Das geht nicht', 'That is not allowed'); const cry = `${tr('Gefailt!', 'Foul!')}${e.points ? ` −${e.points}` : ''}`;
+    if (open) { if (mine) this.float(this.me, cry, true); else this.bubble(e.seat, cry, 2600); const p = mine ? null : this.plates.get(e.seat); if (p) { p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake'); } }
     if (!this.view.result && mine) { this.tipNote = why; this.drawDock(why); this.shakePrompt(); }
   }
 
@@ -336,7 +341,7 @@ export class TableView {
       const s = Math.min(0.8, (H - 24) / ch); const m = cw * s * 3.5; const edge = this.felt.clientHeight < 430 ? 146 : 0;   // flach: rechts stehen die Knöpfe
       const side = (W - m - edge) / 2; draw(theirs, 6, top, side - 6, H, 0.62); draw(mine, side + m, top, side - 6, H, 0.62); pile(side + m / 2, top + H * 0.42, s);
     } else if (H < 270) {
-      const s = clamp(0.3, (H / 2 - 24) / ch, 0.6); const m = cw * s * 1.9; draw(theirs, 0, top, W - m, H * 0.48, 0.5); draw(mine, 0, top + H * 0.5, W - m, H * 0.5, 0.5); pile(W - m * 0.55, top + H / 2 - 8, s, true);   // kleines Handy: Stapel an die Seite
+      const flat = mid.some((z) => z.cards.some((c) => c.turned)); const s = clamp(0.3, (H / 2 - 24) / ch, 0.6); const m = cw * s * (flat ? 2.6 : 1.9); draw(theirs, 0, top, W - m, H * 0.48, 0.5); draw(mine, 0, top + H * 0.5, W - m, H * 0.5, 0.5); pile(W - (flat ? ch * s * 0.96 : m * 0.55), top + H / 2 - 8, s, true);   // kleines Handy: Stapel an die Seite
     } else {
       const s = clamp(0.5, (H * 0.24) / ch, 0.72); const m = ch * s + 24; const rest = H - m; draw(theirs, 0, top, W, rest * 0.48, 0.52); pile(W / 2, top + rest * 0.48 + ch * s * 0.5 + 4, s); draw(mine, 0, top + rest * 0.48 + m, W, rest * 0.52, 0.56);
     }
@@ -454,7 +459,7 @@ export class TableView {
   cardAt(e) { const el = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.card'); if (!el) return null; for (const k of this.cards.values()) if (k.el === el) return k; return null; }
   down(e) {
     this.keyboard = false;
-    if (e.button > 0 || this.press) return; const k = this.cardAt(e); if (!k) { if (this.selected && !e.target.closest('.dock')) { this.selected = null; if (this.view.board) hideAims(this); this.remark(); this.drawDock(); } return; }
+    if (e.button > 0 || this.press) return; const k = this.cardAt(e); if (!k) { if (this.selected && this.plain && this.view.board && !this.view.board.pair) { const box = this.felt.getBoundingClientRect(); const z = dropZone(this, this.cards.get(this.selected), e.clientX - box.left, e.clientY - box.top); if (z) { this.sendTo(this.selected, z); return; } } if (this.selected && !e.target.closest('.dock')) { this.selected = null; if (this.view.board) hideAims(this); this.remark(); this.drawDock(); } return; }
     if (k.owner !== this.me && !this.byCard.has(k.id) && !this.view.board) return;
     this.press = { id: e.pointerId, x: e.clientX, y: e.clientY, k, touch: e.pointerType !== 'mouse' };
     try { this.felt.setPointerCapture(e.pointerId); } catch { /* egal */ }
@@ -514,6 +519,7 @@ export class TableView {
    */
   tapBoard(k, at) {
     if (this.pending || this.calm(at)) return; const all = this.byCard.get(k.id) || [];
+    if (this.plain && !this.view.board.pair && this.tapPlain(k, all)) return;
     if (this.view.board.pair && this.tapPair(k, all)) return;
     const tip = all.find((a) => a.id === this.tipCard); const acts = all.filter((a) => !a.drag); const old = this.tried;
     if (!acts.length && !tip) {
@@ -523,6 +529,14 @@ export class TableView {
     if (old?.id !== k.id || old.zone !== k.zone || acts.every((a) => old.done.includes(a.id))) this.tried = { id: k.id, zone: k.zone, done: [] };
     const a = tip || acts.find((x) => !this.tried.done.includes(x.id)); this.tried.done.push(a.id); this.tapped = at && { ...at, t: Date.now() }; this.act(a);
   }
+  /** Patience ohne Spielhilfe: Antippen wählt nur aus, das Ziel zeigt man selbst. Liefert false, wenn die Karte gar kein Ziel braucht (Stapel, umdrehen). */
+  tapPlain(k, all) {
+    const from = this.selected; if (from && from !== k.id) { this.sendTo(from, k.zone); return true; }
+    if (k.face == null || k.zone === this.view.board.source || all.some((a) => !a.zone)) return false;
+    this.selected = from ? null : k.id; play('tap'); this.remark(); return true;
+  }
+  /** Bringt die gewählte Karte zu einem Feld. Geht das nicht, zählt es als Fehlversuch. */
+  sendTo(from, zone) { this.selected = null; const a = (this.byCard.get(from) || []).find((x) => x.zone === zone); if (a) this.act(a); else if (this.cards.get(from)?.zone !== zone) this.attempt(`?${from}>${zone}`); this.remark(); }
   /** Paare suchen (Pyramide): erst eine Karte antippen, dann ihren Partner. Liefert false, wenn die Karte allein gehen kann oder gar nicht. */
   tapPair(k, all) {
     const from = this.selected; const tip = all.find((a) => a.id === this.tipCard); hideAims(this);
@@ -570,7 +584,7 @@ export class TableView {
     if (document.querySelector('.sheet-back, .reader') || e.target.matches?.('input, textarea')) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { const a = this.legal.find((x) => x.undo); if (a) { e.preventDefault(); this.act(a); } return; }
     const el = document.activeElement; const k = [...this.cards.values()].find((c) => c.el === el);
-    if ((e.key === 'Enter' || e.key === ' ') && k) { e.preventDefault(); const acts = this.byCard.get(k.id); if (acts?.length === 1) this.act(acts[0]); else this.tap(k); return; }
+    if ((e.key === 'Enter' || e.key === ' ') && k) { e.preventDefault(); const acts = this.byCard.get(k.id); if (acts?.length === 1 && !(this.plain && this.view.board)) this.act(acts[0]); else this.tap(k); return; }
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const list = [...this.cards.values()].filter((c) => c.el.tabIndex === 0 && this.byCard.has(c.id)).sort((a, b) => a.y > b.y + this.ch * 0.6 ? 1 : b.y > a.y + this.ch * 0.6 ? -1 : a.x - b.x); if (!list.length) return; const i = list.indexOf(k); list[(i + (e.key === 'ArrowRight' ? 1 : -1) + list.length) % list.length].el.focus(); e.preventDefault(); }
     if (e.key === 'Escape') this.menu();
   }

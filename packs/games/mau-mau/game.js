@@ -107,7 +107,7 @@ export default (kit) => {
     },
 
     /* Spielhilfe „Foul“: Eine falsche Karte kostet eine Strafkarte. */
-    foul(state, seat, ctx) { const c = drawCard(state, ctx); if (c) state.hands[seat].push(c); },
+    foul(state, seat, ctx) { const c = drawCard(state, ctx); if (c) { state.hands[seat].push(c); ctx.emit({ type: 'bonus', seat, sound: 'draw', text: { de: 'Strafkarte!', en: 'Penalty card!' } }); } },
 
     /* 5. Ist die Runde vorbei? Der Gewinner bekommt, was die anderen noch auf der Hand haben. */
     result(state) {
@@ -149,7 +149,7 @@ export default (kit) => {
       }
       return {
         phase: state.phase,
-        prompt,
+        prompt, ...(mine && state.drawn ? { plain: { de: 'Du hast gezogen. Leg eine Karte oder geh weiter', en: 'You have drawn. Play a card or pass' } } : null),
         tip,
         seats: state.hands.map((h, i) => ({ cards: h.length, badges: i === seat ? [] : h.length === 1 ? [{ text: { de: 'Mau', en: 'Mau' }, tone: 'red' }] : [{ text: { de: `${h.length} Karten`, en: `${h.length} cards` }, tone: 'muted' }] })),
         zones: [
