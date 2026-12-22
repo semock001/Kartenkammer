@@ -380,12 +380,14 @@ export default (kit) => {
   /* ---------------------------------------------------------------- */
   const LEVEL = { 90: 1, 60: 2, 30: 3, 0: 4 };
   /**
-   * heat, trust: wie streng Züge der anderen auf ihr Blatt schließen lassen · call: Gewicht
-   * eines starken Blatts nach einer Ansage · eye: Wert eines Auges in Punkten · exact: ab so
-   * vielen Karten wird genau gerechnet · prior: Gewicht der Faustregel bei knappen Fragen ·
+   * heat, trust: wie streng Züge der anderen auf ihr Blatt schließen lassen · claim,
+   * doubt: wie ernst eine Ansage zu nehmen ist (Spielraum in Augen, Rest an Zweifel) ·
+   * eye: Wert eines Auges in Punkten · prior: Gewicht der Faustregel bei knappen Fragen ·
    * fox: Mindestgewinn, bevor ein Fuchs in den Stich der Gegner darf
    */
-  const BELIEF = { heat: 5, trust: 1, call: 0.35, eye: 0.012, exact: 3, prior: 0.01, fox: 0.5 };
+  const BELIEF = { heat: 5, trust: 1, claim: 12, doubt: 0.1, eye: 0.012, prior: 0.01, fox: 0.5 };
+  /** Augen, die eine Ansage verspricht. */
+  const PROMISE = [121, 151, 181, 211, 240];
 
   /**
    * Baut aus einer Stichprobe die Welt am Rundenanfang auf und spielt den bisherigen
@@ -442,15 +444,6 @@ export default (kit) => {
     return fit * BELIEF.trust;
   }
 
-  /** Wer Re oder Kontra gesagt hat, hatte wohl auch das Blatt dazu. */
-  function strength(state, s) {
-    let v = 0;
-    const add = (card) => { const t = code(card); if (grp[t] === TRUMP) v += 1 + (pow[t] >= 70 ? 0.7 : 0); else if (EYE[t] === 11) v += 1; };
-    state.hands[s].forEach(add);
-    for (const x of state.log) if (x.seat === s) add(x.card);
-    return v;
-  }
-
   const pool = Array.from({ length: 1200 }, slotOf);
   const heavy = new Float64Array(1200);
 
@@ -462,8 +455,20 @@ export default (kit) => {
     for (let i = 0; i < tries; i++) {
       const state = sample();
       let fit = build(state, me, tries > keep, null, 0);
-      if (tries > keep) for (let s = 0; s < 4; s++) if (s !== me && state.said[s]) fit += BELIEF.call * strength(state, s);
       save(pool[i]);
+      if (tries > keep) {
+        // Wer ansagt, glaubt daran: Verteilungen, in denen die Ansage scheitern würde, zählen weniger.
+        let re = -1; let ko = -1;
+        for (let s = 0; s < 4; s++) {
+          if (s === me || !state.said[s]) continue;
+          if (state.said[s] === 're') re = Math.max(re, state.last[s]); else ko = Math.max(ko, state.last[s]);
+        }
+        if (re >= 0 || ko >= 0) {
+          finishGame();
+          if (re >= 0) fit += Math.log(BELIEF.doubt + 1 / (1 + Math.exp((PROMISE[re] - eyesRe) / BELIEF.claim)));
+          if (ko >= 0) fit += Math.log(BELIEF.doubt + 1 / (1 + Math.exp((PROMISE[ko] - eyesKo) / BELIEF.claim)));
+        }
+      }
       states.push(i); fits.push(fit);
       if (fit > top) top = fit;
       if (i >= 20 && Date.now() > until) break;
@@ -487,6 +492,8 @@ export default (kit) => {
   /* Endspiel: die letzten Karten genau ausrechnen                      */
   /* ---------------------------------------------------------------- */
   let endRe = -1; let endKo = -1;
+  /** Ab so vielen offenen Karten (alle Hände zusammen) wird genau gerechnet. */
+  const EXACT = 14;
   /** Bester Ausgang für Re, wenn alle vier die Karten kennen (Alpha-Beta). */
   function solve(alpha, beta) {
     if (nr === size) return points(eyesRe, eyesKo, tricksRe, tricksKo, bonus, solo >= 0, endRe, endKo) + (eyesRe - 120) * BELIEF.eye;
@@ -528,6 +535,59 @@ export default (kit) => {
     return party[me] * v * (solo === me ? 3 : 1);
   }
 
+  /**
+   * Steht schon fest, wem der Stich gehört, gelten Grundsätze, die keine Stichprobe umwirft:
+   * Einen fetten Stich der Gegner nimmt man mit der billigsten Karte, die reicht. Einem Gegner
+   * schenkt man keine Vollen, dem Partner gibt man sie. Und von zwei Karten, die dasselbe
+   * bewirken, behält man die bessere. Liefert die Blätter, die in Frage kommen.
+   * share: Chance, dass der Führende im Stich mein Partner ist (zählt, solange es offen ist).
+   */
+  function sensible(me, list, share) {
+    if (tn === 0 || pending >= 0 || list.length < 2) return list;
+    const last = tn === 3;
+    let holder = rel[me * 4 + ((leader + best) & 3)];
+    // Unbekannt, aber eher Gegner: wie einen Gegner behandeln
+    if (holder === 0 && last && (share < 0.5 || (share < 0.75 && pot >= 14 && list.some((o) => beats(o.t, trick[best]))))) holder = -1;
+    let foes = 0;
+    for (let i = 1; i <= 3 - tn; i++) if (rel[me * 4 + ((me + i) & 3)] === -1) foes++;
+    const wins = (o) => beats(o.t, trick[best]);
+    const full = (o) => EYE[o.t] >= 10;
+    const court = (o) => grp[o.t] === TRUMP && pow[o.t] >= 70; // Damen, Dullen, Schweinchen
+    const fox = (o) => foxes && o.t === DA && pow[DA] < 60;
+    /** Streicht b, wenn eine schwächere Karte derselben Gruppe bei den Augen mindestens so gut passt. */
+    const thrift = (taking, fits) => {
+      list = list.filter((b) => wins(b) !== taking || (b.t === CQ && normal && !pub[me]) || !list.some((a) => wins(a) === taking && grp[a.t] === grp[b.t] && pow[a.t] < pow[b.t] && fits(EYE[a.t], EYE[b.t])));
+    };
+    if (last) thrift(true, (a, b) => a >= b);
+
+    if (holder === -1 && foes === 3 - tn) {
+      const taking = last ? list.filter(wins) : [];
+      let own = false; // Fuchs der eigenen Seite im Stich
+      if (foxes) for (let i = 0; i < tn; i++) if (trick[i] === DA && rel[me * 4 + ((leader + i) & 3)] === 1) own = true;
+      if (taking.length) {
+        const low = Math.min(...taking.map((o) => pow[o.t]));
+        const cheap = taking.some((o) => !court(o)) ? taking.filter((o) => !court(o)) : taking.filter((o) => pow[o.t] === low);
+        const dear = grp[cheap[0].t] === TRUMP && pow[cheap[0].t] >= 80; // nur mit der Dulle zu haben
+        if (own || pot >= (dear ? 14 : 12)) return cheap;
+        list = list.filter((o) => !wins(o) || cheap.includes(o));
+      }
+      thrift(false, (a, b) => a <= b);
+      // Keine Volle, solange etwas Kleines geht; beim Bedienen von Trumpf zählen dazu auch Herz- und Karo-Dame
+      const small = list.filter((o) => !wins(o) && !full(o) && (!court(o) || pow[o.t] < 72));
+      list = list.filter((o) => wins(o) || !full(o) || !small.some((a) => !court(a) || grp[a.t] === grp[o.t]));
+      // Den Fuchs erst recht nicht, außer es bliebe nur die Dulle
+      if (list.some((o) => !fox(o) && (grp[o.t] !== TRUMP || pow[o.t] < 80))) list = list.filter((o) => !fox(o) || wins(o));
+    } else if (holder === 1 && last) {
+      if (list.some(fox)) return list.filter(fox);
+      // Den Partner nur überstechen, wenn damit eine Volle nach Hause kommt
+      const under = list.filter((o) => !wins(o) || (full(o) && !court(o)));
+      if (under.length) list = under;
+      thrift(false, (a, b) => a >= b);
+      if (list.some((o) => EYE[o.t] === 10 && !court(o))) list = list.filter((o) => full(o) && !court(o));
+    }
+    return list;
+  }
+
   /** Spielt jede erlaubte Karte in allen Verteilungen aus. */
   function explore(me, worlds, calls, until) {
     const re = callOf(calls, 're');
@@ -537,9 +597,16 @@ export default (kit) => {
     let list = Array.from(options.subarray(0, n), (t, i) => ({ t, sum: 0, w: 0, hint: n > 1 ? marks[i] : 0, ends: [] }));
     // Ein Fuchs im Stich der Gegner muss sich deutlich lohnen, nicht nur im Mittel der Stichproben
     const risky = foxes && tn > 0 && rel[me * 4 + ((leader + best) & 3)] === -1 && !beats(DA, trick[best]);
-    const cut = Math.max(12, worlds.length / 4 | 0);
-    const exact = size - nr <= BELIEF.exact && pending < 0;
+    const open_ = size * 4 - nr * 4 - tn;
+    const exact = open_ <= EXACT && pending < 0;
+    const holder = (leader + best) & 3;
+    let mates = 0; let all = 0;
+    for (const i of worlds) { all += heavy[i]; if (pool[i].i[holder] === party[me]) mates += heavy[i]; }
+    const calm = sensible(me, list, mates / all);
+    if (open_ > 12) list = calm; // in den letzten drei Stichen darf die genaue Rechnung widersprechen
     endRe = re; endKo = ko;
+    if (exact && open_ > 12) worlds = worlds.slice(0, 250);
+    const cut = Math.max(12, worlds.length / 4 | 0);
     for (let i = 0; i < worlds.length; i++) {
       const slot = pool[worlds[i]];
       const w = heavy[worlds[i]];
@@ -565,7 +632,11 @@ export default (kit) => {
     }
     // Bei fast gleichem Ergebnis entscheidet die Faustregel, nicht der Zufall der Stichprobe
     const score = (o) => o.sum / o.w + BELIEF.prior * o.hint - (risky && o.t === DA ? BELIEF.fox : 0);
-    return list.sort((a, b) => score(b) - score(a));
+    list.sort((a, b) => score(b) - score(a));
+    // Gegen die Grundsätze nur mit deutlichem Vorteil
+    const plain = list.findIndex((o) => calm.includes(o));
+    if (plain > 0 && score(list[0]) - score(list[plain]) < 0.5) list.unshift(...list.splice(plain, 1));
+    return list;
   }
 
   /** Was brächte die nächste Ansage im Mittel, wenn ich danach so weiterspiele? */
@@ -581,6 +652,22 @@ export default (kit) => {
       sum += w * f * (after - before); all += w;
     }
     return sum / all;
+  }
+
+  /**
+   * Gegen eine Absage der anderen Seite sagt man nur an, wenn schon etwas dafür spricht:
+   * die Hälfte der nötigen Augen liegt bei mir und bekannten Partnern, oder das Restblatt
+   * hat drei der höchsten Trümpfe.
+   */
+  function backed(state, me, action) {
+    const theirs = action === 're' ? state.calls.kontra : action === 'kontra' ? state.calls.re : null;
+    if (!theirs || theirs.level < 1) return true;
+    load(pool[0]);
+    let eyes = 0; let high = 0;
+    for (let s = 0; s < 4; s++) if (rel[me * 4 + s] === 1) eyes += state.eyes[s];
+    for (let t = 0; t < 24; t++) if (grp[t] === TRUMP && pow[t] >= 72) high += has[me * 24 + t];
+    if (theirs.level === 4) return eyes > 0;
+    return eyes >= LIMIT[theirs.level] / 2 || (theirs.level === 1 && high >= 3);
   }
 
   /** Mittlere Punkte in der Vorbehaltsrunde für ein Solo (oder das Normalspiel mit mode = null). */
@@ -646,7 +733,8 @@ export default (kit) => {
       const found = explore(seat, worlds, state.calls, until);
       if (call && found[0].ends.length) {
         const what = call.id.slice(6);
-        const gain = callGain(found[0].ends, seat, state.calls, what);
+        let gain = callGain(found[0].ends, seat, state.calls, what);
+        if (!backed(state, seat, what)) gain = Math.min(gain, 0);
         const left = state.hands[seat].length;
         const last = state.game.type === 'hochzeit' ? left <= state.size - 1 - (state.game.clarified - 1) - (LEVEL[what] || 0) : left <= state.size - 1 - (LEVEL[what] || 0);
         if (gain > (last ? skill.call : skill.call + 0.9)) return call.id;
