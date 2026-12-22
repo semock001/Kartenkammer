@@ -19,6 +19,8 @@ export default (kit) => {
       const can = new Set(legal.map((a) => a.id));
       if (state.phase === 'draw') return can.has('ablage') && wantsOpen(T, state, seat, level) ? 'ablage' : 'stapel';
 
+      if (state.phase === 'klopfen') return wantsKnock(T, state, seat, level) ? 'klopfen' : 'lassen';
+
       const key = JSON.stringify([seat, level, state.turns, state.must, state.hands[seat], state.melds, state.pile.length, state.known, state.rules]);
       if (key !== last.key) last = { key, goal: plan(T, state, seat, level) };
       return step(state, seat, last.goal, can, game);
@@ -132,6 +134,18 @@ export default (kit) => {
     const now = rate(T, hand, state, seat, eye);
     const then = Math.min(...hand.map((c) => rate(T, all.filter((x) => x !== c), state, seat, eye).v));
     return then < now.v - now.gain * 3 - 1;                                          // sonst lieber der Stapel: Dort liegen auch Joker
+  }
+
+  /** Klopfen bringt die offene Karte und eine unbekannte dazu. Lohnt sich das? */
+  function wantsKnock(T, state, seat, level) {
+    const card = state.pile.at(-1); const hand = state.hands[seat]; const near = danger(state, seat);
+    const mood = kit.makeRng(state.turns * 4327 + seat * 29 + 11);
+    if (mood() < [0, 0.6, 0.25, 0][level]) return false;
+    if (T.isJoker(card)) return near > 1;
+    if (level < 3) return near > 3 && hand.length > 3 && !!T.solve([...hand, card], T.BEST)?.cards.includes(card);
+    const eye = watch(T, state, seat); let penalty = 0;
+    for (const f in eye.left) penalty += eye.left[f] * (f === 'X' ? -12 : T.cost(`${f}.9`)) / eye.total;
+    return rate(T, [...hand, card], state, seat, eye).v + penalty < rate(T, hand, state, seat, eye).v - 1;
   }
 
   function discard(T, state, seat, level, mood) {

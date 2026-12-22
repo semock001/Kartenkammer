@@ -858,6 +858,19 @@
      }
     },
     {
+     "id": "klopfen",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Klopfen",
+      "en": "Knocking"
+     },
+     "help": {
+      "de": "Will der Nächste die offene Karte nicht, dürfen die anderen klopfen. Wer klopft, bekommt sie und dazu eine Strafkarte vom Stapel. Ab drei Spielern.",
+      "en": "If the next player does not want the open card, the others may knock. Whoever knocks gets it plus one penalty card from the stock. For three or more players."
+     }
+    },
+    {
      "id": "hand",
      "type": "toggle",
      "default": true,

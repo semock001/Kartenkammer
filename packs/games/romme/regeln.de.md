@@ -45,4 +45,8 @@ Wer Schluss macht, bekommt die Handkarten aller anderen als Punkte, und jeder vo
 - Zwei Karten, denen in der Mitte eine fehlt, sind schwächer als zwei Nachbarn.
 - Hat jemand nur noch wenige Karten, behalte keinen Joker auf der Hand.
 
-Punktgrenze, freie Ablage, Jokertausch und Hand-Rommé stellst du vor dem Spiel ein.
+## Hausregel Klopfen
+
+Zum Einschalten: Will der Nächste die offene Karte nicht, dürfen die anderen klopfen. Wer in Spielrichtung zuerst kommt, erhält sie und dazu eine **Strafkarte** vom Stapel. Gefragt wirst du nur, wenn dir die Karte sofort nützt.
+
+Punktgrenze, freie Ablage, Jokertausch, Klopfen und Hand-Rommé stellst du vor dem Spiel ein.

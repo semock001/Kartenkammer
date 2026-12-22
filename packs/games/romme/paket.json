@@ -25,6 +25,16 @@
       "help": { "de": "Du darfst die offene Karte auch dann nehmen, wenn du noch nichts ausgelegt hast und sie nicht sofort brauchst.", "en": "You may take the open card even if you have nothing on the table yet and do not use it right away." } },
     { "id": "tausch", "type": "toggle", "default": true, "label": { "de": "Joker tauschen", "en": "Swap jokers" },
       "help": { "de": "Wer die echte Karte hat, darf damit einen ausgelegten Joker auf die Hand holen.", "en": "If you hold the real card, you may trade it for a joker on the table." } },
+    {
+      "id": "klopfen",
+      "type": "toggle",
+      "default": false,
+      "label": { "de": "Klopfen", "en": "Knocking" },
+      "help": {
+        "de": "Will der Nächste die offene Karte nicht, dürfen die anderen klopfen. Wer klopft, bekommt sie und dazu eine Strafkarte vom Stapel. Ab drei Spielern.",
+        "en": "If the next player does not want the open card, the others may knock. Whoever knocks gets it plus one penalty card from the stock. For three or more players."
+      }
+    },
     { "id": "hand", "type": "toggle", "default": true, "label": { "de": "Hand-Rommé doppelt", "en": "Hand rummy doubles" },
       "help": { "de": "Wer alle Karten in einem einzigen Zug loswird, ohne vorher ausgelegt zu haben, bekommt das Doppelte.", "en": "Going out in a single turn, with nothing laid down before, scores double." } }
   ],

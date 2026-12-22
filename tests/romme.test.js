@@ -71,7 +71,7 @@ test('Paket: Beschreibung stimmt, 110 Karten', async () => {
   for (const lang of ['de', 'en']) {
     const text = await readFile(new URL(`../packs/games/romme/${manifest.rules[lang]}`, import.meta.url), 'utf8');
     const words = text.split(/\s+/).filter(Boolean).length;
-    assert.ok(words >= 250 && words <= 500, `${lang}: ${words} Wörter`);
+    assert.ok(words >= 250 && words <= 550, `${lang}: ${words} Wörter`);
     assert.ok(!/ [–—] /.test(text), 'keine Gedankenstriche');
   }
 });
@@ -387,6 +387,41 @@ test('Offene Karte: frei nach der Auslage oder mit der Hausregel, aber nicht gle
   assert.equal(t.state.winner, 0);
 });
 
+test('Klopfen: nur mit der Hausregel, nur wenn der Nächste nicht will, mit Strafkarte', () => {
+  const lage = { hands: ['C3 D9 HK', 'S7 S8 DK', 'H9 C9 D2 SK', 'S5 S4 CQ'], pile: 'S6', stock: 'C5 C8' };   // Sitz 3 hat abgelegt
+  const ohne = setup(lage); ohne.act(0, 'stapel');
+  assert.equal(ohne.state.phase, 'play');
+
+  const t = setup({ ...lage, options: { klopfen: true } }); t.state.from = 3;
+  t.act(0, 'stapel');
+  assert.equal(t.state.phase, 'klopfen');
+  assert.deepEqual(t.turns(), [1], 'Sitz 2 kann nichts damit anfangen, Sitz 3 hat die Karte selbst abgelegt');
+  assert.deepEqual(verbs(t, 1), ['klopfen', 'lassen', 'sortieren']);
+  assert.deepEqual(verbs(t, 0), ['sortieren']);
+  assert.match(t.view(1).prompt.de, /Pik-6.*klopfen/); assert.match(t.view(0).prompt.de, /Klopft/);
+  t.act(1, 'klopfen');
+  assert.equal(faces(t.state.hands[1]), 'S7 S8 DK S6 C5', 'offene Karte und Strafkarte');
+  assert.equal(faces(t.state.hands[0]), 'C3 D9 HK C8', 'danach zieht, wer dran ist');
+  assert.deepEqual([t.state.phase, t.state.turn, t.state.pile.length], ['play', 0, 0]);
+  assert.equal(faces(t.state.known[1]), 'S6', 'die Strafkarte bleibt geheim');
+  complete(t.state);
+
+  const nein = setup({ ...lage, options: { klopfen: true } }); nein.state.from = 3; nein.act(0, 'stapel'); nein.act(1, 'lassen');
+  assert.equal(faces(nein.state.hands[0]), 'C3 D9 HK C5'); assert.equal(faces(nein.state.pile), 'S6');
+});
+
+test('Klopfen mehrere, bekommt die Karte der Erste in Spielrichtung; Vorrang hat, wer dran ist', () => {
+  const lage = { hands: ['C3 D9 HK', 'H6 C6 DK', 'S7 S8 D2', 'S5 S4 CQ'], pile: 'S6', stock: 'C5 C8', options: { klopfen: true, ablage: true } };
+  const t = setup(lage); t.act(0, 'stapel');
+  assert.deepEqual(t.turns(), [1, 2, 3]);
+  t.act(3, 'klopfen'); t.act(2, 'klopfen'); assert.equal(t.state.phase, 'klopfen'); t.act(1, 'lassen');
+  assert.ok(faces(t.state.hands[2]).includes('S6')); assert.equal(t.state.hands[3].length, 3);
+  const v = setup(lage); v.act(0, 'ablage');
+  assert.equal(v.state.phase, 'play', 'nimmt er sie selbst, wird niemand gefragt');
+  const zwei = setup({ hands: ['C3 D9', 'S7 S8'], pile: 'S6', options: { klopfen: true } }); zwei.state.from = 1; zwei.act(0, 'stapel');
+  assert.equal(zwei.state.phase, 'play', 'zu zweit gibt es niemanden zum Klopfen');
+});
+
 test('Stapel leer: Ablage mischen, beim dritten Mal ist die Runde vorbei', () => {
   const t = setup({ hands: ['HK D4', 'C3 C5'], pile: 'C6 C7 C8 C9' });
   const s = t.state;
@@ -454,7 +489,7 @@ test('Ansicht: Auswahl, neue Karte und Sortierung der anderen bleiben geheim', (
 test('determinize: Ansicht bleibt gleich, Bekanntes bleibt liegen, Geheimes wechselt', () => {
   const rng = makeRng(4);
   for (const players of [2, 4, 6]) {
-    const t = new Table({ game, manifest, players, rounds: 1, seed: players, options: { ablage: true } });
+    const t = new Table({ game, manifest, players, rounds: 1, seed: players, options: { ablage: true, klopfen: players > 2 } });
     let moved = 0;
     for (let n = 0; n < 160 && !t.roundOver; n++) {
       t.act(t.turns()[0], think(t, t.turns()[0], brain, 2, rng));
@@ -483,7 +518,7 @@ test('Zufällige Runden mit allen Hausregeln', () => {
 test('KI: Partien auf allen Stufen, mit allen Hausregeln und Spielerzahlen', () => {
   const rng = makeRng(9); let n = 0;
   for (const erst of [0, 30, 40]) for (const ablage of [false, true]) for (const tausch of [false, true]) {
-    const players = 2 + n % 5; const options = { erst, ablage, tausch, hand: n % 2 === 0 };
+    const players = 2 + n % 5; const options = { erst, ablage, tausch, klopfen: n % 3 !== 0, hand: n % 2 === 0 };
     const t = new Table({ game, manifest, players, options, rounds: 2, seed: 100 + n });
     let turns = 0;
     while (!t.over) {

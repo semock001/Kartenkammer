@@ -45,4 +45,8 @@ Whoever goes out scores what everyone else still holds, and each of them loses t
 - Two cards with a gap between them are weaker than two neighbours.
 - When someone is down to a few cards, do not hold on to a joker.
 
-You can set the point minimum, the open discard pile, joker swaps and hand rummy before the game.
+## House rule: knocking
+
+Optional: if the next player does not want the open card, the others may knock. The first in playing order gets it, plus one **penalty card** from the stock. You are only asked if the card helps you right away.
+
+You can set the point minimum, the open discard pile, joker swaps, knocking and hand rummy before the game.

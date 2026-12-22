@@ -2,6 +2,8 @@
  * Rommé mit 110 Karten.
  *
  * state.phase:  draw (ziehen) → play (auslegen, anlegen, abwerfen) → draw … → end
+ *               Mit der Hausregel „Klopfen“ kommt nach dem Griff zum Stapel klopfen dazwischen: Die
+ *               Sitze in state.ask dürfen die offene Karte haben, gegen eine Strafkarte.
  * state.melds:  Auslagen. Reihe: { id, kind: 'run', suit, from, cards }, der Platz einer Karte
  *               ergibt sich aus from + Index (Ass ist 1 oder 14). Satz: { id, kind: 'set', rank, cards }.
  * state.known:  offen aufgenommene Karten, die noch auf der Hand sind. Die kennt jeder.
@@ -259,6 +261,29 @@ export default (kit) => {
     if (state.steps > BRAKE) finish(state, null, ctx);
   }
 
+  /** Für wen macht die Karte einen Satz oder eine Reihe fertig? Nur der wird gefragt, ob er klopfen will. */
+  function useful(state, seat, card) {
+    if (isJoker(card)) return true;
+    if (state.out[seat] && state.melds.some((m) => extend(m, [card]) || (state.rules.swap && swap(m, card)))) return true;
+    return !!plan([...state.hands[seat], card], BEST)?.cards.includes(card);
+  }
+  /** Alle außer dem, der dran ist, und dem, der die Karte abgelegt hat, in Spielrichtung. */
+  function knockers(state) {
+    const card = state.pile.at(-1); const n = state.hands.length;
+    if (!state.rules.knock || !card || state.stock.length < 2) return [];
+    return state.hands.map((_, i) => (state.turn + i) % n).slice(1).filter((i) => i !== state.from && useful(state, i, card));
+  }
+  function drawCard(state) { state.fresh = state.stock.pop(); state.hands[state.turn].push(state.fresh); state.phase = 'play'; }
+  /** Alle haben geantwortet: Der Erste in Spielrichtung bekommt die Karte und eine Strafkarte, dann zieht, wer dran ist. */
+  function settleKnock(state, ctx) {
+    const n = state.hands.length; const seat = state.heard.slice().sort((a, b) => ((a - state.turn + n) % n) - ((b - state.turn + n) % n))[0];
+    if (seat !== undefined) {
+      const card = state.pile.pop(); state.hands[seat].push(card, state.stock.pop()); state.known[seat].push(card);
+      ctx.emit({ type: 'say', seat, text: { de: 'Klopf, klopf! Die nehme ich', en: 'Knock, knock! That one is mine' } });
+    }
+    state.heard = []; drawCard(state);
+  }
+
   const suitOrder = (c) => 'CHSD'.indexOf(c[0]);
   const bySuit = (a, b) => isJoker(a) - isJoker(b) || suitOrder(a) - suitOrder(b) || pos(a) - pos(b) || (a < b ? -1 : 1);
   const byRank = (a, b) => isJoker(a) - isJoker(b) || pos(a) - pos(b) || suitOrder(a) - suitOrder(b) || (a < b ? -1 : 1);
@@ -283,12 +308,14 @@ export default (kit) => {
     setup(ctx) {
       const deck = kit.shuffle(kit.buildDeck(ctx.manifest.deck), ctx.rng);
       const hands = Array.from({ length: ctx.players }, () => deck.splice(0, 13));
-      const { erst, ablage, tausch, hand } = ctx.options;
+      const { erst, ablage, tausch, klopfen, hand } = ctx.options;
       const sort = ctx.carry?.sort?.length === ctx.players ? ctx.carry.sort : hands.map(() => 0);
       ctx.emit({ type: 'deal' });
       return {
         phase: 'draw', turn: (ctx.dealer + 1) % ctx.players, hands, stock: deck, pile: [deck.pop()], melds: [],
-        rules: { first: erst, free: ablage, swap: tausch, grand: hand },
+        rules: { first: erst, free: ablage, swap: tausch, knock: klopfen, grand: hand },
+        from: null,                               // wer die offene Karte abgelegt hat
+        ask: [], heard: [],                       // wer noch gefragt wird, ob er klopft, und wer es getan hat
         out: hands.map(() => false),              // wer schon ausgelegt hat
         known: hands.map(() => []), sort: sort.slice(),
         pick: [],                                 // gewählte Handkarten des Sitzes am Zug, in Tippreihenfolge
@@ -300,11 +327,17 @@ export default (kit) => {
       };
     },
 
-    turn: (state) => (state.phase === 'end' ? null : state.turn),
+    turn: (state) => (state.phase === 'end' ? null : state.phase === 'klopfen' ? state.ask : state.turn),
 
     legal(state, seat) {
       if (state.phase === 'end') return [];
       const sorting = { id: 'sortieren', label: { de: 'Sortieren', en: 'Sort' }, tone: 'muted', quiet: true };   // Kombis, Farbe, Wert
+      if (state.phase === 'klopfen') {
+        return state.ask.includes(seat) ? [
+          { id: 'klopfen', card: state.pile.at(-1), label: { de: 'Klopfen', en: 'Knock' }, tone: 'gold', pace: 0.8 },
+          { id: 'lassen', label: { de: 'Liegen lassen', en: 'Leave it' }, tone: 'muted', pace: 0.4 }, sorting,
+        ] : [sorting];
+      }
       if (seat !== state.turn) return [sorting];
       const hand = state.hands[seat]; const { pick } = state;
       const actions = hand.map((card) => ({ id: `wahl:${card}`, card, selected: pick.includes(card) }));
@@ -349,8 +382,13 @@ export default (kit) => {
       if (verb === 'leeren') { state.pick = []; return; }
       if (verb === 'fertige') { state.pick = ready(state, seat).cards.slice(); return; }
       if (verb === 'stapel') {
-        state.fresh = state.stock.pop(); hand.push(state.fresh);
-        state.phase = 'play';
+        state.ask = knockers(state); state.heard = [];
+        if (state.ask.length) state.phase = 'klopfen'; else drawCard(state);
+        return;
+      }
+      if (verb === 'klopfen' || verb === 'lassen') {
+        state.ask = state.ask.filter((s) => s !== seat); if (verb === 'klopfen') state.heard.push(seat);
+        if (!state.ask.length) settleKnock(state, ctx);
         return;
       }
       if (verb === 'ablage') {
@@ -383,7 +421,7 @@ export default (kit) => {
         Object.assign(meld, trade.meld);
         hand.push(trade.joker); state.known[seat].push(trade.joker); state.fresh = trade.joker;
         ctx.emit({ type: 'say', seat, text: { de: 'Den Joker nehme ich!', en: 'I will take that joker!' } });
-      } else if (verb === 'abwerfen') state.pile.push(gone[0]);
+      } else if (verb === 'abwerfen') { state.pile.push(gone[0]); state.from = seat; }
       if (verb === 'an' || verb === 'tausch') state.fresher = false;
       state.hands[seat] = drop(hand, gone);
       state.known[seat] = drop(state.known[seat], gone);
@@ -423,7 +461,8 @@ export default (kit) => {
 
     view(state, seat) {
       const { phase } = state; const over = phase === 'end';
-      const mine = !over && seat === state.turn;
+      const asked = phase === 'klopfen' && state.ask.includes(seat);
+      const mine = !over && (phase === 'klopfen' ? asked : seat === state.turn);
       const me = seat >= 0 ? state.hands[seat] : null;
       const many = state.hands.length > 3;                                          // schmale Schilder: kurz fassen
       const facts = [];
@@ -450,7 +489,7 @@ export default (kit) => {
       return {
         phase, prompt: prompt(state, seat), tip: mine ? tip(state, seat) : null, seats, facts,
         zones: [
-          ...state.hands.map((h, i) => ({ id: `hand${i}`, kind: 'hand', owner: i, cards: i === seat || over ? sorted(state, i, i === seat ? state.sort[i] : 0, mine ? state.fresh : null).map((c) => show(c)) : hide(h.length, `h${i}-`) })),
+          ...state.hands.map((h, i) => ({ id: `hand${i}`, kind: 'hand', owner: i, cards: i === seat || over ? sorted(state, i, i === seat ? state.sort[i] : 0, mine && !asked ? state.fresh : null).map((c) => show(c)) : hide(h.length, `h${i}-`) })),
           { id: 'stock', kind: 'stack', label: { de: 'Stapel', en: 'Stock' }, cards: state.stock.length ? hide(1, 'stock') : [], count: state.stock.length },
           { id: 'pile', kind: 'stack', label: { de: 'Ablage', en: 'Discards' }, cards: state.pile.slice(-2).map((c) => show(c)) },
           ...state.melds.map((m) => ({ id: m.id, kind: 'row', cards: inMeld(m) })),
@@ -486,6 +525,10 @@ export default (kit) => {
   function prompt(state, seat) {
     const { phase, turn, pick, must } = state;
     if (phase === 'end') return { de: 'Runde beendet', en: 'Round over' };
+    if (phase === 'klopfen') {
+      const name = cardName(state.pile.at(-1));
+      return state.ask.includes(seat) ? { de: `${name.de}: Willst du klopfen?`, en: `${name.en}: do you want to knock?` } : { de: 'Klopft noch jemand?', en: 'Will anyone knock?' };
+    }
     if (seat !== turn) return { de: `{s${turn}} ist dran`, en: `{s${turn}} is up` };
     if (phase === 'draw') return open(state, seat) ? { de: 'Zieh: Stapel oder offene Karte?', en: 'Draw: stock or open card?' } : { de: 'Du bist dran: Zieh eine Karte', en: 'Your turn: draw a card' };
     const min = need(state, seat);
@@ -506,6 +549,7 @@ export default (kit) => {
   /** Einsteigerhilfe: ein Satz zur Lage. Kurz genug für zwei Zeilen auf kleinen Handys. */
   function tip(state, seat) {
     const { pick } = state; const out = state.out[seat]; const min = state.rules.first;
+    if (state.phase === 'klopfen') return { de: 'Die Karte passt zu deinen. Klopfst du, bekommst du sie und dazu eine Strafkarte vom Stapel.', en: 'This card fits yours. Knock and you get it, plus one penalty card from the stock.' };
     if (state.phase === 'draw') {
       if (!out && !state.rules.free && open(state, seat)) return { de: 'Die offene Karte darfst du jetzt nehmen, weil du damit gleich auslegen kannst.', en: 'You may take the open card now because it lets you lay down at once.' };
       if (out) return { de: 'Nimm die offene Karte, wenn sie gleich auf den Tisch kann oder eine Lücke schließt.', en: 'Take the open card if it can go down at once or closes a gap.' };
@@ -525,6 +569,8 @@ export default (kit) => {
   function explain(state, seat, actionId) {
     const [verb, card] = actionId.split(':');
     const hand = state.hands[seat];
+    if (verb === 'klopfen') return { de: 'sie ist mehr wert, als die Strafkarte kostet', en: 'it is worth more than the penalty card costs' };
+    if (verb === 'lassen') return { de: 'die Strafkarte wiegt schwerer', en: 'the penalty card weighs more' };
     if (verb === 'stapel') return open(state, seat) ? { de: 'die offene Karte hilft dir gerade nicht', en: 'the open card does not help you now' } : { de: 'die offene Karte ist noch tabu', en: 'the open card is off limits for now' };
     if (verb === 'ablage') return state.out[seat] || state.rules.free ? { de: 'sie passt zu deinen Karten', en: 'it fits your cards' } : { de: 'damit kannst du sofort auslegen', en: 'it lets you lay down at once' };
     if (verb === 'fertige') { const p = ready(state, seat); return p.cards.length >= hand.length - 1 ? { de: 'damit machst du Schluss', en: 'that lets you go out' } : { de: `damit gehen ${p.cards.length} Karten auf den Tisch`, en: `that puts ${p.cards.length} cards on the table` }; }
