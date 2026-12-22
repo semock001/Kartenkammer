@@ -76,3 +76,13 @@ test('Abweichende Regeln: nur, was nicht auf der Vorgabe steht', () => {
   const m = packs.hearts.manifest; assert.deepEqual(deviations(m, {}), []); const d = deviations(m, { ziel: 50, karobube: true }); assert.deepEqual(d.map((x) => x.id), ['ziel', 'karobube']); assert.equal(d[0].value.de, '50 Punkten'); assert.equal(d[1].value.de, 'an');
   assert.equal(deviations(packs.doppelkopf.manifest, { neunen: false })[0].off, true);
 });
+
+test('Foul bei Doppelkopf: die Partei verliert, vor geklärter Hochzeit zahlt der Fehler allein', () => {
+  const seen = { pair: 0, alone: 0, five: 0 };
+  for (let seed = 1; seed < 160 && !(seen.pair && seen.alone && seen.five); seed++) for (const players of [4, 5]) {
+    const t = table('doppelkopf', 'faul', { players, seed }); const x = untilTry(t, makeRng(seed + 1)); if (!x || t.round > 1) continue; const inner = t.state.inner || t.state; const unclear = inner.game.type === 'hochzeit' && !inner.game.clarified;
+    t.attempt(x.seat, x.id); assert.ok(t.roundOver); const { points: p, winners, title } = t.result; assert.equal(p.reduce((a, b) => a + b), 0, `Seed ${seed}: ${p}`); assert.ok(p[x.seat] < 0); assert.ok(!winners.includes(x.seat)); assert.match(title.de, /^Foul/); for (const w of winners) assert.ok(p[w] > 0);
+    if (players === 5) seen.five++; if (unclear) { seen.alone++; assert.equal(winners.length, 3); assert.equal(p[x.seat], -6); } else if (winners.length === 2) { seen.pair++; assert.equal(p.filter((n) => n === p[x.seat]).length, 2, 'der Partner verliert mit'); }
+  }
+  assert.ok(seen.pair && seen.alone && seen.five, JSON.stringify(seen));
+});

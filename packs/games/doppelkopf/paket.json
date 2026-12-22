@@ -20,6 +20,7 @@
   "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
   "rounds": { "default": 1, "choices": [1, 2, 3, 6], "perPlayer": true },
   "unit": { "de": "Punkte", "en": "points" },
+  "foul": { "text": { "de": "Wer eine falsche Karte spielt, verliert das Spiel sofort für seine Partei.", "en": "Playing a wrong card loses the game for your side at once." } },
   "options": [
     {
       "id": "neunen", "type": "toggle", "default": true, "group": { "de": "Karten und Trumpf", "en": "Cards and trumps" },

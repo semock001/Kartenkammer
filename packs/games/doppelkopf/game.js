@@ -375,6 +375,22 @@ export default (kit) => {
     return { eyes: by(state.eyes), tricks: by(state.tricks), calls: state.calls, bonus, solo: soloist(state), bock: state.bock > 0, verdoppeln: state.opt.verdoppeln, feigheit: state.opt.feigheit };
   }
 
+  /**
+   * Falsche Karte bei der Spielhilfe „Foul“: Die Partei verliert sofort, einen Punkt zusätzlich gibt es für das Foul.
+   * Stehen die Parteien noch nicht fest (Hochzeit vor dem Klärungsstich), zahlt der Fehler allein wie ein Alleinspieler.
+   */
+  function fouled(state, r) {
+    const open = SEATS.some((s) => !partyOf(state, s)); const side = open ? 're' : partyOf(state, state.foul); const winner = other(side);
+    const items = [{ party: winner, value: 1, label: { de: 'Gewonnen', en: 'Game won' } }, { party: winner, value: 1, label: { de: `{s${state.foul}}: falsche Karte gespielt`, en: `{s${state.foul}}: played a wrong card` } }];
+    let value = 2;
+    for (const p of ['re', 'kontra']) {
+      if (!r.calls[p] || open) continue;
+      value = r.verdoppeln ? value * 2 : value + 2;
+      items.push({ party: winner, value: 2, ...(r.verdoppeln ? { times: 2 } : null), label: { de: `${PARTY[p].de} angesagt`, en: `${PARTY[p].en} announced` } });
+    }
+    return { winner, items, side: winner, value, coward: null, open };
+  }
+
   /** Meldet Sonderpunkte, sobald der Tisch weiß, dass sie zählen. */
   const BONUS_CALL = {
     fuchs: { de: 'Fuchs gefangen!', en: 'Fox caught!' }, doppelkopf: { de: 'Doppelkopf!', en: 'Doppelkopf!' }, karlchen: { de: 'Karlchen!', en: 'Charlie!' },
@@ -863,25 +879,33 @@ export default (kit) => {
       }
     },
 
+    /** Falsche Karte bei der Spielhilfe „Foul“. */
+    foul(state, seat) { if (state.phase === 'play') { state.foul = seat; state.phase = 'end'; } },
+
     result(state) {
       if (state.phase !== 'end') return null;
       const { opt } = state;
+      const foul = state.foul ?? null;
       const r = summary(state);
-      const { winner, items, side, value, coward } = settle(r);
+      const { winner, items, side, value, coward, open } = foul === null ? settle(r) : fouled(state, r);
+      const party = (s) => (open ? (s === foul ? 're' : 'kontra') : partyOf(state, s));
+      if (open) r.solo = foul;
       const factor = r.bock ? 2 : 1;
       const points = SEATS.map((s) => {
-        const sign = partyOf(state, s) === side ? 1 : -1;
+        const sign = party(s) === side ? 1 : -1;
         return sign * value * factor * (s === r.solo ? 3 : 1) || 0;
       });
       const lines = items.map((i) => ({ label: winner ? i.label : { de: `${PARTY[i.party].de}: ${i.label.de}`, en: `${PARTY[i.party].en}: ${i.label.en}` }, value: i.times ? `× ${i.times}` : i.party === side ? `+${i.value}` : `−${i.value}` }));
       if (!items.length) lines.push({ label: { de: 'Keine Punkte', en: 'No points' }, value: '0' });
-      if (r.solo !== null) lines.push({ label: { de: 'Der Alleinspieler zählt dreifach', en: 'The soloist counts triple' }, value: '× 3' });
+      if (r.solo !== null) lines.push({ label: open ? { de: 'Zahlt an alle drei', en: 'Paid to all three' } : { de: 'Der Alleinspieler zählt dreifach', en: 'The soloist counts triple' }, value: '× 3' });
       if (r.bock) lines.push({ label: { de: 'Bockrunde', en: 'Bock round' }, value: '× 2' });
 
       const g = state.game;
       const notes = [];
       let title;
-      if (!winner) {
+      if (foul !== null) {
+        title = { de: `Foul: {s${foul}}`, en: `Foul: {s${foul}}` };
+      } else if (!winner) {
         title = { de: `Beide Absagen verfehlt, ${r.eyes.re} zu ${r.eyes.kontra}`, en: `Both announcements failed, ${r.eyes.re} to ${r.eyes.kontra}` };
       } else if (r.solo !== null) {
         const name = g.type === 'solo' ? SOLO_NAME[g.solo] : g.type === 'sau' ? { de: 'Schwarze Sau', en: 'Black Sow' } : g.type === 'normal' ? { de: 'Stilles Solo', en: 'Silent solo' } : { de: 'Hochzeit ohne Partner', en: 'Marriage without a partner' };
@@ -897,7 +921,7 @@ export default (kit) => {
       }
       const out = {
         points,
-        winners: winner ? SEATS.filter((s) => partyOf(state, s) === winner) : [],
+        winners: winner ? SEATS.filter((s) => party(s) === winner) : [],
         title, lines, notes,
         total: String(value * factor * (r.solo !== null ? 3 : 1)).replace('-', '−'),
       };
@@ -906,7 +930,7 @@ export default (kit) => {
       const carry = {};
       if (opt.bock) {
         const lostCall = ['re', 'kontra'].some((p) => state.calls[p] && winner !== p);
-        const trigger = r.solo === null && ((opt.bockherz && state.hearts) || (opt.bocknull && value === 0) || (opt.bock120 && r.eyes.re === 120) || (opt.bockansage && lostCall));
+        const trigger = foul === null && r.solo === null && ((opt.bockherz && state.hearts) || (opt.bocknull && value === 0) || (opt.bock120 && r.eyes.re === 120) || (opt.bockansage && lostCall));
         const left = Math.max(0, state.bock - 1) + (trigger ? state.around : 0);
         if (trigger) lines.push({ label: { de: 'Die nächsten Spiele zählen doppelt', en: 'The next deals count double' }, value: `${left}` });
         if (left) carry.bock = left;
@@ -1304,6 +1328,7 @@ export default (kit) => {
     auto: (state) => table.auto(state.inner),
     legal: (state, seat) => (seat === state.out ? [] : outward(table.legal(state.inner, inside(state, seat)), state.sits)),
     apply(state, seat, actionId, ctx) { table.apply(state.inner, seat === null ? null : inside(state, seat), actionId, wrap(ctx, state.sits)); },
+    foul(state, seat) { if (seat !== state.out) table.foul(state.inner, inside(state, seat)); },
     explain: (state, seat, actionId) => outward(explain(state.inner, inside(state, seat), actionId), state.sits),
     result(state) {
       const r = table.result(state.inner);
@@ -1343,6 +1368,6 @@ export default (kit) => {
   return {
     settle,
     setup: (ctx) => (ctx.players === 5 ? five : table).setup(ctx),
-    ...Object.fromEntries(['turn', 'auto', 'legal', 'apply', 'explain', 'result', 'view', 'determinize'].map((fn) => [fn, (state, ...rest) => pickTable(state)[fn](state, ...rest)])),
+    ...Object.fromEntries(['turn', 'auto', 'legal', 'apply', 'foul', 'explain', 'result', 'view', 'determinize'].map((fn) => [fn, (state, ...rest) => pickTable(state)[fn](state, ...rest)])),
   };
 };
