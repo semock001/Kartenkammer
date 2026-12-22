@@ -2,51 +2,51 @@ An evening of rummy almost runs itself: draw, sort, discard and hope that one ca
 
 ## Goal
 
-Be the first to get rid of all your cards. You do that by laying down melds on the table.
+Be the first to get rid of all your cards by laying down melds.
 
 ## Melds
 
 - **Set:** three or four cards of the same rank in different suits
-- **Run:** three or more cards of one suit in a row. The ace goes at the very bottom (ace, 2, 3) or at the very top (queen, king, ace), never in the middle.
+- **Run:** three or more cards of one suit in a row. The ace goes at the bottom (ace, 2, 3) or top (queen, king, ace), never in the middle.
 - **Jokers** stand for any card. Every meld needs more real cards than jokers.
 
 ## Your turn
 
-Everyone gets 13 cards and one card is turned up. The player after the dealer starts.
+Everyone gets 13 cards and one card is turned up.
 
-1. **Draw:** take the top card of the stock or the open card from the discard pile.
-2. **Lay down and add:** as much as you like and can.
-3. **Discard:** put one card face up on the pile. A card you just took from there cannot go straight back.
+1. **Draw:** take the top card of the stock or the open discard.
+2. **Lay down and add:** as much as you can.
+3. **Discard:** put one card face up on the pile. An open card you just took cannot go back.
 
 ## Your first melds
 
-The first melds you lay down must be worth **40 points** in total. A joker counts as much as the card it replaces, and an ace used as a one is worth just one point.
+Your first melds must be worth **40 points** in total. A joker counts as the card it replaces, an ace used as a one just one point.
 
-Until you have laid something down, you may take the open card only if you use it in your first melds right away. The app offers it to you when that works.
+Before that, you may take the open card only if you use it in these melds right away.
 
 ## Adding cards and swapping jokers
 
-Once you are on the table, you may add matching cards to every meld there, including those of other players. If a meld contains a joker and you hold the real card, trade it for the joker. You may keep the joker in your hand.
+After that, you may add matching cards to any meld, even other players’. If you hold the real card for a joker on the table, trade it and keep the joker.
 
-## Going out
+## Going out and scoring
 
-Whoever has no cards left wins the round. You may discard your last card, but you do not have to. If you get rid of everything in one single turn, with nothing laid down before, that is a **hand rummy** and scores double.
+Whoever has no cards left wins the round and scores what everyone else still holds. The others lose their share: jack, queen and king 10, ace 11, joker 20, numbers at face value. Getting rid of everything in one turn, with nothing laid down before, is a **hand rummy** and scores double.
 
-When the stock runs out, the discard pile is shuffled again. The third time, the round ends without a winner and everyone loses the points still in their hand.
+When the stock runs out, the discards are shuffled. The third time, the round ends without a winner and all lose their hands.
 
-## Scoring
+## House rules
 
-Whoever goes out scores what everyone else still holds, and each of them loses their own share: jack, queen and king 10, ace 11, joker 20, numbers at face value. So every card you can still get rid of pays off. After the last round, the highest total wins.
+You can set the points for the first meld, number and price of jokers, joker swaps, hand rummy and a target score. Also:
 
-## Tips
-
-- “Sort” switches between melds, suit and rank.
-- Part early with high cards that fit nothing.
-- Two cards with a gap between them are weaker than two neighbours.
-- When someone is down to a few cards, do not hold on to a joker.
-
-## House rule: knocking
-
-Optional: if the next player does not want the open card, the others may knock. The first in playing order gets it, plus one **penalty card** from the stock. You are only asked if the card helps you right away.
-
-You can set the point minimum, the open discard pile, joker swaps, knocking and hand rummy before the game.
+- **First meld without jokers** and **No laying down in the first turn**
+- **Runs around the corner:** king, ace, two is a run.
+- **Discard your last card** to go out.
+- **Robber’s rummy:** after your first meld you may reuse cards on the table together with your own. Every meld must be valid afterwards.
+- **Play a swapped joker at once:** if you cannot, undo the swap.
+- **No two jokers side by side** in a run.
+- **Twos are jokers too:** in their own place they are real cards.
+- **Discard pile always open:** take the open card at any time.
+- **Dig into the discard pile:** take one of the last eight cards, if it goes on the table at once, and all above it.
+- **The first player gets 14 cards** and does not draw at first.
+- **Knocking:** if the next player does not want the open card, the first in playing order to knock gets it plus a penalty card. You are asked if it helps at once. Options: always ask, only after laying down, three times at most, two penalty cards.
+- **Minus points only:** the winner scores nothing.

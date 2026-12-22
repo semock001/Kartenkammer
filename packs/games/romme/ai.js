@@ -8,6 +8,8 @@
  *
  * Stufe 1 übersieht Auslagen und wirft gern das Falsche ab. Stufe 2 spielt ordentlich nach
  * Faustregeln. Stufe 3 zählt mit, welche Karten noch kommen können, und achtet auf den Nächsten.
+ *
+ * T sind die Rechenhilfen des Spiels, eingestellt auf die Hausregeln der Runde.
  */
 export default (kit) => {
   const { SUITS } = kit;
@@ -15,26 +17,29 @@ export default (kit) => {
 
   return {
     choose({ legal, seat, level, game, sample }) {
-      const T = game.tools; const state = sample();
+      const state = sample(); const T = game.tools.by(state.rules);
       const can = new Set(legal.map((a) => a.id));
-      if (state.phase === 'draw') return can.has('ablage') && wantsOpen(T, state, seat, level) ? 'ablage' : 'stapel';
-
+      if (state.phase === 'draw') {
+        const deep = level > 1 ? wantsDeep(T, state, seat, level, legal) : null;
+        return deep || (can.has('ablage') && wantsOpen(T, state, seat, level) ? 'ablage' : 'stapel');
+      }
       if (state.phase === 'klopfen') return wantsKnock(T, state, seat, level) ? 'klopfen' : 'lassen';
 
-      const key = JSON.stringify([seat, level, state.turns, state.must, state.hands[seat], state.melds, state.pile.length, state.known, state.rules]);
+      const debts = T.debts(state).map((x) => x.joker);
+      const key = JSON.stringify([seat, level, state.turns, state.must, debts, state.hands[seat], state.melds, state.pile.length, state.known, state.rules]);
       if (key !== last.key) last = { key, goal: plan(T, state, seat, level) };
-      return step(state, seat, last.goal, can, game);
+      return step(T, state, seat, last.goal, can, game);
     },
   };
 
   /* ---------------------------------------------------------------- */
   /* Vom Vorhaben zum nächsten Tipp                                     */
   /* ---------------------------------------------------------------- */
-  function step(state, seat, { cards, act }, can, game) {
+  function step(T, state, seat, { cards, act }, can, game) {
     const { pick } = state; const inside = pick.every((c) => cards.includes(c));
     if (inside && pick.length === cards.length && can.has(act)) return act;
     if (cards.length > 1 && can.has('fertige')) {
-      const quick = game.tools.ready(state, seat).cards;
+      const quick = T.ready(state, seat).cards;
       if (quick.length === cards.length && quick.every((c) => cards.includes(c))) return 'fertige';
     }
     for (const c of cards) {
@@ -49,71 +54,136 @@ export default (kit) => {
   /* Was nehme ich mir vor?                                             */
   /* ---------------------------------------------------------------- */
   function plan(T, state, seat, level) {
-    const hand = state.hands[seat]; const out = state.out[seat]; const min = out ? 0 : state.rules.first;
+    const hand = state.hands[seat]; const out = state.out[seat]; const min = out ? 0 : state.rules.first; const { rules } = state;
     // Laune: Was wird übersehen? Hängt nur am Zug, damit sie während eines Zugs gleich bleibt.
     const mood = kit.makeRng(state.turns * 7919 + seat * 101 + hand.length * 13 + 5);
     const lazy = (one, two = 0) => !state.must && mood() < (level === 1 ? one : level === 2 ? two : 0);
+    const [debt] = T.debts(state);
+    if (hand.length === 1 && !debt) return { cards: hand.slice(), act: 'abwerfen' };   // Schluss
 
     // Kann ich jetzt Schluss machen?
-    if (level > 1) { const win = goOut(T, hand, out ? state.melds : null, min, state, level === 3 ? 160 : 1); if (win) return win; }
+    if (level > 1) { const win = goOut(T, hand, out ? state.melds : null, min, state, seat, level); if (win) return win; }
 
-    if (out && level > 1 && state.rules.swap && !lazy(1, 0.5)) {
-      for (const m of state.melds) { const c = hand.find((x) => T.swap(m, x)); if (c) return { cards: [c], act: `tausch:${m.id}` }; }
+    // Hausregel: Der getauschte Joker muss gleich wieder auf den Tisch
+    if (debt) return placeJoker(T, state, seat, debt.joker) || { cards: [], act: 'ruecktausch' };
+
+    const late = danger(state, seat) <= (T.cost('X') > 30 ? 4 : 2);                     // jemand ist fast fertig: teure Joker loswerden
+    if (out && level > 1 && rules.swap && !lazy(1, 0.5)) {
+      for (const m of state.melds) {
+        const c = hand.find((x) => T.swap(m, x)); if (!c || (state.must && c !== state.must)) continue;
+        const { meld, joker } = T.swap(m, c);
+        const next = { ...state, must: null, melds: state.melds.map((x) => (x === m ? meld : x)), hands: state.hands.map((h, i) => (i === seat ? [...h.filter((x) => x !== c), joker] : h)), swaps: [{ joker }] };
+        if ((rules.back || (level === 3 && late && T.cost(joker) > 20)) && !placeJoker(T, next, seat, joker)) continue;
+        return { cards: [c], act: `tausch:${m.id}` };
+      }
     }
     // Auslegen
     const p = T.ready(state, seat);
     if (p && !lazy(out ? 0.35 : 0.4, 0.12)) return { cards: p.cards, act: 'auslegen' };
-    if (state.must) return p ? { cards: p.cards, act: 'auslegen' } : { cards: [], act: 'zurueck' };
+    if (state.must) {                             // aus der Ablage geholt: Die Karte muss jetzt liegen
+      if (p) return { cards: p.cards, act: 'auslegen' };
+      const c = state.must; const m = out && state.melds.find((x) => T.extend(x, [c])); const t = out && state.melds.find((x) => T.swap(x, c));
+      return m ? { cards: [c], act: T.swap(m, c) && !rules.back ? `tausch:${m.id}` : `an:${m.id}` } : t ? { cards: [c], act: `tausch:${t.id}` } : { cards: [], act: 'zurueck' };
+    }
 
     // Anlegen: echte Karten immer, Joker nur, wenn es eng wird
     if (out) {
-      const press = level === 3 ? danger(state, seat) <= 2 : level === 2;
+      const press = level === 3 ? late : level === 2;
       for (const c of hand.slice().sort((a, b) => T.cost(b) - T.cost(a))) {
-        if (T.isJoker(c) && !press) continue;
+        if (T.isWild(c) && !press) continue;
         const m = state.melds.find((x) => T.extend(x, [c]));
-        if (m && !lazy(0.5, 0.35)) return { cards: [c], act: state.rules.swap && T.swap(m, c) ? `tausch:${m.id}` : `an:${m.id}` };
+        if (m && !lazy(0.5, 0.35)) return { cards: [c], act: T.swap(m, c) && !rules.back ? `tausch:${m.id}` : `an:${m.id}` };
       }
+      if (rules.rob && !lazy(0.75, 0.3)) { const r = robberies(T, hand, state.melds, level === 3, press)[0]; if (r) return r; }
     }
     return { cards: [discard(T, state, seat, level, mood)], act: 'abwerfen' };
   }
+
+  /** Ein getauschter Joker: neue Auslage mit ihm oder anlegen. null, wenn es keinen Platz gibt. */
+  function placeJoker(T, state, seat, joker) {
+    const p = T.ready(state, seat); if (p?.cards.includes(joker)) return { cards: p.cards, act: 'auslegen' };
+    if (state.rules.last && state.hands[seat].length < 2) return null;
+    const m = state.melds.find((x) => T.extend(x, [joker]));
+    return m ? { cards: [joker], act: `an:${m.id}` } : null;
+  }
+
+  /*
+   * Räuber-Rommé: Umbauten, bei denen Karten vom Tisch mithelfen, die beste zuerst (sie bringt die
+   * teuersten Handkarten los). Eine lose Karte liegt so, dass ohne sie alles gültig bleibt, zum
+   * Beispiel die vierte in einem Satz oder das Ende einer langen Reihe. Stufe 3 (both) nimmt auch
+   * zwei Karten auf einmal, damit lassen sich Reihen teilen.
+   */
+  function robberies(T, hand, melds, both, press) {
+    const mine = hand.filter((c) => press || !T.isWild(c)); const table = melds.flatMap((m) => m.cards.map((c) => ({ c, m }))); const found = [];
+    const add = (cards, act) => { const used = cards.filter((c) => hand.includes(c)); if (used.length && !(T.rules.last && used.length >= hand.length)) found.push({ cards, act, used, gain: kit.sum(used, T.cost) + used.length }); };
+    const near = (a, b) => T.isWild(a) || T.isWild(b) || a[1] === b[1] || (a[0] === b[0] && gap(T, a, b) <= 2);
+    for (const { c, m } of table) {
+      if (!T.lift([m], [c])) continue;
+      if (mine.filter((x) => near(x, c)).length > 1) {
+        const p = T.solve([...mine, c], { ...T.BEST, must: c }); const meld = p?.melds.find((x) => x.cards.includes(c));
+        if (meld) add([c, ...meld.cards.filter((x) => x !== c)], 'auslegen');
+      }
+      for (const x of mine) if (near(x, c)) for (const o of melds) if (o !== m && T.extend(o, [c, x])) add([c, x], `an:${o.id}`);
+    }
+    if (both) for (const x of mine) {
+      if (T.isWild(x)) continue;
+      const list = table.filter(({ c }) => near(x, c) && !T.isWild(c)).map(({ c }) => c);
+      for (let i = 0; i < list.length; i++) for (let k = i + 1; k < list.length; k++) if (near(list[i], list[k]) && T.solve([x, list[i], list[k]], T.EXACT) && T.lift(melds, [list[i], list[k]])) add([list[i], list[k], x], 'auslegen');
+    }
+    return found.sort((a, b) => b.gain - a.gain);
+  }
+  /** Abstand zweier Karten einer Farbe, das Ass zählt oben und unten. */
+  function gap(T, a, b) { const d = Math.abs(T.pos(a) - T.pos(b)); return Math.min(d, 13 - d); }
 
   /** Kleinste Hand unter den Gegnern, die schon ausgelegt haben. */
   function danger(state, seat) {
     return Math.min(14, ...state.hands.map((h, i) => (i === seat ? 14 : state.out[i] ? h.length : 14)));
   }
 
-  /** Sucht eine Folge aus Auslegen, Anlegen und Tauschen, nach der höchstens eine Karte übrig ist. Liefert den ersten Schritt. */
-  function goOut(T, hand, melds, min, state, limit) {
-    const seen = new Set(); let nodes = 0;
-    const search = (cards, table) => {
-      if (cards.length <= 1) return { done: true };
-      const key = `${cards.slice().sort().join()}|${table.map((m) => m.cards.length).join()}`;
+  /** Sucht eine Folge aus Auslegen, Anlegen, Tauschen und Umbauen, nach der höchstens eine Karte übrig ist. Liefert den ersten Schritt. */
+  function goOut(T, hand, melds, min, state, seat, level) {
+    const { rules } = state; const seen = new Set(); let nodes = 0; const limit = level === 3 ? 160 : 1; let robs = rules.rob ? (level === 3 ? 4 : 1) : 0;
+    // owe: ein getauschter Joker, der noch auf den Tisch muss
+    const search = (cards, table, owe, must) => {
+      if (cards.length <= 1 && !owe) return { done: true };
+      const key = `${cards.slice().sort().join()}|${table.map((m) => m.cards.length).join()}|${owe}`;
       if (seen.has(key) || ++nodes > limit) return null;
       seen.add(key);
-      const full = T.solve(cards, T.FULL);
+      const full = T.lay(cards, T.FULL, must || owe);
       if (full && full.melds.length && full.cards.length >= cards.length - 1) return { cards: full.cards, act: 'auslegen' };
-      if (!table.length) return null;
-      const order = cards.slice().sort((a, b) => T.isJoker(a) - T.isJoker(b) || T.cost(b) - T.cost(a)); let joker = false;
-      for (const c of order) {
+      if (!table.length || (rules.last && cards.length < 2)) return null;
+      const order = cards.slice().sort((a, b) => T.isWild(a) - T.isWild(b) || T.cost(b) - T.cost(a)); let joker = false;
+      for (const c of must ? [must] : order) {
         if (T.isJoker(c)) { if (joker) continue; joker = true; }
         for (const m of table) {
-          const trade = state.rules.swap ? T.swap(m, c) : null; const meld = trade ? trade.meld : T.extend(m, [c]);
-          if (!meld) continue;
-          const rest = cards.filter((x) => x !== c); if (trade) rest.push(trade.joker);
-          if (search(rest, table.map((x) => (x === m ? meld : x)))) return { cards: [c], act: `${trade ? 'tausch' : 'an'}:${m.id}` };
-          if (!T.isJoker(c)) break;
+          const trade = T.swap(m, c);
+          for (const meld of [rules.back || !trade ? T.extend(m, [c]) : null, trade?.meld]) {
+            if (!meld) continue;
+            const swapped = trade && meld === trade.meld; const rest = cards.filter((x) => x !== c); if (swapped) rest.push(trade.joker);
+            if (search(rest, table.map((x) => (x === m ? meld : x)), swapped && rules.back ? trade.joker : owe === c ? null : owe)) return { cards: [c], act: `${swapped ? 'tausch' : 'an'}:${m.id}` };
+          }
+          if (!T.isWild(c) && (trade || T.extend(m, [c]))) break;
+        }
+      }
+      if (robs > 0 && !must && !owe && cards.length < 7) {
+        robs -= 1;
+        for (const r of robberies(T, cards, table, level === 3, true).slice(0, 6)) {
+          const rest = cards.filter((x) => !r.used.includes(x)); const left = T.lift(table, r.cards); const [verb, id] = r.act.split(':');
+          const next = verb === 'an' ? left.map((m) => (m.id === id ? T.extend(m, r.cards) : m)) : [...left, ...T.solve(r.cards, T.EXACT).melds];
+          if (search(rest, next.map((m, i) => ({ id: `n${i}`, ...m })), null)) return { cards: r.cards, act: r.act };
         }
       }
       return null;
     };
-    if (melds) { const s = search(hand, melds); return s?.done ? null : s; }
+    const owe = T.debts(state)[0]?.joker || null;
+    if (melds) { const s = search(hand, melds, owe, state.must); return s?.done ? null : s; }
     // Noch nichts ausgelegt: erst die Erstauslage, dann weitersehen.
-    const must = state.must ? { must: state.must } : {};
+    if (!T.may(state, seat)) return null;
     for (const g of [T.FULL, T.BEST, T.MOST]) {
-      const p = T.solve(hand, { ...g, ...must });
-      if (!p || !p.melds.length || p.points < min) continue;
+      const p = T.lay(hand, g, state.must, rules.pure);
+      if (!p || p.points < min) continue;
       const rest = hand.filter((c) => !p.cards.includes(c));
-      if (rest.length <= 1 || search(rest, [...state.melds, ...p.melds.map((m, i) => ({ id: `neu${i}`, ...m }))])) return { cards: p.cards, act: 'auslegen' };
+      if (rest.length <= 1 || search(rest, [...state.melds, ...p.melds.map((m, i) => ({ id: `neu${i}`, ...m }))], null)) return { cards: p.cards, act: 'auslegen' };
     }
     return null;
   }
@@ -121,49 +191,78 @@ export default (kit) => {
   /* ---------------------------------------------------------------- */
   /* Ziehen und Abwerfen                                                */
   /* ---------------------------------------------------------------- */
+  /** Tief in die Ablage greifen: Lohnt sich, was sofort auf den Tisch kommt, trotz der Karten, die mitkommen? */
+  function wantsDeep(T, state, seat, level, legal) {
+    const deep = legal.filter((a) => a.id.startsWith('tief:')); if (!deep.length) return null;
+    const hand = state.hands[seat]; const out = state.out[seat]; const real = !out && state.rules.pure; const mood = kit.makeRng(state.turns * 5281 + seat * 23 + 1);
+    if (level === 2 && mood() < 0.3) return null;
+    const left = (cards, must) => {               // was danach noch auf der Hand bliebe
+      let p = T.solve(cards, must ? { ...T.BEST, must } : T.BEST, real); if (must && !out && p && p.points < state.rules.first) p = T.solve(cards, { ...T.MOST, must }, real);
+      const rest = cards.filter((c) => !p?.cards.includes(c) && c !== must && !(out && !T.isWild(c) && state.melds.some((m) => T.extend(m, [c]))));
+      return { n: rest.length, dead: kit.sum(rest, (c) => (T.isWild(c) ? 4 : T.cost(c))) };
+    };
+    const now = left(hand); let best = null; let high = level === 3 ? 7 : 12;
+    for (const { id, card } of deep) {
+      const then = left([...hand, ...state.pile.slice(state.pile.indexOf(card))], card);
+      const gain = then.n <= 1 ? 99 : now.dead - then.dead - 2.5 * Math.max(0, then.n - now.n) + (out ? 0 : 14);
+      if (gain > high) { high = gain; best = id; }
+    }
+    return best;
+  }
+
   function wantsOpen(T, state, seat, level) {
     const card = state.pile.at(-1); const hand = state.hands[seat]; const all = [...hand, card];
     const mood = kit.makeRng(state.turns * 6151 + seat * 17 + 3);
     if (mood() < [0, 0.4, 0.2, 0][level]) return false;
-    if (T.isJoker(card) && hand.length > 2) return true;
-    if (state.out[seat] && state.melds.some((m) => T.extend(m, [card]) || (state.rules.swap && T.swap(m, card)))) return true;
+    if (T.isWild(card) && hand.length > 2) return true;
+    if (state.out[seat] && state.melds.some((m) => T.extend(m, [card]) || T.swap(m, card))) return true;
     if (T.solve(all, T.BEST)?.cards.includes(card)) return true;
     if (!state.out[seat] && !state.rules.free) return true;                          // erlaubt heißt: Damit reicht es zum Auslegen
-    if (level < 3) return false;
+    if (level < 3 || weight(T, hand) > 24) return false;
     const eye = watch(T, state, seat);
     const now = rate(T, hand, state, seat, eye);
-    const then = Math.min(...hand.map((c) => rate(T, all.filter((x) => x !== c), state, seat, eye).v));
+    const then = Math.min(...shortlist(T, hand, hand).map((c) => rate(T, all.filter((x) => x !== c), state, seat, eye).v));
     return then < now.v - now.gain * 3 - 1;                                          // sonst lieber der Stapel: Dort liegen auch Joker
   }
 
-  /** Klopfen bringt die offene Karte und eine unbekannte dazu. Lohnt sich das? */
+  /** Klopfen bringt die offene Karte und unbekannte dazu (je nach Hausregel eine oder zwei). Lohnt sich das? */
   function wantsKnock(T, state, seat, level) {
-    const card = state.pile.at(-1); const hand = state.hands[seat]; const near = danger(state, seat);
+    const card = state.pile.at(-1); const hand = state.hands[seat]; const near = danger(state, seat); const fine = state.rules.fine || 1;
     const mood = kit.makeRng(state.turns * 4327 + seat * 29 + 11);
-    if (mood() < [0, 0.6, 0.25, 0][level]) return false;
-    if (T.isJoker(card)) return near > 1;
-    if (level < 3) return near > 3 && hand.length > 3 && !!T.solve([...hand, card], T.BEST)?.cards.includes(card);
+    if (mood() < [0, 0.6, 0.25, 0][level] || hand.length > 16) return false;            // noch mehr Karten wird man kaum noch los
+    if (T.isWild(card)) return near > fine;
+    if (level < 3 || weight(T, hand) > 24) return near > 2 + fine && hand.length > 3 && !!T.solve([...hand, card], T.BEST)?.cards.includes(card);
     const eye = watch(T, state, seat); let penalty = 0;
-    for (const f in eye.left) penalty += eye.left[f] * (f === 'X' ? -12 : T.cost(`${f}.9`)) / eye.total;
-    return rate(T, [...hand, card], state, seat, eye).v + penalty < rate(T, hand, state, seat, eye).v - 1;
+    for (const f in eye.left) penalty += eye.left[f] * (T.isWild(`${f}.9`) ? -12 : T.cost(`${f}.9`)) / eye.total;
+    const scarce = T.chances(state, seat) === 1 ? 6 : 1;                               // das letzte Mal hebt man sich für etwas Gutes auf
+    return rate(T, [...hand, card], state, seat, eye).v + penalty * fine < rate(T, hand, state, seat, eye).v - scarce;
   }
 
   function discard(T, state, seat, level, mood) {
-    const hand = state.hands[seat]; const real = hand.filter((c) => !T.isJoker(c));
+    const hand = state.hands[seat]; const real = hand.filter((c) => !T.isWild(c));
     const free = hand.filter((c) => c !== state.taken || hand.length === 1);
     const melded = T.solve(hand, T.BEST)?.cards || [];
-    let choice = free.filter((c) => !T.isJoker(c) && !melded.includes(c));
-    if (!choice.length) choice = free.filter((c) => !T.isJoker(c));
+    let choice = free.filter((c) => !T.isWild(c) && !melded.includes(c));
+    if (!choice.length) choice = free.filter((c) => !T.isWild(c));
     if (!choice.length) return free[0];
     let best = choice[0]; let low = Infinity;
-    const eye = level === 3 ? watch(T, state, seat) : null;
-    for (const c of choice.slice().sort()) {
+    const deep = level === 3 && weight(T, hand) < 27; const eye = deep ? watch(T, state, seat) : null;
+    for (const c of shortlist(T, choice.slice().sort(), hand)) {
       const rest = hand.filter((x) => x !== c); let v;
-      if (level === 3) v = rate(T, rest, state, seat, eye).v + gift(T, c, state, seat, eye);
-      else v = links(T, c, real) * (level === 1 ? 1.5 : 3) - T.cost(c) * (level === 1 ? 0.4 : 0.6) + mood() * (level === 1 ? 12 : 10);
+      if (deep) v = rate(T, rest, state, seat, eye).v + gift(T, c, state, seat, eye);
+      else v = links(T, c, real) * (level === 1 ? 1.5 : 3) - T.cost(c) * (level === 1 ? 0.4 : 0.6) + mood() * (level === 1 ? 12 : level === 2 ? 10 : 1);
       if (v < low) { low = v; best = c; }
     }
     return best;
+  }
+
+  /** Wie aufwendig wird das Rechnen mit dieser Hand? Jeder Joker vervielfacht die Möglichkeiten. */
+  function weight(T, hand) { return hand.length + 2 * hand.filter(T.isWild).length; }
+  /** Bei großen Händen nur die sechs Karten genauer ansehen, die nach Faustregel am ehesten wegkönnen. */
+  function shortlist(T, cards, hand) {
+    if (weight(T, hand) < (T.rules.twos || T.rules.pure ? 17 : 21)) return cards;
+    const real = hand.filter((c) => !T.isWild(c)); const v = new Map(cards.map((c) => [c, links(T, c, real) * 3 - T.cost(c) * 0.6]));
+    return cards.slice().sort((a, b) => v.get(a) - v.get(b)).slice(0, 6);
   }
 
   /** Faustregel: Wie viele Nachbarn hat eine Karte auf der Hand? */
@@ -181,7 +280,7 @@ export default (kit) => {
   function watch(T, state, seat) {
     const left = {}; let total = 0;
     for (const s of SUITS) for (const r of kit.RANKS) left[s + r] = 2;
-    left.X = 6;
+    left.X = state.rules.jokers ?? 6;
     const gone = [...state.hands[seat], ...state.pile, ...state.melds.flatMap((m) => m.cards), ...state.known.flatMap((k, i) => (i === seat ? [] : k))];
     for (const c of gone) left[T.isJoker(c) ? 'X' : kit.face(c)] -= 1;
     for (const f in left) total += left[f];
@@ -194,30 +293,32 @@ export default (kit) => {
    * was die nächsten Karten im Schnitt bringen. Geht alle Karten durch, die noch kommen können.
    */
   function rate(T, hand, state, seat, eye) {
-    const out = state.out[seat]; const min = out ? 0 : state.rules.first;
+    const out = state.out[seat]; const min = out ? 0 : state.rules.first; const { pure, corner } = state.rules;
     const split = (cards) => {
       const p = T.solve(cards, T.BEST); const rest = cards.filter((c) => !p.cards.includes(c)); let dead = 0; let high = 0;
-      for (const c of rest) { const n = T.isJoker(c) ? (eye.low <= 2 ? 20 : 4) : T.cost(c); dead += n; if (n > high) high = n; }
+      for (const c of rest) { const n = T.isWild(c) ? T.cost(c) * (eye.low <= 2 ? 1 : 0.2) : T.cost(c); dead += n; if (n > high) high = n; }
       return { dead, high, rest, points: p.points, used: p.cards };
     };
+    const enough = (cards, p) => p.points >= min && (!pure || (T.solve(cards, T.MOST, true)?.points || 0) >= min);   // reicht es für die erste Auslage?
     const now = split(hand); let gain = 0;
     const suits = {}; const ranks = new Set();
-    for (const c of hand) if (!T.isJoker(c)) { (suits[c[0]] ||= []).push(T.pos(c)); ranks.add(c[1]); }
+    for (const c of hand) if (!T.isWild(c)) { (suits[c[0]] ||= []).push(T.pos(c)); ranks.add(c[1]); }
+    const wilds = Object.keys(eye.left).filter((f) => T.isWild(f)); const many = kit.sum(wilds, (f) => eye.left[f]);   // alle Joker auf einmal
     for (const f in eye.left) {
-      if (!eye.left[f]) continue;
-      const card = f === 'X' ? 'X9.9' : `${f}.9`; const p = f === 'X' ? 0 : T.pos(card);
-      const near = f === 'X' || ranks.has(f[1]) || (suits[f[0]] || []).some((q) => Math.abs(q - p) <= 2 || (p === 14 && q <= 3) || (q === 14 && p <= 3));
-      const fits = out && f !== 'X' && state.melds.some((m) => T.extend(m, [card]));
+      const wild = f === 'X'; const count = wild ? many : eye.left[f]; if (!count || (!wild && wilds.includes(f))) continue;
+      const card = wild ? 'X9.9' : `${f}.9`; const p = wild ? 0 : T.pos(card);
+      const near = wild || ranks.has(f[1]) || (suits[f[0]] || []).some((q) => Math.abs(q - p) <= 2 || (p === 14 && q <= 3) || (q === 14 && p <= 3) || (corner && Math.abs(q - p) >= 11));
+      const fits = out && !wild && state.melds.some((m) => T.extend(m, [card]));
       if (!near && !fits) continue;
       let g = 0; let left = 9;
       if (near) {
-        const then = split([...hand, card]);
-        if (then.used.includes(card) || f === 'X') { g = now.dead - (then.dead - then.high); left = then.rest.length; if (min && then.points >= min) g += 30; }
+        const all = [...hand, card]; const then = split(all);
+        if (then.used.includes(card) || wild) { g = now.dead - (then.dead - then.high); left = then.rest.length; if (min && enough(all, then)) g += 30; }
       }
       if (fits && now.high > g) { g = now.high; left = Math.min(left, now.rest.length); }
       if (g <= 0) continue;
       if (out && left <= 1) g += 25;                                                   // damit wäre Schluss
-      gain += g * eye.left[f] / eye.total;
+      gain += g * count / eye.total;
     }
     return { v: now.dead - eye.ahead * gain, gain };
   }
@@ -227,7 +328,7 @@ export default (kit) => {
     const next = (seat + 1) % state.hands.length;
     if (!state.out[next]) return 0;
     let n = 0;
-    if (state.melds.some((m) => T.extend(m, [card]) || (state.rules.swap && T.swap(m, card)))) n += 7;
+    if (state.melds.some((m) => T.extend(m, [card]) || T.swap(m, card))) n += 7;
     n += links(T, card, state.known[next]) * 3;
     return n * (state.hands[next].length <= 3 ? 1.6 : 1) * (eye.low <= 2 ? 1.3 : 1);
   }
