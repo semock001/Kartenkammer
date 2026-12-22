@@ -206,6 +206,7 @@ export class TableView {
     const rowTop = n > 4 || !v.zones.some((z) => z.kind === 'trick');   // ohne Stich in der Mitte sitzen alle oben, dann bleibt Platz für Auslagen
     this.felt.classList.toggle('tight', tight); this.felt.classList.toggle('crowd', !tight && n > 5);   // viele Fächer: Kartenzahl dazuschreiben
     const pw = wide ? Math.min(230, W * 0.3, (W - 10) / Math.max(1, n - 1) - 6) : Math.min(210, (W - 10) / Math.max(1, n - 1) - 6);
+    this.felt.classList.toggle('slim', !tight && pw < 140);
     for (const p of this.plates.values()) p.style.setProperty('--pw', `${pw}px`);
     const tail = [...this.dock.children].filter((x) => !x.classList.contains('acts')).reduce((n, x) => n + x.offsetHeight + 7, 0);
     const plateH = Math.max(wide && H > 460 ? 58 : 46, ...[...this.plates.values()].map((p) => p.offsetHeight)); const dockH = clamp(54, tail, wide ? 110 : 128);
