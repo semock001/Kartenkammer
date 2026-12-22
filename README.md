@@ -4,7 +4,7 @@
 
 Klassische Kartenspiele im Bücherregal. Zieh ein Buch heraus, lies die Regeln und spiel los: gegen Computergegner, mit Freunden oder an offenen Tischen. Im Browser, auf dem Handy und am Rechner. Kostenlos, ohne Werbung, ohne Konto.
 
-**Spielbar:** Skat, Doppelkopf, Bauernskat. Zum Importieren liegt Mau-Mau bei. Im Regal stehen 50 Bücher, die übrigen warten noch auf ihre Regeln.
+**Spielbar:** Skat, Doppelkopf, Bauernskat, Rommé, Schwimmen, Mau-Mau, Lügen, Siebzehn und Vier. Im Regal stehen 50 Bücher, die übrigen warten noch auf ihre Regeln.
 
 ## Ausprobieren
 
