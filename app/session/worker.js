@@ -10,9 +10,10 @@ const load = async (url) => (await import(url)).default(rt.kit);
 
 function update({ events }) {
   const table = runner.table;
-  send({ t: 'game', seat: me, view: table.view(me), legal: table.auto() ? [] : table.legal(me), events, snapshot: table.snapshot() });
+  send({ t: 'game', seat: me, view: table.view(me), legal: table.auto() ? [] : table.legal(me), events, snapshot: table.snapshot(), busy: !table.roundOver && (!!table.auto() || !table.turns().includes(me)) });
 }
-function brainFor(seat) { return brains[seat.pack] || brains.house || rt.fallbackBrain; }
+let safe = false;   // nach einem Hänger spielt nur noch die allgemeine KI
+function brainFor(seat) { return safe ? rt.fallbackBrain : brains[seat.pack] || brains.house || rt.fallbackBrain; }
 
 function begin(table, seats, pace, first) {
   runner?.stop();
@@ -23,6 +24,7 @@ function begin(table, seats, pace, first) {
 
 const handlers = {
   async boot(m) {
+    safe = !!m.safe;
     rt = await import(m.runtime);
     manifest = m.manifest;
     game = await load(m.game);
@@ -42,7 +44,22 @@ const handlers = {
     const table = runner.table; const legal = table.auto() ? [] : table.legal(me);
     if (!legal.length || !table.turns().includes(me)) return send({ t: 'hint', action: null });
     const action = rt.think(table, me, brains.house || rt.fallbackBrain, 3);
-    return send({ t: 'hint', action, why: game.explain?.(table.state, me, action) || null });
+    let why = null;
+    try { why = game.explain?.(rt.clone(table.state), me, action) || null; } catch (e) { send({ t: 'warn', text: `explain(): ${e.message}` }); }
+    return send({ t: 'hint', action, why });
+  },
+  /** Probelauf beim Import: geben, ansehen, einen Zug machen. */
+  probe() {
+    const players = rt.playerCounts(manifest)[0];
+    const table = new rt.Table({ game, manifest, players, seed: 1 });
+    for (let i = 0; i < 12 && !table.roundOver; i++) {
+      for (let s = 0; s < players; s++) table.view(s);
+      if (table.auto()) { table.runAuto(); continue; }
+      const seat = table.turns()[0]; const legal = table.legal(seat);
+      if (!legal.length) throw new Error(`legal(): Sitz ${seat} ist am Zug, hat aber keine Aktion`);
+      table.act(seat, legal[0].id);
+    }
+    send({ t: 'probed' });
   },
   stop() { runner?.stop(); },
 };

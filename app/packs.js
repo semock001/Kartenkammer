@@ -3,6 +3,9 @@ import { validateManifest, missingFaces, buildDeck, face as faceOf, SUIT_NAMES, 
 import { Emitter } from './dom.js';
 import { settings, setSetting } from './store.js';
 import { unzip } from './zip.js';
+import { tr } from './i18n.js';
+
+const MAX_BYTES = 24 * 1024 * 1024;
 
 export const events = new Emitter();
 const packs = new Map();       // id → { id, kind, manifest, path, files, imported }
@@ -49,10 +52,11 @@ export async function fileText(p, name) {
 export class ImportError extends Error { constructor(list) { super(list.join('\n')); this.list = list; } }
 
 export async function importZip(buffer) {
+  if (buffer.byteLength > MAX_BYTES) throw new ImportError([tr('Das Paket ist größer als 24 MB.', 'The pack is larger than 24 MB.')]);
   let files;
-  try { files = await unzip(buffer); } catch (e) { throw new ImportError([e.message === 'too-big' ? 'Das Paket ist größer als 24 MB oder enthält zu viele Dateien.' : 'Die Datei ist kein lesbares ZIP.']); }
+  try { files = await unzip(buffer); } catch (e) { throw new ImportError([e.message === 'too-big' ? tr('Das Paket ist größer als 24 MB oder enthält zu viele Dateien.', 'The pack is larger than 24 MB or contains too many files.') : tr('Die Datei ist kein lesbares ZIP.', 'The file is not a readable ZIP.')]); }
   const at = Object.keys(files).filter((n) => n.split('/').pop() === 'paket.json').sort((a, b) => a.length - b.length)[0];
-  if (!at) throw new ImportError(['Im ZIP fehlt die Datei paket.json.']);
+  if (!at) throw new ImportError([tr('Im ZIP fehlt die Datei paket.json.', 'The ZIP has no paket.json.')]);
   const prefix = at.slice(0, -'paket.json'.length);
   const inside = {};
   for (const [n, d] of Object.entries(files)) if (n.startsWith(prefix)) inside[n.slice(prefix.length)] = d;
@@ -61,23 +65,23 @@ export async function importZip(buffer) {
 
 export async function importUrl(address) {
   let url;
-  try { url = new URL(address); } catch { throw new ImportError(['Das ist keine gültige Adresse.']); }
+  try { url = new URL(address); } catch { throw new ImportError([tr('Das ist keine gültige Adresse.', 'That is not a valid address.')]); }
   // GitHub-Seiten auf die Rohdateien umbiegen
   const gh = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/(?:blob|tree)\/([^/]+)\/(.*)$/.exec(url.href);
   if (gh) url = new URL(`https://raw.githubusercontent.com/${gh[1]}/${gh[2]}/${gh[3]}/${gh[4]}`);
-  const get = async (u) => { const r = await fetch(u, { credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); };
+  const get = async (u) => { const r = await fetch(u, { credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!r.ok) throw new Error(String(r.status)); if (Number(r.headers.get('content-length')) > MAX_BYTES) throw new ImportError([tr('Das Paket ist größer als 24 MB.', 'The pack is larger than 24 MB.')]); return r.arrayBuffer(); };
   try {
     if (/\.zip$/i.test(url.pathname)) return await importZip(await get(url));
     if (!/paket\.json$/.test(url.pathname)) url.pathname = `${url.pathname.replace(/\/?$/, '/')}paket.json`;
     const files = { 'paket.json': new Uint8Array(await get(url)) };
     const manifest = JSON.parse(new TextDecoder().decode(files['paket.json']));
-    const problems = validateManifest(manifest);
+    const problems = validateManifest(manifest, settings.lang);
     if (problems.length) throw new ImportError(problems);
     for (const n of wanted(manifest)) files[n] = new Uint8Array(await get(new URL(n, url)));
     return await importFiles(files);
   } catch (e) {
     if (e instanceof ImportError) throw e;
-    throw new ImportError(['Unter dieser Adresse ist kein Paket erreichbar. Der Anbieter muss Abrufe von anderen Seiten erlauben (GitHub tut das).']);
+    throw new ImportError([tr('Unter dieser Adresse ist kein Paket erreichbar. Der Anbieter muss Abrufe von anderen Seiten erlauben (GitHub tut das).', 'No pack can be reached at this address. The provider must allow requests from other sites (GitHub does).')]);
   }
 }
 
@@ -85,15 +89,19 @@ const wanted = (m) => [...new Set([m.entry, m.ai, m.back, m.sheet?.image, ...Obj
 
 async function importFiles(files) {
   let manifest;
-  try { manifest = JSON.parse(new TextDecoder().decode(files['paket.json'])); } catch { throw new ImportError(['paket.json ist kein gültiges JSON.']); }
-  const problems = validateManifest(manifest);
-  if (!problems.length) for (const n of wanted(manifest)) if (!files[n]) problems.push(`Datei fehlt: ${n}`);
+  try { manifest = JSON.parse(new TextDecoder().decode(files['paket.json'])); } catch { throw new ImportError([tr('paket.json ist kein gültiges JSON.', 'paket.json is not valid JSON.')]); }
+  const problems = validateManifest(manifest, settings.lang);
+  if (!problems.length) for (const n of wanted(manifest)) if (!files[n]) problems.push(tr(`Datei fehlt: ${n}`, `Missing file: ${n}`));
   const old = packs.get(manifest.id);
-  if (old && !old.imported) problems.push(`Die ID „${manifest.id}“ gehört zu einem mitgelieferten Paket.`);
+  if (old && !old.imported) problems.push(tr(`Die ID „${manifest.id}“ gehört zu einem mitgelieferten Paket. Nimm eine andere.`, `The id “${manifest.id}” belongs to a built-in pack. Choose another one.`));
   if (problems.length) throw new ImportError(problems);
   const keep = {};
   for (const n of ['paket.json', ...wanted(manifest)]) keep[n] = files[n];
   const record = { id: manifest.id, kind: manifest.kind, manifest, files: keep, at: Date.now() };
+  if (manifest.entry) {
+    const { LocalSession } = await import('./session/local.js');
+    try { await LocalSession.probe({ ...record, imported: true }); } catch (e) { throw new ImportError([tr(`Der Programmcode läuft nicht: ${e.message}`, `The code does not run: ${e.message}`)]); }
+  }
   forget(manifest.id);
   try { await db('readwrite', (s) => s.put(record)); } catch { /* bleibt bis zum Neuladen */ }
   packs.set(manifest.id, { ...record, imported: true });

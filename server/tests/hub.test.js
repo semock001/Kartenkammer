@@ -200,14 +200,14 @@ test('Partie zu zweit bis zum Ende: keine fremden Karten, Wertung, Bestenlisten'
   assert.equal((await c.ask('board', { game: 'hoechste', mode: 'online', scope: 'world', period: 'all' })).total, 2);
 });
 
-test('Revanche, und höchstens fünf gewertete Partien am Tag mit denselben Leuten', async () => {
+test('Revanche, und höchstens zwölf gewertete Partien am Tag mit denselben Leuten', async () => {
   const { hub, clock } = makeHub();
   const a = await join(hub, clock, 'Anna');
   const b = await join(hub, clock, 'Ben');
   await a.ask('lobby.create', { game: 'hoechste', players: 2, rounds: 1, listed: false });
   await b.ask('lobby.join', { code: a.lobby.code });
   const rated = [];
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 13; i++) {
     await a.ask('lobby.start');
     await playOut(clock, [a, b]);
     rated.push(a.last('match').unrated?.code ?? 'zählt');
@@ -216,7 +216,7 @@ test('Revanche, und höchstens fünf gewertete Partien am Tag mit denselben Leut
     assert.deepEqual(a.lobby.seats.map((s) => s.ready), [false, true]);
     await a.ask('rematch');
   }
-  assert.deepEqual(rated, ['zählt', 'zählt', 'zählt', 'zählt', 'zählt', 'daily-limit']);
+  assert.deepEqual(rated, [...new Array(12).fill('zählt'), 'daily-limit']);
 });
 
 test('Zeitlimit: KI zieht nach 45 s, übernimmt nach zwei verpassten Zügen, bis der Mensch zurück ist', async () => {

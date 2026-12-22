@@ -17,7 +17,7 @@ export function pickOpponent(gameId, current) {
 const usual = (counts) => (counts.includes(4) && !counts.includes(3) ? 4 : counts.length > 2 && counts.includes(3) ? 3 : counts[0]);
 export function defaultCrew(gameId, n) {
   const all = packs.characters(gameId); const easy = all.filter((c) => c.level === 1); const mid = all.filter((c) => c.level === 2);
-  return [easy[0], mid[0], easy[1], mid[1], ...all].filter(Boolean).slice(0, n).map((c) => c.key);
+  return [...new Set([easy[0], mid[0], easy[1], mid[1], ...all].filter(Boolean).map((c) => c.key))].slice(0, n);
 }
 
 /** Startet ohne Umwege: angefangene Partie fortsetzen oder Bauernskat gegen leichte Gegner. */
@@ -41,7 +41,7 @@ export function openSetup(app, book, go) {
   s.body.append(field(state.players > 2 ? tr('Deine Mitspieler', 'Your opponents') : tr('Dein Gegner', 'Your opponent'), opp));
   if (m.rounds?.choices?.length > 1) s.body.append(field(tr('Runden', 'Rounds'), chips(m.rounds.choices.map((n) => ({ value: n, label: String(n) })), state.rounds, (n) => { state.rounds = n; })));
   if (m.options?.length) { const more = h('div', { hidden: true }, optionControls(m, state.options)); const b = btn(tr('Hausregeln', 'House rules'), () => { more.hidden = !more.hidden; b.setAttribute('aria-expanded', String(!more.hidden)); }, 'muted small', { 'aria-expanded': 'false' }); s.body.append(h('div', b, more)); }
-  if (!book.pack.imported && app.backend.state !== 'none') s.body.append(toggle(tr('Für die weltweite Bestenliste spielen', 'Play for the worldwide high scores'), false, (v) => { state.ranked = v; }, tr('Die Partie läuft dann auf dem Server. Tipps gibt es dabei nicht.', 'The game then runs on the server. No hints in this mode.')));
+  if (!book.pack.imported && app.backend.state !== 'none') s.body.append(toggle(tr('Für die weltweite Bestenliste spielen', 'Play for the worldwide high scores'), false, (v) => { state.ranked = v; }, tr('Die Partie läuft dann auf dem Server. Den Tipp-Knopf gibt es dabei nicht.', 'The game then runs on the server. The hint button is off in this mode.')));
   const old = saves.get(book.id); if (old) s.body.append(h('p.note', tr(`Deine angefangene Partie (Runde ${old.snapshot?.round || 1}) wird damit beendet.`, `This ends the game you have in progress (round ${old.snapshot?.round || 1}).`)));
   s.footer(btn(tr('Karten geben', 'Deal the cards'), async () => {
     write(`setup.${book.id}`, { players: state.players, rounds: state.rounds, options: state.options, crew: state.crew.slice(0, 7) });

@@ -143,13 +143,13 @@ test('Vorhand darf zuletzt 18 sagen oder einpassen', () => {
 
 test('Hinweis beim Reizen nennt den Rechenweg und bleibt am eigenen Sitz', () => {
   const table = deal(['', '', 'CJ SJ ST SK SQ S9 S8 HA D7 C8']);
-  const own = table.view(2).prompt.de;
-  assert.match(own, /^Bietest du 18\? Dein Blatt reicht bis 33: Pik mit 2, Spiel 3\.$/);
-  for (const seat of [-1, 0, 1]) assert.doesNotMatch(table.view(seat).prompt.de, /33|Pik/);
+  assert.equal(table.view(2).prompt.de, 'Bietest du 18?');
+  assert.match(table.view(2).tip.de, /^Dein Blatt reicht bis 33: Pik mit 2, Spiel 3\. /);
+  for (const seat of [-1, 0, 1]) assert.doesNotMatch(JSON.stringify([table.view(seat).prompt, table.view(seat).tip]), /33|Pik/);
   table.act(2, 'bid:18');
   table.act(1, 'hold:18');
   assert.ok(actions(table, 2).includes('bid:33'), 'Sprung auf das eigene Limit');
-  assert.match(deal(['', '', 'S7 S8 HQ H9 CK C9 DK D8 HT CQ']).view(2).prompt.de, /schwach/);
+  assert.match(deal(['', '', 'S7 S8 HQ H9 CK C9 DK D8 HT CQ']).view(2).tip.de, /schwach/);
 });
 
 /* ------------------------------------------------------------------ */

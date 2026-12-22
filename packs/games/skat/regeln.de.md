@@ -59,7 +59,7 @@ Beim Reizen versprichst du, dass dein Spiel mindestens so viel wert ist wie die 
 2. Wer passt, ist raus.
 3. Danach reizt Hinterhand den Übriggebliebenen.
 4. Wer zuletzt übrig ist, spielt allein. Haben beide anderen gepasst, darf Vorhand noch 18 sagen.
-5. Passen alle, wird neu gegeben.
+5. Passen alle, ist die Runde vorbei und niemand bekommt Punkte.
 
 Beispiel: Mittelhand sagt 18, Vorhand sagt Ja. Mittelhand sagt 20, Vorhand passt. Jetzt sagt Hinterhand 22, und Mittelhand hält mit. Hinterhand passt. Mittelhand spielt allein bei einem Reizwert von 22.
 

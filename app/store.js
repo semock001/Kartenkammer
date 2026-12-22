@@ -16,12 +16,13 @@ const lang = (typeof navigator !== 'undefined' && (navigator.language || 'de').t
 const region = (typeof navigator !== 'undefined' && /-([A-Z]{2})$/.exec(navigator.language || '')?.[1]) || null;
 
 const defaults = {
-  lang, name: '', avatar: 'fuchs', country: region,
+  lang, name: '', avatar: ['fuchs', 'eule', 'baer', 'frosch', 'hase', 'rabe', 'igel', 'drache'][Math.floor(Math.random() * 8)], country: region,
   sound: 0.6, crt: true, motion: true, pace: 1, tap: touch ? 'two' : 'one',
   cards: '', coins: 'messingtaler', hints: true, server: '', online: false, table: 'filz',
 };
 export const events = new Emitter();
 export const settings = { ...defaults, ...read('settings', {}) };
+write('settings', settings);   // Startbild und Sprache festhalten
 export function setSetting(key, value) { settings[key] = value; write('settings', settings); events.emit('settings', key); }
 
 /* --- Spielstände: je Spiel eine laufende Partie --- */
@@ -50,7 +51,8 @@ export const purse = {
   get: () => read('purse', 100),
   add(n) { const v = Math.max(0, purse.get() + Math.round(n)); write('purse', v); events.emit('purse', v); return v; },
 };
-export function wipe() {
-  try { for (const k of Object.keys(localStorage)) if (k.startsWith(KEY)) localStorage.removeItem(k); } catch { /* egal */ }
+/** keepTokens: Der Schlüssel zum Online-Profil bleibt, damit man es später noch löschen kann. */
+export function wipe(keepTokens) {
+  try { for (const k of Object.keys(localStorage)) if (k.startsWith(KEY) && !(keepTokens && k === `${KEY}tokens`)) localStorage.removeItem(k); } catch { /* egal */ }
   memory.clear();
 }

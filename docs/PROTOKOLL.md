@@ -23,6 +23,7 @@ Server → `{ t:'welcome', rid, you:{ id, name, country, avatar }, token, server
 - Ist `resume` gesetzt, folgen direkt `lobby`, im Spiel auch `game` und nach Partieende `match`. Die App muss nichts nachfragen.
 
 App → `{ t:'profile', name, country, avatar }` → `{ t:'profile', you }`
+App → `{ t:'ping' }` → `{ t:'ok' }`: prüft nach dem Aufwachen des Handys, ob die Verbindung noch lebt
 App → `{ t:'forget' }` löscht den Spieler samt Bestenlisten-Einträgen → `{ t:'forgotten' }`
 
 ## Lobbys
@@ -94,15 +95,16 @@ Server → `{ t:'chat', id, from:{ id, name, seat }, phrase|text, at }`
 ## Bestenliste
 
 App → `{ t:'board', game, mode:'online'|'solo', scope:'world'|'country', country?, period:'all'|'month' }`
-Server → `{ t:'board', rid, rows:[{ place, name, country, avatar, rating, games, wins, best, you }], you: Zeile|null, total }`
+Server → `{ t:'board', rid, rows:[{ place, name, tag, country, avatar, rating, games, wins, best, you }], you: Zeile|null, total }`
 
 - Gewertet wird nur, was auf dem Server gespielt wurde. `online` = mindestens zwei Menschen am Tisch, `solo` = ein Mensch gegen KI.
 - `rating`: Elo-Zahl, Start 1000. Paarweiser Vergleich der Partie-Endstände, K = 24, durch die Zahl der Gegner geteilt. KI-Gegner haben feste Werte: 850, 1050, 1250.
 - `best`: beste Partie nach Punkten.
+- `tag`: drei Zeichen, die gleiche Namen unterscheidbar machen. Gleiche Wertung teilt sich einen Platz.
 - Wer eine Partie verlässt, wird Letzter gewertet.
 - Als verlassen gilt auch, wenn in mehr als der Hälfte der Runden überwiegend die KI für einen gespielt hat.
 - Punkte gibt es nur für zu Ende gespielte Partien. Gehen an einem Tisch mit mehreren Menschen alle, zählt sie nicht. Wer eine Solo-Partie nach seinem ersten Zug abbricht, hat sie verloren.
-- `online` zählt je Spiel höchstens fünf Partien pro Tag mit genau denselben Menschen.
+- `online` zählt je Spiel höchstens zwölf Partien pro Tag mit genau denselben Menschen.
 - `period:'month'` ist eine eigene Wertung, die jeden Monat bei 1000 beginnt. Tage und Monate wechseln um 0 Uhr UTC.
 - `rows` enthält höchstens 100 Zeilen. `scope:'country'` ohne `country` nimmt das eigene Land.
 

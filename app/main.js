@@ -1,5 +1,5 @@
 /* Start der App. */
-import { settings, events } from './store.js';
+import { settings, events, read } from './store.js';
 import { tr } from './i18n.js';
 import { app } from './app.js';
 import { loadPacks } from './packs.js';
@@ -22,7 +22,8 @@ const code = /^#code=([A-Za-z0-9]{6})$/.exec(location.hash)?.[1];   // Einladung
 try {
   await loadPacks();
   await app.home();
-  app.backend.available().catch(() => {});
+  if (settings.online && read('seat', null)) app.backToTable(); else app.backend.available().catch(() => {});
+  addEventListener('hashchange', async () => { const c = /^#code=([A-Za-z0-9]{6})$/.exec(location.hash)?.[1]; if (c) { const { joinByCode } = await import('./ui/online.js'); joinByCode(app, c.toUpperCase()); } });
   if (code) { const { joinByCode } = await import('./ui/online.js'); joinByCode(app, code.toUpperCase()); }
 } catch (error) {
   console.error(error);

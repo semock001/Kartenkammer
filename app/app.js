@@ -10,7 +10,7 @@ import * as packs from './packs.js';
 import { write } from './store.js';
 
 class App {
-  constructor() { this.root = null; this.table = null; this.chatLog = []; this.backend = createBackend(); }
+  constructor() { this.root = null; this.table = null; this.chatLog = []; this.muted = new Set(); this.backend = createBackend(); }
 
   mount(root) { this.root = root; }
   async show(el) { closeSheets(); document.querySelectorAll('.reader').forEach((x) => x.remove()); fill(this.root, el); scrollTo(0, 0); }
@@ -26,7 +26,7 @@ class App {
     const { TableView } = await import('./ui/table.js');
     this.table?.dispose(); const view = new TableView(this, session); this.table = view; await this.show(view.el); document.title = `${tx(session.pack.manifest.name)} – Kartenkammer`;
     try { await session.start(); } catch (e) {
-      console.error(e); view.exit(); toast(session.pack.imported ? tr('Das importierte Spiel lässt sich nicht starten.', 'The imported game cannot be started.') : tr('Das Spiel lässt sich nicht starten. Lade die Seite neu.', 'The game cannot be started. Reload the page.'), true);
+      console.error(e); view.exit(); toast(session.pack.imported ? tr(`Das importierte Spiel lässt sich nicht starten: ${e.message}`, `The imported game cannot be started: ${e.message}`) : tr('Das Spiel lässt sich nicht starten. Lade die Seite neu.', 'The game cannot be started. Reload the page.'), true);
     }
   }
   playLocal(config) { write('last', config.gameId); return this.openTable(new LocalSession(config)); }
@@ -35,7 +35,9 @@ class App {
 
   /* Online */
   async toLobby(session) { this.table?.dispose(); this.table = null; session.detach(); const { lobbyRoom } = await import('./ui/online.js'); if (this.backend.lobby) this.show(lobbyRoom(this)); else this.home(session.gameId); }
-  async enterLobby(fresh = true) { if (fresh) this.chatLog = []; const { lobbyRoom } = await import('./ui/online.js'); if (this.backend.lobby?.state === 'playing') this.openTable(new RemoteSession(this.backend, this.backend.lobby)); else this.show(lobbyRoom(this)); }
+  async enterLobby(fresh = true) { if (fresh) { this.chatLog = []; this.muted.clear(); } const { lobbyRoom } = await import('./ui/online.js'); if (this.backend.lobby?.state === 'playing') this.openTable(new RemoteSession(this.backend, this.backend.lobby)); else this.show(lobbyRoom(this)); }
+  /** Nach einem Neuladen zurück an den Tisch, an dem man noch sitzt. */
+  async backToTable() { try { await this.backend.connect(); } catch { return false; } if (!this.backend.lobby) return false; this.enterLobby(false); toast(tr('Willkommen zurück am Tisch.', 'Welcome back to the table.')); return true; }
   startRemote() { return this.openTable(new RemoteSession(this.backend, this.backend.lobby)); }
   chatText(m, manifest) { if (m.text) return m.text; const p = [...packs.phrases, ...(manifest?.phrases || [])].find((x) => x.id === m.phrase); return p ? tx(p.text) : '…'; }
 }

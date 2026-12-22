@@ -59,8 +59,9 @@ export const topSheet = () => open.at(-1);
 export const closeSheets = () => { while (open.length) open.at(-1).close(); };
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && open.length) { e.stopImmediatePropagation(); open.at(-1).close(); return; }
-  if (e.key !== 'Tab' || !open.length) return;
-  const items = [...open.at(-1).el.querySelectorAll('button, input, select, textarea, a[href], [tabindex="0"]')].filter((x) => !x.disabled && x.offsetParent);
+  const box = open.at(-1)?.el || document.querySelector('.reader') || document.querySelector('.verdict');
+  if (e.key !== 'Tab' || !box) return;
+  const items = [...box.querySelectorAll('button, input, select, textarea, a[href], [tabindex="0"]')].filter((x) => !x.disabled && x.offsetParent);
   if (!items.length) return;
   const i = items.indexOf(document.activeElement);
   if (e.shiftKey && i <= 0) { items.at(-1).focus(); e.preventDefault(); } else if (!e.shiftKey && (i === items.length - 1 || i < 0)) { items[0].focus(); e.preventDefault(); }

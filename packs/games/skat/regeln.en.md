@@ -59,7 +59,7 @@ With a bid you promise that your game will be worth at least that number. The la
 2. Whoever passes is out.
 3. Then rearhand bids to the survivor.
 4. The last one left is the declarer. If both others passed, forehand may still say 18.
-5. If everyone passes, the cards are dealt again.
+5. If everyone passes, the round is over and nobody scores.
 
 Example: middlehand says 18, forehand says yes. Middlehand says 20, forehand passes. Now rearhand says 22 and middlehand holds. Rearhand passes. Middlehand is the declarer with a bid of 22.
 

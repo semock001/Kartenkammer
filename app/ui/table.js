@@ -21,17 +21,18 @@ const clamp = (a, x, b) => Math.max(a, Math.min(b, x));
 export class TableView {
   constructor(app, session) {
     this.app = app; this.session = session; this.game = session.pack; this.manifest = session.pack.manifest;
-    this.cards = new Map(); this.byCard = new Map(); this.view = null; this.selected = null; this.tipCard = null; this.timers = new Set(); this.quiet = 0; this.recorded = false; this.muted = new Set();
+    this.cards = new Map(); this.byCard = new Map(); this.view = null; this.selected = null; this.tipCard = null; this.timers = new Set(); this.quiet = 0; this.recorded = false; this.muted = app.muted; this.names = [];
     this.#build();
     this.off = [
       session.on('game', (m) => this.update(m)),
       session.on('hint', (m) => this.showHint(m)),
       session.on('error', (e) => this.problem(e)),
+      session.on('stuck', () => toast(tr('Ein Gegner hat sich verrechnet. Eine andere KI springt ein.', 'An opponent got stuck. Another AI takes over.'))),
       session.on('match', (m) => { this.match = m; if (this.verdict) this.showVerdict(true); }),
       session.on('lobby', () => this.lobbyChanged()),
-      session.on('left', (m) => { this.exit(false); toast(m.reason === 'kicked' ? tr('Der Gastgeber hat dich aus der Runde genommen.', 'The host removed you from the table.') : tr('Die Runde wurde geschlossen.', 'The table was closed.')); }),
+      session.on('left', (m) => { this.exit(false); toast(m.reason === 'gone' ? tr('Der Server wurde neu gestartet. Diese Partie gibt es leider nicht mehr.', 'The server was restarted. Unfortunately this game no longer exists.') : m.reason === 'kicked' ? tr('Der Gastgeber hat dich aus der Runde genommen.', 'The host removed you from the table.') : tr('Die Runde wurde geschlossen.', 'The table was closed.')); }),
       session.on('chat', (m) => this.gotChat(m)),
-      session.on('status', (s) => { if (s === 'lost') toast(tr('Verbindung verloren. Ich verbinde neu …', 'Connection lost. Reconnecting …'), true); }),
+      session.on('status', () => this.banner()),
       storeEvents.on('settings', (k) => { if (['cards', 'lang', 'coins', 'hints'].includes(k)) this.restyle(); if (k === 'pace') session.setPace(settings.pace); }),
     ];
     this.ro = new ResizeObserver(() => this.layout()); this.ro.observe(this.felt);
@@ -43,6 +44,14 @@ export class TableView {
 
   /** Text eines Spiels: Namen statt {s2}, Farbnamen passend zum Kartenset. */
   text(t) { return seatNames(deckWords(tx(t)), (i) => (i === this.me ? tr('Du', 'You') : this.seat(i).name)); }
+
+  /** Bleibender Hinweis: keine Verbindung, oder die KI spielt gerade für dich. */
+  banner() {
+    if (this.session.kind !== 'remote') return; const lost = this.session.backend.state !== 'online'; const mine = this.session.lobby.seats[this.me]; const away = !lost && mine?.away && !this.view?.table.over;
+    const kind = lost ? 'lost' : away ? 'away' : ''; if (kind === this.bannerKind) return; this.bannerKind = kind; this.bannerEl?.remove(); this.bannerEl = null; if (!kind) return;
+    this.bannerEl = h(`div.t-banner${lost ? '.lost' : ''}`, { role: 'status' }, h('span', lost ? tr('Keine Verbindung. Ich versuche es weiter …', 'No connection. Still trying …') : tr('Die KI spielt gerade für dich.', 'The AI is playing for you.')), away && btn(tr('Ich bin wieder da', 'I am back'), () => this.session.back(), 'gold small'));
+    this.el.append(this.bannerEl);
+  }
 
   later(fn, ms) { const id = setTimeout(() => { this.timers.delete(id); if (this.el.isConnected) fn(); }, ms); this.timers.add(id); return id; }
 
@@ -91,7 +100,14 @@ export class TableView {
     const icon = (v.facts || []).find((f) => f.icon)?.icon; theme(icon || 'filz');
     if (first && !v.result && !(v.table.moves > 0)) this.later(() => this.quip('start', null, 1), 900);
     if (v.result && !this.verdict) { this.verdict = h('div'); const at = this.view; this.later(() => { if (this.view === at || this.view.result) this.showVerdict(); }, before && !before.result ? 700 : 0); }
-    this.live.textContent = this.text(v.prompt);
+    this.announce(before); this.banner();
+  }
+
+  /** Für Screenreader: was die anderen gespielt haben, dann was zu tun ist. */
+  announce(before) {
+    const old = new Set((before?.zones || []).flatMap((z) => (z.kind === 'trick' ? z.cards.map((c) => c.id) : [])));
+    const said = this.view.zones.filter((z) => z.kind === 'trick').flatMap((z) => z.cards).filter((c) => c.face && c.by != null && c.by !== this.me && !old.has(c.id)).map((c) => tr(`${this.seat(c.by).name} spielt ${packs.cardLabel(c.id)}.`, `${this.seat(c.by).name} plays ${packs.cardLabel(c.id)}.`));
+    this.live.textContent = [...said, this.text(this.view.prompt)].join(' ');
   }
 
   drawInfo(before) {
@@ -119,6 +135,7 @@ export class TableView {
     const s = this.seat(i); const d = this.view.seats[i] || {}; const active = this.view.turns.includes(i);
     p.classList.toggle('active', active); p.classList.toggle('away', s.kind === 'human' && s.online === false);
     const meta = [];
+    if (s.kind === 'human' && s.away) meta.push(h('span.tag.blue', tr('KI spielt', 'AI plays'))); else if (s.kind === 'human' && s.online === false) meta.push(h('span.tag.red', tr('nicht verbunden', 'offline')));
     if (i === this.view.table.dealer) meta.push(h('span.tag.muted', tr('Geber', 'Dealer')));
     for (const b of d.badges || []) meta.push(h(`span.tag.${b.tone || 'muted'}`, this.text(b.text)));
     if (d.coins != null) meta.push(this.coins(d.coins));
@@ -147,7 +164,10 @@ export class TableView {
     const coach = settings.hints && v.tip && this.felt.clientHeight > (this.felt.clientWidth > this.felt.clientHeight ? 330 : 470);
     if (coach) top.push(h('div.coach', h('span', this.text(v.tip)), h('button', { type: 'button', 'aria-label': tr('Hilfe ausblenden', 'Hide help'), onclick: () => { setSetting('hints', false); toast(tr('Hilfe aus. In den Einstellungen kannst du sie wieder einschalten.', 'Help is off. You can turn it on again in the settings.')); } }, '✕')));
     if (this.myTurn && this.deadline) this.promptEl.append(h('i.clock', { style: { display: 'block', height: '4px', background: '#7c3f16', margin: '4px 0 0' } }));
+    const hadFocus = this.keyboard && (this.dock.contains(document.activeElement) || document.activeElement === document.body);
     fill(this.dock, v.result ? [] : top);
+    // Wer mit der Tastatur spielt, behält den Fokus auf dem nächsten sinnvollen Element
+    if (hadFocus && this.myTurn) this.later(() => { if (document.activeElement !== document.body) return; (this.dock.querySelector('.acts:not(.side) .btn') || [...this.cards.values()].filter((c) => c.el.tabIndex === 0).sort((a, b) => a.x - b.x)[0]?.el || this.dock.querySelector('.btn'))?.focus({ preventScroll: true }); }, 60);
   }
 
   coins(n) { const c = packs.coinsFor(n)[0] || packs.coinsFor(1)[0]; return h('span.tag.coin', h('img', { src: c.url, alt: '' }), num(n)); }
@@ -205,7 +225,7 @@ export class TableView {
     const spread_ = loose.length > 2 || loose.some((z) => z.kind === 'row' && z.cards.length > 3);
     if (spread_ && !trickOn) this.flow(loose, put, label, W, top, H - handH - this.dock.offsetHeight - ch * 0.2, wide);
     else loose.forEach((z, i) => {
-      const free = H - handH - this.dock.offsetHeight - ch * 0.2 - top - 26; const s = trickOn ? 0.5 : clamp(0.3, Math.min(loose.length > 2 ? 0.6 : 0.85, free / ch), 0.85); const x = trickOn ? cx - W * 0.5 + 14 + cw * s * (0.7 + i * 1.3) : cx + (i - (loose.length - 1) / 2) * cw * s * 1.35 * (z.kind === 'row' ? Math.max(1, z.cards.length * 0.7) : 1); const y = trickOn ? top + ch * s * 0.6 : top + Math.max(ch * s * 0.55, free / 2);
+      const free = H - handH - this.dock.offsetHeight - ch * 0.2 - top - 26; const s = trickOn ? 0.5 : clamp(0.3, Math.min(loose.length > 2 ? 0.6 : 0.85, free / ch), 0.85); const x = trickOn ? cx - W * 0.5 + 14 + cw * s * (0.7 + i * 1.3) : cx + (i - (loose.length - 1) / 2) * cw * s * 1.35 * (z.kind === 'row' ? Math.max(1, z.cards.length * 0.7) : 1); const y = trickOn ? (wide ? bottom + dockH - ch * s * 0.75 : top + ch * s * 0.6) : top + Math.max(ch * s * 0.55, free / 2);
       this.placeZone(z, put, x, y, s, W * 0.8); if (trickOn || s > 0.45) label(z.label, x, y + ch * s * 0.55 + 4);
     });
     for (const z of v.zones) {
@@ -312,11 +332,14 @@ export class TableView {
   }
   restyle() { for (const k of this.cards.values()) { const [a, b] = k.el.querySelectorAll('.f'); if (k.face != null) Object.assign(a.style, { backgroundPosition: '' }, packs.faceStyle(k.face)); Object.assign(b.style, packs.faceStyle(null)); } if (this.view) { this.drawInfo(); this.drawPlates(); this.drawDock(); this.layout(); } }
 
+  /** Wo liegt die Karte? Für Screenreader. */
+  where(k) { return k.owner === this.me ? tr('Deine Hand', 'Your hand') : k.owner != null ? this.seat(k.owner).name : tr('Tisch', 'Table'); }
+
   mark(k, w) {
     const el = k.el; const acts = this.byCard.get(k.id); const can = !!acts && !this.pending; const mine = k.owner === this.me; const active = this.byCard.size > 0 && this.myTurn;
     el.classList.toggle('can', can); el.classList.toggle('dim', (mine && active && !can && k.face != null) || !!w.c.dim);
     el.classList.toggle('sel', can && (this.selected === k.id || acts.some((a) => a.selected))); el.classList.toggle('tip', this.tipCard != null && !!acts?.some((a) => a.id === this.tipCard));
-    if (can) { el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-label', acts[0].label ? this.text(acts[0].label) : packs.cardLabel(k.id)); } else { el.removeAttribute('tabindex'); if (k.face != null) { el.setAttribute('role', 'img'); el.setAttribute('aria-label', packs.cardLabel(k.id)); } else { el.removeAttribute('role'); el.removeAttribute('aria-label'); } }
+    if (can) { el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-label', acts[0].label ? this.text(acts[0].label) : packs.cardLabel(k.id)); } else { el.removeAttribute('tabindex'); if (k.face != null) { el.setAttribute('role', 'img'); el.setAttribute('aria-label', `${this.where(k)}: ${packs.cardLabel(k.id)}`); } else { el.removeAttribute('role'); el.removeAttribute('aria-label'); } }
     const note = w.c.mark; const cnt = w.cnt; let m = el.querySelector('.mark, .cnt');
     if (note || cnt) { if (!m) { m = h('span'); el.firstChild.append(m); } m.className = note ? 'mark' : 'cnt'; m.textContent = note || String(cnt); } else m?.remove();
   }
@@ -325,6 +348,7 @@ export class TableView {
   /* ------------------------------------------------------------ Eingabe */
   cardAt(e) { const el = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.card'); if (!el) return null; for (const k of this.cards.values()) if (k.el === el) return k; return null; }
   down(e) {
+    this.keyboard = false;
     if (e.button > 0 || this.press) return; const k = this.cardAt(e); if (!k) { if (this.selected && !e.target.closest('.dock')) { this.selected = null; this.remark(); this.drawDock(); } return; }
     if (k.owner !== this.me && !this.byCard.has(k.id)) return;
     this.press = { id: e.pointerId, x: e.clientX, y: e.clientY, k, touch: e.pointerType !== 'mouse' };
@@ -363,6 +387,7 @@ export class TableView {
   }
   act(a) { if (this.pending) return; this.pending = true; if (a.card) play('card'); this.session.act(a.id); this.later(() => { if (this.pending) { this.pending = false; this.remark(); } }, 2500); }
   onKey(e) {
+    this.keyboard = true;
     if (document.querySelector('.sheet-back, .reader') || e.target.matches?.('input, textarea')) return;
     const el = document.activeElement; const k = [...this.cards.values()].find((c) => c.el === el);
     if ((e.key === 'Enter' || e.key === ' ') && k) { e.preventDefault(); const acts = this.byCard.get(k.id); if (acts?.length === 1) this.act(acts[0]); else this.tap(k); return; }
@@ -379,7 +404,7 @@ export class TableView {
       if (big) { this.felt.classList.remove('shake'); void this.felt.offsetWidth; this.felt.classList.add('shake'); buzz(25); if (e.seat !== this.me && Math.random() < 0.45) this.later(() => this.quip('trick', e.seat, 1), 250); }
     } else if (e.type === 'bonus') { this.float(e.seat, `${this.text(e.text)}${e.value ? ` +${e.value}` : ''}`, true, 260); play('bonus'); } else if (e.type === 'sound') play(e.name);
   }
-  float(seat, text, big, delay = 0) { this.later(() => { const p = this.point(seat); const el = h(`div.floaty${big ? '.big' : ''}`, { style: { left: `${clamp(70, p.x, this.felt.clientWidth - 70)}px`, top: `${p.y + (seat === this.me ? -20 : 26)}px`, fontSize: text.length > 9 ? '30px' : null } }, text); this.felt.append(el); setTimeout(() => el.remove(), 1200); }, delay); }
+  float(seat, text, big, delay = 0) { this.later(() => { const p = this.point(seat); const el = h(`div.floaty${big ? '.big' : ''}`, { style: { left: `${clamp(70, p.x, this.felt.clientWidth - 70)}px`, top: `${p.y + (seat === this.me ? -20 : 26)}px`, fontSize: text.length > 9 ? '30px' : null } }, text); this.felt.append(el); const half = el.offsetWidth / 2 + 6; el.style.left = `${clamp(half, p.x, this.felt.clientWidth - half)}px`; setTimeout(() => el.remove(), 1200); }, delay); }
   bubble(seat, text, ms) {
     this.bubbles ||= new Map(); this.bubbles.get(seat)?.remove(); const p = this.point(seat);
     const el = h('div.bubble.notch', text); this.felt.append(el); const w = el.offsetWidth / 2; el.style.left = `${clamp(w + 6, p.x, this.felt.clientWidth - w - 6)}px`; el.style.top = seat === this.me ? `${p.y - el.offsetHeight}px` : `${p.y}px`;
@@ -420,7 +445,7 @@ export class TableView {
   }
   showVerdict(again) {
     const v = this.view; const r = v.result; if (!r) return; this.verdict?.remove(); const over = v.table.over; const won = r.winners?.includes(this.me); const t = v.table;
-    const body = h('div.body'); const foot = h('footer'); const box = h('div.verdict', { role: 'dialog', 'aria-label': tr('Abrechnung', 'Scoring') }, h('div.sheet.pop', h('span'), body, foot)); this.verdict = box; this.el.append(box); closeSheets();
+    const body = h('div.body'); const foot = h('footer'); const box = h('div.verdict', { role: 'dialog', 'aria-modal': 'true', 'aria-label': tr('Abrechnung', 'Scoring') }, h('div.sheet.pop', h('span'), body, foot)); this.verdict = box; this.el.append(box); closeSheets();
     if (r.winners?.length) body.append(h(`h2.v-title${won ? '' : '.lost'}`, won ? tr('Gewonnen!', 'You won!') : tr('Verloren', 'You lost')), h('p.v-sub', this.text(r.title))); else body.append(h('h2.v-title', this.text(r.title))); const lines = h('div.v-lines'); body.append(lines);
     const rest = () => { if (box.done) return; box.done = true; if (r.total != null) { lines.append(h('div.v-line.total', h('span', r.totalSeat == null || r.totalSeat === this.me ? tr('Ergebnis', 'Result') : tr(`Ergebnis für ${this.seat(r.totalSeat).name}`, `Result for ${this.seat(r.totalSeat).name}`)), h('b', String(r.total).replace(/^-/, '−')))); } for (const n of r.notes || []) lines.append(h('p.note', { style: { padding: '4px 10px 0' } }, this.text(n))); this.finish(body, foot, over, won, t); };
     if (again || !settings.motion || !r.lines?.length) { for (const l of r.lines || []) lines.append(h('div.v-line', h('span', this.text(l.label)), h('b', this.text(l.value)))); rest(); return; }
@@ -442,21 +467,34 @@ export class TableView {
       const pay = this.paid; const pile = packs.coinsFor(Math.abs(pay)).flatMap((c) => Array.from({ length: Math.min(c.n, 6) }, () => c.url)).slice(0, 12);
       if (pay) body.append(h('div.payout', h('span.pile', pile.map((u, i) => h('img', { src: u, alt: '', style: { animationDelay: `${i * 60}ms` } }))), h('span', pay >= 0 ? tr(`Du bekommst ${num(pay)} ${currency()}`, `You collect ${num(pay)} ${currency()}`) : tr(`Du zahlst ${num(-pay)} ${currency()}`, `You pay ${num(-pay)} ${currency()}`)))); if (pile.length) play('coin');
       if (this.record) body.append(h('p', { style: { textAlign: 'center', color: 'var(--mint)' } }, tr('Dein neuer Rekord!', 'Your new record!')));
+      if (this.match?.unrated) body.append(h('p.note', { style: { textAlign: 'center' } }, tx(this.match.unrated.text)));
       const rate = this.match?.rating?.find((x) => x.seat === this.me); if (rate) body.append(h('p', { style: { textAlign: 'center' } }, tr(`Wertung ${rate.before} auf ${rate.after} (${signed(rate.after - rate.before)})`, `Rating ${rate.before} to ${rate.after} (${signed(rate.after - rate.before)})`)));
       this.later(() => { const w = t.totals.indexOf(max); if (w !== this.me) this.quip('win', w, 1); else this.quip('lose', null, 1); }, 500);
-      foot.append(btn(tr('Zum Regal', 'To the shelf'), () => this.exit(), 'muted'), local ? btn(tr('Noch eine Partie', 'Play again'), () => this.app.again(this.session), 'gold') : btn(tr('Revanche', 'Rematch'), (e) => { this.session.backend.rematch(); this.app.toLobby(this.session); }, 'gold'));
+      foot.append(btn(tr('Zum Regal', 'To the shelf'), () => this.exit(), 'muted'), local ? btn(tr('Noch eine Partie', 'Play again'), () => this.app.again(this.session), 'gold') : btn(tr('Revanche', 'Rematch'), () => this.rematch(), 'gold'));
+      foot.lastChild.focus({ preventScroll: true });
     } else {
       body.append(this.totals());
+      if (this.deadline) { const el = h('p.note', { style: { textAlign: 'center' } }); body.append(el); const tick = () => { if (!el.isConnected) return; const n = Math.max(0, Math.ceil((this.deadline - Date.now()) / 1000)); el.textContent = tr(`Weiter geht es spätestens in ${n} Sekunden.`, `Going on in ${n} seconds at the latest.`); this.later(tick, 500); }; this.later(tick, 0); }
       const b = btn(tr('Nächste Runde', 'Next round'), () => { b.disabled = true; if (!local) b.textContent = tr('Warte auf die anderen …', 'Waiting for the others …'); this.session.next(); }, 'gold big'); foot.append(b); b.focus({ preventScroll: true });
     }
   }
-  lobbyChanged() { if (this.view) { this.drawPlates(); this.layout(); } if (this.session.lobby.state === 'open' && !this.asked && this.view?.table.over) { this.asked = true; toast(tr('Revanche gewünscht! Tippe auf „Revanche“, um dabei zu sein.', 'Rematch wanted! Tap “Rematch” to join in.')); } if (this.session.lobby.state === 'playing') this.asked = false; }
+  lobbyChanged() {
+    this.session.lobby.seats.forEach((s, i) => { const old = this.names[i]; if (old && old.kind === 'human' && s.kind === 'ai' && this.view && !this.view.table.over) toast(tr(`${old.name} hat den Tisch verlassen. ${s.name} spielt weiter.`, `${old.name} left the table. ${s.name} takes over.`)); }); this.names = this.session.lobby.seats.map((s) => ({ kind: s.kind, name: s.name })); this.banner();
+    if (this.view) { this.drawPlates(); this.layout(); } if (this.session.lobby.state === 'open' && !this.asked && this.view?.table.over) { this.asked = true; toast(tr('Revanche gewünscht! Tippe auf „Revanche“, um dabei zu sein.', 'Rematch wanted! Tap “Rematch” to join in.')); } if (this.session.lobby.state === 'playing') this.asked = false; }
+
+  /** Allein gegen KI geht es sofort weiter, mit anderen zurück in den Warteraum. */
+  async rematch() {
+    const l = this.session.lobby; const b = this.session.backend;
+    if (l.seats.filter((s) => s.kind === 'human').length > 1) { b.rematch(); this.app.toLobby(this.session); return; }
+    const again = { game: l.game, players: l.players, options: l.options, rounds: l.rounds, bots: l.seats.filter((s) => s.kind === 'ai').map((s) => ({ character: s.character, level: s.level })) };
+    this.dispose(); this.session.leave(); try { await b.solo(again); this.app.enterLobby(); } catch (e) { toast(errorText(e), true); this.app.home(this.game.id); }
+  }
 
   /* ------------------------------------------------------------ Chat */
   toggleChat() { if (this.chat) { this.chat.remove(); this.chat = null; return; } this.unread = 0; this.chatBadge.hidden = true; this.chat = chatPanel(this.session, this.app.chatLog, this.muted, () => this.toggleChat()); this.el.append(this.chat); }
   gotChat(m) {
     this.app.chatLog.push(m); if (this.muted.has(m.from.id)) return; const text = this.app.chatText(m, this.manifest); if (m.from.seat != null && this.view) { this.bubble(m.from.seat, text, 3200); play('say'); }
-    if (this.chat) { const n = chatPanel(this.session, this.app.chatLog, this.muted, () => this.toggleChat()); this.chat.replaceWith(n); this.chat = n; } else if (m.from.id !== this.session.backend.you?.id) { this.unread = (this.unread || 0) + 1; this.chatBadge.textContent = String(this.unread); this.chatBadge.hidden = false; }
+    if (this.chat) this.chat.refresh(); else if (m.from.id !== this.session.backend.you?.id) { this.unread = (this.unread || 0) + 1; this.chatBadge.textContent = String(this.unread); this.chatBadge.hidden = false; }
   }
 
   exit(leave = true) { this.dispose(); if (leave) this.session.leave(); this.app.home(this.game.id); }

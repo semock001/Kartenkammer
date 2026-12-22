@@ -68,7 +68,7 @@ export function cardName(id) {
   const f = face(id);
   if (f[0] === 'X') return { de: 'Joker', en: 'Joker' };
   return {
-    de: `${SUIT_NAMES[f[0]].de} ${RANK_NAMES[f[1]].de}`,
+    de: `${SUIT_NAMES[f[0]].de}-${RANK_NAMES[f[1]].de}`,
     en: `${RANK_NAMES[f[1]].en} of ${SUIT_NAMES[f[0]].en}`,
   };
 }
@@ -320,7 +320,8 @@ export function think(table, seat, brain, level = 2, rng = makeRng(Math.floor(Ma
     choice = brain.choose({
       seat, level, rng, legal,
       view: table.view(seat),
-      game: table.game,
+      // Kopie: Ein Gehirn kann determinize() nicht austauschen, um an die echte Verteilung zu kommen.
+      game: Object.freeze({ ...table.game }),
       options: table.options,
       sample: () => table.sample(seat, rng),
     });
@@ -328,12 +329,12 @@ export function think(table, seat, brain, level = 2, rng = makeRng(Math.floor(Ma
     if (typeof console !== 'undefined') console.warn('KI-Fehler, Ersatzzug:', error);
   }
   if (legal.some((a) => a.id === choice)) return choice;
-  return fallbackBrain.choose({ seat, level: 1, rng, legal, game: table.game, sample: () => table.sample(seat, rng) });
+  return fallbackBrain.choose({ seat, level: 1, rng, legal, game: table.game, options: table.options, sample: () => table.sample(seat, rng) });
 }
 
 /** Spielt eine Stichprobe zufällig zu Ende. Liefert das Rundenergebnis oder null. */
-export function playout(game, state, rng, maxSteps = 600) {
-  const ctx = { rng, emit() {} };
+export function playout(game, state, rng, maxSteps = 600, options = {}) {
+  const ctx = { rng, options, emit() {} };
   for (let i = 0; i < maxSteps; i++) {
     const result = game.result(state);
     if (result) return result;
@@ -354,11 +355,11 @@ export function playout(game, state, rng, maxSteps = 600) {
  * Probiert jeden Zug in vielen zufälligen Verteilungen aus und nimmt den besten.
  */
 export const fallbackBrain = {
-  choose({ seat, legal, rng, level = 2, game, sample }) {
+  choose({ seat, legal, rng, level = 2, game, options = {}, sample }) {
     const budget = [0, 4, 24, 80][level] ?? 24;
     if (!game?.determinize || budget === 0) return legal[Math.floor(rng() * legal.length)].id;
     const score = new Float64Array(legal.length);
-    const ctx = { rng, emit() {} };
+    const ctx = { rng, options, emit() {} };
     for (let n = 0; n < budget; n++) {
       const base = sample();
       if (!base) break;
@@ -366,7 +367,7 @@ export const fallbackBrain = {
         const state = clone(base);
         try {
           game.apply(state, seat, legal[i].id, ctx);
-          const result = playout(game, state, rng);
+          const result = playout(game, state, rng, 600, options);
           if (result) score[i] += result.points[seat] - (sum(result.points) - result.points[seat]) / Math.max(1, result.points.length - 1);
         } catch { score[i] -= 1e6; }
       }
@@ -455,56 +456,73 @@ export class Runner {
 /* ------------------------------------------------------------------ */
 /* Manifest prüfen                                                      */
 /* ------------------------------------------------------------------ */
-const isText = (v) => typeof v === 'string' ? v.length > 0 : !!v && typeof v === 'object' && Object.values(v).every((x) => typeof x === 'string') && Object.keys(v).length > 0;
-const isFile = (v) => typeof v === 'string' && /^[A-Za-z0-9_./-]+$/.test(v) && !v.includes('..') && !v.startsWith('/');
+const isText = (v) => typeof v === 'string' ? v.length > 0 : !!v && typeof v === 'object' && !Array.isArray(v) && Object.values(v).every((x) => typeof x === 'string') && Object.keys(v).length > 0;
+const isFile = (v) => typeof v === 'string' && /^[A-Za-z0-9_][A-Za-z0-9_./-]*$/.test(v) && !v.includes('..') && !v.includes('/.') && !v.includes('//');
+const isImage = (v) => isFile(v) && /\.(png|jpe?g|webp|gif)$/i.test(v);
+const isInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+const isList = (v, ok) => Array.isArray(v) && v.every(ok);
 
 /** Liefert eine Liste verständlicher Fehlertexte. Leere Liste = in Ordnung. */
-export function validateManifest(m) {
+export function validateManifest(m, lang = 'de') {
   const e = [];
-  const need = (ok, text) => { if (!ok) e.push(text); };
-  if (!m || typeof m !== 'object' || Array.isArray(m)) return ['paket.json enthält kein JSON-Objekt.'];
-  need(m.format === FORMAT, `"format" muss "${FORMAT}" sein.`);
-  need(typeof m.id === 'string' && /^[a-z0-9][a-z0-9-]{1,39}$/.test(m.id), '"id": 2–40 Zeichen, nur Kleinbuchstaben, Ziffern und Bindestriche.');
-  need(['game', 'cards', 'coins', 'ai'].includes(m.kind), '"kind" muss game, cards, coins oder ai sein.');
-  need(typeof m.version === 'string' && /^\d+\.\d+\.\d+$/.test(m.version), '"version" im Format 1.0.0 angeben.');
-  need(isText(m.name), '"name" fehlt.');
-  need(typeof m.license === 'string' && m.license, '"license" fehlt, z. B. "CC0-1.0".');
+  const need = (ok, de, en) => { if (!ok) e.push(lang === 'de' ? de : en); return !!ok; };
+  if (!m || typeof m !== 'object' || Array.isArray(m)) { need(false, 'paket.json enthält kein JSON-Objekt.', 'paket.json does not contain a JSON object.'); return e; }
+  need(m.format === FORMAT, `"format" muss "${FORMAT}" sein.`, `"format" must be "${FORMAT}".`);
+  need(typeof m.id === 'string' && /^[a-z0-9][a-z0-9-]{1,39}$/.test(m.id), '"id": 2–40 Zeichen, nur Kleinbuchstaben, Ziffern und Bindestriche.', '"id": 2–40 characters, lower-case letters, digits and hyphens only.');
+  need(['game', 'cards', 'coins', 'ai'].includes(m.kind), '"kind" muss game, cards, coins oder ai sein.', '"kind" must be game, cards, coins or ai.');
+  need(typeof m.version === 'string' && /^\d+\.\d+\.\d+$/.test(m.version), '"version" im Format 1.0.0 angeben.', 'Give "version" as 1.0.0.');
+  need(isText(m.name), '"name" fehlt.', '"name" is missing.');
+  need(typeof m.license === 'string' && m.license, '"license" fehlt, z. B. "CC0-1.0".', '"license" is missing, e.g. "CC0-1.0".');
+  need(m.author === undefined || typeof m.author === 'string', '"author" muss ein Text sein.', '"author" must be a string.');
   if (m.kind === 'game') {
-    need(isFile(m.entry), '"entry" fehlt: Dateiname des Spielmoduls, z. B. "game.js".');
-    if (m.ai !== undefined) need(isFile(m.ai), '"ai" muss ein Dateiname sein.');
+    need(isFile(m.entry), '"entry" fehlt: Dateiname des Spielmoduls, z. B. "game.js".', '"entry" is missing: file name of the game module, e.g. "game.js".');
+    need(m.ai === undefined || isFile(m.ai), '"ai" muss ein Dateiname sein.', '"ai" must be a file name.');
     const p = m.players;
-    need(Array.isArray(p) ? p.length > 0 && p.every((n) => n >= 1 && n <= 8) : p && p.min >= 1 && p.max >= p.min && p.max <= 8, '"players": { "min": 2, "max": 4 } oder eine Liste wie [3, 4], höchstens 8.');
-    need(m.deck && typeof m.deck === 'object', '"deck" fehlt.');
-    need(Number.isInteger(m.difficulty) && m.difficulty >= 1 && m.difficulty <= 5, '"difficulty": ganze Zahl von 1 bis 5.');
-    need(m.rules && Object.values(m.rules).every(isFile), '"rules": Dateinamen je Sprache, z. B. { "de": "regeln.de.md" }.');
-    need(isText(m.summary), '"summary" fehlt.');
-    for (const o of m.options || []) {
-      need(typeof o.id === 'string' && isText(o.label), 'Jede Option braucht "id" und "label".');
-      need(o.type === 'toggle' || (o.type === 'choice' && Array.isArray(o.choices) && o.choices.length > 1), `Option "${o.id}": type toggle oder choice mit mindestens zwei choices.`);
-      if (o.type === 'choice') need((o.choices || []).some((c) => c.value === o.default), `Option "${o.id}": default kommt in choices nicht vor.`);
+    need(Array.isArray(p) ? p.length > 0 && p.every((n) => isInt(n, 1, 8)) : p && isInt(p.min, 1, 8) && isInt(p.max, p.min, 8), '"players": { "min": 2, "max": 4 } oder eine Liste wie [3, 4], höchstens 8.', '"players": { "min": 2, "max": 4 } or a list such as [3, 4], 8 at most.');
+    const d = m.deck;
+    if (need(d && typeof d === 'object' && !Array.isArray(d), '"deck" fehlt.', '"deck" is missing.')) {
+      need((d.suits === undefined || isList(d.suits, (x) => SUITS.includes(x))) && (d.ranks === undefined || isList(d.ranks, (x) => RANKS.includes(x))), '"deck": Farben sind C S H D, Ränge 2–9 T J Q K A.', '"deck": suits are C S H D, ranks 2–9 T J Q K A.');
+      need((d.copies === undefined || isInt(d.copies, 1, 8)) && (d.jokers === undefined || isInt(d.jokers, 0, 8)), '"deck": copies 1 bis 8, jokers 0 bis 8.', '"deck": copies 1 to 8, jokers 0 to 8.');
+    }
+    need(isInt(m.difficulty, 1, 5), '"difficulty": ganze Zahl von 1 bis 5.', '"difficulty": whole number from 1 to 5.');
+    need(m.minutes === undefined || isInt(m.minutes, 1, 999), '"minutes" muss eine ganze Zahl sein.', '"minutes" must be a whole number.');
+    need(m.rules && typeof m.rules === 'object' && Object.keys(m.rules).length > 0 && Object.values(m.rules).every(isFile), '"rules": Dateinamen je Sprache, z. B. { "de": "regeln.de.md" }.', '"rules": file names per language, e.g. { "de": "regeln.de.md" }.');
+    need(isText(m.summary), '"summary" fehlt.', '"summary" is missing.');
+    need(m.rounds === undefined || (m.rounds && isInt(m.rounds.default, 1, 200) && (m.rounds.choices === undefined || isList(m.rounds.choices, (n) => isInt(n, 1, 200)))), '"rounds": { "default": 3, "choices": [1, 3, 5] }.', '"rounds": { "default": 3, "choices": [1, 3, 5] }.');
+    need(m.phrases === undefined || isList(m.phrases, (x) => x && typeof x.id === 'string' && isText(x.text)), '"phrases": Liste aus { "id", "text" }.', '"phrases": list of { "id", "text" }.');
+    if (need(m.options === undefined || Array.isArray(m.options), '"options" muss eine Liste sein.', '"options" must be a list.')) {
+      for (const o of m.options || []) {
+        if (!need(o && typeof o.id === 'string' && isText(o.label), 'Jede Option braucht "id" und "label".', 'Every option needs "id" and "label".')) continue;
+        const choices = o.type === 'choice' && isList(o.choices, (c) => c && isText(c.label)) && o.choices.length > 1;
+        need(o.type === 'toggle' || choices, `Option "${o.id}": type toggle oder choice mit mindestens zwei choices (value, label).`, `Option "${o.id}": type toggle, or choice with at least two choices (value, label).`);
+        if (choices) need(o.choices.some((c) => c.value === o.default), `Option "${o.id}": default kommt in choices nicht vor.`, `Option "${o.id}": default is not among the choices.`);
+      }
     }
   }
   if (m.kind === 'ai') {
-    need(m.games === undefined || Array.isArray(m.games), '"games": Liste von Spiel-IDs oder ["*"].');
-    need(m.entry === undefined || isFile(m.entry), '"entry" muss ein Dateiname sein.');
-    need(Array.isArray(m.characters) && m.characters.length > 0, '"characters": mindestens eine Figur.');
-    for (const c of m.characters || []) {
-      need(typeof c.id === 'string' && isText(c.name), 'Jede Figur braucht "id" und "name".');
-      need([1, 2, 3].includes(c.level), `Figur "${c.id}": level 1, 2 oder 3.`);
-      if (c.portrait !== undefined) need(isFile(c.portrait), `Figur "${c.id}": portrait muss ein Dateiname sein.`);
+    need(m.games === undefined || isList(m.games, (g) => typeof g === 'string'), '"games": Liste von Spiel-IDs oder ["*"].', '"games": list of game ids or ["*"].');
+    need(m.entry === undefined || isFile(m.entry), '"entry" muss ein Dateiname sein.', '"entry" must be a file name.');
+    if (need(Array.isArray(m.characters) && m.characters.length > 0, '"characters": mindestens eine Figur.', '"characters": at least one character.')) {
+      for (const c of m.characters) {
+        if (!need(c && typeof c.id === 'string' && isText(c.name), 'Jede Figur braucht "id" und "name".', 'Every character needs "id" and "name".')) continue;
+        need([1, 2, 3].includes(c.level), `Figur "${c.id}": level 1, 2 oder 3.`, `Character "${c.id}": level 1, 2 or 3.`);
+        need(c.portrait === undefined || isImage(c.portrait), `Figur "${c.id}": portrait muss ein Bild sein (PNG, JPG, WebP, GIF).`, `Character "${c.id}": portrait must be an image (PNG, JPG, WebP, GIF).`);
+        need(c.lines === undefined || (c.lines && typeof c.lines === 'object' && Object.values(c.lines).every((l) => isList(l, isText))), `Figur "${c.id}": lines enthält je Anlass eine Liste von Sätzen.`, `Character "${c.id}": lines holds a list of sentences per occasion.`);
+      }
     }
   }
   if (m.kind === 'cards') {
-    need(m.size && m.size.w > 0 && m.size.h > 0, '"size": { "w": 64, "h": 92 } angeben.');
-    need(isFile(m.back), '"back": Bilddatei der Rückseite.');
-    const sheetOk = m.sheet && isFile(m.sheet.image) && m.sheet.columns > 0 && Array.isArray(m.sheet.order);
-    const facesOk = m.faces && Object.values(m.faces).every(isFile);
-    need(sheetOk || facesOk, 'Entweder "sheet" (image, columns, order) oder "faces" (Blatt zu Bilddatei) angeben.');
+    need(m.size && m.size.w > 0 && m.size.h > 0, '"size": { "w": 64, "h": 92 } angeben.', 'Give "size": { "w": 64, "h": 92 }.');
+    need(isImage(m.back), '"back": Bild der Rückseite (PNG, JPG, WebP, GIF).', '"back": image of the back (PNG, JPG, WebP, GIF).');
+    const sheetOk = m.sheet && isImage(m.sheet.image) && isInt(m.sheet.columns, 1, 200) && isList(m.sheet.order, (x) => typeof x === 'string') && m.sheet.order.length > 0;
+    const facesOk = m.faces && typeof m.faces === 'object' && Object.keys(m.faces).length > 0 && Object.values(m.faces).every(isImage);
+    need(sheetOk || facesOk, 'Entweder "sheet" (image, columns, order) oder "faces" (Blatt zu Bilddatei) angeben. Bilder als PNG, JPG, WebP oder GIF.', 'Give either "sheet" (image, columns, order) or "faces" (face to image file). Images as PNG, JPG, WebP or GIF.');
   }
   if (m.kind === 'coins') {
-    need(Array.isArray(m.coins) && m.coins.length > 0, '"coins": mindestens eine Münze.');
-    for (const c of m.coins || []) need(Number.isInteger(c.value) && c.value > 0 && isFile(c.image), 'Jede Münze braucht "value" (ganze Zahl) und "image".');
-    need((m.coins || []).some((c) => c.value === 1), 'Eine Münze mit dem Wert 1 ist nötig, damit jeder Betrag darstellbar ist.');
+    if (need(Array.isArray(m.coins) && m.coins.length > 0, '"coins": mindestens eine Münze.', '"coins": at least one coin.')) {
+      for (const c of m.coins) need(c && isInt(c.value, 1, 1e6) && isImage(c.image), 'Jede Münze braucht "value" (ganze Zahl) und "image" (PNG, JPG, WebP, GIF).', 'Every coin needs "value" (whole number) and "image" (PNG, JPG, WebP, GIF).');
+      need(m.coins.some((c) => c?.value === 1), 'Eine Münze mit dem Wert 1 ist nötig, damit jeder Betrag darstellbar ist.', 'A coin worth 1 is needed so that every amount can be shown.');
+    }
   }
   return e;
 }

@@ -24,9 +24,10 @@ export class RemoteSession extends Emitter {
   async start() { if (this.last) this.emit('game', this.last); }
   act(action) { this.backend.act(this.seq, action); }
   next() { this.backend.ready(); }
+  back() { this.backend.ready(); }   // „Ich bin wieder da“: nimmt der KI den Platz wieder ab
   hint() {}
   setPace() {}
-  chat(data) { this.backend.chat(data); }
+  chat(data) { return this.backend.chat(data); }
   leave() { this.off.forEach((f) => f()); this.clear(); this.backend.leaveLobby(); }
   detach() { this.off.forEach((f) => f()); this.clear(); }
 }

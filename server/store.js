@@ -58,9 +58,13 @@ export function settle(match, rate, get) {
 }
 
 const boardRow = (r, place, playerId) => ({
-  place, name: r.name, country: r.country, avatar: r.avatar,
+  place, name: r.name, tag: r.id.slice(-3), // unterscheidet gleiche Namen
+  country: r.country, avatar: r.avatar,
   rating: Math.round(r.rating), games: r.games, wins: r.wins, best: r.best, you: r.id === playerId,
 });
+
+/** Gleiche Wertung, gleicher Platz. */
+const placeOf = (sorted, row) => sorted.findIndex((r) => Math.round(r.rating) === Math.round(row.rating)) + 1;
 
 /* ------------------------------------------------------------------ RAM */
 
@@ -121,8 +125,8 @@ export class RamStore {
     list.sort((a, b) => b.rating - a.rating || b.best - a.best || (a.id < b.id ? -1 : 1));
     const mine = list.findIndex((r) => r.id === playerId);
     return {
-      rows: list.slice(0, limit).map((r, i) => boardRow(r, i + 1, playerId)),
-      you: mine < 0 ? null : boardRow(list[mine], mine + 1, playerId),
+      rows: list.slice(0, limit).map((r) => boardRow(r, placeOf(list, r), playerId)),
+      you: mine < 0 ? null : boardRow(list[mine], placeOf(list, list[mine]), playerId),
       total: list.length,
     };
   }
@@ -249,11 +253,10 @@ export class SqliteStore {
     let you = null;
     const me = playerId && this._q(`SELECT ${fields} ${from} AND p.id = ?`).get(...args, playerId);
     if (me) {
-      const { n } = this._q(`SELECT count(*) AS n ${from} AND (r.rating > ? OR (r.rating = ? AND (r.best > ? OR (r.best = ? AND r.player < ?))))`)
-        .get(...args, me.rating, me.rating, me.best, me.best, me.id);
+      const { n } = this._q(`SELECT count(*) AS n ${from} AND round(r.rating) > round(?)`).get(...args, me.rating);
       you = boardRow(me, n + 1, playerId);
     }
-    return { rows: rows.map((r, i) => boardRow(r, i + 1, playerId)), you, total };
+    return { rows: rows.map((r) => boardRow(r, placeOf(rows, r), playerId)), you, total };
   }
 
   async addReport({ at, game, reporterId, offenderId, offenderName, text, reason }) {

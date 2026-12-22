@@ -773,11 +773,27 @@ export default (kit) => {
   /* ---------------------------------------------------------------- */
   /* Einsteigerhilfe: ein Satz, der das Fachwort oder die Idee erklärt */
   /* ---------------------------------------------------------------- */
+  /** Wie weit trägt das eigene Blatt beim Reizen? */
+  function reach(state, seat, need) {
+    const h = hint(state.hands[seat], seat === forehand(state));
+    let de = 'Dein Blatt ist schwach, Passen ist vernünftig.';
+    let en = 'Your hand is weak, passing is sensible.';
+    if (h) {
+      const word = need > h.limit ? { de: 'nur bis', en: 'only good' } : h.good ? { de: 'bis', en: 'good' } : { de: 'knapp bis', en: 'barely good' };
+      const n = NAME[h.game];
+      const how = h.run ? { de: ` ${h.run.with ? 'mit' : 'ohne'} ${h.run.n}, Spiel ${h.run.n + 1}`, en: ` ${h.run.with ? 'with' : 'without'} ${h.run.n}, game ${h.run.n + 1}` } : { de: '', en: '' };
+      de = `Dein Blatt reicht ${word.de} ${h.limit}: ${n.de}${how.de}.`;
+      en = `Your hand is ${word.en} up to ${h.limit}: ${n.en}${how.en}.`;
+    }
+    return { de, en };
+  }
+
   function tip(state, seat) {
     const { phase, bid, draft, declarer, game } = state;
     if (phase === 'reizen') {
-      if (bid.ask === 'hold') return { de: 'Du wirst gefragt. Mit Ja bleibst du im Rennen um das Alleinspiel, mit Passe steigst du aus.', en: 'You are being asked. Yes keeps you in the race to play alone, pass drops out.' };
-      return { de: 'Reizen ist eine Versteigerung: Wer am höchsten bietet, spielt allein gegen die zwei anderen.', en: 'Bidding is an auction: the highest bidder plays alone against the other two.' };
+      const r = reach(state, seat, bid.ask === 'hold' ? bid.value : nextBid(bid.value) ?? 999);
+      if (bid.ask === 'hold') return { de: `${r.de} Mit Ja bleibst du im Rennen um das Alleinspiel.`, en: `${r.en} Yes keeps you in the race to play alone.` };
+      return { de: `${r.de} Wer am höchsten bietet, spielt allein gegen die zwei anderen.`, en: `${r.en} The highest bidder plays alone against the other two.` };
     }
     if (phase === 'skat') return { de: 'Der Skat sind die zwei Karten in der Mitte. Meist lohnt es sich, sie zu nehmen.', en: 'The skat is the two cards in the middle. Picking them up is usually worth it.' };
     if (phase === 'druecken') return { de: 'Drücken heißt weglegen. Am besten werden dabei ganze Farben leer, dann kannst du dort trumpfen.', en: 'Discard so that a whole suit runs out, then you can trump it later.' };
@@ -841,17 +857,7 @@ export default (kit) => {
       if (next === null && bid.ask === 'say') return { de: 'Höher geht es nicht', en: 'It does not go any higher' };
       const need = bid.ask === 'hold' ? bid.value : next;
       const ask = bid.ask === 'hold' ? { de: `Hältst du ${need}?`, en: `Do you hold ${need}?` } : { de: `Bietest du ${need}?`, en: `Do you bid ${need}?` };
-      const h = hint(state.hands[seat], seat === forehand(state));
-      let de = 'Dein Blatt ist schwach, Passen ist vernünftig.';
-      let en = 'Your hand is weak, passing is sensible.';
-      if (h) {
-        const word = need > h.limit ? { de: 'nur bis', en: 'only good' } : h.good ? { de: 'bis', en: 'good' } : { de: 'knapp bis', en: 'barely good' };
-        const n = NAME[h.game];
-        const how = h.run ? { de: ` ${h.run.with ? 'mit' : 'ohne'} ${h.run.n}, Spiel ${h.run.n + 1}`, en: ` ${h.run.with ? 'with' : 'without'} ${h.run.n}, game ${h.run.n + 1}` } : { de: '', en: '' };
-        de = `Dein Blatt reicht ${word.de} ${h.limit}: ${n.de}${how.de}.`;
-        en = `Your hand is ${word.en} up to ${h.limit}: ${n.en}${how.en}.`;
-      }
-      return { de: `${ask.de} ${de}`, en: `${ask.en} ${en}` };
+      return ask;
     }
 
     if (phase === 'skat') return myTurn

@@ -60,6 +60,7 @@ export function createStatic({ root, folders = new Map(), virtual = new Map() })
   return async function serve(req, res) {
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'same-origin');
     if (req.method === 'OPTIONS') { res.writeHead(204, { 'Access-Control-Allow-Methods': 'GET, HEAD', 'Access-Control-Max-Age': '86400' }).end(); return; }
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { Allow: 'GET, HEAD', 'Content-Type': TYPES.txt }).end('Nur GET ist erlaubt.\n'); return; }
     const text = await virtual.get(req.url.split('?')[0])?.();
@@ -75,6 +76,7 @@ export function createStatic({ root, folders = new Map(), virtual = new Map() })
     const etag = `W/"${info.size.toString(36)}-${Math.floor(info.mtimeMs).toString(36)}"`;
     res.setHeader('ETag', etag);
     res.setHeader('Content-Type', type);
+    if (type.startsWith('text/html')) { res.setHeader('Content-Security-Policy', "frame-ancestors 'self'"); res.setHeader('X-Frame-Options', 'SAMEORIGIN'); } // nicht in fremde Seiten einbetten
     // Code und Texte fragt der Browser jedes Mal nach (meist nur „304 unverändert“), damit Updates sofort ankommen.
     res.setHeader('Cache-Control', MEDIA.test(type) ? 'public, max-age=3600' : 'no-cache');
     res.setHeader('Accept-Ranges', 'bytes');

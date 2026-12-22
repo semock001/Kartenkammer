@@ -1,6 +1,6 @@
-.home { max-width: 1240px; margin: 0 auto; padding: max(10px, env(safe-area-inset-top)) var(--pad) 48px; }
+.home { overflow-x: clip; max-width: 1240px; margin: 0 auto; padding: max(10px, env(safe-area-inset-top)) var(--pad) 48px; }
 .masthead { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; align-items: center; padding: 8px 0 14px; }
-.masthead h1 { font-size: clamp(42px, 11vw, 84px); color: var(--brass); text-shadow: 0 4px 0 #7c3f16, 0 8px 0 rgba(16, 8, 26, .6); }
+.masthead h1 { font-size: clamp(32px, 10.6vw, 84px); color: var(--brass); text-shadow: 0 4px 0 #7c3f16, 0 8px 0 rgba(16, 8, 26, .6); }
 .masthead p { grid-column: 1 / -1; font-size: 21px; color: var(--text); max-width: 60ch; }
 .me { display: flex; align-items: center; gap: 10px; text-align: left; } .me b { display: block; font-weight: 400; font-size: 21px; line-height: 1.1; max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .me .coins { font-size: 19px; color: var(--brass); } .me .coins img { width: 18px; height: 18px; }
@@ -21,7 +21,7 @@
 .book .suit { position: absolute; bottom: 20px; left: 50%; margin-left: -7px; width: 14px; height: 14px; }
 .book:hover, .book:focus-visible { transform: translateY(-12px); z-index: 2; }
 .book:focus-visible { outline-offset: -3px; }
-.book.off { --foil: #b3a4ab; filter: saturate(.45) brightness(.78); } .book.off:hover { filter: saturate(.6) brightness(.92); }
+.book.off { --foil: #d6cbd1; filter: saturate(.4) brightness(.8); } .book.off:hover { filter: saturate(.6) brightness(.92); }
 .book.live { box-shadow: inset 0 3px 0 rgba(255,255,255,.25), inset 0 -4px 0 rgba(0,0,0,.28), 0 0 0 0 var(--brass); }
 .book.live span { text-shadow: 0 2px 0 rgba(0,0,0,.35); margin-bottom: 20px; max-height: calc(100% - 66px); }
 .book .ribbon { position: absolute; top: -8px; right: 8px; width: 12px; height: 30px; background: var(--red); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%); }

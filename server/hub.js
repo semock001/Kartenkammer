@@ -37,7 +37,7 @@ const HUB_TIMES = {
 const MAX_LINKS = 4;          // Verbindungen je Spieler
 const MAX_WAITING = 60;       // unbearbeitete Nachrichten je Verbindung
 const LIST_LENGTH = 100;
-const DAILY_LIMIT = 5;
+const DAILY_LIMIT = 12;
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // ohne I, L, O, 0, 1
 
 const sha256 = (text) => createHash('sha256').update(text).digest('hex');
@@ -250,6 +250,7 @@ export class Hub {
     const { player } = link;
     if (player.lobby) this._leave(player, null);
     await this.store.deletePlayer(player.id);
+    for (const [id, c] of this.chatLog) if (c.from === player.id) this.chatLog.delete(id); // sonst käme der Name über eine Meldung zurück
     this._toPlayer(player, { t: 'forgotten' }, { link, rid });
     for (const l of player.links) { l.player = null; l.watching = null; }
     player.links.clear();
@@ -277,6 +278,7 @@ export class Hub {
   }
 
   onUnwatch(link, msg, rid) { link.watching = null; this._ok(link, rid); }
+  onPing(link, msg, rid) { this._ok(link, rid); }
   _ok(link, rid) { if (rid !== undefined) link.send({ t: 'ok', rid }); }
 
   _list(game) {
@@ -397,10 +399,15 @@ export class Hub {
     return best[randomInt(best.length)];
   }
 
-  _open(player, { pack, name, players, options, rounds, secret = null, listed, quick = false }) {
-    if (this.lobbies.size >= this.limits.lobbies) fail('server', 'Gerade sind alle Tische belegt. Versuch es später noch einmal.', 'All tables are taken right now. Please try again later.');
+  _freeCode() {
     let code;
     do { code = Array.from({ length: 6 }, () => CODE_CHARS[randomInt(CODE_CHARS.length)]).join(''); } while (this.codes.has(code));
+    return code;
+  }
+
+  _open(player, { pack, name, players, options, rounds, secret = null, listed, quick = false }) {
+    if (this.lobbies.size >= this.limits.lobbies) fail('server', 'Gerade sind alle Tische belegt. Versuch es später noch einmal.', 'All tables are taken right now. Please try again later.');
+    const code = this._freeCode();
     const lobby = {
       id: `l${randomBytes(9).toString('base64url')}`, code, name, pack, state: 'open', listed, secret, quick,
       hostId: player.id, rounds, options, seats: Array.from({ length: players }, () => ({ kind: 'open' })),
@@ -629,8 +636,12 @@ export class Hub {
     const target = this._humans(lobby).find((p) => p.id === msg.playerId);
     if (!target) fail('not-found', 'Diese Person sitzt nicht am Tisch.', 'This person is not at the table.');
     if (target === link.player) fail('bad-request', 'Dich selbst kannst du nicht entfernen. Verlasse einfach den Tisch.', 'You cannot remove yourself. Just leave the table.');
-    lobby.banned.add(target.id);
+    // Unter Freunden (privater Tisch) kann man wieder eingeladen werden, an offenen Tischen nicht.
+    if (!lobby.secret && lobby.listed) lobby.banned.add(target.id);
     this._leave(target, 'kicked');
+    this.codes.delete(lobby.code); // der alte Einladungscode gilt nicht mehr
+    lobby.code = this._freeCode();
+    this.codes.set(lobby.code, lobby);
     this._lobbyChanged(lobby, { link, rid });
   }
 
@@ -801,7 +812,7 @@ export class Hub {
       this._limit('report', player.id);
       entry.reported.add(player.id);
       await this.store.addReport({ at: this.clock.now(), game: entry.game, reporterId: player.id, offenderId: entry.from, offenderName: entry.name, text: entry.text, reason });
-      this.log(`Neue Meldung über „${entry.name}“. Ansehen mit: node server/verwalten.mjs meldungen`);
+      this.log(`Neue Meldung eingegangen. Ansehen mit: node server/verwalten.mjs meldungen`);
     }
     this._ok(link, rid);
   }
@@ -868,6 +879,7 @@ export class Hub {
 const HANDLERS = new Map(Object.entries({
   hello: Hub.prototype.onHello,
   profile: Hub.prototype.onProfile,
+  ping: Hub.prototype.onPing,
   forget: Hub.prototype.onForget,
   'lobbies.watch': Hub.prototype.onWatch,
   'lobbies.unwatch': Hub.prototype.onUnwatch,
