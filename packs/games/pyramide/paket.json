@@ -1,0 +1,114 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "pyramide",
+  "version": "1.0.0",
+  "name": {
+    "de": "Pyramide",
+    "en": "Pyramid Solitaire"
+  },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "players": [
+    1
+  ],
+  "deck": {
+    "suits": [
+      "C",
+      "S",
+      "H",
+      "D"
+    ],
+    "ranks": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "T",
+      "J",
+      "Q",
+      "K",
+      "A"
+    ],
+    "copies": 1,
+    "jokers": 0
+  },
+  "difficulty": 2,
+  "minutes": 5,
+  "category": "patience",
+  "summary": {
+    "de": "Immer zwei Karten, immer 13. Trag die Pyramide Stein für Stein ab.",
+    "en": "Always two cards, always 13. Take the pyramid apart stone by stone."
+  },
+  "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+  },
+  "rounds": {
+    "default": 1,
+    "choices": [
+      1
+    ]
+  },
+  "unit": {
+    "de": "Punkte",
+    "en": "points"
+  },
+  "options": [
+    {
+      "id": "runden",
+      "type": "choice",
+      "default": 3,
+      "label": {
+        "de": "Durch den Stapel",
+        "en": "Through the stock"
+      },
+      "help": {
+        "de": "So oft darfst du den Stapel durchgehen. Weniger ist deutlich schwerer, dafür zählen alle Punkte mehr.",
+        "en": "How often you may go through the stock. Fewer is much harder, but all points count for more."
+      },
+      "choices": [
+        {
+          "value": 3,
+          "label": {
+            "de": "dreimal",
+            "en": "three times"
+          }
+        },
+        {
+          "value": 2,
+          "label": {
+            "de": "zweimal",
+            "en": "twice"
+          }
+        },
+        {
+          "value": 1,
+          "label": {
+            "de": "einmal",
+            "en": "once"
+          }
+        }
+      ]
+    },
+    {
+      "id": "loesbar",
+      "type": "toggle",
+      "default": true,
+      "label": {
+        "de": "Nur lösbare Pyramiden",
+        "en": "Only solvable pyramids"
+      },
+      "help": {
+        "de": "Vor dem Geben wird geprüft, ob es einen Weg zum Gewinn gibt.",
+        "en": "Before dealing, the game checks that there is a way to win."
+      }
+    }
+  ]
+}

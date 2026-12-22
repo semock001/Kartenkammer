@@ -154,7 +154,7 @@ export class TableView {
   drawDock(note) {
     const v = this.view; const top = []; const low0 = this.felt.clientWidth > this.felt.clientHeight * 1.05 && this.felt.clientHeight < 430;   // flaches Querformat
     const groups = new Map();
-    for (const a of this.legal) if ((!a.card && !a.zone) || a.label || (this.selected === a.card && this.byCard.get(a.card).length > 1)) { const g = a.group ? this.text(a.group) : ''; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(a); }
+    for (const a of this.legal) if ((!a.card && !a.zone) || a.label || (!v.board && this.selected === a.card && this.byCard.get(a.card).length > 1)) { const g = a.group ? this.text(a.group) : ''; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(a); }
     if (groups.size && !v.result) {
       // Nebenaktionen kleiner: im Breitformat am Rand, am Handy in derselben Zeile
       const wide = this.felt.clientWidth > this.felt.clientHeight * 1.05; const low = wide && this.felt.clientHeight < 430;
@@ -377,7 +377,7 @@ export class TableView {
   cardAt(e) { const el = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.card'); if (!el) return null; for (const k of this.cards.values()) if (k.el === el) return k; return null; }
   down(e) {
     this.keyboard = false;
-    if (e.button > 0 || this.press) return; const k = this.cardAt(e); if (!k) { if (this.selected && !e.target.closest('.dock')) { this.selected = null; this.remark(); this.drawDock(); } return; }
+    if (e.button > 0 || this.press) return; const k = this.cardAt(e); if (!k) { if (this.selected && !e.target.closest('.dock')) { this.selected = null; if (this.view.board) hideAims(this); this.remark(); this.drawDock(); } return; }
     if (k.owner !== this.me && !this.byCard.has(k.id) && !this.view.board) return;
     this.press = { id: e.pointerId, x: e.clientX, y: e.clientY, k, touch: e.pointerType !== 'mouse' };
     try { this.felt.setPointerCapture(e.pointerId); } catch { /* egal */ }
@@ -431,6 +431,7 @@ export class TableView {
    */
   tapBoard(k, at) {
     if (this.pending || this.calm(at)) return; const all = this.byCard.get(k.id) || [];
+    if (this.view.board.pair && this.tapPair(k, all)) return;
     const tip = all.find((a) => a.id === this.tipCard); const acts = all.filter((a) => !a.drag); const old = this.tried;
     if (!acts.length && !tip) {
       const stock = k.zone === this.view.board.source; if (k.face == null && !stock) return;
@@ -438,6 +439,15 @@ export class TableView {
     }
     if (old?.id !== k.id || old.zone !== k.zone || acts.every((a) => old.done.includes(a.id))) this.tried = { id: k.id, zone: k.zone, done: [] };
     const a = tip || acts.find((x) => !this.tried.done.includes(x.id)); this.tried.done.push(a.id); this.tapped = at && { ...at, t: Date.now() }; this.act(a);
+  }
+  /** Paare suchen (Pyramide): erst eine Karte antippen, dann ihren Partner. Liefert false, wenn die Karte allein gehen kann oder gar nicht. */
+  tapPair(k, all) {
+    const from = this.selected; const tip = all.find((a) => a.id === this.tipCard); hideAims(this);
+    const hit = tip || (from && from !== k.id && (this.byCard.get(from) || []).find((a) => a.zone === k.zone));
+    if (hit) { this.selected = null; this.act(hit); return true; }
+    this.selected = from === k.id || !all.some((a) => a.zone) ? null : k.id; this.remark();
+    if (this.selected) { showAims(this, k); play('tap'); }
+    return !!this.selected || from === k.id;
   }
   /** Der zweite Klick eines Doppelklicks trifft sonst die gerade aufgedeckte Karte darunter. */
   calm(at) { const l = this.tapped; return Date.now() < (this.dealing || 0) || !!(at && l && Date.now() - l.t < 350 && Math.hypot(at.x - l.x, at.y - l.y) < 24); }

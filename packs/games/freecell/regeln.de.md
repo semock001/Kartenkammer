@@ -1,0 +1,47 @@
+FreeCell ist die Patience für alle, die dem Glück nicht trauen. Alle Karten liegen von Anfang an offen. Wer verliert, hat sich verplant, denn jedes Spiel, das du hier bekommst, kann aufgehen.
+
+## Ziel
+
+Leg alle 52 Karten auf die vier Ablagen, jede Farbe für sich vom Ass bis zum König.
+
+## Aufbau
+
+- **Acht Reihen:** vier mit sieben und vier mit sechs Karten, alle offen
+- **Vier freie Zellen:** links oben. In jeder darf eine einzelne Karte parken.
+- **Vier Ablagen:** rechts daneben, eine je Farbe
+
+## So läuft es
+
+- Spielbar ist die unterste Karte jeder Reihe und jede Karte in einer Zelle.
+- In den Reihen legst du **absteigend und abwechselnd rot und schwarz** an: die rote 7 auf die schwarze 8.
+- In eine leere Reihe darf jede Karte.
+- Auf der Ablage liegt eine Karte endgültig. Zurück geht es nur mit „Zurück“.
+
+## Mehrere Karten am Stück
+
+Eine richtig liegende Folge darfst du zusammen verschieben, solange genug Platz für die Zwischenschritte da ist. Wie viele Karten gerade gehen, steht oben bei „Am Stück“:
+
+- jede freie Zelle erlaubt eine Karte mehr
+- jede leere Reihe verdoppelt die Zahl
+- in eine leere Reihe hinein geht nur die Hälfte, weil sie selbst dann nicht mehr frei ist
+
+## Bedienung
+
+Antippen bringt eine Karte an den besten Platz. Mit Ziehen bestimmst du das Ziel selbst. Jeden Zug kannst du zurücknehmen, so oft du willst.
+
+## Punkte
+
+- 10 Punkte je abgelegter Karte
+- bis zu 500 Punkte dazu, wenn du gewinnst. Jeder Zug kostet davon 2.
+- mit drei Zellen zählt alles 1,25-fach, mit zwei Zellen 1,5-fach
+
+## Nummerierte Spiele
+
+Jedes Spiel hat eine Nummer. Sie ergibt dieselben Karten wie bei vielen anderen FreeCell-Programmen, ihr könnt euch also am selben Spiel messen.
+
+## Tipps für Einsteiger
+
+- Halt die Zellen so lange wie möglich leer. Sind alle vier belegt, bewegt sich kaum noch etwas.
+- Grab zuerst die Asse und Zweien aus.
+- Eine leere Reihe ist mehr wert als eine freie Zelle. Plan früh, welche du räumen willst.
+- Überleg vor jedem Parken, wie die Karte wieder herauskommt.

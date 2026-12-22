@@ -37,7 +37,7 @@ export function layoutTableau(t, deal) {
   t.labels?.forEach((l) => l.remove()); t.labels = []; t.zoneBox = new Map(); const want = new Map();
   for (const z of v.zones) {
     const [zx, zy, dir] = at(z); const x = px(zx); const y = py(zy); const n = z.cards.length;
-    const put = (c, i, cx, cy, extra) => want.set(c.id, { c: { slot: `${z.id}.${i}`, ...c }, x: cx, y: cy, r: 0, s: 1, z: 3 + i, corner: cw < BIG && !big ? 'corner' : null, ...extra });
+    const put = (c, i, cx, cy, extra) => want.set(c.id, { c: { slot: `${z.id}.${i}`, ...c }, x: cx, y: cy, r: 0, s: 1, z: 3 + i + (z.level || 0), corner: cw < BIG && !big ? 'corner' : null, ...extra });
     let end = { x, y };
     if (z.kind === 'column' || (z.kind === 'row' && dir === 'down')) {
       const steps = z.cards.slice(0, -1).map((c) => (c.face == null ? HIDDEN : z.kind === 'row' ? 0.28 : open) * ch);

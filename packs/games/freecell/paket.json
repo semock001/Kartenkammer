@@ -1,0 +1,101 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "freecell",
+  "version": "1.0.0",
+  "name": {
+    "de": "FreeCell",
+    "en": "FreeCell"
+  },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "players": [
+    1
+  ],
+  "deck": {
+    "suits": [
+      "C",
+      "S",
+      "H",
+      "D"
+    ],
+    "ranks": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "T",
+      "J",
+      "Q",
+      "K",
+      "A"
+    ],
+    "copies": 1,
+    "jokers": 0
+  },
+  "difficulty": 3,
+  "minutes": 10,
+  "category": "patience",
+  "summary": {
+    "de": "Alles liegt offen. Wenn es nicht aufgeht, liegt es an dir.",
+    "en": "Everything is face up. If it does not work out, it is down to you."
+  },
+  "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+  },
+  "rounds": {
+    "default": 1,
+    "choices": [
+      1
+    ]
+  },
+  "unit": {
+    "de": "Punkte",
+    "en": "points"
+  },
+  "options": [
+    {
+      "id": "zellen",
+      "type": "choice",
+      "default": 4,
+      "label": {
+        "de": "Freie Zellen",
+        "en": "Free cells"
+      },
+      "help": {
+        "de": "Mit weniger Zellen wird es deutlich schwerer. Dafür zählen alle Punkte mehr. Gegeben werden immer nur Spiele, die aufgehen können.",
+        "en": "Fewer cells make it much harder. In return, all points count for more. You only ever get deals that can be solved."
+      },
+      "choices": [
+        {
+          "value": 4,
+          "label": {
+            "de": "vier",
+            "en": "four"
+          }
+        },
+        {
+          "value": 3,
+          "label": {
+            "de": "drei",
+            "en": "three"
+          }
+        },
+        {
+          "value": 2,
+          "label": {
+            "de": "zwei",
+            "en": "two"
+          }
+        }
+      ]
+    }
+  ]
+}
