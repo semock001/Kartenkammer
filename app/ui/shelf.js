@@ -1,9 +1,9 @@
 /* Startseite: das Bücherregal. */
 import { h, fill } from '../dom.js';
 import { tr, tx, num } from '../i18n.js';
-import { settings, purse, saves, read, events as storeEvents } from '../store.js';
+import { settings, setSetting, purse, saves, read, events as storeEvents } from '../store.js';
 import * as packs from '../packs.js';
-import { btn, suitIcon, coinRow } from './common.js';
+import { btn, chips, suitIcon, coinRow } from './common.js';
 import { openBook } from './book.js';
 import { openSettings } from './settings.js';
 import { openWorkshop } from './workshop.js';
@@ -52,8 +52,9 @@ function cases(root, query) {
     const flush = () => { if (row.length) { rows.push({ label, items: row, left: W - used, first }); label = null; } row = []; used = 0; };
     for (const b of items) { const s = spine(b, H, phone); if (used + s.w > W) flush(); row.push(s.el); used += s.w; } flush();
   };
-  const live = list.filter((b) => b.pack); if (live.length) pushRows(tr('Jetzt spielbar', 'Ready to play'), live, true);
-  for (const [key, title] of CATEGORIES) { const items = list.filter((b) => !b.pack && b.category === key); if (items.length) pushRows(title(), items); }
+  const live = list.filter((b) => b.pack); const kinds = settings.shelf === 'kinds';   // zwei Ansichten: Spielbares zuerst oder alles nach Kategorien
+  if (live.length && !kinds) pushRows(tr('Jetzt spielbar', 'Ready to play'), live, true);
+  for (const [key, title] of CATEGORIES) { const items = list.filter((b) => b.category === key && (kinds || !b.pack)).sort((a, b) => !!b.pack - !!a.pack); if (items.length) pushRows(title(), items); }
   let prop = 0; const box = h('div.case', { style: { '--h': `${H}px` } });
   for (const r of rows) {
     const shelf = h('div.books', r.items); let left = r.left; const zoom = phone ? 2 : 2.6; const want = r.first ? 3 : 1; let placed = 0;
@@ -72,7 +73,7 @@ export function shelfView(app, focusGame) {
   const search = h('input.input.search', { type: 'search', placeholder: tr('Spiel suchen', 'Find a game'), 'aria-label': tr('Spiel suchen', 'Find a game'), oninput: (e) => { query = e.target.value; draw(); } });
   const last = read('last', 'offiziersskat'); const free = books().filter((b) => b.pack).length;
   const root = h('main.home', h('header.masthead', h('h1', 'Kartenkammer'), me, h('p', tr('Zieh ein Buch aus dem Regal und spiel los. Gegen den Computer sofort, online mit Freunden oder an offenen Tischen.', 'Pull a book from the shelf and play. Against the computer right away, online with friends or at open tables.'))),
-    h('nav.bar', btn(saves.get(last) ? tr('Weiterspielen', 'Continue playing') : tr('Sofort spielen', 'Play now'), () => quickStart(app), 'gold'), btn(tr('Online', 'Online'), () => openOnline(app), 'blue'), btn(tr('Werkstatt', 'Workshop'), () => openWorkshop(app)), btn(tr('Einstellungen', 'Settings'), () => openSettings(app)), search), holder,
+    h('nav.bar', btn(saves.get(last) ? tr('Weiterspielen', 'Continue playing') : tr('Sofort spielen', 'Play now'), () => quickStart(app), 'gold'), btn(tr('Online', 'Online'), () => openOnline(app), 'blue'), btn(tr('Werkstatt', 'Workshop'), () => openWorkshop(app)), btn(tr('Einstellungen', 'Settings'), () => openSettings(app)), search), h('div.sorting', chips([{ value: 'live', label: tr('Spielbare zuerst', 'Playable first') }, { value: 'kinds', label: tr('Nach Kategorien', 'By category') }], settings.shelf, (v) => { setSetting('shelf', v); draw(); }, tr('Regal ordnen', 'Arrange the shelf'))), holder,
     h('footer.legend', h('span', tr(`${free} von ${books().length} Büchern sind spielbar. Die grauen warten noch auf ihre Regeln.`, `${free} of ${books().length} books are playable. The grey ones are still waiting for their rules.`)), h('button', { type: 'button', onclick: () => import('./settings.js').then((m) => m.openAbout()) }, tr('Über, Impressum, Datenschutz', 'About, legal, privacy'))));
   draw(); drawMe(); document.fonts?.load?.('20px "Jersey 10"').then(() => { if (root.isConnected || !holder.isConnected) draw(); });
   let width = innerWidth; const onResize = () => { if (!root.isConnected) { off(); return; } if (Math.abs(innerWidth - width) > 8) { width = innerWidth; draw(); } };
