@@ -831,6 +831,185 @@
   }
  },
  {
+  "path": "packs/games/praesident/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "praesident",
+   "version": "1.0.0",
+   "name": {
+    "de": "Präsident",
+    "en": "President"
+   },
+   "author": "semock001",
+   "license": "AGPL-3.0-only",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "players": {
+    "min": 3,
+    "max": 7
+   },
+   "deck": {
+    "suits": [
+     "C",
+     "S",
+     "H",
+     "D"
+    ],
+    "ranks": [
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "T",
+     "J",
+     "Q",
+     "K",
+     "A"
+    ],
+    "copies": 1,
+    "jokers": 0
+   },
+   "difficulty": 2,
+   "minutes": 15,
+   "category": "ablegen",
+   "summary": {
+    "de": "Heute Präsident, morgen Bettler. Die Rangordnung entscheidet den Kartentausch.",
+    "en": "President today, beggar tomorrow. Your rank decides who swaps cards."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "rounds": {
+    "default": 5,
+    "choices": [
+     3,
+     5,
+     8,
+     12
+    ]
+   },
+   "unit": {
+    "de": "Punkte",
+    "en": "points"
+   },
+   "options": [
+    {
+     "id": "tausch",
+     "type": "toggle",
+     "default": true,
+     "label": {
+      "de": "Karten tauschen",
+      "en": "Swap cards"
+     },
+     "help": {
+      "de": "Ab der zweiten Runde bekommt der Präsident vom Bettler die zwei besten Karten und gibt zwei beliebige zurück. Vize und Knecht tauschen eine.",
+      "en": "From the second round on, the President gets the Beggar's two best cards and gives back any two. Vice and Peasant swap one."
+     }
+    },
+    {
+     "id": "anfang",
+     "type": "choice",
+     "default": "bettler",
+     "label": {
+      "de": "Wer beginnt die nächste Runde?",
+      "en": "Who leads the next round?"
+     },
+     "help": {
+      "de": "In der ersten Runde beginnt immer, wer die Kreuz-Drei hat.",
+      "en": "In the first round, whoever holds the three of clubs always leads."
+     },
+     "choices": [
+      {
+       "value": "bettler",
+       "label": {
+        "de": "der Bettler",
+        "en": "the Beggar"
+       }
+      },
+      {
+       "value": "praesident",
+       "label": {
+        "de": "der Präsident",
+        "en": "the President"
+       }
+      }
+     ]
+    },
+    {
+     "id": "vier",
+     "type": "choice",
+     "default": "raeumen",
+     "label": {
+      "de": "Vier gleiche Karten",
+      "en": "Four of a kind"
+     },
+     "help": {
+      "de": "Abräumen: Sie schlagen alles, der Stapel geht weg und du machst weiter. Revolution: Bis zum Ende der Runde ist die Drei am höchsten und die Zwei am niedrigsten.",
+      "en": "Clear: they beat anything, the pile goes away and you play on. Revolution: until the end of the round threes are highest and twos lowest."
+     },
+     "choices": [
+      {
+       "value": "raeumen",
+       "label": {
+        "de": "räumen ab",
+        "en": "clear the pile"
+       }
+      },
+      {
+       "value": "revolution",
+       "label": {
+        "de": "Revolution",
+        "en": "revolution"
+       }
+      },
+      {
+       "value": "normal",
+       "label": {
+        "de": "zählen normal",
+        "en": "nothing special"
+       }
+      }
+     ]
+    },
+    {
+     "id": "passen",
+     "type": "choice",
+     "default": "raus",
+     "label": {
+      "de": "Wer passt …",
+      "en": "If you pass …"
+     },
+     "help": {
+      "de": "Entweder bist du raus, bis der Stapel abgeräumt wird, oder du darfst später wieder mitlegen.",
+      "en": "Either you are out until the pile is cleared, or you may join in again later."
+     },
+     "choices": [
+      {
+       "value": "raus",
+       "label": {
+        "de": "ist für diesen Stapel raus",
+        "en": "you are out for this pile"
+       }
+      },
+      {
+       "value": "wieder",
+       "label": {
+        "de": "darf später wieder mitlegen",
+        "en": "you may join in again"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
   "path": "packs/games/pyramide/",
   "manifest": {
    "format": "kartenkammer/paket@1",

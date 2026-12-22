@@ -17,7 +17,7 @@ Die Tage sind Schätzungen in Personentagen für jemanden, der das Paketformat u
 | L | 7 bis 12 |
 | XL | ab 13 |
 
-Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 12 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 38 sind zusammen auf 205 Personentage geschätzt.
+Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 15 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 35 sind zusammen auf 197 Personentage geschätzt.
 
 ## Übersicht
 
@@ -33,7 +33,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 8 | [Canasta](#canasta) | 108 | 2–4 | 3 | L | 8 |
 | 9 | [Schwimmen](#schwimmen) ★ | 32 | 2–8 | 1 | S | 3 |
 | 10 | [Blackjack](#blackjack) ★ | 312 | 1–7 | 2 | S | 3 |
-| 11 | [Präsident](#praesident) | 52 | 3–7 | 2 | M | 4 |
+| 11 | [Präsident](#praesident) ★ | 52 | 3–7 | 2 | M | 4 |
 | 12 | [Bauernskat](#offiziersskat) ★ | 32 | 2 | 2 | M | 5 |
 | 13 | [Schwarzer Peter](#schwarzer-peter) | 31 | 2–6 | 1 | S | 2 |
 | 14 | [Spider](#spider) ★ | 104 | 1 | 3 | S | 3 |
@@ -45,7 +45,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 20 | [Sechsundsechzig](#sechsundsechzig) | 24 | 2 | 2 | S | 2 |
 | 21 | [Watten](#watten) | 32 | 4 | 3 | M | 6 |
 | 22 | [Gin Rommé](#gin-rummy) | 52 | 2 | 2 | S | 3 |
-| 23 | [FreeCell](#freecell) | 52 | 1 | 3 | S | 2 |
+| 23 | [FreeCell](#freecell) ★ | 52 | 1 | 3 | S | 2 |
 | 24 | [Hearts](#hearts) | 52 | 3–5 | 3 | M | 5 |
 | 25 | [Krieg](#krieg) | 52 | 2 | 1 | S | 1 |
 | 26 | [Durak](#durak) | 36 | 2–6 | 2 | M | 5 |
@@ -56,7 +56,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 31 | [Spades](#spades) | 52 | 4 | 3 | M | 5 |
 | 32 | [Paare finden](#paare-finden) | 52 | 2–6 | 1 | S | 2 |
 | 33 | [Belote](#belote) | 32 | 4 | 3 | M | 6 |
-| 34 | [Pyramide](#pyramide) | 52 | 1 | 2 | S | 2 |
+| 34 | [Pyramide](#pyramide) ★ | 52 | 1 | 2 | S | 2 |
 | 35 | [Dou Dizhu](#dou-dizhu) | 54 | 3 | 3 | L | 8 |
 | 36 | [Schlafmütze](#schlafmuetze) | 32 | 3–8 | 1 | M | 5 |
 | 37 | [Oh Hell](#oh-hell) | 52 | 3–7 | 2 | S | 3 |
@@ -78,18 +78,18 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 
 Empfohlen nach Nutzen und Aufwand: zuerst, was viele kennen und wenig kostet, dann Spiele, deren Bausteine weitere Spiele billiger machen.
 
-1. **FreeCell** (S, 2 Tage): Alles liegt offen, fast jedes Spiel geht auf. Reihen, Ziehen und Zurücknehmen sind seit Solitär da, es fehlen nur die vier Zellen.
-2. **Pyramide** (S, 2 Tage): Kurz und schnell gebaut. Zeigt, dass das Patience-Brett auch andere Formen kann.
-3. **Präsident** (M, 4 Tage): Ein lockeres Spiel für drei bis sieben Personen. Die Auswahl mehrerer Karten bekommt hier Vorschläge für gültige Kombinationen, die auch Canasta und Dou Dizhu brauchen.
-4. **Schnapsen** (M, 5 Tage): Ein kurzes, tiefes Spiel für zwei und der Einstieg nach Österreich. Führt das Punktziel ein, das viele weitere Spiele brauchen.
-5. **Sechsundsechzig** (S, 2 Tage): Wenig Arbeit, sobald Schnapsen steht, denn Regeln, KI und Oberfläche sind fast gleich.
-6. **Gin Rommé** (S, 3 Tage): Der Klassiker für zwei Personen weltweit. Übernimmt das Suchen nach Sätzen und Reihen von Rommé.
-7. **Hearts** (M, 5 Tage): International bekannt und klar geregelt. Nutzt das Punktziel und zeigt, wie gleichzeitiges Weitergeben von Karten geht.
-8. **Canasta** (L, 8 Tage): Der Klassiker für Paare. Auslagen, Anlegen und Joker sind seit Rommé da, neu ist das Spiel in Teams.
-9. **Poker (Texas Hold'em)** (L, 8 Tage): Weltweit gesucht. Einsätze und Guthaben gibt es seit Siebzehn und Vier, neu sind Setzrunden, Nebentöpfe und eine KI, die blufft.
-10. **Jass (Schieber)** (L, 9 Tage): Der Einstieg in die Schweiz. Stiche, Teams und Trumpfwahl sind aus Doppelkopf und Schafkopf bekannt, neu sind Weis und das Schieben.
+1. **Schnapsen** (M, 5 Tage): Ein kurzes, tiefes Spiel für zwei und der Einstieg nach Österreich. Führt das Punktziel ein, das viele weitere Spiele brauchen.
+2. **Sechsundsechzig** (S, 2 Tage): Wenig Arbeit, sobald Schnapsen steht, denn Regeln, KI und Oberfläche sind fast gleich.
+3. **Gin Rommé** (S, 3 Tage): Der Klassiker für zwei Personen weltweit. Übernimmt das Suchen nach Sätzen und Reihen von Rommé.
+4. **Hearts** (M, 5 Tage): International bekannt und klar geregelt. Nutzt das Punktziel und zeigt, wie gleichzeitiges Weitergeben von Karten geht.
+5. **Canasta** (L, 8 Tage): Der Klassiker für Paare. Auslagen, Anlegen und Joker sind seit Rommé da, neu ist das Spiel in Teams.
+6. **Poker (Texas Hold'em)** (L, 8 Tage): Weltweit gesucht. Einsätze und Guthaben gibt es seit Siebzehn und Vier, neu sind Setzrunden, Nebentöpfe und eine KI, die blufft.
+7. **Jass (Schieber)** (L, 9 Tage): Der Einstieg in die Schweiz. Stiche, Teams und Trumpfwahl sind aus Doppelkopf und Schafkopf bekannt, neu sind Weis und das Schieben.
+8. **Durak** (M, 5 Tage): In Osteuropa das Volksspiel schlechthin. Angriff und Abwehr sind neu, Trumpf und Ablegen gibt es schon.
+9. **Watten** (M, 6 Tage): Bayern, Tirol und Südtirol warten darauf. Baut auf Schafkopf auf, neu sind das geheime Ansagen und das Bieten auf Punkte.
+10. **Schwarzer Peter** (S, 2 Tage): Das erste Buch für Kinder: ohne Vorwissen, schnell gebaut, auch zu zweit mit den Großeltern.
 
-Zusammen sind das etwa 48 Personentage.
+Zusammen sind das etwa 53 Personentage.
 
 ## Fehlende Bausteine
 
@@ -98,7 +98,7 @@ Diese Fähigkeiten hat das Paketformat in Version 1 noch nicht oder nur über Um
 | Baustein | Spiele | Was fehlt |
 |---|---:|---|
 | Punktziel | 15 | Eine Partie läuft bis zu einem Punktestand statt über eine feste Rundenzahl. Vorzeitig beenden geht schon (`matchOver`), es fehlt die Auswahl im Buch und der Gesamtstand in `setup()`. |
-| Mehrfachauswahl | 5 | Mehrere Karten antippen und zusammen spielen, mit Vorschlägen für gültige Kombinationen. Heute geht das nur über einzelne An- und Abwahl-Aktionen im Spiel selbst. |
+| Mehrfachauswahl | 4 | Reihen und gemischte Kombinationen zusammen spielen, mit Vorschlägen für gültige. Gleiche Karten auf einmal gehen seit Präsident (`cards` an der Aktion). |
 | Echtzeit | 2 | Alle spielen gleichzeitig ohne Reihenfolge. Braucht ein eigenes Tempo für die KI und einen fairen Ausgleich der Verbindungszeiten. |
 | Tarockblatt | 2 | Kartenkürzel über die vier Farben und zwei Joker hinaus: nummerierte Trümpfe, Reiter, Sküs und Excuse. |
 | Bietkasten | 1 | Viele Gebote als kompaktes Feld, dazu der Verlauf der Reizung. |
@@ -286,8 +286,9 @@ Näher an 21 als die Bank, aber keinen Punkt darüber.
 <a id="praesident"></a>
 ### 11. Präsident
 
-Heute Präsident, morgen Schlusslicht. Die Rangordnung entscheidet den Kartentausch.
+Heute Präsident, morgen Bettler. Die Rangordnung entscheidet den Kartentausch.
 
+- **Stand:** spielbar
 - **Art:** Ablegespiel
 - **Englisch:** President
 - **Auch bekannt als oder nah verwandt:** Bettler, Kapitalismus
@@ -295,10 +296,10 @@ Heute Präsident, morgen Schlusslicht. Die Rangordnung entscheidet den Kartentau
 - **Blatt:** 52 Blatt, französisch
 - **Spieler:** 3–7, etwa 15 Minuten, Schwierigkeit 2 von 5
 - **Aufwand:** M, 4 Tage
-  - Regeln: Überschaubar. Der Kartentausch zwischen den Runden läuft über den Übertrag (carry). Hausregeln als Schalter.
-  - KI: Mittel: Die Hand in möglichst wenige Züge zerlegen und hohe Karten zum richtigen Zeitpunkt ausgeben.
-  - Oberfläche: Paare und Drillinge mit einem Tipp legen, Rang am Platz zeigen.
-  - Fehlende Bausteine: Mehrfachauswahl
+  - Regeln: Fertig. Tausch, Beginn, Passen und Vierlinge sind Hausregeln, auch die Revolution.
+  - KI: Fertig. Die starke Stufe spielt jede Möglichkeit in vielen denkbaren Verteilungen bis zum Ende durch.
+  - Oberfläche: Fertig. Paare und Drillinge gehen mit einem oder zwei Tipps, der Rang steht am Platz.
+  - Fehlende Bausteine: keine
 
 <a id="offiziersskat"></a>
 ### 12. Bauernskat
@@ -497,15 +498,16 @@ Rommé im Duell: heimlich sammeln und im besten Moment klopfen.
 
 Alles liegt offen. Wenn es nicht aufgeht, liegt es an dir.
 
+- **Stand:** spielbar
 - **Art:** Patience
 - **Karten:** 52
 - **Blatt:** 52 Blatt, französisch
 - **Spieler:** 1, etwa 10 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** USA, 1978
 - **Aufwand:** S, 2 Tage
-  - Regeln: Sehr kurz. Zu berechnen ist, wie viele Karten auf einmal verschoben werden dürfen. Reihen, Ziehen und Zurücknehmen kommen von Solitär.
-  - KI: Keine Gegner. Weil alles offen liegt, kann ein Suchprogramm echte Tipps geben.
-  - Oberfläche: Acht Reihen, vier Zellen und vier Zielstapel auf schmalen Bildschirmen unterbringen.
+  - Regeln: Fertig. Gegeben wird nach Spielnummern, die Karten entsprechen den bekannten Nummern anderer Programme.
+  - KI: Fertig. Ein Löser findet zu fast jeder Stellung einen ganzen Weg und führt Schritt für Schritt dorthin.
+  - Oberfläche: Fertig. Acht Reihen, Zellen und Ablagen passen auch auf schmale Handys.
   - Fehlende Bausteine: keine
 
 <a id="hearts"></a>
@@ -680,6 +682,7 @@ Frankreichs Stammtischspiel: Der Bube regiert, aber nur im Trumpf.
 
 Immer zwei Karten, immer 13. Trag die Pyramide Stein für Stein ab.
 
+- **Stand:** spielbar
 - **Art:** Patience
 - **Englisch:** Pyramid Solitaire
 - **Auch bekannt als oder nah verwandt:** Pyramid
@@ -687,9 +690,9 @@ Immer zwei Karten, immer 13. Trag die Pyramide Stein für Stein ab.
 - **Blatt:** 52 Blatt, französisch
 - **Spieler:** 1, etwa 5 Minuten, Schwierigkeit 2 von 5
 - **Aufwand:** S, 2 Tage
-  - Regeln: Sehr kurz. Zu prüfen ist nur, welche Karten frei liegen.
-  - KI: Keine Gegner. Ein Tippgeber kann mögliche Paare hervorheben.
-  - Oberfläche: Das Patience-Brett erlaubt halbe Kartenbreiten, damit liegen die Reihen versetzt. Zwei Karten nacheinander antippen genügt als Bedienung.
+  - Regeln: Fertig. Ein bis drei Durchgänge als Hausregel, weniger zählt mehr.
+  - KI: Fertig. Ein Löser prüft vor dem Geben, ob die Pyramide aufgeht, und gibt daraus Tipps.
+  - Oberfläche: Fertig. Zwei Karten nacheinander antippen oder aufeinander ziehen.
   - Fehlende Bausteine: keine
 
 <a id="dou-dizhu"></a>

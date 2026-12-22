@@ -160,6 +160,8 @@ Zufall kommt immer aus `ctx.rng` (nie `Math.random`): `rng()` 0 bis 1, `rng.int(
 - `pace`: wie lange eine KI vor dieser Aktion zögert. 1 ist normal, 0.2 passt für ein bloßes „Weiter“, 2 für etwas, das alle lesen sollen. Für Menschen ändert sich nichts. Unsichtbare Zwischenschritte (Karten an- und abwählen) laufen von selbst schnell durch.
 - `card` **und** `label` zusammen: Die Karte ist antippbar und es gibt einen Knopf (z. B. Ziehstapel: `card: '?stock0'`).
 
+**Mehrere gleiche Karten auf einmal** (Paare, Drillinge): Gib der Aktion neben `card` die Liste `cards` mit allen Karten, die mitgehen, und einen `label` mit `hidden: true`. Die Karten heben sich dann gemeinsam. Gibt es zu einer Karte mehrere solche Aktionen, wählt der erste Tipp sie aus, die Knöpfe erscheinen, und ein zweiter Tipp führt die erste Aktion aus. Vorlage: `packs/games/praesident`.
+
 Mehrere Karten auswählen löst man mit einzelnen Aktionen, die an- und abwählen, plus einem Knopf zum Bestätigen. Zwei Karten tauschen geht genauso: erst die eigene Karte wählen (`selected`), dann die Karte in der Mitte antippen.
 
 ### 3.4 Ansicht
@@ -214,7 +216,7 @@ Liegt eine Karte mit derselben `id` plötzlich in einer anderen Zone, fliegt sie
 
 ### 3.5 Brett für Patiencen
 
-Patiencen brauchen feste Plätze statt eines Tischs mit Gegnern. Dafür nennt `view` ein `board`, und jede Zone sagt mit `at`, wo sie steht. Vorlagen: `packs/games/solitaer` und `packs/games/spider`.
+Patiencen brauchen feste Plätze statt eines Tischs mit Gegnern. Dafür nennt `view` ein `board`, und jede Zone sagt mit `at`, wo sie steht. Vorlagen: `packs/games/solitaer`, `packs/games/freecell` und `packs/games/spider`.
 
 ```js
 board: { cols: 7, wide: 10.5, dock: [8.5, 2], source: 'stapel' },
@@ -232,6 +234,8 @@ zones: [
 - `empty`: So sieht der leere Platz aus: `{}`, `{ icon: 'H' }` oder `{ text: 'K' }`.
 - `from` an einer Karte: Zone, aus der sie beim ersten Auftauchen kommt. `home: true` kennzeichnet die Zielstapel.
 - `label` wird nicht gezeichnet, aber vorgelesen.
+- `level: 3`: Ebene der Zone. Höhere liegen über niedrigeren, z. B. die Reihen einer Pyramide.
+- `board.pair: true`: Paare suchen. Antippen wählt eine Karte und zeigt ihre Partner, der zweite Tipp nimmt beide. Je Paar gibt es zwei Aktionen, eine von jeder Karte zur Zone der anderen. Eine Karte mit einer Aktion ohne `zone` geht sofort weg. Vorlage: `packs/games/pyramide`.
 
 **Züge** sind Aktionen mit `card` **und** `zone`: `{ id: '3.2>5', card: 'H7.0', zone: 't5' }`. Die Karte lässt sich dorthin ziehen, in einer Reihe mit allem, was auf ihr liegt. Antippen führt den ersten Zug dieser Karte aus, also den besten zuerst nennen. Mit `drag: true` geht ein Zug nur durch Ziehen. Eine Aktion mit `zone` ohne `card` (Stapel antippen) bekommt mit `title` einen Namen zum Vorlesen.
 

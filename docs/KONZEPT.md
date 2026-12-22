@@ -6,7 +6,7 @@ Dieses Dokument beschreibt, was die Kartenkammer sein soll, warum sie so gebaut 
 
 Die Kartenkammer ist ein Bücherregal voller Kartenspiele, das im Browser läuft. Jedes Buch ist ein Spiel. Du nimmst es heraus, liest auf dem Klappentext die Regeln und setzt dich an den Tisch, allein gegen die KI oder mit anderen.
 
-Zwölf Bücher sind spielbar: Skat, Doppelkopf, Schafkopf, Bauernskat, Rommé, Schwimmen, Mau-Mau, Lügen, Siebzehn und Vier, Blackjack, Solitär und Spider. 38 weitere stehen ausgegraut im Regal. Sie zeigen, wohin die Sammlung wächst, und jeder darf eines davon füllen. Dafür gibt es ein offenes [Paketformat](PAKETFORMAT.md).
+Fünfzehn Bücher sind spielbar: Skat, Doppelkopf, Schafkopf, Bauernskat, Rommé, Schwimmen, Mau-Mau, Präsident, Lügen, Siebzehn und Vier, Blackjack, Solitär, Spider, FreeCell und Pyramide. 35 weitere stehen ausgegraut im Regal. Sie zeigen, wohin die Sammlung wächst, und jeder darf eines davon füllen. Dafür gibt es ein offenes [Paketformat](PAKETFORMAT.md).
 
 ### Für wen
 
@@ -124,7 +124,7 @@ Das ist eine Arbeitsliste und **keine Rechtsberatung**. Wer einen öffentlichen 
 | Beleidigungen und Belästigung | fertige Sätze unter Fremden, Stummschalten, Melden, begrenzte Nachrichtenzahl |
 | Manipulierte Bestenliste | Wertung nur für Server-Partien, Züge werden dort geprüft. Absprachen zwischen Bekannten lassen sich nicht ganz verhindern |
 | Server fällt aus oder wird zu teuer | App läuft ohne Server weiter, Sicherungen, austauschbarer Online-Dienst |
-| 38 ausgegraute Bücher wirken wie leere Versprechen | Klappentexte sind schon lesbar, neue Spiele kommen in kleinen Schritten, Mitmachen ist erklärt |
+| 35 ausgegraute Bücher wirken wie leere Versprechen | Klappentexte sind schon lesbar, neue Spiele kommen in kleinen Schritten, Mitmachen ist erklärt |
 | Ein einzelner Mensch trägt alles | offenes Format, Dokumentation, kleine Dateien, automatische Tests |
 
 ## Schritteplan
@@ -159,8 +159,9 @@ Häkchen bedeuten: im Projekt vorhanden und beim Schreiben dieses Dokuments nach
 ### Phase 3: Das Regal füllen
 
 - [x] Patience-Bausteine, Solitär (Klondike) und Spider
-- [ ] FreeCell und Pyramide
-- [ ] Mehrfachauswahl und Punktziel, dann Präsident, Schnapsen, Sechsundsechzig und Hearts
+- [x] FreeCell und Pyramide
+- [x] Gleiche Karten auf einmal spielen, Präsident
+- [ ] Punktziel, dann Schnapsen, Sechsundsechzig und Hearts
 - [x] Schafkopf
 - [ ] Canasta
 - [x] Blackjack

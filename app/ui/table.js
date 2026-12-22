@@ -154,7 +154,7 @@ export class TableView {
   drawDock(note) {
     const v = this.view; const top = []; const low0 = this.felt.clientWidth > this.felt.clientHeight * 1.05 && this.felt.clientHeight < 430;   // flaches Querformat
     const groups = new Map();
-    for (const a of this.legal) if ((!a.card && !a.zone) || a.label || (!v.board && this.selected === a.card && this.byCard.get(a.card).length > 1)) { const g = a.group ? this.text(a.group) : ''; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(a); }
+    for (const a of this.legal) if ((!a.card && !a.zone) || (a.label && !a.hidden) || (!v.board && this.selected === a.card && this.byCard.get(a.card).length > 1)) { const g = a.group ? this.text(a.group) : ''; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(a); }
     if (groups.size && !v.result) {
       // Nebenaktionen kleiner: im Breitformat am Rand, am Handy in derselben Zeile
       const wide = this.felt.clientWidth > this.felt.clientHeight * 1.05; const low = wide && this.felt.clientHeight < 430;
@@ -366,11 +366,13 @@ export class TableView {
   mark(k, w) {
     const el = k.el; const acts = this.byCard.get(k.id); const can = !!acts && !this.pending; const mine = k.owner === this.me; const active = this.byCard.size > 0 && this.myTurn;
     el.classList.toggle('can', can); el.classList.toggle('dim', (mine && active && !can && k.face != null) || !!w.c.dim);
-    el.classList.toggle('sel', can && (this.selected === k.id || acts.some((a) => a.selected))); el.classList.toggle('tip', this.tipCard != null && !!acts?.some((a) => a.id === this.tipCard));
-    if (can) { el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-label', acts[0].label ? this.text(acts[0].label) : packs.cardLabel(k.id)); } else { el.removeAttribute('tabindex'); if (k.face != null) { el.setAttribute('role', 'img'); el.setAttribute('aria-label', `${this.where(k)}: ${packs.cardLabel(k.id)}`); } else { el.removeAttribute('role'); el.removeAttribute('aria-label'); } }
+    el.classList.toggle('sel', can && (this.selected === k.id || acts.some((a) => a.selected) || this.together(this.byCard.get(this.selected)?.[0], k.id))); el.classList.toggle('tip', this.tipCard != null && !!(acts?.some((a) => a.id === this.tipCard) || this.together(this.legal.find((a) => a.id === this.tipCard), k.id)));
+    if (can) { el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-label', acts[0].label && !acts[0].hidden ? this.text(acts[0].label) : packs.cardLabel(k.id)); } else { el.removeAttribute('tabindex'); if (k.face != null) { el.setAttribute('role', 'img'); el.setAttribute('aria-label', `${this.where(k)}: ${packs.cardLabel(k.id)}`); } else { el.removeAttribute('role'); el.removeAttribute('aria-label'); } }
     const note = w.c.mark; const cnt = k.cnt; let m = el.querySelector('.mark, .cnt');
     if (note || cnt) { if (!m) { m = h('span'); el.firstChild.append(m); } m.className = note ? 'mark' : 'cnt'; m.textContent = note ? (note.rank ? packs.rankLetter(note.rank) : this.text(note)) : String(cnt); } else m?.remove();
   }
+  /** Geht diese Karte mit, wenn man a spielt? (Paare, Drillinge) */
+  together(a, id) { return !!a?.cards?.includes(id); }
   remark() { for (const z of this.view.zones) for (const c of z.cards) { const k = this.cards.get(c.id); if (k) this.mark(k, { c }); } }
 
   /* ------------------------------------------------------------ Eingabe */
@@ -404,7 +406,7 @@ export class TableView {
     if (p.drag) {
       const acts = this.byCard.get(p.k.id); const y = p.k.y + p.dy;
       if (acts && this.drop(p.k, acts, p.k.x + p.dx, y)) return;
-      if (acts && (y < this.handTop - 4 || p.dy < -this.ch * 0.55)) { if (acts.length === 1) { this.act(acts[0]); return; } this.selected = p.k.id; this.remark(); this.drawDock(); }
+      if (acts && (y < this.handTop - 4 || p.dy < -this.ch * 0.55)) { if (acts.length === 1 || acts[0].cards) { this.act(acts[0]); return; } this.selected = p.k.id; this.remark(); this.drawDock(); }
       p.k.el.style.transform = `translate(${p.k.x}px, ${p.k.y}px) rotate(${p.k.r}deg) scale(${p.k.s})`; return;
     }
     this.tap(p.k, p.slid, { x: e.clientX, y: e.clientY });
@@ -457,6 +459,8 @@ export class TableView {
     const acts = this.byCard.get(k.id);
     if (!acts || this.pending) { if (this.myTurn && this.byCard.size && k.owner === this.me) { play('error'); this.shakePrompt(); } return; }
     if (acts.length === 1 && acts[0].selected !== undefined) { this.act(acts[0]); return; }
+    const tip = this.legal.find((a) => a.id === this.tipCard); if (tip?.cards?.includes(k.id)) { this.act(tip); return; }
+    if (this.selected && this.together(acts[0], this.selected) && this.together(acts[0], k.id)) { this.act(acts[0]); return; }   // Paar oder Drilling: der zweite Tipp legt alle zusammen
     if (acts.length > 1 || ((settings.tap === 'two' || slid) && this.selected !== k.id)) {
       this.selected = this.selected === k.id ? null : k.id; play('tap'); this.remark();
       this.drawDock(this.selected && acts.length === 1 ? `${packs.cardLabel(k.id)}: ${tr('noch einmal tippen zum Spielen', 'tap again to play')}` : null); return;

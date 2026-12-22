@@ -200,16 +200,15 @@ test('Partie zu zweit bis zum Ende: keine fremden Karten, Wertung, Bestenlisten'
   assert.equal((await c.ask('board', { game: 'hoechste', mode: 'online', scope: 'world', period: 'all' })).total, 2);
 });
 
-test('Patiencen: allein gewertet, geordnet nach der besten Partie, ohne Lobby', async () => {
+for (const game of ['solitaer', 'freecell', 'pyramide']) test(`Patiencen (${game}): allein gewertet, geordnet nach der besten Partie, ohne Lobby`, async () => {
   const { hub, clock } = makeHub();
-  const game = 'solitaer';
   const best = {};
   for (const [name, tries] of [['Anna', 2], ['Ben', 1]]) {
     const c = await join(hub, clock, name, {}, name);
     assert.equal((await c.ask('lobby.create', { game })).code, 'bad-request');
     assert.equal((await c.ask('lobby.quick', { game })).code, 'bad-request');
     for (let k = 0; k < tries; k++) {
-      assert.equal((await c.ask('lobby.solo', { game, players: 1, options: { loesbar: false } })).lobby?.state, 'playing', name);
+      assert.equal((await c.ask('lobby.solo', { game, players: 1, options: game === 'freecell' ? {} : { loesbar: false } })).lobby?.state, 'playing', name);
       for (let i = 0; i < 40; i++) {   // Züge, die Punkte bringen können, zuerst
         const g = c.game;
         const move = g.legal.find((a) => a.card && a.zone) || g.legal.find((a) => a.id === 'geben');

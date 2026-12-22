@@ -530,8 +530,8 @@
     "difficulty": 2,
     "minutes": 15,
     "summary": {
-      "de": "Heute Präsident, morgen Schlusslicht. Die Rangordnung entscheidet den Kartentausch.",
-      "en": "President today, bottom of the pile tomorrow. Your rank decides who swaps cards."
+      "de": "Heute Präsident, morgen Bettler. Die Rangordnung entscheidet den Kartentausch.",
+      "en": "President today, beggar tomorrow. Your rank decides who swaps cards."
     },
     "blurb": {
       "de": "Wer oben ist, bekommt gute Karten geschenkt. Wer unten ist, muss sie hergeben. Gerecht ist das nicht, aber es macht Spaß.\n\n## Ziel\n\nWerde deine Karten möglichst früh los. Die Reihenfolge bestimmt den Rang der nächsten Runde.\n\n## So läuft es\n\n1. Alle Karten werden verteilt. Die Drei ist am niedrigsten, die Zwei am höchsten.\n2. Wer beginnt, legt eine Karte oder mehrere mit gleichem Wert.\n3. Die anderen legen dieselbe Anzahl mit höherem Wert oder passen.\n4. Kommt niemand mehr darüber, beginnt der Letzte, der gelegt hat, mit neuen Karten.\n\n## Der Tausch\n\nVor der nächsten Runde gibt der Letzte dem Präsidenten seine zwei besten Karten und bekommt dafür zwei beliebige zurück. Der Vorletzte und der Vizepräsident tauschen je eine Karte.\n\n## Wertung\n\nDer Erste ist Präsident und bekommt die meisten Punkte, der Letzte geht leer aus. Wer neu beginnt und ob vier gleiche Karten den Stapel abräumen, regelt jede Runde für sich.",
@@ -541,17 +541,15 @@
       "size": "M",
       "days": 4,
       "rules": {
-        "de": "Überschaubar. Der Kartentausch zwischen den Runden läuft über den Übertrag (carry). Hausregeln als Schalter."
+        "de": "Fertig. Tausch, Beginn, Passen und Vierlinge sind Hausregeln, auch die Revolution."
       },
       "ai": {
-        "de": "Mittel: Die Hand in möglichst wenige Züge zerlegen und hohe Karten zum richtigen Zeitpunkt ausgeben."
+        "de": "Fertig. Die starke Stufe spielt jede Möglichkeit in vielen denkbaren Verteilungen bis zum Ende durch."
       },
       "ui": {
-        "de": "Paare und Drillinge mit einem Tipp legen, Rang am Platz zeigen."
+        "de": "Fertig. Paare und Drillinge gehen mit einem oder zwei Tipps, der Rang steht am Platz."
       },
-      "needs": [
-        "Mehrfachauswahl"
-      ]
+      "needs": []
     }
   },
   {
@@ -1124,13 +1122,13 @@
       "size": "S",
       "days": 2,
       "rules": {
-        "de": "Sehr kurz. Zu berechnen ist, wie viele Karten auf einmal verschoben werden dürfen. Reihen, Ziehen und Zurücknehmen kommen von Solitär."
+        "de": "Fertig. Gegeben wird nach Spielnummern, die Karten entsprechen den bekannten Nummern anderer Programme."
       },
       "ai": {
-        "de": "Keine Gegner. Weil alles offen liegt, kann ein Suchprogramm echte Tipps geben."
+        "de": "Fertig. Ein Löser findet zu fast jeder Stellung einen ganzen Weg und führt Schritt für Schritt dorthin."
       },
       "ui": {
-        "de": "Acht Reihen, vier Zellen und vier Zielstapel auf schmalen Bildschirmen unterbringen."
+        "de": "Fertig. Acht Reihen, Zellen und Ablagen passen auch auf schmale Handys."
       },
       "needs": []
     }
@@ -1660,13 +1658,13 @@
       "size": "S",
       "days": 2,
       "rules": {
-        "de": "Sehr kurz. Zu prüfen ist nur, welche Karten frei liegen."
+        "de": "Fertig. Ein bis drei Durchgänge als Hausregel, weniger zählt mehr."
       },
       "ai": {
-        "de": "Keine Gegner. Ein Tippgeber kann mögliche Paare hervorheben."
+        "de": "Fertig. Ein Löser prüft vor dem Geben, ob die Pyramide aufgeht, und gibt daraus Tipps."
       },
       "ui": {
-        "de": "Das Patience-Brett erlaubt halbe Kartenbreiten, damit liegen die Reihen versetzt. Zwei Karten nacheinander antippen genügt als Bedienung."
+        "de": "Fertig. Zwei Karten nacheinander antippen oder aufeinander ziehen."
       },
       "needs": []
     }

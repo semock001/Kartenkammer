@@ -11,7 +11,7 @@ const KATALOG = fileURLToPath(new URL('../catalog/games.json', import.meta.url))
 const ZIEL = fileURLToPath(new URL('../docs/SPIELE.md', import.meta.url));
 
 /** Spiele der ersten Version. Kommt eines dazu, hier ergänzen. */
-export const ERSTE_VERSION = ['skat', 'doppelkopf', 'offiziersskat', 'mau-mau', 'romme', 'schwimmen', 'siebzehn-und-vier', 'luegen', 'solitaer', 'spider', 'blackjack', 'schafkopf'];
+export const ERSTE_VERSION = ['skat', 'doppelkopf', 'offiziersskat', 'mau-mau', 'romme', 'schwimmen', 'siebzehn-und-vier', 'luegen', 'solitaer', 'spider', 'blackjack', 'schafkopf', 'freecell', 'pyramide', 'praesident'];
 
 export const KATEGORIEN = {
   stich: 'Stichspiel', ablegen: 'Ablegespiel', sammeln: 'Sammelspiel',
@@ -23,7 +23,7 @@ export const GROESSEN = { S: [1, 3], M: [4, 6], L: [7, 12], XL: [13, Infinity] }
 /** Bausteine, die dem Paketformat in Version 1 fehlen. Jeder Eintrag in effort.needs muss hier stehen. */
 export const BAUSTEINE = {
   'Punktziel': 'Eine Partie läuft bis zu einem Punktestand statt über eine feste Rundenzahl. Vorzeitig beenden geht schon (`matchOver`), es fehlt die Auswahl im Buch und der Gesamtstand in `setup()`.',
-  'Mehrfachauswahl': 'Mehrere Karten antippen und zusammen spielen, mit Vorschlägen für gültige Kombinationen. Heute geht das nur über einzelne An- und Abwahl-Aktionen im Spiel selbst.',
+  'Mehrfachauswahl': 'Reihen und gemischte Kombinationen zusammen spielen, mit Vorschlägen für gültige. Gleiche Karten auf einmal gehen seit Präsident (`cards` an der Aktion).',
   'Echtzeit': 'Alle spielen gleichzeitig ohne Reihenfolge. Braucht ein eigenes Tempo für die KI und einen fairen Ausgleich der Verbindungszeiten.',
   'Tarockblatt': 'Kartenkürzel über die vier Farben und zwei Joker hinaus: nummerierte Trümpfe, Reiter, Sküs und Excuse.',
   'Bietkasten': 'Viele Gebote als kompaktes Feld, dazu der Verlauf der Reizung.',
@@ -32,9 +32,6 @@ export const BAUSTEINE = {
 
 /** Empfohlene nächste Spiele: erst Nutzen, dann Aufwand, dann was darauf aufbaut. */
 export const NAECHSTE = [
-  ['freecell', 'Alles liegt offen, fast jedes Spiel geht auf. Reihen, Ziehen und Zurücknehmen sind seit Solitär da, es fehlen nur die vier Zellen.'],
-  ['pyramide', 'Kurz und schnell gebaut. Zeigt, dass das Patience-Brett auch andere Formen kann.'],
-  ['praesident', 'Ein lockeres Spiel für drei bis sieben Personen. Die Auswahl mehrerer Karten bekommt hier Vorschläge für gültige Kombinationen, die auch Canasta und Dou Dizhu brauchen.'],
   ['schnapsen', 'Ein kurzes, tiefes Spiel für zwei und der Einstieg nach Österreich. Führt das Punktziel ein, das viele weitere Spiele brauchen.'],
   ['sechsundsechzig', 'Wenig Arbeit, sobald Schnapsen steht, denn Regeln, KI und Oberfläche sind fast gleich.'],
   ['gin-rummy', 'Der Klassiker für zwei Personen weltweit. Übernimmt das Suchen nach Sätzen und Reihen von Rommé.'],
@@ -42,6 +39,9 @@ export const NAECHSTE = [
   ['canasta', 'Der Klassiker für Paare. Auslagen, Anlegen und Joker sind seit Rommé da, neu ist das Spiel in Teams.'],
   ['texas-holdem', 'Weltweit gesucht. Einsätze und Guthaben gibt es seit Siebzehn und Vier, neu sind Setzrunden, Nebentöpfe und eine KI, die blufft.'],
   ['jass', 'Der Einstieg in die Schweiz. Stiche, Teams und Trumpfwahl sind aus Doppelkopf und Schafkopf bekannt, neu sind Weis und das Schieben.'],
+  ['durak', 'In Osteuropa das Volksspiel schlechthin. Angriff und Abwehr sind neu, Trumpf und Ablegen gibt es schon.'],
+  ['watten', 'Bayern, Tirol und Südtirol warten darauf. Baut auf Schafkopf auf, neu sind das geheime Ansagen und das Bieten auf Punkte.'],
+  ['schwarzer-peter', 'Das erste Buch für Kinder: ohne Vorwissen, schnell gebaut, auch zu zweit mit den Großeltern.'],
 ];
 
 const zahl = (n) => n.toLocaleString('de-DE');
