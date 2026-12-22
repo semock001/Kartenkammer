@@ -9,7 +9,7 @@ Be the first to get rid of all your cards.
 1. Everybody gets five cards. One card is turned up, the rest is the draw pile.
 2. Take turns playing a card that matches the top card in **suit** or **rank**.
 3. If you cannot or do not want to, draw a card. If it fits, you may play it right away.
-4. Your player calls “Mau” for the last card and “Mau-Mau” when done.
+4. When you are down to one card, your player calls “Mau” for you. When you play that one too, the call is “Mau-Mau”.
 
 ## Special cards
 

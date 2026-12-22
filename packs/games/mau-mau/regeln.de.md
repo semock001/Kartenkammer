@@ -9,7 +9,7 @@ Werde als Erster alle Karten los.
 1. Jeder bekommt fünf Karten. Eine Karte wird aufgedeckt, der Rest ist der Ziehstapel.
 2. Leg reihum eine Karte ab, die in **Farbe** oder **Wert** zur obersten passt.
 3. Kannst oder willst du nicht, zieh eine Karte. Passt sie, darfst du sie sofort legen.
-4. Bei der vorletzten Karte ruft dein Spieler von selbst „Mau“, bei der letzten „Mau-Mau“.
+4. Hast du nur noch eine Karte, ruft dein Spieler von selbst „Mau“. Legst du auch die ab, heißt es „Mau-Mau“.
 
 ## Besondere Karten
 
