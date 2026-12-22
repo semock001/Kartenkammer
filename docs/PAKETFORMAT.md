@@ -330,7 +330,7 @@ Jeder Spieler wählt eine von drei Stufen. `aktiv` hebt Mögliches hervor, und n
   ] } ] }
 ```
 
-- **Verteilung:** Der Lernende sitzt immer auf Platz 0. `hands` nennt je Platz die Karten (leere Liste: egal), `rest` die übrigen in der Reihenfolge des Stapels, zum Beispiel Skat oder Tischkarten. Bei mehreren gleichen Karten unterscheidet `"HK.1"` die zweite von der ersten. Voraussetzung: `setup()` mischt genau einmal mit `kit.shuffle(karten, ctx.rng)` und legt die Blätter in `state.hands` ab. Alternativ geht `deck` mit der ganzen Reihenfolge oder `seed`.
+- **Verteilung:** Der Lernende sitzt immer auf Platz 0. `hands` nennt je Platz die Karten (leere Liste: egal), `rest` die übrigen vom Anfang des Stapels an, zum Beispiel Skat oder Tischkarten. Zieht das Spiel mit `pop()` vom Ende, nimm `stock`: erst die offene Karte, dann die erste gezogene und so weiter. Bei mehreren gleichen Karten unterscheidet `"HK.1"` die zweite von der ersten. Voraussetzung: `setup()` mischt genau einmal mit `kit.shuffle(karten, ctx.rng)` und legt die Blätter in `state.hands` ab. Alternativ geht `deck` mit der ganzen Reihenfolge oder `seed`.
 - **Schritte** laufen der Reihe nach:
 
 | Schritt | Bedeutung |
@@ -343,6 +343,7 @@ Jeder Spieler wählt eine von drei Stufen. `aktiv` hebt Mögliches hervor, und n
 | `{ free }` | Ab hier spielt er allein, die anderen übernimmt die KI, bis die Runde vorbei ist. |
 | `{ end }` | Schluss, muss am Ende stehen. War die Runde zu Ende gespielt, erscheint die Abrechnung dazu. |
 
+- `"allow": ["sortieren"]` neben `steps`: Aktionen, die immer nebenbei gehen, ohne dass die Lektion weiterläuft.
 - `mark` hebt Karten (`"HA"`), ganze Zonen (`"tisch"`) oder Mitspieler (`"sitz1"`) hervor.
 - `hold: true` an einem `say` hält den Tisch an, bevor er selbst weitermacht. So bleibt ein Stich liegen, bis er erklärt ist.
 - Kurz fassen: höchstens etwa 170 Zeichen je Schritt, sonst verdeckt die Tafel am Handy den Tisch. `{s1}` wird zum Namen von Platz 1.

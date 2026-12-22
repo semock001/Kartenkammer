@@ -574,16 +574,18 @@ const longId = (card) => (/\.\d+$/.test(card) ? card : `${card}.0`);
 /**
  * Kartenreihenfolge, mit der setup() genau die gewünschten Hände gibt. Gibt einmal zur Probe und sieht nach,
  * welcher Platz im Stapel bei wem landet. Das Spiel muss die Hände dafür in state.hands führen.
- * hands: je Sitz eine Liste (leer heißt egal), rest: die übrigen Karten in der Reihenfolge des Stapels.
+ * hands: je Sitz eine Liste (leer heißt egal), rest: die übrigen Karten vom Anfang des Stapels an.
+ * stock: dasselbe vom Ende her, für Spiele, die mit pop() ziehen: erst die offene Karte, dann die erste gezogene …
  */
-export function stackFor({ game, manifest, players, options = {}, dealer = 0, hands = [], rest = [] }) {
+export function stackFor({ game, manifest, players, options = {}, dealer = 0, hands = [], rest = [], stock = [] }) {
   const all = { ...defaultOptions(manifest), ...options }; const deal = (rng) => game.setup({ players, options: all, dealer, round: 1, rounds: 1, goal: goalOf(manifest, all), teams: teamsOf(manifest, players), totals: new Array(players).fill(0), carry: null, rng, manifest, emit() {} });
   let deck = null; const spy = makeRng(1); spy.look = (list) => { deck ||= list.slice(); }; deal(spy); if (!deck) throw new Error('setup() mischt nicht mit kit.shuffle(karten, ctx.rng)');
   const fixed = makeRng(1); fixed.stack = deck.slice(); const state = deal(fixed); const owner = new Map(); state.hands.forEach((h, s) => h.forEach((c) => owner.set(c, s)));
-  const want = hands.map((h) => h.map(longId)); const loose = rest.map(longId); const named = [...want.flat(), ...loose];
+  const want = hands.map((h) => h.map(longId)); const loose = rest.map(longId); const tail = stock.map(longId); const named = [...want.flat(), ...loose, ...tail];
   for (const c of named) if (!deck.includes(c)) throw new Error(`Karte ${c} gibt es in diesem Blatt nicht`); if (new Set(named).size !== named.length) throw new Error('Eine Karte kommt doppelt vor');
   const spare = deck.filter((c) => !named.includes(c)); const out = deck.map((c) => { const s = owner.get(c); return s === undefined ? loose.shift() || null : want[s]?.shift() || null; });
-  if (want.some((h) => h.length) || loose.length) throw new Error('Mehr Karten genannt, als in dieser Runde Platz haben');
+  for (let i = deck.length - 1; i >= 0 && tail.length; i--) if (!owner.has(deck[i]) && !out[i]) out[i] = tail.shift();
+  if (want.some((h) => h.length) || loose.length || tail.length) throw new Error('Mehr Karten genannt, als in dieser Runde Platz haben');
   return out.map((c) => c || spare.shift());
 }
 
@@ -601,7 +603,7 @@ export function stackFor({ game, manifest, players, options = {}, dealer = 0, ha
 export class Tutor {
   constructor({ game, manifest, lesson, brain, onUpdate, pace = 1 }) {
     const players = lesson.players || playerCounts(manifest)[0]; const options = { ...defaultOptions(manifest), ...(lesson.options || {}) }; const dealer = lesson.dealer ?? 0;
-    const stack = lesson.deck ? lesson.deck.map(longId) : lesson.hands ? stackFor({ game, manifest, players, options, dealer, hands: lesson.hands, rest: lesson.rest }) : null;
+    const stack = lesson.deck ? lesson.deck.map(longId) : lesson.hands ? stackFor({ game, manifest, players, options, dealer, hands: lesson.hands, rest: lesson.rest, stock: lesson.stock }) : null;
     this.fresh = () => new Table({ game, manifest, players, options, rounds: 1, seed: lesson.seed ?? 1, dealer, stack }); this.table = this.fresh(); this.lesson = lesson; this.brain = brain || fallbackBrain; this.onUpdate = onUpdate || (() => {}); this.pace = pace;
     this.at = 0; this.queue = null; this.open = null; this.note = null; this.answered = null; this.timer = null; this.me = 0; this.done = new Map();   // done: was der Lernende je Schritt getan hat
   }
@@ -653,6 +655,7 @@ export class Tutor {
   act(id) {
     const s = this.step; if (this.busy) throw new RuleError('busy'); if (s.free) { this._show(this.table.act(this.me, id)); return; }
     if (!s.do && !s.all) throw new RuleError('illegal'); const wanted = this._wanted();
+    if (this.lesson.allow?.includes(id) && !wanted.includes(id)) { this._show(this.table.act(this.me, id)); return; }   // z. B. sortieren: geht immer nebenbei
     if (!wanted.includes(id)) { if (!this.table.legal(this.me).some((a) => a.id === id)) throw new RuleError('illegal'); this.note = s.no?.[id] || s.no?.any || { de: 'Das ginge auch, aber probier jetzt den markierten Zug.', en: 'You could do that, but try the marked move for now.' }; this._show(); return; }
     const events = this.table.act(this.me, id); this.note = null; this.done.set(this.at, id); if (s.all) { this.open = wanted.filter((x) => x !== id); if (this.open.length) { this._show(events); return; } } this._forward(); this._show(events);
   }
@@ -666,7 +669,7 @@ export function checkLessons(file) {
   if (!Array.isArray(file?.lessons) || !file.lessons.length) return ['Es fehlt "lessons": [ … ].']; const seen = new Set();
   for (const l of file.lessons) {
     const at = l.id || '(ohne id)'; if (!/^[a-z0-9-]+$/.test(l.id || '')) bad(at, 'id aus Kleinbuchstaben, Ziffern und Bindestrich'); if (seen.has(l.id)) bad(at, 'id kommt doppelt vor'); seen.add(l.id);
-    if (!text(l.name) || !text(l.summary)) bad(at, '"name" und "summary" brauchen de und en'); if (!Array.isArray(l.steps) || !l.steps.length) { bad(at, '"steps" fehlt'); continue; }
+    if (!text(l.name) || !text(l.summary)) bad(at, '"name" und "summary" brauchen de und en'); if (l.allow !== undefined && !ids(l.allow)) bad(at, '"allow" ist eine Liste von Aktionen'); if (!Array.isArray(l.steps) || !l.steps.length) { bad(at, '"steps" fehlt'); continue; }
     l.steps.forEach((s, i) => {
       const where = `${at}, Schritt ${i + 1}`; const kinds = ['do', 'all', 'then', 'ask', 'free', 'end'].filter((k) => s[k] !== undefined); if (kinds.length > 1) bad(where, `nur eines von ${kinds.join(', ')}`);
       if (!kinds.length && !text(s.say)) bad(where, 'braucht "say" mit de und en'); if ((s.do || s.all) && !text(s.say)) bad(where, 'braucht "say" mit de und en'); if (s.say !== undefined && !text(s.say)) bad(where, '"say" braucht de und en');

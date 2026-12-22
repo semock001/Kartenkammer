@@ -228,7 +228,7 @@ ctx.emit({ type: 'deal' });  ctx.emit({ type: 'flip' });
   ] } ] }
 ```
 
-- **Deal:** the learner always sits in seat 0. `hands` lists the cards per seat (empty list: any), `rest` the others in the order of the stock, such as the skat or the table cards. With several identical cards, `"HK.1"` is the second one. Requirement: `setup()` shuffles exactly once with `kit.shuffle(cards, ctx.rng)` and keeps the hands in `state.hands`. Alternatively use `deck` with the full order, or `seed`.
+- **Deal:** the learner always sits in seat 0. `hands` lists the cards per seat (empty list: any), `rest` the others from the start of the stock, such as the skat or the table cards. If the game draws from the end with `pop()`, use `stock`: the open card first, then the first card drawn, and so on. With several identical cards, `"HK.1"` is the second one. Requirement: `setup()` shuffles exactly once with `kit.shuffle(cards, ctx.rng)` and keeps the hands in `state.hands`. Alternatively use `deck` with the full order, or `seed`.
 - **Steps** run in order:
 
 | Step | Meaning |
@@ -241,6 +241,7 @@ ctx.emit({ type: 'deal' });  ctx.emit({ type: 'flip' });
 | `{ free }` | from here the learner plays alone and the AI takes the others, until the round is over |
 | `{ end }` | the finish, must come last. If the round was played out, its scoring is shown as well |
 
+- `"allow": ["sortieren"]` next to `steps`: actions that always work on the side without moving the lesson on.
 - `mark` highlights cards (`"HA"`), whole zones (`"tisch"`) or players (`"sitz1"`).
 - `hold: true` on a `say` stops the table before it moves on by itself, so a trick stays until it is explained.
 - Keep it short: about 170 characters per step at most, otherwise the panel covers the table on a phone. `{s1}` becomes the name of seat 1.

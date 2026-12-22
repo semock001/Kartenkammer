@@ -46,7 +46,7 @@ export function teacher(table, note) {
     h('img.portrait', { src: packs.avatarUrl('eule'), alt: '' }),
     h('div.says', { 'aria-live': 'polite' }, h('p', table.text(l.text || '')), more, asking && h('div.answers', l.answers.map((a, i) => btn(table.text(a), go(i), l.answered?.i === i ? 'red small' : 'paper small')))),
     h('div.steps', btn('‹', go('back'), 'muted small', { disabled: !l.back, 'aria-label': tr('Einen Schritt zurück', 'One step back'), title: tr('Einen Schritt zurück', 'One step back') }), h('div.track', { role: 'img', 'aria-label': tr(`Schritt ${l.at + 1} von ${l.count}`, `Step ${l.at + 1} of ${l.count}`) }, h('i', { style: { width: `${Math.round((l.at + 1) / l.count * 100)}%` } })),
-      l.kind === 'do' || l.kind === 'free' ? h('span.tag.gold', tr('Du bist dran', 'Your turn')) : l.kind === 'watch' ? h('span.tag.muted', tr('Schau zu', 'Watch')) : l.kind === 'end' ? null : asking ? h('span.tag.gold', tr('Was meinst du?', 'What do you think?')) : btn(tr('Weiter', 'Next'), go('next'), 'gold small onward')));
+      l.kind === 'do' || l.kind === 'free' ? h('span.tag.gold', tr('Du bist dran', 'Your turn')) : l.kind === 'watch' ? h('span.tag.muted', tr('Schau zu', 'Watch')) : l.kind === 'end' ? null : asking ? h('span.tag.gold', tr('Deine Wahl', 'Your pick')) : btn(tr('Weiter', 'Next'), go('next'), 'gold small onward')));
 }
 
 /** Abschluss: Lob, die Abrechnung des Spiels und wie es weitergeht. */
