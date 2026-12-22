@@ -377,7 +377,7 @@ export const cleanHelp = (mode) => (HELP.includes(mode) ? mode : 'aktiv');
 export function deviations(manifest, options = {}) {
   const set = cleanOptions(manifest, options);
   return (manifest.options || []).filter((o) => set[o.id] !== o.default && optionOpen(o, set)).map((o) => ({
-    id: o.id, label: o.label, value: o.type === 'toggle' ? (set[o.id] ? { de: 'an', en: 'on' } : { de: 'aus', en: 'off' }) : o.type === 'number' ? String(set[o.id]) : o.choices.find((c) => c.value === set[o.id]).label, off: o.type === 'toggle' && !set[o.id],
+    id: o.id, label: o.label, value: o.type === 'toggle' ? (set[o.id] ? { de: 'an', en: 'on' } : { de: 'aus', en: 'off' }) : o.type === 'number' ? String(set[o.id]) : o.choices.find((c) => c.value === set[o.id]).label, off: o.type === 'toggle' && !set[o.id], ...(o.main ? { main: true } : {}),
   }));
 }
 

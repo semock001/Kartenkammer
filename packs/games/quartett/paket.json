@@ -25,7 +25,7 @@
   "foul": { "text": { "de": "Fragst du nach einer Gruppe, von der du keine Karte hast, ist dein Zug vorbei. Beim Trumpf-Quartett gilt das für einen gesperrten Wert.", "en": "If you ask for a group of which you hold no card, your turn is over. In Top Values the same goes for a blocked value." } },
   "options": [
     {
-      "id": "art", "type": "choice", "default": "sammeln", "group": { "de": "Spielart", "en": "Game" },
+      "id": "art", "type": "choice", "default": "sammeln", "main": true, "group": { "de": "Spielart", "en": "Game" },
       "label": { "de": "Was wird gespielt?", "en": "Which game?" },
       "help": { "de": "Beim Sammeln fragt ihr einander nach Karten. Beim Trumpf-Quartett vergleicht ihr die Werte der obersten Karte.", "en": "When collecting you ask each other for cards. In Top Values you compare the values of your top cards." },
       "choices": [ { "value": "sammeln", "label": { "de": "Quartette sammeln", "en": "Collecting" } }, { "value": "trumpf", "label": { "de": "Trumpf-Quartett", "en": "Top Values" } } ]

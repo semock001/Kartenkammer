@@ -2326,6 +2326,7 @@
      "id": "art",
      "type": "choice",
      "default": "sammeln",
+     "main": true,
      "group": {
       "de": "Spielart",
       "en": "Game"

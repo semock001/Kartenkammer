@@ -1,5 +1,5 @@
 /* Wiederkehrende Bausteine: Fenster, Hinweise, Symbole, Bilder. */
-import { h, add } from '../dom.js';
+import { h, fill, add } from '../dom.js';
 import { tr, tx } from '../i18n.js';
 import { play } from '../audio.js';
 import * as packs from '../packs.js';
@@ -113,7 +113,7 @@ export function helpField(value, onchange, manifest, open = false) {
 }
 
 /** „Schweinchen“, „ohne Neunen“, „Karlchen: aus“, „Gespielt wird bis: 50 Punkte“: eine abweichende Regel in wenigen Worten. */
-export const ruleWord = (d) => (d.off && /^(mit|with) /i.test(tx(d.label)) ? tr(`ohne ${tx(d.label).slice(4)}`, `without ${tx(d.label).slice(5)}`) : d.value && tx(d.value) === tr('an', 'on') ? tx(d.label) : `${tx(d.label)}: ${tx(d.value)}`);
+export const ruleWord = (d) => (d.main ? tx(d.value) : d.off && /^(mit|with) /i.test(tx(d.label)) ? tr(`ohne ${tx(d.label).slice(4)}`, `without ${tx(d.label).slice(5)}`) : d.value && tx(d.value) === tr('an', 'on') ? tx(d.label) : `${tx(d.label)}: ${tx(d.value)}`);
 /** Alle Regeln, die vom Üblichen abweichen, als kleine Schilder. */
 export function ruleTags(manifest, options, most = 99) {
   const list = manifest ? deviations(manifest, options) : []; const shown = list.slice(0, most);
@@ -130,8 +130,16 @@ export function ruleList(manifest, options) {
 
 /** Hausregeln zum Aufklappen. Am Knopf steht, wie viele vom Üblichen abweichen. */
 export function rulesDrawer(manifest, values, onchange = () => {}) {
-  const name = () => { const n = deviations(manifest, values).length; return `${tr('Hausregeln', 'House rules')}${n ? ` (${n})` : ''}`; };
-  const more = h('div', { hidden: true }, optionControls(manifest, values, () => { b.textContent = name(); onchange(); }));
+  if (manifest.options?.some((o) => o.main)) {
+    // Die Hauptauswahl (z. B. die Spielart) steht offen da, der Rest bleibt hinter dem Knopf und richtet sich danach
+    const rest = h('div'); const draw = () => fill(rest, drawer(manifest, values, onchange)); draw();
+    return h('div.stack-v', optionControls({ ...manifest, options: manifest.options.map((o) => (o.main ? { ...o, group: null } : o)) }, values, () => { draw(); onchange(); }, (o) => o.main), rest);
+  }
+  return drawer(manifest, values, onchange);
+}
+function drawer(manifest, values, onchange) {
+  const name = () => { const n = deviations(manifest, values).filter((d) => !d.main).length; return `${tr('Hausregeln', 'House rules')}${n ? ` (${n})` : ''}`; };
+  const more = h('div', { hidden: true }, optionControls(manifest, values, () => { b.textContent = name(); onchange(); }, (o) => !o.main));
   const b = btn(name(), () => { more.hidden = !more.hidden; b.setAttribute('aria-expanded', String(!more.hidden)); }, 'muted small', { 'aria-expanded': 'false' });
   return h('div', b, more);
 }
@@ -145,14 +153,14 @@ function numberOption(o, values, onchange) {
 
 /** Optionen eines Spiels als Bedienelemente. values wird direkt geändert. */
 /** Hausregeln als Formular. Regeln mit "group" stehen unter einer Überschrift, solche mit "needs" erscheinen erst, wenn die andere Regel gilt. */
-export function optionControls(manifest, values, onchange = () => {}) {
+export function optionControls(manifest, values, onchange = () => {}, pick = () => true) {
   const box = h('div.stack-v.rules-form'); const rows = []; let group = null; let head = null;
   const show = () => { for (const r of rows) r.el.hidden = !optionOpen(r.o, values); for (const r of rows) if (r.head) r.head.hidden = !rows.some((x) => x.group === r.group && !x.el.hidden); };
   const control = (o) => (o.type === 'toggle'
     ? toggle(tx(o.label), values[o.id], (v) => { values[o.id] = v; changed(); }, o.help && tx(o.help))
     : o.type === 'number' ? numberOption(o, values, changed) : h('div.stack-v', field(tx(o.label), chips(o.choices.map((c) => ({ value: c.value, label: tx(c.label) })), values[o.id], (v) => { values[o.id] = v; changed(); }, tx(o.label))), o.help && h('p.note', tx(o.help))));
   const changed = () => { show(); onchange(); };
-  for (const o of manifest.options || []) {
+  for (const o of (manifest.options || []).filter(pick)) {
     const g = o.group ? tx(o.group) : null; head = g && g !== group ? h('h3.section-t', g) : null; group = g; const el = h('div', control(o));
     rows.push({ o, el, head, group: g }); if (head) box.append(head); box.append(el);
   }

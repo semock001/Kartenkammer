@@ -102,7 +102,9 @@ export class TableView {
     this.myTurn = v.turns.includes(this.me) && this.legal.length > 0;
     if (newRound && !v.result) { this.verdict?.remove(); this.verdict = null; this.lastCount = null; }
     if (newRound) for (const c of this.cards.values()) { c.el.remove(); } if (newRound) this.cards.clear();
-    this.sub.textContent = this.lesson ? tx(this.session.lesson.name) : v.table.goal ? tr(`Runde ${v.table.round}, bis ${v.table.goal} Punkte`, `Round ${v.table.round}, to ${v.table.goal} points`) : v.table.rounds > 1 ? tr(`Runde ${v.table.round} von ${v.table.rounds}`, `Round ${v.table.round} of ${v.table.rounds}`) : '';
+    const round = v.table.goal ? tr(`Runde ${v.table.round}, bis ${v.table.goal} Punkte`, `Round ${v.table.round}, to ${v.table.goal} points`) : v.table.rounds > 1 ? tr(`Runde ${v.table.round} von ${v.table.rounds}`, `Round ${v.table.round} of ${v.table.rounds}`) : '';
+    const main = (this.manifest.options || []).filter((o) => o.main).map((o) => tx(o.choices.find((c) => c.value === v.table.options[o.id])?.label || ''));
+    this.sub.textContent = this.lesson ? tx(this.session.lesson.name) : [...main, round].filter(Boolean).join(', ');
     this.lastBtn.hidden = !v.lastTrick;
     this.hintBtn.disabled = !this.myTurn; this.hintBtn.hidden = !this.session.can.hint || this.plain || (!!this.lesson && this.lesson.kind !== 'free');
     this.redeal = (m.events || []).some((e) => e.type === 'deal');
@@ -134,7 +136,7 @@ export class TableView {
       parts.push(h('div.scorebox', { role: 'group', 'aria-label': tr('Spielwert', 'Game value') }, cell(s.left, s.leftLabel, '.l', old && old.left !== s.left), h('span.op', s.op || '×'), cell(s.right, s.rightLabel, '.r', old && old.right !== s.right), s.total != null && h(`span.sum${old && old.total !== s.total ? '.bump' : ''}`, String(s.total))));
       if (old && old.total !== s.total) play('count', s.right);
     }
-    const odd = deviations(this.manifest, v.table.options);      // abweichende Regeln sind immer zu sehen, ein Tipp zeigt sie genau
+    const odd = deviations(this.manifest, v.table.options).filter((d) => !d.main);      // abweichende Regeln sind immer zu sehen, ein Tipp zeigt sie genau
     const rules = odd.length > 0 && !this.lesson && h('button.fact.rules', { type: 'button', 'aria-label': tr('Abweichende Regeln zeigen', 'Show special rules'), onclick: () => this.showRules() }, h('span', tr('Regeln', 'Rules')), h('span', { style: { color: '#fff' } }, odd.length === 1 && ruleWord(odd[0]).length < 22 ? ruleWord(odd[0]) : tr(`${odd.length} geändert`, `${odd.length} changed`)));
     if (v.facts?.length || rules) parts.push(h('div.t-facts', (this.lesson?.cover ? [] : v.facts || []).filter((f) => !f.assist || !this.plain).map((f) => h('span.fact', h('span', tx(f.label)), h('span.row', { style: { gap: '6px', color: '#fff' } }, f.icon && suitIcon(f.icon), f.seat != null ? (f.seat === this.me ? tr('Du', 'You') : this.seat(f.seat).name)   : f.icon ? suitText(f.value, f.icon) : this.text(f.value)))), rules));
     if (v.meters?.length) parts.push(h('div.meters', v.meters.map((m) => h(`div.meter${m.seat === this.me || m.mine ? '.mine' : ''}`, h('span', m.seat != null ? this.seat(m.seat).name : this.text(m.label)), h('b', String(m.value)), h('div.track', h('i', { style: { width: `${clamp(0, m.value / (m.max || 1), 1) * 100}%` } }), m.goal && h('u', { style: { left: `${m.goal / m.max * 100}%` } }))))));
@@ -285,10 +287,12 @@ export class TableView {
       const p = this.plates.get(s); if (p) { p.style.left = `${x}px`; p.style.top = `${y}px`; }
     }
     const own = v.zones.find((z) => z.kind === 'hand' && z.owner === this.me)?.cards.length || 0; const two = own > Math.floor((Math.min(W, 900) - 14 - cw) / 21) + 1;
-    const handH = myGrid ? gridRows * ch * 1.07 + 10 : ch * (two ? 1.38 : 0.92) + 8;
+    const mine = v.zones.find((z) => z.kind === 'hand' && z.owner === this.me); const big = mine?.big ? clamp(1, H * (wide ? 0.3 : 0.27) / ch, 1.9) : 1;   // eine einzelne Karte, auf die es ankommt, darf größer sein
+    const handH = myGrid ? gridRows * ch * 1.07 + 10 : ch * (two ? 1.38 : 0.92 * big) + 8;
     const fans = v.zones.some((z) => z.owner != null && z.owner !== this.me && z.cards.some((c) => c.face));   // offene Blätter bei den Gegnern
     const low = wide && H < 430; let ts = myGrid ? 1.04 : low ? 0.8 : 1;   // Stichkarten im flachen Querformat kleiner
-    const top = 4 + plateH + (myGrid ? gridRows * ch * 1.07 + 8 : tight && !fans ? 6 : !wide ? ch * 0.42 : n === 4 || rowTop ? ch * (low && !fans ? 0.38 : 0.44) : 0) + (v.pot != null ? 26 : 0);
+    const laid = !wide && !tight && v.zones.some((z) => z.owner != null && z.owner !== this.me && z.kind !== 'hand' && z.kind !== 'grid' && z.cards.length);   // Auslage eines Gegners unter seinem Fächer
+    const top = 4 + plateH + (laid ? ch * 0.98 : myGrid ? gridRows * ch * 1.07 + 8 : tight && !fans ? 6 : !wide ? ch * 0.42 : n === 4 || rowTop ? ch * (low && !fans ? 0.38 : 0.44) : 0) + (v.pot != null ? 26 : 0);
     // Knöpfe während eines Stichs (Ansagen) sollen die Karten nicht verdecken: Der Stich rückt hoch und wird bei Bedarf kleiner
     const over = !wide && !this.lesson && v.zones.some((z) => z.kind === 'trick' && z.cards.length) ? [...this.dock.children].filter((x) => x.classList.contains('acts')).reduce((n, x) => n + x.offsetHeight + 7, 0) + Math.max(0, tail - dockH) : 0;
     const bottom = H - handH - dockH - 6 - over; if (over) ts = clamp(0.7, (bottom - top) / (ch * 1.45), ts);
@@ -317,7 +321,8 @@ export class TableView {
       }
       if (z.owner == null) continue;
       if (z.owner === this.me) {
-        if (z.kind === 'hand') this.fan(z.cards, put, W, H, cw, ch);
+        if (z.kind === 'hand' && big > 1) z.cards.forEach((c, i) => put(c, W / 2 + (i - (z.cards.length - 1) / 2) * cw * big * 1.05, H - ch * big * 0.46, 0, big, 22 + i));
+        else if (z.kind === 'hand') this.fan(z.cards, put, W, H, cw, ch);
         else if (z.kind === 'grid') this.grid(z, put, cx, H - gridRows * ch * 1.07 + ch * 0.5, cw, ch, 1);
         else { const s = 0.5; this.placeZone(z, put, wide ? W - cw * s * (z.cards.length * 0.6 + 0.6) - 8 : W - cw * s * 0.8 - (z.cards.length - 1) * cw * s * 0.45 - 4, this.handTop - ch * 0.42, s, W * 0.5); }
         continue;
@@ -328,7 +333,7 @@ export class TableView {
       const open = z.cards.some((c) => c.face); const s = open ? (wide ? (low ? 0.4 : 0.62) : tight ? 0.36 : 0.5) : low ? 0.3 : wide ? 0.42 : 0.34; const m = z.cards.length;
       const room = wide ? pw * (open ? 1.5 : 0.95) : (W / (n - 1)) * (open && !tight ? 1.35 : 0.92); const step = m > 1 ? Math.min(cw * s * (open ? 0.5 : 0.34), (room - cw * s) / (m - 1)) : 0;
       let x0 = p.x - step * (m - 1) / 2; x0 = clamp(cw * s / 2 + 4, x0, W - cw * s / 2 - 4 - step * (m - 1));
-      const y = p.y + plateH + ch * s * 0.52; const second = z.kind !== 'hand' && v.zones.some((o) => o !== z && o.owner === z.owner && o.kind === 'hand' && o.cards.length);
+      const y = p.y + plateH + ch * s * 0.52; const second = z.kind !== 'hand' && v.zones.some((o) => o !== z && o.owner === z.owner && o.kind === 'hand' && o.cards.length && (!tight || o.cards.some((c) => c.face)));
       z.cards.forEach((c, i) => put(c, x0 + i * step, y + (second ? ch * s * 0.9 : 0), (i - (m - 1) / 2) * (open ? 0 : 2.2), s, 2 + i, i < m - 1 ? { vis: step / s } : null));
     }
     for (const [i, p] of spots) { const n = v.seats[i]?.bet; if (!n) continue; const el = this.bet(n); el.classList.add('put'); this.labels.push(el); this.layer.append(el); el.style.left = `${p.x}px`; el.style.top = `${top - 25}px`; }
@@ -447,7 +452,7 @@ export class TableView {
     const winner = this.view.lastTrick?.winner;
     for (const id of gone) {
       if (used.has(id)) continue; const k = this.cards.get(id); if (!k) continue; this.cards.delete(id);
-      const to = k.zone === 'trick' && winner != null ? (winner === this.me ? { x: this.center.x, y: this.felt.clientHeight + this.ch } : { x: spots.get(winner)?.x ?? start.x, y: (spots.get(winner)?.y ?? 0) + 20 }) : null;
+      const to = (k.zone === 'trick' || (k.owner == null && this.view.lastTrick?.cards?.some((c) => c.id === k.id))) && winner != null ? (winner === this.me ? { x: this.center.x, y: this.felt.clientHeight + this.ch } : { x: spots.get(winner)?.x ?? start.x, y: (spots.get(winner)?.y ?? 0) + 20 }) : null;
       k.el.style.pointerEvents = 'none'; k.el.style.zIndex = '1'; k.el.removeAttribute('tabindex');
       if (to) k.el.style.transform = `translate(${to.x}px, ${to.y}px) rotate(${(Math.random() * 40 - 20).toFixed(0)}deg) scale(.3)`;
       k.el.style.opacity = '0'; setTimeout(() => k.el.remove(), 320);

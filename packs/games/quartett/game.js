@@ -428,7 +428,7 @@ export default (kit) => {
     const { phase, tisch, sieger, wert, haufen } = state;
     const top = phase === 'wahl' && seat >= 0 ? state.hands[seat][0] : null; const mine = top || tisch.find((t) => t.seat === seat)?.card || null;
     // Vom eigenen Stapel sieht man nur die oberste Karte. Beim Vergleich liegt sie in der Mitte, darunter ist alles verdeckt.
-    const zones = state.hands.map((h, i) => handZone(state, i, i !== seat ? hide(Math.min(6, h.length), `h${i}-`) : top ? [show(top)] : phase === 'end' ? [] : hide(Math.min(1, h.length), 'mein')));
+    const zones = state.hands.map((h, i) => handZone(state, i, i !== seat ? hide(Math.min(6, h.length), `h${i}-`) : top ? [show(top)] : phase === 'end' ? [] : hide(Math.min(1, h.length), 'mein'))).map((z) => (z.owner === seat ? { ...z, big: true } : z));
     for (const t of tisch) zones.push({ id: `liegt${t.seat}`, kind: 'row', label: `${s(t.seat)} ${value(t.card, wert)}`, cards: [show(t.card, { by: t.seat, ...(sieger.includes(t.seat) ? {} : { dim: true }) })] });
     if (haufen.length) zones.push({ id: 'haufen', kind: 'stack', label: { de: 'Haufen', en: 'Pile' }, cards: hide(Math.min(3, haufen.length), 'haufen'), count: haufen.length });
     const seats = state.hands.map((h, i) => {
