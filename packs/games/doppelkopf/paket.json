@@ -1,0 +1,61 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "doppelkopf",
+  "version": "1.0.0",
+  "name": { "de": "Doppelkopf", "en": "Doppelkopf" },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "players": [4],
+  "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["9", "T", "J", "Q", "K", "A"], "copies": 2, "jokers": 0 },
+  "difficulty": 4,
+  "minutes": 25,
+  "category": "stich",
+  "summary": {
+    "de": "Zwei gegen zwei, und am Anfang weiß niemand, wer zu wem gehört. Gespielt wird nach den Turnierregeln des Deutschen Doppelkopf-Verbands.",
+    "en": "Two against two, and at first nobody knows who is on whose side. Played by the tournament rules of the German Doppelkopf Association."
+  },
+  "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
+  "rounds": { "default": 4, "choices": [4, 8, 12, 24] },
+  "unit": { "de": "Punkte", "en": "points" },
+  "options": [
+    {
+      "id": "neunen", "type": "toggle", "default": true,
+      "label": { "de": "Mit Neunen", "en": "With nines" },
+      "help": { "de": "An: 48 Karten, zwölf für jeden (Turnierregel). Aus: 40 Karten, zehn für jeden. Alle Fristen für Ansagen rücken dann um zwei Karten.", "en": "On: 48 cards, twelve each (tournament rule). Off: 40 cards, ten each. All announcement deadlines then move by two cards." }
+    },
+    {
+      "id": "dullen", "type": "toggle", "default": true,
+      "label": { "de": "Dullen", "en": "Dullen (tens of hearts)" },
+      "help": { "de": "Die beiden Herz-Zehnen sind die höchsten Trümpfe (Turnierregel). Aus: Sie gehören zur Farbe Herz.", "en": "The two tens of hearts are the highest trumps (tournament rule). Off: they belong to the heart suit." }
+    },
+    {
+      "id": "zweiteDulle", "type": "toggle", "default": false,
+      "label": { "de": "Zweite Dulle schlägt die erste", "en": "Second Dulle beats the first" },
+      "help": { "de": "Liegen beide Herz-Zehnen im selben Stich, gewinnt die später gespielte. Nach Turnierregel gewinnt die erste.", "en": "If both tens of hearts fall in the same trick, the later one wins. By tournament rules the first one does." }
+    },
+    {
+      "id": "schweinchen", "type": "toggle", "default": false,
+      "label": { "de": "Schweinchen", "en": "Piglets" },
+      "help": { "de": "Wer beide Karo-Asse auf der Hand hat, besitzt die zwei höchsten Trümpfe. Angesagt wird automatisch, wenn das erste fällt. Gilt nur, solange Karo Trumpf ist.", "en": "Whoever holds both aces of diamonds owns the two highest trumps. They are announced automatically when the first is played. Only while diamonds are trumps." }
+    },
+    {
+      "id": "karlchen", "type": "toggle", "default": true,
+      "label": { "de": "Karlchen", "en": "Charlie" },
+      "help": { "de": "Ein Sonderpunkt, wenn der Kreuz-Bube den letzten Stich gewinnt (Turnierregel).", "en": "One bonus point if the jack of clubs wins the last trick (tournament rule)." }
+    },
+    {
+      "id": "bock", "type": "toggle", "default": false,
+      "label": { "de": "Bockrunden", "en": "Bock rounds" },
+      "help": { "de": "Bedienen alle vier in einem Stich Herz oder endet ein Spiel mit null Punkten, zählen die nächsten vier Spiele doppelt.", "en": "If all four players follow to hearts in one trick, or a deal ends with zero points, the next four deals count double." }
+    }
+  ],
+  "phrases": [
+    { "id": "alten", "text": { "de": "Wer hat die Alten?", "en": "Who has the old ladies?" } },
+    { "id": "fuchs", "text": { "de": "Pass auf deinen Fuchs auf!", "en": "Mind your fox!" } },
+    { "id": "partner", "text": { "de": "Ach, wir gehören zusammen!", "en": "Oh, we are partners!" } },
+    { "id": "dulle", "text": { "de": "Da ist ja die Dulle!", "en": "There is the Dulle!" } }
+  ]
+}
