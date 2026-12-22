@@ -22,6 +22,7 @@
   "rounds": { "default": 1, "choices": [1, 2, 4, 12], "perPlayer": true },
   "unit": { "de": "Punkte", "en": "points" },
   "goal": "bierlachs",
+  "foul": { "text": { "de": "Wer eine falsche Karte spielt, verliert das Spiel sofort für seine Seite, im Ramsch mit 120 Augen.", "en": "Playing a wrong card loses the game for your side at once, in Ramsch with 120 card points." } },
   "options": [
     {
       "id": "bierlachs", "type": "choice", "default": 0,
@@ -78,7 +79,7 @@
       }
     },
     {
-      "id": "schieben", "type": "toggle", "default": false,
+      "id": "schieben", "type": "toggle", "default": false, "needs": [{ "ramsch": true }, { "ramschrunde": true }],
       "group": { "de": "Ramsch", "en": "Ramsch" },
       "label": { "de": "Schieberamsch", "en": "Schieberamsch" },
       "help": {
@@ -87,7 +88,7 @@
       }
     },
     {
-      "id": "grandhand", "type": "toggle", "default": false,
+      "id": "grandhand", "type": "toggle", "default": false, "needs": [{ "ramsch": true }, { "ramschrunde": true }],
       "group": { "de": "Ramsch", "en": "Ramsch" },
       "label": { "de": "Grand Hand statt Ramsch", "en": "Grand Hand instead of Ramsch" },
       "help": {

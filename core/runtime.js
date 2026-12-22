@@ -340,8 +340,8 @@ export function defaultOptions(manifest) {
   return out;
 }
 
-/** Gilt die Voraussetzung dieser Option? "needs": { "klopfen": true } oder { "wertung": ["seeger", "klassisch"] } */
-export const optionOpen = (option, values) => Object.entries(option.needs || {}).every(([id, want]) => (Array.isArray(want) ? want : [want]).includes(values[id]));
+/** Gilt die Voraussetzung dieser Option? "needs": { "klopfen": true } oder { "wertung": ["seeger", "klassisch"] }. Eine Liste heißt: eine davon genügt. */
+export const optionOpen = (option, values) => [option.needs || {}].flat().some((all) => Object.entries(all).every(([id, want]) => (Array.isArray(want) ? want : [want]).includes(values[id])));
 
 /** Übernimmt nur Optionen, die das Manifest kennt, mit erlaubten Werten. */
 export function cleanOptions(manifest, given = {}) {
@@ -353,7 +353,7 @@ export function cleanOptions(manifest, given = {}) {
     else if (o.type === 'choice' && o.choices.some((c) => c.value === v)) out[o.id] = v;
     else if (o.type === 'number' && Number.isInteger(v) && (v === 0 || (v >= o.min && v <= o.max))) out[o.id] = v;   // 0 heißt: nichts eingetragen
   }
-  for (const o of manifest.options || []) if (!optionOpen(o, out)) out[o.id] = o.default;      // hängt an einer anderen Regel, die gerade nicht gilt
+  for (let i = 0; i < 3; i++) for (const o of manifest.options || []) if (!optionOpen(o, out)) out[o.id] = o.default;   // hängt an einer anderen Regel, die gerade nicht gilt, die vielleicht selbst an einer hängt
   return out;
 }
 
@@ -731,7 +731,7 @@ export function validateManifest(m, lang = 'de') {
         const number = o.type === 'number' && isInt(o.min, 1, 1e9) && isInt(o.max, o.min, 1e9) && (o.default === 0 || isInt(o.default, o.min, o.max));
         need(o.type === 'toggle' || choices || number, `Option "${o.id}": type toggle, choice mit mindestens zwei choices (value, label) oder number mit min, max und default (0 heißt leer).`, `Option "${o.id}": type toggle, choice with at least two choices (value, label), or number with min, max and default (0 means empty).`);
         need(o.group === undefined || isText(o.group), `Option "${o.id}": "group" ist ein Text.`, `Option "${o.id}": "group" is a text.`);
-        need(o.needs === undefined || (o.needs && typeof o.needs === 'object' && Object.keys(o.needs).every((id) => m.options.some((x) => x?.id === id && x.id !== o.id))), `Option "${o.id}": "needs" nennt eine Option, die es nicht gibt.`, `Option "${o.id}": "needs" names an option that does not exist.`);
+        need(o.needs === undefined || (o.needs && typeof o.needs === 'object' && [o.needs].flat().length > 0 && [o.needs].flat().every((all) => all && typeof all === 'object' && Object.keys(all).every((id) => m.options.some((x) => x?.id === id && x.id !== o.id)))), `Option "${o.id}": "needs" nennt eine Option, die es nicht gibt.`, `Option "${o.id}": "needs" names an option that does not exist.`);
         if (choices) need(o.choices.some((c) => c.value === o.default), `Option "${o.id}": default kommt in choices nicht vor.`, `Option "${o.id}": default is not among the choices.`);
       }
     }

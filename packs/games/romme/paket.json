@@ -19,6 +19,7 @@
   "rounds": { "default": 3, "choices": [1, 3, 5, 10] },
   "goal": "ziel",
   "unit": { "de": "Punkte", "en": "points" },
+  "foul": { "text": { "de": "Wer etwas Ungültiges auslegen will, bekommt 20 Strafpunkte.", "en": "Trying to lay down something invalid costs 20 penalty points." }, "points": 20 },
   "options": [
     { "id": "erst", "type": "choice", "default": 40, "group": { "de": "Auslegen", "en": "Laying down" }, "label": { "de": "Erste Auslage", "en": "First meld" },
       "help": { "de": "So viele Punkte braucht deine erste Auslage zusammen. Ohne Grenze kommt jeder schneller auf den Tisch.", "en": "Points your first cards on the table need in total. Without a limit everyone gets going sooner." },

@@ -546,7 +546,7 @@ export default (kit) => {
       }
       const good = chosen(state, seat);
       if (good) actions.push({ id: 'auslegen', label: { de: 'Auslegen', en: 'Lay down' }, tone: 'gold' });
-      else if (ready(state, seat)) actions.push({ id: 'fertige', label: { de: 'Fertige wählen', en: 'Pick melds' }, tone: 'green', quiet: true });
+      else if (ready(state, seat)) actions.push({ id: 'fertige', label: { de: 'Fertige wählen', en: 'Pick melds' }, tone: 'green', quiet: true, assist: true });
       if (state.rules.rob && state.out[seat]) for (const m of state.melds) for (const card of m.cards) actions.push({ id: `wahl:${card}`, card, selected: pick.includes(card) });
       // Knöpfe kurz halten: bei einem Ziel ohne Namen, ab dem dritten gar nicht (ein Joker passt fast überall).
       const fits = targets(state, seat);
@@ -563,6 +563,12 @@ export default (kit) => {
       if (!good && pick.length > 1) actions.push({ id: 'leeren', label: { de: 'Auswahl weg', en: 'Clear' }, tone: 'muted', quiet: true });
       actions.push(sorting);
       return actions;
+    },
+
+    /** Ohne Spielhilfe steht „Auslegen“ immer da, sobald drei Karten gewählt sind. Ob es geht, muss man selbst wissen. */
+    tempting(state, seat) {
+      if (seat !== state.turn || state.phase !== 'play' || state.pick.length < 3) return [];
+      return [{ id: 'auslegen', label: { de: 'Auslegen', en: 'Lay down' }, tone: 'gold', why: plan(state.pick, EXACT, null, state.rules) ? hurdle(state, seat) : { de: 'Das ist keine gültige Kombination', en: 'That is not a valid meld' } }];
     },
 
     apply(state, seat, actionId, ctx) {

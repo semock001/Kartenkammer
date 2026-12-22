@@ -2,7 +2,7 @@
 
 # Hausregeln
 
-Alle Hausregeln, die wir für unsere 20 Spiele kennen und die sich als Einstellung einbauen lassen. 91 von 248 gibt es schon, sie sind mit ✔ markiert. Die übrigen 157 sind Vorschläge.
+Alle Hausregeln, die wir für unsere 20 Spiele kennen und die sich als Einstellung einbauen lassen. 121 von 249 gibt es schon, sie sind mit ✔ markiert. Die übrigen 128 sind Vorschläge.
 
 Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die Nummern bleiben gleich, neue Regeln kommen immer unten dazu.
 
@@ -16,9 +16,9 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 
 | Spiel | eingebaut | offen | davon klein |
 |---|---:|---:|---:|
-| [Skat](#skat) | 3 | 12 | 7 |
+| [Skat](#skat) | 15 | 0 | 0 |
 | [Mau-Mau](#mau-mau) | 2 | 16 | 12 |
-| [Rommé](#romme) | 5 | 17 | 14 |
+| [Rommé](#romme) | 23 | 0 | 0 |
 | [Solitär](#solitaer) | 2 | 5 | 3 |
 | [Doppelkopf](#doppelkopf) | 26 | 0 | 0 |
 | [Schafkopf](#schafkopf) | 5 | 11 | 4 |
@@ -41,9 +41,6 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 
 | Spiel | Nr. | Hausregel | Aufwand | Warum |
 |---|---:|---|---|---|
-| Rommé | 9 | Joker sofort legen | klein | Vielerorts die Normalregel. Zusammen mit „Letzte Karte abwerfen“ und „Zahl der Joker“ passt Rommé dann an die meisten Küchentische. |
-| Rommé | 11 | Letzte Karte abwerfen | klein | Kleine Änderung, große Wirkung auf den Schluss. |
-| Rommé | 6 | Klopfen auch ohne Nutzen | klein | Macht das Klopfen so, wie viele es vom Tisch kennen. |
 | Mau-Mau | 3 | Mau selbst ansagen | mittel | Das Vergessen ist für viele der halbe Spaß. |
 | Mau-Mau | 4 | Neun dreht die Richtung | klein | Mit „Bube auf Bube“ zusammen die häufigste Schulhofregel. |
 | Mau-Mau | 5 | Bube auf Bube | klein | Darüber streitet jede Runde. Besser, man kann es einstellen. |
@@ -51,8 +48,6 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | Schwimmen | 4 | Klopfen erst ab der zweiten Runde | klein | Verhindert, dass ein Blatt vorbei ist, bevor alle dran waren. |
 | Präsident | 6 | Gleicher Wert setzt aus | klein | Schnell gebaut, und jede Runde läuft anders. |
 | Präsident | 7 | Nicht mit der Zwei enden | klein | Verbreitet, und das Ende wird spannender. |
-| Skat | 4 | Schieberamsch | mittel | Für viele Runden gehört das Schieben zum Ramsch dazu. |
-| Skat | 5 | Bockrunden | mittel | Gibt es bei Doppelkopf schon, die Technik ist also da. |
 | Schafkopf | 6 | Farbwenz | mittel | Baut auf Wenz und Geier auf. Neu ist vor allem, wie die KI das Blatt einschätzt. |
 | Blackjack | 7 | Europäische Bank | klein | In Europa die übliche Form. |
 
@@ -64,18 +59,18 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 1 | Abrechnung | Seeger-Fabian, klassisch oder nur Spielwerte. | häufig | ✔ einstellbar, Vorgabe: Turnier (Seeger-Fabian) |
 | 2 | Ramsch | Passen alle, will niemand Augen haben. | häufig | ✔ einstellbar, Vorgabe: aus |
 | 3 | Kontra und Re | Der Spielwert verdoppelt sich, auf Wunsch zweimal. | häufig | ✔ einstellbar, Vorgabe: aus |
-| 4 | Schieberamsch | Beim Ramsch geht der Skat reihum. Wer ihn ungesehen weitergibt, verdoppelt. | häufig | offen, mittel |
-| 5 | Bockrunden | Nach besonderen Spielen, etwa 60 zu 60 oder einem gewonnenen Kontra, zählt eine Runde doppelt. | häufig | offen, mittel |
-| 6 | Ramschrunden | Nach jeder Bockrunde kommt eine Runde Pflicht-Ramsch. | öfter | offen, klein |
-| 7 | Grand Hand im Ramsch | Mit einem starken Blatt darf man den Ramsch abwenden. | öfter | offen, klein |
-| 8 | Hirsch und Bock | Nach Re darf noch zweimal verdoppelt werden. | öfter | offen, klein |
-| 9 | Kontra nur mit Reizung | Wer 18 nicht gehalten hat, darf kein Kontra sagen. | öfter | offen, klein |
-| 10 | Bierlachs | Gespielt wird, bis der Erste 301 Minuspunkte hat. | häufig | offen, klein |
-| 11 | Spitze | Der letzte Stich geht an die Trumpf-Sieben. Wer das ansagt und schafft, bekommt eine Stufe mehr. | öfter | offen, mittel |
-| 12 | Schenken | Die Gegenspieler dürfen aufgeben, wenn nichts mehr zu holen ist. | öfter | offen, mittel |
-| 13 | Revolution | Null ouvert Hand, bei dem die Gegner ihre Karten untereinander tauschen dürfen. | selten | offen, mittel |
-| 14 | Grand zählt 20 | So war es vor den 1930er-Jahren. Heute sind es 24. | selten | offen, klein |
-| 15 | Verlorenes Handspiel einfach | Alte Regel: Nur verlorene Spiele mit Skat zählen doppelt. | selten | offen, klein |
+| 4 | Schieberamsch | Beim Ramsch geht der Skat reihum. Wer ihn ungesehen weitergibt, verdoppelt. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 5 | Bockrunden | Nach besonderen Spielen, etwa 60 zu 60 oder einem gewonnenen Kontra, zählt eine Runde doppelt. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 6 | Ramschrunden | Nach jeder Bockrunde kommt eine Runde Pflicht-Ramsch. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 7 | Grand Hand im Ramsch | Mit einem starken Blatt darf man den Ramsch abwenden. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 8 | Hirsch und Bock | Nach Re darf noch zweimal verdoppelt werden. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 9 | Kontra nur mit Reizung | Wer 18 nicht gehalten hat, darf kein Kontra sagen. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 10 | Bierlachs | Gespielt wird, bis der Erste 301 Minuspunkte hat. | häufig | ✔ einstellbar, Vorgabe: Aus |
+| 11 | Spitze | Der letzte Stich geht an die Trumpf-Sieben. Wer das ansagt und schafft, bekommt eine Stufe mehr. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 12 | Schenken | Die Gegenspieler dürfen aufgeben, wenn nichts mehr zu holen ist. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 13 | Revolution | Null ouvert Hand, bei dem die Gegner ihre Karten untereinander tauschen dürfen. | selten | ✔ einstellbar, Vorgabe: aus |
+| 14 | Grand zählt 20 | So war es vor den 1930er-Jahren. Heute sind es 24. | selten | ✔ einstellbar, Vorgabe: aus |
+| 15 | Verlorenes Handspiel einfach | Alte Regel: Nur verlorene Spiele mit Skat zählen doppelt. | selten | ✔ einstellbar, Vorgabe: aus |
 
 <a id="mau-mau"></a>
 ## Mau-Mau
@@ -111,23 +106,24 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 3 | Ablage immer frei | Die offene Karte darf jeder nehmen, auch vor der ersten Auslage. | öfter | ✔ einstellbar, Vorgabe: aus |
 | 4 | Joker tauschen | Wer die echte Karte hat, holt sich dafür den Joker vom Tisch. | häufig | ✔ einstellbar, Vorgabe: an |
 | 5 | Hand-Rommé zählt doppelt | Alles in einem Zug abgelegt, das verdoppelt die Punkte. | häufig | ✔ einstellbar, Vorgabe: an |
-| 6 | Klopfen auch ohne Nutzen | Das Spiel fragt immer, nicht nur, wenn die Karte sofort hilft. | öfter | offen, klein |
-| 7 | Klopfen erst nach der Auslage | Nur wer schon ausgelegt hat, darf klopfen. | öfter | offen, klein |
-| 8 | Klopfen begrenzen | Höchstens dreimal je Runde, oder zwei Strafkarten statt einer. | selten | offen, klein |
-| 9 | Joker sofort legen | Ein getauschter Joker muss im selben Zug wieder auf den Tisch. Heute darfst du ihn behalten. | häufig | offen, klein |
-| 10 | Erste Auslage ohne Joker | In der ersten Auslage sind nur echte Karten erlaubt. | öfter | offen, klein |
-| 11 | Letzte Karte abwerfen | Zum Schluss muss eine Karte auf die Ablage. Heute ist beides erlaubt. | häufig | offen, klein |
-| 12 | Zahl der Joker | Zwei, vier oder sechs. Heute sind es sechs. | häufig | offen, klein |
-| 13 | Keine zwei Joker nebeneinander | In einer Reihe muss zwischen zwei Jokern eine echte Karte liegen. | öfter | offen, klein |
-| 14 | Um die Ecke | König, Ass, Zwei gilt als Reihe. | öfter | offen, klein |
-| 15 | Erst ab der zweiten Runde auslegen | Im ersten Zug darf niemand auslegen. | öfter | offen, klein |
-| 16 | Joker auf der Hand kostet mehr | 25, 40 oder 50 Punkte statt 20. | öfter | offen, klein |
-| 17 | Spiel bis 500 | Gespielt wird bis zu einem Punktestand statt über feste Runden. | öfter | offen, klein |
-| 18 | Nur Minuspunkte | Der Sieger bekommt nichts, alle anderen verlieren den Wert ihrer Hand. | öfter | offen, klein |
-| 19 | Der Erste bekommt 14 Karten | Er wirft gleich eine ab, ohne zu ziehen. | öfter | offen, klein |
-| 20 | Zweien als Joker | Alle Zweien ersetzen jede Karte, wie bei Canasta. | selten | offen, mittel |
-| 21 | Tief in die Ablage greifen | Du darfst eine tiefere Karte nehmen, musst aber alles darüber mitnehmen. | selten | offen, mittel |
-| 22 | Räuber-Rommé | Kombinationen auf dem Tisch dürfen umgebaut werden, solange am Ende alles stimmt. | öfter | offen, groß |
+| 6 | Klopfen auch ohne Nutzen | Das Spiel fragt immer, nicht nur, wenn die Karte sofort hilft. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 7 | Klopfen erst nach der Auslage | Nur wer schon ausgelegt hat, darf klopfen. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 8 | Klopfen begrenzen | Höchstens dreimal je Runde. | selten | ✔ einstellbar, Vorgabe: Unbegrenzt |
+| 9 | Joker sofort legen | Ein getauschter Joker muss im selben Zug wieder auf den Tisch. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 10 | Erste Auslage ohne Joker | In der ersten Auslage sind nur echte Karten erlaubt. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 11 | Letzte Karte abwerfen | Zum Schluss muss eine Karte auf die Ablage. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 12 | Zahl der Joker | Zwei, vier oder sechs. | häufig | ✔ einstellbar, Vorgabe: 6 Joker |
+| 13 | Keine zwei Joker nebeneinander | In einer Reihe muss zwischen zwei Jokern eine echte Karte liegen. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 14 | Um die Ecke | König, Ass, Zwei gilt als Reihe. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 15 | Erst ab der zweiten Runde auslegen | Im ersten Zug darf niemand auslegen. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 16 | Joker auf der Hand kostet mehr | 25, 40 oder 50 Punkte statt 20. | öfter | ✔ einstellbar, Vorgabe: 20 Punkte |
+| 17 | Spiel bis 500 | Gespielt wird bis 300, 500 oder 1000 Punkte statt über feste Runden. | öfter | ✔ einstellbar, Vorgabe: feste Zahl an Runden |
+| 18 | Nur Minuspunkte | Der Sieger bekommt nichts, alle anderen verlieren den Wert ihrer Hand. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 19 | Der Erste bekommt 14 Karten | Er wirft gleich eine ab, ohne zu ziehen. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 20 | Zweien als Joker | Alle Zweien ersetzen jede Karte, wie bei Canasta. | selten | ✔ einstellbar, Vorgabe: aus |
+| 21 | Tief in die Ablage greifen | Du darfst eine tiefere Karte nehmen, wenn sie sofort auf den Tisch kommt, musst aber alles darüber mitnehmen. | selten | ✔ einstellbar, Vorgabe: aus |
+| 22 | Räuber-Rommé | Kombinationen auf dem Tisch dürfen umgebaut werden, solange am Ende alles stimmt. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 23 | Zwei Strafkarten beim Klopfen | Wer klopft, bekommt zwei Karten vom Stapel dazu statt einer. | selten | ✔ einstellbar, Vorgabe: Eine Strafkarte |
 
 <a id="solitaer"></a>
 ## Solitär

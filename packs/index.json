@@ -2299,15 +2299,27 @@
      10
     ]
    },
+   "goal": "ziel",
    "unit": {
     "de": "Punkte",
     "en": "points"
+   },
+   "foul": {
+    "text": {
+     "de": "Wer etwas Ungültiges auslegen will, bekommt 20 Strafpunkte.",
+     "en": "Trying to lay down something invalid costs 20 penalty points."
+    },
+    "points": 20
    },
    "options": [
     {
      "id": "erst",
      "type": "choice",
      "default": 40,
+     "group": {
+      "de": "Auslegen",
+      "en": "Laying down"
+     },
      "label": {
       "de": "Erste Auslage",
       "en": "First meld"
@@ -2341,22 +2353,138 @@
      ]
     },
     {
-     "id": "ablage",
+     "id": "erstohne",
      "type": "toggle",
      "default": false,
+     "group": {
+      "de": "Auslegen",
+      "en": "Laying down"
+     },
      "label": {
-      "de": "Ablage immer frei",
-      "en": "Discard pile always open"
+      "de": "Erste Auslage ohne Joker",
+      "en": "First meld without jokers"
      },
      "help": {
-      "de": "Du darfst die offene Karte auch dann nehmen, wenn du noch nichts ausgelegt hast und sie nicht sofort brauchst.",
-      "en": "You may take the open card even if you have nothing on the table yet and do not use it right away."
+      "de": "In deiner ersten Auslage liegen nur echte Karten. Gleich danach darfst du Joker benutzen, auch im selben Zug.",
+      "en": "Your first melds use real cards only. Right after that you may use jokers, even in the same turn."
      }
+    },
+    {
+     "id": "runde2",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Auslegen",
+      "en": "Laying down"
+     },
+     "label": {
+      "de": "Auslegen erst im zweiten Zug",
+      "en": "No laying down in the first turn"
+     },
+     "help": {
+      "de": "In seinem ersten Zug darf niemand auslegen, auch kein Hand-Rommé.",
+      "en": "Nobody may lay down in their first turn, not even a hand rummy."
+     }
+    },
+    {
+     "id": "ecke",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Auslegen",
+      "en": "Laying down"
+     },
+     "label": {
+      "de": "Reihen um die Ecke",
+      "en": "Runs around the corner"
+     },
+     "help": {
+      "de": "König, Ass, Zwei gilt als Reihe. Das Ass zählt dort 11 Punkte.",
+      "en": "King, ace, two counts as a run. The ace is worth 11 points there."
+     }
+    },
+    {
+     "id": "schlussabwurf",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Auslegen",
+      "en": "Laying down"
+     },
+     "label": {
+      "de": "Letzte Karte abwerfen",
+      "en": "Discard your last card"
+     },
+     "help": {
+      "de": "Schluss machst du nur mit einer Karte auf die Ablage. Beim Auslegen und Anlegen muss also immer eine übrig bleiben.",
+      "en": "You can only go out by discarding. So one card always has to be left when you lay down or add cards."
+     }
+    },
+    {
+     "id": "raeuber",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Auslegen",
+      "en": "Laying down"
+     },
+     "label": {
+      "de": "Räuber-Rommé",
+      "en": "Robber’s rummy"
+     },
+     "help": {
+      "de": "Hast du ausgelegt, darfst du Karten vom Tisch mitbenutzen. Eine eigene muss dazukommen, und was liegen bleibt, muss gültig sein.",
+      "en": "Once you are on the table, you may reuse cards lying there. Add at least one of your own, and what stays behind must be valid."
+     }
+    },
+    {
+     "id": "joker",
+     "type": "choice",
+     "default": 6,
+     "group": {
+      "de": "Joker",
+      "en": "Jokers"
+     },
+     "label": {
+      "de": "Zahl der Joker",
+      "en": "Number of jokers"
+     },
+     "help": {
+      "de": "So viele Joker sind im ganzen Spiel. Mit weniger dauert es länger, bis etwas zusammenpasst.",
+      "en": "How many jokers are in the deck. With fewer it takes longer to get melds together."
+     },
+     "choices": [
+      {
+       "value": 2,
+       "label": {
+        "de": "2 Joker",
+        "en": "2 jokers"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "de": "4 Joker",
+        "en": "4 jokers"
+       }
+      },
+      {
+       "value": 6,
+       "label": {
+        "de": "6 Joker",
+        "en": "6 jokers"
+       }
+      }
+     ]
     },
     {
      "id": "tausch",
      "type": "toggle",
      "default": true,
+     "group": {
+      "de": "Joker",
+      "en": "Jokers"
+     },
      "label": {
       "de": "Joker tauschen",
       "en": "Swap jokers"
@@ -2367,9 +2495,165 @@
      }
     },
     {
+     "id": "jokersofort",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Joker",
+      "en": "Jokers"
+     },
+     "label": {
+      "de": "Getauschten Joker sofort legen",
+      "en": "Play a swapped joker at once"
+     },
+     "needs": {
+      "tausch": true
+     },
+     "help": {
+      "de": "Ein getauschter Joker muss im selben Zug wieder auf den Tisch. Findest du keinen Platz, nimmst du den Tausch zurück.",
+      "en": "A joker you swapped has to go back on the table in the same turn. If there is no place for it, you undo the swap."
+     }
+    },
+    {
+     "id": "jokerpaar",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Joker",
+      "en": "Jokers"
+     },
+     "label": {
+      "de": "Keine zwei Joker nebeneinander",
+      "en": "No two jokers side by side"
+     },
+     "help": {
+      "de": "In einer Reihe muss zwischen zwei Jokern eine echte Karte liegen.",
+      "en": "In a run there has to be a real card between two jokers."
+     }
+    },
+    {
+     "id": "zweien",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Joker",
+      "en": "Jokers"
+     },
+     "label": {
+      "de": "Zweien sind auch Joker",
+      "en": "Twos are jokers too"
+     },
+     "help": {
+      "de": "Eine Zwei darf jede Karte ersetzen und kostet auf der Hand so viel wie ein Joker. Liegt sie an ihrem eigenen Platz, zählt sie als echte Karte.",
+      "en": "A two may stand for any card and costs as much as a joker in your hand. In its own place it counts as a real card."
+     }
+    },
+    {
+     "id": "jokerwert",
+     "type": "choice",
+     "default": 20,
+     "group": {
+      "de": "Joker",
+      "en": "Jokers"
+     },
+     "label": {
+      "de": "Joker auf der Hand",
+      "en": "Joker left in your hand"
+     },
+     "help": {
+      "de": "So viele Punkte kostet ein Joker, den du am Ende noch hältst.",
+      "en": "What a joker costs you if you still hold it at the end."
+     },
+     "choices": [
+      {
+       "value": 20,
+       "label": {
+        "de": "20 Punkte",
+        "en": "20 points"
+       }
+      },
+      {
+       "value": 25,
+       "label": {
+        "de": "25 Punkte",
+        "en": "25 points"
+       }
+      },
+      {
+       "value": 40,
+       "label": {
+        "de": "40 Punkte",
+        "en": "40 points"
+       }
+      },
+      {
+       "value": 50,
+       "label": {
+        "de": "50 Punkte",
+        "en": "50 points"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ablage",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Ziehen und Klopfen",
+      "en": "Drawing and knocking"
+     },
+     "label": {
+      "de": "Ablage immer frei",
+      "en": "Discard pile always open"
+     },
+     "help": {
+      "de": "Du darfst die offene Karte auch dann nehmen, wenn du noch nichts ausgelegt hast und sie nicht sofort brauchst.",
+      "en": "You may take the open card even if you have nothing on the table yet and do not use it right away."
+     }
+    },
+    {
+     "id": "tief",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Ziehen und Klopfen",
+      "en": "Drawing and knocking"
+     },
+     "label": {
+      "de": "Tief in die Ablage greifen",
+      "en": "Dig into the discard pile"
+     },
+     "help": {
+      "de": "Die letzten acht Karten der Ablage liegen offen. Eine tiefere darfst du nehmen, wenn sie sofort auf den Tisch kommt. Alles darüber nimmst du mit.",
+      "en": "The last eight discards lie open. You may take a deeper one if it goes on the table at once. You also take everything above it."
+     }
+    },
+    {
+     "id": "vierzehn",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Ziehen und Klopfen",
+      "en": "Drawing and knocking"
+     },
+     "label": {
+      "de": "Der Erste bekommt 14 Karten",
+      "en": "The first player gets 14 cards"
+     },
+     "help": {
+      "de": "Wer anfängt, zieht im ersten Zug nicht, sondern wirft gleich eine Karte ab. Vorher liegt keine Karte offen.",
+      "en": "Whoever starts does not draw in the first turn but discards right away. No card is turned up before that."
+     }
+    },
+    {
      "id": "klopfen",
      "type": "toggle",
      "default": false,
+     "group": {
+      "de": "Ziehen und Klopfen",
+      "en": "Drawing and knocking"
+     },
      "label": {
       "de": "Klopfen",
       "en": "Knocking"
@@ -2380,9 +2664,172 @@
      }
     },
     {
+     "id": "klopfimmer",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Ziehen und Klopfen",
+      "en": "Drawing and knocking"
+     },
+     "label": {
+      "de": "Klopfen auch ohne Nutzen",
+      "en": "Knock for any card"
+     },
+     "needs": {
+      "klopfen": true
+     },
+     "help": {
+      "de": "Das Spiel fragt jeden, nicht nur, wem die Karte sofort nützt. Das dauert länger, verrät aber weniger.",
+      "en": "The game asks everyone, not only those the card helps right away. That takes longer but gives less away."
+     }
+    },
+    {
+     "id": "klopferst",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Ziehen und Klopfen",
+      "en": "Drawing and knocking"
+     },
+     "label": {
+      "de": "Klopfen erst nach der Auslage",
+      "en": "Knock only after laying down"
+     },
+     "needs": {
+      "klopfen": true
+     },
+     "help": {
+      "de": "Nur wer schon etwas ausgelegt hat, darf klopfen.",
+      "en": "Only players who have already laid something down may knock."
+     }
+    },
+    {
+     "id": "klopflimit",
+     "type": "choice",
+     "default": 0,
+     "group": {
+      "de": "Ziehen und Klopfen",
+      "en": "Drawing and knocking"
+     },
+     "label": {
+      "de": "Wie oft klopfen",
+      "en": "How often you may knock"
+     },
+     "needs": {
+      "klopfen": true
+     },
+     "help": {
+      "de": "So viele Karten darfst du dir in einer Runde höchstens erklopfen. Geht dir jemand vor, zählt das nicht mit.",
+      "en": "How many cards you may win by knocking in one round. If somebody else gets the card, it does not count."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "Unbegrenzt",
+        "en": "No limit"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "de": "Dreimal je Runde",
+        "en": "Three times a round"
+       }
+      }
+     ]
+    },
+    {
+     "id": "klopfstrafe",
+     "type": "choice",
+     "default": 1,
+     "group": {
+      "de": "Ziehen und Klopfen",
+      "en": "Drawing and knocking"
+     },
+     "label": {
+      "de": "Strafe beim Klopfen",
+      "en": "Price of knocking"
+     },
+     "needs": {
+      "klopfen": true
+     },
+     "help": {
+      "de": "So viele Karten vom Stapel bekommst du zur erklopften Karte dazu.",
+      "en": "How many cards from the stock come with the card you knocked for."
+     },
+     "choices": [
+      {
+       "value": 1,
+       "label": {
+        "de": "Eine Strafkarte",
+        "en": "One penalty card"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "de": "Zwei Strafkarten",
+        "en": "Two penalty cards"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ziel",
+     "type": "choice",
+     "default": 0,
+     "group": {
+      "de": "Abrechnung",
+      "en": "Scoring"
+     },
+     "label": {
+      "de": "Gespielt wird",
+      "en": "Length of the game"
+     },
+     "help": {
+      "de": "Feste Runden oder bis zu einem Punktestand. Gibt es nur Minuspunkte, ist Schluss, sobald jemand so weit im Minus ist.",
+      "en": "A fixed number of rounds or up to a score. If there are only minus points, the game ends once somebody is that far below zero."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "feste Zahl an Runden",
+        "en": "a fixed number of rounds"
+       }
+      },
+      {
+       "value": 300,
+       "label": {
+        "de": "bis 300 Punkte",
+        "en": "to 300 points"
+       }
+      },
+      {
+       "value": 500,
+       "label": {
+        "de": "bis 500 Punkte",
+        "en": "to 500 points"
+       }
+      },
+      {
+       "value": 1000,
+       "label": {
+        "de": "bis 1000 Punkte",
+        "en": "to 1000 points"
+       }
+      }
+     ]
+    },
+    {
      "id": "hand",
      "type": "toggle",
      "default": true,
+     "group": {
+      "de": "Abrechnung",
+      "en": "Scoring"
+     },
      "label": {
       "de": "Hand-Rommé doppelt",
       "en": "Hand rummy doubles"
@@ -2390,6 +2837,23 @@
      "help": {
       "de": "Wer alle Karten in einem einzigen Zug loswird, ohne vorher ausgelegt zu haben, bekommt das Doppelte.",
       "en": "Going out in a single turn, with nothing laid down before, scores double."
+     }
+    },
+    {
+     "id": "minus",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Abrechnung",
+      "en": "Scoring"
+     },
+     "label": {
+      "de": "Nur Minuspunkte",
+      "en": "Minus points only"
+     },
+     "help": {
+      "de": "Wer Schluss macht, bekommt nichts. Alle anderen verlieren den Wert ihrer Hand.",
+      "en": "Whoever goes out scores nothing. Everyone else loses the value of their hand."
      }
     }
    ],
@@ -3241,7 +3705,7 @@
    "format": "kartenkammer/paket@1",
    "kind": "game",
    "id": "skat",
-   "version": "1.0.0",
+   "version": "1.1.0",
    "name": {
     "de": "Skat",
     "en": "Skat"
@@ -3300,11 +3764,65 @@
     "de": "Punkte",
     "en": "points"
    },
+   "goal": "bierlachs",
+   "foul": {
+    "text": {
+     "de": "Wer eine falsche Karte spielt, verliert das Spiel sofort für seine Seite, im Ramsch mit 120 Augen.",
+     "en": "Playing a wrong card loses the game for your side at once, in Ramsch with 120 card points."
+    }
+   },
    "options": [
+    {
+     "id": "bierlachs",
+     "type": "choice",
+     "default": 0,
+     "group": {
+      "de": "Zählen und Abrechnen",
+      "en": "Scoring"
+     },
+     "label": {
+      "de": "Bierlachs",
+      "en": "Bierlachs"
+     },
+     "help": {
+      "de": "Es gibt nur Minuspunkte. Gewinnt der Alleinspieler, schreiben beide Gegenspieler den Spielwert an, verliert er, bekommt er ihn doppelt. Wer zuerst am Ziel ist, hat verloren.",
+      "en": "Only minus points exist. If the declarer wins, both defenders are charged the game value, if the declarer loses, they are charged twice the value. Whoever reaches the target first has lost."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "Aus",
+        "en": "Off"
+       }
+      },
+      {
+       "value": 301,
+       "label": {
+        "de": "Bis 301",
+        "en": "To 301"
+       }
+      },
+      {
+       "value": 501,
+       "label": {
+        "de": "Bis 501",
+        "en": "To 501"
+       }
+      }
+     ]
+    },
     {
      "id": "wertung",
      "type": "choice",
      "default": "seeger",
+     "needs": {
+      "bierlachs": 0
+     },
+     "group": {
+      "de": "Zählen und Abrechnen",
+      "en": "Scoring"
+     },
      "label": {
       "de": "Abrechnung",
       "en": "Scoring"
@@ -3331,9 +3849,47 @@
      ]
     },
     {
+     "id": "grand20",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Zählen und Abrechnen",
+      "en": "Scoring"
+     },
+     "label": {
+      "de": "Grand zählt 20",
+      "en": "Grand counts 20"
+     },
+     "help": {
+      "de": "Der Grundwert des Grand ist 20 statt 24. So war es bis in die 1930er-Jahre.",
+      "en": "The base value of Grand is 20 instead of 24, as it was until the 1930s."
+     }
+    },
+    {
+     "id": "handeinfach",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Zählen und Abrechnen",
+      "en": "Scoring"
+     },
+     "label": {
+      "de": "Verlorene Hand zählt einfach",
+      "en": "Lost Hand games count single"
+     },
+     "help": {
+      "de": "Ein verlorenes Handspiel kostet nur den einfachen Spielwert. Verlorene Spiele mit Skat zählen weiter doppelt.",
+      "en": "A lost Hand game costs only the plain game value. Lost games with the skat still count double."
+     }
+    },
+    {
      "id": "ramsch",
      "type": "toggle",
      "default": false,
+     "group": {
+      "de": "Ramsch",
+      "en": "Ramsch"
+     },
      "label": {
       "de": "Ramsch",
       "en": "Ramsch"
@@ -3344,9 +3900,63 @@
      }
     },
     {
+     "id": "schieben",
+     "type": "toggle",
+     "default": false,
+     "needs": [
+      {
+       "ramsch": true
+      },
+      {
+       "ramschrunde": true
+      }
+     ],
+     "group": {
+      "de": "Ramsch",
+      "en": "Ramsch"
+     },
+     "label": {
+      "de": "Schieberamsch",
+      "en": "Schieberamsch"
+     },
+     "help": {
+      "de": "Vor jedem Ramsch und in Ramschrunden nimmt jeder reihum den Skat auf und schiebt zwei Karten weiter, nur keine Buben. Wer ihn ungesehen weitergibt, verdoppelt.",
+      "en": "Before every Ramsch and in Ramsch rounds each player in turn picks up the skat and passes two cards on, but no jacks. Passing it on unseen doubles the stakes."
+     }
+    },
+    {
+     "id": "grandhand",
+     "type": "toggle",
+     "default": false,
+     "needs": [
+      {
+       "ramsch": true
+      },
+      {
+       "ramschrunde": true
+      }
+     ],
+     "group": {
+      "de": "Ramsch",
+      "en": "Ramsch"
+     },
+     "label": {
+      "de": "Grand Hand statt Ramsch",
+      "en": "Grand Hand instead of Ramsch"
+     },
+     "help": {
+      "de": "Vor jedem Ramsch und in Ramschrunden wird reihum gefragt, ob jemand lieber allein einen Grand Hand spielt.",
+      "en": "Before every Ramsch and in Ramsch rounds each player in turn may choose to play Grand Hand alone instead."
+     }
+    },
+    {
      "id": "kontra",
      "type": "toggle",
      "default": false,
+     "group": {
+      "de": "Verdoppeln",
+      "en": "Doubling"
+     },
      "label": {
       "de": "Kontra und Re",
       "en": "Double and redouble"
@@ -3354,6 +3964,134 @@
      "help": {
       "de": "Nach der Ansage dürfen die Gegenspieler den Spielwert verdoppeln, der Alleinspieler darf zurück verdoppeln. Üblich in der Kneipe, nicht im Turnier.",
       "en": "After the announcement the defenders may double the game value and the declarer may redouble. Common at the pub, not in tournaments."
+     }
+    },
+    {
+     "id": "kontra18",
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "kontra": true
+     },
+     "group": {
+      "de": "Verdoppeln",
+      "en": "Doubling"
+     },
+     "label": {
+      "de": "Kein Kontra nach Passen bei 18",
+      "en": "No double after passing at 18"
+     },
+     "help": {
+      "de": "Wer beim Reizen schon bei 18 gepasst hat, darf kein Kontra geben. Wer gar nicht nach 18 gefragt wurde, darf es.",
+      "en": "Whoever passed at 18 during the bidding may not double. A player who was never asked for 18 still may."
+     }
+    },
+    {
+     "id": "hirsch",
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "kontra": true
+     },
+     "group": {
+      "de": "Verdoppeln",
+      "en": "Doubling"
+     },
+     "label": {
+      "de": "Bock und Hirsch",
+      "en": "Bock and Hirsch"
+     },
+     "help": {
+      "de": "Nach Re darf der Kontra-Spieler mit Bock noch einmal verdoppeln und der Alleinspieler mit Hirsch ein letztes Mal. Dann zählt das Spiel sechzehnfach.",
+      "en": "After a redouble the doubling defender may say Bock and the declarer Hirsch, each doubling again. The game then counts sixteen times."
+     }
+    },
+    {
+     "id": "bock",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Verdoppeln",
+      "en": "Doubling"
+     },
+     "label": {
+      "de": "Bockrunden",
+      "en": "Bock rounds"
+     },
+     "help": {
+      "de": "Nach 60 zu 60, einem gewonnenen Kontra oder einem verlorenen Grand zählen so viele Spiele doppelt, wie Leute am Tisch sitzen. Weitere Anlässe hängen hinten eine Runde an.",
+      "en": "After 60 to 60, a successful double or a lost Grand, as many games count double as there are people at the table. Further causes add another round at the end."
+     }
+    },
+    {
+     "id": "ramschrunde",
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "bock": true
+     },
+     "group": {
+      "de": "Verdoppeln",
+      "en": "Doubling"
+     },
+     "label": {
+      "de": "Ramschrunden",
+      "en": "Ramsch rounds"
+     },
+     "help": {
+      "de": "Nach jeder Bockrunde kommt eine Runde, in der ohne Reizen Ramsch gespielt wird. Sie zählt einfach.",
+      "en": "Every Bock round is followed by a round of Ramsch without any bidding. It counts single."
+     }
+    },
+    {
+     "id": "spitze",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Besondere Ansagen",
+      "en": "Special announcements"
+     },
+     "label": {
+      "de": "Spitze",
+      "en": "Spitze"
+     },
+     "help": {
+      "de": "Der Alleinspieler darf ansagen, dass seine Trumpf-Sieben (im Grand der Karo-Bube) den letzten Stich holt. Das bringt eine Stufe mehr. Klappt es nicht, ist das Spiel verloren.",
+      "en": "The declarer may announce that the seven of trumps (in Grand the jack of diamonds) wins the last trick. That adds one step. If it fails, the game is lost."
+     }
+    },
+    {
+     "id": "revolution",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Besondere Ansagen",
+      "en": "Special announcements"
+     },
+     "label": {
+      "de": "Revolution",
+      "en": "Revolution"
+     },
+     "help": {
+      "de": "Null ouvert Hand für 92 Punkte: Die Gegenspieler sehen deine Karten und dürfen ihre danach untereinander tauschen.",
+      "en": "Null Ouvert Hand for 92 points: the defenders see your cards and may then swap theirs among themselves."
+     }
+    },
+    {
+     "id": "schenken",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Besondere Ansagen",
+      "en": "Special announcements"
+     },
+     "label": {
+      "de": "Schenken",
+      "en": "Conceding"
+     },
+     "help": {
+      "de": "Ab dem zweiten Stich dürfen die Gegenspieler gemeinsam aufgeben, das Spiel ist dann einfach gewonnen. Der Alleinspieler darf ablehnen, braucht dann aber 90 Augen.",
+      "en": "From the second trick on the defenders may give up together, and the game counts as a simple win. The declarer may refuse, but then needs 90 card points."
      }
     }
    ],

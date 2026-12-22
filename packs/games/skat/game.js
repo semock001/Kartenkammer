@@ -163,9 +163,12 @@ export default (kit) => {
     const taken = state.tricks[declarer];
     // Nach alter Zählung kostet ein verlorenes Handspiel nur den einfachen Wert.
     const lose = hand && rules.handEinfach ? -1 : -2;
-    const given = !!gift?.done;
+    // Spielhilfe „Foul“: Wer falsch bedient, verliert sofort für seine Seite, ohne Schneider und Schwarz.
+    const foul = state.foul ?? null;
+    const free = foul !== null && foul !== declarer;
+    const given = !!gift?.done || free;
     if (game === 'N') {
-      const won = taken === 0;
+      const won = foul === null ? taken === 0 : free;
       const value = nullValue(hand, ann);
       return { won, base: value, factor: 1, value, steps: [], overbid: false, own: null, given, lose, points: value * kontra * (won ? 1 : lose) };
     }
@@ -174,15 +177,15 @@ export default (kit) => {
     const cards = state.played[declarer].concat(state.hands[declarer], state.skat);
     // Geschenkt zählt einfach gewonnen. Nur was angesagt oder schon erreicht war, kommt dazu.
     const steps = levels(exactRun(cards, game), {
-      hand, ann, schneider: own >= 90 || (!given && own <= 30), schwarz: !given && (taken === 10 || taken === 0),
+      hand, ann, schneider: foul === null && (own >= 90 || (!given && own <= 30)), schwarz: foul === null && !given && (taken === 10 || taken === 0),
     });
     const noSpitze = !given && !!ann.spitze && !spitzeMade(state);
     const refused = !!gift?.must && own < 90;
     const missed = !given && ((ann.schwarz ? taken < 10 : ann.schneider ? own < 90 : false) || noSpitze || refused);
     let f = factor(steps);
-    let won = given || (own >= 61 && !missed);
+    let won = given || (foul === null && own >= 61 && !missed);
     const overbid = base * f < bid;
-    if (overbid) { won = false; f = Math.ceil(bid / base); }
+    if (overbid) { won = free; f = Math.ceil(bid / base); }
     const value = base * f;
     return { won, base, factor: f, value, steps, overbid, missed, noSpitze, refused, own, given, lose, points: value * kontra * (won ? 1 : lose) };
   }
@@ -196,7 +199,7 @@ export default (kit) => {
 
   /** Was löst dieses Spiel aus? Höchstens eine Bockrunde, auch wenn mehreres zusammenkommt. */
   function bockCause(state, r) {
-    if (!state.rules.bock || !r) return null;
+    if (!state.rules.bock || !r || state.foul != null) return null;
     if (r.own === 60 && !r.given) return { de: '60 zu 60', en: '60 to 60' };
     if (!r.won && state.kontra > 1) return { de: 'Kontra gewonnen', en: 'Double succeeded' };
     if (!r.won && state.game === 'G') return { de: 'Grand verloren', en: 'Grand lost' };
@@ -868,10 +871,15 @@ export default (kit) => {
       }
     },
 
+    /** Falsche Karte bei der Spielhilfe „Foul“. */
+    foul(state, seat) { if (state.phase === 'play') { state.foul = seat; state.phase = 'end'; } },
+
     result(state) {
       if (state.phase !== 'end') return null;
       const { declarer, game, bid } = state;
       const { bierlachs } = state.rules;
+      const foul = state.foul ?? null;
+      const wrong = (s) => ({ de: `{s${s}}: falsche Karte gespielt`, en: `{s${s}}: played a wrong card` });
       const points = [0, 0, 0];
       const twice = stake(state);
       const bockLine = { label: { de: 'Bockrunde', en: 'Bock round' }, value: '× 2' };
@@ -890,7 +898,7 @@ export default (kit) => {
         const doubled = [];
         if (pushed > 1) doubled.push({ label: [{ de: 'Einmal ungesehen geschoben', en: 'Passed on unseen once' }, { de: 'Zweimal ungesehen geschoben', en: 'Passed on unseen twice' }, { de: 'Dreimal ungesehen geschoben', en: 'Passed on unseen three times' }][state.push.blind.length - 1], value: `× ${pushed}` });
         if (twice > 1) doubled.push(bockLine);
-        const swept = state.tricks.indexOf(10);
+        const swept = foul === null ? state.tricks.indexOf(10) : -1;
         if (swept >= 0) {
           const worth = 120 * pushed;
           // Im Bierlachs gibt es kein Plus, dafür schreiben die beiden anderen an.
@@ -903,17 +911,17 @@ export default (kit) => {
             lines, ...(bierlachs ? {} : { total: String(worth * twice) }),
           });
         }
-        const most = Math.max(...state.eyes);
-        const virgin = state.tricks.includes(0) ? 2 : 1;
-        const losers = [0, 1, 2].filter((s) => state.eyes[s] === most);
+        const most = foul === null ? Math.max(...state.eyes) : 120;
+        const virgin = foul === null && state.tricks.includes(0) ? 2 : 1;
+        const losers = [0, 1, 2].filter((s) => (foul === null ? state.eyes[s] === most : s === foul));
         const lost = most * virgin * pushed;
         for (const s of losers) points[s] = -lost;
-        const lines = [{ label: { de: 'Meiste Augen', en: 'Most card points' }, value: String(most) }];
+        const lines = [foul === null ? { label: { de: 'Meiste Augen', en: 'Most card points' }, value: String(most) } : { label: wrong(foul), value: String(most) }];
         if (virgin > 1) lines.push({ label: { de: 'Jungfrau: jemand blieb ohne Stich', en: 'Virgin: someone took no trick' }, value: '× 2' });
         lines.push(...doubled, { label: { de: 'Im Ramsch sind das Minuspunkte', en: 'In Ramsch these count against you' }, value: `−${lost * twice}` });
         return closing(state, {
           points, winners: [0, 1, 2].filter((s) => !losers.includes(s)),
-          title: losers.length > 1 ? { de: `Ramsch verloren mit je ${most} Augen`, en: `Ramsch lost with ${most} card points each` } : { de: `Ramsch verloren mit ${most} Augen`, en: `Ramsch lost with ${most} card points` },
+          title: foul !== null ? { de: `Foul: {s${foul}}`, en: `Foul: {s${foul}}` } : losers.length > 1 ? { de: `Ramsch verloren mit je ${most} Augen`, en: `Ramsch lost with ${most} card points each` } : { de: `Ramsch verloren mit ${most} Augen`, en: `Ramsch lost with ${most} card points` },
           lines, total: String(-lost * twice),
         });
       }
@@ -952,11 +960,13 @@ export default (kit) => {
         for (const s of others) points[s] = -r.points;
         lines.push({ label: { de: 'Bierlachs: Minus für jeden Gegenspieler', en: 'Bierlachs: minus for each defender' }, value: `−${r.points * twice}` });
       }
-      if (r.given) notes.push({ de: 'Geschenkt: Die Gegenspieler haben aufgegeben. Das zählt als einfach gewonnen.', en: 'Conceded: the defenders gave up. That counts as a simple win.' });
+      if (foul !== null) lines.unshift({ label: wrong(foul), value: { de: 'Foul', en: 'Foul' } });
+      else if (r.given) notes.push({ de: 'Geschenkt: Die Gegenspieler haben aufgegeben. Das zählt als einfach gewonnen.', en: 'Conceded: the defenders gave up. That counts as a simple win.' });
       else if (r.refused) notes.push({ de: 'Wer das Geschenk ablehnt, braucht 90 Augen.', en: 'Whoever refuses the concession needs 90 card points.' });
       let title;
       const own = r.own;
-      if (r.given && r.won) title = { de: `${name.de} gewonnen, geschenkt`, en: `${name.en} won, conceded` };
+      if (foul !== null) title = { de: `${name.de} ${r.won ? 'gewonnen' : 'verloren'} durch Foul`, en: `${name.en} ${r.won ? 'won' : 'lost'} by a foul` };
+      else if (r.given && r.won) title = { de: `${name.de} gewonnen, geschenkt`, en: `${name.en} won, conceded` };
       else if (game === 'N') title = r.won ? { de: `${name.de} gewonnen, kein Stich`, en: `${name.en} won, not a single trick` } : { de: `${name.de} verloren, ein Stich ging an den Alleinspieler`, en: `${name.en} lost, the declarer took a trick` };
       else if (r.overbid) title = { de: `${name.de} überreizt, ${own} zu ${120 - own} Augen`, en: `${name.en} overbid, ${own} to ${120 - own}` };
       else if (r.noSpitze && own >= 61) title = { de: `${name.de} verloren, die Spitze hat gefehlt`, en: `${name.en} lost, the Spitze was missed` };
@@ -1389,6 +1399,7 @@ export default (kit) => {
     auto: (state) => three.auto(state.inner),
     legal: (state, seat) => (seat === state.out ? [] : three.legal(state.inner, inside(state, seat))),
     apply(state, seat, actionId, ctx) { three.apply(state.inner, seat === null ? null : inside(state, seat), actionId, wrap(ctx, state.sits)); },
+    foul(state, seat) { if (seat !== state.out) three.foul(state.inner, inside(state, seat)); },
     explain: (state, seat, actionId) => outward(three.explain(state.inner, inside(state, seat), actionId), state.sits),
     result(state) {
       const r = three.result(state.inner);
@@ -1425,6 +1436,6 @@ export default (kit) => {
   const pick = (state) => (state.sits ? four : three);
   return {
     setup: (ctx) => (ctx.players === 4 ? four : three).setup(ctx),
-    ...Object.fromEntries(['turn', 'auto', 'legal', 'apply', 'explain', 'result', 'view', 'determinize'].map((fn) => [fn, (state, ...rest) => pick(state)[fn](state, ...rest)])),
+    ...Object.fromEntries(['turn', 'auto', 'legal', 'apply', 'foul', 'explain', 'result', 'view', 'determinize'].map((fn) => [fn, (state, ...rest) => pick(state)[fn](state, ...rest)])),
   };
 };

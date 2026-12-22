@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { Table, RuleError, kit, makeRng, deviations, playerCounts } from '../core/runtime.js';
+import { Table, RuleError, kit, makeRng, deviations, cleanOptions, playerCounts } from '../core/runtime.js';
 
 const root = new URL('../packs/games/', import.meta.url);
 const packs = {}; for (const id of readdirSync(root)) packs[id] = { manifest: JSON.parse(readFileSync(new URL(`${id}/paket.json`, root))), game: (await import(new URL(`${id}/game.js`, root).href)).default(kit) };
@@ -32,7 +32,6 @@ test('Nur echte Fehlgriffe zählen: nicht am Zug, erlaubte oder fremde Karten we
 
 test('Foul: Bei Stichspielen ist die Runde für den Fehler verloren', () => {
   for (const id of Object.keys(packs).filter((k) => packs[k].manifest.category === 'stich')) {
-    if (!packs[id].game.foul) continue;                                                       // Skat und Doppelkopf haben eigene Tests, sobald sie es können
     for (let seed = 1; seed < 6; seed++) {
       const t = table(id, 'faul', { seed }); const x = untilTry(t, makeRng(seed)); assert.ok(x, id); const events = t.attempt(x.seat, x.id); assert.equal(events[0].type, 'foul');
       assert.ok(t.roundOver, `${id}: Runde vorbei`); const p = t.result.points; assert.ok(!t.result.winners.includes(x.seat), `${id}: ${x.seat} gewinnt nicht`); assert.ok(p[x.seat] <= Math.min(...p) || p[x.seat] < Math.max(...p), `${id}: ${p}`); assert.equal(t.view(0).table.help.fails[x.seat], 1);
@@ -58,7 +57,7 @@ test('Patience: falsche Karte und falsches Ziel zählen, erlaubte Ziele nicht', 
 
 test('Jedes Spiel erklärt, was ein Foul kostet, und übersteht Versuche an jeder Stelle', () => {
   for (const [id, { manifest }] of Object.entries(packs)) {
-    if (['skat', 'doppelkopf', 'romme'].includes(id) && !manifest.foul) continue; assert.ok(manifest.foul?.text.de && manifest.foul.text.en, id);
+    assert.ok(manifest.foul?.text.de && manifest.foul.text.en, id);
     for (const help of ['aus', 'faul']) {
       const rng = makeRng(7); const t = table(id, help, { seed: 2 }); let hit = 0;
       for (let i = 0; i < 260 && !t.over; i++) {
@@ -85,4 +84,25 @@ test('Foul bei Doppelkopf: die Partei verliert, vor geklärter Hochzeit zahlt de
     if (players === 5) seen.five++; if (unclear) { seen.alone++; assert.equal(winners.length, 3); assert.equal(p[x.seat], -6); } else if (winners.length === 2) { seen.pair++; assert.equal(p.filter((n) => n === p[x.seat]).length, 2, 'der Partner verliert mit'); }
   }
   assert.ok(seen.pair && seen.alone && seen.five, JSON.stringify(seen));
+});
+
+test('Foul bei Skat: die Seite des Fehlers verliert, im Ramsch er allein, der Vierte bleibt außen vor', () => {
+  const seen = { declarer: 0, defender: 0, ramsch: 0, four: 0 };
+  for (let seed = 1; seed < 400 && Object.values(seen).some((n) => !n); seed++) for (const players of [3, 4]) {
+    const t = table('skat', 'faul', { players, seed, options: { ramsch: true, wertung: 'isko' } }); const x = untilTry(t, makeRng(seed + 7)); if (!x || t.round > 1) continue; const s = t.state.inner || t.state; const seat = t.state.sits ? t.state.sits.indexOf(x.seat) : x.seat; const { declarer, game } = s;
+    t.attempt(x.seat, x.id); assert.ok(t.roundOver); const { points: p, winners } = t.result; assert.ok(!winners.includes(x.seat)); if (players === 4) { seen.four++; assert.equal(p[t.state.out], 0); }
+    if (game === 'R') { seen.ramsch++; assert.equal(p[x.seat], -120); assert.equal(winners.length, 2); } else if (seat === declarer) { seen.declarer++; assert.ok(p[x.seat] < 0); assert.equal(winners.length, 2); } else { seen.defender++; assert.equal(winners.length, 1); assert.ok(p[winners[0]] > 0); }
+  }
+  assert.ok(Object.values(seen).every(Boolean), JSON.stringify(seen));
+});
+
+test('Foul bei Rommé: Ungültiges Auslegen kostet Strafpunkte, die Hand bleibt', () => {
+  const t = table('romme', 'faul', { players: 2, seed: 3 }); const s = t.turns()[0]; t.act(s, 'stapel'); for (const c of t.state.hands[s].slice(0, 2)) t.act(s, `wahl:${c}`); assert.equal(t.tries(s).filter((a) => a.id === '!auslegen').length, 0, 'erst ab drei Karten');
+  const rng = makeRng(2); let x = null; for (let i = 0; i < 40 && !x; i++) { const l = t.legal(s).filter((a) => a.selected === false); t.act(s, rng.pick(l).id); x = t.tries(s).find((a) => a.id === '!auslegen'); if (t.legal(s).some((a) => a.id === 'auslegen')) x = null; }
+  assert.ok(x); assert.ok(x.why.de); const n = t.state.hands[s].length; assert.equal(t.attempt(s, '!auslegen')[0].type, 'foul'); assert.equal(t.state.hands[s].length, n); assert.equal(t.fouls[s], 1); assert.equal(t.manifest.foul.points, 20);
+});
+
+test('Voraussetzungen: eine Liste heißt eine davon genügt, und eine Kette löst sich ganz auf', () => {
+  const { manifest } = packs.skat; const open = (given) => cleanOptions(manifest, given);
+  assert.equal(open({ schieben: true }).schieben, false); assert.equal(open({ schieben: true, ramsch: true }).schieben, true); assert.equal(open({ schieben: true, bock: true, ramschrunde: true }).schieben, true); assert.equal(open({ schieben: true, ramschrunde: true }).schieben, false, 'Ramschrunden gibt es nur mit Bock');
 });
