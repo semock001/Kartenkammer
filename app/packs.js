@@ -155,6 +155,8 @@ export function cardLabel(id) {
   const s = pick(f[0], SUIT_NAMES); const r = pick(f[1], RANK_NAMES);
   return settings.lang === 'de' ? `${s}-${r}` : `${r} of ${s}`;
 }
+/** Buchstabe, der bei Bube, Dame oder König in der Kartenecke steht. */
+export const rankLetter = (r) => currentCards().manifest.letters?.[r] || cardLabel(`S${r}.0`).split(/[- ]/).at(settings.lang === 'de' ? -1 : 0).charAt(0);
 /** Eigene Farbnamen des Kartensets (z. B. Eichel statt Kreuz) oder null. */
 export const suitRename = () => currentCards().manifest.names || null;
 

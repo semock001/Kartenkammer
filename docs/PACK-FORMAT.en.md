@@ -109,7 +109,7 @@ Always take randomness from `ctx.rng` (never `Math.random`): `rng()` 0 to 1, `rn
 { id: 'suit:H', label: kit.SUIT_NAMES.H, icon: 'H', group: { de: 'Trumpf wählen', en: 'Choose trumps' } }
 ```
 
-`id` unique, at most 60 characters. `card` makes that card clickable. Actions without `card` become buttons with `label`. `icon`: `C S H D`, `G` (grand), `N` (null). `tone`: `gold` main action, `red`, `blue`, `green`, `muted`. `group`: heading above related buttons. `selected`: `true` or `false` turns the action into a switch that reacts to the first tap. `quiet: true`: optional extra such as an announcement, shown as a small button at the side. `zone: 'zone-id'` makes that zone in the centre tappable, e.g. to add chosen cards to a laid-out run. `card` **and** `label` together give a tappable card plus a button. To choose several cards, offer single actions that select and deselect, plus a confirm button. Swapping two cards works the same way: select your own card (`selected`), then tap the card in the centre.
+`id` unique, at most 60 characters. `card` makes that card clickable. Actions without `card` become buttons with `label`. `icon`: `C S H D`, `G` (grand), `N` (null). `tone`: `gold` main action, `red`, `blue`, `green`, `muted`. `group`: heading above related buttons. `selected`: `true` or `false` turns the action into a switch that reacts to the first tap. `quiet: true`: optional extra such as an announcement, shown as a small button at the side. `zone: 'zone-id'` makes that zone in the centre tappable, e.g. to add chosen cards to a laid-out run. `pace` tells an AI how long to hesitate before this action: 1 is normal, 0.2 suits a mere “Continue”, 2 suits something everyone should read. `card` **and** `label` together give a tappable card plus a button. To choose several cards, offer single actions that select and deselect, plus a confirm button. Swapping two cards works the same way: select your own card (`selected`), then tap the card in the centre.
 
 ### 3.4 View
 
@@ -131,7 +131,7 @@ Always take randomness from `ctx.rng` (never `Math.random`): `rng()` 0 to 1, `rn
 }
 ```
 
-A seat may also carry `coins: 12`, shown with a coin from the selected coin set. The app labels the dealer by itself. If someone else deals in your game, name the seat in `dealer`, or hide the label with `dealer: null`. `phase`, `prompt`, `seats` and `zones` are required, the rest is optional. Your game does not know player names: write `{s2}` in any text and the app inserts the name of seat 2. Likewise, `{ label, seat: 2 }` in `facts` shows the name of that seat.
+A seat may also carry `coins: 12`, shown with a coin from the selected coin set, and a badge may have an `icon` (`C S H D G N`). `idle: true` means this seat has nothing left to do this round; against the AI it then gets a fast-forward button. The app labels the dealer by itself. If someone else deals in your game, name the seat in `dealer`, or hide the label with `dealer: null`. `phase`, `prompt`, `seats` and `zones` are required, the rest is optional. Your game does not know player names: write `{s2}` in any text and the app inserts the name of seat 2. Likewise, `{ label, seat: 2 }` in `facts` shows the name of that seat.
 
 | Zone `kind` | Display |
 |---|---|
@@ -141,7 +141,7 @@ A seat may also carry `coins: 12`, shown with a coin from the selected coin set.
 | `stack` | pile; `cards` holds only the top card, `count` the number |
 | `grid` | fixed spots; each card has a `slot`, `cols` sets the columns, `under: true` lies below the other card of the same spot |
 
-`owner` is the seat a zone belongs to; without it the zone lies in the centre. Cards: `{ id, face, by, slot, under, dim, mark }`, `face: null` is face down. **Never reveal the real id of a hidden card.** Use `kit.hide(count, prefix)`. A card whose `id` turns up in another zone flies there by itself.
+`owner` is the seat a zone belongs to; without it the zone lies in the centre. Cards: `{ id, face, by, slot, under, dim, mark }`, `face: null` is face down. `mark` is a short note such as `'!'`; `mark: { rank: 'J' }` shows the letter the selected card set uses for that rank. **Never reveal the real id of a hidden card.** Use `kit.hide(count, prefix)`. A card whose `id` turns up in another zone flies there by itself.
 
 ### 3.5 Events
 
@@ -195,6 +195,7 @@ export default (kit) => ({
 - `sheet`: `{ "image": "karten.png", "columns": 13, "order": ["C2", …, "X2"] }`, one image with all cards, no gaps, row by row; or `faces`: `{ "CA": "ace-of-clubs.png", … }`
 - `pixelated: true`: enlarge without smoothing
 - `names` (optional): other suit or rank names, e.g. for German decks
+- `letters` (optional): letters in the corners of the images, `{ "J": "J", "Q": "Q", "K": "K" }`
 
 If a set lacks a card a game needs, the app shows the standard one.
 

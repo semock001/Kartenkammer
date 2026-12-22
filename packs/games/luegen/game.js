@@ -316,11 +316,11 @@ export default (kit) => {
     /* 4. Was darf dieser Sitz? Karten sind Schalter, gelegt wird mit einem Knopf. */
     legal(state, seat) {
       const { phase, claim, pick } = state;
-      const no = { id: 'zweifel', label: { de: 'Das glaube ich nicht!', en: 'I don’t believe it!' }, tone: 'red' };
+      const no = { id: 'zweifel', label: { de: 'Das glaube ich nicht!', en: 'I don’t believe it!' }, tone: 'red', pace: phase === 'frage' && state.wait.length > 1 ? 6 : 1.6 };   // im Wettlauf bekommt der Mensch eine Chance
       if (phase === 'frage') {
         if (!state.wait.includes(seat)) return [];
-        const out = [no, { id: 'glaub', label: { de: 'Glaub ich', en: 'I believe it' }, tone: 'green' }];
-        if (state.hands[claim.seat].length) out.push({ id: 'raus', label: { de: 'Halte mich raus', en: 'Stay out of it' }, tone: 'muted' });
+        const out = [no, { id: 'glaub', label: { de: 'Glaub ich', en: 'I believe it' }, tone: 'green', pace: 0.8 }];
+        if (state.hands[claim.seat].length) out.push({ id: 'raus', label: { de: 'Halte mich raus', en: 'Stay out of it' }, tone: 'muted', pace: 0.4 });
         return out;
       }
       if (phase !== 'play' || seat !== state.turn) return [];
@@ -332,17 +332,17 @@ export default (kit) => {
       }
       if (claim) {
         const group = hand.length > ROW || actions.some((a) => !a.selected && !a.card) || pick.length ? null : { de: `Karten als ${one(claim.rank).de} dazulegen, oder:`, en: `Add cards as ${WORDS[claim.rank][4]}, or:` };
-        if (pick.length) actions.push({ id: 'leg', label: { de: `${pick.length} × ${one(claim.rank).de} legen`, en: `Play ${pick.length} × ${one(claim.rank).en}` }, tone: 'gold' });
+        if (pick.length) actions.push({ id: 'leg', label: { de: `${pick.length} × ${one(claim.rank).de} legen`, en: `Play ${pick.length} × ${one(claim.rank).en}` }, tone: 'gold', pace: 1.8 });
         actions.push(group ? { ...no, group } : no);
       } else if (pick.length) {
         const main = mainRank(pick);
         const long = state.ranks.length < 9;                                   // 32 Karten: Platz für ganze Wörter
-        actions.push({ id: `leg:${main}`, label: { de: `${pick.length} × ${one(main).de}`, en: `${pick.length} × ${one(main).en}` }, tone: 'gold' });
+        actions.push({ id: `leg:${main}`, label: { de: `${pick.length} × ${one(main).de}`, en: `${pick.length} × ${one(main).en}` }, tone: 'gold', pace: 1.8 });
         // Geschwindelt wird am besten mit Werten, die man selbst hat. Der Rest steckt hinter „Mehr“, damit es zwei Reihen bleiben.
         const others = state.ranks.filter((r) => r !== main && !state.gone.includes(r));
         const near = (r) => count(pick, r) * 10 + count(hand, r);
         const few = others.length <= FEW || state.more ? others : others.slice().sort((a, b) => near(b) - near(a)).slice(0, FEW - 1);
-        for (const r of others) if (few.includes(r)) actions.push({ id: `leg:${r}`, label: long && 'JQKA'.includes(r) ? one(r) : sign(r), tone: 'blue' });
+        for (const r of others) if (few.includes(r)) actions.push({ id: `leg:${r}`, label: long && 'JQKA'.includes(r) ? one(r) : sign(r), tone: 'blue', pace: 1.8 });
         if (few.length < others.length) actions.push({ id: 'mehr', label: { de: 'Mehr', en: 'More' }, tone: 'muted' });
       }
       return actions;
@@ -394,7 +394,7 @@ export default (kit) => {
       const notes = [{ de: 'Der Sieg bringt zwei Punkte je Mitspieler. Alle anderen bekommen einen Punkt für jeden, der mehr Karten übrig hat.', en: 'Winning is worth two points per opponent. Everybody else gets one point for each player with more cards left.' }];
       return {
         points, winners, title, notes,
-        lines: order.map((i) => ({ label: { de: `{s${i}}: ${hands[i].length ? cardsText(hands[i].length).de : 'fertig'}`, en: `{s${i}}: ${hands[i].length ? cardsText(hands[i].length).en : 'done'}` }, value: points[i] ? `+${points[i]}` : '0' })),
+        lines: order.map((i) => ({ label: `{s${i}}`, value: hands[i].length ? cardsText(hands[i].length) : { de: 'fertig', en: 'done' } })),   // die Punkte stehen in der Tabelle darunter
       };
     },
 
@@ -435,7 +435,7 @@ export default (kit) => {
       const facts = [];
       if (claim) {
         facts.push({ label: { de: 'Wert', en: 'Rank' }, value: one(claim.rank) });
-        facts.push({ label: { de: 'Angesagt', en: 'Claimed' }, value: { de: `${said(state)} von 4`, en: `${said(state)} of 4` } });
+        facts.push({ label: { de: 'Angesagt', en: 'Claimed' }, value: { de: `${said(state)}, es gibt 4`, en: `${said(state)}, 4 exist` } });
         facts.push({ label: { de: 'Stapel', en: 'Pile' }, value: String(total) });
       } else {
         // Die Leiste bleibt immer stehen, damit der Tisch nicht springt

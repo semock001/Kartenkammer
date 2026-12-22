@@ -113,6 +113,7 @@ export default (kit) => {
     state.table[state.table.indexOf(open)] = own;
     const known = state.known[state.turn];
     state.known[state.turn] = [...known.filter((c) => c !== own), open];
+    ctx.emit({ type: 'say', seat: state.turn, text: { de: `Ich nehme ${cardName(open).de}`, en: `I take the ${cardName(open).en}` } });
     finish(state, ctx, true);
   }
 
@@ -144,7 +145,7 @@ export default (kit) => {
      *    Schalter (selected). Sind eine eigene und eine vom Tisch an, wird getauscht.
      */
     legal(state, seat) {
-      if (state.phase === 'show') return state.wait.includes(seat) ? [{ id: 'weiter', label: { de: 'Weiter', en: 'Continue' }, tone: 'gold' }] : [];
+      if (state.phase === 'show') return state.wait.includes(seat) ? [{ id: 'weiter', label: { de: 'Weiter', en: 'Continue' }, tone: 'gold', pace: 0.2 }] : [];
       if (seat !== state.turn) return [];
       if (state.phase === 'geber') {
         return [
@@ -222,10 +223,10 @@ export default (kit) => {
       return {
         points: before,
         winners: [winner],
-        title: { de: `Als Letzter im Trockenen: {s${winner}}`, en: `Last one on dry land: {s${winner}}` },
+        title: { de: `Als Letzter über Wasser: {s${winner}}`, en: `Last one afloat: {s${winner}}` },
         lines: [
           { label: { de: 'Gespielte Blätter', en: 'Hands played' }, value: String(state.blatt) },
-          { label: { de: 'Leben übrig', en: 'Lives left' }, value: state.lives[winner] ? String(state.lives[winner]) : { de: 'schwimmt', en: 'swimming' } },
+          { label: { de: 'Leben übrig', en: 'Lives left' }, value: state.lives[winner] ? String(state.lives[winner]) : { de: 'keins, schwamm schon', en: 'none, already swimming' } },
           { label: { de: 'Überlebte Gegner', en: 'Opponents outlasted' }, value: String(gone) },
         ],
         total: String(gone),
@@ -243,6 +244,7 @@ export default (kit) => {
 
       let prompt = { de: `{s${state.turn}} ist dran`, en: `{s${state.turn}} is up` };
       const names = state.losers.map((s) => `{s${s}}`).join(', ');
+      const others = state.losers.filter((s) => s !== seat).map((s) => `{s${s}}`).join(', ');
       const pick = mine && phase === 'play' ? state.pick : null;
       if (phase === 'end') prompt = { de: 'Durchgang beendet', en: 'Game over' };
       else if (open) {
@@ -251,6 +253,7 @@ export default (kit) => {
         else if (!state.losers.includes(seat)) prompt = { de: `${why.de} Ein Leben weg: ${names}`, en: `${why.en} One life lost: ${names}` };
         else if (state.lives[seat] < 0) prompt = { de: `${why.de} Du bist raus`, en: `${why.en} You are out` };
         else if (state.lives[seat] === 0) prompt = { de: `${why.de} Du verlierst und schwimmst jetzt`, en: `${why.en} You lose and are swimming now` };
+        else if (state.losers.length > 1) prompt = { de: `${why.de} Gleichstand: Ein Leben weg für dich und ${others}`, en: `${why.en} Tied: one life lost for you and ${others}` };
         else prompt = { de: `${why.de} Du verlierst ein Leben`, en: `${why.en} You lose a life` };
       } else if (phase === 'geber') prompt = mine ? { de: 'Du gibst: Behältst du dein Blatt?', en: 'You deal: keep your hand?' } : { de: `{s${state.dealer}} gibt und wählt ein Blatt`, en: `{s${state.dealer}} deals and picks a hand` };
       else if (mine && pick?.own) prompt = { de: `${cardName(pick.own).de} gegen welche Karte vom Tisch?`, en: `${cardName(pick.own).en} for which table card?` };
@@ -260,11 +263,12 @@ export default (kit) => {
       // Einsteigerhilfe: ein Satz, der erklärt, worauf es gerade ankommt. Abschaltbar.
       let tip = null;
       if (mine && phase === 'geber') tip = { de: 'Unter 21 Punkten lohnt sich der blinde Tausch meistens.', en: 'Below 21 points, the blind swap usually pays off.' };
-      else if (mine && phase === 'play' && !pick) tip = state.knocker !== null ? { de: 'Danach wird aufgedeckt. Es zählt nur, dass du nicht das kleinste Blatt hast.', en: 'Hands are shown after this. Just avoid having the lowest one.' } : { de: 'Tauschen: eine Karte von dir und eine vom Tisch antippen. Es zählt nur deine beste Farbe.', en: 'To swap, tap one of your cards and one on the table. Only your best suit counts.' };
+      else if (mine && phase === 'play' && (pick?.own || pick?.open)) tip = { de: 'Noch einmal antippen nimmt die Karte zurück.', en: 'Tap the card again to put it back.' };
+      else if (mine && phase === 'play') tip = state.knocker !== null ? { de: 'Danach wird aufgedeckt. Es zählt nur, dass du nicht das kleinste Blatt hast.', en: 'Hands are shown after this. Just avoid having the lowest one.' } : { de: 'Tauschen: eine Karte von dir und eine vom Tisch antippen. Es zählt nur deine beste Farbe.', en: 'To swap, tap one of your cards and one on the table. Only your best suit counts.' };
 
       const seats = state.lives.map((n, i) => {
         const many = state.lives.length > 4 && i !== seat;                                  // schmale Schilder: kurz fassen
-        const badges = [n > 0 ? { text: many ? `${n} L` : { de: `${n} Leben`, en: n === 1 ? '1 life' : `${n} lives` }, tone: 'green' } : n === 0 ? { text: many ? '~' : { de: 'schwimmt', en: 'swimming' }, tone: 'blue' } : { text: { de: 'raus', en: 'out' }, tone: 'muted' }];
+        const badges = [n > 0 ? many ? { text: String(n), icon: 'H', tone: 'green' } : { text: { de: `${n} Leben`, en: n === 1 ? '1 life' : `${n} lives` }, tone: 'green' } : n === 0 ? { text: many ? { de: 'schw.', en: 'swims' } : { de: 'schwimmt', en: 'swimming' }, tone: 'blue' } : { text: { de: 'raus', en: 'out' }, tone: 'muted' }];
         if (open && state.hands[i].length) badges.push({ text: text(value(state.hands[i])), tone: state.losers.includes(i) ? 'red' : 'gold' });
         else if (state.knocker === i) badges.push({ text: { de: 'klopft', en: 'knocked' }, tone: 'red' });
         return { cards: state.hands[i].length, badges };
@@ -279,7 +283,7 @@ export default (kit) => {
       if (state.knocker !== null && !open) facts.push({ label: { de: 'Geklopft', en: 'Knocked' }, seat: state.knocker });
 
       return {
-        phase, dealer: state.dealer, prompt, tip, seats, facts,
+        phase, dealer: state.dealer, prompt, tip, seats, facts, idle: seat >= 0 && !me && phase !== 'end',
         zones: [
           ...state.hands.map((h, i) => ({ id: `hand${i}`, kind: 'hand', owner: i, cards: i === seat || open ? sorted(h).map((c) => show(c)) : hide(h.length, `h${i}-`) })),
           { id: 'tisch', kind: 'row', label: { de: 'Tisch', en: 'Table' }, cards: phase === 'geber' ? hide(3, 'extra') : state.table.map((c) => show(c)) },

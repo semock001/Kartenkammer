@@ -964,6 +964,7 @@ export default (kit) => {
       const rest = { cards: 0, tricks: 0, points: 0, badges: [{ text: { de: 'setzt aus', en: 'sits out' }, tone: 'muted' }] };
       v.seats = spread(v.seats, state, rest);
       if (idle && v.phase === 'reizen') v.prompt = { de: `Du setzt aus. ${v.prompt.de}`, en: `You sit out. ${v.prompt.en}` };
+      v.idle = idle;
       if (idle) v.tip = { de: 'Zu viert setzt immer der Geber aus. In der nächsten Runde spielst du wieder mit.', en: 'With four at the table the dealer sits out. You play again in the next round.' };
       return v;
     },

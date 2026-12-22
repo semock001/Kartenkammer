@@ -15,7 +15,7 @@ export default (kit) => {
   const MIXES = 2;        // so oft wird die Ablage neu gemischt, danach endet die Runde
   const BRAKE = 1200;     // Notbremse: so viele Schritte hat keine echte Runde
   // Hinweis auf ausgelegten Jokern. Bube, Dame und König heißen je nach Kartenset anders, dort steht nichts.
-  const SHOWN = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', '', '', '', 'A'];
+  const SHOWN = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', { rank: 'J' }, { rank: 'Q' }, { rank: 'K' }, 'A'];
 
   const isJoker = (card) => card[0] === 'X';
   const pos = (card) => kit.RANKS.indexOf(card[1]) + 2;                             // 2 bis 14, Ass ist 14
@@ -377,6 +377,7 @@ export default (kit) => {
         state.out[seat] = true; state.must = null;
       } else if (verb === 'an') {
         Object.assign(meld, extend(meld, gone));
+        ctx.emit({ type: 'say', seat, text: { de: 'Ich lege an', en: 'Adding on' } });
       } else if (verb === 'tausch') {
         const trade = swap(meld, gone[0]);
         Object.assign(meld, trade.meld);
@@ -429,9 +430,9 @@ export default (kit) => {
       if (me && !over) {
         if (!state.out[seat] && state.rules.first) {
           const n = (ready(state, seat) || plan(me, MOST))?.points || 0; const { first } = state.rules;
-          facts.push({ label: { de: 'Fertig', en: 'Ready' }, value: n < first ? { de: `${n} von ${first}`, en: `${n} of ${first}` } : { de: `${n}, reicht`, en: `${n}, enough` } });
+          facts.push({ label: { de: 'Zum Auslegen', en: 'To lay down' }, value: { de: `${n} von ${first}`, en: `${n} of ${first}` } });
         }
-        facts.push({ label: { de: 'Hand', en: 'Hand' }, value: String(costs(me)) });
+        facts.push({ label: { de: 'Handpunkte', en: 'Hand points' }, value: String(costs(me)) });
       }
       facts.push({ label: { de: 'Stapel', en: 'Stock' }, value: String(state.stock.length) });
 
@@ -499,7 +500,7 @@ export default (kit) => {
       return { de: `${cardName(pick[0]).de}: abwerfen oder ergänzen`, en: `${cardName(pick[0]).en}: discard or add` };
     }
     if (pick.length) return { de: 'Da fehlt noch etwas dazu', en: 'Not a complete meld yet' };
-    return { de: 'Wähl Karten: auslegen, abwerfen', en: 'Pick cards: lay down or discard' };
+    return { de: 'Tipp Karten an: auslegen oder abwerfen', en: 'Tap cards: lay down or discard' };
   }
 
   /** Einsteigerhilfe: ein Satz zur Lage. Kurz genug für zwei Zeilen auf kleinen Handys. */

@@ -275,7 +275,7 @@ export default (kit) => {
     /* 4. Was darf dieser Sitz? */
     legal(state, seat) {
       const { phase } = state;
-      if (phase === 'fertig') return state.wait.includes(seat) ? [{ id: 'weiter', label: { de: 'Weiter', en: 'Continue' }, tone: 'gold' }] : [];
+      if (phase === 'fertig') return state.wait.includes(seat) ? [{ id: 'weiter', label: { de: 'Weiter', en: 'Continue' }, tone: 'gold', pace: 0.2 }] : [];
       if (phase === 'setzen') {
         if (!state.wait.includes(seat)) return [];
         const most = cover(state); const { steps } = PURSE[state.start];
@@ -284,8 +284,8 @@ export default (kit) => {
       }
       if (seat !== (phase === 'spiel' ? state.turn : phase === 'bank' ? state.bank : null)) return [];
       return [
-        ...(state.stock.length ? [{ id: 'karte', label: { de: 'Karte', en: 'Card' }, tone: 'blue' }] : []),
-        { id: 'genug', label: { de: 'Genug', en: 'Enough' }, tone: 'gold' },
+        ...(state.stock.length ? [{ id: 'karte', label: { de: 'Karte', en: 'Card' }, tone: 'blue', pace: 1.4 }] : []),
+        { id: 'genug', label: { de: 'Genug', en: 'Enough' }, tone: 'gold', pace: 1.2 },
       ];
     },
 

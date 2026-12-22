@@ -155,6 +155,7 @@ Zufall kommt immer aus `ctx.rng` (nie `Math.random`): `rng()` 0 bis 1, `rng.int(
 - `selected`: `true` oder `false` macht aus der Aktion einen Schalter (Knopf an/aus, Karte gewählt/nicht gewählt). Er reagiert auf den ersten Tipp.
 - `quiet: true`: Nebensache, die man auch lassen kann (z. B. eine Ansage). Der Knopf erscheint kleiner am Rand.
 - `zone: 'zonen-id'`: Diese Zone in der Mitte wird antippbar, z. B. um gewählte Karten an eine ausgelegte Reihe anzulegen. Ohne `label` gibt es dafür keinen Knopf.
+- `pace`: wie lange eine KI vor dieser Aktion zögert. 1 ist normal, 0.2 passt für ein bloßes „Weiter“, 2 für etwas, das alle lesen sollen. Für Menschen ändert sich nichts. Unsichtbare Zwischenschritte (Karten an- und abwählen) laufen von selbst schnell durch.
 - `card` **und** `label` zusammen: Die Karte ist antippbar und es gibt einen Knopf (z. B. Ziehstapel: `card: '?stock0'`).
 
 Mehrere Karten auswählen löst man mit einzelnen Aktionen, die an- und abwählen, plus einem Knopf zum Bestätigen. Zwei Karten tauschen geht genauso: erst die eigene Karte wählen (`selected`), dann die Karte in der Mitte antippen.
@@ -182,7 +183,9 @@ Mehrere Karten auswählen löst man mit einzelnen Aktionen, die an- und abwähle
 }
 ```
 
-In `seats` gibt es außerdem `coins: 12`: zeigt Einsatz oder Guthaben des Sitzes mit einer Münze aus dem gewählten Münzset.
+In `seats` gibt es außerdem `coins: 12`: zeigt Einsatz oder Guthaben des Sitzes mit einer Münze aus dem gewählten Münzset. Ein Abzeichen in `badges` darf neben `text` und `tone` ein `icon` haben (`C S H D G N`).
+
+`idle: true` heißt: Dieser Sitz hat in der laufenden Runde nichts mehr zu tun (ausgeschieden, setzt aus). Gegen die KI bekommt er dann einen Knopf zum Vorspulen.
 
 Das Schild „Geber“ setzt die App selbst. Gibt in deinem Spiel jemand anders, nenne den Sitz in `dealer`, oder lass das Schild mit `dealer: null` weg.
 
@@ -202,7 +205,7 @@ Pflicht sind `phase`, `prompt`, `seats` und `zones`. Der Rest ist optional. Dein
 - `label`: kurzer Name.
 - Viele Zonen in der Mitte (ausgelegte Reihen) ordnet die App selbst zeilenweise an und verkleinert sie, bis alles passt.
 - In der Phase `play` rücken Zonen ohne `owner` an den Rand, wenn es auch eine Stich-Zone gibt.
-- Karten: `{ id, face, by, slot, under, dim, mark }`. `face: null` heißt verdeckt. `dim` blendet ab, `mark` ist ein kurzer Hinweis (z. B. `'!'`).
+- Karten: `{ id, face, by, slot, under, dim, mark }`. `face: null` heißt verdeckt. `dim` blendet ab, `mark` ist ein kurzer Hinweis (z. B. `'!'`). Mit `mark: { rank: 'J' }` steht dort der Buchstabe, den das gewählte Kartenset für diesen Rang benutzt.
 - **Verdeckte Karten nie mit echter ID ausgeben.** Nimm `kit.hide(anzahl, prefix)`.
 
 Liegt eine Karte mit derselben `id` plötzlich in einer anderen Zone, fliegt sie dorthin. Um Animationen musst du dich nicht kümmern.
@@ -315,6 +318,7 @@ export default (kit) => ({
 - `pixelated: true` vergrößert ohne Weichzeichnen (für Pixelgrafik).
 - Fehlt einem Set ein Blatt, das ein Spiel braucht, zeigt die App dafür das Standardset.
 - `names` (optional): andere Farb- oder Rangnamen, z. B. fürs deutsche Blatt.
+- `letters` (optional): Buchstaben in den Ecken der Bilder, `{ "J": "B", "Q": "D", "K": "K" }`.
 
 ## 6. Münzsets (`kind: "coins"`)
 

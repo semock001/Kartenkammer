@@ -1260,6 +1260,11 @@
     "h": 84
    },
    "pixelated": true,
+   "letters": {
+    "J": "U",
+    "Q": "O",
+    "K": "K"
+   },
    "back": "back.png",
    "sheet": {
     "image": "karten.png",
@@ -1341,6 +1346,11 @@
     "h": 84
    },
    "pixelated": true,
+   "letters": {
+    "J": "B",
+    "Q": "D",
+    "K": "K"
+   },
    "back": "back.png",
    "sheet": {
     "image": "karten.png",
@@ -1423,6 +1433,11 @@
     "h": 84
    },
    "pixelated": true,
+   "letters": {
+    "J": "B",
+    "Q": "D",
+    "K": "K"
+   },
    "back": "back.png",
    "sheet": {
     "image": "karten.png",
@@ -1505,6 +1520,11 @@
     "h": 84
    },
    "pixelated": true,
+   "letters": {
+    "J": "J",
+    "Q": "Q",
+    "K": "K"
+   },
    "back": "back.png",
    "sheet": {
     "image": "karten.png",

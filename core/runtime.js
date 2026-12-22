@@ -387,14 +387,27 @@ export const fallbackBrain = {
 /* ------------------------------------------------------------------ */
 /* Runner: taktet einen Tisch (Pausen, KI-Züge). Läuft überall gleich.   */
 /* ------------------------------------------------------------------ */
-/** Wie viel von der üblichen Denkpause eine KI vor diesem Zug braucht (0 bis 1). */
+/** Sehen die anderen, dass etwas passiert? Karten an- und abwählen bleibt unsichtbar. */
+function isPublic(table, seat, actionId) {
+  const shown = (state) => { const { prompt, tip, ...rest } = table.game.view(state, -1); return JSON.stringify(rest); };
+  try {
+    let loud = false; const next = clone(table.state);
+    table.game.apply(next, seat, actionId, { ...table._ctx([]), rng: makeRng(1), emit: () => { loud = true; } });
+    return loud || shown(next) !== shown(table.state);
+  } catch { return true; }
+}
+
+/**
+ * Wie viel von der üblichen Denkpause eine KI vor diesem Zug braucht. Alles, was man
+ * am Tisch sieht, bekommt Zeit, damit Menschen mitkommen. Unsichtbare Zwischenschritte
+ * laufen durch. Ein Spiel kann mit action.pace nachhelfen: 0.2 für „Weiter“, 3 für Zögern.
+ */
 export function paceFactor(table, seat, lastSeat, actionId) {
-  // Ein bloßes „Weiter“ geht schnell. Bei Karten nicht: Eilige Züge würden verraten, dass es keine Wahl gab.
-  const legal = table.legal(seat);
-  if (legal.length === 1 && !legal[0].card) return 0.2;
-  if (legal.find((a) => a.id === actionId)?.selected !== undefined) return 0.1;   // Karte an- oder abwählen sieht niemand
-  if (table.turns().length > 1) return 0.3;    // mehrere entscheiden gleichzeitig
-  return lastSeat === seat ? 0.45 : 1;         // mehrere Schritte desselben Sitzes: aufnehmen, drücken, ansagen
+  const own = table.legal(seat).find((a) => a.id === actionId)?.pace ?? 1;
+  if (!isPublic(table, seat, actionId)) return 0.08 * own;
+  const some = 0.85 + Math.random() * 0.3;           // nicht wie ein Uhrwerk
+  if (table.turns().length > 1) return 0.5 * own * some;    // mehrere entscheiden gleichzeitig
+  return (lastSeat === seat ? 0.75 : 1) * own * some;       // mehrere Schritte desselben Sitzes hintereinander
 }
 
 export class Runner {
