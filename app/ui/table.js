@@ -515,7 +515,8 @@ export class TableView {
   showVerdict(again) {
     const v = this.view; const r = v.result; if (!r) return; this.verdict?.remove(); const over = v.table.over; const won = r.winners?.includes(this.me); const t = v.table;
     const body = h('div.body'); const foot = h('footer'); const box = h('div.verdict', { role: 'dialog', 'aria-modal': 'true', 'aria-label': tr('Abrechnung', 'Scoring') }, h('div.sheet.pop', h('span'), body, foot)); this.verdict = box; this.el.append(box); closeSheets();
-    if (r.winners?.length) body.append(h(`h2.v-title${won ? '' : '.lost'}`, won ? tr('Gewonnen!', 'You won!') : tr('Verloren', 'You lost')), h('p.v-sub', this.text(r.title))); else body.append(h('h2.v-title', this.text(r.title))); const lines = h('div.v-lines'); body.append(lines);
+    const aside = !won && r.aside?.includes(this.me);   // hat ausgesetzt: weder gewonnen noch verloren
+    if (r.winners?.length && !aside) body.append(h(`h2.v-title${won ? '' : '.lost'}`, won ? tr('Gewonnen!', 'You won!') : tr('Verloren', 'You lost')), h('p.v-sub', this.text(r.title))); else body.append(h('h2.v-title', this.text(r.title))); const lines = h('div.v-lines'); body.append(lines);
     const rest = () => { if (box.done) return; box.done = true; if (r.total != null) { lines.append(h('div.v-line.total', h('span', r.totalSeat == null || r.totalSeat === this.me ? tr('Ergebnis', 'Result') : tr(`Ergebnis für ${this.seat(r.totalSeat).name}`, `Result for ${this.seat(r.totalSeat).name}`)), h('b', String(r.total).replace(/^-/, '−')))); } for (const n of r.notes || []) lines.append(h('p.note', { style: { padding: '4px 10px 0' } }, this.text(n))); this.finish(body, foot, over, won, t); };
     if (again || !settings.motion || !r.lines?.length) { for (const l of r.lines || []) lines.append(h('div.v-line', h('span', this.text(l.label)), h('b', this.text(l.value)))); rest(); return; }
     let i = 0; const next = () => { if (!box.isConnected || box.done) return; if (i < r.lines.length) { const l = r.lines[i]; lines.append(h('div.v-line', h('span', this.text(l.label)), h('b', this.text(l.value)))); play('count', i); i++; this.later(next, 330 * Math.max(0.4, settings.pace)); } else rest(); };
@@ -523,7 +524,7 @@ export class TableView {
     this.later(next, 280);
   }
   finish(body, foot, over, won, t) {
-    play(won ? 'win' : this.view.result.winners?.length ? 'lose' : 'trick'); if (won) theme('sieg');
+    const { winners, aside } = this.view.result; play(won ? 'win' : winners?.length && !aside?.includes(this.me) ? 'lose' : 'trick'); if (won) theme('sieg');
     const local = this.session.kind === 'local';
     if (over) {
       const max = Math.max(...t.totals); const alone = t.players === 1; const tie = t.totals.filter((x) => x === max).length > 1; const champion = alone ? (t.rounds > 1 ? t.totals[0] > 0 : won) : t.totals[this.me] === max; const others = t.totals.filter((_, i) => i !== this.me); const gain = this.view.result.pay ?? Math.round(t.totals[this.me] - others.reduce((a, b) => a + b, 0) / Math.max(1, others.length));

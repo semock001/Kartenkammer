@@ -952,8 +952,11 @@ export default (kit) => {
       const lost = declarer !== null && state.inner.game !== 'R' && !r.winners.includes(declarer);
       out.points = spread(r.points, state, 0);
       out.winners = r.winners.map((s) => state.sits[s]);
+      out.aside = [state.out];
       if (lost && seeger) {   // Am Vierertisch 30 statt 40, dafür auch für den Geber
         out.points = out.points.map((p, s) => (s === state.sits[declarer] ? p : 30));
+        out.winners.push(state.out);
+        out.aside = [];
         out.notes = [{ de: 'Alle anderen bekommen 30 Punkte, auch der Geber.', en: 'Everyone else gets 30 points, including the dealer.' }];
       }
       return out;

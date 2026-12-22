@@ -188,6 +188,7 @@ ctx.emit({ type: 'deal' });  ctx.emit({ type: 'flip' });
 {
   points: [36, 0, 0],               // per seat, added to the match (may be negative)
   winners: [0],
+  aside: [3],   // optional: sat out, neither won nor lost
   title: { de: 'Herz gewonnen', en: 'Hearts won' },
   lines: [{ label: { de: 'Grundwert', en: 'Base value' }, value: '10' }, { label: 'with 2, game 3', value: '× 3' }],
   total: '30', totalSeat: 0,        // optional

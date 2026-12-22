@@ -590,7 +590,7 @@ test('Zu viert: Bei verlorenem Spiel bekommen alle anderen 30 Punkte, auch der G
   s.bid.value = 18;
   const r = game.result(table.state);
   assert.deepEqual(r.points, [30, 30, -90, 30]);
-  assert.deepEqual(r.winners, [1, 3]);
+  assert.deepEqual([r.winners, r.aside], [[1, 3, 0], []]);   // wer Punkte bekommt, hat auch gewonnen
   assert.match(r.title.de, /^\{s2\}: /);
 });
 

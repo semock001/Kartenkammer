@@ -258,6 +258,7 @@ ctx.emit({ type: 'cheer', faces: ['CK', 'HK'] });                              /
 {
   points: [36, 0, 0],                 // je Sitz, wird zur Partie addiert (darf negativ sein)
   winners: [0],                       // Gewinner der Runde
+  aside: [3],                         // optional: hat ausgesetzt, weder gewonnen noch verloren
   title: { de: 'Herz gewonnen', en: 'Hearts won' },
   lines: [                            // Abrechnung, wird Zeile für Zeile hochgezählt
     { label: { de: 'Grundwert Herz', en: 'Base value hearts' }, value: '10' },
