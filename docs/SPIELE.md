@@ -17,7 +17,7 @@ Die Tage sind Schätzungen in Personentagen für jemanden, der das Paketformat u
 | L | 7 bis 12 |
 | XL | ab 13 |
 
-Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 18 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 32 sind zusammen auf 187 Personentage geschätzt.
+Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 19 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 31 sind zusammen auf 182 Personentage geschätzt.
 
 ## Übersicht
 
@@ -46,7 +46,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 21 | [Watten](#watten) | 32 | 4 | 3 | M | 6 |
 | 22 | [Gin Rommé](#gin-rummy) ★ | 52 | 2 | 2 | S | 3 |
 | 23 | [FreeCell](#freecell) ★ | 52 | 1 | 3 | S | 2 |
-| 24 | [Hearts](#hearts) | 52 | 3–5 | 3 | M | 5 |
+| 24 | [Hearts](#hearts) ★ | 52 | 3–5 | 3 | M | 5 |
 | 25 | [Krieg](#krieg) | 52 | 2 | 1 | S | 1 |
 | 26 | [Durak](#durak) | 36 | 2–6 | 2 | M | 5 |
 | 27 | [Binokel](#binokel) | 40 | 3 oder 4 | 4 | L | 10 |
@@ -78,18 +78,18 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 
 Empfohlen nach Nutzen und Aufwand: zuerst, was viele kennen und wenig kostet, dann Spiele, deren Bausteine weitere Spiele billiger machen.
 
-1. **Hearts** (M, 5 Tage): International bekannt und klar geregelt. Das Punktziel gibt es seit Schnapsen, neu ist, wie gleichzeitiges Weitergeben von Karten geht.
-2. **Canasta** (L, 8 Tage): Der Klassiker für Paare. Auslagen, Anlegen und Joker sind seit Rommé da, neu ist das Spiel in Teams.
-3. **Poker (Texas Hold'em)** (L, 8 Tage): Weltweit gesucht. Einsätze und Guthaben gibt es seit Siebzehn und Vier, neu sind Setzrunden, Nebentöpfe und eine KI, die blufft.
-4. **Jass (Schieber)** (L, 9 Tage): Der Einstieg in die Schweiz. Stiche, Teams und Trumpfwahl sind aus Doppelkopf und Schafkopf bekannt, neu sind Weis und das Schieben.
-5. **Durak** (M, 5 Tage): In Osteuropa das Volksspiel schlechthin. Angriff und Abwehr sind neu, Trumpf und Ablegen gibt es schon.
-6. **Watten** (M, 6 Tage): Bayern, Tirol und Südtirol warten darauf. Baut auf Schafkopf auf, neu sind das geheime Ansagen und das Bieten auf Punkte.
-7. **Spades** (M, 5 Tage): In den USA so verbreitet wie Skat hier. Stiche, Teams und Punktziel sind da, neu ist das Ansagen der Stichzahl.
-8. **Binokel** (L, 10 Tage): Das schwäbische Nationalspiel. Paare ansagen gibt es seit Schnapsen, neu sind Reizen und Melden.
-9. **Baccarat** (S, 2 Tage): Schnell gebaut: Tisch, Einsätze und Karten zählen kommen von Blackjack.
-10. **Schwarzer Peter** (S, 2 Tage): Das erste Buch für Kinder: ohne Vorwissen, schnell gebaut, auch zu zweit mit den Großeltern.
+1. **Canasta** (L, 8 Tage): Der Klassiker für Paare. Auslagen, Anlegen und Joker sind seit Rommé da, neu ist das Spiel in Teams.
+2. **Poker (Texas Hold'em)** (L, 8 Tage): Weltweit gesucht. Einsätze und Guthaben gibt es seit Siebzehn und Vier, neu sind Setzrunden, Nebentöpfe und eine KI, die blufft.
+3. **Jass (Schieber)** (L, 9 Tage): Der Einstieg in die Schweiz. Stiche, Teams und Trumpfwahl sind aus Doppelkopf und Schafkopf bekannt, neu sind Weis und das Schieben.
+4. **Durak** (M, 5 Tage): In Osteuropa das Volksspiel schlechthin. Angriff und Abwehr sind neu, Trumpf und Ablegen gibt es schon.
+5. **Watten** (M, 6 Tage): Bayern, Tirol und Südtirol warten darauf. Baut auf Schafkopf auf, neu sind das geheime Ansagen und das Bieten auf Punkte.
+6. **Spades** (M, 5 Tage): In den USA so verbreitet wie Skat hier. Stiche, Teams und Punktziel sind da, neu ist das Ansagen der Stichzahl.
+7. **Binokel** (L, 10 Tage): Das schwäbische Nationalspiel. Paare ansagen gibt es seit Schnapsen, neu sind Reizen und Melden.
+8. **Baccarat** (S, 2 Tage): Schnell gebaut: Tisch, Einsätze und Karten zählen kommen von Blackjack.
+9. **Schwarzer Peter** (S, 2 Tage): Das erste Buch für Kinder: ohne Vorwissen, schnell gebaut, auch zu zweit mit den Großeltern.
+10. **Oh Hell** (S, 3 Tage): Jeder sagt an, wie viele Stiche er holt, und jede Runde wird kürzer. Kommt nach Spades fast von selbst.
 
-Zusammen sind das etwa 60 Personentage.
+Zusammen sind das etwa 58 Personentage.
 
 ## Fehlende Bausteine
 
@@ -517,6 +517,7 @@ Alles liegt offen. Wenn es nicht aufgeht, liegt es an dir.
 
 Stiche sind hier selten ein Geschenk, schon gar nicht mit der Pik-Dame.
 
+- **Stand:** spielbar
 - **Art:** Stichspiel
 - **Auch bekannt als oder nah verwandt:** Black Lady
 - **Karten:** 52

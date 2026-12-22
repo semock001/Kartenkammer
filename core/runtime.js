@@ -215,8 +215,11 @@ export class Table {
   get roundOver() { return this.result !== null; }
   /** Die Partie ist vorbei: alle Runden gespielt, Punktziel erreicht oder das Spiel beendet sie selbst (result.matchOver). */
   get over() { return this.roundOver && (this.round >= this.rounds || this.reached || !!this.result.matchOver); }
-  /** Punktziel erreicht, und zwar von einem allein vorn. Bei Gleichstand geht es weiter. */
-  get reached() { if (!this.goal) return false; const best = Math.max(...this.totals); return best >= this.goal && this.totals.filter((x) => x === best).length === 1; }
+  /** Punktziel erreicht, und zwar von einem allein vorn. Bei Gleichstand geht es weiter. Bei Strafpunkten (manifest.penalty) endet es, wenn der Letzte das Ziel erreicht. */
+  get reached() {
+    if (!this.goal) return false; const best = Math.max(...this.totals); if (this.totals.filter((x) => x === best).length !== 1) return false;
+    return this.manifest.penalty ? Math.min(...this.totals) <= -this.goal : best >= this.goal;
+  }
 
   /** Sitze, die gerade am Zug sind (immer eine Liste). */
   turns() {
@@ -530,6 +533,7 @@ export function validateManifest(m, lang = 'de') {
     need(isText(m.summary), '"summary" fehlt.', '"summary" is missing.');
     need(m.rounds === undefined || (m.rounds && isInt(m.rounds.default, 1, 200) && (m.rounds.choices === undefined || isList(m.rounds.choices, (n) => isInt(n, 1, 200)))), '"rounds": { "default": 3, "choices": [1, 3, 5] }.', '"rounds": { "default": 3, "choices": [1, 3, 5] }.');
     need(m.phrases === undefined || isList(m.phrases, (x) => x && typeof x.id === 'string' && isText(x.text)), '"phrases": Liste aus { "id", "text" }.', '"phrases": list of { "id", "text" }.');
+    need(m.penalty === undefined || typeof m.penalty === 'boolean', '"penalty" ist true oder false.', '"penalty" is true or false.');
     need(m.goal === undefined || (Array.isArray(m.options) && m.options.some((o) => o?.id === m.goal && o.type === 'choice' && isList(o.choices, (c) => isInt(c?.value, 1, 1e6)))), '"goal": id einer choice-Option, deren Werte ganze Zahlen sind.', '"goal": id of a choice option whose values are whole numbers.');
     if (need(m.options === undefined || Array.isArray(m.options), '"options" muss eine Liste sein.', '"options" must be a list.')) {
       for (const o of m.options || []) {

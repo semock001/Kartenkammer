@@ -11,7 +11,7 @@ const KATALOG = fileURLToPath(new URL('../catalog/games.json', import.meta.url))
 const ZIEL = fileURLToPath(new URL('../docs/SPIELE.md', import.meta.url));
 
 /** Spiele der ersten Version. Kommt eines dazu, hier ergänzen. */
-export const ERSTE_VERSION = ['skat', 'doppelkopf', 'offiziersskat', 'mau-mau', 'romme', 'schwimmen', 'siebzehn-und-vier', 'luegen', 'solitaer', 'spider', 'blackjack', 'schafkopf', 'freecell', 'pyramide', 'praesident', 'schnapsen', 'sechsundsechzig', 'gin-rummy'];
+export const ERSTE_VERSION = ['skat', 'doppelkopf', 'offiziersskat', 'mau-mau', 'romme', 'schwimmen', 'siebzehn-und-vier', 'luegen', 'solitaer', 'spider', 'blackjack', 'schafkopf', 'freecell', 'pyramide', 'praesident', 'schnapsen', 'sechsundsechzig', 'gin-rummy', 'hearts'];
 
 export const KATEGORIEN = {
   stich: 'Stichspiel', ablegen: 'Ablegespiel', sammeln: 'Sammelspiel',
@@ -31,7 +31,6 @@ export const BAUSTEINE = {
 
 /** Empfohlene nächste Spiele: erst Nutzen, dann Aufwand, dann was darauf aufbaut. */
 export const NAECHSTE = [
-  ['hearts', 'International bekannt und klar geregelt. Das Punktziel gibt es seit Schnapsen, neu ist, wie gleichzeitiges Weitergeben von Karten geht.'],
   ['canasta', 'Der Klassiker für Paare. Auslagen, Anlegen und Joker sind seit Rommé da, neu ist das Spiel in Teams.'],
   ['texas-holdem', 'Weltweit gesucht. Einsätze und Guthaben gibt es seit Siebzehn und Vier, neu sind Setzrunden, Nebentöpfe und eine KI, die blufft.'],
   ['jass', 'Der Einstieg in die Schweiz. Stiche, Teams und Trumpfwahl sind aus Doppelkopf und Schafkopf bekannt, neu sind Weis und das Schieben.'],
@@ -41,6 +40,7 @@ export const NAECHSTE = [
   ['binokel', 'Das schwäbische Nationalspiel. Paare ansagen gibt es seit Schnapsen, neu sind Reizen und Melden.'],
   ['baccarat', 'Schnell gebaut: Tisch, Einsätze und Karten zählen kommen von Blackjack.'],
   ['schwarzer-peter', 'Das erste Buch für Kinder: ohne Vorwissen, schnell gebaut, auch zu zweit mit den Großeltern.'],
+  ['oh-hell', 'Jeder sagt an, wie viele Stiche er holt, und jede Runde wird kürzer. Kommt nach Spades fast von selbst.'],
 ];
 
 const zahl = (n) => n.toLocaleString('de-DE');

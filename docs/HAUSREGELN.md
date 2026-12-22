@@ -2,7 +2,7 @@
 
 # Hausregeln
 
-Alle Hausregeln, die wir für unsere 20 Spiele kennen und die sich als Einstellung einbauen lassen. 55 von 245 gibt es schon, sie sind mit ✔ markiert. Die übrigen 190 sind Vorschläge.
+Alle Hausregeln, die wir für unsere 20 Spiele kennen und die sich als Einstellung einbauen lassen. 64 von 245 gibt es schon, sie sind mit ✔ markiert. Die übrigen 181 sind Vorschläge.
 
 Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die Nummern bleiben gleich, neue Regeln kommen immer unten dazu.
 
@@ -33,7 +33,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Sechsundsechzig](#sechsundsechzig) | 3 | 5 | 3 |
 | [Gin Rommé](#gin-rummy) | 2 | 9 | 7 |
 | [FreeCell](#freecell) | 3 | 4 | 0 |
-| [Hearts](#hearts) | 0 | 16 | 13 |
+| [Hearts](#hearts) | 9 | 7 | 4 |
 | [Siebzehn und Vier](#siebzehn-und-vier) | 4 | 8 | 6 |
 | [Pyramide](#pyramide) | 2 | 4 | 0 |
 
@@ -376,15 +376,15 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 
 | Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
 |---:|---|---|---|---|
-| 1 | Gespielt wird bis | 50 oder 100 Punkte. Wer dann am wenigsten hat, gewinnt. | häufig | offen, klein |
-| 2 | Karten weitergeben | Reihum nach links, rechts, gegenüber und einmal gar nicht. Oder immer links, oder nie. | häufig | offen, klein |
-| 3 | Durchmarsch | Alle anderen bekommen 26 Punkte, oder du verlierst 26. | häufig | offen, klein |
-| 4 | Karo-Bube bringt 10 | Wer ihn holt, darf zehn Punkte abziehen. Heißt auch Omnibus. | häufig | offen, klein |
-| 5 | Herz jederzeit ausspielen | Niemand muss warten, bis ein Herz gefallen ist. | öfter | offen, klein |
-| 6 | Punkte im ersten Stich | Schon im ersten Stich darf Herz oder die Pik-Dame fallen. | öfter | offen, klein |
-| 7 | Pik-Dame öffnet Herz | Nach der Pik-Dame darf auch Herz ausgespielt werden. | öfter | offen, klein |
-| 8 | Genau 100 | Wer genau auf 100 kommt, fällt auf 50 zurück. | öfter | offen, klein |
-| 9 | Schwarze Maria | Auch Pik-König (10) und Pik-Ass (7) kosten Punkte. | öfter | offen, klein |
+| 1 | Gespielt wird bis | 50 oder 100 Punkte. Wer dann am wenigsten hat, gewinnt. | häufig | ✔ einstellbar, Vorgabe: 100 Punkten |
+| 2 | Karten weitergeben | Reihum nach links, rechts, gegenüber und einmal gar nicht. Oder immer links, oder nie. | häufig | ✔ einstellbar, Vorgabe: reihum anders |
+| 3 | Durchmarsch | Alle anderen bekommen 26 Punkte, oder du verlierst 26. | häufig | ✔ einstellbar, Vorgabe: Die anderen bekommen sie |
+| 4 | Karo-Bube bringt 10 | Wer ihn holt, darf zehn Punkte abziehen. Heißt auch Omnibus. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 5 | Herz jederzeit ausspielen | Niemand muss warten, bis ein Herz gefallen ist. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 6 | Punkte im ersten Stich | Schon im ersten Stich darf Herz oder die Pik-Dame fallen. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 7 | Pik-Dame öffnet Herz | Nach der Pik-Dame darf auch Herz ausgespielt werden. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 8 | Genau 100 | Wer genau auf dem Punktziel landet, behält nur die Hälfte: aus 100 werden 50. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 9 | Schwarze Maria | Auch Pik-König (10) und Pik-Ass (7) kosten Punkte. | öfter | ✔ einstellbar, Vorgabe: aus |
 | 10 | Alle Stiche | Wer jeden Stich holt, gibt den anderen 52 statt 26 Punkte. | selten | offen, klein |
 | 11 | Herz nach Kartenwert | Herz-Ass 14, König 13 und so weiter, die Pik-Dame 25. Gespielt wird bis 500. | selten | offen, klein |
 | 12 | Kreuz-Zehn verdoppelt | Wer sie holt, bekommt seine Punkte doppelt. | selten | offen, klein |

@@ -577,6 +577,253 @@
   }
  },
  {
+  "path": "packs/games/hearts/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "hearts",
+   "version": "1.0.0",
+   "name": {
+    "de": "Hearts",
+    "en": "Hearts"
+   },
+   "author": "semock001",
+   "license": "AGPL-3.0-only",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "players": {
+    "min": 3,
+    "max": 5
+   },
+   "deck": {
+    "suits": [
+     "C",
+     "S",
+     "H",
+     "D"
+    ],
+    "ranks": [
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "T",
+     "J",
+     "Q",
+     "K",
+     "A"
+    ],
+    "copies": 1,
+    "jokers": 0
+   },
+   "difficulty": 3,
+   "minutes": 25,
+   "category": "stich",
+   "summary": {
+    "de": "Stiche sind hier selten ein Geschenk, schon gar nicht mit der Pik-Dame.",
+    "en": "Tricks are rarely a gift here, least of all with the queen of spades."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "rounds": {
+    "default": 99
+   },
+   "goal": "ziel",
+   "penalty": true,
+   "unit": {
+    "de": "Strafpunkte",
+    "en": "penalty points"
+   },
+   "options": [
+    {
+     "id": "ziel",
+     "type": "choice",
+     "default": 100,
+     "label": {
+      "de": "Schluss ist bei",
+      "en": "The game ends at"
+     },
+     "help": {
+      "de": "Sobald jemand so viele Strafpunkte hat, ist Schluss. Es gewinnt, wer dann am wenigsten hat.",
+      "en": "The game stops once somebody has this many penalty points. Whoever has the fewest then wins."
+     },
+     "choices": [
+      {
+       "value": 50,
+       "label": {
+        "de": "50 Punkten",
+        "en": "50 points"
+       }
+      },
+      {
+       "value": 75,
+       "label": {
+        "de": "75 Punkten",
+        "en": "75 points"
+       }
+      },
+      {
+       "value": 100,
+       "label": {
+        "de": "100 Punkten",
+        "en": "100 points"
+       }
+      }
+     ]
+    },
+    {
+     "id": "weitergeben",
+     "type": "choice",
+     "default": "reihum",
+     "label": {
+      "de": "Karten weitergeben",
+      "en": "Passing cards"
+     },
+     "help": {
+      "de": "Reihum heißt: erst nach links, dann nach rechts, zu viert auch nach gegenüber, danach eine Runde gar nicht.",
+      "en": "Rotating means left first, then right, with four players also across, and then one round without passing."
+     },
+     "choices": [
+      {
+       "value": "reihum",
+       "label": {
+        "de": "reihum anders",
+        "en": "rotating"
+       }
+      },
+      {
+       "value": "links",
+       "label": {
+        "de": "immer nach links",
+        "en": "always left"
+       }
+      },
+      {
+       "value": "nie",
+       "label": {
+        "de": "nie",
+        "en": "never"
+       }
+      }
+     ]
+    },
+    {
+     "id": "durchmarsch",
+     "type": "choice",
+     "default": "andere",
+     "label": {
+      "de": "Durchmarsch",
+      "en": "Shooting the moon"
+     },
+     "help": {
+      "de": "Wer alle Strafpunkte einer Runde holt, bekommt keine.",
+      "en": "Whoever takes every penalty point in a round gets none."
+     },
+     "choices": [
+      {
+       "value": "andere",
+       "label": {
+        "de": "Die anderen bekommen sie",
+        "en": "Everyone else gets them"
+       }
+      },
+      {
+       "value": "selbst",
+       "label": {
+        "de": "Sie werden dir abgezogen",
+        "en": "They come off your score"
+       }
+      }
+     ]
+    },
+    {
+     "id": "karobube",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Karo-Bube bringt 10",
+      "en": "Jack of diamonds is worth 10"
+     },
+     "help": {
+      "de": "Wer ihn im Stich hat, darf zehn Strafpunkte abziehen.",
+      "en": "Whoever takes it may subtract ten penalty points."
+     }
+    },
+    {
+     "id": "maria",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Schwarze Maria",
+      "en": "Black Maria"
+     },
+     "help": {
+      "de": "Auch der Pik-König (10) und das Pik-Ass (7) kosten Strafpunkte.",
+      "en": "The king of spades (10) and the ace of spades (7) cost penalty points too."
+     }
+    },
+    {
+     "id": "offen",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Herz jederzeit ausspielen",
+      "en": "Lead hearts at any time"
+     },
+     "help": {
+      "de": "Sonst geht das erst, wenn in dieser Runde schon ein Herz gefallen ist.",
+      "en": "Otherwise only after a heart has been played in this round."
+     }
+    },
+    {
+     "id": "dame",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Die Pik-Dame öffnet Herz",
+      "en": "The queen of spades breaks hearts"
+     },
+     "help": {
+      "de": "Ist sie gefallen, darf auch Herz ausgespielt werden.",
+      "en": "Once she has been played, hearts may be led as well."
+     }
+    },
+    {
+     "id": "erster",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Strafpunkte im ersten Stich",
+      "en": "Penalty points in the first trick"
+     },
+     "help": {
+      "de": "Schon im ersten Stich darf man Herz und die Pik-Dame loswerden.",
+      "en": "Hearts and the queen of spades may already be thrown on the first trick."
+     }
+    },
+    {
+     "id": "genau",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Genau getroffen halbiert",
+      "en": "An exact hit is halved"
+     },
+     "help": {
+      "de": "Wer genau auf dem Punktziel landet, behält nur die Hälfte.",
+      "en": "Whoever lands exactly on the target keeps only half of it."
+     }
+    }
+   ]
+  }
+ },
+ {
   "path": "packs/games/luegen/",
   "manifest": {
    "format": "kartenkammer/paket@1",
