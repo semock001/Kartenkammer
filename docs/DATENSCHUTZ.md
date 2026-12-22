@@ -6,7 +6,7 @@
 
 ## Spielen gegen den Computer
 
-Die App läuft vollständig auf deinem Gerät. Einstellungen, Spielstände, Statistik und importierte Pakete liegen nur im Speicher deines Browsers. Es gibt keine Werbung, keine Analyse-Dienste und keine Cookies. Schriften, Bilder und Töne kommen von derselben Adresse wie die App.
+Die App läuft vollständig auf deinem Gerät. Einstellungen, Spielstände, Statistik und importierte Pakete liegen nur im Speicher deines Browsers. Es gibt keine Werbung, keine Analyse-Dienste und keine Cookies. Schriften, Bilder und Töne kommen von derselben Adresse wie die App. Lädst du ein Paket von einer fremden Adresse, sieht der Anbieter dieser Adresse deine IP-Adresse.
 
 ## Aufruf der Seite
 
@@ -14,19 +14,29 @@ Beim Laden der App verarbeitet der Anbieter der Webseite technisch notwendig dei
 
 ## Online spielen
 
-Erst wenn du „Online spielen“ oder eine weltweite Bestenliste öffnest und auf „Verbinden“ tippst, verbindet sich die App mit dem Spielserver. Dort werden gespeichert:
+Erst wenn du „Online“ oder eine weltweite Bestenliste öffnest und auf „Verbinden“ tippst, meldet sich die App mit deinem Namen beim Spielserver an. Vorher fragt sie höchstens ab, ob unter ihrer Adresse ein Server läuft. Gespeichert werden:
 
 - dein gewählter Name, dein Avatar und, wenn du es angibst, dein Land
 - deine Ergebnisse gewerteter Partien (Spiel, Datum, Punkte, Wertungszahl)
-- ein zufälliges Kennzeichen, mit dem dich der Server beim nächsten Mal wiedererkennt
-- Chatnachrichten, die jemand gemeldet hat
+- der Zeitpunkt deiner letzten Anmeldung
+- die Prüfsumme eines zufälligen Kennzeichens, mit dem dich der Server beim nächsten Mal wiedererkennt. Das Kennzeichen selbst liegt nur auf deinem Gerät.
+- der Text von Chatnachrichten, die jemand gemeldet hat, ohne Namen
 
-Der Server speichert keine IP-Adressen und keine E-Mail-Adressen. Chatnachrichten werden zugestellt, aber nicht aufbewahrt, solange sie niemand meldet. Name, Avatar, Land und Wertung sind in der Bestenliste für alle sichtbar.
+Der Server speichert keine IP-Adressen und keine E-Mail-Adressen. Deine IP-Adresse steht nur als Prüfsumme im Arbeitsspeicher, um Missbrauch zu bremsen. Chatnachrichten bleiben höchstens eine Stunde im Arbeitsspeicher, damit man sie melden kann. Name, Avatar, Land und Wertung sind in der Bestenliste für alle sichtbar.
+
+**So lange bleiben die Daten:**
+
+| Was | Dauer |
+|---|---|
+| einzelne Partien | 40 Tage |
+| Profil ohne gewertete Partie | 90 Tage nach der letzten Anmeldung |
+| Profil mit Wertung | 2 Jahre nach der letzten Anmeldung |
+| gemeldete Nachrichten | 180 Tage |
 
 Rechtsgrundlage ist die Durchführung des Spielangebots, das du anforderst (Art. 6 Abs. 1 lit. b DSGVO), bei gemeldeten Nachrichten das berechtigte Interesse an einem sicheren Miteinander (lit. f).
 
 ## Löschen und deine Rechte
 
-- **Online-Profil löschen:** Einstellungen → „Online-Profil löschen“ entfernt deinen Namen und alle Einträge in den Bestenlisten.
-- **Gerät leeren:** Einstellungen → „Alles auf diesem Gerät zurücksetzen“.
+- **Online-Profil löschen:** Einstellungen → „Online-Profil löschen“ entfernt deinen Namen und alle Einträge in den Bestenlisten sofort.
+- **Gerät leeren:** Einstellungen → „Alles auf diesem Gerät zurücksetzen“ löscht auch dein Online-Profil, wenn der Server erreichbar ist.
 - Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch und Datenübertragbarkeit sowie auf Beschwerde bei einer Datenschutzbehörde. Kontakt: *[E-Mail]*

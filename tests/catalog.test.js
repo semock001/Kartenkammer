@@ -81,7 +81,7 @@ test('Aufwand ist vollständig, Größe und Tage passen zusammen', () => {
   for (const n of Object.keys(BAUSTEINE)) assert.ok(games.some((g) => g.effort.needs.includes(n)), `Baustein „${n}“ braucht niemand`);
 });
 
-test('Angaben zu den Spielen der ersten Version passen zu ihren Paketen', async () => {
+test('Angaben zu den spielbaren Spielen passen zu ihren Paketen', async () => {
   for (const id of ERSTE_VERSION) {
     const g = games.find((x) => x.id === id);
     const paket = JSON.parse(await lesen(`packs/games/${id}/paket.json`));
@@ -90,7 +90,7 @@ test('Angaben zu den Spielen der ersten Version passen zu ihren Paketen', async 
     assert.deepEqual(g.players, zahlen);
     assert.equal(g.category, paket.category);
     assert.equal(g.difficulty, paket.difficulty);
-    assert.equal(g.cards, paket.deck.suits.length * paket.deck.ranks.length * paket.deck.copies + paket.deck.jokers);
+    assert.equal(g.cards, paket.deck.suits.length * paket.deck.ranks.length * paket.deck.copies + paket.deck.jokers * paket.deck.copies);
   }
 });
 

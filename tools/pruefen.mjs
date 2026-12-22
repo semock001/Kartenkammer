@@ -2,9 +2,11 @@
 /*
  * Prüft ein Paket: node tools/pruefen.mjs <ordner> [--runden 300] [--ki]
  * Rückgabewert 0 = in Ordnung, 1 = Fehler.
+ * Die eigentliche Prüfung läuft in einem eigenen Prozess, damit eine Endlosschleife sie nicht aufhält.
  */
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { kit, validateManifest, Table, playerCounts, makeRng, think, defaultOptions, face, clone } from '../core/runtime.js';
 
@@ -16,7 +18,16 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 export async function loadPack(folder) {
   const manifest = JSON.parse(await readFile(path.join(folder, 'paket.json'), 'utf8'));
-  const load = async (file) => (await import(pathToFileURL(path.resolve(folder, file)).href)).default(kit);
+  const load = async (file) => {
+    const full = path.resolve(folder, file);
+    const source = await readFile(full, 'utf8');
+    if (/^\s*import[\s{*'"]/m.test(source)) throw new Error(`${file}: import-Zeilen sind nicht erlaubt. Alles Nötige steht in kit.`);
+    const syntax = spawnSync(process.execPath, ['--input-type=module', '--check', '-'], { input: source, encoding: 'utf8' });
+    if (syntax.status) { const line = /\[stdin\]:(\d+)|:(\d+)\n/.exec(syntax.stderr); throw new Error(`${file}${line ? `, Zeile ${line[1] || line[2]}` : ''}: ${/SyntaxError: .*/.exec(syntax.stderr)?.[0] || 'Syntaxfehler'}`); }
+    const made = (await import(pathToFileURL(full).href)).default;
+    if (typeof made !== 'function') throw new Error(`${file}: Es fehlt „export default (kit) => ({ … })“.`);
+    return made(kit);
+  };
   return {
     manifest,
     game: manifest.kind === 'game' ? await load(manifest.entry) : null,
@@ -26,8 +37,9 @@ export async function loadPack(folder) {
 
 /** Spielt zufällige Runden und liefert gefundene Fehler. */
 export function checkGame({ game, manifest }, { rounds = 300, seed = 1 } = {}) {
-  const errors = new Map();
-  const report = (text) => errors.set(text, (errors.get(text) || 0) + 1);
+  const errors = new Map();   // Fehlertext ohne Runde → { Anzahl, erste Fundstelle }
+  let where = '';
+  const report = (text) => { const e = errors.get(text); if (e) e.n++; else errors.set(text, { n: 1, where }); };
   const rng = makeRng(seed);
   const deck = new Set(kit.buildDeck(manifest.deck));
   let steps = 0;
@@ -40,16 +52,16 @@ export function checkGame({ game, manifest }, { rounds = 300, seed = 1 } = {}) {
       options = {};
       for (const o of manifest.options || []) options[o.id] = o.type === 'toggle' ? rng() < 0.5 : rng.pick(o.choices).value;
     }
-    const where = `Runde mit Startwert ${seed + n}, ${players} Spieler, Optionen ${JSON.stringify(options)}`;
+    where = `Runde mit Startwert ${seed + n}, ${players} Spieler, Optionen ${JSON.stringify(options)}`;
     let table;
     try {
       table = new Table({ game, manifest, players, options, rounds: 3, seed: seed + n });
       let guard = 0;
       while (!table.over) {
-        if (++guard > 5000) { report(`Die Runde endet nicht (mehr als 5000 Schritte). ${where}`); break; }
+        if (++guard > 5000) { report(`Die Runde endet nicht (mehr als 5000 Schritte).`); break; }
         steps++;
         const snapshot = table.snapshot();
-        if (!same(snapshot, JSON.parse(JSON.stringify(snapshot)))) { report(`Der Zustand lässt sich nicht als JSON speichern. ${where}`); break; }
+        if (!same(snapshot, JSON.parse(JSON.stringify(snapshot)))) { report(`Der Zustand lässt sich nicht als JSON speichern.`); break; }
         if (guard % 5 === 0) {
           for (let s = -1; s < players; s++) {
             const v = table.view(s);
@@ -78,10 +90,10 @@ export function checkGame({ game, manifest }, { rounds = 300, seed = 1 } = {}) {
         }
         if (table.auto()) { table.runAuto(); continue; }
         const turns = table.turns();
-        if (!turns.length) { report(`Niemand ist am Zug, aber die Runde läuft noch. ${where}`); break; }
+        if (!turns.length) { report(`Niemand ist am Zug, aber die Runde läuft noch.`); break; }
         const seat = rng.pick(turns);
         const legal = table.legal(seat);
-        if (!legal.length) { report(`Sitz ist am Zug, hat aber keine erlaubte Aktion (Phase ${table.view(seat).phase}). ${where}`); break; }
+        if (!legal.length) { report(`Sitz ist am Zug, hat aber keine erlaubte Aktion (Phase ${table.view(seat).phase}).`); break; }
         const ids = legal.map((a) => a.id);
         if (new Set(ids).size !== ids.length) report(`legal(): doppelte Aktions-ID (Phase ${table.view(seat).phase}).`);
         for (const a of legal) if (!a.card && !a.label && !a.zone) report(`legal(): Aktion ${a.id} hat weder "card" noch "label" noch "zone".`);
@@ -91,10 +103,10 @@ export function checkGame({ game, manifest }, { rounds = 300, seed = 1 } = {}) {
         table.act(seat, rng.pick(legal).id);
       }
     } catch (error) {
-      report(`Absturz: ${error.stack?.split('\n').slice(0, 3).join(' | ')} ${where}`);
+      report(`Absturz: ${error.stack?.split('\n').slice(0, 3).map((l) => l.trim().replace(/file:\/\/\S*\//, '')).join(' | ')}`);
     }
   }
-  return { errors: [...errors].map(([text, n]) => (n > 1 ? `${text} (${n}×)` : text)), steps };
+  return { errors: [...errors].map(([text, e]) => `${text}${e.n > 1 ? ` (${e.n}×)` : ''} Zuerst: ${e.where}`), steps };
 }
 
 /** Lässt zwei Spielstärken gegeneinander antreten; liefert mittlere Punkte je Runde. */
@@ -120,7 +132,13 @@ export function duel({ game, manifest, brain }, levelA, levelB, rounds = 60, see
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
-  if (!dir) { console.log('Aufruf: node tools/pruefen.mjs <paketordner> [--runden 300] [--ki]'); process.exit(1); }
+  if (!dir) { console.log('Aufruf: node tools/pruefen.mjs <paketordner> [--runden 300] [--ki] [--partien 200]'); process.exit(1); }
+  if (!process.env.PRUEFEN_KIND) {
+    const minutes = args.includes('--ki') ? 15 : 3;
+    const run = spawnSync(process.execPath, [new URL(import.meta.url).pathname, ...args], { stdio: 'inherit', timeout: minutes * 60000, killSignal: 'SIGKILL', env: { ...process.env, PRUEFEN_KIND: '1' } });
+    if (run.error?.code === 'ETIMEDOUT') console.log(`FEHLER  Nach ${minutes} Minuten abgebrochen. Meist steckt eine Endlosschleife in game.js.`);
+    process.exit(run.status ?? 1);
+  }
   let failed = false;
   const say = (ok, text) => { if (!ok) failed = true; console.log(`${ok ? '  ok  ' : 'FEHLER'}  ${text}`); };
   let pack;
@@ -138,7 +156,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
       if (!pack.game.determinize) console.log('Hinweis  determinize() fehlt: Die allgemeine KI spielt dann zufällig.');
       if (pack.brain && args.includes('--ki')) {
         for (const [x, y] of [[2, 1], [3, 2]]) {
-          const r = duel(pack, x, y, 60);
+          const r = duel(pack, x, y, flag('--partien', 200));
           say(r.a >= r.b, `KI Stufe ${x} gegen ${y}: ${r.a.toFixed(1)} zu ${r.b.toFixed(1)} Punkte je Runde, Ø ${r.mean.toFixed(0)} ms, längster Zug ${r.slowest.toFixed(0)} ms`);
         }
       }

@@ -4,7 +4,7 @@
 
 Alles, was man in der Kartenkammer spielt, ist ein **Paket**: jedes Spiel, jedes Kartenset, jedes Münzset und jede Gegner-KI. Die mitgelieferten Spiele benutzen genau dasselbe Format wie deine eigenen. Du kannst also jedes Paket unter `packs/` als Vorlage nehmen.
 
-Ein Paket ist ein Ordner mit einer Datei `paket.json` und den Dateien, die darin genannt werden. Zum Weitergeben packst du den Ordner als ZIP. Importiert wird in der App unter **Werkstatt → Paket importieren** (ZIP auswählen oder Adresse eingeben).
+Ein Paket ist ein Ordner mit einer Datei `paket.json` und den Dateien, die darin genannt werden. Zum Weitergeben packst du den Ordner als ZIP. Importiert wird in der App unter **Werkstatt → Importieren** (ZIP auswählen oder Adresse eingeben).
 
 ```
 mein-spiel/
@@ -21,9 +21,11 @@ mein-spiel/
 | `cards` | ein Kartenset | nein, nur Bilder |
 | `coins` | ein Münzset | nein, nur Bilder |
 
-**Prüfen:** `node tools/pruefen.mjs pfad/zum/paket` prüft die Beschreibung, spielt bei Spielen hunderte zufällige Runden durch und nennt Fehler im Klartext.
+**Prüfen:** `node tools/pruefen.mjs pfad/zum/paket` prüft die Beschreibung, spielt bei Spielen hunderte zufällige Runden durch und nennt Fehler im Klartext. Mit `--ki` treten zusätzlich die Spielstärken gegeneinander an. Dafür brauchst du Node.js ab Version 22 und eine Kopie dieses Projekts. Ohne beides prüft die App beim Import das Nötigste: Beschreibung, Dateien und ein paar Züge.
 
-**Sicherheit:** Code aus importierten Paketen läuft abgeschottet: ohne Netz, ohne Zugriff auf die Seite, auf gespeicherte Daten oder andere Pakete.
+**Grenzen:** Ein ZIP darf 24 MB groß sein. Bilder sind PNG, JPG, WebP oder GIF.
+
+**Sicherheit:** Code aus importierten Paketen läuft abgeschottet: ohne Netz, ohne Zugriff auf die Seite, auf gespeicherte Daten oder andere Pakete. Hängt er in einer Endlosschleife, beendet ihn die App. Importierte Spiele gibt es nur auf dem eigenen Gerät. Online spielbar wird ein Spiel, wenn der Betreiber des Servers es dort in den Ordner `packs/games` legt.
 
 ---
 
@@ -95,7 +97,8 @@ Kartensets liefern Bilder je **Blatt**. Ein deutsches Blatt benutzt dieselben K�
 - `players`: `{ "min": 2, "max": 5 }` oder eine Liste erlaubter Zahlen.
 - `difficulty`: 1 (sofort spielbar) bis 5 (jahrelanges Lernen).
 - `category`: `stich`, `ablegen`, `sammeln`, `casino`, `familie` oder `patience`.
-- `rounds`: Wie viele Runden eine Partie hat. Ohne Angabe eine.
+- `rounds`: Wie viele Runden eine Partie hat. Ohne Angabe eine. Endet deine Partie nach einer eigenen Regel (drei Leben, bis einer übrig ist), gib hier reichlich Runden an und beende sie im Ergebnis mit `matchOver: true`.
+- `unit`: was gezählt wird (Punkte, Münzen, Leben). Steht in der Abrechnung über dem Gesamtstand.
 - `phrases`: zusätzliche fertige Sätze für den Chat (optional).
 - `ai`: eigener KI-Kopf für dieses Spiel (optional, siehe Abschnitt 4). Ohne ihn spielt die allgemeine KI, wenn dein Spiel `determinize` anbietet.
 
@@ -121,10 +124,10 @@ Der **Zustand** ist ein gewöhnliches Objekt, das sich als JSON speichern lässt
 | Funktion | Aufgabe |
 |---|---|
 | `setup(ctx)` | Neue Runde geben. `ctx`: `players`, `options`, `dealer`, `round`, `rounds`, `carry`, `rng`, `manifest`, `emit(event)`. |
-| `turn(state)` | Sitz am Zug, eine Liste von Sitzen oder `null`. |
-| `auto(state)` | `null` oder `{ id, delay }`: ein Schritt, den der Tisch nach `delay` Millisekunden selbst ausführt (Stich einsammeln, Karten aufdecken). Solange einer ansteht, kann niemand ziehen. |
+| `turn(state)` | Sitz am Zug, eine Liste von Sitzen (alle dürfen gleichzeitig, z. B. beim Tauschen) oder `null`, wenn gerade nur ein `auto`-Schritt läuft. |
+| `auto(state)` | `null` oder `{ id, delay }`: ein Schritt, den der Tisch nach `delay` Millisekunden selbst ausführt (Stich einsammeln, Karten aufdecken). Das Tempo aus den Einstellungen wird darauf angerechnet. Solange einer ansteht, kann niemand ziehen. |
 | `legal(state, seat)` | **Alle** erlaubten Aktionen dieses Sitzes. Darf auch außerhalb des eigenen Zugs etwas liefern (z. B. Ansagen). |
-| `apply(state, seat, actionId, ctx)` | Führt eine Aktion aus und ändert `state` direkt. Bei `auto`-Schritten ist `seat` gleich `null`. Nur Aktionen aus `legal` kommen hier an. |
+| `apply(state, seat, actionId, ctx)` | Führt eine Aktion aus und ändert `state` direkt. Bei `auto`-Schritten ist `seat` gleich `null`. Nur Aktionen aus `legal` kommen hier an. `ctx` enthält hier nur `rng`, `emit`, `options` und `manifest`. Was du sonst aus `setup` brauchst (Spielerzahl, Geber), legst du im Zustand ab. |
 | `view(state, seat)` | Was der Sitz sieht. `-1` ist ein Zuschauer. **Hier entscheidet sich, was geheim bleibt.** |
 | `result(state)` | `null`, solange die Runde läuft, sonst das Ergebnis. |
 | `determinize(state, seat, rng)` | Kopie des Zustands, in der alles, was `seat` nicht wissen kann, neu gemischt ist. Optional, aber nötig für starke KI. Die Prüfung kontrolliert: `view(determinize(s, seat), seat)` ist gleich `view(s, seat)`. |
@@ -144,7 +147,7 @@ Zufall kommt immer aus `ctx.rng` (nie `Math.random`): `rng()` 0 bis 1, `rng.int(
 ```
 
 - `id`: eindeutig, frei wählbar, höchstens 60 Zeichen.
-- `card`: Die Karte wird anklickbar. Mit `to: 'zonen-id'` lässt sie sich in eine bestimmte Zone legen.
+- `card`: Die Karte wird anklickbar.
 - `label`: Beschriftung. Aktionen ohne `card` erscheinen als Knopf.
 - `icon`: Farbsymbol `C S H D`, `G` (Grand) oder `N` (Null).
 - `tone`: `gold` (Hauptaktion), `red`, `blue`, `green`, `muted` (Passen, Weiter).
@@ -154,7 +157,7 @@ Zufall kommt immer aus `ctx.rng` (nie `Math.random`): `rng()` 0 bis 1, `rng.int(
 - `zone: 'zonen-id'`: Diese Zone in der Mitte wird antippbar, z. B. um gewählte Karten an eine ausgelegte Reihe anzulegen. Ohne `label` gibt es dafür keinen Knopf.
 - `card` **und** `label` zusammen: Die Karte ist antippbar und es gibt einen Knopf (z. B. Ziehstapel: `card: '?stock0'`).
 
-Mehrere Karten auswählen löst man mit einzelnen Aktionen, die an- und abwählen, plus einem Knopf zum Bestätigen.
+Mehrere Karten auswählen löst man mit einzelnen Aktionen, die an- und abwählen, plus einem Knopf zum Bestätigen. Zwei Karten tauschen geht genauso: erst die eigene Karte wählen (`selected`), dann die Karte in der Mitte antippen.
 
 ### 3.4 Ansicht
 
@@ -204,7 +207,7 @@ Liegt eine Karte mit derselben `id` plötzlich in einer anderen Zone, fliegt sie
 
 ### 3.5 Ereignisse
 
-Mit `ctx.emit(...)` gibst du dem Tisch Leben. Alle sehen dasselbe, also keine Geheimnisse hineinschreiben.
+Mit `ctx.emit(...)` gibst du dem Tisch Leben. Alle sehen dasselbe, also keine Geheimnisse hineinschreiben. Sprechblasen (`say`) haben Platz für ein bis vier Wörter.
 
 ```js
 ctx.emit({ type: 'say', seat: 1, text: { de: 'Achtzehn', en: 'Eighteen' } });   // Sprechblase
@@ -282,8 +285,8 @@ export default (kit) => ({
 
 - `view` und `legal`: genau das, was ein Mensch auf diesem Platz sieht. Mehr gibt es nicht.
 - `sample()`: ein vollständiger Zustand, in dem alles Verdeckte **zufällig neu verteilt** ist. Mit `game.legal`, `game.apply` und `game.result` kannst du darauf vorausrechnen. `null`, wenn das Spiel das nicht anbietet.
-- Rechenzeit: höchstens etwa 600 ms je Zug, sonst greift ein Ersatzzug.
-- Fehler oder ungültige Antworten sind nicht schlimm: Dann springt ein Ersatzzug ein.
+- Rechenzeit: höchstens etwa 600 ms je Zug, auch auf einem älteren Handy. Rechne auf Zeit (`performance.now()`) statt mit fester Anzahl Durchläufe.
+- Bei Fehlern oder ungültigen Antworten springt ein Ersatzzug ein. Antwortet dein Code gar nicht mehr, übernimmt nach einigen Sekunden die allgemeine KI.
 
 ---
 

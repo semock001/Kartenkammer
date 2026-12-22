@@ -20,7 +20,7 @@ Drei Bücher sind von Anfang an spielbar: Bauernskat, Skat und Doppelkopf. 47 we
 
 ## Was eine gute erste Version braucht
 
-Die erste Version soll Leuten gefallen, die das Projekt nicht kennen. Deshalb gilt: lieber drei Spiele, die sich rund anfühlen, als zehn halbe. Daran messen wir sie:
+Die erste Version soll Leuten gefallen, die das Projekt nicht kennen. Deshalb gilt: lieber wenige Spiele, die sich rund anfühlen, als viele halbe. Daran messen wir sie:
 
 1. **Sofort spielbar.** Kein Konto, keine E-Mail. Gegen die KI geht es auch ohne Server.
 2. **Regeln stimmen.** Jedes Spiel wird automatisch in vielen zufälligen Runden geprüft, die Abrechnung zusätzlich mit nachgerechneten Beispielen.
@@ -136,32 +136,33 @@ Häkchen bedeuten: im Projekt vorhanden und beim Schreiben dieses Dokuments nach
 - [x] Kern mit Tisch, Runden, Speichern und allgemeiner KI
 - [x] Paketformat und Protokoll beschrieben
 - [x] Prüfprogramm für Pakete
-- [x] Regeln für Bauernskat, Skat und Doppelkopf bestehen die Zufallsprüfung
+- [x] Regeln aller Spiele bestehen die Zufallsprüfung
 - [x] Katalog mit 50 Spielen, Klappentexten in zwei Sprachen und Aufwandsschätzung
-- [ ] KI für alle drei Spiele, Stufen gegeneinander gemessen
-- [ ] Regal, Buch und Tisch für Maus und Touch
-- [ ] Partie speichern und fortsetzen
-- [ ] Werkstatt: Pakete importieren und verwalten
-- [ ] Beispielpakete für alle vier Arten mit Anleitung
-- [ ] Kartensets, Münzsets und Gegnerfiguren als Pakete
-- [ ] Server mit Lobbys, Chat, Meldungen und Bestenliste
-- [ ] Anleitung zum Selbsthosten und zum späteren Wechsel auf Firebase
-- [ ] Vorlagen für Impressum und Datenschutz
-- [ ] Typische Wege durchgespielt, Fehler behoben, noch einmal durchgespielt
+- [x] Eigene KI je Spiel, Stufen gegeneinander gemessen (Mau-Mau spielt mit der allgemeinen KI)
+- [x] Regal, Buch und Tisch für Maus und Touch
+- [x] Partie speichern und fortsetzen
+- [x] Werkstatt: Pakete importieren und verwalten
+- [x] Beispielpakete für alle vier Arten mit Anleitung
+- [x] Kartensets, Münzsets und Gegnerfiguren als Pakete
+- [x] Server mit Lobbys, Chat, Meldungen und Bestenliste
+- [x] Anleitung zum Selbsthosten und zum späteren Wechsel auf Firebase
+- [x] Vorlagen für Impressum und Datenschutz
+- [x] Typische Wege durchgespielt, Fehler behoben, noch einmal durchgespielt
+- [x] Weitere Bücher: Mau-Mau, Schwimmen, Rommé, Siebzehn und Vier, Lügen
 
 ### Phase 2: Öffnen und zuhören
 
 - [ ] Öffentlicher Server mit Sicherung und Überwachung
 - [ ] Rückmeldungen sammeln, die häufigsten Stolperstellen beheben
 - [ ] Einstiegshilfe je Spiel: erste Runde mit Erklärungen
-- [ ] Mau-Mau und Schwimmen als erste neue Bücher
+- [ ] Skat zu viert: Der Geber setzt aus, abgerechnet wird nach Seeger-Fabian
 
 ### Phase 3: Das Regal füllen
 
 - [ ] Patience-Bausteine, dann Klondike, Spider, FreeCell und Pyramide
 - [ ] Mehrfachauswahl und Punktziel, dann Präsident, Schnapsen, Sechsundsechzig und Hearts
-- [ ] Schafkopf, danach Rommé und Canasta
-- [ ] Einsätze mit Spielmünzen, dann Blackjack und Poker
+- [ ] Schafkopf und Canasta
+- [ ] Blackjack und Poker auf den Einsätzen von Siebzehn und Vier aufbauen
 
 Die Reihenfolge der nächsten zehn Spiele mit Begründung steht in [SPIELE.md](SPIELE.md#die-nächsten-zehn-spiele).
 

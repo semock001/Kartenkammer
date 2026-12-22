@@ -17,7 +17,7 @@ Die Tage sind Schätzungen in Personentagen für jemanden, der das Paketformat u
 | L | 7 bis 12 |
 | XL | ab 13 |
 
-Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 4 Spiele gehören zur ersten Version und sind mit ★ markiert. Die übrigen 46 sind zusammen auf 250 Personentage geschätzt.
+Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 8 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 42 sind zusammen auf 226 Personentage geschätzt.
 
 ## Übersicht
 
@@ -25,14 +25,14 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 |---:|---|---:|---|---:|---|---:|
 | 1 | [Skat](#skat) ★ | 32 | 3 | 4 | L | 12 |
 | 2 | [Mau-Mau](#mau-mau) ★ | 32 | 2–5 | 1 | S | 2 |
-| 3 | [Rommé](#romme) | 110 | 2–6 | 2 | L | 9 |
+| 3 | [Rommé](#romme) ★ | 110 | 2–6 | 2 | L | 9 |
 | 4 | [Solitär (Klondike)](#solitaer) | 52 | 1 | 2 | M | 5 |
 | 5 | [Doppelkopf](#doppelkopf) ★ | 48 | 4 | 4 | XL | 14 |
-| 6 | [Poker (Texas Hold'em)](#texas-holdem) | 52 | 2–8 | 3 | L | 10 |
+| 6 | [Poker (Texas Hold'em)](#texas-holdem) | 52 | 2–8 | 3 | L | 8 |
 | 7 | [Schafkopf](#schafkopf) | 32 | 4 | 4 | L | 10 |
-| 8 | [Canasta](#canasta) | 108 | 2–4 | 3 | L | 11 |
-| 9 | [Schwimmen](#schwimmen) | 32 | 2–8 | 1 | S | 3 |
-| 10 | [Blackjack](#blackjack) | 312 | 1–7 | 2 | M | 4 |
+| 8 | [Canasta](#canasta) | 108 | 2–4 | 3 | L | 8 |
+| 9 | [Schwimmen](#schwimmen) ★ | 32 | 2–8 | 1 | S | 3 |
+| 10 | [Blackjack](#blackjack) | 312 | 1–7 | 2 | S | 3 |
 | 11 | [Präsident](#praesident) | 52 | 3–7 | 2 | M | 4 |
 | 12 | [Bauernskat](#offiziersskat) ★ | 32 | 2 | 2 | M | 5 |
 | 13 | [Schwarzer Peter](#schwarzer-peter) | 31 | 2–6 | 1 | S | 2 |
@@ -41,17 +41,17 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 16 | [Jass (Schieber)](#jass) | 36 | 4 | 4 | L | 9 |
 | 17 | [Quartett](#quartett) | 32 | 3–5 | 1 | S | 3 |
 | 18 | [Schnapsen](#schnapsen) | 20 | 2 | 3 | M | 5 |
-| 19 | [Lügen](#luegen) | 52 | 3–8 | 1 | S | 3 |
+| 19 | [Lügen](#luegen) ★ | 52 | 3–8 | 1 | S | 3 |
 | 20 | [Sechsundsechzig](#sechsundsechzig) | 24 | 2 | 2 | S | 2 |
 | 21 | [Watten](#watten) | 32 | 4 | 3 | M | 6 |
-| 22 | [Gin Rommé](#gin-rummy) | 52 | 2 | 2 | M | 4 |
+| 22 | [Gin Rommé](#gin-rummy) | 52 | 2 | 2 | S | 3 |
 | 23 | [FreeCell](#freecell) | 52 | 1 | 3 | S | 2 |
 | 24 | [Hearts](#hearts) | 52 | 3–5 | 3 | M | 5 |
 | 25 | [Krieg](#krieg) | 52 | 2 | 1 | S | 1 |
 | 26 | [Durak](#durak) | 36 | 2–6 | 2 | M | 5 |
 | 27 | [Binokel](#binokel) | 40 | 3 oder 4 | 4 | L | 10 |
 | 28 | [Tarock (Königrufen)](#tarock) | 54 | 4 | 5 | XL | 20 |
-| 29 | [Siebzehn und Vier](#siebzehn-und-vier) | 32 | 2–7 | 1 | S | 2 |
+| 29 | [Siebzehn und Vier](#siebzehn-und-vier) ★ | 32 | 2–7 | 1 | S | 2 |
 | 30 | [Go Fish](#go-fish) | 52 | 2–6 | 1 | S | 2 |
 | 31 | [Spades](#spades) | 52 | 4 | 3 | M | 5 |
 | 32 | [Paare finden](#paare-finden) | 52 | 2–6 | 1 | S | 2 |
@@ -78,18 +78,18 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 
 Empfohlen nach Nutzen und Aufwand: zuerst, was viele kennen und wenig kostet, dann Spiele, deren Bausteine weitere Spiele billiger machen.
 
-1. **Schwimmen** (S, 3 Tage): Bis zu acht Personen, jede Runde dauert nur Minuten. Damit bekommt die Sammlung ein Spiel für größere Gruppen, ebenfalls ohne neue Bausteine.
-2. **Schafkopf** (L, 10 Tage): Holt Bayern an den Tisch. Viel Arbeit, aber Regeln, KI und Tests lassen sich von Skat und Doppelkopf übernehmen, solange dieses Wissen frisch ist.
-3. **Solitär (Klondike)** (M, 5 Tage): Das bekannteste Spiel für eine Person. Der Aufwand steckt in den Patience-Bausteinen, die danach Spider, FreeCell und Pyramide billig machen.
-4. **Spider** (S, 3 Tage): Mit den Bausteinen aus Klondike in wenigen Tagen fertig. Gut für alle, denen Klondike zu leicht geworden ist.
-5. **Präsident** (M, 4 Tage): Ein lockeres Spiel für drei bis sieben Personen. Führt die Mehrfachauswahl ein, die Rommé, Canasta und Dou Dizhu brauchen.
+1. **Solitär (Klondike)** (M, 5 Tage): Das bekannteste Spiel für eine Person. Der Aufwand steckt in den Patience-Bausteinen, die danach Spider, FreeCell und Pyramide billig machen.
+2. **Spider** (S, 3 Tage): Mit den Bausteinen aus Klondike in wenigen Tagen fertig. Gut für alle, denen Klondike zu leicht geworden ist.
+3. **Schafkopf** (L, 10 Tage): Holt Bayern an den Tisch. Viel Arbeit, aber Regeln, KI und Tests lassen sich von Skat und Doppelkopf übernehmen, solange dieses Wissen frisch ist.
+4. **Blackjack** (S, 3 Tage): Weltweit bekannt und schnell gebaut: Einsätze, Karte und Genug gibt es seit Siebzehn und Vier.
+5. **Präsident** (M, 4 Tage): Ein lockeres Spiel für drei bis sieben Personen. Die Auswahl mehrerer Karten bekommt hier Vorschläge für gültige Kombinationen, die auch Canasta und Dou Dizhu brauchen.
 6. **Schnapsen** (M, 5 Tage): Ein kurzes, tiefes Spiel für zwei und der Einstieg nach Österreich. Führt das Punktziel ein, das viele weitere Spiele brauchen.
 7. **Sechsundsechzig** (S, 2 Tage): Wenig Arbeit, sobald Schnapsen steht, denn Regeln, KI und Oberfläche sind fast gleich.
-8. **Rommé** (L, 9 Tage): Nannten Befragte in einer Ipsos-Umfrage unter den Lieblingsspielen der Deutschen. Der größte Brocken der zehn neben Schafkopf. Baut auf der Mehrfachauswahl auf und bringt die Gruppen-Zone, die auch Canasta nutzt.
-9. **Gin Rommé** (M, 4 Tage): Der Klassiker für zwei Personen weltweit. Baut auf den Gruppen aus Rommé auf und ist danach schnell fertig.
-10. **Hearts** (M, 5 Tage): International bekannt und klar geregelt. Nutzt das Punktziel und zeigt, wie gleichzeitiges Weitergeben von Karten geht.
+8. **Gin Rommé** (S, 3 Tage): Der Klassiker für zwei Personen weltweit. Übernimmt das Suchen nach Sätzen und Reihen von Rommé.
+9. **Hearts** (M, 5 Tage): International bekannt und klar geregelt. Nutzt das Punktziel und zeigt, wie gleichzeitiges Weitergeben von Karten geht.
+10. **Canasta** (L, 8 Tage): Der Klassiker für Paare. Auslagen, Anlegen und Joker sind seit Rommé da, neu ist das Spiel in Teams.
 
-Zusammen sind das etwa 50 Personentage.
+Zusammen sind das etwa 48 Personentage.
 
 ## Fehlende Bausteine
 
@@ -98,14 +98,12 @@ Diese Fähigkeiten hat das Paketformat in Version 1 noch nicht oder nur über Um
 | Baustein | Spiele | Was fehlt |
 |---|---:|---|
 | Punktziel | 15 | Eine Partie läuft bis zu einem Punktestand statt über eine feste Rundenzahl. Vorzeitig beenden geht schon (`matchOver`), es fehlt die Auswahl im Buch und der Gesamtstand in `setup()`. |
-| Mehrfachauswahl | 7 | Mehrere Karten antippen und zusammen spielen, mit Vorschlägen für gültige Kombinationen. Heute geht das nur über einzelne An- und Abwahl-Aktionen im Spiel selbst. |
 | Kaskaden-Zone | 5 | Karten, die sich versetzt überlappen, zum Beispiel lange Reihen in Patiencen. |
-| Einsätze | 4 | Münzstapel je Platz, Topf in der Mitte und die Wahl eines freien Betrags. Münzsets gibt es schon, aber kein Feld dafür in der Ansicht. |
+| Mehrfachauswahl | 5 | Mehrere Karten antippen und zusammen spielen, mit Vorschlägen für gültige Kombinationen. Heute geht das nur über einzelne An- und Abwahl-Aktionen im Spiel selbst. |
 | Einzelwertung | 4 | Bestenliste nach Zeit, Zügen oder Punkten für Spiele ohne Gegner. Die jetzige Wertung vergleicht immer Gegner. |
 | Rückgängig | 4 | Züge zurücknehmen, wo niemand sonst betroffen ist. |
 | Kartenfolgen ziehen | 3 | Mehrere zusammenhängende Karten als Block verschieben. |
 | Echtzeit | 2 | Alle spielen gleichzeitig ohne Reihenfolge. Braucht ein eigenes Tempo für die KI und einen fairen Ausgleich der Verbindungszeiten. |
-| Gruppen-Zone | 2 | Viele kleine Auslagen nebeneinander, an die man einzeln anlegen kann. |
 | Tarockblatt | 2 | Kartenkürzel über die vier Farben und zwei Joker hinaus: nummerierte Trümpfe, Reiter, Sküs und Excuse. |
 | Bietkasten | 1 | Viele Gebote als kompaktes Feld, dazu der Verlauf der Reizung. |
 | Punktebrett | 1 | Ein Steckbrett als eigene Anzeige. |
@@ -117,7 +115,7 @@ Diese Fähigkeiten hat das Paketformat in Version 1 noch nicht oder nur über Um
 
 Einer gegen zwei, und zwei verdeckte Karten können alles ändern.
 
-- **Stand:** gehört zur ersten Version
+- **Stand:** spielbar
 - **Art:** Stichspiel
 - **Auch bekannt als oder nah verwandt:** Einheitsskat
 - **Karten:** 32
@@ -135,7 +133,7 @@ Einer gegen zwei, und zwei verdeckte Karten können alles ändern.
 
 Karten loswerden, Sieben kontern und das letzte Wort nicht vergessen.
 
-- **Stand:** gehört zur ersten Version
+- **Stand:** spielbar
 - **Art:** Ablegespiel
 - **Auch bekannt als oder nah verwandt:** Tschau Sepp, Crazy Eights
 - **Karten:** 32
@@ -152,17 +150,18 @@ Karten loswerden, Sieben kontern und das letzte Wort nicht vergessen.
 
 Sätze und Reihen sammeln, auslegen, anlegen und im richtigen Moment fertig sein.
 
+- **Stand:** spielbar
 - **Art:** Sammelspiel
 - **Englisch:** Rummy
 - **Auch bekannt als oder nah verwandt:** Rommee, Rummy
 - **Karten:** 110
 - **Blatt:** 2 × 52 Blatt und 6 Joker
-- **Spieler:** 2–6, etwa 30 Minuten, Schwierigkeit 2 von 5
+- **Spieler:** 2–6, etwa 25 Minuten, Schwierigkeit 2 von 5
 - **Aufwand:** L, 9 Tage
   - Regeln: Gültige Kombinationen mit Jokern erkennen, Erstauslage berechnen, Anlegen und Jokertausch. Ass oben oder unten muss eindeutig geregelt sein.
   - KI: Mittel: beste Zerlegung der Hand suchen, Ablage mit Blick auf die Auslagen der anderen wählen.
   - Oberfläche: Hand mit 14 und mehr Karten sortieren, mehrere Karten zusammen auslegen, viele kleine Auslagen auf dem Handy lesbar halten.
-  - Fehlende Bausteine: Mehrfachauswahl, Gruppen-Zone
+  - Fehlende Bausteine: keine
 
 <a id="solitaer"></a>
 ### 4. Solitär (Klondike)
@@ -186,7 +185,7 @@ Vier Farben, sieben Reihen und immer noch eine Runde.
 
 Zwei gegen zwei, nur weiß am Anfang niemand, wer zu wem gehört.
 
-- **Stand:** gehört zur ersten Version
+- **Stand:** spielbar
 - **Art:** Stichspiel
 - **Auch bekannt als oder nah verwandt:** Doko
 - **Karten:** 48
@@ -210,11 +209,11 @@ Zwei eigene Karten, fünf für alle und ein Gesicht, das nichts verrät.
 - **Blatt:** 52 Blatt, französisch
 - **Spieler:** 2–8, etwa 30 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** Texas, 20. Jahrhundert
-- **Aufwand:** L, 10 Tage
+- **Aufwand:** L, 8 Tage
   - Regeln: Handvergleich ist überschaubar. Aufwendig sind Setzrunden, Nebentöpfe, Mindest-Erhöhungen und das Ausscheiden.
   - KI: Schwierig: Gewinnchancen lassen sich ausrechnen, glaubwürdiges Bluffen und das Lesen der Gegner nicht so leicht.
   - Oberfläche: Münzstapel vor jedem Platz, Topf in der Mitte, Auswahl der Einsatzhöhe mit Maus und Finger. Hinweis auf Spielgeld ohne Wert.
-  - Fehlende Bausteine: Einsätze
+  - Fehlende Bausteine: keine
 
 <a id="schafkopf"></a>
 ### 7. Schafkopf
@@ -243,23 +242,24 @@ Sieben gleiche Karten, zwei Teams und ein Ablagestapel, den alle haben wollen.
 - **Blatt:** 2 × 52 Blatt und 4 Joker
 - **Spieler:** 2–4, etwa 60 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** Uruguay, 1939
-- **Aufwand:** L, 11 Tage
+- **Aufwand:** L, 8 Tage
   - Regeln: Viele Einzelheiten: eingefrorener Stapel, Erstmeldung nach Punktestand, rote und schwarze Dreien, verdecktes Ausmachen, Varianten zu zweit und zu dritt.
   - KI: Mittel bis schwer: Entscheidung über den Ablagestapel, Rücksicht auf das Team, richtiger Zeitpunkt zum Ausmachen.
   - Oberfläche: Große Hände, zwei Teamauslagen, mehrere Karten in einem Zug. Baut auf den Bausteinen von Rommé auf.
-  - Fehlende Bausteine: Mehrfachauswahl, Gruppen-Zone, Punktziel
+  - Fehlende Bausteine: Mehrfachauswahl, Punktziel
 
 <a id="schwimmen"></a>
 ### 9. Schwimmen
 
 Drei Karten, drei Leben und die Kunst, rechtzeitig zuzumachen.
 
+- **Stand:** spielbar
 - **Art:** Sammelspiel
 - **Englisch:** Thirty-One (Schwimmen)
 - **Auch bekannt als oder nah verwandt:** Einunddreißig, Schnauz, Knack
 - **Karten:** 32
 - **Blatt:** 32 Blatt (7 bis Ass), französisch oder deutsch
-- **Spieler:** 2–8, etwa 15 Minuten, Schwierigkeit 1 von 5
+- **Spieler:** 2–8, etwa 10 Minuten, Schwierigkeit 1 von 5
 - **Herkunft:** Deutschsprachiger Raum
 - **Aufwand:** S, 3 Tage
   - Regeln: Kurz und eindeutig. Zu regeln sind die Startkarten des Gebers, Gleichstand und die Variante mit 32 Punkten für Feuer.
@@ -278,11 +278,11 @@ Näher an 21 als die Bank, aber keinen Punkt darüber.
 - **Blatt:** 6 × 52 Blatt
 - **Spieler:** 1–7, etwa 10 Minuten, Schwierigkeit 2 von 5
 - **Herkunft:** Nachfahre des französischen Vingt-et-un
-- **Aufwand:** M, 4 Tage
+- **Aufwand:** S, 3 Tage
   - Regeln: Klein. Zu klären sind Teilen, Verdoppeln nach dem Teilen und das Mischen der sechs Blätter.
   - KI: Einfach: Für Mitspieler gibt es eine bekannte Grundstrategie, die Bank folgt festen Regeln.
   - Oberfläche: Einsatz mit Münzen legen, geteilte Blätter nebeneinander zeigen. Die Bank ist kein Sitz und braucht eine eigene Zone.
-  - Fehlende Bausteine: Einsätze
+  - Fehlende Bausteine: keine
 
 <a id="praesident"></a>
 ### 11. Präsident
@@ -306,7 +306,7 @@ Heute Präsident, morgen Schlusslicht. Die Rangordnung entscheidet den Kartentau
 
 Skat für zwei, die Hälfte des Blatts liegt offen auf dem Tisch.
 
-- **Stand:** gehört zur ersten Version
+- **Stand:** spielbar
 - **Art:** Stichspiel
 - **Englisch:** Officers' Skat
 - **Auch bekannt als oder nah verwandt:** Offiziersskat, Skat zu zweit
@@ -426,17 +426,18 @@ Zwanzig Karten, zwei Köpfe und ein Rennen bis 66.
 
 Verdeckt legen, laut behaupten und hoffen, dass niemand nachschaut.
 
+- **Stand:** spielbar
 - **Art:** Ablegespiel
-- **Englisch:** Cheat (I Doubt It)
+- **Englisch:** Cheat
 - **Auch bekannt als oder nah verwandt:** Mogeln, Bluff, Cheat
 - **Karten:** 52
 - **Blatt:** 52 Blatt, französisch (zu dritt auch 32)
-- **Spieler:** 3–8, etwa 15 Minuten, Schwierigkeit 1 von 5
+- **Spieler:** 3–8, etwa 12 Minuten, Schwierigkeit 1 von 5
 - **Aufwand:** S, 3 Tage
   - Regeln: Wenig. Zu regeln ist, ob nur der Nächste zweifeln darf oder alle, und ob Vierlinge abgelegt werden.
   - KI: Mittel: Wahrscheinlichkeit einer Lüge schätzen und selbst glaubwürdig lügen.
   - Oberfläche: Karten auswählen, Wert nennen, bestätigen. Kurzes Aufdecken mit Spannung.
-  - Fehlende Bausteine: Mehrfachauswahl
+  - Fehlende Bausteine: keine
 
 <a id="sechsundsechzig"></a>
 ### 20. Sechsundsechzig
@@ -485,7 +486,7 @@ Rommé im Duell: heimlich sammeln und im besten Moment klopfen.
 - **Blatt:** 52 Blatt, französisch
 - **Spieler:** 2, etwa 15 Minuten, Schwierigkeit 2 von 5
 - **Herkunft:** New York, 1909
-- **Aufwand:** M, 4 Tage
+- **Aufwand:** S, 3 Tage
   - Regeln: Beste Zerlegung der Hand berechnen, Klopfen, Anlegen, Unterbieten. Überschaubar, weil nur zum Schluss ausgelegt wird.
   - KI: Gut machbar: Die Zerlegung liefert eine klare Bewertung, dazu ein Gedächtnis für aufgenommene Karten.
   - Oberfläche: Hand automatisch gruppieren und die übrigen Punkte anzeigen. Zum Schluss beide Hände nebeneinander zeigen.
@@ -596,6 +597,7 @@ Ruf einen König und hoffe, dass er auf deiner Seite steht.
 
 Die deutsche Kneipenschwester von Blackjack, mit 32 Karten und strenger Bank.
 
+- **Stand:** spielbar
 - **Art:** Casino (nur Spielgeld)
 - **Englisch:** Seventeen and Four
 - **Auch bekannt als oder nah verwandt:** 17 und 4, Einundzwanzig
@@ -606,7 +608,7 @@ Die deutsche Kneipenschwester von Blackjack, mit 32 Karten und strenger Bank.
   - Regeln: Sehr kurz. Zu regeln sind Bankwechsel, zwei Asse und die Höhe der Einsätze.
   - KI: Einfach: Die Chance, sich zu überkaufen, lässt sich aus 32 Karten direkt ausrechnen.
   - Oberfläche: Wie Blackjack, nur ohne Teilen. Die Bank ist hier ein Sitz am Tisch.
-  - Fehlende Bausteine: Einsätze
+  - Fehlende Bausteine: keine
 
 <a id="go-fish"></a>
 ### 30. Go Fish
@@ -857,7 +859,7 @@ Punto oder Banco? Neun ist das Maß aller Dinge.
   - Regeln: Winzig. Die Ziehregel der Bank ist eine feste Tabelle.
   - KI: Nicht nötig, Figuren setzen einfach nach ihrem Charakter.
   - Oberfläche: Drei Felder zum Setzen, zwei Blätter in der Mitte, schöne Dramaturgie beim Aufdecken.
-  - Fehlende Bausteine: Einsätze
+  - Fehlende Bausteine: keine
 
 <a id="pisti"></a>
 ### 45. Pişti

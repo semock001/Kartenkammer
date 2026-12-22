@@ -120,7 +120,7 @@
       "en": "2 × 52 cards plus 6 jokers"
     },
     "difficulty": 2,
-    "minutes": 30,
+    "minutes": 25,
     "summary": {
       "de": "Sätze und Reihen sammeln, auslegen, anlegen und im richtigen Moment fertig sein.",
       "en": "Collect sets and runs, lay them down and go out at the right moment."
@@ -141,10 +141,7 @@
       "ui": {
         "de": "Hand mit 14 und mehr Karten sortieren, mehrere Karten zusammen auslegen, viele kleine Auslagen auf dem Handy lesbar halten."
       },
-      "needs": [
-        "Mehrfachauswahl",
-        "Gruppen-Zone"
-      ]
+      "needs": []
     }
   },
   {
@@ -287,7 +284,7 @@
     },
     "effort": {
       "size": "L",
-      "days": 10,
+      "days": 8,
       "rules": {
         "de": "Handvergleich ist überschaubar. Aufwendig sind Setzrunden, Nebentöpfe, Mindest-Erhöhungen und das Ausscheiden."
       },
@@ -297,9 +294,7 @@
       "ui": {
         "de": "Münzstapel vor jedem Platz, Topf in der Mitte, Auswahl der Einsatzhöhe mit Maus und Finger. Hinweis auf Spielgeld ohne Wert."
       },
-      "needs": [
-        "Einsätze"
-      ]
+      "needs": []
     }
   },
   {
@@ -386,7 +381,7 @@
     },
     "effort": {
       "size": "L",
-      "days": 11,
+      "days": 8,
       "rules": {
         "de": "Viele Einzelheiten: eingefrorener Stapel, Erstmeldung nach Punktestand, rote und schwarze Dreien, verdecktes Ausmachen, Varianten zu zweit und zu dritt."
       },
@@ -398,7 +393,6 @@
       },
       "needs": [
         "Mehrfachauswahl",
-        "Gruppen-Zone",
         "Punktziel"
       ]
     }
@@ -431,7 +425,7 @@
       "en": "32 cards (7 to ace), French or German suits"
     },
     "difficulty": 1,
-    "minutes": 15,
+    "minutes": 10,
     "origin": {
       "de": "Deutschsprachiger Raum",
       "en": "German-speaking countries"
@@ -499,8 +493,8 @@
       "en": "One more card? Blackjack asks you that in every round. Your opponent is always the dealer, never your neighbour. You only bet toy coins.\n\n## Goal\n\nGet closer to 21 than the dealer without going over.\n\n## Card values\n\n- Ace 1 or 11\n- King, queen, jack 10\n- Number cards at face value\n\n## How it goes\n\n1. Place your bet and receive two open cards. The dealer shows one card.\n2. Take more cards or stand.\n3. **Double:** double your bet and receive exactly one more card.\n4. **Split:** turn two cards of equal value into two hands, each with its own bet.\n5. The dealer plays last, drawing up to 16 and standing on 17 or more.\n\n## Payout\n\nA win pays the same amount as your bet. An ace and a ten-point card as your first two cards are a blackjack, which pays 3 to 2. In a tie you keep your bet."
     },
     "effort": {
-      "size": "M",
-      "days": 4,
+      "size": "S",
+      "days": 3,
       "rules": {
         "de": "Klein. Zu klären sind Teilen, Verdoppeln nach dem Teilen und das Mischen der sechs Blätter."
       },
@@ -510,9 +504,7 @@
       "ui": {
         "de": "Einsatz mit Münzen legen, geteilte Blätter nebeneinander zeigen. Die Bank ist kein Sitz und braucht eine eigene Zone."
       },
-      "needs": [
-        "Einsätze"
-      ]
+      "needs": []
     }
   },
   {
@@ -910,7 +902,7 @@
     "place": 19,
     "name": {
       "de": "Lügen",
-      "en": "Cheat (I Doubt It)"
+      "en": "Cheat"
     },
     "aka": [
       "Mogeln",
@@ -932,7 +924,7 @@
       "en": "52 cards, French suits (32 also works for three)"
     },
     "difficulty": 1,
-    "minutes": 15,
+    "minutes": 12,
     "summary": {
       "de": "Verdeckt legen, laut behaupten und hoffen, dass niemand nachschaut.",
       "en": "Play face down, make a bold claim and hope that nobody checks."
@@ -953,9 +945,7 @@
       "ui": {
         "de": "Karten auswählen, Wert nennen, bestätigen. Kurzes Aufdecken mit Spannung."
       },
-      "needs": [
-        "Mehrfachauswahl"
-      ]
+      "needs": []
     }
   },
   {
@@ -1092,8 +1082,8 @@
       "en": "Gin is rummy without the waiting. Nothing lies on the table, everything happens in your hand, and suddenly somebody knocks.\n\n## Goal\n\nArrange your ten cards into sets and runs and keep as little as possible left over.\n\n## How it goes\n\n1. Draw a card from the stock or the discard pile, then discard one.\n2. A **set** is three or four cards of one rank, a **run** at least three consecutive cards of one suit. Aces are low.\n3. If your leftover cards are worth ten points or less in total, you may **knock**. Court cards count 10, aces 1.\n4. Both hands are shown. Your opponent may add their leftover cards to your combinations.\n\n## Scoring\n\n- You score the difference between the leftover points.\n- With nothing left over you have **gin**. It earns a bonus, usually 25 points, and your opponent may not add any cards.\n- If your opponent has the same or less left over, they score the difference plus a bonus.\n\nThe first to reach 100 points wins."
     },
     "effort": {
-      "size": "M",
-      "days": 4,
+      "size": "S",
+      "days": 3,
       "rules": {
         "de": "Beste Zerlegung der Hand berechnen, Klopfen, Anlegen, Unterbieten. Überschaubar, weil nur zum Schluss ausgelegt wird."
       },
@@ -1455,9 +1445,7 @@
       "ui": {
         "de": "Wie Blackjack, nur ohne Teilen. Die Bank ist hier ein Sitz am Tisch."
       },
-      "needs": [
-        "Einsätze"
-      ]
+      "needs": []
     }
   },
   {
@@ -2208,9 +2196,7 @@
       "ui": {
         "de": "Drei Felder zum Setzen, zwei Blätter in der Mitte, schöne Dramaturgie beim Aufdecken."
       },
-      "needs": [
-        "Einsätze"
-      ]
+      "needs": []
     }
   },
   {

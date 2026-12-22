@@ -13,9 +13,11 @@ A pack is a folder with a file `paket.json` and the files it names. Zip the fold
 | `cards` | a card set | no, just images |
 | `coins` | a coin set | no, just images |
 
-**Check it:** `node tools/pruefen.mjs path/to/pack` validates the description, plays hundreds of random rounds for games and reports problems in plain words (in German).
+**Check it:** `node tools/pruefen.mjs path/to/pack` validates the description, plays hundreds of random rounds for games and reports problems in plain words (in German). Add `--ki` to let the playing strengths compete. This needs Node.js 22 or later and a copy of this project. Without them, the app checks the essentials on import: description, files and a few moves.
 
-**Security:** code from imported packs runs in isolation: no network, no access to the page, stored data or other packs.
+**Limits:** a ZIP may be up to 24 MB. Images are PNG, JPG, WebP or GIF.
+
+**Security:** code from imported packs runs in isolation: no network, no access to the page, stored data or other packs. If it gets stuck in an endless loop, the app stops it. Imported games exist on your device only. A game can be played online once the server's operator puts it into the folder `packs/games` there.
 
 ## 1. Common fields
 
@@ -58,8 +60,9 @@ Besides the common fields:
 | `category` | `stich` tricks, `ablegen` shedding, `sammeln` melding, `casino`, `familie` family, `patience` solitaire |
 | `summary` | one inviting sentence |
 | `rules` | rules text per language: `{ "de": "regeln.de.md", "en": "rules.en.md" }` (paragraphs, `##`, lists, `**bold**`) |
-| `rounds` | `{ "default": 3, "choices": [1, 3, 5] }` |
+| `rounds` | `{ "default": 3, "choices": [1, 3, 5] }`. If your match ends by its own rule (three lives, last one standing), allow plenty of rounds and end it with `matchOver: true` in the result |
 | `options` | house rules: `{ id, type: "toggle", default, label, help }` or `{ id, type: "choice", default, label, choices: [{ value, label }] }` |
+| `unit` | what is counted (points, coins, lives), shown above the total in the scoring |
 | `phrases` | extra ready-made chat phrases: `[{ id, text }]` |
 
 ### 3.2 game.js
@@ -84,10 +87,10 @@ The **state** is a plain object that can be stored as JSON (no classes, function
 | Function | Job |
 |---|---|
 | `setup(ctx)` | Deal a new round. `ctx`: `players`, `options`, `dealer`, `round`, `rounds`, `carry`, `rng`, `manifest`, `emit(event)`. |
-| `turn(state)` | Seat to move, a list of seats, or `null`. |
-| `auto(state)` | `null` or `{ id, delay }`: a step the table performs itself after `delay` milliseconds (collect a trick, turn up cards). Nobody can move while one is pending. |
+| `turn(state)` | Seat to move, a list of seats (all may act at once, e.g. when passing cards), or `null` while only an `auto` step is running. |
+| `auto(state)` | `null` or `{ id, delay }`: a step the table performs itself after `delay` milliseconds (collect a trick, turn up cards), scaled by the speed setting. Nobody can move while one is pending. |
 | `legal(state, seat)` | **All** allowed actions of this seat. May also return something out of turn (e.g. announcements). |
-| `apply(state, seat, actionId, ctx)` | Performs an action by changing `state`. `seat` is `null` for `auto` steps. Only actions from `legal` arrive here. |
+| `apply(state, seat, actionId, ctx)` | Performs an action by changing `state`. `seat` is `null` for `auto` steps. Only actions from `legal` arrive here. `ctx` holds just `rng`, `emit`, `options` and `manifest`. Keep anything else you need from `setup` (number of players, dealer) in the state. |
 | `view(state, seat)` | What the seat sees. `-1` is a spectator. **This decides what stays secret.** |
 | `result(state)` | `null` while the round is running, then the result. |
 | `determinize(state, seat, rng)` | Copy of the state in which everything `seat` cannot know is reshuffled. Optional, but needed for a strong AI. The checker verifies that `view(determinize(s, seat), seat)` equals `view(s, seat)`. |
@@ -106,7 +109,7 @@ Always take randomness from `ctx.rng` (never `Math.random`): `rng()` 0 to 1, `rn
 { id: 'suit:H', label: kit.SUIT_NAMES.H, icon: 'H', group: { de: 'Trumpf wählen', en: 'Choose trumps' } }
 ```
 
-`id` unique, at most 60 characters. `card` makes that card clickable. Actions without `card` become buttons with `label`. `icon`: `C S H D`, `G` (grand), `N` (null). `tone`: `gold` main action, `red`, `blue`, `green`, `muted`. `group`: heading above related buttons. `selected`: `true` or `false` turns the action into a switch that reacts to the first tap. `quiet: true`: optional extra such as an announcement, shown as a small button at the side. `zone: 'zone-id'` makes that zone in the centre tappable, e.g. to add chosen cards to a laid-out run. `card` **and** `label` together give a tappable card plus a button. To choose several cards, offer single actions that select and deselect, plus a confirm button.
+`id` unique, at most 60 characters. `card` makes that card clickable. Actions without `card` become buttons with `label`. `icon`: `C S H D`, `G` (grand), `N` (null). `tone`: `gold` main action, `red`, `blue`, `green`, `muted`. `group`: heading above related buttons. `selected`: `true` or `false` turns the action into a switch that reacts to the first tap. `quiet: true`: optional extra such as an announcement, shown as a small button at the side. `zone: 'zone-id'` makes that zone in the centre tappable, e.g. to add chosen cards to a laid-out run. `card` **and** `label` together give a tappable card plus a button. To choose several cards, offer single actions that select and deselect, plus a confirm button. Swapping two cards works the same way: select your own card (`selected`), then tap the card in the centre.
 
 ### 3.4 View
 
@@ -142,7 +145,7 @@ A seat may also carry `coins: 12`, shown with a coin from the selected coin set.
 
 ### 3.5 Events
 
-Everybody sees them, so no secrets.
+Everybody sees them, so no secrets. Speech bubbles (`say`) have room for one to four words.
 
 ```js
 ctx.emit({ type: 'say', seat: 1, text: { de: 'Achtzehn', en: 'Eighteen' } });   // speech bubble
@@ -183,7 +186,7 @@ export default (kit) => ({
 });
 ```
 
-`view` and `legal` are exactly what a human in that seat sees. `sample()` returns a full state in which everything hidden is **randomly redistributed**; use `game.legal`, `game.apply` and `game.result` to look ahead. Take at most about 600 ms per move. Errors or invalid answers are replaced by a fallback move.
+`view` and `legal` are exactly what a human in that seat sees. `sample()` returns a full state in which everything hidden is **randomly redistributed**; use `game.legal`, `game.apply` and `game.result` to look ahead. Take at most about 600 ms per move, even on an older phone: measure time with `performance.now()` instead of running a fixed number of simulations. Errors or invalid answers are replaced by a fallback move. If your code stops answering altogether, the general AI takes over after a few seconds.
 
 ## 5. Card sets (`kind: "cards"`)
 

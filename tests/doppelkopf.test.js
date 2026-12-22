@@ -542,3 +542,50 @@ test('KI: Fuchs zum Partner, kleine Karte zum Gegner', () => {
     assert.equal(answer(go(deal(), 'D9 HT DK'), level), 'DA', `Stufe ${level}: Der Fuchs geht zum Partner`);
   }
 });
+
+/* Lagen aus einer Testpartie, in denen Stufe 3 einmal grob danebenlag */
+
+/** Spielt eine Partie aus Mitschrift nach. script: Blätter der Reihe nach, „!re“ = Ansage dessen, der dran ist, „!2:re“ = Ansage von Sitz 2. */
+function replay(dealer, hands, script) {
+  const table = new Table({ game, manifest, players: 4, rounds: 1, seed: 1, dealer });
+  const used = {};
+  table.state.hands = hands.map((h) => h.split(' ').map((f) => { used[f] = (used[f] ?? -1) + 1; return `${f}.${used[f]}`; }));
+  for (let i = 0; i < 4; i++) table.act(table.turns()[0], 'gesund');
+  for (const step of script.split(' ')) {
+    while (table.auto()) table.runAuto();
+    if (step[0] === '!') { const [seat, what] = step.slice(1).split(':'); table.act(+seat, `sagen:${what}`); continue; }
+    const seat = table.turns()[0];
+    table.act(seat, table.legal(seat).find((a) => a.card && kit.face(a.card) === step).id);
+  }
+  while (table.auto()) table.runAuto();
+  return table;
+}
+/** Antworten der KI auf einer Stufe mit mehreren Startwerten. */
+const answers = (table, seat, level, n) => Array.from({ length: n }, (_, i) => think(table, seat, brain, level, makeRng(100 + i)));
+
+test('KI: Als Letzter den fetten Stich mit dem Fuchs des Partners nehmen, und zwar billig', () => {
+  const table = replay(1, [
+    'HT DQ DQ HJ DK D9 CT HK H9 SA SK S9', 'SQ CJ CJ DT DK D9 CA C9 ST ST SK S9',
+    'HT CQ HQ SJ DJ DJ DT CA CK HA HA SA', 'CQ SQ HQ SJ HJ DA DA CT CK C9 HK H9',
+  ], '!2:re SA CT S9 S9 CA CK CT C9 !2:90 HA HK H9 DT !0:kontra SQ CQ HJ D9 CK C9 SA CA ST DJ H9 SK DJ SJ DQ DK HJ D9 DT CQ DA DQ CJ');
+  assert.equal(table.turns()[0], 2);
+  assert.deepEqual(table.state.trick.map((x) => kit.face(x.card)), ['DA', 'DQ', 'CJ']);
+  for (const level of [2, 3]) for (const id of answers(table, 2, level, 4)) assert.equal(kit.face(id.slice(6)), 'HQ', `Stufe ${level}`);
+});
+
+test('KI: Kein Kontra gegen „keine 60“ ohne einen Stich, keine Volle in den Stich des Gegners', () => {
+  const hands = [
+    'HT HT CQ SQ SQ HQ CJ SJ DA D9 CK S9', 'CQ HQ HJ DK CA CK C9 HK H9 SA ST S9',
+    'CJ HJ DJ DT CA CT CT C9 HA HA H9 ST', 'DQ DQ SJ DJ DA DT DK D9 HK SA SK SK',
+  ];
+  const start = '!0:re CQ DJ D9 DA HQ DT SJ D9 !0:90 SA ST SK S9 !0:60 DK CJ DQ SQ';
+  const before = replay(0, hands, `${start} CQ HJ HJ`);
+  assert.equal(before.turns()[0], 3);
+  assert.ok(before.legal(3).some((a) => a.id === 'sagen:kontra'), 'Kontra wäre erlaubt');
+  for (const level of [2, 3]) for (const id of answers(before, 3, level, 4)) assert.notEqual(id, 'sagen:kontra', `Stufe ${level}`);
+
+  const after = replay(0, hands, `${start} CQ HJ HJ !3:kontra DJ HT ST H9`);
+  assert.equal(after.turns()[0], 3);
+  assert.deepEqual([...new Set(after.legal(3).map((a) => kit.face(a.card)))].sort(), ['DA', 'DK', 'DQ', 'DT']);
+  for (const level of [2, 3]) for (const id of answers(after, 3, level, 4)) assert.ok(['DK', 'DQ'].includes(kit.face(id.slice(6))), `Stufe ${level}: ${id}`);
+});

@@ -222,11 +222,13 @@ export class TableView {
     this.labels?.forEach((l) => l.remove()); this.labels = [];
     const label = (text, x, y) => { if (!text) return; const l = h('span.zone-label', { style: { left: `${x}px`, top: `${y}px` } }, tx(text)); this.labels.push(l); this.layer.append(l); };
     const loose = v.zones.filter((z) => z.owner == null && z.kind !== 'trick'); const trickOn = v.zones.some((z) => z.kind === 'trick' && (z.cards.length || v.phase === 'play' || v.lastTrick));
-    const spread_ = loose.length > 2 || loose.some((z) => z.kind === 'row' && z.cards.length > 3);
-    if (spread_ && !trickOn) this.flow(loose, put, label, W, top, H - handH - this.dock.offsetHeight - ch * 0.2, wide);
-    else loose.forEach((z, i) => {
-      const free = H - handH - this.dock.offsetHeight - ch * 0.2 - top - 26; const s = trickOn ? 0.5 : clamp(0.3, Math.min(loose.length > 2 ? 0.6 : 0.85, free / ch), 0.85); const x = trickOn ? cx - W * 0.5 + 14 + cw * s * (0.7 + i * 1.3) : cx + (i - (loose.length - 1) / 2) * cw * s * 1.35 * (z.kind === 'row' ? Math.max(1, z.cards.length * 0.7) : 1); const y = trickOn ? (wide ? bottom + dockH - ch * s * 0.75 : top + ch * s * 0.6) : top + Math.max(ch * s * 0.55, free / 2);
-      this.placeZone(z, put, x, y, s, W * 0.8); if (trickOn || s > 0.45) label(z.label, x, y + ch * s * 0.55 + 4);
+    if (!trickOn) {
+      // Leere Zonen brauchen keinen Platz, außer man kann gerade etwas hineinlegen
+      const aims = new Set((this.legal || []).map((a) => a.zone).filter(Boolean));
+      this.flow(loose.filter((z) => z.cards.length || aims.has(z.id)), put, label, W, top, H - handH - this.dock.offsetHeight - ch * 0.2, wide);
+    } else loose.forEach((z, i) => {
+      const s = 0.5; const x = cx - W * 0.5 + 14 + cw * s * (0.7 + i * 1.3); const y = wide ? bottom + dockH - ch * s * 0.75 : top + ch * s * 0.6;
+      this.placeZone(z, put, x, y, s, W * 0.8); label(z.label, x, y + ch * s * 0.55 + 4);
     });
     for (const z of v.zones) {
       if (z.kind === 'trick') {
@@ -254,14 +256,18 @@ export class TableView {
   }
   /** Viele Zonen in der Mitte (Stapel, ausgelegte Reihen): so groß wie möglich, zeilenweise umbrochen. */
   flow(zones, put, label, W, top, bottom, wide) {
+    if (!zones.length) return;
     const H = Math.max(60, bottom - top - 6); const room = W - 16; const { cw, ch } = this;
-    const width = (z, s) => cw * s * (z.kind === 'row' ? 1 + Math.max(0, z.cards.length - 1) * 0.42 : 1.12) + 12;
+    let step = 1.06;   // Abstand in Reihen: erst nebeneinander, wenn das nicht passt, überlappend
+    const width = (z, s) => cw * s * (z.kind === 'row' ? 1 + Math.max(0, z.cards.length - 1) * step : 1.12) + 12;
     const wrap = (s) => { const lines = [[]]; let x = 0; for (const z of zones) { const w = width(z, s); if (x + w > room && lines.at(-1).length) { lines.push([]); x = 0; } lines.at(-1).push(z); x += w; } return lines; };
-    let s = wide ? 0.8 : 0.78; let lines = wrap(s); const tall = (l, k) => l.length * (ch * k + (k > 0.5 ? 26 : 9)); while (s > 0.3 && (tall(lines, s) > H || zones.some((z) => width(z, s) > room))) { s -= 0.04; lines = wrap(s); }
+    const tall = (l, k) => l.length * (ch * k + (k > 0.5 ? 26 : 9)); const fits = (l, k) => tall(l, k) <= H && zones.every((z) => width(z, k) <= room);
+    let s = 0.85; let lines = wrap(s); while (s > 0.62 && !(lines.length === 1 && fits(lines, s))) { s -= 0.04; lines = wrap(s); }
+    if (lines.length > 1 || !fits(lines, s)) { step = 0.42; s = 0.8; lines = wrap(s); while (s > 0.3 && !fits(lines, s)) { s -= 0.04; lines = wrap(s); } }
     let y = top + Math.max(0, (H - tall(lines, s)) / 2) + ch * s * 0.5;
     for (const line of lines) {
       let x = (W - line.reduce((n, z) => n + width(z, s), 0)) / 2;
-      for (const z of line) { const w = width(z, s); if (z.kind === 'row') z.cards.forEach((c, i) => put(c, x + 6 + cw * s * (0.5 + i * 0.42), y, 0, s, 5 + i)); else this.placeZone(z, put, x + w / 2, y, s, room); this.zoneBox.set(z.id, { x: x + w / 2, y, w: w - 4, h: ch * s + 8 }); if (s > 0.5) label(z.label, x + w / 2, y + ch * s * 0.5 + 3); x += w; }
+      for (const z of line) { const w = width(z, s); if (z.kind === 'row') z.cards.forEach((c, i) => put(c, x + 6 + cw * s * (0.5 + i * step), y, 0, s, 5 + i)); else this.placeZone(z, put, x + w / 2, y, s, room); this.zoneBox.set(z.id, { x: x + w / 2, y, w: w - 4, h: ch * s + 8 }); if (s > 0.5) label(z.label, x + w / 2, y + ch * s * 0.5 + 3); x += w; }
       y += ch * s + (s > 0.5 ? 26 : 9);
     }
   }
@@ -441,7 +447,7 @@ export class TableView {
   /* ------------------------------------------------------------ Abrechnung */
   totals(extra) {
     const t = this.view.table; const r = this.view.result; const max = Math.max(...t.totals); const order = t.totals.map((_, i) => i).sort((a, b) => t.totals[b] - t.totals[a]);
-    return h('table.v-table', h('thead', h('tr', h('th', tr('Spieler', 'Player')), r && t.rounds > 1 && h('th', tr('Runde', 'Round')), h('th', tr('Gesamt', 'Total')))), h('tbody', order.map((i) => h(`tr${t.over && t.totals[i] === max ? '.first' : ''}`, h('td', h('div.row', h('img.portrait', { src: this.seat(i).url, alt: '' }), h('span', i === this.me ? tr('Du', 'You') : this.seat(i).name))), r && t.rounds > 1 && h('td', signed(r.points[i])), h('td', num(t.totals[i]))))), extra);
+    return h('table.v-table', h('thead', h('tr', h('th', tr('Spieler', 'Player')), r && t.rounds > 1 && h('th', tr('Runde', 'Round')), h('th', tx(this.game.unit) || tr('Gesamt', 'Total')))), h('tbody', order.map((i) => h(`tr${t.over && t.totals[i] === max ? '.first' : ''}`, h('td', h('div.row', h('img.portrait', { src: this.seat(i).url, alt: '' }), h('span', i === this.me ? tr('Du', 'You') : this.seat(i).name))), r && t.rounds > 1 && h('td', signed(r.points[i])), h('td', num(t.totals[i]))))), extra);
   }
   showVerdict(again) {
     const v = this.view; const r = v.result; if (!r) return; this.verdict?.remove(); const over = v.table.over; const won = r.winners?.includes(this.me); const t = v.table;

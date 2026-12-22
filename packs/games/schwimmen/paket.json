@@ -8,7 +8,7 @@
   "license": "CC0-1.0",
   "entry": "game.js",
   "ai": "ai.js",
-  "players": { "min": 2, "max": 6 },
+  "players": { "min": 2, "max": 8 },
   "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["7", "8", "9", "T", "J", "Q", "K", "A"], "copies": 1, "jokers": 0 },
   "difficulty": 1,
   "minutes": 10,
