@@ -32,7 +32,7 @@ Get closer to **21** than the dealer without going over.
 
 ## Rules of thumb
 
-- If the dealer shows 2 to 6, stand from 12. They often go bust then.
+- If the dealer shows 2 to 6, stand from 12. They often go bust then. Only with 12 against a 2 or 3, take one more.
 - If they show 7 or more, draw until you have 17.
 - If your ace counts 11, draw to at least 18.
 - Double with 10 or 11 when the dealer shows less.

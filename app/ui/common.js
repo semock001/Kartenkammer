@@ -21,7 +21,7 @@ export function deckWords(text) {
   const pick = (k) => { const n = names[k]; return n && (typeof n === 'string' ? n : tx(n)); };
   const words = tr('Kreuz C|Pik S|Herz H|Karo D|Buben J|Bube J|Damen Q|Dame Q', 'clubs C|spades S|hearts H|diamonds D|jacks J|jack J|queens Q|queen Q').split('|').map((w) => w.split(' '));
   let out = text; words.forEach(([w, k], i) => { if (pick(k)) out = out.replace(new RegExp(`(?<![\\p{L}])${w}(?![\\p{L}])`, 'giu'), (m) => (m[0] === m[0].toLowerCase() ? `\u0001${i}l\u0002` : `\u0001${i}u\u0002`)); });
-  return out.replace(/\u0001(\d)([lu])\u0002/g, (_, i, c) => { const n = pick(words[i][1]); return c === 'l' && tr(false, true) ? n.toLowerCase() : n; });
+  return out.replace(/\u0001(\d)([lu])\u0002/g, (_, i, c) => { const n = pick(words[i][1]); return !tr(false, true) ? n : 'JQ'.includes(words[i][1]) ? n + (words[i][0].endsWith('s') ? 's' : '') : c === 'l' ? n.toLowerCase() : n; });
 }
 
 export const btn = (label, onclick, cls = '', props = {}) => h(`button.btn${cls ? `.${cls.split(' ').join('.')}` : ''}`, { type: 'button', ...props, onclick: (e) => { play('tap'); onclick?.(e); } }, label);

@@ -36,7 +36,7 @@ export class TableView {
       session.on('status', () => this.banner()),
       storeEvents.on('settings', (k) => { if (['cards', 'lang', 'coins', 'hints'].includes(k)) this.restyle(); if (k === 'pace') session.setPace(settings.pace); }),
     ];
-    this.ro = new ResizeObserver(() => this.layout()); this.ro.observe(this.felt);
+    this.ro = new ResizeObserver(() => { const shape = `${this.felt.clientWidth > this.felt.clientHeight * 1.05}${Math.round(this.felt.clientHeight / 40)}`; if (this.view && this.shape && shape !== this.shape) this.drawDock(this.tipNote); this.shape = shape; this.layout(); }); this.ro.observe(this.felt);
     this.keys = (e) => this.onKey(e); addEventListener('keydown', this.keys);
     this.clock = setInterval(() => this.tick(), 500);
     theme('filz');
@@ -148,7 +148,7 @@ export class TableView {
     for (const b of d.badges || []) meta.push(this.badge(b));
     if (d.coins != null) meta.push(this.coins(d.coins));
     if (!d.badges?.length && d.coins == null && d.tricks != null) meta.push(h('span', tr(`${d.tricks} ${d.tricks === 1 ? 'Stich' : 'Stiche'}`, `${d.tricks} ${d.tricks === 1 ? 'trick' : 'tricks'}`)));
-    fill(p, h('img.portrait', { src: s.url, alt: '' }), h('span.who', h('span.name', s.name), h('span.meta', meta)), active && this.deadline && h('i.clock'), this.view.zones.some((z) => z.owner === i && z.cards.some((c) => c.face)) ? null : h('b.many', String(d.cards ?? '')));
+    fill(p, h('img.portrait', { src: s.url, alt: '' }), h('span.who', h('span.name', s.name), h('span.meta', meta)), active && this.deadline && h('i.clock'), this.view.zones.some((z) => z.owner === i && z.cards.some((c) => c.face)) ? null : h('b.many', String(d.cards || '')));
   }
 
   drawDock(note) {
@@ -161,8 +161,8 @@ export class TableView {
       const all = [...groups.values()].flat(); const side = all.every((a) => a.quiet) || (low && all.length < 5);
       const box = h(`div.acts${side ? '.side' : ''}`); const edge = !side && wide ? h('div.acts.side') : null;
       for (const [g, list] of groups) {
-        if (g) box.append(h('span.group', h('span', g)));
-        for (const a of list) (a.quiet && edge || box).append(btn([a.icon && suitIcon(a.icon), a.label ? (a.icon ? suitText(a.label, a.icon) : this.text(a.label)) : tr('Hierhin', 'Here')], () => this.act(a), `${a.tone || (a.icon ? 'paper' : 'blue')}${a.selected ? ' on' : ''}${this.tipCard === a.id ? ' on' : ''}${a.quiet && !side && !edge ? ' q' : ''}`, a.selected !== undefined ? { 'aria-pressed': String(!!a.selected) } : {}));
+        const row = h('div.set', g && h('span.group', h('span', g))); box.append(row);   // im flachen Querformat eine Zeile je Gruppe
+        for (const a of list) (a.quiet && edge || row).append(btn([a.icon && suitIcon(a.icon), a.label ? (a.icon ? suitText(a.label, a.icon) : this.text(a.label)) : tr('Hierhin', 'Here')], (e) => this.push(a, e), `${a.tone || (a.icon ? 'paper' : 'blue')}${a.selected ? ' on' : ''}${this.tipCard === a.id ? ' on' : ''}${a.quiet && !side && !edge ? ' q' : ''}`, a.selected !== undefined ? { 'aria-pressed': String(!!a.selected) } : {}));
       }
       if (edge?.children.length) top.push(edge);
       top.push(box);
@@ -172,10 +172,11 @@ export class TableView {
     if (mine.coins != null) badges.push(this.coins(mine.coins));
     if (this.me === this.dealer()) badges.push(h('span.tag.muted', tr('Du gibst', 'You deal')));
     for (const b of mine.badges || []) badges.push(this.badge(b));
-    if (badges.length) top.push(h('div.row', { style: { gap: '5px', flexWrap: 'wrap', justifyContent: 'center' } }, badges));
+    const small = this.felt.clientWidth <= this.felt.clientHeight * 1.05 && this.felt.clientHeight < 560; const quiet = small && groups.size > 0 && top.length === 1 && top[0].classList.contains('side') && !v.board;   // kleines Handy: Abzeichen neben den Nebenknopf, damit der Stich frei bleibt
+    if (badges.length && quiet) top[0].prepend(...badges); else if (badges.length) top.push(h('div.row', { style: { gap: '5px', flexWrap: 'wrap', justifyContent: 'center' } }, badges));
     this.promptEl = h(`div.prompt.notch${this.myTurn ? '.mine' : '.wait'}`, note || this.text(v.prompt)); top.push(this.promptEl);
     const flat = this.felt.clientWidth > this.felt.clientHeight * 1.05 && this.felt.clientHeight < 430;
-    const coach = settings.hints && v.tip && !(flat && groups.size) && this.felt.clientHeight > (this.felt.clientWidth > this.felt.clientHeight ? 330 : 470);
+    const coach = settings.hints && v.tip && !(flat && groups.size) && !(note && note === this.tipNote) && !(small && (groups.size > 1 || quiet)) && this.felt.clientHeight > (this.felt.clientWidth > this.felt.clientHeight ? 330 : 470);
     if (coach) top.push(h('div.coach', h('span', this.text(v.tip)), h('button', { type: 'button', 'aria-label': tr('Hilfe ausblenden', 'Hide help'), onclick: () => { setSetting('hints', false); toast(tr('Hilfe aus. In den Einstellungen kannst du sie wieder einschalten.', 'Help is off. You can turn it on again in the settings.')); } }, '✕')));
     if (this.myTurn && this.deadline) this.promptEl.append(h('i.clock', { style: { display: 'block', height: '4px', background: '#7c3f16', margin: '4px 0 0' } }));
     const hadFocus = this.keyboard && (this.dock.contains(document.activeElement) || document.activeElement === document.body);
@@ -451,6 +452,12 @@ export class TableView {
       this.drawDock(this.selected && acts.length === 1 ? `${packs.cardLabel(k.id)}: ${tr('noch einmal tippen zum Spielen', 'tap again to play')}` : null); return;
     }
     this.act(acts[0]);
+  }
+  /** Knopf gedrückt. Ein Doppeltipp darf nicht den Knopf auslösen, der gerade erst unter dem Finger erschienen ist. */
+  push(a, e) {
+    const at = { x: e.clientX, y: e.clientY, t: Date.now(), id: a.id }; const l = this.pushed;
+    if (l && at.t - l.t < 380 && Math.hypot(at.x - l.x, at.y - l.y) < 40 && !(a.quiet && a.id === l.id)) return;
+    this.pushed = at; this.act(a);
   }
   async act(a) {
     if (this.pending) return;

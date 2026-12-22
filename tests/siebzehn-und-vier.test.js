@@ -314,7 +314,7 @@ test('Ergebnis: Punkte sind der Gewinn der Runde, Guthaben gehen in die nächste
   let coins = null;
   while (!table.roundOver) { if (table.auto()) table.runAuto(); else { const s = table.turns()[0]; table.act(s, rng.pick(ids(table, s))); } }
   const r = table.result; const top = Math.max(...r.points);
-  assert.deepEqual(r.winners, top > 0 ? r.points.map((_, i) => i).filter((i) => r.points[i] === top) : []);
+  assert.deepEqual(r.winners, r.points.map((_, i) => i).filter((i) => r.points[i] > 0));
   assert.ok(r.title.de && r.title.en && r.lines.every((l) => l.label.de && l.label.en));
   coins = table.state.coins.slice();
   table.nextRound();

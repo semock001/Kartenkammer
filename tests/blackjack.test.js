@@ -467,7 +467,7 @@ test('Allein: gewonnen ist, wer am Ende mehr hat; kein Wort über Gegner', () =>
   assert.ok(up > 10 && down > 10);
 });
 
-test('Mehrere Spieler: Vorn liegt, wer am meisten gewonnen hat; verlieren alle, gewinnt niemand', () => {
+test('Mehrere Spieler: Vorn liegt, wer am meisten gewonnen hat; wer im Plus ist, hat gewonnen', () => {
   const rng = makeRng(4); let none = 0;
   for (let n = 0; n < 40; n++) {
     const table = newTable(2 + (n % 6), {}, { seed: 300 + n });
@@ -475,7 +475,7 @@ test('Mehrere Spieler: Vorn liegt, wer am meisten gewonnen hat; verlieren alle, 
     play(table, randomly(rng), (t) => { if (t.state.phase === 'geben') hands += 1; });
     const r = table.result; const top = Math.max(...r.points);
     assert.equal(hands, 5);
-    assert.deepEqual(r.winners, top > 0 ? r.points.map((_, i) => i).filter((i) => r.points[i] === top) : []);
+    assert.deepEqual(r.winners, r.points.map((_, i) => i).filter((i) => r.points[i] > 0));
     if (top <= 0) none += 1;
     assert.ok(r.title.de && r.title.en && r.lines.every((l) => l.label.de && l.label.en));
     assert.equal(kit.sum(r.points) + table.state.bank, 0, 'was die Spieler verlieren, gewinnt die Bank');

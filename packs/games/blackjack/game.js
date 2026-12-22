@@ -167,7 +167,7 @@ export default (kit) => {
         settle(state, s, h, h.bet * back);
       }
       for (const h of list) state.tally[s][h.won > 0 ? 0 : h.won < 0 ? 1 : 2] += 1;
-      if (open.length) { const n = kit.sum(open, (h) => h.won); ctx.emit({ type: 'bonus', seat: s, text: n ? signed(n) : { de: 'Einsatz zurück', en: 'Stake back' } }); }
+      if (open.length) { const n = kit.sum(open, (h) => h.won) + (state.safe[s] ? (jack ? 2 : -1) * state.safe[s] : 0); ctx.emit({ type: 'bonus', seat: s, text: n ? signed(n) : { de: 'Einsatz zurück', en: 'Stake back' } }); }
     });
     if (state.blatt < state.blaetter) openBets(state, ctx);
     else { state.phase = 'fertig'; state.turn = null; state.wait = state.coins.map((_, i) => i); }
@@ -280,6 +280,8 @@ export default (kit) => {
     if (phase !== 'spiel' || seat !== state.turn) return null;
 
     const hand = state.hands[seat][state.at]; const { sum, soft } = count(hand.cards); const up = worth(state.house[0]); const acts = moves(state, seat);
+    if (acts.includes('teilen') && sum === 20) return { de: 'Teilen dürftest du, aber 20 schlägt fast alles. Bleib lieber stehen.', en: 'You could split, but 20 beats almost everything. Better to stand.' };
+    if (acts.includes('teilen') && sum === 10) return { de: 'Zwei Fünfen zu teilen lohnt nicht. Mit 10 ziehst oder verdoppelst du besser.', en: 'Splitting fives is a bad idea. With 10 you had better hit or double.' };
     if (acts.includes('teilen') && !(soft && sum !== 12)) return { de: 'Gleicher Wert: Du darfst teilen. Das gibt zwei Blätter, jedes mit eigenem Einsatz.', en: 'Equal value: you may split. That makes two hands, each with its own stake.' };
     if (soft) return { de: 'Dein Ass zählt 1 oder 11. Mit der nächsten Karte kannst du dich nicht überkaufen.', en: 'Your ace counts 1 or 11. The next card cannot bust you.' };
     if (sum <= 11) return sum >= 9 && acts.includes('doppeln') ? { de: 'Verdoppeln heißt: doppelter Einsatz und genau eine Karte. Überkaufen geht hier nicht.', en: 'Doubling means twice the stake and exactly one more card. You cannot go bust here.' } : { de: `Mit ${sum} kann dir keine Karte schaden. Zieh ruhig noch eine.`, en: `With ${sum} no card can hurt you. Go ahead and draw.` };
@@ -315,10 +317,10 @@ export default (kit) => {
       ...(two && state.aufgeben && list.length === 1 ? ['aufgeben'] : [])];
   }
   const LABEL = {
-    karte: { label: { de: 'Karte', en: 'Hit' }, tone: 'blue', pace: 1.3 },
-    stehen: { label: { de: 'Stehen', en: 'Stand' }, tone: 'gold', pace: 1.2 },
-    doppeln: { label: { de: 'Verdoppeln', en: 'Double' }, tone: 'green', pace: 1.6 },
-    teilen: { label: { de: 'Teilen', en: 'Split' }, tone: 'green', pace: 1.6 },
+    karte: { label: { de: 'Karte', en: 'Hit' }, tone: 'green', pace: 1.3 },
+    stehen: { label: { de: 'Stehen', en: 'Stand' }, tone: 'red', pace: 1.2 },
+    doppeln: { label: { de: 'Verdoppeln', en: 'Double' }, tone: 'blue', pace: 1.6 },
+    teilen: { label: { de: 'Teilen', en: 'Split' }, tone: 'blue', pace: 1.6 },
     aufgeben: { label: { de: 'Aufgeben', en: 'Surrender' }, tone: 'muted', quiet: true, pace: 1.4 },
   };
 
@@ -429,8 +431,9 @@ export default (kit) => {
     result(state) {
       if (state.phase !== 'end') return null;
       const points = state.coins.map((c, i) => c - state.debt[i] - state.base[i]); const n = points.length;
-      const top = Math.max(...points); const winners = top > 0 ? points.map((_, i) => i).filter((i) => points[i] === top) : [];
-      const names = winners.map((s) => `{s${s}}`).join(', '); const lost = coins(-top);
+      const top = Math.max(...points); const best = top > 0 ? points.map((_, i) => i).filter((i) => points[i] === top) : [];
+      const winners = points.map((_, i) => i).filter((i) => points[i] > 0);   // jeder spielt nur gegen die Bank: Wer im Plus ist, hat gewonnen
+      const names = best.map((s) => `{s${s}}`).join(', '); const lost = coins(-top);
       const title = n === 1
         ? top > 0 ? { de: `${coins(top).de} mehr als vorher`, en: `${coins(top).en} more than before` } : top < 0 ? { de: `Diesmal ${lost.de} weniger`, en: `${lost.en} down this time` } : { de: 'Genau auf null', en: 'Exactly even' }
         : winners.length ? { de: `${names} vorn mit +${top}`, en: `${names} ahead with +${top}` } : top < 0 ? { de: 'Die Bank gewinnt gegen alle', en: 'The dealer beats everyone' } : { de: 'Niemand hat etwas gewonnen', en: 'Nobody won anything' };
@@ -441,8 +444,8 @@ export default (kit) => {
       if (n > 1) lines.push({ label: { de: 'Ergebnis der Bank', en: 'Dealer’s result' }, value: signed(state.bank) });
       state.debt.forEach((d, i) => { if (d > state.lent[i]) lines.push({ label: n === 1 ? { de: 'Nachschub, zählt als Minus', en: 'Top-up, counts as a loss' } : { de: `{s${i}}: Nachschub, zählt als Minus`, en: `{s${i}}: top-up, counts as a loss` }, value: `−${d - state.lent[i]}` }); });
       return {
-        points, winners, title, lines,
-        ...(n === 1 ? { total: signed(top), totalSeat: 0 } : winners.length === 1 ? { total: `+${top}`, totalSeat: winners[0] } : {}),
+        points, winners, aside: points.map((_, i) => i).filter((i) => points[i] === 0), title, lines,
+        ...(n === 1 ? { total: signed(top), totalSeat: 0 } : best.length === 1 ? { total: `+${top}`, totalSeat: best[0] } : {}),
         carry: { coins: state.coins.slice(), debt: state.debt.slice(), last: state.last.slice(), out: [...state.out, ...state.house, ...state.hands.flat().flatMap((h) => h.cards)].sort() },
       };
     },

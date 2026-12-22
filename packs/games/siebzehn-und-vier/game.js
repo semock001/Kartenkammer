@@ -338,18 +338,19 @@ export default (kit) => {
     result(state) {
       if (state.phase !== 'end') return null;
       const points = state.coins.map((c, i) => c - state.debt[i] - state.base[i]);
-      const top = Math.max(...points); const winners = top > 0 ? points.map((_, i) => i).filter((i) => points[i] === top) : [];
-      const names = winners.map((s) => `{s${s}}`).join(', ');
+      const top = Math.max(...points); const best = top > 0 ? points.map((_, i) => i).filter((i) => points[i] === top) : [];
+      const winners = points.map((_, i) => i).filter((i) => points[i] > 0);   // wer im Plus ist, hat gewonnen
+      const names = best.map((s) => `{s${s}}`).join(', ');
       const lines = [{ label: { de: 'Gespielte Blätter', en: 'Hands played' }, value: String(state.blaetter) }];
       if (state.best.seat !== null) lines.push({ label: { de: `Bestes Blatt: {s${state.best.seat}}`, en: `Best hand: {s${state.best.seat}}` }, value: `+${state.best.n}` });
       if (state.exact) lines.push({ label: { de: 'Genau 21 getroffen', en: 'Hit exactly 21' }, value: `${state.exact}×` });
       if (state.fires) lines.push({ label: { de: 'Feuer mit zwei Assen', en: 'Fire with two aces' }, value: `${state.fires}×` });
       state.debt.forEach((d, i) => { if (d > state.lent[i]) lines.push({ label: { de: `Nachschub für {s${i}}, zählt als Minus`, en: `Top-up for {s${i}}, counts as a loss` }, value: `−${d - state.lent[i]}` }); });
       return {
-        points, winners,
+        points, winners, aside: points.map((_, i) => i).filter((i) => points[i] === 0),
         title: winners.length ? { de: `${names} vorn mit +${top}`, en: `${names} ahead with +${top}` } : { de: 'Alle gleichauf', en: 'All square' },
         lines,
-        ...(winners.length === 1 ? { total: `+${top}`, totalSeat: winners[0] } : {}),
+        ...(best.length === 1 ? { total: `+${top}`, totalSeat: best[0] } : {}),
         carry: { coins: state.coins.slice(), debt: state.debt.slice() },
         nextDealer: state.next,
       };

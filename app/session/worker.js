@@ -2,7 +2,7 @@
  * Spielt eine lokale Partie im Hintergrund. Ohne eigene Importe, damit dieselbe
  * Datei auch in der abgeschotteten Umgebung für fremde Pakete läuft.
  */
-let rt; let game; let manifest; let runner; let me = 0;
+let rt; let game; let manifest; let runner; let me = 0; let tipped = null;
 const brains = {};
 
 const send = (msg) => self.postMessage(msg);
@@ -43,7 +43,9 @@ const handlers = {
   hint() {
     const table = runner.table; const legal = table.auto() ? [] : table.legal(me);
     if (!legal.length || !table.turns().includes(me)) return send({ t: 'hint', action: null });
-    const action = rt.think(table, me, brains.house || rt.fallbackBrain, 3);
+    const now = JSON.stringify([table.state, legal.map((a) => a.id)]);   // gleiche Lage, gleicher Tipp
+    if (!tipped || tipped.now !== now) tipped = { now, action: rt.think(table, me, brains.house || rt.fallbackBrain, 3) };
+    const { action } = tipped;
     let why = null;
     try { why = game.explain?.(rt.clone(table.state), me, action) || null; } catch (e) { send({ t: 'warn', text: `explain(): ${e.message}` }); }
     return send({ t: 'hint', action, why });

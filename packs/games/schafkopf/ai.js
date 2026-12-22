@@ -697,9 +697,10 @@ export default (kit) => {
     // Gewohnheiten beim Ausspielen: Was sie an Wissen bringen, sieht die Vorausrechnung nicht.
     const habit = (o) => {
       if (tn > 0 || kind === 'ramsch') return 0;
-      if (grp[o.i] === TRUMP) return side[me] === 1 ? BELIEF.draw : -BELIEF.keep;
-      return side[me] === -1 && grp[o.i] === called && !searched ? BELIEF.search : 0;
+      if (grp[o.i] === TRUMP) return firm * (side[me] === 1 ? BELIEF.draw : -BELIEF.keep);
+      return side[me] === -1 && grp[o.i] === called && !searched ? firm * BELIEF.search : 0;
     };
+    for (const o of list) o.habit = habit(o);   // jetzt, denn das Durchspielen unten verändert tn und searched
     const exact = left <= exactFrom && kind !== 'ramsch';
     const cut = Math.max(16, worlds.length >> 2);
     for (let k = 0; k < worlds.length; k++) {
@@ -726,7 +727,7 @@ export default (kit) => {
       }
       if ((k & 7) === 7 && now() > until) break;
     }
-    const score = (o) => o.sum / o.w + unit * (BELIEF.prior * o.hint + habit(o) - (calm.has(o) ? 0 : exact ? BELIEF.calm / 3 : BELIEF.calm));
+    const score = (o) => o.sum / o.w + unit * (BELIEF.prior * o.hint + o.habit - (calm.has(o) ? 0 : exact ? BELIEF.calm / 3 : BELIEF.calm));
     return list.sort((a, b) => score(b) - score(a));
   }
 
@@ -763,12 +764,13 @@ export default (kit) => {
   /**
    * tries, keep: gezogene und behaltene Verteilungen · ms: Zeitgrenze · deals: Verteilungen beim Ansagen ·
    * exact: ab so vielen offenen Karten genau rechnen · ruf, alone: so viele Punkte muss ein Spiel erwarten lassen ·
-   * stoss: nötige Siegchance für Stoß und Re
+   * stoss: nötige Siegchance für Stoß und Re · firm: wie stark die Gewohnheiten beim Ausspielen zählen
    */
+  let firm = 1;
   const SKILL = {
     1: { ms: 40, deals: 12, ruf: 0.1, alone: 4 },
-    2: { ms: 120, tries: 10, keep: 10, exact: 8, deals: 30, ruf: 0.1, alone: 2.5, stoss: 0.8 },
-    3: { ms: 300, tries: 900, keep: 260, exact: 16, deals: 260, ruf: 0, alone: 0.5, stoss: 0.62 },
+    2: { ms: 120, tries: 10, keep: 10, exact: 8, deals: 30, ruf: 0.1, alone: 2.5, stoss: 0.8, firm: 2 },
+    3: { ms: 300, tries: 900, keep: 260, exact: 16, deals: 260, ruf: 0, alone: 0.5, stoss: 0.62, firm: 0.7 },
   };
 
   /** Beste Ansage für den Sitz, oder null für „weiter“. */
@@ -800,7 +802,7 @@ export default (kit) => {
 
   return {
     choose({ view, legal, seat: me, level, rng, sample }) {
-      const skill = SKILL[level] || SKILL[2];
+      const skill = SKILL[level] || SKILL[2]; firm = skill.firm || 1;
       const until = now() + skill.ms;
       const can = (id) => legal.some((a) => a.id === id);
 

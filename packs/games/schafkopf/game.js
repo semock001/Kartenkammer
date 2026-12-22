@@ -177,7 +177,7 @@ export default (kit) => {
     if (p !== null) return SEATS.map((s) => s === g.seat || s === p);
     return SEATS.map((s) => (s === g.seat ? true : s === state.stoss ? false : null));
   }
-  const pair = (state, side) => SEATS.filter((s) => isDeclarer(state, s) === side).map((s) => `{s${s}}`).join(', ');
+  const pair = (state, side) => SEATS.filter((s) => isDeclarer(state, s) === side).sort((a, b) => (b === state.game.seat) - (a === state.game.seat)).map((s) => `{s${s}}`).join(', ');
 
   /* ---------------------------------------------------------------- */
   /* Stoß und Re                                                       */
@@ -374,11 +374,14 @@ export default (kit) => {
       if (state.muss !== null) return callable(hand).length ? { de: 'Beim Muss-Spiel genügen dir und deinem Mitspieler schon 60 Augen.', en: 'In a forced game you and your partner need only 60 points.' } : { de: 'Du kannst kein Ass rufen. Deshalb musst du allein spielen.', en: 'There is no ace you can call, so you must play alone.' };
       if (state.choosing) {
         if (state.tout) return { de: 'Tout heißt: Du willst jeden einzelnen Stich machen. Das zählt doppelt.', en: 'Tout means you intend to win every single trick. It counts double.' };
+        const none = callable(hand).length ? null : CALLABLE.every((s) => hand.includes(`${s}A.0`)) ? { de: 'Du hast alle drei Asse selbst', en: 'You hold all three aces yourself' } : { de: 'Zu keinem fremden Ass hast du eine passende Karte', en: 'You have no matching card for any ace you could call' };
+        if (none && least(state) === 1) return { de: `${none.de}, deshalb geht kein Rufspiel. Allein spielen kannst du aber.`, en: `${none.en}, so there is no Rufspiel. You can still play alone.` };
+        if (state.opt.geier && least(state) > 1) return { de: 'Im Wenz sind nur die vier Buben Trumpf, im Geier nur die vier Damen. Im Solo kommt eine ganze Farbe dazu.', en: 'In a Wenz only the four jacks are trumps, in a Geier only the four queens. A solo adds a whole suit.' };
         return least(state) === 1 ? { de: 'Beim Rufspiel wird der Besitzer des gerufenen Asses dein Mitspieler. Wenz und Solo spielst du allein gegen drei.', en: 'In a Rufspiel the holder of the called ace becomes your partner. Wenz and solo are you alone against three.' } : { de: 'Im Wenz sind nur die vier Buben Trumpf. Im Solo sind es Damen, Buben und eine Farbe deiner Wahl.', en: 'In a Wenz only the four jacks are trumps. In a solo it is queens, jacks and a suit of your choice.' };
       }
       const n = hand.filter((c) => trumpPower(c, 'H') >= 0).length;
       if (least(state) > 1) return { de: 'Schon jemand spielt. Du kommst nur mit einem höheren Spiel dran: Wenz, Solo oder Tout.', en: 'Someone is already playing. You need a higher game: Wenz, solo or Tout.' };
-      return { de: `Trumpf sind Damen, Buben und Herz. Du hast ${n}. Ab fünf lohnt sich ein Rufspiel, am besten sind hohe Damen dabei.`, en: `Trumps are queens, jacks and hearts. You hold ${n}. With five or more a Rufspiel is worth a try, ideally with high queens.` };
+      return { de: `Trumpf sind Damen, Buben und Herz. Du hast ${n}. Ab ${state.size === 6 ? 'vier' : 'fünf'} lohnt sich ein Rufspiel, am besten sind hohe Damen dabei.`, en: `Trumps are queens, jacks and hearts. You hold ${n}. With ${state.size === 6 ? 'four' : 'five'} or more a Rufspiel is worth a try, ideally with high queens.` };
     }
     if (phase !== 'play') return null;
     const { suit: called } = game;
@@ -387,6 +390,11 @@ export default (kit) => {
     if (game.type === 'ramsch') return trick.length ? { de: 'Wirf hohe Karten in Stiche, die ein anderer bekommt. Wer die meisten Augen hat, verliert.', en: 'Throw high cards into tricks that someone else wins. Whoever has the most points loses.' } : { de: 'Im Ramsch willst du keine Augen. Spiel kleine Karten aus.', en: 'In Ramsch you do not want points. Lead low cards.' };
     if (!trick.length) {
       if (ace && hand.includes(ace) && !searched(state) && hand.filter((c) => group(c, m) === called).length >= runNeeds(state)) return { de: 'Du darfst davonlaufen: Spiel eine kleine Karte der Ruffarbe, dann muss dein Ass nicht fallen.', en: 'You may run away: lead a low card of the called suit and your ace need not fall.' };
+      const own = hand.filter((c) => trumpPower(c, m) >= 0).length;
+      const out = kit.sum(state.hands, (h) => h.filter((c) => trumpPower(c, m) >= 0).length) + state.log.filter((x) => trumpPower(x.card, m) >= 0).length;   // so viele Trümpfe gibt es
+      const gone = own + state.log.filter((x) => trumpPower(x.card, m) >= 0).length === out;
+      if (gone) return { de: 'Die anderen haben keinen Trumpf mehr. Jetzt gewinnen deine hohen Karten jeden Stich ihrer Farbe.', en: 'The others have no trumps left. Your high cards now win every trick in their suit.' };
+      if (mine && !own) return { de: 'Trumpf hast du keinen mehr. Spiel deine Asse und langen Farben.', en: 'You are out of trumps. Lead your aces and long suits.' };
       if (mine) return { de: 'Als Spielerpartei ziehst du Trumpf. So nimmst du den Gegnern das Stechen.', en: 'On the declaring side you draw trumps, so the opponents cannot ruff.' };
       if (ace && !searched(state)) return { de: 'Als Gegenspieler suchst du das Ruf-Ass: Spiel die Ruffarbe an, dann muss es fallen.', en: 'As an opponent you search for the called ace: lead that suit and it has to appear.' };
       return { de: 'Als Gegenspieler spielst du lieber Farben als Trumpf an. Asse bringen früh sichere Augen.', en: 'As an opponent lead plain suits rather than trumps. Aces bring safe points early.' };
@@ -420,6 +428,7 @@ export default (kit) => {
     const isT = trumpPower(card, m) >= 0;
     if (game.type === 'ramsch') {
       const after = trickWinner(state, trick.concat({ seat, card }));
+      if (!trick.length && (isT || eyes(card) >= 4)) return state.log.length < 12 ? { de: 'früh liegen meist noch wenige Augen im Stich', en: 'early on a trick rarely holds many points' } : { de: 'die übrigen Karten sind noch gefährlicher', en: 'your other cards are even riskier' };
       if (!trick.length) return { de: 'damit holst du dir wahrscheinlich keinen Stich', en: 'this is unlikely to win you a trick' };
       return after === seat ? { de: 'der Stich ist hier nicht teuer', en: 'this trick costs you little' } : eyes(card) >= 10 ? { de: 'so wirst du Augen los', en: 'this gets rid of points' } : { de: 'den Stich überlässt du anderen', en: 'you leave this trick to others' };
     }
@@ -539,14 +548,14 @@ export default (kit) => {
           ];
         }
         const out = [];
-        const calling = { de: 'Rufspiel: Welches Ass rufst du?', en: 'Rufspiel: which ace do you call?' };
+        const calling = { de: 'Rufspiel auf das Ass von', en: 'Rufspiel, calling the ace of' };
         // Knöpfe ohne Überschrift stehen zuletzt. Mehr Überschriften passen im flachen Querformat nicht.
         const rest = [];
         for (const id of list) {
           const g = parse(id);
           if (g.tout !== state.tout) continue;
           if (g.type === 'ruf') out.push({ id, label: SUIT_NAMES[g.suit], icon: g.suit, group: calling });
-          else if (g.type === 'solo') out.push({ id, label: SUIT_NAMES[g.suit], icon: g.suit, group: { de: 'Solo: Was ist Trumpf?', en: 'Solo: what is trumps?' } });
+          else if (g.type === 'solo') out.push({ id, label: SUIT_NAMES[g.suit], icon: g.suit, group: { de: 'Solo mit Trumpf', en: 'Solo with trumps' } });
           else rest.push({ id, label: gameName(g), tone: 'blue' });
         }
         if (state.muss === null) {

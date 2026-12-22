@@ -32,7 +32,7 @@ Komm näher an **21** heran als die Bank, aber nicht darüber.
 
 ## Merkhilfe
 
-- Zeigt die Bank 2 bis 6, bleib ab 12 stehen. Sie überkauft sich dann oft.
+- Zeigt die Bank 2 bis 6, bleib ab 12 stehen. Sie überkauft sich dann oft. Nur mit 12 gegen 2 oder 3 zieh noch eine.
 - Zeigt sie 7 oder mehr, zieh, bis du 17 hast.
 - Zählt dein Ass 11, zieh mindestens bis 18.
 - Verdopple mit 10 oder 11, wenn die Bank weniger zeigt.
