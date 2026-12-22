@@ -262,6 +262,13 @@ ctx.emit({ type: 'flip' });                                                    /
 ctx.emit({ type: 'cheer', faces: ['CK', 'HK'] });                              // Patience gewonnen: Karten springen vom Brett
 ```
 
+**Eigene Töne:** `say` und `bonus` klingen mit `sound` anders, z. B. `{ type: 'say', seat, sound: 'knock', text: { de: 'Ich klopfe!', en: 'I knock!' } }`. Nur ein Ton ohne Blase geht mit `{ type: 'sound', name: 'pass' }`. Es gibt:
+
+- Ansagen: `knock` (Klopfen), `slide` (Schieben), `pass`, `bid` (Reizen), `announce` (Ansage), `double` (Kontra), `redouble` (Re), `pair` (Paar), `close` (Zudrehen), `swap` (Tauschen), `last` (letzte Karte), `done` (fertig), `fire` (Feuer), `lie` (gelogen), `truth` (stimmt), `bust` (überkauft), `stake` (Einsatz)
+- Karten: `card`, `draw`, `take`, `meld`, `home`, `sweep`, `undo`, `deal`, `flip`, `trick`, `big`. Ziehen, Legen, Auslegen und Ablegen klingen von selbst, sobald sich Karten bewegen.
+
+Anhören kannst du alle in den Einstellungen unter „Töne anhören“. Unbekannte Namen werden überhört.
+
 ### 3.7 Ergebnis
 
 ```js

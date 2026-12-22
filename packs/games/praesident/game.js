@@ -73,11 +73,11 @@ export default (kit) => {
     const bang = n === 4 && state.vier !== 'normal';
     if (!hand.length) {
       state.order.push(seat); const place = state.order.length - 1; const t = title(place, state.hands.length);
-      ctx.emit({ type: 'say', seat, text: place === 0 ? { de: 'Fertig! Ich bin Präsident', en: 'Done! I am President' } : { de: `Fertig! ${t.de}`, en: `Done! ${t.en}` } });
+      ctx.emit({ type: 'say', sound: 'done', seat, text: place === 0 ? { de: 'Fertig! Ich bin Präsident', en: 'Done! I am President' } : { de: `Fertig! ${t.de}`, en: `Done! ${t.en}` } });
       ctx.emit({ type: 'bonus', seat, text: `+${state.hands.length - 1 - place}` });
-    } else if (bang) ctx.emit({ type: 'say', seat, text: { de: `${many(4, r).de}!`, en: `${many(4, r).en}!` } });
-    else if (hand.length === 1) ctx.emit({ type: 'say', seat, text: { de: 'Letzte Karte!', en: 'Last card!' } });
-    if (bang && state.vier === 'revolution') { state.umgedreht = !state.umgedreht; ctx.emit({ type: 'bonus', seat, text: { de: 'Revolution!', en: 'Revolution!' } }); }
+    } else if (bang) ctx.emit({ type: 'say', sound: 'double', seat, text: { de: `${many(4, r).de}!`, en: `${many(4, r).en}!` } });
+    else if (hand.length === 1) ctx.emit({ type: 'say', sound: 'last', seat, text: { de: 'Letzte Karte!', en: 'Last card!' } });
+    if (bang && state.vier === 'revolution') { state.umgedreht = !state.umgedreht; ctx.emit({ type: 'bonus', sound: 'fire', seat, text: { de: 'Revolution!', en: 'Revolution!' } }); }
     const rest = inside(state);
     if (rest.length === 1) { state.order.push(rest[0]); state.phase = 'ende'; state.turn = null; return; }
     if (bang && state.vier === 'raeumen') { state.phase = 'raeumen'; state.turn = null; return; }
@@ -195,8 +195,8 @@ export default (kit) => {
         state.hands[seat] = state.hands[seat].filter((c) => !back.includes(c)); state.hands[t.von] = sorted([...state.hands[t.von], ...back]); state.neu[t.von] = back.slice(); state.neu[seat] = [];
         for (const c of back) { delete state.known[t.von][c]; state.known[seat][c] = t.von; }
         if (state.tausch.every((x) => x.fertig)) start(state);
-      } else if (verb === 'weg') lead(state, nextLead(state));
-      else if (verb === 'passen') { state.passed[state.turn] = true; advance(state); } else put(state, seat, pickCards(state.hands[seat], card, +n), ctx);
+      } else if (verb === 'weg') { lead(state, nextLead(state)); ctx.emit({ type: 'sound', name: 'sweep' }); }
+      else if (verb === 'passen') { state.passed[state.turn] = true; advance(state); ctx.emit({ type: 'sound', name: 'pass' }); } else put(state, seat, pickCards(state.hands[seat], card, +n), ctx);
     },
 
     explain(state, seat, id) {

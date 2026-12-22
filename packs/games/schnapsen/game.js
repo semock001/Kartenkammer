@@ -85,7 +85,7 @@ export default (kit) => {
     ctx.emit({ type: 'trick', seat: winner, value: gain });
     const out = !state.hands[0].length && !state.hands[1].length;
     if (out && !state.closed && state.rules.last) { state.eyes[winner] += state.rules.last; ctx.emit({ type: 'bonus', seat: winner, text: { de: `Letzter Stich +${state.rules.last}`, en: `Last trick +${state.rules.last}` } }); }
-    if (!state.self && points(state, winner) >= GOAL) { finish(state, winner, 'genug'); ctx.emit({ type: 'say', seat: winner, text: { de: 'Danke, genug!', en: 'That is enough!' } }); return; }
+    if (!state.self && points(state, winner) >= GOAL) { finish(state, winner, 'genug'); ctx.emit({ type: 'say', seat: winner, sound: 'done', text: { de: 'Danke, genug!', en: 'That is enough!' } }); return; }
     if (out && state.self && points(state, winner) >= GOAL) { finish(state, winner, 'genug'); return; }   // nach dem letzten Stich wird nachgezählt
     if (out) { playedOut(state, winner); return; }
     if (!strict(state)) state.phase = 'ziehen';
@@ -178,15 +178,15 @@ export default (kit) => {
       if (verb === 'ziehen') { draw(state, ctx); return; }
       if (verb === 'tauschen') {
         const mine = `${state.trump}${state.rules.low}.0`; take(state, seat, mine); state.hands[seat].push(state.up); state.known[seat].push(state.up); state.talon[0] = mine; state.fresh[seat] = state.up; state.up = mine;
-        ctx.emit({ type: 'say', seat, text: state.rules.words.swapSay }); ctx.emit({ type: 'flip' }); return;
+        ctx.emit({ type: 'say', sound: 'swap', seat, text: state.rules.words.swapSay }); ctx.emit({ type: 'flip' }); return;
       }
       if (verb === 'zu') {
         state.closed = { seat, tricks: state.tricks.slice(), points: [points(state, 0), points(state, 1)], now: true };
-        ctx.emit({ type: 'say', seat, text: state.rules.words.shutSay }); ctx.emit({ type: 'flip' }); return;
+        ctx.emit({ type: 'say', sound: 'close', seat, text: state.rules.words.shutSay }); ctx.emit({ type: 'flip' }); return;
       }
       if (verb === 'weiter') { state.phase = 'play'; state.turn = 1 - seat; return; }
       if (verb === 'melden') {
-        if (points(state, seat) >= GOAL) { ctx.emit({ type: 'say', seat, text: { de: 'Danke, genug!', en: 'That is enough!' } }); finish(state, seat, 'genug'); } else { ctx.emit({ type: 'say', seat, text: { de: 'Oh, verzählt …', en: 'Oh, I miscounted …' } }); finish(state, 1 - seat, 'falsch'); }
+        if (points(state, seat) >= GOAL) { ctx.emit({ type: 'say', seat, sound: 'done', text: { de: 'Danke, genug!', en: 'That is enough!' } }); finish(state, seat, 'genug'); } else { ctx.emit({ type: 'say', seat, sound: 'bust', text: { de: 'Oh, verzählt …', en: 'Oh, I miscounted …' } }); finish(state, 1 - seat, 'falsch'); }
         return;
       }
       const value = pairValue(state, seat, card); const other = partner(card);
@@ -194,7 +194,7 @@ export default (kit) => {
       take(state, seat, card); state.trick.push({ seat, card }); state.fresh[seat] = null; if (state.closed) state.closed.now = false;
       if (value) {
         state.bonus[seat] += value; state.said.push({ seat, suit: suit(card), value }); if (!state.known[seat].includes(other)) state.known[seat].push(other);
-        ctx.emit({ type: 'say', seat, text: { de: `${value} in ${suitWord(suit(card)).de}!`, en: `${value} in ${suitWord(suit(card)).en.toLowerCase()}!` } });
+        ctx.emit({ type: 'say', sound: 'pair', seat, text: { de: `${value} in ${suitWord(suit(card)).de}!`, en: `${value} in ${suitWord(suit(card)).en.toLowerCase()}!` } });
         if (state.self) { state.phase = 'paar'; return; }
         if (points(state, seat) >= GOAL) { finish(state, seat, 'genug'); return; }
       }
@@ -256,7 +256,7 @@ export default (kit) => {
       const lines = [0, 1].map((s) => ({ label: `{s${s}}`, value: { de: `${points(state, s)} Augen`, en: `${points(state, s)} points` } }));
       if (winner !== null) {
         const lost = closed && winner !== closed.seat; const at = closed && rules.fixed && !lost ? { de: ' beim Zudrehen', en: ' when the stock was closed' } : { de: '', en: '' };
-        const reason = why === 'falsch' ? { de: 'Falsch gemeldet', en: 'Wrong call' } : lost ? (pay === 3 ? { de: `Nach dem ${rules.words.shut.de} verloren, der andere war noch ohne Stich`, en: 'Lost after closing, the other side had no trick yet' } : { de: `Nach dem ${rules.words.shut.de} verloren`, en: 'Lost after closing' })
+        const reason = why === 'falsch' ? { de: 'Falsch gemeldet', en: 'Wrong call' } : lost ? { de: `${l} hatte ${rules.words.isShut.de}${pay === 3 ? ', bevor der andere einen Stich hatte' : ''}`, en: `${l} had closed${pay === 3 ? ' before the other side had a trick' : ''}` }
           : pay === 3 ? { de: `Gegner ohne Stich${at.de}`, en: `Opponent without a trick${at.en}` } : pay === 2 ? { de: `Gegner unter 33${at.de}`, en: `Opponent below 33${at.en}` } : { de: 'Einfacher Sieg', en: 'Plain win' };
         lines.push({ label: reason, value: { de: `+${pay} ${pay === 1 ? 'Punkt' : 'Punkte'}`, en: `+${pay} ${pay === 1 ? 'point' : 'points'}` } });
       }

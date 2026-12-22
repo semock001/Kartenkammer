@@ -1,5 +1,6 @@
 /* Online-Partie. Gleiche Schnittstelle wie LocalSession. */
 import { Emitter } from '../dom.js';
+import { settings } from '../store.js';
 import * as packs from '../packs.js';
 
 export class RemoteSession extends Emitter {
@@ -21,12 +22,12 @@ export class RemoteSession extends Emitter {
     ];
   }
   #seats() { this.seats = this.lobby.seats; }
-  async start() { if (this.last) this.emit('game', this.last); }
+  async start() { this.setPace(settings.pace); if (this.last) this.emit('game', this.last); }
   act(action) { this.backend.act(this.seq, action); }
   next() { this.backend.ready(); }
   back() { this.backend.ready(); }   // „Ich bin wieder da“: nimmt der KI den Platz wieder ab
   hint() {}
-  setPace() {}
+  setPace(value) { this.backend.pace?.(value); }   // wirkt nur, wenn man allein gegen KI spielt
   chat(data) { return this.backend.chat(data); }
   leave() { this.off.forEach((f) => f()); this.clear(); this.backend.leaveLobby(); }
   detach() { this.off.forEach((f) => f()); this.clear(); }

@@ -5,12 +5,12 @@
 import { h, fill, add } from '../dom.js';
 import { tr, tx, num, signed } from '../i18n.js';
 import { settings, setSetting, stats, purse, events as storeEvents } from '../store.js';
-import { play, buzz } from '../audio.js';
+import { play, buzz, hasSound } from '../audio.js';
 import { theme } from '../backdrop.js';
 import * as packs from '../packs.js';
 import { seatNames } from '../../core/runtime.js';
 import { layer } from '../nav.js';
-import { btn, suitIcon, suitText, deckWords, sheet, confirmSheet, toast, currency, closeSheets, errorText } from './common.js';
+import { btn, suitIcon, suitText, deckWords, sheet, confirmSheet, toast, currency, closeSheets, errorText, paceField } from './common.js';
 import { openRules } from './book.js';
 import { openSettings } from './settings.js';
 import { chatPanel } from './chat.js';
@@ -23,7 +23,7 @@ export class TableView {
   constructor(app, session) {
     this.app = app; this.session = session; this.game = session.pack; this.manifest = session.pack.manifest; packs.forGame(this.manifest);
     this.cards = new Map(); this.byCard = new Map(); this.view = null; this.selected = null; this.tipCard = null; this.timers = new Set(); this.quiet = 0; this.recorded = false; this.muted = app.muted; this.names = [];
-    this.#build();
+    this.#build(); this.speed();
     this.off = [
       session.on('game', (m) => this.update(m)),
       session.on('hint', (m) => this.showHint(m)),
@@ -34,7 +34,7 @@ export class TableView {
       session.on('left', (m) => { this.exit(false); toast(m.reason === 'gone' ? tr('Der Server wurde neu gestartet. Diese Partie gibt es leider nicht mehr.', 'The server was restarted. Unfortunately this game no longer exists.') : m.reason === 'kicked' ? tr('Der Gastgeber hat dich aus der Runde genommen.', 'The host removed you from the table.') : tr('Die Runde wurde geschlossen.', 'The table was closed.')); }),
       session.on('chat', (m) => this.gotChat(m)),
       session.on('status', () => this.banner()),
-      storeEvents.on('settings', (k) => { if (['cards', 'lang', 'coins', 'hints'].includes(k)) this.restyle(); if (k === 'pace') session.setPace(settings.pace); }),
+      storeEvents.on('settings', (k) => { if (['cards', 'lang', 'coins', 'hints'].includes(k)) this.restyle(); if (k === 'pace') { this.speed(); session.setPace(settings.pace); } }),
     ];
     this.ro = new ResizeObserver(() => { const shape = `${this.felt.clientWidth > this.felt.clientHeight * 1.05}${Math.round(this.felt.clientHeight / 40)}`; if (this.press?.drag) this.cancel(); if (this.view && this.shape && shape !== this.shape) { this.drawInfo(); this.drawDock(this.tipNote); } this.shape = shape; this.layout(); }); this.ro.observe(this.felt);
     this.keys = (e) => this.onKey(e); addEventListener('keydown', this.keys);
@@ -57,6 +57,8 @@ export class TableView {
   /** Wer gibt? Ein Spiel kann das mit view.dealer selbst sagen (null: Schild weglassen). */
   dealer() { const d = this.view.dealer; return d === undefined ? this.view.table.dealer : d; }
 
+  /** Kartenflug und Einblendungen folgen dem Spieltempo, aber gedämpft: Sonst wirkt langsam zäh und schnell hektisch. */
+  speed() { this.el.style.setProperty('--pace', String(+(settings.pace ** 0.7).toFixed(2))); }
   later(fn, ms) { const id = setTimeout(() => { this.timers.delete(id); if (this.el.isConnected) fn(); }, ms); this.timers.add(id); return id; }
 
   /* ------------------------------------------------------------ Aufbau */
@@ -106,7 +108,7 @@ export class TableView {
     if (this.goal) { const g = this.goal; this.goal = null; const a = Date.now() - g.at < 1500 && this.myTurn && this.aim(g); if (a) this.later(() => this.act(a), 120); }
     const icon = (v.facts || []).find((f) => f.icon)?.icon; theme(icon || 'filz');
     if (first && !v.result && !(v.table.moves > 0)) this.later(() => this.quip('start', null, 1), 900);
-    if (v.result && !this.verdict) { this.verdict = h('div'); const at = this.view; this.later(() => { if (this.view === at || this.view.result) this.showVerdict(); }, before && !before.result ? (v.board && v.result.winners?.length && settings.motion ? 3900 : 700) : 0); }
+    if (v.result && !this.verdict) { this.verdict = h('div'); const at = this.view; this.later(() => { if (this.view === at || this.view.result) this.showVerdict(); }, before && !before.result ? (v.board && v.result.winners?.length && settings.motion ? 3900 : 700 * clamp(0.4, settings.pace, 2)) : 0); }
     this.announce(before); this.banner();
   }
 
@@ -330,7 +332,7 @@ export class TableView {
   place(want, deal, spots) {
     const gone = [...this.cards.keys()].filter((id) => !want.has(id)); const used = new Set();
     const zoneOf = new Map(); for (const z of this.view.zones) for (const c of z.cards) zoneOf.set(c.id, z);
-    let order = 0; const start = this.center;
+    let order = 0; const start = this.center; const heard = { draw: 0, card: 0, meld: 0, home: 0 };   // was sich bewegt, bestimmt den Ton
     for (const [id, w] of want) {
       let k = this.cards.get(id); const z = zoneOf.get(id);
       if (!k) {
@@ -343,12 +345,14 @@ export class TableView {
           k = { el: h('div.card', h('div.in', h('div.f.a'), h('div.f.b'))), face: undefined }; this.cards.set(id, k); this.layer.append(k.el);
           const src = w.c.from && this.zoneBox.get(w.c.from); const at = deal ? start : src ? src : w.c.by != null && spots.get(w.c.by) ? { x: spots.get(w.c.by).x, y: spots.get(w.c.by).y + 40 } : start;
           k.el.style.transition = 'none'; k.el.style.transform = `translate(${at.x}px, ${at.y}px) rotate(${deal ? 180 : 0}deg) scale(${deal ? 0.6 : w.s})`; k.el.style.opacity = src ? '1' : '0'; if (src) k.el.classList.add('down'); void k.el.offsetWidth; k.el.style.transition = '';
-          if (deal || src) k.el.style.transitionDelay = `${Math.min(900, order++ * (src ? 60 : 26))}ms`;
+          if (z.kind === 'hand') heard.draw++;
+          if (deal || src) k.el.style.transitionDelay = `${Math.round(Math.min(900, order++ * (src ? 60 : 26)) * settings.pace ** 0.7)}ms`;
         }
       } else if (k.el.style.transitionDelay) k.el.style.transitionDelay = '';
       const moved = this.view.board && k.zone && k.zone !== z.id;
       const news = !deal && !this.redeal && w.c.face != null && z.owner == null && z.kind === 'row' && !this.view.board && k.owner !== this.me && !this.view.result && (k.zone !== z.id || k.face == null) && this.view.table.moves > 0;
       if (news) { k.el.classList.remove('news'); void k.el.offsetWidth; k.el.classList.add('news'); setTimeout(() => k.el.classList.remove('news'), 1500); }
+      if (k.zone && k.zone !== z.id) { if (z.home) heard.home++; else if (z.kind === 'hand') heard.draw++; else if (z.kind === 'row' && !this.view.board) heard.meld++; else if (!this.acted) heard.card++; }
       k.id = id; k.zone = z.id; k.owner = z.owner; k.slot = w.c.slot;
       if (k.face !== w.c.face) this.paint(k, w.c.face);
       k.x = w.x; k.y = w.y; k.r = w.r; k.s = w.s; k.cnt = w.cnt; if (k.corner !== (w.corner && w.c.face ? w.corner + w.c.face : null)) corner(k, w.c.face, w.corner);
@@ -356,6 +360,7 @@ export class TableView {
       k.el.style.opacity = '1'; k.el.style.zIndex = String(w.z + (moved ? 100 : 0)); clearTimeout(k.low); if (moved) { const n = w.z; k.low = setTimeout(() => { k.el.style.zIndex = String(n); }, 300); }
       this.mark(k, w);
     }
+    this.acted = false; if (!deal && !this.redeal) { const t = heard.meld > 2 ? 'meld' : heard.home ? 'home' : heard.draw > 3 ? 'take' : heard.card || heard.meld ? 'card' : heard.draw ? 'draw' : null; if (t) play(t); }
     const winner = this.view.lastTrick?.winner;
     for (const id of gone) {
       if (used.has(id)) continue; const k = this.cards.get(id); if (!k) continue; this.cards.delete(id);
@@ -492,7 +497,7 @@ export class TableView {
     if (this.pending) return;
     if (a.confirm && !await confirmSheet(this.text(a.label || a.title || a.confirm), this.text(a.confirm), a.label ? this.text(a.label) : tr('Ja', 'Yes'))) return;
     if (this.pending || !this.legal.some((x) => x.id === a.id)) return;
-    this.pending = true; this.tipCard = this.tipNote = null; if (a.card) play('card'); this.session.act(a.id); this.later(() => { if (this.pending) { this.pending = false; this.remark(); } }, 2500);
+    this.pending = true; this.tipCard = this.tipNote = null; if (a.card) play('card'); this.acted = !!a.card; this.session.act(a.id); this.later(() => { if (this.pending) { this.pending = false; this.remark(); } }, 2500);
   }
   onKey(e) {
     this.keyboard = true;
@@ -508,18 +513,18 @@ export class TableView {
   point(seat) { if (seat === this.me || seat == null) { const b = this.dock.getBoundingClientRect(); const f = this.felt.getBoundingClientRect(); return { x: this.felt.clientWidth / 2, y: (b.height ? b.top - f.top : this.handTop) - 8 }; } const s = this.spots?.get(seat); return s ? { x: s.x, y: s.y + 56 } : this.center; }
   event(e) {
     if (e.type === 'deal') { play('deal'); if (this.view.board) this.dealing = Date.now() + 700; } else if (e.type === 'flip') play('flip');
-    else if (e.type === 'say') { if (e.seat !== this.me) this.bubble(e.seat, this.text(e.text)); play('say'); } else if (e.type === 'trick') {
+    else if (e.type === 'say') { if (e.seat !== this.me) this.bubble(e.seat, this.text(e.text)); play(hasSound(e.sound) ? e.sound : 'say'); } else if (e.type === 'trick') {
       const big = e.value >= 25; if (e.value > 0) this.float(e.seat, `+${e.value}`, big); play(big ? 'big' : 'trick');
       if (big) { this.felt.classList.remove('shake'); void this.felt.offsetWidth; this.felt.classList.add('shake'); buzz(25); if (e.seat !== this.me && Math.random() < 0.45) this.later(() => this.quip('trick', e.seat, 1), 250); }
-    } else if (e.type === 'bonus') { this.float(e.seat, `${this.text(e.text)}${e.value ? ` +${e.value}` : ''}`, true, 260); play('bonus'); } else if (e.type === 'sound') play(e.name); else if (e.type === 'cheer') { play('win'); cheer(this, e.faces || []); }
+    } else if (e.type === 'bonus') { this.float(e.seat, `${this.text(e.text)}${e.value ? ` +${e.value}` : ''}`, true, 260); play(hasSound(e.sound) ? e.sound : 'bonus'); } else if (e.type === 'sound') { if (hasSound(e.name)) play(e.name); } else if (e.type === 'cheer') { play('win'); cheer(this, e.faces || []); }
   }
-  float(seat, text, big, delay = 0) { this.later(() => { const p = this.point(seat); const el = h(`div.floaty${big ? '.big' : ''}`, { style: { left: `${clamp(70, p.x, this.felt.clientWidth - 70)}px`, top: `${p.y + (seat === this.me ? -20 : 26)}px`, fontSize: text.length > 9 ? '30px' : null } }, text); this.felt.append(el); const half = el.offsetWidth / 2 + 6; el.style.left = `${clamp(half, p.x, this.felt.clientWidth - half)}px`; setTimeout(() => el.remove(), 1200); }, delay); }
+  float(seat, text, big, delay = 0) { this.later(() => { const p = this.point(seat); const el = h(`div.floaty${big ? '.big' : ''}`, { style: { left: `${clamp(70, p.x, this.felt.clientWidth - 70)}px`, top: `${p.y + (seat === this.me ? -20 : 26)}px`, fontSize: text.length > 9 ? '30px' : null } }, text); this.felt.append(el); const half = el.offsetWidth / 2 + 6; el.style.left = `${clamp(half, p.x, this.felt.clientWidth - half)}px`; setTimeout(() => el.remove(), 1200 * Math.max(1, settings.pace ** 0.7)); }, delay); }
   bubble(seat, text, ms) {
     this.bubbles ||= new Map(); this.bubbles.get(seat)?.remove(); if (this.felt.classList.contains('tight')) for (const b of this.bubbles.values()) b.remove();   // enge Plätze: immer nur eine Blase
     const p = this.point(seat);
     const el = h('div.bubble.notch', text); this.felt.append(el); const w = el.offsetWidth / 2; el.style.left = `${clamp(w + 6, p.x, this.felt.clientWidth - w - 6)}px`; el.style.top = seat === this.me ? `${p.y - el.offsetHeight}px` : `${p.y}px`;
     const box = el.getBoundingClientRect(); for (const [s, b] of this.bubbles) { if (s === seat || !b.isConnected) continue; const o = b.getBoundingClientRect(); if (o.left < box.right && o.right > box.left && o.top < box.bottom && o.bottom > box.top) b.remove(); }
-    this.bubbles.set(seat, el); setTimeout(() => el.remove(), ms || Math.max(1500, text.length * 70));
+    this.bubbles.set(seat, el); setTimeout(() => el.remove(), (ms || Math.max(1500, text.length * 70)) * clamp(0.6, settings.pace, 2));
   }
   quip(kind, seat, chance) {
     if (this.session.kind !== 'local' || Math.random() > chance || (!this.view?.result && this.legal.some((a) => !a.card))) return; const list = this.session.seats.map((s, i) => i).filter((i) => i !== this.me && (seat == null || i === seat)); if (!list.length) return;
@@ -538,9 +543,10 @@ export class TableView {
     s.body.append(h('div.row', { style: { justifyContent: 'center', flexWrap: 'wrap', gap: '14px' } }, l.cards.map((c) => h('div.stack-v', { style: { justifyItems: 'center', gap: '6px' } }, h('div', { style: { width: '84px', height: `${84 * packs.cardRatio()}px`, ...packs.faceStyle(c.face), outline: c.by === l.winner ? '4px solid var(--brass)' : null } }), h('span.note', c.by === this.me ? tr('Du', 'You') : this.seat(c.by).name)))), h('p.note', { style: { textAlign: 'center' } }, l.winner === this.me ? tr('Der Stich ging an dich.', 'You won this trick.') : tr(`Der Stich ging an ${this.seat(l.winner).name}.`, `${this.seat(l.winner).name} won this trick.`)));
   }
   menu() {
-    const s = sheet(tx(this.manifest.name)); const local = this.session.kind === 'local';
+    const s = sheet(tx(this.manifest.name)); const local = this.session.kind === 'local'; const alone = local || this.session.seats.filter((x) => x.kind === 'human').length < 2;
     s.body.append(h('div.stack-v', btn(tr('Weiterspielen', 'Keep playing'), () => s.close(), 'gold big wide'), local && this.view && !this.view.table.over && btn(tr('Neue Partie', 'New game'), async () => { s.close(); if (!(this.view.table.moves > 0) || await confirmSheet(tr('Neue Partie?', 'New game?'), tr('Die laufende Partie endet und zählt nicht. Es geht mit denselben Einstellungen weiter.', 'This game ends and does not count. The new one uses the same settings.'), tr('Neu geben', 'Deal again'))) this.app.again(this.session); }, 'wide'), btn(tr('Regeln nachlesen', 'Read the rules'), () => { s.close(); openRules(this.game); }, 'wide'), btn(tr('Einstellungen', 'Settings'), () => { s.close(); openSettings(this.app); }, 'wide'),
       local ? btn(tr('Speichern und zum Regal', 'Save and go to the shelf'), () => { s.close(); this.exit(); }, 'wide muted') : btn(tr('Partie verlassen', 'Leave the game'), async () => { s.close(); if (this.view?.table.over || await confirmSheet(tr('Partie verlassen?', 'Leave the game?'), tr('Eine KI übernimmt deinen Platz. Die Partie zählt für dich als letzter Platz.', 'An AI takes over your seat. The game counts as last place for you.'), tr('Verlassen', 'Leave'))) this.exit(); }, 'wide red')));
+    if (alone) s.body.append(paceField(settings.pace, (v) => setSetting('pace', v)));   // zu mehreren gibt der Tisch das Tempo vor
     if (this.view?.table.totals && this.view.table.rounds > 1) s.body.append(h('h3.section-t', tr('Zwischenstand', 'Standings')), this.totals());
   }
   problem(e) {
@@ -562,7 +568,7 @@ export class TableView {
     if (head) body.append(h(`h2.v-title${won || aside ? '' : '.lost'}`, this.text(head)), h('p.v-sub', this.text(r.title))); else if (r.winners?.length && !aside) body.append(h(`h2.v-title${won ? '' : '.lost'}`, won ? tr('Gewonnen!', 'You won!') : tr('Verloren', 'You lost')), h('p.v-sub', this.text(r.title))); else body.append(h('h2.v-title', this.text(r.title))); const lines = h('div.v-lines'); body.append(lines);
     const rest = () => { if (box.done) return; box.done = true; if (r.total != null) { lines.append(h('div.v-line.total', h('span', r.totalSeat == null || r.totalSeat === this.me ? tr('Ergebnis', 'Result') : tr(`Ergebnis für ${this.seat(r.totalSeat).name}`, `Result for ${this.seat(r.totalSeat).name}`)), h('b', String(r.total).replace(/^-/, '−')))); } for (const n of r.notes || []) lines.append(h('p.note', { style: { padding: '4px 10px 0' } }, this.text(n))); this.finish(body, foot, over, won, t); };
     if (again || !settings.motion || !r.lines?.length) { for (const l of r.lines || []) lines.append(h('div.v-line', h('span', this.text(l.label)), h('b', this.text(l.value)))); rest(); return; }
-    let i = 0; const next = () => { if (!box.isConnected || box.done) return; if (i < r.lines.length) { const l = r.lines[i]; lines.append(h('div.v-line', h('span', this.text(l.label)), h('b', this.text(l.value)))); play('count', i); i++; this.later(next, 330 * Math.max(0.4, settings.pace)); } else rest(); };
+    let i = 0; const next = () => { if (!box.isConnected || box.done) return; if (i < r.lines.length) { const l = r.lines[i]; lines.append(h('div.v-line', h('span', this.text(l.label)), h('b', this.text(l.value)))); play('count', i); i++; this.later(next, 330 * clamp(0.3, settings.pace, 2.2)); } else rest(); };
     box.addEventListener('pointerdown', () => { if (box.done) return; while (i < r.lines.length) { const l = r.lines[i++]; lines.append(h('div.v-line', h('span', this.text(l.label)), h('b', this.text(l.value)))); } rest(); }, { once: true });
     this.later(next, 280);
   }

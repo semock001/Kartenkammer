@@ -157,7 +157,7 @@ export default (kit) => {
     apply(state, seat, id, ctx) {
       if (id === 'aufgeben') { state.over = true; return; }
       state.moves += 1;
-      if (id === 'zurueck') { undo(state, state.log.pop()); return; }
+      if (id === 'zurueck') { ctx.emit({ type: 'sound', name: 'undo' }); undo(state, state.log.pop()); return; }
       if (id === 'neu') { lay(state, state.start); ctx.emit({ type: 'deal' }); return; }
       if (id === 'geben') { state.log.push(deal(state)); ctx.emit({ type: 'flip' }); return; }
       state.log.push(take(state, id.split('+')));

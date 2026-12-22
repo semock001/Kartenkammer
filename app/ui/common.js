@@ -87,6 +87,16 @@ export function chips(items, value, onchange, label) {
 }
 export const field = (label, control) => h('div.field', h('span.label', label), control);
 
+/** Spieltempo in fünf Stufen. Gespeichert wird der Faktor für alle Pausen: 4 heißt viermal so lang. */
+export const PACES = [4, 2, 1, 0.5, 0.25];
+export const paceLevel = (pace) => PACES.reduce((best, p, i) => (Math.abs(Math.log(p / pace)) < Math.abs(Math.log(PACES[best] / pace)) ? i : best), 2) + 1;
+export function paceField(pace, onchange) {
+  const words = () => [tr('sehr langsam, viermal so viel Zeit', 'very slow, four times as long'), tr('langsam, doppelt so viel Zeit', 'slow, twice as long'), 'normal', tr('schnell, doppeltes Tempo', 'fast, double speed'), tr('sehr schnell, vierfaches Tempo', 'very fast, four times the speed')];
+  const note = h('span.note'); const say = (n) => { note.textContent = `${n}: ${words()[n - 1]}`; input.setAttribute('aria-valuetext', note.textContent); };
+  const input = h('input.range', { type: 'range', min: '1', max: '5', step: '1', value: String(paceLevel(pace)), 'aria-label': tr('Spieltempo', 'Game speed'), oninput: (e) => { const n = Number(e.target.value); say(n); play('tap'); onchange(PACES[n - 1]); } });
+  say(paceLevel(pace)); return field(tr('Spieltempo', 'Game speed'), h('div.stack-v.pace', input, h('div.ticks', { 'aria-hidden': 'true' }, [1, 2, 3, 4, 5].map((n) => h('span', String(n)))), note));
+}
+
 /** Zahl eintippen. Leer heißt 0, also „egal“. */
 function numberOption(o, values, onchange) {
   const input = h('input.input', { type: 'text', inputMode: 'numeric', autocomplete: 'off', maxLength: String(o.max).length, placeholder: tr('zufällig', 'random'), 'aria-label': tx(o.label), value: values[o.id] || '' });

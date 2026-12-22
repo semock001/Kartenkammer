@@ -69,6 +69,7 @@ Server → `{ t:'game', seq, seat, view, legal, events, deadline }` nach jeder �
 
 App → `{ t:'act', seq, action }` — `seq` ist die Nummer des Standes, auf den sich der Zug bezieht. Veraltete Züge werden mit `stale` abgewiesen, außer die Aktion ist weiterhin erlaubt.
 App → `{ t:'ready' }` — bereit für die nächste Runde. Weiter geht es, wenn alle bereit sind, spätestens nach 25 Sekunden.
+App → `{ t:'pace', value }` — Tempo der Pausen, 1 ist normal, 2 doppelt so lang, 0.5 halb so lang (erlaubt sind 0.05 bis 4). Gilt nur, solange ein Mensch allein gegen KI spielt.
 App → `{ t:'rematch' }` — nach Partieende: zurück in die Lobby mit denselben Leuten.
 
 Server → `{ t:'match', totals, placement:[…], rating:[{ seat, before, after }]|null, unrated }` am Ende der Partie

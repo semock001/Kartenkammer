@@ -113,7 +113,7 @@ export default (kit) => {
       }
       if (id === 'aufgeben') { state.over = true; return; }
       state.moves += 1;
-      if (id === 'zurueck') undo(state);
+      if (id === 'zurueck') { undo(state); ctx.emit({ type: 'sound', name: 'undo' }); }
       else if (id === 'neu') { lay(state, state.start); ctx.emit({ type: 'deal' }); } else if (id === 'geben') { for (const col of state.cols) if (state.stock.length) col.up.push(state.stock.pop()); state.log.push(['g']); ctx.emit({ type: 'deal' }); } else if (carry(state, moves(state).find((m) => idOf(m) === id))) ctx.emit({ type: 'flip' });
     },
 

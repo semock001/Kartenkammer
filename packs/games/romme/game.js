@@ -242,7 +242,7 @@ export default (kit) => {
     state.phase = 'end'; state.winner = seat; state.pick = [];
     state.grand = state.fresher && seat !== null;                                     // alles auf einmal ausgelegt: Hand-Rommé
     if (seat === null) return;
-    ctx.emit({ type: 'say', seat, text: state.grand ? { de: 'Hand-Rommé!', en: 'Hand rummy!' } : { de: 'Rommé!', en: 'Rummy!' } });
+    ctx.emit({ type: 'say', sound: 'done', seat, text: state.grand ? { de: 'Hand-Rommé!', en: 'Hand rummy!' } : { de: 'Rommé!', en: 'Rummy!' } });
   }
 
   /** Nächster Sitz. Ist der Stapel leer, wird die Ablage bis auf die oberste Karte gemischt. */
@@ -280,7 +280,7 @@ export default (kit) => {
     if (seat !== undefined) {
       const card = state.pile.pop(); state.hands[seat].push(card, state.stock.pop()); state.known[seat].push(card);
       state.prize = { seat, card, fine: state.hands[seat].at(-1) };
-      ctx.emit({ type: 'say', seat, text: state.heard.length > 1 ? { de: 'Ich sitze näher dran, die Karte ist meine', en: 'I sit closer, so that card is mine' } : { de: 'Klopf, klopf! Die nehme ich', en: 'Knock, knock! That one is mine' } });
+      ctx.emit({ type: 'say', sound: 'knock', seat, text: state.heard.length > 1 ? { de: 'Ich sitze näher dran, die Karte ist meine', en: 'I sit closer, so that card is mine' } : { de: 'Klopf, klopf! Die nehme ich', en: 'Knock, knock! That one is mine' } });
     }
     state.heard = []; drawCard(state);
   }
@@ -412,7 +412,7 @@ export default (kit) => {
       if (verb === 'auslegen') {
         const p = chosen(state, seat);
         for (const m of p.melds) { state.count += 1; state.melds.push({ id: `m${state.count}`, ...m, cards: m.cards.slice() }); }
-        if (!state.out[seat]) ctx.emit({ type: 'say', seat, text: { de: `Ich lege aus: ${p.points} Punkte`, en: `Laying down ${p.points} points` } });
+        if (!state.out[seat]) ctx.emit({ type: 'say', sound: 'meld', seat, text: { de: `Ich lege aus: ${p.points} Punkte`, en: `Laying down ${p.points} points` } });
         ctx.emit({ type: 'flip' });
         state.out[seat] = true; state.must = null;
       } else if (verb === 'an') {
@@ -422,7 +422,7 @@ export default (kit) => {
         const trade = swap(meld, gone[0]);
         Object.assign(meld, trade.meld);
         hand.push(trade.joker); state.known[seat].push(trade.joker); state.fresh = trade.joker;
-        ctx.emit({ type: 'say', seat, text: { de: 'Den Joker nehme ich!', en: 'I will take that joker!' } });
+        ctx.emit({ type: 'say', sound: 'swap', seat, text: { de: 'Den Joker nehme ich!', en: 'I will take that joker!' } });
       } else if (verb === 'abwerfen') { state.pile.push(gone[0]); state.from = seat; }
       if (verb === 'an' || verb === 'tausch') state.fresher = false;
       state.hands[seat] = drop(hand, gone);
@@ -431,7 +431,7 @@ export default (kit) => {
       const left = state.hands[seat].length;
       if (!left) finish(state, seat, ctx);
       else if (verb === 'abwerfen') {
-        if (left === 1) ctx.emit({ type: 'say', seat, text: { de: 'Letzte Karte!', en: 'Last card!' } });
+        if (left === 1) ctx.emit({ type: 'say', sound: 'last', seat, text: { de: 'Letzte Karte!', en: 'Last card!' } });
         pass(state, ctx);
       }
     },

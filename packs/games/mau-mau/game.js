@@ -76,9 +76,9 @@ export default (kit) => {
         state.pile.push(arg);
         state.suit = suit(arg);
         state.drawn = false;
-        if (hand.length === 1) ctx.emit({ type: 'say', seat, text: { de: 'Mau!', en: 'Mau!' } });
+        if (hand.length === 1) ctx.emit({ type: 'say', sound: 'last', seat, text: { de: 'Mau!', en: 'Mau!' } });
         if (hand.length === 0) {
-          ctx.emit({ type: 'say', seat, text: { de: 'Mau-Mau!', en: 'Mau-Mau!' } });
+          ctx.emit({ type: 'say', sound: 'done', seat, text: { de: 'Mau-Mau!', en: 'Mau-Mau!' } });
           state.phase = 'end';
           state.winner = seat;
           return;
@@ -91,7 +91,7 @@ export default (kit) => {
       if (verb === 'wish') {
         state.suit = arg;
         state.phase = 'play';
-        ctx.emit({ type: 'say', seat, text: { de: `Ich wünsche mir ${SUIT_NAMES[arg].de}`, en: `I want ${SUIT_NAMES[arg].en.toLowerCase()}` } });
+        ctx.emit({ type: 'say', sound: 'announce', seat, text: { de: `Ich wünsche mir ${SUIT_NAMES[arg].de}`, en: `I want ${SUIT_NAMES[arg].en.toLowerCase()}` } });
       } else if (verb === 'take') {
         for (let i = 0; i < state.draw; i++) { const c = drawCard(state, ctx); if (c) hand.push(c); }
         state.draw = 0;

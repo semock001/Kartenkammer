@@ -200,6 +200,13 @@ test('Partie zu zweit bis zum Ende: keine fremden Karten, Wertung, Bestenlisten'
   assert.equal((await c.ask('board', { game: 'hoechste', mode: 'online', scope: 'world', period: 'all' })).total, 2);
 });
 
+test('Tempo: allein gegen KI frei wählbar, zu mehreren gilt für alle dasselbe', async () => {
+  const { hub, clock } = makeHub(); const a = await join(hub, clock, 'Anna'); const b = await join(hub, clock, 'Ben');
+  assert.equal((await a.ask('pace', { value: 0 })).code, 'bad-request'); assert.equal((await a.ask('pace', { value: 'x' })).code, 'bad-request'); assert.equal((await a.ask('pace', { value: 0.25 })).t, 'ok');
+  await a.ask('lobby.solo', { game: 'schnapsen', players: 2 }); const solo = [...hub.lobbies.values()][0]; const base = hub.pace; assert.equal(solo.match.pace, base * 0.25); await a.ask('pace', { value: 4 }); assert.equal(solo.match.pace, base * 4); await a.ask('lobby.leave');
+  await a.ask('lobby.create', { game: 'schnapsen', players: 2 }); const lobby = [...hub.lobbies.values()].at(-1); await b.ask('lobby.join', { id: lobby.id }); await a.ask('lobby.start'); assert.equal(lobby.match.pace, base); await a.ask('pace', { value: 2 }); assert.equal(lobby.match.pace, base);
+});
+
 test('Eine selbst gewählte Spielnummer gilt nicht für gewertete Partien', async () => {
   const { hub, clock } = makeHub(); const c = await join(hub, clock, 'Anna');
   const { lobby } = await c.ask('lobby.solo', { game: 'freecell', players: 1, options: { zellen: 3, nummer: 617 } });

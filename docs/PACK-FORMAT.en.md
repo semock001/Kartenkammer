@@ -187,6 +187,8 @@ ctx.emit({ type: 'bonus', seat: 2, text: { de: 'Fuchs gefangen', en: 'Fox caught
 ctx.emit({ type: 'deal' });  ctx.emit({ type: 'flip' });
 ```
 
+**Sounds of your own choice:** `say` and `bonus` take a `sound`, e.g. `{ type: 'say', seat, sound: 'knock', text: { de: 'Ich klopfe!', en: 'I knock!' } }`. A sound without a bubble is `{ type: 'sound', name: 'pass' }`. Available: `knock slide pass bid announce double redouble pair close swap last done fire lie truth bust stake` for calls and `card draw take meld home sweep undo deal flip trick big` for cards. Drawing, playing, melding and moving cards home make their sound by themselves. You can listen to all of them in the settings. Unknown names are ignored.
+
 ### 3.7 Result
 
 ```js

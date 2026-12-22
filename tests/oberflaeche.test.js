@@ -30,3 +30,11 @@ test('Jeder importierte Name existiert, auch hinter „import * as“', () => {
   }
   assert.deepEqual(wrong, []); assert.ok(checked > 150, `nur ${checked} Namen geprüft`);
 });
+
+test('Jeder Ton, den ein Spiel nennt, ist bekannt und steht in der Liste zum Anhören', () => {
+  const audio = text('app/audio.js'); const list = eval(audio.match(/export const SOUND_LIST = (\[[^\]]+\]);/)[1]); const names = text('app/ui/settings.js').match(/const SOUND_NAMES = \{([\s\S]*?)\n\};/)[1]; let used = 0;
+  const known = new Set([...audio.match(/const SOUNDS = \{([\s\S]*?)\n\};/)[1].matchAll(/^ {2}(\w+): \(\) =>/gm)].map((m) => m[1]));
+  for (const name of list) { assert.ok(known.has(name), `${name} fehlt in SOUNDS`); assert.match(names, new RegExp(`\\b${name}: \\{ de:`), `${name} hat keinen Namen in den Einstellungen`); }
+  for (const file of walk('packs/games/').filter((f) => f.endsWith('game.js'))) for (const m of text(file).matchAll(/(?:sound: |type: 'sound', name: )([^,}]*)/g)) for (const [, name] of m[1].replace(/=== '[a-z]+'/g, '').matchAll(/'([a-z]+)'/g)) { used += 1; assert.ok(list.includes(name), `${file}: ${name}`); }
+  assert.ok(used > 60, `nur ${used} Töne gefunden`);
+});

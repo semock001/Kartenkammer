@@ -251,7 +251,7 @@ export default (kit) => {
     apply(state, seat, id, ctx) {
       if (id === 'ablegen') carry(state, nextHome(state));
       else if (id === 'sicher') { state.log.at(-1).push(carry(state, nextHome(state, true))); state.flow = !!nextHome(state, true); }
-      else if (id === 'zurueck') { undo(state, state.log.pop()); state.moves += 1; return; } else if (id === 'neu') { lay(state); state.moves += 1; ctx.emit({ type: 'deal' }); return; } else if (id === 'aufgeben') { state.over = true; return; } else if (id === 'fertig') { state.auto = true; return; } else { state.log.push([carry(state, moves(state).find((m) => idOf(m) === id))]); state.moves += 1; state.flow = state.sicher && !!nextHome(state, true); }
+      else if (id === 'zurueck') { ctx.emit({ type: 'sound', name: 'undo' }); undo(state, state.log.pop()); state.moves += 1; return; } else if (id === 'neu') { lay(state); state.moves += 1; ctx.emit({ type: 'deal' }); return; } else if (id === 'aufgeben') { state.over = true; return; } else if (id === 'fertig') { state.auto = true; return; } else { state.log.push([carry(state, moves(state).find((m) => idOf(m) === id))]); state.moves += 1; state.flow = state.sicher && !!nextHome(state, true); }
       if (done(state)) { state.won = true; state.over = true; state.log = []; ctx.emit({ type: 'cheer', faces: SUITS.flatMap((s) => state.found[s].slice().reverse().map(kit.face)) }); }
     },
 

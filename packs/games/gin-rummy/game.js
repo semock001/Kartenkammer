@@ -11,7 +11,7 @@
  * knock = { seat, gin, big, melds, rest, theirs, laid, left } beschreibt das Ende.
  */
 export default (kit) => {
-  const { suit, rank, show, hide, clone, SUIT_NAMES, RANK_NAMES } = kit;
+  const { suit, rank, show, hide, clone } = kit;
   const RANKS = 'A23456789TJQK'; const SUITS = 'CHSD';
   const pos = (c) => RANKS.indexOf(rank(c)); const worth = (c) => Math.min(10, pos(c) + 1);
   const GIN = 25; const BIG = 31; const UNDER = 25;
@@ -160,7 +160,7 @@ export default (kit) => {
     apply(state, seat, actionId, ctx) {
       const [verb, card] = actionId.split(':');
       if (verb === 'nehmen') { takeTop(state, seat); return; }
-      if (verb === 'passen') { state.refused[seat].push(top(state)); state.passed += 1; if (state.passed === 2) { state.phase = 'ziehen'; state.first = true; } state.turn = 1 - seat; return; }
+      if (verb === 'passen') { ctx.emit({ type: 'sound', name: 'pass' }); state.refused[seat].push(top(state)); state.passed += 1; if (state.passed === 2) { state.phase = 'ziehen'; state.first = true; } state.turn = 1 - seat; return; }
       if (verb === 'ablage') { takeTop(state, seat); return; }
       if (verb === 'stapel') { if (!state.first) state.refused[seat].push(top(state)); const c = state.stock.pop(); state.hands[seat].push(c); state.fresh = c; state.first = false; state.draws += 1; state.phase = 'abwerfen'; return; }
       if (verb === 'ab') {
@@ -170,9 +170,9 @@ export default (kit) => {
       }
       if (verb === 'klopfen') {
         const k = knockWith(state, seat); drop(state, seat, k.card); openHand(state, seat, false);
-        ctx.emit({ type: 'say', seat, text: k.left ? { de: 'Klopf, klopf!', en: 'Knock, knock!' } : { de: 'Gin!', en: 'Gin!' } }); ctx.emit({ type: 'flip' }); return;
+        ctx.emit({ type: 'say', sound: k.left ? 'knock' : 'done', seat, text: k.left ? { de: 'Klopf, klopf!', en: 'Knock, knock!' } : { de: 'Gin!', en: 'Gin!' } }); ctx.emit({ type: 'flip' }); return;
       }
-      if (verb === 'gross') { openHand(state, seat, true); ctx.emit({ type: 'say', seat, text: { de: 'Big Gin!', en: 'Big gin!' } }); ctx.emit({ type: 'flip' }); return; }
+      if (verb === 'gross') { openHand(state, seat, true); ctx.emit({ type: 'say', sound: 'done', seat, text: { de: 'Big Gin!', en: 'Big gin!' } }); ctx.emit({ type: 'flip' }); return; }
       const k = state.knock; const other = 1 - k.seat;
       if (verb === 'anlegen') {
         const best = layOff(state.hands[other], k.melds); k.laid = best.laid; k.left[other] = best.left; state.phase = 'anlegen'; state.fresh = null;

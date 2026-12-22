@@ -60,7 +60,7 @@ export default (kit) => {
     for (const goal of [FIRE, 31]) {
       const seat = alive(state).find((s) => value(state.hands[s]) === goal);
       if (seat === undefined) continue;
-      ctx.emit({ type: 'say', seat, text: goal === FIRE ? { de: 'Feuer!', en: 'Fire!' } : { de: 'Einunddreißig!', en: 'Thirty-one!' } });
+      ctx.emit({ type: 'say', sound: goal === FIRE ? 'fire' : 'done', seat, text: goal === FIRE ? { de: 'Feuer!', en: 'Fire!' } : { de: 'Einunddreißig!', en: 'Thirty-one!' } });
       reveal(state, ctx, goal === FIRE ? 'feuer' : 'schnauz', seat);
       return true;
     }
@@ -82,7 +82,7 @@ export default (kit) => {
     const out = state.losers.filter((s) => state.lives[s] < 0);
     if (out.length) state.out.push(out);
     ctx.emit({ type: 'flip' });
-    for (const s of state.losers) ctx.emit({ type: 'bonus', seat: s, text: state.lives[s] < 0 ? { de: 'Raus!', en: 'Out!' } : state.lives[s] === 0 ? { de: 'Schwimmt!', en: 'Swimming!' } : { de: '−1 Leben', en: '−1 life' } });
+    for (const s of state.losers) ctx.emit({ type: 'bonus', seat: s, sound: 'bust', text: state.lives[s] < 0 ? { de: 'Raus!', en: 'Out!' } : state.lives[s] === 0 ? { de: 'Schwimmt!', en: 'Swimming!' } : { de: '−1 Leben', en: '−1 life' } });
   }
 
   /** Nach jedem Zug: 31 und Feuer prüfen, letzte Runde nach dem Klopfen, neue Tischkarten. */
@@ -113,7 +113,7 @@ export default (kit) => {
     state.table[state.table.indexOf(open)] = own;
     const known = state.known[state.turn];
     state.known[state.turn] = [...known.filter((c) => c !== own), open];
-    ctx.emit({ type: 'say', seat: state.turn, text: { de: `Ich nehme ${cardName(open).de}`, en: `I take the ${cardName(open).en}` } });
+    ctx.emit({ type: 'say', sound: 'swap', seat: state.turn, text: { de: `Ich nehme ${cardName(open).de}`, en: `I take the ${cardName(open).en}` } });
     finish(state, ctx, true);
   }
 
@@ -197,16 +197,16 @@ export default (kit) => {
         const hand = state.hands[seat];
         state.hands[seat] = state.table; state.table = hand;
         state.known[seat] = state.hands[seat].slice();
-        ctx.emit({ type: 'say', seat, text: { de: 'Ich nehme alle', en: 'I take all three' } });
+        ctx.emit({ type: 'say', sound: 'take', seat, text: { de: 'Ich nehme alle', en: 'I take all three' } });
         finish(state, ctx, true);
       } else if (verb === 'schieben') {
         state.passes += 1;
-        ctx.emit({ type: 'say', seat, text: { de: 'Ich schiebe', en: 'Pass' } });
+        ctx.emit({ type: 'say', sound: 'slide', seat, text: { de: 'Ich schiebe', en: 'Pass' } });
         finish(state, ctx, false);
       } else if (verb === 'klopfen') {
         state.knocker = seat;
         state.last = alive(state).filter((s) => s !== seat);
-        ctx.emit({ type: 'say', seat, text: { de: 'Ich klopfe!', en: 'I knock!' } });
+        ctx.emit({ type: 'say', sound: 'knock', seat, text: { de: 'Ich klopfe!', en: 'I knock!' } });
         state.pick = null;
         state.turn = nextSeat(state, seat);
       }

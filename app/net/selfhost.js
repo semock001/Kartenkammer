@@ -114,6 +114,7 @@ export class SelfhostBackend extends Emitter {
   startLobby() { return this.request('lobby.start'); }
   act(seq, action) { this.send('act', { seq, action }); }
   ready() { this.send('ready'); }
+  pace(value) { this.send('pace', { value }); }
   rematch() { this.send('rematch'); }
   chat(data) { return this.request('chat', data); }
   report(chatId, reason) { this.send('report', { chatId, reason }); }

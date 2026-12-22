@@ -301,7 +301,7 @@ export default (kit) => {
     if (seat === undefined) { state.phase = 'ansage'; return; }
     state.phase = 'sie';
     state.game = { type: 'sie', suit: null, tout: false, seat };
-    ctx.emit({ type: 'say', seat, text: { de: 'Sie!', en: 'Sie!' } });
+    ctx.emit({ type: 'say', sound: 'done', seat, text: { de: 'Sie!', en: 'Sie!' } });
   }
 
   /** Welche Rangstufen gibt es an diesem Tisch? */
@@ -337,7 +337,7 @@ export default (kit) => {
       state.turn = state.muss;
       state.choosing = true;
       state.bids[state.muss] = null;
-      ctx.emit({ type: 'say', seat: state.muss, text: { de: 'Dann muss ich!', en: 'Then I must!' } });
+      ctx.emit({ type: 'say', sound: 'announce', seat: state.muss, text: { de: 'Dann muss ich!', en: 'Then I must!' } });
     } else state.phase = 'neu';
   }
   function begin(state, game, ctx) {
@@ -348,7 +348,7 @@ export default (kit) => {
     state.turn = state.first;
     if (game.type === 'ramsch') return;
     const text = game.type === 'ruf' ? { de: `Auf das ${aceName(game.suit).de}!`, en: `Calling the ${aceName(game.suit).en}!` } : { de: `${gameName(game).de}!`, en: `${gameName(game).en}!` };
-    ctx.emit({ type: 'say', seat: game.seat, text });
+    ctx.emit({ type: 'say', seat: game.seat, sound: 'announce', text });
   }
 
   /** Unabhängige Kopie. Schneller als clone(); die Einträge im Verlauf ändern sich nie. */
@@ -575,7 +575,7 @@ export default (kit) => {
 
       if (state.phase === 'legen') {
         state.legt[seat] = verb === 'legen';
-        if (verb === 'legen') ctx.emit({ type: 'say', seat, text: { de: 'Ich lege!', en: 'I lay a coin!' } });
+        if (verb === 'legen') ctx.emit({ type: 'say', sound: 'stake', seat, text: { de: 'Ich lege!', en: 'I lay a coin!' } });
         if (state.legt.every((x) => x !== null)) openBidding(state, ctx);
         return;
       }
@@ -596,14 +596,14 @@ export default (kit) => {
         state.tout = false;
         state.bids[seat] = actionId;
         if (state.muss !== null) { begin(state, parse(actionId, seat), ctx); return; }
-        ctx.emit({ type: 'say', seat, text: actionId === 'weiter' ? { de: 'Weiter', en: 'Pass' } : also ? { de: 'Ich spiele auch', en: 'I play too' } : { de: 'Ich spiele', en: 'I play' } });
+        ctx.emit({ type: 'say', sound: actionId === 'weiter' ? 'pass' : 'bid', seat, text: actionId === 'weiter' ? { de: 'Weiter', en: 'Pass' } : also ? { de: 'Ich spiele auch', en: 'I play too' } : { de: 'Ich spiele', en: 'I play' } });
         state.turn = (seat + 1) % 4;
         if (state.turn === state.first) resolveBids(state, ctx);
         return;
       }
 
-      if (verb === 'stoss') { state.stoss = seat; ctx.emit({ type: 'say', seat, text: { de: 'Stoß!', en: 'Double!' } }); return; }
-      if (verb === 're') { state.re = true; ctx.emit({ type: 'say', seat, text: { de: 'Re!', en: 'Redouble!' } }); return; }
+      if (verb === 'stoss') { state.stoss = seat; ctx.emit({ type: 'say', sound: 'double', seat, text: { de: 'Stoß!', en: 'Double!' } }); return; }
+      if (verb === 're') { state.re = true; ctx.emit({ type: 'say', sound: 'redouble', seat, text: { de: 'Re!', en: 'Redouble!' } }); return; }
 
       if (verb === 'karte') {
         const before = publicPartner(state);
@@ -613,7 +613,7 @@ export default (kit) => {
         state.turn = (seat + 1) % 4;
         const now = publicPartner(state);
         if (before === null && now !== null) {
-          ctx.emit({ type: 'bonus', seat: now, text: arg === calledAce(state) ? { de: 'Mitspieler!', en: 'Partner!' } : { de: 'Davongelaufen!', en: 'Ran away!' } });
+          ctx.emit({ type: 'bonus', sound: 'pair', seat: now, text: arg === calledAce(state) ? { de: 'Mitspieler!', en: 'Partner!' } : { de: 'Davongelaufen!', en: 'Ran away!' } });
         }
         return;
       }

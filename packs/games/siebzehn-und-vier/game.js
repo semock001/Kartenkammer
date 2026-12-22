@@ -64,7 +64,7 @@ export default (kit) => {
       const need = s === state.bank ? Math.max(low, steps[0] * (n - 1)) : low;
       let got = 0;
       while (state.coins[s] < need) { state.coins[s] += more; state.debt[s] += more; got += more; }
-      if (got) ctx.emit({ type: 'bonus', seat: s, text: { de: 'Nachschub', en: 'Top-up' }, value: got });
+      if (got) ctx.emit({ type: 'bonus', sound: 'stake', seat: s, text: { de: 'Nachschub', en: 'Top-up' }, value: got });
     }
     state.stock = kit.shuffle(kit.buildDeck(state.deck), ctx.rng);
     state.hands = state.coins.map(() => []);
@@ -91,7 +91,7 @@ export default (kit) => {
     const hand = state.hands[seat];
     if (isFire(hand)) {
       lay(state, seat, 'feuer', ctx);
-      ctx.emit({ type: 'bonus', seat, text: { de: 'Feuer!', en: 'Fire!' }, value: state.stakes[seat] * state.feuer });
+      ctx.emit({ type: 'bonus', sound: 'fire', seat, text: { de: 'Feuer!', en: 'Fire!' }, value: state.stakes[seat] * state.feuer });
       pay(state, state.bank, seat, state.stakes[seat] * state.feuer);
       state.fires += 1;
     } else if (total(hand) === GOAL) exact(state, seat, ctx);
@@ -112,7 +112,7 @@ export default (kit) => {
   function bankCheck(state, ctx) {
     const seat = state.bank; const sum = total(state.hands[seat]);
     state.phase = 'bank';
-    if (isFire(state.hands[seat])) { ctx.emit({ type: 'bonus', seat, text: { de: 'Feuer!', en: 'Fire!' } }); state.phase = 'zeigen'; } else if (sum === GOAL) { ctx.emit({ type: 'bonus', seat, text: '21!' }); state.phase = 'zeigen'; } else if (sum > GOAL) { ctx.emit({ type: 'say', seat, text: { de: 'Überkauft!', en: 'Bust!' } }); state.phase = 'zeigen'; }
+    if (isFire(state.hands[seat])) { ctx.emit({ type: 'bonus', seat, sound: 'fire', text: { de: 'Feuer!', en: 'Fire!' } }); state.phase = 'zeigen'; } else if (sum === GOAL) { ctx.emit({ type: 'bonus', seat, sound: 'done', text: '21!' }); state.phase = 'zeigen'; } else if (sum > GOAL) { ctx.emit({ type: 'say', sound: 'bust', seat, text: { de: 'Überkauft!', en: 'Bust!' } }); state.phase = 'zeigen'; }
   }
 
   const bankFire = (state) => isFire(state.hands[state.bank]);
@@ -128,7 +128,7 @@ export default (kit) => {
     if (!state.open[seat]) ctx.emit({ type: 'flip' });
     state.open[seat] = true;
     pay(state, won ? state.bank : seat, won ? seat : state.bank, n);
-    ctx.emit({ type: 'bonus', seat, text: won ? `+${n}` : `−${n}` });
+    ctx.emit({ type: 'bonus', seat, sound: won ? 'bonus' : 'bust', text: won ? `+${n}` : `−${n}` });
   }
 
   function finish(state) {
@@ -296,7 +296,7 @@ export default (kit) => {
       if (verb === 'setze') {
         state.stakes[seat] = Number(arg);
         state.wait = state.wait.filter((s) => s !== seat);
-        ctx.emit({ type: 'say', seat, text: state.coins.length > 4 ? String(arg) : { de: `Ich setze ${arg}`, en: `I stake ${arg}` } });
+        ctx.emit({ type: 'say', sound: 'stake', seat, text: state.coins.length > 4 ? String(arg) : { de: `Ich setze ${arg}`, en: `I stake ${arg}` } });
         if (!state.wait.length) state.phase = 'geben';
       } else if (verb === 'geben') {
         if (state.blind) giveAll(state);
@@ -318,7 +318,7 @@ export default (kit) => {
         if (state.wait.length) return;
         if (state.blatt >= state.blaetter) state.phase = 'end'; else deal(state, ctx);
       } else if (verb === 'genug') {
-        ctx.emit({ type: 'say', seat, text: { de: 'Genug', en: 'Enough' } });
+        ctx.emit({ type: 'say', sound: 'pass', seat, text: { de: 'Genug', en: 'Enough' } });
         if (state.phase === 'bank') state.phase = 'zeigen'; else { state.status[seat] = 'steht'; advance(state, ctx); }
       } else if (verb === 'karte') {
         ctx.emit({ type: 'say', seat, text: { de: 'Karte!', en: 'Card!' } });

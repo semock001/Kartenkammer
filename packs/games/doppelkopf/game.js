@@ -322,12 +322,12 @@ export default (kit) => {
     if (seat !== undefined) {
       const solo = state.bids[seat].slice(5);
       state.game = { type: 'solo', solo, seat };
-      ctx.emit({ type: 'say', seat, text: SOLO_NAME[solo] });
+      ctx.emit({ type: 'say', sound: 'announce', seat, text: SOLO_NAME[solo] });
     } else {
       seat = order.find((s) => state.bids[s] === 'hochzeit');
       if (seat !== undefined) {
         state.game = { type: 'hochzeit', seat, partner: null, clarified: 0 };
-        ctx.emit({ type: 'say', seat, text: { de: 'Hochzeit!', en: 'Marriage!' } });
+        ctx.emit({ type: 'say', sound: 'pair', seat, text: { de: 'Hochzeit!', en: 'Marriage!' } });
       } else state.game = { type: 'normal' };
     }
     // Übergangene Vorbehalte bleiben geheim: Der Inhalt wird vergessen.
@@ -447,7 +447,7 @@ export default (kit) => {
         if (actionId === 'zurueck') { state.choosing = false; return; }
         state.choosing = false;
         state.bids[seat] = actionId;
-        ctx.emit({ type: 'say', seat, text: actionId === 'gesund' ? { de: 'Gesund', en: 'Healthy' } : { de: 'Vorbehalt', en: 'Reservation' } });
+        ctx.emit({ type: 'say', sound: actionId === 'gesund' ? 'pass' : 'announce', seat, text: actionId === 'gesund' ? { de: 'Gesund', en: 'Healthy' } : { de: 'Vorbehalt', en: 'Reservation' } });
         state.turn = (seat + 1) % 4;
         if (state.turn === state.first) resolveBids(state, ctx);
         return;
@@ -458,12 +458,12 @@ export default (kit) => {
         if (arg === 're' || arg === 'kontra') {
           state.calls[party] = { level: 0, late: state.hands[seat].length < deadline(state, 0) };
           state.last[seat] = 0;
-          ctx.emit({ type: 'say', seat, text: { de: `${PARTY[party].de}!`, en: `${PARTY[party].en}!` } });
+          ctx.emit({ type: 'say', sound: party === 're' ? 'redouble' : 'double', seat, text: { de: `${PARTY[party].de}!`, en: `${PARTY[party].en}!` } });
         } else {
           const level = LEVELS.findIndex((l) => l && l.id === arg);
           state.calls[party].level = level;
           state.last[seat] = level;
-          ctx.emit({ type: 'say', seat, text: { de: `${cap(LEVELS[level].name.de)}!`, en: `${cap(LEVELS[level].name.en)}!` } });
+          ctx.emit({ type: 'say', sound: 'announce', seat, text: { de: `${cap(LEVELS[level].name.de)}!`, en: `${cap(LEVELS[level].name.en)}!` } });
         }
         if (!state.said[seat]) { state.said[seat] = party; state.saidAt[seat] = state.log.length; }
         announceBonus(state, ctx);
@@ -473,7 +473,7 @@ export default (kit) => {
       if (verb === 'karte') {
         if (isFox(arg) && state.pigs === null && holdsPiglets(state, seat)) {
           state.pigs = seat;
-          ctx.emit({ type: 'say', seat, text: { de: 'Schweinchen!', en: 'Piglets!' } });
+          ctx.emit({ type: 'say', sound: 'fire', seat, text: { de: 'Schweinchen!', en: 'Piglets!' } });
         }
         state.hands[seat] = state.hands[seat].filter((c) => c !== arg);
         state.trick.push({ seat, card: arg });
@@ -508,7 +508,7 @@ export default (kit) => {
           if (winner !== game.seat) {
             game.partner = winner;
             game.clarified = nr;
-            ctx.emit({ type: 'say', seat: winner, text: { de: 'Wir spielen zusammen!', en: 'We are partners!' } });
+            ctx.emit({ type: 'say', sound: 'pair', seat: winner, text: { de: 'Wir spielen zusammen!', en: 'We are partners!' } });
           } else if (nr === 3) {
             game.clarified = 3;
             ctx.emit({ type: 'say', seat: winner, text: { de: 'Dann spiele ich allein!', en: 'Then I play alone!' } });

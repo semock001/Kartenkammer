@@ -92,7 +92,7 @@ export default (kit) => {
     state.blatt += 1; state.phase = 'setzen'; state.turn = null; state.wait = state.coins.map((_, i) => i); state.bets = state.coins.map(() => 0); state.fresh = state.coins.map(() => 0);
     state.coins.forEach((_, s) => {
       while (state.coins[s] < low) { state.coins[s] += more; state.debt[s] += more; state.fresh[s] += more; }
-      if (state.fresh[s]) ctx.emit({ type: 'bonus', seat: s, text: { de: 'Nachschub', en: 'Top-up' }, value: state.fresh[s] });
+      if (state.fresh[s]) ctx.emit({ type: 'bonus', sound: 'stake', seat: s, text: { de: 'Nachschub', en: 'Top-up' }, value: state.fresh[s] });
     });
   }
 
@@ -131,7 +131,7 @@ export default (kit) => {
       if (!natural(h.cards)) return;
       h.status = 'blackjack'; any = true; state.jacks += 1;
       settle(state, s, h, h.bet * 2.5);
-      ctx.emit({ type: 'bonus', seat: s, text: 'Blackjack!', value: h.won });
+      ctx.emit({ type: 'bonus', sound: 'done', seat: s, text: 'Blackjack!', value: h.won });
     });
     if (any) state.phase = 'pause'; else advance(state, ctx);
   }
@@ -152,7 +152,7 @@ export default (kit) => {
     const sum = total(hand.cards);
     if (sum > GOAL) {
       hand.status = 'zuviel'; settle(state, seat, hand, 0);
-      ctx.emit({ type: 'bonus', seat, text: signed(hand.won) });
+      ctx.emit({ type: 'bonus', seat, sound: hand.won < 0 ? 'bust' : undefined, text: signed(hand.won) });
     } else if (sum === GOAL || once) hand.status = 'steht';
     if (hand.status !== 'dran') state.phase = 'pause';
   }
@@ -382,14 +382,14 @@ export default (kit) => {
     /* 5. Eine Aktion ausführen. state wird direkt geändert. */
     apply(state, seat, actionId, ctx) {
       const [verb, arg] = actionId.split(':'); const few = state.coins.length < 5;
-      const say = (de, en) => ctx.emit({ type: 'say', seat, text: { de, en } });
+      const say = (de, en, sound) => ctx.emit({ type: 'say', seat, sound, text: { de, en } });
       const ready = () => { state.wait = state.wait.filter((s) => s !== seat); return !state.wait.length; };
 
       switch (verb) {
         case 'setze': {
           const n = Number(arg);
           state.bets[seat] = n; state.coins[seat] -= n;
-          say(few ? `Ich setze ${n}` : String(n), few ? `I stake ${n}` : String(n));
+          say(few ? `Ich setze ${n}` : String(n), few ? `I stake ${n}` : String(n), 'stake');
           if (ready()) state.phase = state.stock.length <= CUT ? 'mischen' : 'geben';
           break;
         }
@@ -400,7 +400,7 @@ export default (kit) => {
           break;
         case 'geben': deal(state, ctx); break;
         case 'versichern': case 'ohne':
-          if (verb === 'versichern') { const n = state.hands[seat][0].bet / 2; state.safe[seat] = n; state.coins[seat] -= n; say('Versichert', 'Insured'); }
+          if (verb === 'versichern') { const n = state.hands[seat][0].bet / 2; state.safe[seat] = n; state.coins[seat] -= n; say('Versichert', 'Insured', 'stake'); }
           if (ready()) state.phase = 'nachsehen';
           break;
         case 'nachsehen': peek(state, ctx); break;
@@ -412,11 +412,11 @@ export default (kit) => {
         default: {
           const list = state.hands[seat]; const h = list[state.at];
           if (verb === 'karte') { say('Karte!', 'Hit!'); h.cards.push(draw(state, ctx)); ctx.emit({ type: 'flip' }); check(state, seat, h, false, ctx); }
-          if (verb === 'stehen') { say('Ich bleibe', 'I stand'); h.status = 'steht'; advance(state); }
-          if (verb === 'doppeln') { say('Verdoppelt!', 'Double!'); state.coins[seat] -= h.bet; h.bet *= 2; h.doubled = true; h.cards.push(draw(state, ctx)); ctx.emit({ type: 'flip' }); check(state, seat, h, true, ctx); }
-          if (verb === 'aufgeben') { say('Ich gebe auf', 'I give up'); h.status = 'auf'; settle(state, seat, h, h.bet / 2); state.phase = 'pause'; }
+          if (verb === 'stehen') { say('Ich bleibe', 'I stand', 'pass'); h.status = 'steht'; advance(state); }
+          if (verb === 'doppeln') { say('Verdoppelt!', 'Double!', 'double'); state.coins[seat] -= h.bet; h.bet *= 2; h.doubled = true; h.cards.push(draw(state, ctx)); ctx.emit({ type: 'flip' }); check(state, seat, h, true, ctx); }
+          if (verb === 'aufgeben') { say('Ich gebe auf', 'I give up', 'lose'); h.status = 'auf'; settle(state, seat, h, h.bet / 2); state.phase = 'pause'; }
           if (verb === 'teilen') {
-            say('Geteilt!', 'Split!');
+            say('Geteilt!', 'Split!', 'swap');
             const aces = worth(h.cards[0]) === 11; const second = newHand([h.cards.pop()], h.bet, true);
             state.coins[seat] -= h.bet; h.split = true; list.splice(state.at + 1, 0, second);
             for (const x of [h, second]) { x.cards.push(draw(state, ctx)); if (aces || total(x.cards) === GOAL) x.status = 'steht'; }

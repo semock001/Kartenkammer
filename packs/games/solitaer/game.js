@@ -215,7 +215,7 @@ export default (kit) => {
     apply(state, seat, id, ctx) {
       if (id === 'ablegen') {
         const m = nextHome(state); if (m) carry(state, m); else deal(state);
-      } else if (id === 'zurueck') { undo(state, state.log.pop()); state.moves += 1; return; } else if (id === 'neu') { lay(state, state.start); state.moves += 1; ctx.emit({ type: 'deal' }); return; } else if (id === 'aufgeben') { state.over = true; return; } else if (id === 'fertig') { state.auto = true; return; } else if (id === 'geben') { state.log.push(deal(state)); state.moves += 1; ctx.emit({ type: 'flip' }); } else {
+      } else if (id === 'zurueck') { ctx.emit({ type: 'sound', name: 'undo' }); undo(state, state.log.pop()); state.moves += 1; return; } else if (id === 'neu') { lay(state, state.start); state.moves += 1; ctx.emit({ type: 'deal' }); return; } else if (id === 'aufgeben') { state.over = true; return; } else if (id === 'fertig') { state.auto = true; return; } else if (id === 'geben') { state.log.push(deal(state)); state.moves += 1; ctx.emit({ type: 'flip' }); } else {
         const entry = carry(state, moves(state).find((m) => idOf(m) === id));
         state.log.push(entry); state.moves += 1;
         if (entry[3]) ctx.emit({ type: 'flip' });

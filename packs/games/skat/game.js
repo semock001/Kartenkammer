@@ -313,7 +313,7 @@ export default (kit) => {
     } else if (bid.stage === 2) winBid(state, survivor);
     else if (state.ramsch) {
       state.game = 'R';
-      ctx.emit({ type: 'say', seat: forehand(state), text: { de: 'Dann Ramsch!', en: 'Ramsch it is!' } });
+      ctx.emit({ type: 'say', sound: 'announce', seat: forehand(state), text: { de: 'Dann Ramsch!', en: 'Ramsch it is!' } });
       startPlay(state, ctx);
     } else state.phase = 'end';
   }
@@ -429,20 +429,20 @@ export default (kit) => {
           bid.value = Number(arg);
           bid.top[seat] = bid.value;
           bid.said[seat] = { what: 'bid', value: bid.value };
-          ctx.emit({ type: 'say', seat, text: arg });
+          ctx.emit({ type: 'say', sound: 'bid', seat, text: arg });
           if (bid.stage === 3) winBid(state, seat);
           else { bid.ask = 'hold'; state.turn = bid.listener; }
           return;
         case 'hold':
           bid.top[seat] = bid.value;
           bid.said[seat] = { what: 'hold', value: bid.value };
-          ctx.emit({ type: 'say', seat, text: { de: 'Ja', en: 'Yes' } });
+          ctx.emit({ type: 'say', sound: 'bid', seat, text: { de: 'Ja', en: 'Yes' } });
           bid.ask = 'say';
           state.turn = bid.speaker;
           return;
         case 'pass':
           bid.said[seat] = { what: 'pass' };
-          ctx.emit({ type: 'say', seat, text: T.pass });
+          ctx.emit({ type: 'say', sound: 'pass', seat, text: T.pass });
           afterPass(state, seat === bid.speaker ? bid.listener : bid.speaker, ctx);
           return;
 
@@ -491,7 +491,7 @@ export default (kit) => {
           state.ann = { schneider: draft.schneider, schwarz: draft.schwarz, ouvert: draft.ouvert };
           state.draft = noDraft();
           state.fresh = [];
-          ctx.emit({ type: 'say', seat, text: gameName(state.game, state.hand, state.ann) });
+          ctx.emit({ type: 'say', sound: 'announce', seat, text: gameName(state.game, state.hand, state.ann) });
           if (state.allowKontra) { state.phase = 'kontra'; state.asked = 0; state.turn = defenders(state)[0]; } else startPlay(state, ctx);
           return;
         }
@@ -502,11 +502,11 @@ export default (kit) => {
           state.kontraBy = seat;
           state.phase = 're';
           state.turn = state.declarer;
-          ctx.emit({ type: 'say', seat, text: { de: 'Kontra!', en: 'Double!' } });
+          ctx.emit({ type: 'say', sound: 'double', seat, text: { de: 'Kontra!', en: 'Double!' } });
           return;
         case 're':
           state.kontra = 4;
-          ctx.emit({ type: 'say', seat, text: { de: 'Re!', en: 'Redouble!' } });
+          ctx.emit({ type: 'say', sound: 'redouble', seat, text: { de: 'Re!', en: 'Redouble!' } });
           startPlay(state, ctx);
           return;
         case 'weiter':
@@ -544,7 +544,7 @@ export default (kit) => {
             const solo = winner === state.declarer;
             const now = solo ? state.eyes[winner] : sum(defenders(state), (s) => state.eyes[s]);
             const crossed = (n) => now >= n && now - gain < n;
-            if (crossed(90)) ctx.emit({ type: 'bonus', seat: winner, text: { de: 'Schneider!', en: 'Schneider!' }, value: 1 });
+            if (crossed(90)) ctx.emit({ type: 'bonus', sound: 'announce', seat: winner, text: { de: 'Schneider!', en: 'Schneider!' }, value: 1 });
             else if (!solo && crossed(60)) ctx.emit({ type: 'bonus', seat: winner, text: { de: 'Spiel gekippt', en: 'Contract broken' }, value: now });
           }
           if (count === 10 || (state.game === 'N' && winner === state.declarer)) { state.phase = 'end'; ctx.emit({ type: 'flip' }); }

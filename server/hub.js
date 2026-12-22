@@ -688,6 +688,7 @@ export class Hub {
       },
     });
     lobby.match = match;
+    this._setPace(lobby);
     this._lobbyChanged(lobby, answer);
     match.start();
   }
@@ -697,6 +698,21 @@ export class Hub {
     if (!lobby.match) fail('stale');
     lobby.touched = this.clock.now();
     return { lobby, match: lobby.match, seat: this._seatOf(lobby, player) };
+  }
+
+  /** Eigenes Tempo gibt es nur, wenn ein Mensch allein gegen KI spielt. Zu mehreren gilt für alle dasselbe. */
+  _setPace(lobby) {
+    const people = this._humans(lobby);
+    lobby.match.pace = this.pace * (people.length === 1 ? people[0].pace ?? 1 : 1);
+  }
+
+  onPace(link, msg, rid) {
+    const { value } = msg;
+    if (typeof value !== 'number' || !(value >= 0.05 && value <= 4)) fail('bad-request');
+    const { player } = link;
+    player.pace = value;
+    if (player.lobby?.match) this._setPace(player.lobby);
+    this._ok(link, rid);
   }
 
   onAct(link, msg, rid) {
@@ -901,6 +917,7 @@ const HANDLERS = new Map(Object.entries({
   'lobby.kick': Hub.prototype.onKick,
   'lobby.start': Hub.prototype.onStart,
   act: Hub.prototype.onAct,
+  pace: Hub.prototype.onPace,
   ready: Hub.prototype.onReady,
   rematch: Hub.prototype.onRematch,
   chat: Hub.prototype.onChat,

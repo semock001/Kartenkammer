@@ -153,14 +153,14 @@ export default (kit) => {
       if (verb === 'trump') {
         state.trump = arg;
         for (let i = 0; i < 4; i++) state.slots[dealer][i].open = true;
-        ctx.emit({ type: 'say', seat, text: TRUMP_NAME[arg] });
+        ctx.emit({ type: 'say', sound: 'announce', seat, text: TRUMP_NAME[arg] });
         ctx.emit({ type: 'flip' });
         if (state.allowKontra) { state.phase = 'kontra'; state.turn = dealer; } else state.phase = 'dealing';
         return;
       }
       if (verb === 'kontra' || verb === 're') {
         state.kontra *= 2;
-        ctx.emit({ type: 'say', seat, text: verb === 'kontra' ? { de: 'Kontra!', en: 'Double!' } : { de: 'Re!', en: 'Redouble!' } });
+        ctx.emit({ type: 'say', sound: verb === 'kontra' ? 'double' : 'redouble', seat, text: verb === 'kontra' ? { de: 'Kontra!', en: 'Double!' } : { de: 'Re!', en: 'Redouble!' } });
         state.phase = 'dealing';
         return;
       }

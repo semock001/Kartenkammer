@@ -127,7 +127,7 @@ export default (kit) => {
     knowLay(state, seat, cards);
     const text = many(cards.length, r);
     const extra = hand.length === 1 ? { de: ' Nur noch eine Karte!', en: ' One card left!' } : hand.length ? { de: '', en: '' } : { de: ' Und fertig!', en: ' And I am done!' };
-    ctx.emit({ type: 'say', seat, text: { de: `${up(text.de)}!${extra.de}`, en: `${up(text.en)}!${extra.en}` } });
+    ctx.emit({ type: 'say', sound: 'bid', seat, text: { de: `${up(text.de)}!${extra.de}`, en: `${up(text.en)}!${extra.en}` } });
     const after = nextSeat(state, seat);
     state.turn = after;
     // Die letzten Karten müssen geglaubt werden. Sonst fragt der Tisch nur, wenn alle zweifeln dürfen.
@@ -144,7 +144,7 @@ export default (kit) => {
     last(state).cards = [...cards.filter((c) => rank(c) === r), ...cards.filter((c) => rank(c) !== r)];
     state.phase = 'auf'; state.doubter = seat; state.shown = 0; state.pick = []; state.wait = [];
     state.reveals += 1;
-    ctx.emit({ type: 'say', seat, text: ctx.rng.pick([
+    ctx.emit({ type: 'say', seat, sound: 'double', text: ctx.rng.pick([
       { de: 'Das glaube ich nicht!', en: 'I doubt it!' }, { de: 'Zeig mal her!', en: 'Show me!' }, { de: 'Nie im Leben!', en: 'No way!' },
     ]) });
   }
@@ -161,8 +161,8 @@ export default (kit) => {
     state.lie = wrong;
     state.loser = wrong ? seat : state.doubter;
     state.record[seat][wrong ? 'lies' : 'truths'] += 1;
-    if (wrong) ctx.emit({ type: 'say', seat: state.doubter, text: { de: 'Gelogen!', en: 'A lie!' } });
-    else ctx.emit({ type: 'say', seat, text: { de: 'Stimmt!', en: 'All true!' } });
+    if (wrong) ctx.emit({ type: 'say', sound: 'lie', seat: state.doubter, text: { de: 'Gelogen!', en: 'A lie!' } });
+    else ctx.emit({ type: 'say', sound: 'truth', seat, text: { de: 'Stimmt!', en: 'All true!' } });
   }
 
   function take(state, ctx) {
@@ -171,7 +171,7 @@ export default (kit) => {
     const n = pileSize(state);
     knowTake(state, loser);
     state.hands[loser].push(...state.pile.flatMap((x) => x.cards));
-    ctx.emit({ type: 'bonus', seat: loser, text: `+${n}` });
+    ctx.emit({ type: 'bonus', seat: loser, sound: 'take', text: `+${n}` });
     const done = !state.hands[liar].length;
     open(state, lie ? doubter : liar);
     if (done) finish(state, 'legen', [liar]);
@@ -362,7 +362,7 @@ export default (kit) => {
         state.hands[seat] = state.hands[seat].filter((c) => rank(c) !== arg);
         state.gone.push(arg);
         learn(state, (_, m, card) => (rank(card) === arg ? 0 : m));
-        ctx.emit({ type: 'say', seat, text: { de: `Vier ${WORDS[arg][2]} weg!`, en: `Four ${WORDS[arg][4]}, gone!` } });
+        ctx.emit({ type: 'say', sound: 'done', seat, text: { de: `Vier ${WORDS[arg][2]} weg!`, en: `Four ${WORDS[arg][4]}, gone!` } });
         ctx.emit({ type: 'bonus', seat, text: '−4' });
         if (!state.hands[seat].length) finish(state, 'vier', [seat]);
       } else if (verb === 'glaub' || verb === 'raus') {
@@ -374,7 +374,7 @@ export default (kit) => {
         state.shown = last(state).cards.length;
         knowReveal(state);
         ctx.emit({ type: 'flip' });
-        ctx.emit({ type: 'bonus', seat: state.claim.seat, text: { de: 'Alles weg!', en: 'All gone!' } });
+        ctx.emit({ type: 'bonus', sound: 'last', seat: state.claim.seat, text: { de: 'Alles weg!', en: 'All gone!' } });
       }
     },
 
