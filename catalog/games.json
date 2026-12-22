@@ -804,27 +804,31 @@
       "de": "Quartett",
       "en": "Quartets"
     },
-    "aka": [],
+    "aka": [
+      "Trumpf-Quartett",
+      "Happy Families"
+    ],
     "category": "familie",
     "players": [
+      2,
       3,
       4,
       5
     ],
     "cards": 32,
     "deck": {
-      "de": "32 Blatt, je vier Karten mit gleichem Wert",
-      "en": "32 cards, four of each rank"
+      "de": "32 eigene Karten: acht Gruppen mit je vier Monstern",
+      "en": "32 cards of its own: eight groups of four monsters"
     },
     "difficulty": 1,
-    "minutes": 15,
+    "minutes": 5,
     "summary": {
-      "de": "Frag nach der richtigen Karte und merk dir, wer wonach gefragt hat.",
-      "en": "Ask for the right card and remember who asked for what."
+      "de": "Frag nach dem richtigen Monster und merk dir, wer wonach gefragt hat.",
+      "en": "Ask for the right monster and remember who asked for what."
     },
     "blurb": {
-      "de": "Fragen, merken, einsammeln. Quartett klingt nach Kinderspiel, belohnt aber alle, die gut zuhören.\n\n## Ziel\n\nSammle die meisten Quartette. Ein Quartett sind alle vier Karten mit gleichem Wert, zum Beispiel vier Könige.\n\n## So läuft es\n\n1. Alle 32 Karten werden verteilt.\n2. Du fragst jemanden am Tisch nach einer bestimmten Karte, etwa: „Hast du die Herz-Dame?“\n3. Fragen darfst du nur nach Karten, von deren Wert du selbst schon mindestens eine hast.\n4. Hat die Person die Karte, muss sie sie dir geben. Du fragst weiter, auch gern jemand anderen.\n5. Hat sie die Karte nicht, ist sie selbst an der Reihe.\n6. Ein vollständiges Quartett legst du offen vor dich hin.\n\n## Ende\n\nWer keine Karten mehr hat, scheidet aus und behält seine Quartette. Liegen alle acht auf dem Tisch, gewinnt, wer die meisten hat.\n\n## Tipp\n\nJede Frage verrät allen, dass du eine Karte mit diesem Wert hast. Warte also nicht zu lange, wenn du weißt, wo der Rest steckt.",
-      "en": "Ask, remember, collect. It sounds like a game for children, but it rewards everyone who listens closely.\n\n## Goal\n\nCollect the most quartets. A quartet is all four cards of one rank, for example the four kings.\n\n## How it goes\n\n1. All 32 cards are dealt.\n2. Ask anyone at the table for one particular card, such as \"Do you have the queen of hearts?\"\n3. You may only ask for a rank of which you already hold at least one card.\n4. If the person has the card, they must hand it over. You ask again, and you may pick somebody else.\n5. If they do not have it, it becomes their turn.\n6. Lay a complete quartet face up in front of you.\n\n## The end\n\nA player without cards drops out and keeps their quartets. When all eight are on the table, whoever has the most wins.\n\n## Tip\n\nEvery question tells everyone that you hold a card of that rank. So do not wait too long once you know where the rest are."
+      "de": "Fragen, merken, einsammeln. Quartett klingt nach Kinderspiel, belohnt aber alle, die gut zuhören.\n\n## Ziel\n\nSammle die meisten Quartette. Ein Quartett sind alle vier Karten einer Gruppe, zum Beispiel A1 bis A4.\n\n## So läuft es\n\n1. Alle 32 Karten werden verteilt.\n2. Du fragst jemanden am Tisch nach einer bestimmten Karte, etwa: „Hast du Klimper?“\n3. Fragen darfst du nur nach Gruppen, von denen du selbst schon mindestens eine Karte hast.\n4. Hat die Person die Karte, muss sie sie dir geben. Du fragst weiter, auch gern jemand anderen.\n5. Hat sie die Karte nicht, ist sie selbst an der Reihe.\n6. Ein vollständiges Quartett legst du offen vor dich hin.\n\n## Trumpf-Quartett\n\nMit demselben Blatt vergleicht ihr Werte: Wer dran ist, nennt einen Wert der obersten Karte. Der beste gewinnt alle Karten.\n\n## Tipp\n\nJede Frage verrät allen, dass du eine Karte dieser Gruppe hast. Warte also nicht zu lange, wenn du weißt, wo der Rest steckt.",
+      "en": "Ask, remember, collect. It sounds like a game for children, but it rewards everyone who listens closely.\n\n## Goal\n\nCollect the most quartets. A quartet is all four cards of one group, for example A1 to A4.\n\n## How it goes\n\n1. All 32 cards are dealt.\n2. Ask anyone at the table for one particular card, such as \"Do you have Klimper?\"\n3. You may only ask for a group of which you already hold at least one card.\n4. If the person has the card, they must hand it over. You ask again, and you may pick somebody else.\n5. If they do not have it, it becomes their turn.\n6. Lay a complete quartet face up in front of you.\n\n## Top Values\n\nThe same deck also lets you compare values: on your turn you name one value of your top card. The best one wins all the cards.\n\n## Tip\n\nEvery question tells everyone that you hold a card of that group. So do not wait too long once you know where the rest are."
     },
     "effort": {
       "size": "S",
@@ -836,7 +840,7 @@
         "de": "Mittel: Der Kopf muss sich gestellte Fragen merken. Auf leichter Stufe darf er vergessen, das wirkt menschlich."
       },
       "ui": {
-        "de": "Auswahl in zwei Schritten: erst Person, dann Karte. Die Frage erscheint als Sprechblase."
+        "de": "Auswahl in drei Schritten: Gruppe, Karte, Person. Die Frage erscheint als Sprechblase. Dazu ein eigenes Blatt mit 32 Monstern."
       },
       "needs": []
     }

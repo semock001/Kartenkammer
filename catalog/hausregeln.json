@@ -289,6 +289,29 @@
       {"name": "Eine freie Zelle", "spread": 2, "size": "mittel", "text": "Eine Karte darf zwischendurch parken."},
       {"name": "Zwei offene Karten am Stapel", "spread": 2, "size": "mittel", "text": "Auch die nächste Karte des Stapels ist spielbar."},
       {"name": "Alles muss weg", "spread": 1, "size": "mittel", "text": "Gewonnen hast du erst, wenn auch der Stapel leer ist."}
+    ],
+    "quartett": [
+      {"name": "Was wird gespielt?", "spread": 3, "option": "art", "text": "Quartette sammeln oder Trumpf-Quartett mit Werten."},
+      {"name": "Karten im Spiel", "spread": 2, "option": "karten", "text": "32 oder für eine kürzere Runde 24 Karten."},
+      {"name": "Gefragt wird nach", "spread": 3, "option": "frage", "text": "Nach einer bestimmten Karte oder nur nach der Gruppe. Dann gibt es alles, was die Person davon hat."},
+      {"name": "Nach einem Treffer weiterfragen", "spread": 3, "option": "weiter", "text": "Sonst ist nach jeder Frage jemand anderes dran."},
+      {"name": "Nach einem Nein fragt", "spread": 3, "option": "danach", "text": "Wer gefragt wurde oder wer links sitzt."},
+      {"name": "Quartette selbst ansagen", "spread": 2, "option": "ansagen", "text": "Wer es vor der nächsten Frage vergisst, ist den Zug los."},
+      {"name": "Mit Nachziehstapel", "spread": 2, "option": "stapel", "text": "Nicht alle Karten werden verteilt, nach einem Nein wird gezogen. Zu zweit immer."},
+      {"name": "Nach jeder Gruppe fragen", "spread": 2, "size": "mittel", "text": "Man darf auch nach Gruppen fragen, von denen man selbst nichts hat."},
+      {"name": "Glück beim Ziehen", "spread": 2, "size": "klein", "text": "Zieht man vom Stapel genau die gefragte Karte, darf man weiterfragen."},
+      {"name": "Nur eine Karte je Gruppe", "spread": 2, "size": "mittel", "text": "Wird nach der Gruppe gefragt, sucht die gefragte Person eine einzige Karte aus."},
+      {"name": "Bitte und danke", "spread": 2, "size": "mittel", "text": "Wer beim Fragen das Zauberwort vergisst, bekommt die Karte nicht."},
+      {"name": "Karte blind ziehen", "spread": 2, "size": "mittel", "text": "Für kleine Kinder: Statt zu fragen, zieht man reihum eine verdeckte Karte."},
+      {"name": "Bei Gleichstand", "spread": 3, "option": "gleich", "text": "Trumpf: Alle spielen um den Haufen, nur die Gleichen stechen, oder der Ansager gewinnt."},
+      {"name": "Schluss nach", "spread": 2, "option": "schluss", "text": "Trumpf: 15, 25 oder 50 Stiche."},
+      {"name": "Den nächsten Wert nennt", "spread": 2, "option": "ansage", "text": "Trumpf: Wer den Stich gewinnt oder einer nach dem anderen."},
+      {"name": "Beim Mief gewinnt der kleinste Wert", "spread": 2, "option": "mief", "text": "Trumpf: Ein Wert, bei dem weniger mehr ist."},
+      {"name": "Nie zweimal derselbe Wert", "spread": 1, "option": "wechsel", "text": "Trumpf: Der Wert vom letzten Stich ist gesperrt."},
+      {"name": "Ein Monster schlägt alle", "spread": 2, "size": "klein", "text": "Trumpf: Eine Karte gewinnt immer, nur nicht gegen die Karten mit der Nummer 1."},
+      {"name": "Der Verlierer sagt an", "spread": 1, "size": "klein", "text": "Trumpf: Den nächsten Wert nennt, wer den kleinsten hatte."},
+      {"name": "Zwei Werte auf einmal", "spread": 1, "size": "mittel", "text": "Trumpf: Man nennt zwei Werte und muss in beiden vorn liegen."},
+      {"name": "Bis einer alle Karten hat", "spread": 3, "size": "klein", "text": "Trumpf: Ohne Obergrenze. Das kann sehr lange dauern."}
     ]
   },
   "next": [
