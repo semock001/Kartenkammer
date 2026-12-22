@@ -1,4 +1,4 @@
-.table { position: fixed; inset: 0; display: grid; grid-template: "bar" auto "info" auto "felt" minmax(0, 1fr) / 100%; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); overflow: hidden; user-select: none; -webkit-user-select: none; }
+.table { position: fixed; inset: 0; display: grid; grid-template: "bar" auto "info" auto "felt" minmax(0, 1fr) / 100%; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); overflow: hidden; overflow: clip; user-select: none; -webkit-user-select: none; }
 .t-bar { grid-area: bar; display: flex; align-items: center; gap: 4px; padding: 4px 6px 0; }
 .t-bar h1 { font-size: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .t-bar .sub { font-size: 17px; color: rgba(255,255,255,.78); white-space: nowrap; }
 .t-bar .btn { min-height: 40px; min-width: 44px; padding: 3px 10px 8px; font-size: 20px; }
@@ -13,7 +13,7 @@
 .meters { display: flex; gap: 8px; flex: 1 1 140px; min-width: 120px; } .meter { flex: 1; display: grid; grid-template-columns: 1fr auto; gap: 0 6px; font-size: 16px; line-height: 1.15; } .meter b { font-weight: 400; } .meter span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e3d6ee; }
 .meter .track { grid-column: 1 / -1; position: relative; height: 10px; background: var(--ink); } .meter .track i { position: absolute; inset: 2px auto 2px 2px; background: var(--blue); transition: width .3s; max-width: calc(100% - 4px); } .meter.mine .track i { background: var(--brass); } .meter .track u { position: absolute; top: -2px; bottom: -2px; width: 3px; background: #fff; }
 
-.felt { grid-area: felt; position: relative; min-height: 0; }
+.felt { grid-area: felt; position: relative; min-height: 0; overflow: visible; }
 .plate-p { position: absolute; display: flex; align-items: center; gap: 8px; padding: 5px 9px 6px 6px; background: rgba(22, 14, 32, .78); transform: translate(-50%, 0); max-width: var(--pw, 200px); z-index: 3; transition: box-shadow .15s; }
 .plate-p .portrait { width: 38px; height: 38px; box-shadow: none; } .plate-p .who { min-width: 0; } .plate-p .name { font-size: 19px; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 .plate-p .meta { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; font-size: 16px; line-height: 1.15; color: #d9cbe8; } .plate-p .tag { font-size: 15px; padding: 0 5px 1px; }
@@ -40,7 +40,8 @@
 .dock { position: absolute; left: 0; right: 0; z-index: 20; display: grid; gap: 7px; justify-items: center; padding: 0 8px; pointer-events: none; } .dock > * { pointer-events: auto; }
 .prompt { max-width: 100%; padding: 5px 14px 7px; font-size: 20px; line-height: 1.15; text-align: center; background: rgba(22, 14, 32, .82); color: #fff; } .prompt.mine { background: var(--brass); color: #2a1608; } .prompt.wait { color: #d9cbe8; }
 .acts { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; max-width: 620px; } .acts .group { flex-basis: 100%; text-align: center; font-size: 18px; color: #efe3f8; text-shadow: 0 2px 0 rgba(16,8,26,.7); }
-.acts .btn { min-height: 46px; padding-inline: 13px; font-size: 21px; } .shake { animation: shake .28s; } @keyframes shake { 20% { transform: translate(5px, -3px); } 45% { transform: translate(-5px, 2px); } 70% { transform: translate(3px, 2px); } }
+.acts .btn { min-height: 46px; padding-inline: 13px; font-size: 21px; } .acts.side .btn { min-height: 40px; font-size: 18px; padding-inline: 11px; } .acts.side .group { font-size: 16px; }
+.shake { animation: shake .28s; } @keyframes shake { 20% { transform: translate(5px, -3px); } 45% { transform: translate(-5px, 2px); } 70% { transform: translate(3px, 2px); } }
 
 .verdict { position: absolute; inset: 0; z-index: 50; display: grid; place-items: center; padding: 10px; background: rgba(16, 8, 26, .6); overflow: auto; }
 .verdict .sheet { width: min(520px, 100%); } .verdict .body { gap: 14px; } .v-title { font: 36px/1 var(--head); text-align: center; color: var(--brass); } .v-title.lost { color: #ff9a86; }

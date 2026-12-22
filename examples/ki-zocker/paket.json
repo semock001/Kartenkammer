@@ -1,0 +1,23 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "ai",
+  "id": "ki-zocker",
+  "version": "1.0.0",
+  "name": { "de": "Zocker-Ecke", "en": "Gamblers' corner" },
+  "author": "semock001",
+  "license": "CC0-1.0",
+  "games": ["*"],
+  "entry": "ai.js",
+  "characters": [
+    {
+      "id": "zoe", "name": "Zocker-Zoe", "level": 2, "portrait": "zoe.png",
+      "about": { "de": "Würfelt im Kopf hundert Partien aus, bevor sie eine Karte legt.", "en": "Plays a hundred games in her head before laying a card." },
+      "lines": {
+        "start": [{ "de": "Alles auf Risiko!", "en": "All in!" }],
+        "trick": [{ "de": "Jackpot!", "en": "Jackpot!" }],
+        "win": [{ "de": "Die Bank gewinnt immer.", "en": "The house always wins." }],
+        "lose": [{ "de": "Doppelt oder nichts?", "en": "Double or nothing?" }]
+      }
+    }
+  ]
+}

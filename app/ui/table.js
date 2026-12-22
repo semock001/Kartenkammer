@@ -95,7 +95,7 @@ export class TableView {
       parts.push(h('div.scorebox', { role: 'group', 'aria-label': tr('Spielwert', 'Game value') }, cell(s.left, s.leftLabel, '.l', old && old.left !== s.left), h('span.op', s.op || '×'), cell(s.right, s.rightLabel, '.r', old && old.right !== s.right), s.total != null && h(`span.sum${old && old.total !== s.total ? '.bump' : ''}`, String(s.total))));
       if (old && old.total !== s.total) play('count', s.right);
     }
-    if (v.facts?.length) parts.push(h('div.t-facts', v.facts.map((f) => h('span.fact', h('span', tx(f.label)), h('span.row', { style: { gap: '6px', color: '#fff' } }, f.icon && suitIcon(f.icon), suitText(f.value, f.icon))))));
+    if (v.facts?.length) parts.push(h('div.t-facts', v.facts.map((f) => h('span.fact', h('span', tx(f.label)), h('span.row', { style: { gap: '6px', color: '#fff' } }, f.icon && suitIcon(f.icon), f.seat != null ? (f.seat === this.me ? tr('Du', 'You') : this.seat(f.seat).name) : suitText(f.value, f.icon))))));
     if (v.meters?.length) parts.push(h('div.meters', v.meters.map((m) => h(`div.meter${m.seat === this.me ? '.mine' : ''}`, h('span', m.seat != null ? this.seat(m.seat).name : tx(m.label)), h('b', String(m.value)), h('div.track', h('i', { style: { width: `${clamp(0, m.value / (m.max || 1), 1) * 100}%` } }), m.goal && h('u', { style: { left: `${m.goal / m.max * 100}%` } }))))));
     fill(this.info, parts); this.info.hidden = !parts.length;
   }
@@ -123,7 +123,7 @@ export class TableView {
     const groups = new Map();
     for (const a of this.legal) if (!a.card || (this.selected === a.card && this.byCard.get(a.card).length > 1)) { const g = a.group ? tx(a.group) : ''; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(a); }
     if (groups.size && !v.result) {
-      const box = h('div.acts');
+      const side = this.byCard.size > 0 || !this.view.turns.includes(this.me); const box = h(`div.acts${side ? '.side' : ''}`);   // Nebenaktionen kleiner
       for (const [g, list] of groups) {
         if (g) box.append(h('span.group', g));
         for (const a of list) box.append(btn([a.icon && suitIcon(a.icon), a.label ? suitText(a.label, a.icon) : tx({ de: 'Hierhin', en: 'Here' })], () => this.act(a), `${a.tone || (a.icon ? 'paper' : 'blue')}${a.selected ? ' on' : ''}${this.tipCard === a.id ? ' on' : ''}`, a.selected !== undefined ? { 'aria-pressed': String(!!a.selected) } : {}));
@@ -154,7 +154,9 @@ export class TableView {
     const ratio = packs.cardRatio(); const wide = W / H > 1.05; const n = v.table.players;
     const rel = (s) => (s - this.me + n) % n;
     const myGrid = v.zones.find((z) => z.kind === 'grid' && z.owner === this.me);
-    const plateH = wide && H > 460 ? 62 : 50; const dockH = 54;
+    const pw = wide ? Math.min(230, W * 0.3) : Math.min(210, (W - 10) / Math.max(1, n - 1) - 6);
+    for (const p of this.plates.values()) p.style.setProperty('--pw', `${pw}px`);
+    const plateH = Math.max(wide && H > 460 ? 58 : 46, ...[...this.plates.values()].map((p) => p.offsetHeight)); const dockH = 54;
     let cw;
     const gridCols = myGrid ? (wide ? Math.max(...myGrid.cards.map((c) => c.slot + 1), 8) : myGrid.cols || 4) : 0;
     const gridRows = myGrid ? Math.ceil(Math.max(...myGrid.cards.map((c) => c.slot + 1), 8) / gridCols) : 0;
@@ -163,12 +165,12 @@ export class TableView {
     this.felt.style.setProperty('--cw', `${cw}px`); this.felt.style.setProperty('--ch', `${ch}px`);
 
     // Plätze der Gegner
-    const spots = new Map(); const pw = wide ? Math.min(230, W * 0.3) : Math.min(210, (W - 10) / Math.max(1, n - 1) - 6);
+    const spots = new Map();
     for (let s = 0; s < n; s++) {
       if (s === this.me) continue; const r = rel(s); let x; let y;
       if (n === 2) { x = W / 2; y = 4; } else if (!wide) { x = W * (r - 0.5) / (n - 1); y = 4; } else if (n === 3) { x = r === 1 ? pw / 2 + 14 : W - pw / 2 - 14; y = H * 0.1; } else if (n === 4) { x = [0, pw / 2 + 14, W / 2, W - pw / 2 - 14][r]; y = r === 2 ? 6 : H * 0.24; } else { x = W * (r - 0.5) / (n - 1); y = 6; }
       spots.set(s, { x, y, side: n === 2 || !wide ? 'top' : x < W * 0.35 ? 'left' : x > W * 0.65 ? 'right' : 'top' });
-      const p = this.plates.get(s); if (p) { p.style.setProperty('--pw', `${pw}px`); p.style.left = `${x}px`; p.style.top = `${y}px`; }
+      const p = this.plates.get(s); if (p) { p.style.left = `${x}px`; p.style.top = `${y}px`; }
     }
     const handH = myGrid ? gridRows * ch * 1.07 + 10 : ch * 0.92 + 8;
     const top = 4 + plateH + (myGrid ? gridRows * ch * 1.07 + 8 : wide ? 0 : ch * 0.42);
@@ -181,7 +183,7 @@ export class TableView {
     const want = new Map(); const put = (c, x, y, r, s, z, extra) => want.set(c.id, { c, x, y, r, s, z, ...extra });
     this.labels?.forEach((l) => l.remove()); this.labels = [];
     const label = (text, x, y) => { if (!text) return; const l = h('span.zone-label', { style: { left: `${x}px`, top: `${y}px` } }, tx(text)); this.labels.push(l); this.layer.append(l); };
-    const loose = v.zones.filter((z) => z.owner == null && z.kind !== 'trick'); const trickOn = v.zones.some((z) => z.kind === 'trick' && z.cards.length);
+    const loose = v.zones.filter((z) => z.owner == null && z.kind !== 'trick'); const trickOn = v.zones.some((z) => z.kind === 'trick' && (z.cards.length || v.phase === 'play' || v.lastTrick));
     loose.forEach((z, i) => {
       const s = trickOn ? 0.5 : loose.length > 2 ? 0.6 : 0.85; const x = trickOn ? cx - W * 0.5 + 14 + cw * s * (0.7 + i * 1.3) : cx + (i - (loose.length - 1) / 2) * cw * s * 1.35 * (z.kind === 'row' ? Math.max(1, z.cards.length * 0.7) : 1); const y = trickOn ? top + ch * s * 0.6 : cy - (this.legal.some((a) => !a.card) && !wide ? ch * 0.3 : 0);
       this.placeZone(z, put, x, y, s, W * 0.8); label(z.label, x, y + ch * s * 0.55 + 4);
@@ -329,7 +331,7 @@ export class TableView {
   point(seat) { if (seat === this.me || seat == null) { const b = this.dock.getBoundingClientRect(); const f = this.felt.getBoundingClientRect(); return { x: this.felt.clientWidth / 2, y: (b.height ? b.top - f.top : this.handTop) - 8 }; } const s = this.spots?.get(seat); return s ? { x: s.x, y: s.y + 56 } : this.center; }
   event(e) {
     if (e.type === 'deal') play('deal'); else if (e.type === 'flip') play('flip');
-    else if (e.type === 'say') { this.bubble(e.seat, tx(e.text)); play('say'); } else if (e.type === 'trick') {
+    else if (e.type === 'say') { if (e.seat !== this.me) this.bubble(e.seat, tx(e.text)); play('say'); } else if (e.type === 'trick') {
       const big = e.value >= 25; if (e.value > 0) this.float(e.seat, `+${e.value}`, big); play(big ? 'big' : 'trick');
       if (big) { this.felt.classList.remove('shake'); void this.felt.offsetWidth; this.felt.classList.add('shake'); buzz(25); if (e.seat !== this.me && Math.random() < 0.45) this.later(() => this.quip('trick', e.seat, 1), 250); }
     } else if (e.type === 'bonus') { this.float(e.seat, `${tx(e.text)}${e.value ? ` +${e.value}` : ''}`, true, 260); play('bonus'); } else if (e.type === 'sound') play(e.name);
@@ -375,7 +377,7 @@ export class TableView {
     const v = this.view; const r = v.result; if (!r) return; this.verdict?.remove(); const over = v.table.over; const won = r.winners?.includes(this.me); const t = v.table;
     const body = h('div.body'); const foot = h('footer'); const box = h('div.verdict', { role: 'dialog', 'aria-label': tr('Abrechnung', 'Scoring') }, h('div.sheet.pop', h('span'), body, foot)); this.verdict = box; this.el.append(box); closeSheets();
     body.append(h(`h2.v-title${won ? '' : '.lost'}`, tx(r.title))); const lines = h('div.v-lines'); body.append(lines);
-    const rest = () => { if (box.done) return; box.done = true; if (r.total != null) { lines.append(h('div.v-line.total', h('span', tr('Ergebnis', 'Result')), h('b', String(r.total).replace(/^-/, '−')))); } this.finish(body, foot, over, won, t); };
+    const rest = () => { if (box.done) return; box.done = true; if (r.total != null) { lines.append(h('div.v-line.total', h('span', r.totalSeat == null || r.totalSeat === this.me ? tr('Ergebnis', 'Result') : tr(`Ergebnis für ${this.seat(r.totalSeat).name}`, `Result for ${this.seat(r.totalSeat).name}`)), h('b', String(r.total).replace(/^-/, '−')))); } this.finish(body, foot, over, won, t); };
     if (again || !settings.motion || !r.lines?.length) { for (const l of r.lines || []) lines.append(h('div.v-line', h('span', tx(l.label)), h('b', tx(l.value)))); rest(); return; }
     let i = 0; const next = () => { if (!box.isConnected || box.done) return; if (i < r.lines.length) { const l = r.lines[i]; lines.append(h('div.v-line', h('span', tx(l.label)), h('b', tx(l.value)))); play('count', i); i++; this.later(next, 330 * Math.max(0.4, settings.pace)); } else rest(); };
     box.addEventListener('pointerdown', () => { if (box.done) return; while (i < r.lines.length) { const l = r.lines[i++]; lines.append(h('div.v-line', h('span', tx(l.label)), h('b', tx(l.value)))); } rest(); }, { once: true });

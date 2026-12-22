@@ -16,3 +16,16 @@ for (const kind of ['games', 'cards', 'coins', 'ai']) {
 }
 await writeFile(new URL('index.json', root), JSON.stringify(list, null, 1) + '\n');
 console.log(`${list.length} Pakete im Index`);
+
+// Liste aller Dateien für den Offline-Betrieb (sw.js)
+const base = new URL('../', import.meta.url);
+const files = ['index.html', 'manifest.webmanifest'];
+async function walk(dir) {
+  for (const e of (await readdir(new URL(dir, base), { withFileTypes: true })).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+    if (e.isDirectory()) await walk(`${dir}${e.name}/`);
+    else if (!/\.(txt|map)$/.test(e.name)) files.push(`${dir}${e.name}`);
+  }
+}
+for (const dir of ['app/', 'assets/', 'catalog/', 'core/', 'packs/']) await walk(dir);
+await writeFile(new URL('precache.json', base), JSON.stringify(files, null, 0) + '\n');
+console.log(`${files.length} Dateien für den Offline-Betrieb`);

@@ -69,7 +69,7 @@ Kartensets liefern Bilder je **Blatt**. Ein deutsches Blatt benutzt dieselben K�
   "version": "1.0.0",
   "name": { "de": "Bauernskat", "en": "Officers' Skat" },
   "author": "semock001",
-  "license": "AGPL-3.0-or-later",
+  "license": "AGPL-3.0-only",
   "entry": "game.js",
   "ai": "ai.js",
   "players": [2],
@@ -171,7 +171,7 @@ Mehrere Karten auswählen löst man mit einzelnen Aktionen, die an- und abwähle
 }
 ```
 
-Pflicht sind `phase`, `prompt`, `seats` und `zones`. Der Rest ist optional.
+Pflicht sind `phase`, `prompt`, `seats` und `zones`. Der Rest ist optional. Dein Spiel kennt keine Spielernamen: Mit `{ label, seat: 2 }` zeigt ein Eintrag in `facts` den Namen des Sitzes statt eines Werts.
 
 **Zonen**
 
@@ -185,6 +185,7 @@ Pflicht sind `phase`, `prompt`, `seats` und `zones`. Der Rest ist optional.
 
 - `owner`: Sitz, dem die Zone gehört. Ohne `owner` liegt sie in der Mitte.
 - `label`: kurzer Name.
+- In der Phase `play` rücken Zonen ohne `owner` an den Rand, wenn es auch eine Stich-Zone gibt.
 - Karten: `{ id, face, by, slot, under, dim, mark }`. `face: null` heißt verdeckt. `dim` blendet ab, `mark` ist ein kurzer Hinweis (z. B. `'!'`).
 - **Verdeckte Karten nie mit echter ID ausgeben.** Nimm `kit.hide(anzahl, prefix)`.
 
@@ -214,6 +215,7 @@ ctx.emit({ type: 'flip' });                                                    /
     { label: { de: 'mit 2, Spiel 3', en: 'with 2, game 3' }, value: '× 3' },
   ],
   total: '30',
+  totalSeat: 0,                       // optional: wessen Ergebnis total ist
   carry: null,                        // optional: an setup() der nächsten Runde
   nextDealer: 1,                      // optional: sonst wandert der Geber weiter
   matchOver: false,                   // optional: Partie vorzeitig beenden

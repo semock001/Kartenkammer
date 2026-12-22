@@ -258,13 +258,13 @@ def rot(im): return im.transpose(Image.ROTATE_180)
 COL = {'C': ('#2f2a4a','#5d5790','#1b1730'), 'S': ('#2f2a4a','#5d5790','#1b1730'), 'H': ('#d33f38','#f47f6b','#9c2329'), 'D': ('#d33f38','#f47f6b','#9c2329')}
 COL4 = {'C': ('#1f7a46','#4fae74','#12522d'), 'S': ('#24203c','#5d5790','#120f22'), 'H': ('#d0302f','#f47f6b','#8f1c22'), 'D': ('#1f69c4','#64a3ee','#124686')}
 
-def french(letters, big=False, colors=COL, names=None):
+def french(letters, big=False, colors=COL, paper='#fbf3df', shade='#e6d6b4', panel='#f6e2b6'):
     cards = {}
     for s in SUITS:
         main, light, dark = [hexc(c) for c in colors[s]]
         small = lambda im, x, y, f, s=s, main=main: put(im, PIP9[s], x, y, main, f)
         for r in RANKS:
-            im = base('#ffffff' if big else '#fbf3df', shade='#d8d3c8' if big else '#e6d6b4')
+            im = base('#ffffff' if big else paper, shade='#d8d3c8' if big else shade)
             glyph = letters.get(r, r)
             if big:
                 g = GLYPH[glyph]; w = max(len(x) for x in g); px = im.load(); sc = 3
@@ -293,17 +293,17 @@ def french(letters, big=False, colors=COL, names=None):
                     shaded(im, big_shape(s, 27), 17, 28, main, light, dark)
                 else:
                     half = DRAW[r](*COURT[r][s]); d = ImageDraw.Draw(im)
-                    d.rectangle([10,8,49,75], fill=hexc(INK)); d.rectangle([11,9,48,74], fill=hexc('#f6e2b6'))
+                    d.rectangle([10,8,49,75], fill=hexc(INK)); d.rectangle([11,9,48,74], fill=hexc(panel))
                     im.alpha_composite(half, (11, 9)); im.alpha_composite(rot(half), (11, 42))
                     d.rectangle([11,41,48,42], fill=hexc(INK)); d.line([(11,41),(48,41)], fill=hexc(GOLD))
                     d.line([(11,42),(48,42)], fill=hexc(GOLD2))
                     # Ecken für Index freistellen
-                    d.rectangle([2,3,13,28], fill=hexc('#fbf3df')); d.rectangle([46,55,57,80], fill=hexc('#fbf3df'))
+                    d.rectangle([2,3,13,28], fill=hexc(paper)); d.rectangle([46,55,57,80], fill=hexc(paper))
                     d.line([(14,8),(14,29)], fill=hexc(INK)); d.line([(10,29),(14,29)], fill=hexc(INK)); d.line([(45,54),(45,75)], fill=hexc(INK)); d.line([(45,54),(49,54)], fill=hexc(INK))
                     index(im, glyph, small, main)
             cards[s+r] = im
     for k, c in (('X1', '#d33f38'), ('X2', '#2f2a4a')):
-        im = base('#ffffff' if big else '#fbf3df'); h = Half()
+        im = base('#ffffff' if big else paper); h = Half()
         robe(h, c, INK, GOLD, 'raute'); head(h, '#f0c45c', young=True)
         h.poly([(11,8),(3,3),(2,8),(13,3)], INK); h.poly([(26,8),(34,3),(35,8),(24,3)], INK)
         h.poly([(12,7),(4,4),(3,7),(14,3)], c); h.poly([(25,7),(33,4),(34,7),(23,3)], '#62b58a'); h.r(12,4,25,7,INK); h.r(13,4,18,6,c); h.r(19,4,24,6,'#62b58a')
@@ -352,8 +352,8 @@ def back(kind):
     d.ellipse([26,35,33,42], fill=hexc(a[2])); d.polygon([(29,40),(30,40),(33,49),(26,49)], fill=hexc(a[2]))
     return im
 
-def write(folder, manifest, cards, bk):
-    out = os.path.join(ROOT, 'packs/cards', folder); os.makedirs(out, exist_ok=True)
+def write(folder, manifest, cards, bk, where='packs/cards'):
+    out = os.path.join(ROOT, where, folder); os.makedirs(out, exist_ok=True)
     order = [s+r for s in SUITS for r in RANKS] + ['X1','X2']; cols = 13; rows = math.ceil(len(order)/cols)
     sheet = Image.new('RGBA', (cols*W, rows*H), (0,0,0,0))
     for i, k in enumerate(order): sheet.paste(cards[k], ((i % cols)*W, (i//cols)*H))
@@ -369,6 +369,8 @@ if __name__ == '__main__':
     write('kammerblatt-int', {'name': {'de': 'Kammerblatt international (J Q K)', 'en': 'Chamber deck (J Q K)'}, 'language': 'en'}, french({}), back('kammer'))
     s3 = write('deutsches-blatt', {'name': {'de': 'Deutsches Blatt', 'en': 'German deck'}, 'names': {'C': {'de':'Eichel','en':'Acorns'}, 'S': {'de':'Grün','en':'Leaves'}, 'H': {'de':'Rot','en':'Hearts'}, 'D': {'de':'Schellen','en':'Bells'}, 'J': {'de':'Unter','en':'Unter'}, 'Q': {'de':'Ober','en':'Ober'}}}, german(), back('deutsch'))
     s4 = write('grossdruck', {'name': {'de': 'Großdruck, vier Farben', 'en': 'Large print, four colours'}}, french(de, True, COL4), back('gross'))
+    NIGHT = {'C': ('#7fd6b0','#c5f5de','#3f9a78'), 'S': ('#c9c2f0','#ffffff','#8a80c0'), 'H': ('#ff7f6e','#ffc0b0','#c04a44'), 'D': ('#ffc45c','#ffe9b0','#c4852c')}
+    write('kartenset-schlicht', {'name': {'de': 'Nachtblatt', 'en': 'Night deck'}}, french(de, colors=NIGHT, paper='#2a2140', shade='#1c1530', panel='#3d3159'), back('gross'), 'examples')
     prev = Image.new('RGBA', (780, 420*2+84), hexc('#17564c')); prev.alpha_composite(s1, (0, 0)); prev.alpha_composite(s3.crop((0,0,780,336)), (0, 420)); prev.alpha_composite(s4.crop((0,0,780,84)), (0, 756)); 
     for i, k in enumerate(('kammer','deutsch','gross')): prev.alpha_composite(back(k), (400+i*70, 336))
     prev.crop((300,0,780,756)).resize((1440, 2268), Image.NEAREST).save('/tmp/karten.png')

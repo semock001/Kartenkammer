@@ -1,0 +1,19 @@
+# Was nicht ins Image gehört
+.git
+.github
+.gitignore
+.dockerignore
+.env
+.env.*
+**/node_modules
+**/.DS_Store
+**/*.log
+server/data
+server/tests
+server/lasttest.mjs
+tests
+tools
+pakete
+sicherungen
+Dockerfile
+docker-compose.yml

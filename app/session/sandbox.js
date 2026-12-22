@@ -3,11 +3,12 @@
  * und damit unter einer eigenen, leeren Herkunft: kein Netz, keine Cookies, kein
  * Zugriff auf die Kartenkammer. Der SHA-256-Wert des Skripts steht in index.html
  * (Content-Security-Policy); nach Änderungen: node tools/csp.mjs
+ * Der Worker ist absichtlich ein klassischer: Modul-Worker starten dort in Chrome nicht.
  */
 export const SANDBOX_SCRIPT = `addEventListener('message', (e) => {
   const port = e.ports[0]; const s = e.data.sources;
   const url = (text) => text == null ? null : URL.createObjectURL(new Blob([text], { type: 'text/javascript' }));
-  const w = new Worker(url(s.worker), { type: 'module' });
+  const w = new Worker(url(s.worker));
   w.onmessage = (m) => port.postMessage(m.data);
   w.onerror = (x) => port.postMessage({ t: 'crash', text: x.message || 'Worker' });
   port.onmessage = (m) => w.postMessage(m.data);

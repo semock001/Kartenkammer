@@ -1,0 +1,31 @@
+{
+  "format": "kartenkammer/paket@1",
+  "author": "semock001",
+  "license": "CC0-1.0",
+  "pixelated": true,
+  "version": "1.0.0",
+  "kind": "coins",
+  "id": "muenzen-murmeln",
+  "name": {
+    "de": "Murmeln",
+    "en": "Marbles"
+  },
+  "currency": {
+    "de": "Murmeln",
+    "en": "marbles"
+  },
+  "coins": [
+    {
+      "value": 1,
+      "image": "1.png"
+    },
+    {
+      "value": 5,
+      "image": "5.png"
+    },
+    {
+      "value": 20,
+      "image": "20.png"
+    }
+  ]
+}

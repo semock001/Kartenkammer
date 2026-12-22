@@ -1,0 +1,55 @@
+# Kartenkammer
+
+<img src="assets/icons/icon-192.png" width="96" alt="Symbol der Kartenkammer: goldenes Schlüsselloch auf rotem Kartenrücken">
+
+Klassische Kartenspiele im Bücherregal. Zieh ein Buch heraus, lies die Regeln und spiel los: gegen Computergegner, mit Freunden oder an offenen Tischen. Im Browser, auf dem Handy und am Rechner. Kostenlos, ohne Werbung, ohne Konto.
+
+**Spielbar:** Skat, Doppelkopf, Bauernskat. Zum Importieren liegt Mau-Mau bei. Im Regal stehen 50 Bücher, die übrigen warten noch auf ihre Regeln.
+
+## Ausprobieren
+
+```
+git clone https://github.com/semock001/Kartenkammer
+cd Kartenkammer
+npm install
+npm start
+```
+
+Dann http://localhost:8787 öffnen. Das startet App und Spielserver zusammen (Node ab Version 22.13). Die App allein ist eine statische Webseite ohne Bauschritt und läuft auch auf GitHub Pages. Online-Spiel und weltweite Bestenliste brauchen den Server: [docs/SERVER.md](docs/SERVER.md).
+
+## Eigene Spiele, Karten, Münzen und Gegner
+
+Alles ist ein Paket in einem dokumentierten Format. In der App unter **Werkstatt → Selbst bauen** gibt es vier Beispiele zum Herunterladen, Ändern und Importieren.
+
+- [docs/PAKETFORMAT.md](docs/PAKETFORMAT.md) beschreibt jedes Feld
+- [examples/](examples/) enthält ein Spiel, ein Kartenset, ein Münzset und eine eigene KI
+- `node tools/pruefen.mjs mein-paket` prüft ein Paket und spielt es hunderte Male durch
+
+Kartensets und Münzen brauchen nur Bilder. Ein Spiel ist eine einzige JavaScript-Datei mit sieben Funktionen.
+
+## Aufbau
+
+| Ordner | Inhalt |
+|---|---|
+| `core/` | Kern: Karten, Tisch, Taktung, allgemeine KI. Läuft im Browser und auf dem Server |
+| `packs/` | mitgelieferte Spiele, Kartensets, Münzen, Gegner |
+| `app/` | Oberfläche |
+| `server/` | Spielserver mit Lobbys, Chat und Bestenliste |
+| `catalog/` | die 50 Spiele im Regal, fertige Chatsätze |
+| `examples/` | Beispielpakete |
+| `tools/` | Prüfwerkzeug, Paketindex, Grafik-Skripte |
+| `docs/` | [Konzept](docs/KONZEPT.md), [alle 50 Spiele mit Aufwand](docs/SPIELE.md), [Protokoll](docs/PROTOKOLL.md), [Umstieg auf Firebase](docs/FIREBASE.md) |
+
+## Mitmachen
+
+1. Paket bauen und mit `tools/pruefen.mjs` prüfen.
+2. Nach Änderungen an `packs/` oder `examples/`: `node tools/index.mjs && node tools/beispiele.mjs`.
+3. `npm test`, dann einen Pull Request öffnen.
+
+Bitte nur Inhalte beitragen, an denen du die Rechte hast. Geschützte Marken und Figuren nehmen wir nicht auf.
+
+## Lizenz
+
+Copyright © 2026 semock001. Freie Software unter der [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only). Grafiken der Karten, Münzen und Figuren sowie die Beispielpakete stehen unter CC0. Die Schriften Jersey und Grenze stehen unter der SIL Open Font License ([Jersey](assets/fonts/LICENSE-Jersey.txt), [Grenze](assets/fonts/LICENSE-Grenze.txt)).
+
+Gespielt wird um Spielgeld ohne jeden Wert.

@@ -72,6 +72,12 @@ def karl():
     for x in range(11, 21, 2): q.r(x,18,x,18,'#62d59a')
     q.mp(7,6,M2); q.mp(7,21,INK); return q.im
 
+def zoe():
+    q = P('#2b4c86','#264478'); body(q,'#2b2438','#1b1628','#f2b542'); H='#3f9a86'; q.r(6,5,25,22,INK); q.r(7,6,24,21,H); q.r(8,2,20,7,INK); q.r(9,3,19,7,H); face(q,'#c98a5e','#a56a44',y=10); q.poly([(9,9),(22,9),(22,12),(12,12),(9,15)],H)
+    q.r(8,13,23,17,INK); q.r(10,14,14,16,'#e2503f'); q.r(17,14,21,16,'#e2503f'); q.p(11,14,WHITE); q.p(18,14,WHITE); nose(q,18,'#a56a44'); q.r(14,20,19,20,WHITE); q.p(13,19,INK); return q.im
+def murmel(c, light, dark, n=24):
+    im = Image.new('RGBA', (n, n), (0,0,0,0)); d = ImageDraw.Draw(im); d.ellipse([1,1,n-2,n-2], fill=hexc(INK)); d.ellipse([2,2,n-3,n-3], fill=hexc(c)); d.pieslice([2,2,n-3,n-3], 20, 110, fill=hexc(dark)); d.ellipse([4,4,n-6,n-6], fill=hexc(c)); d.arc([7,5,n-3,n-6], 100, 250, fill=hexc(light), width=2); d.rectangle([7,6,9,8], fill=hexc(WHITE)); return im
+
 # --- Avatare (Tiere) ------------------------------------------------------
 def fuchs():
     q = P('#2c6b52','#275f49'); F='#e07a2f'; F2='#b65818'
@@ -155,6 +161,9 @@ if __name__ == '__main__':
         {'1.png':chip('#e8e2d6','#3e8fd0','#a9a294'),'5.png':chip('#d63f38',WHITE,'#8f2226'),'25.png':chip('#2f8a5c',WHITE,'#1c5a3a'),'100.png':chip('#2f2a4a',GOLD,'#181430')})
     pack('packs/coins/hosenknoepfe', {**meta,'id':'hosenknoepfe','name':{'de':'Hosenknöpfe','en':'Trouser buttons'},'currency':{'de':'Knöpfe','en':'buttons'},'coins':[{'value':v,'image':f'{v}.png'} for v in (1,10,50)]},
         {'1.png':knopf('#efe6d2','#ffffff','#b9ab8c',4),'10.png':knopf('#8a5a34','#b98556','#5c381c',4),'50.png':knopf('#c0483e','#ee8a78','#7d2527',2)})
+    pack('examples/muenzen-murmeln', {**meta,'id':'muenzen-murmeln','name':{'de':'Murmeln','en':'Marbles'},'currency':{'de':'Murmeln','en':'marbles'},'coins':[{'value':v,'image':f'{v}.png'} for v in (1,5,20)]},
+        {'1.png':murmel('#3e8fd0','#a8d8ff','#24598a'),'5.png':murmel('#5fc795','#d0ffe6','#2d7454'),'20.png':murmel('#e2503f','#ffc0a8','#9c2c27')})
+    os.makedirs(os.path.join(ROOT,'examples/ki-zocker'), exist_ok=True); zoe().save(os.path.join(ROOT,'examples/ki-zocker/zoe.png'))
     # App-Symbol
     ic = Image.new('RGBA', (64,64), hexc('#17564c')); d = ImageDraw.Draw(ic); bk = back('kammer').crop((12,22,48,62))
     d.rectangle([0,0,63,63], fill=hexc('#b8392f'))

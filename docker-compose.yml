@@ -1,0 +1,59 @@
+# Kartenkammer mit Docker Compose. Schritt für Schritt erklärt in docs/SERVER.md
+#
+#   docker compose up -d                       nur im eigenen Netz, http://<rechner>:8787
+#   docker compose --profile https up -d       aus dem Internet, HTTPS über Caddy
+#   docker compose --profile tunnel up -d      aus dem Internet, Cloudflare Tunnel
+#
+# Eigene Werte gehören in eine Datei .env neben dieser Datei.
+
+name: kartenkammer
+
+services:
+  kartenkammer:
+    build: .
+    image: kartenkammer:lokal
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${KK_BIND:-0.0.0.0}:${KK_PORT:-8787}:8787"
+    environment:
+      KK_NAME: ${KK_NAME:-Kartenkammer}
+      KK_ORIGINS: ${KK_ORIGINS:-}
+      KK_TRUST_PROXY: ${KK_TRUST_PROXY:-}
+      KK_PACKS: ${KK_PACKS:-}
+    volumes:
+      - daten:/data
+      - ./pakete:/pakete:ro          # eigene Pakete, aktiv mit KK_PACKS=/pakete
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  caddy:
+    profiles: ["https"]
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [kartenkammer]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      KK_DOMAIN: ${KK_DOMAIN:-localhost}
+    volumes:
+      - ./server/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-daten:/data            # Zertifikate, nicht löschen
+      - caddy-konfig:/config
+
+  tunnel:
+    profiles: ["tunnel"]
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    depends_on: [kartenkammer]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+
+volumes:
+  daten:
+  caddy-daten:
+  caddy-konfig:
