@@ -432,6 +432,35 @@
        }
       }
      ]
+    },
+    {
+     "id": "sicher",
+     "type": "toggle",
+     "default": true,
+     "label": {
+      "de": "Sichere Karten von selbst ablegen",
+      "en": "Move safe cards by themselves"
+     },
+     "help": {
+      "de": "Karten, die in den Reihen niemand mehr braucht, gehen nach jedem Zug von selbst auf die Ablage. Das zählt nicht als Zug.",
+      "en": "Cards nobody needs in the columns any more go to their pile after each move. That does not count as a move."
+     }
+    },
+    {
+     "id": "nummer",
+     "type": "number",
+     "min": 1,
+     "max": 999999,
+     "default": 0,
+     "once": true,
+     "label": {
+      "de": "Spielnummer",
+      "en": "Deal number"
+     },
+     "help": {
+      "de": "Leer lassen für ein neues, sicher lösbares Spiel. Gleiche Nummer, gleiche Karten, auch in vielen anderen FreeCell-Programmen. In gewerteten Partien wird immer neu gegeben.",
+      "en": "Leave empty for a new deal that can be solved. Same number, same cards, also in many other FreeCell programs. Rated games always use a new deal."
+     }
     }
    ]
   }
@@ -2333,6 +2362,12 @@
    },
    "pixelated": true,
    "large": true,
+   "colors": {
+    "C": "#1f7a46",
+    "S": "#24203c",
+    "H": "#d0302f",
+    "D": "#1f69c4"
+   },
    "letters": {
     "J": "B",
     "Q": "D",

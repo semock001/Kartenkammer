@@ -15,6 +15,7 @@
   },
   "pixelated": true,
   "large": true,
+  "colors": { "C": "#1f7a46", "S": "#24203c", "H": "#d0302f", "D": "#1f69c4" },
   "letters": { "J": "B", "Q": "D", "K": "K" },
   "back": "back.png",
   "sheet": {

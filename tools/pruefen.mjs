@@ -50,7 +50,7 @@ export function checkGame({ game, manifest }, { rounds = 300, seed = 1 } = {}) {
     let options = optionSets[0];
     if (n % 3) {
       options = {};
-      for (const o of manifest.options || []) options[o.id] = o.type === 'toggle' ? rng() < 0.5 : rng.pick(o.choices).value;
+      for (const o of manifest.options || []) options[o.id] = o.type === 'toggle' ? rng() < 0.5 : o.type === 'number' ? rng.pick([0, o.min, o.max, o.min + rng.int(o.max - o.min + 1)]) : rng.pick(o.choices).value;
     }
     where = `Runde mit Startwert ${seed + n}, ${players} Spieler, Optionen ${JSON.stringify(options)}`;
     let table;

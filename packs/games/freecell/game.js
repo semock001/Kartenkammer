@@ -2,8 +2,9 @@
  * FreeCell. Ein Spieler, acht offene Reihen, vier Zellen, vier Ablagen.
  *
  * Zustand: cols[k] = Karten einer Reihe von oben nach unten, cells[k] = Karte oder null,
- * found[f] = Karten je Farbe auf der Ablage. log merkt sich je Zug [von, nach, Anzahl],
- * damit lässt sich jeder Zug zurücknehmen. Orte: 't3' Reihe, 'z1' Zelle, 'f' Ablage.
+ * found[f] = Karten je Farbe auf der Ablage. log merkt sich je Zug eine Liste [von, nach,
+ * Anzahl], den Zug selbst und was danach von selbst auf die Ablage ging. So lässt sich alles
+ * zurücknehmen. Orte: 't3' Reihe, 'z1' Zelle, 'f' Ablage.
  *
  * deal ist die Nummer des Spiels. Gegeben wird nach dem Verfahren, das Windows bekannt
  * gemacht hat: Spiel 617 hier ist dasselbe Spiel 617 wie dort.
@@ -83,10 +84,13 @@ export default (kit) => {
   }
   /** Führt einen Zug aus und liefert den Eintrag fürs Zurücknehmen. */
   function carry(state, m) { const cards = lift(state, m.from, m.n); drop(state, m.to, cards); return [m.from, m.to, m.n, suitOf(cards[0])]; }
-  function undo(state, [from, to, n, suit]) { drop(state, from, lift(state, to, n, suit)); }
+  function undo(state, list) { for (const [from, to, n, suit] of list.slice().reverse()) drop(state, from, lift(state, to, n, suit)); }
 
   /* ------------------------------------------------------ Von selbst */
-  function nextHome(state) {
+  /** Sicher ist eine Karte, die keine andere mehr als Unterlage braucht. */
+  const safe = (state, id) => { const [a, b] = red(id) ? ['C', 'S'] : ['H', 'D']; return val(id) <= 2 || val(id) <= Math.min(state.found[a].length, state.found[b].length) + 2; };
+  function nextHome(state, onlySafe) {
+    const goesHome = (s, id) => s.found[suitOf(id)].length === val(id) - 1 && (!onlySafe || safe(s, id));
     for (let k = 0; k < 8; k++) { const id = last(state.cols[k]); if (id && goesHome(state, id)) return { from: `t${k}`, i: state.cols[k].length - 1, to: 'f', card: id, n: 1 }; }
     for (let k = 0; k < state.cells.length; k++) { const id = state.cells[k]; if (id && goesHome(state, id)) return { from: `z${k}`, i: 0, to: 'f', card: id, n: 1 }; }
     return null;
@@ -188,27 +192,57 @@ export default (kit) => {
   }
   const name = (id) => kit.cardName(id);
   const stuck = (state) => !moves(state).length;
+  const move = (state, m) => { const list = [carry(state, m)]; if (state.sicher) for (let h = nextHome(state, true); h; h = nextHome(state, true)) list.push(carry(state, h)); return list; };
+
+  /** Wie viele Züge muss man zurück, bis es wieder einen Weg zum Gewinn gibt? null: von keiner Stelle aus gefunden. */
+  let memo = null;
+  function wayBack(state) {
+    const key = JSON.stringify([state.cols, state.cells, state.log.length]); if (memo?.key === key) return memo.k;
+    const at = (k) => { const s = kit.clone(state); for (let i = 0; i < k; i++) undo(s, s.log.pop()); return !!solve(s, 2500); };
+    let lo = 0; let hi = state.log.length;   // Wer später gewinnen kann, konnte es vorher auch: halbieren genügt
+    if (!state.sure && !at(hi)) lo = hi = null; else while (lo < hi) { const mid = (lo + hi) >> 1; if (at(mid)) hi = mid; else lo = mid + 1; }
+    memo = { key, k: hi }; return hi;
+  }
+
+  /** Warum geht diese Karte gerade nicht? Für alle, die man antippen, aber nicht bewegen kann. */
+  function reasons(state) {
+    const can = new Set(moves(state).map((m) => m.card)); const why = {}; const hole = state.cols.some((c) => !c.length);
+    state.cols.forEach((col) => {
+      const start = runFrom(col);
+      col.forEach((id, i) => {
+        if (can.has(id)) return; const n = col.length - i;
+        if (i < start) { why[id] = { de: 'Am Stück geht nur eine Folge, die abwechselnd rot und schwarz absteigt', en: 'Only a run that goes down in alternating colours moves as one' }; return; }
+        const goal = state.cols.some((c) => c.length && onto(id, last(c))); const max = goal ? room(state, false) : room(state, true);
+        if ((goal || (hole && i > 0)) && n > max) why[id] = { de: `Das sind ${n} Karten, Platz ist nur für ${max}`, en: `That is ${n} cards, but there is only room for ${max}` };
+        else why[id] = n > 1 ? { de: 'Dafür passt gerade keine Reihe', en: 'No column fits that right now' } : { de: 'Keine Reihe passt, und alle Zellen sind voll', en: 'No column fits, and all cells are full' };
+      });
+    });
+    return why;
+  }
 
   return {
     /* Für ai.js und Tests: die KI rechnet mit denselben Regeln. */
     solve, dealt, moves, idOf,
-    after(state, m) { const s = kit.clone(state); carry(s, m); return s; },
+    wayBack,
+    /** Stellung nach einem Zug, dazu wie viele Karten danach von selbst abgelegt wurden. */
+    after(state, m) { const s = kit.clone(state); return { home: move(s, m).length - 1, state: s }; },
 
     setup(ctx) {
-      const state = { size: ctx.options.zellen, deal: 0, moves: 0, won: false, over: false, auto: false };
-      for (let n = 0; n < 40; n++) { state.deal = 1 + ctx.rng.int(999999); if (solve(lay(state), 5000)) break; }
+      const { zellen, nummer, sicher } = ctx.options; const state = { size: zellen, deal: nummer, moves: 0, won: false, over: false, auto: false, flow: false, sicher, sure: false };
+      if (nummer) state.sure = !!solve(lay(state), 20000);
+      for (let n = 0; n < 40 && !nummer && !state.sure; n++) { state.deal = 1 + ctx.rng.int(999999); state.sure = !!solve(lay(state), 5000); }
       ctx.emit({ type: 'deal' });
       return lay(state);
     },
 
-    turn: (state) => (state.auto ? null : 0),
-    auto: (state) => (state.auto && !state.over ? { id: 'ablegen', delay: 95 } : null),
+    turn: (state) => (state.auto || state.flow ? null : 0),
+    auto: (state) => (state.over ? null : state.auto ? { id: 'ablegen', delay: 95 } : state.flow ? { id: 'sicher', delay: 170 } : null),
 
     legal(state) {
-      if (state.auto || state.over) return [];
+      if (state.auto || state.flow || state.over) return [];
       const list = moves(state).map((m) => ({ id: idOf(m), card: m.card, zone: m.to === 'f' ? `f${suitOf(m.card)}` : m.to, ...(m.drag ? { drag: true } : {}) }));
       if (runsOut(state)) list.push({ id: 'fertig', label: { de: 'Alles ablegen', en: 'Finish' }, tone: 'gold' });
-      if (state.log.length) list.push({ id: 'zurueck', label: { de: 'Zurück', en: 'Undo' }, tone: 'blue', quiet: true });
+      if (state.log.length) list.push({ id: 'zurueck', label: { de: 'Zurück', en: 'Undo' }, tone: 'blue', quiet: true, undo: true });
       if (state.log.length) list.push({ id: 'neu', label: { de: 'Von vorn', en: 'Restart' }, tone: 'muted', quiet: true, confirm: { de: 'Alle Karten liegen dann wieder wie am Anfang. Deine Züge zählen weiter.', en: 'All cards go back to where they started. Your moves keep counting.' } });
       list.push({ id: 'aufgeben', label: { de: 'Aufgeben', en: 'Give up' }, tone: 'muted', quiet: true, confirm: { de: 'Die Partie endet und zählt als verloren.', en: 'The game ends and counts as lost.' } });
       return list;
@@ -216,14 +250,16 @@ export default (kit) => {
 
     apply(state, seat, id, ctx) {
       if (id === 'ablegen') carry(state, nextHome(state));
-      else if (id === 'zurueck') { undo(state, state.log.pop()); state.moves += 1; return; } else if (id === 'neu') { lay(state); state.moves += 1; ctx.emit({ type: 'deal' }); return; } else if (id === 'aufgeben') { state.over = true; return; } else if (id === 'fertig') { state.auto = true; return; } else { state.log.push(carry(state, moves(state).find((m) => idOf(m) === id))); state.moves += 1; }
+      else if (id === 'sicher') { state.log.at(-1).push(carry(state, nextHome(state, true))); state.flow = !!nextHome(state, true); }
+      else if (id === 'zurueck') { undo(state, state.log.pop()); state.moves += 1; return; } else if (id === 'neu') { lay(state); state.moves += 1; ctx.emit({ type: 'deal' }); return; } else if (id === 'aufgeben') { state.over = true; return; } else if (id === 'fertig') { state.auto = true; return; } else { state.log.push([carry(state, moves(state).find((m) => idOf(m) === id))]); state.moves += 1; state.flow = state.sicher && !!nextHome(state, true); }
       if (done(state)) { state.won = true; state.over = true; state.log = []; ctx.emit({ type: 'cheer', faces: SUITS.flatMap((s) => state.found[s].slice().reverse().map(kit.face)) }); }
     },
 
     explain(state, seat, id) {
-      if (id === 'aufgeben') return { de: 'hier geht nichts mehr', en: 'nothing works here any more' };
+      if (id === 'aufgeben') return state.sure ? { de: 'hier geht nichts mehr', en: 'nothing works here any more' } : { de: 'für diese Nummer finde ich auch von vorn keinen Weg zum Gewinn', en: 'I see no way to win this deal, not even from the start' };
       if (id === 'fertig') return { de: 'der Rest geht von selbst auf', en: 'the rest plays itself' };
-      if (id === 'zurueck') return { de: 'von hier aus finde ich keinen Weg zum Gewinn', en: 'I see no way to win from here' };
+      if (id === 'zurueck') { const k = wayBack(state); return k > 1 ? { de: `nach ${k} Zügen zurück gibt es wieder einen Weg zum Gewinn`, en: `${k} moves back there is a way to win again` } : { de: 'dann gibt es wieder einen Weg zum Gewinn', en: 'then there is a way to win again' }; }
+      if (id === 'neu') return { de: 'das ist kürzer, als alles einzeln zurückzunehmen', en: 'that is quicker than undoing move by move' };
       const m = moves(state).find((x) => idOf(x) === id); if (!m) return null;
       const under = m.from[0] === 't' ? state.cols[+m.from[1]][m.i - 1] : null;
       const why = under && goesHome(state, under) ? { de: `, dann kann ${name(under).de} auf die Ablage`, en: `, then the ${name(under).en} can go to its pile` } : m.from[0] === 't' && m.i === 0 ? { de: ', das macht eine Reihe frei', en: ', that clears a column' } : m.from[0] === 'z' && m.to !== 'f' ? { de: ', das macht eine Zelle frei', en: ', that frees a cell' } : { de: '', en: '' };
@@ -233,7 +269,7 @@ export default (kit) => {
     },
 
     view(state) {
-      const s = score(state); const n = 52 - s.home / 10; const max = Math.min(13, room(state, false));
+      const s = score(state); const n = 52 - s.home / 10; const max = Math.min(13, room(state, false)); const hole = state.cols.some((c) => !c.length) && !state.won;
       let prompt = { de: n === 1 ? 'Noch eine Karte' : `Noch ${n} Karten`, en: n === 1 ? 'One card to go' : `${n} cards to go` };
       if (state.won) prompt = { de: 'Alles abgelegt!', en: 'All done!' };
       else if (!state.auto && stuck(state)) prompt = state.log.length ? { de: 'Kein Zug mehr möglich. Nimm Züge zurück oder fang von vorn an.', en: 'No moves left. Undo some or restart.' } : { de: 'Kein Zug mehr möglich. Im Menü gibt es eine neue Partie.', en: 'No moves left. The menu has a new game.' };
@@ -241,10 +277,10 @@ export default (kit) => {
       SUITS.forEach((f, i) => zones.push({ id: `f${f}`, kind: 'stack', home: true, at: [4 + i, 0], wide: [10.25 + (i % 2), Math.floor(i / 2)], empty: { icon: f }, label: { de: 'Ablage', en: 'Pile' }, cards: state.found[f].slice(-2).map((c) => kit.show(c)) }));
       state.cols.forEach((c, k) => zones.push({ id: `t${k}`, kind: 'column', at: [k, 1.14], wide: [2.125 + k, 0], empty: {}, label: { de: `Reihe ${k + 1}`, en: `Column ${k + 1}` }, cards: c.map((id) => kit.show(id)) }));
       return {
-        phase: state.over ? 'ende' : 'spiel', board: { cols: 8, wide: 12.25, dock: [10.25, 2] }, dealer: null, prompt,
+        phase: state.over ? 'ende' : 'spiel', board: { cols: 8, wide: 12.25, dock: [10.25, 2], colors: true, why: state.over || state.auto ? {} : reasons(state) }, dealer: null, prompt,
         tip: state.moves < 2 && !state.over ? { de: 'Links sind die freien Zellen, dort parkt je eine Karte. Rechts sammelst du jede Farbe vom Ass bis zum König.', en: 'The free cells on the left each hold one card. On the right you build each suit from ace to king.' } : null,
         seats: [{ cards: 0 }], zones,
-        facts: [{ label: { de: 'Punkte', en: 'Points' }, value: String(s.total) }, { label: { de: 'Züge', en: 'Moves' }, value: String(state.moves) }, { label: { de: 'Am Stück', en: 'At once' }, value: String(max) }, { label: { de: 'Spiel', en: 'Deal' }, value: String(state.deal) }],
+        facts: [{ label: { de: 'Punkte', en: 'Points' }, value: String(s.total) }, { label: { de: 'Züge', en: 'Moves' }, value: String(state.moves) }, { label: { de: 'Am Stück', en: 'At once' }, value: hole ? { de: `${max}, ins Leere ${Math.min(13, room(state, true))}`, en: `${max}, to empty ${Math.min(13, room(state, true))}` } : String(max) }, { label: { de: 'Nr.', en: 'No.' }, value: String(state.deal) }],
       };
     },
 
@@ -260,7 +296,7 @@ export default (kit) => {
           ...(f > 1 ? [{ label: { de: `Nur ${state.size} Zellen`, en: `Only ${state.size} cells` }, value: `× ${String(f).replace('.', ',')}` }] : []),
         ],
         total: String(s.total),
-        notes: state.won ? [] : [{ de: 'Dieses Spiel war lösbar. Beim nächsten Mal klappt es bestimmt.', en: 'This deal could be solved. You will get the next one.' }],
+        notes: state.won || !state.sure ? [] : [{ de: 'Dieses Spiel war lösbar. Beim nächsten Mal klappt es bestimmt.', en: 'This deal could be solved. You will get the next one.' }],
       };
     },
 

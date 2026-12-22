@@ -200,6 +200,12 @@ test('Partie zu zweit bis zum Ende: keine fremden Karten, Wertung, Bestenlisten'
   assert.equal((await c.ask('board', { game: 'hoechste', mode: 'online', scope: 'world', period: 'all' })).total, 2);
 });
 
+test('Eine selbst gewählte Spielnummer gilt nicht für gewertete Partien', async () => {
+  const { hub, clock } = makeHub(); const c = await join(hub, clock, 'Anna');
+  const { lobby } = await c.ask('lobby.solo', { game: 'freecell', players: 1, options: { zellen: 3, nummer: 617 } });
+  assert.deepEqual([lobby.options.zellen, lobby.options.nummer], [3, 0]); assert.ok(!c.game.view.facts.some((f) => f.value === '617'));
+});
+
 for (const game of ['solitaer', 'freecell', 'pyramide']) test(`Patiencen (${game}): allein gewertet, geordnet nach der besten Partie, ohne Lobby`, async () => {
   const { hub, clock } = makeHub();
   const best = {};
@@ -214,7 +220,7 @@ for (const game of ['solitaer', 'freecell', 'pyramide']) test(`Patiencen (${game
         const move = g.legal.find((a) => a.card && a.zone) || g.legal.find((a) => a.id === 'geben');
         if (!move) break;
         await c.ask('act', { seq: g.seq, action: move.id });
-        await clock.advance(50);
+        await clock.advance(game === 'freecell' ? 1500 : 50);   // FreeCell legt sichere Karten von selbst nach
       }
       await c.ask('act', { seq: c.game.seq, action: 'aufgeben' });
       await clock.advance(5000);

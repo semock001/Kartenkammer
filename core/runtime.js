@@ -292,7 +292,14 @@ export function cleanOptions(manifest, given = {}) {
     const v = given[o.id];
     if (o.type === 'toggle') out[o.id] = !!v;
     else if (o.type === 'choice' && o.choices.some((c) => c.value === v)) out[o.id] = v;
+    else if (o.type === 'number' && Number.isInteger(v) && (v === 0 || (v >= o.min && v <= o.max))) out[o.id] = v;   // 0 heißt: nichts eingetragen
   }
+  return out;
+}
+
+/** Dieselben Optionen ohne die, die nur für eine einzelne Partie gelten (once: true). */
+export function withoutOnce(manifest, options) {
+  const out = { ...options }; for (const o of manifest.options || []) if (o.once) out[o.id] = o.default;
   return out;
 }
 
@@ -521,7 +528,8 @@ export function validateManifest(m, lang = 'de') {
       for (const o of m.options || []) {
         if (!need(o && typeof o.id === 'string' && isText(o.label), 'Jede Option braucht "id" und "label".', 'Every option needs "id" and "label".')) continue;
         const choices = o.type === 'choice' && isList(o.choices, (c) => c && isText(c.label)) && o.choices.length > 1;
-        need(o.type === 'toggle' || choices, `Option "${o.id}": type toggle oder choice mit mindestens zwei choices (value, label).`, `Option "${o.id}": type toggle, or choice with at least two choices (value, label).`);
+        const number = o.type === 'number' && isInt(o.min, 1, 1e9) && isInt(o.max, o.min, 1e9) && (o.default === 0 || isInt(o.default, o.min, o.max));
+        need(o.type === 'toggle' || choices || number, `Option "${o.id}": type toggle, choice mit mindestens zwei choices (value, label) oder number mit min, max und default (0 heißt leer).`, `Option "${o.id}": type toggle, choice with at least two choices (value, label), or number with min, max and default (0 means empty).`);
         if (choices) need(o.choices.some((c) => c.value === o.default), `Option "${o.id}": default kommt in choices nicht vor.`, `Option "${o.id}": default is not among the choices.`);
       }
     }

@@ -61,7 +61,7 @@ Besides the common fields:
 | `summary` | one inviting sentence |
 | `rules` | rules text per language: `{ "de": "regeln.de.md", "en": "rules.en.md" }` (paragraphs, `##`, lists, `**bold**`) |
 | `rounds` | `{ "default": 3, "choices": [1, 3, 5] }`. If your match ends by its own rule (three lives, last one standing), allow plenty of rounds and end it with `matchOver: true` in the result. With `"perPlayer": true` the numbers count per seat: 1 means everyone deals once |
-| `options` | house rules: `{ id, type: "toggle", default, label, help }` or `{ id, type: "choice", default, label, choices: [{ value, label }] }` |
+| `options` | house rules: `{ id, type: "toggle", default, label, help }` or `{ id, type: "choice", default, label, choices: [{ value, label }] }` or `{ id, type: "number", min, max, default: 0, label }`, where 0 means empty. With `once: true` a setting holds for one match only and never in rated games |
 | `unit` | what is counted (points, coins, lives), shown above the total in the scoring |
 | `cards` | card set that belongs to this game, e.g. `{ "prefer": "deutsches-blatt", "names": { "S": { "de": "Gras", "en": "Leaves" } } }`; used until the player picks a set. `names` replaces single names while a German deck is on the table |
 | `phrases` | extra ready-made chat phrases: `[{ id, text }]` |
@@ -132,7 +132,7 @@ Always take randomness from `ctx.rng` (never `Math.random`): `rng()` 0 to 1, `rn
 }
 ```
 
-A seat may also carry `coins: 12`, shown with a coin from the selected coin set, and a badge may have an `icon` (`C S H D G N`). `idle: true` means this seat has nothing left to do this round; against the AI it then gets a fast-forward button. The app labels the dealer by itself. If someone else deals in your game, name the seat in `dealer`, or hide the label with `dealer: null`. `phase`, `prompt`, `seats` and `zones` are required, the rest is optional. Your game does not know player names: write `{s2}` in any text and the app inserts the name of seat 2. Likewise, `{ label, seat: 2 }` in `facts` shows the name of that seat.
+A seat may also carry `coins: 12`, shown with a coin from the selected coin set, and a badge may have an `icon` (`C S H D G N`). `counts: true` in the view always shows how many cards opponents hold. `idle: true` means this seat has nothing left to do this round; against the AI it then gets a fast-forward button. The app labels the dealer by itself. If someone else deals in your game, name the seat in `dealer`, or hide the label with `dealer: null`. `phase`, `prompt`, `seats` and `zones` are required, the rest is optional. Your game does not know player names: write `{s2}` in any text and the app inserts the name of seat 2. Likewise, `{ label, seat: 2 }` in `facts` shows the name of that seat.
 
 | Zone `kind` | Display |
 |---|---|
@@ -166,10 +166,12 @@ zones: [
 - `label` is not drawn, only read out.
 - `level: 3`: layer of the zone. Higher layers lie on top of lower ones, like the rows of a pyramid.
 - `board.pair: true`: find pairs. A tap selects a card and shows its partners, the second tap takes both. Each pair needs two actions, one from each card to the zone of the other. A card with an action without `zone` goes at once. Example: `packs/games/pyramide`.
+- `board.why`: `{ 'H7.0': { de: '…', en: 'No column fits that right now' } }`, shown when someone taps a card that cannot move.
+- `board.colors: true`: red and black matter. With card sets in other colours the table then explains which suits count as red.
 
 **Moves** are actions with `card` **and** `zone`: `{ id: '3.2>5', card: 'H7.0', zone: 't5' }`. The card can be dragged there, together with everything on top of it in a column. A tap performs the first move of that card, so name the best one first. `drag: true` limits a move to dragging. Give an action with `zone` but no `card` (tapping the stock) a `title` to be read out.
 
-**Undo** is up to you: keep a short entry per move in the state and offer an action with `quiet: true`. Also offer “Give up” with `confirm`, otherwise a stuck game can never end.
+**Undo** is up to you: keep a short entry per move in the state and offer an action with `quiet: true` and `undo: true` (which adds Ctrl+Z). Also offer “Give up” with `confirm`, otherwise a stuck game can never end.
 
 **Playing alone:** with `players: [1]` there are no opponents. `winners: [0]` means won, `[]` lost. `pay` in the result says how many talers the match earns. High scores use the best number of points. The hint button needs an `ai` file.
 
@@ -191,6 +193,7 @@ ctx.emit({ type: 'deal' });  ctx.emit({ type: 'flip' });
   points: [36, 0, 0],               // per seat, added to the match (may be negative)
   winners: [0],
   aside: [3],   // optional: sat out, neither won nor lost
+  heads: [{ de: 'Du bist Vize', en: 'You finish as Vice' }],   // optional: own headline per seat
   title: { de: 'Herz gewonnen', en: 'Hearts won' },
   lines: [{ label: { de: 'Grundwert', en: 'Base value' }, value: '10' }, { label: 'with 2, game 3', value: '× 3' }],
   total: '30', totalSeat: 0,        // optional
@@ -226,6 +229,7 @@ export default (kit) => ({
 - `sheet`: `{ "image": "karten.png", "columns": 13, "order": ["C2", …, "X2"] }`, one image with all cards, no gaps, row by row; or `faces`: `{ "CA": "ace-of-clubs.png", … }`
 - `pixelated: true`: enlarge without smoothing
 - `large: true`: the corner values are already printed large; otherwise solitaire boards add their own larger corner value on small cards
+- `colors: { "C": "#1f7a46", … }`: colour of those corner values if your set does not use red and black
 - `names` (optional): other suit or rank names, e.g. for German decks
 - `letters` (optional): letters in the corners of the images, `{ "J": "J", "Q": "Q", "K": "K" }`
 

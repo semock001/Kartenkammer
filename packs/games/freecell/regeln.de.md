@@ -1,4 +1,4 @@
-FreeCell ist die Patience für alle, die dem Glück nicht trauen. Alle Karten liegen von Anfang an offen. Wer verliert, hat sich verplant, denn jedes Spiel, das du hier bekommst, kann aufgehen.
+FreeCell ist die Patience für alle, die dem Glück nicht trauen. Alle Karten liegen von Anfang an offen. Wer verliert, hat sich verplant, denn jedes Spiel, das dir hier gegeben wird, kann aufgehen.
 
 ## Ziel
 
@@ -27,17 +27,17 @@ Eine richtig liegende Folge darfst du zusammen verschieben, solange genug Platz 
 
 ## Bedienung
 
-Antippen bringt eine Karte an den besten Platz. Mit Ziehen bestimmst du das Ziel selbst. Jeden Zug kannst du zurücknehmen, so oft du willst.
+Antippen bringt eine Karte an den besten Platz. Mit Ziehen bestimmst du das Ziel selbst. Jeden Zug kannst du zurücknehmen, so oft du willst. Karten, die niemand mehr braucht, gehen von selbst auf die Ablage. Das kannst du vor dem Spiel abschalten.
 
 ## Punkte
 
 - 10 Punkte je abgelegter Karte
-- bis zu 500 Punkte dazu, wenn du gewinnst. Jeder Zug kostet davon 2.
+- bis zu 500 Punkte dazu, wenn du gewinnst. Jeder Zug kostet davon 2, auch Zurücknehmen und Neuanfangen.
 - mit drei Zellen zählt alles 1,25-fach, mit zwei Zellen 1,5-fach
 
 ## Nummerierte Spiele
 
-Jedes Spiel hat eine Nummer. Sie ergibt dieselben Karten wie bei vielen anderen FreeCell-Programmen, ihr könnt euch also am selben Spiel messen.
+Jedes Spiel hat eine Nummer. Trag sie vor dem Start ein, dann bekommst du genau diese Karten. Sie sind dieselben wie bei vielen anderen FreeCell-Programmen, ihr könnt euch also am selben Spiel messen. Von Hand gewählte Nummern können auch einmal unlösbar sein.
 
 ## Tipps für Einsteiger
 

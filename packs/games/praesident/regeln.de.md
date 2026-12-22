@@ -42,7 +42,7 @@ Der Präsident bekommt einen Punkt für jeden Mitspieler, jeder weitere Platz ei
 
 ## Bedienung
 
-Tipp eine Karte an. Hast du mehrere davon und darfst sie zusammen legen, heben sie sich gemeinsam. Ein zweiter Tipp legt sie alle, mit den Knöpfen legst du weniger.
+Tipp eine Karte an. Hast du mehrere davon und darfst sie zusammen legen, heben sie sich gemeinsam. Ein zweiter Tipp legt sie alle, mit den Knöpfen legst du weniger. Kannst du nichts legen, passt das Spiel für dich.
 
 ## Tipps für Einsteiger
 

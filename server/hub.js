@@ -13,7 +13,7 @@
  * Nachrichten: docs/PROTOKOLL.md
  */
 import { createHash, randomBytes, randomInt, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
-import { RUNTIME_VERSION, cleanOptions, playerCounts, roundChoices } from '../core/runtime.js';
+import { RUNTIME_VERSION, cleanOptions, withoutOnce, playerCounts, roundChoices } from '../core/runtime.js';
 import { ProtocolError, fail } from './errors.js';
 import { isObject, int, string, chatText, cleanName, profile, country } from './checks.js';
 import { Buckets, DEFAULT_LIMITS } from './limits.js';
@@ -535,7 +535,8 @@ export class Hub {
     const bots = msg.bots == null ? [] : msg.bots;
     if (!Array.isArray(bots) || bots.length > players - 1 || !bots.every(isObject)) fail('bad-request');
     const wishes = bots.map((b) => this._bot(pack, b.character, b.level));
-    const cfg = { pack, name: this._tableName(player), players, options: this._options(pack, msg.options), rounds: this._rounds(pack, players, msg.rounds), listed: false };
+    const cfg = { pack, name: this._tableName(player), players, options: withoutOnce(pack.manifest, this._options(pack, msg.options)),   // gewertet wird nur, was niemand vorher kannte
+      rounds: this._rounds(pack, players, msg.rounds), listed: false };
     this._mustBeFree(player);
     this._limitCreate(link);
     if (player.lobby) this._leave(player, null);

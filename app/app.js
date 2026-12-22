@@ -7,6 +7,7 @@ import { RemoteSession } from './session/remote.js';
 import { createBackend } from './net/backend.js';
 import { closeSheets, toast } from './ui/common.js';
 import * as packs from './packs.js';
+import { withoutOnce } from '../core/runtime.js';
 import { write } from './store.js';
 
 class App {
@@ -31,7 +32,7 @@ class App {
   }
   playLocal(config) { write('last', config.gameId); return this.openTable(new LocalSession(config)); }
   resume(gameId) { const s = LocalSession.resume(gameId); if (s) return this.openTable(s); toast(tr('Dieser Spielstand passt nicht mehr zur aktuellen Version.', 'This saved game no longer fits the current version.'), true); return null; }
-  again(session) { session.leave(); return this.playLocal({ gameId: session.gameId, seats: session.seats, options: session.options, rounds: session.rounds }); }
+  again(session) { session.leave(); return this.playLocal({ gameId: session.gameId, seats: session.seats, options: withoutOnce(packs.get(session.gameId)?.manifest || {}, session.options), rounds: session.rounds }); }
 
   /* Online */
   async toLobby(session) { this.table?.dispose(); this.table = null; session.detach(); const { lobbyRoom } = await import('./ui/online.js'); if (this.backend.lobby) this.show(lobbyRoom(this)); else this.home(session.gameId); }

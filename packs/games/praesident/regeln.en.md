@@ -42,7 +42,7 @@ The President scores one point for each opponent, every further place one point 
 
 ## Controls
 
-Tap a card. If you hold several of them and may play them together, they rise as a group. A second tap plays them all, the buttons play fewer.
+Tap a card. If you hold several of them and may play them together, they rise as a group. A second tap plays them all, the buttons play fewer. If you cannot play anything, the game passes for you.
 
 ## Tips for beginners
 

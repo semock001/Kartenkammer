@@ -20,7 +20,8 @@ export function deckWords(text) {
   const names = packs.suitRename(); if (!names) return text;
   const pick = (k) => { const n = names[k]; return n && (typeof n === 'string' ? n : tx(n)); };
   const words = tr('Kreuz C|Pik S|Herz H|Karo D|Buben J|Bube J|Damen Q|Dame Q', 'clubs C|spades S|hearts H|diamonds D|jacks J|jack J|queens Q|queen Q').split('|').map((w) => w.split(' '));
-  let out = text; words.forEach(([w, k], i) => { if (pick(k)) out = out.replace(new RegExp(`(?<![\\p{L}])${w}(?![\\p{L}])`, 'giu'), (m) => (m[0] === m[0].toLowerCase() ? `\u0001${i}l\u0002` : `\u0001${i}u\u0002`)); });
+  // „Eine Dame“ wird im deutschen Blatt „Ein Ober“, nicht „Eine Ober“
+  let out = pick('Q') && tr(true, false) ? text.replace(/(?<!\p{L})([Ee])ine (?=Dame(?!\p{L}))/gu, '$1in ') : text; words.forEach(([w, k], i) => { if (pick(k)) out = out.replace(new RegExp(`(?<![\\p{L}])${w}(?![\\p{L}])`, 'giu'), (m) => (m[0] === m[0].toLowerCase() ? `\u0001${i}l\u0002` : `\u0001${i}u\u0002`)); });
   return out.replace(/\u0001(\d)([lu])\u0002/g, (_, i, c) => { const n = pick(words[i][1]); return !tr(false, true) ? n : 'JQ'.includes(words[i][1]) ? n + (words[i][0].endsWith('s') ? 's' : '') : c === 'l' ? n.toLowerCase() : n; });
 }
 
@@ -86,11 +87,18 @@ export function chips(items, value, onchange, label) {
 }
 export const field = (label, control) => h('div.field', h('span.label', label), control);
 
+/** Zahl eintippen. Leer heißt 0, also „egal“. */
+function numberOption(o, values, onchange) {
+  const input = h('input.input', { type: 'text', inputMode: 'numeric', autocomplete: 'off', maxLength: String(o.max).length, placeholder: tr('zufällig', 'random'), 'aria-label': tx(o.label), value: values[o.id] || '' });
+  input.addEventListener('input', () => { const n = Number(input.value.replace(/\D/g, '')); if (input.value !== '' && String(n || '') !== input.value) input.value = n || ''; values[o.id] = n >= o.min && n <= o.max ? n : 0; onchange(); });
+  return h('div.stack-v', field(tx(o.label), input), o.help && h('p.note', tx(o.help)));
+}
+
 /** Optionen eines Spiels als Bedienelemente. values wird direkt geändert. */
 export function optionControls(manifest, values, onchange = () => {}) {
   return (manifest.options || []).map((o) => (o.type === 'toggle'
     ? toggle(tx(o.label), values[o.id], (v) => { values[o.id] = v; onchange(); }, o.help && tx(o.help))
-    : h('div.stack-v', field(tx(o.label), chips(o.choices.map((c) => ({ value: c.value, label: tx(c.label) })), values[o.id], (v) => { values[o.id] = v; onchange(); }, tx(o.label))), o.help && h('p.note', tx(o.help)))));
+    : o.type === 'number' ? numberOption(o, values, onchange) : h('div.stack-v', field(tx(o.label), chips(o.choices.map((c) => ({ value: c.value, label: tx(c.label) })), values[o.id], (v) => { values[o.id] = v; onchange(); }, tx(o.label))), o.help && h('p.note', tx(o.help)))));
 }
 
 /** Kleine Karte als Bild (für Vorschauen). */

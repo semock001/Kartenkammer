@@ -279,7 +279,8 @@ export default (kit) => {
     const n = state.hands.length; const seat = state.heard.slice().sort((a, b) => ((a - state.turn + n) % n) - ((b - state.turn + n) % n))[0];
     if (seat !== undefined) {
       const card = state.pile.pop(); state.hands[seat].push(card, state.stock.pop()); state.known[seat].push(card);
-      ctx.emit({ type: 'say', seat, text: { de: 'Klopf, klopf! Die nehme ich', en: 'Knock, knock! That one is mine' } });
+      state.prize = { seat, card, fine: state.hands[seat].at(-1) };
+      ctx.emit({ type: 'say', seat, text: state.heard.length > 1 ? { de: 'Ich sitze näher dran, die Karte ist meine', en: 'I sit closer, so that card is mine' } : { de: 'Klopf, klopf! Die nehme ich', en: 'Knock, knock! That one is mine' } });
     }
     state.heard = []; drawCard(state);
   }
@@ -315,7 +316,7 @@ export default (kit) => {
         phase: 'draw', turn: (ctx.dealer + 1) % ctx.players, hands, stock: deck, pile: [deck.pop()], melds: [],
         rules: { first: erst, free: ablage, swap: tausch, knock: klopfen, grand: hand },
         from: null,                               // wer die offene Karte abgelegt hat
-        ask: [], heard: [],                       // wer noch gefragt wird, ob er klopft, und wer es getan hat
+        ask: [], heard: [], prize: null,          // wer noch gefragt wird, ob er klopft, wer es getan hat und was der Schnellste bekam
         out: hands.map(() => false),              // wer schon ausgelegt hat
         known: hands.map(() => []), sort: sort.slice(),
         pick: [],                                 // gewählte Handkarten des Sitzes am Zug, in Tippreihenfolge
@@ -376,7 +377,7 @@ export default (kit) => {
     apply(state, seat, actionId, ctx) {
       const [verb, arg] = actionId.split(':');
       if (verb === 'sortieren') { state.sort[seat] = (state.sort[seat] + 1) % 3; return; }
-      state.steps += 1;
+      state.steps += 1; if (state.prize?.seat === seat) state.prize = null;
       const hand = state.hands[seat];
       if (verb === 'wahl') { tap(state, arg); return; }
       if (verb === 'leeren') { state.pick = []; return; }
@@ -387,7 +388,8 @@ export default (kit) => {
         return;
       }
       if (verb === 'klopfen' || verb === 'lassen') {
-        state.ask = state.ask.filter((s) => s !== seat); if (verb === 'klopfen') state.heard.push(seat);
+        const n = state.hands.length; const far = (s) => (s - state.turn + n) % n;
+        state.ask = state.ask.filter((s) => s !== seat && (verb === 'lassen' || far(s) < far(seat))); if (verb === 'klopfen') state.heard.push(seat);   // wer weiter weg sitzt, geht ohnehin leer aus
         if (!state.ask.length) settleKnock(state, ctx);
         return;
       }
@@ -463,7 +465,7 @@ export default (kit) => {
       const { phase } = state; const over = phase === 'end';
       const asked = phase === 'klopfen' && state.ask.includes(seat);
       const mine = !over && (phase === 'klopfen' ? asked : seat === state.turn);
-      const me = seat >= 0 ? state.hands[seat] : null;
+      const me = seat >= 0 ? state.hands[seat] : null; const prize = state.prize?.seat === seat && state.prize;   // gerade erklopfte Karten
       const many = state.hands.length > 3;                                          // schmale Schilder: kurz fassen
       const facts = [];
       if (me && !over) {
@@ -479,7 +481,8 @@ export default (kit) => {
         const badges = [];
         if (over) badges.push(i === state.winner ? { text: { de: 'Schluss', en: 'Out' }, tone: 'gold' } : { text: `−${costs(h)}`, tone: 'red' });
         else if (i !== seat) {
-          if (h.length === 1) badges.push({ text: { de: 'letzte Karte', en: 'last card' }, tone: 'red' });
+          if (phase === 'klopfen' && state.heard.includes(i)) badges.push({ text: { de: 'klopft', en: 'knocks' }, tone: 'gold' });
+          else if (h.length === 1) badges.push({ text: { de: 'letzte Karte', en: 'last card' }, tone: 'red' });
           else if (state.out[i]) badges.push({ text: many ? { de: 'liegt', en: 'down' } : { de: 'ausgelegt', en: 'on the table' }, tone: 'green' });
         }
         return { cards: h.length, badges };
@@ -489,7 +492,7 @@ export default (kit) => {
       return {
         phase, prompt: prompt(state, seat), tip: mine ? tip(state, seat) : null, seats, facts,
         zones: [
-          ...state.hands.map((h, i) => ({ id: `hand${i}`, kind: 'hand', owner: i, cards: i === seat || over ? sorted(state, i, i === seat ? state.sort[i] : 0, mine && !asked ? state.fresh : null).map((c) => show(c)) : hide(h.length, `h${i}-`) })),
+          ...state.hands.map((h, i) => ({ id: `hand${i}`, kind: 'hand', owner: i, cards: i === seat || over ? sorted(state, i, i === seat ? state.sort[i] : 0, mine && !asked ? state.fresh : null).map((c) => show(c, prize && c === prize.card ? { mark: { de: 'neu', en: 'new' } } : prize && c === prize.fine ? { mark: { de: 'Strafe', en: 'fine' } } : undefined)) : hide(h.length, `h${i}-`) })),
           { id: 'stock', kind: 'stack', label: { de: 'Stapel', en: 'Stock' }, cards: state.stock.length ? hide(1, 'stock') : [], count: state.stock.length },
           { id: 'pile', kind: 'stack', label: { de: 'Ablage', en: 'Discards' }, cards: state.pile.slice(-2).map((c) => show(c)) },
           ...state.melds.map((m) => ({ id: m.id, kind: 'row', cards: inMeld(m) })),
@@ -501,6 +504,7 @@ export default (kit) => {
     determinize(state, seat, rng) {
       const s = kit.clone(state);
       if (s.phase === 'end') return s;
+      if (s.prize?.seat !== seat) s.prize = null;
       if (seat !== s.turn) {
         s.pick = [];
         if (s.fresh && !s.known[s.turn].includes(s.fresh)) s.fresh = null;

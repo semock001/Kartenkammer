@@ -97,7 +97,7 @@ export default (kit) => {
       if (state.over || finished(state) >= 0) return [];
       const list = moves(state).map((m) => ({ id: idOf(m), card: m.card, zone: `t${m.to}` }));
       if (canDeal(state)) list.push({ id: 'geben', zone: 'stapel', title: { de: 'Zehn neue Karten geben', en: 'Deal ten new cards' } });
-      if (state.log.length) list.push({ id: 'zurueck', label: { de: 'Zurück', en: 'Undo' }, tone: 'blue', quiet: true });
+      if (state.log.length) list.push({ id: 'zurueck', label: { de: 'Zurück', en: 'Undo' }, tone: 'blue', quiet: true, undo: true });
       if (state.log.length) list.push({ id: 'neu', label: { de: 'Von vorn', en: 'Restart' }, tone: 'muted', quiet: true, confirm: { de: 'Alle Karten liegen dann wieder wie am Anfang. Deine Züge zählen weiter.', en: 'All cards go back to where they started. Your moves keep counting.' } });
       list.push({ id: 'aufgeben', label: { de: 'Aufgeben', en: 'Give up' }, tone: 'muted', quiet: true, confirm: { de: 'Die Partie endet und zählt als verloren.', en: 'The game ends and counts as lost.' } });
       return list;

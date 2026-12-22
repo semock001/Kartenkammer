@@ -89,7 +89,7 @@ export function lobbyRoom(app) {
   let chat = null; let free = null;
   const drawChat = () => { if (chat && free === b.lobby?.freeText) { chat.refresh(); return; } free = b.lobby?.freeText; chat = chatParts(chatApi, app.chatLog, muted); fill(chatBox, chat.list, chat.quick, chat.form); };
   /** Runden und Hausregeln in Worten, damit auch Gäste wissen, was gespielt wird. */
-  const ruleText = (l, m) => (m.options || []).map((o) => `${tx(o.label)}: ${o.type === 'toggle' ? (l.options[o.id] ? tr('an', 'on') : tr('aus', 'off')) : tx(o.choices.find((c) => c.value === l.options[o.id])?.label)}`).join(', ');
+  const ruleText = (l, m) => (m.options || []).map((o) => `${tx(o.label)}: ${o.type === 'toggle' ? (l.options[o.id] ? tr('an', 'on') : tr('aus', 'off')) : o.type === 'number' ? l.options[o.id] || tr('zufällig', 'random') : tx(o.choices.find((c) => c.value === l.options[o.id])?.label)}`).join(', ');
   const editRules = (l, m) => {
     const st = { rounds: l.rounds, players: l.seats.length, options: { ...l.options } }; const s = sheet(tr('Regeln am Tisch', 'Table rules'));
     s.body.append(roundsField(m, st), ...optionControls(m, st.options)); s.footer(btn(tr('Übernehmen', 'Apply'), async () => { try { await b.configLobby({ rounds: st.rounds, options: st.options }); s.close(); } catch (e) { toast(errorText(e), true); } }, 'gold'));

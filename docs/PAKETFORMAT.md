@@ -98,6 +98,7 @@ Kartensets liefern Bilder je **Blatt**. Ein deutsches Blatt benutzt dieselben K�
 - `difficulty`: 1 (sofort spielbar) bis 5 (jahrelanges Lernen).
 - `category`: `stich`, `ablegen`, `sammeln`, `casino`, `familie` oder `patience`.
 - `rounds`: Wie viele Runden eine Partie hat. Ohne Angabe eine. Endet deine Partie nach einer eigenen Regel (drei Leben, bis einer übrig ist), gib hier reichlich Runden an und beende sie im Ergebnis mit `matchOver: true`. Mit `"perPlayer": true` gelten die Zahlen je Sitz: 1 heißt, dass jeder einmal gibt.
+- `options`: Hausregeln. `type` ist `toggle` (an oder aus), `choice` (eine von mehreren) oder `number` mit `min` und `max`, wobei 0 „nichts eingetragen“ heißt. Mit `"once": true` gilt die Einstellung nur für eine Partie und nie in gewerteten Partien, z. B. eine Spielnummer, die vorher jeder nachsehen könnte.
 - `unit`: was gezählt wird (Punkte, Münzen, Leben). Steht in der Abrechnung über dem Gesamtstand.
 - `cards`: Kartenbild, das zu diesem Spiel gehört, z. B. `{ "prefer": "deutsches-blatt", "names": { "S": { "de": "Gras", "en": "Leaves" } } }`. Gilt, solange der Spieler selbst kein Kartenset gewählt hat. `names` ersetzt einzelne Namen, wenn ein deutsches Blatt auf dem Tisch liegt.
 - `phrases`: zusätzliche fertige Sätze für den Chat (optional).
@@ -189,6 +190,8 @@ Mehrere Karten auswählen löst man mit einzelnen Aktionen, die an- und abwähle
 
 In `seats` gibt es außerdem `coins: 12`: zeigt Einsatz oder Guthaben des Sitzes mit einer Münze aus dem gewählten Münzset. Ein Abzeichen in `badges` darf neben `text` und `tone` ein `icon` haben (`C S H D G N`).
 
+`counts: true` schreibt den Gegnern immer dazu, wie viele Karten sie noch haben. Sonst geschieht das nur an vollen Tischen.
+
 `idle: true` heißt: Dieser Sitz hat in der laufenden Runde nichts mehr zu tun (ausgeschieden, setzt aus). Gegen die KI bekommt er dann einen Knopf zum Vorspulen.
 
 Das Schild „Geber“ setzt die App selbst. Gibt in deinem Spiel jemand anders, nenne den Sitz in `dealer`, oder lass das Schild mit `dealer: null` weg.
@@ -236,10 +239,12 @@ zones: [
 - `label` wird nicht gezeichnet, aber vorgelesen.
 - `level: 3`: Ebene der Zone. Höhere liegen über niedrigeren, z. B. die Reihen einer Pyramide.
 - `board.pair: true`: Paare suchen. Antippen wählt eine Karte und zeigt ihre Partner, der zweite Tipp nimmt beide. Je Paar gibt es zwei Aktionen, eine von jeder Karte zur Zone der anderen. Eine Karte mit einer Aktion ohne `zone` geht sofort weg. Vorlage: `packs/games/pyramide`.
+- `board.why`: `{ 'H7.0': { de: 'Dafür passt gerade keine Reihe', en: '…' } }`. Diesen Satz zeigt der Tisch, wenn jemand eine Karte antippt, die gerade nicht geht.
+- `board.colors: true`: Rot und Schwarz sind wichtig. Bei Kartensets mit anderen Farben erklärt der Tisch dann, was als rot zählt.
 
 **Züge** sind Aktionen mit `card` **und** `zone`: `{ id: '3.2>5', card: 'H7.0', zone: 't5' }`. Die Karte lässt sich dorthin ziehen, in einer Reihe mit allem, was auf ihr liegt. Antippen führt den ersten Zug dieser Karte aus, also den besten zuerst nennen. Mit `drag: true` geht ein Zug nur durch Ziehen. Eine Aktion mit `zone` ohne `card` (Stapel antippen) bekommt mit `title` einen Namen zum Vorlesen.
 
-**Zurücknehmen** baust du selbst ein: Merk dir im Zustand je Zug einen kurzen Eintrag und biete eine Aktion mit `quiet: true` an. Biete auch „Aufgeben“ mit `confirm` an, sonst kann eine festgefahrene Partie nie enden.
+**Zurücknehmen** baust du selbst ein: Merk dir im Zustand je Zug einen kurzen Eintrag und biete eine Aktion mit `quiet: true` und `undo: true` an. Mit `undo` geht sie auch über Strg+Z. Biete auch „Aufgeben“ mit `confirm` an, sonst kann eine festgefahrene Partie nie enden.
 
 **Allein spielen:** Mit `players: [1]` gibt es keine Gegner. `winners: [0]` heißt gewonnen, `[]` verloren. `pay` im Ergebnis sagt, wie viele Taler es gibt. In der Bestenliste zählt die höchste Punktzahl. Der Tipp-Knopf braucht eine `ai`-Datei.
 
@@ -263,6 +268,7 @@ ctx.emit({ type: 'cheer', faces: ['CK', 'HK'] });                              /
   points: [36, 0, 0],                 // je Sitz, wird zur Partie addiert (darf negativ sein)
   winners: [0],                       // Gewinner der Runde
   aside: [3],                         // optional: hat ausgesetzt, weder gewonnen noch verloren
+  heads: [{ de: 'Du bist Vize', en: 'You finish as Vice' }],   // optional: eigene Überschrift je Sitz statt „Gewonnen“ und „Verloren“
   title: { de: 'Herz gewonnen', en: 'Hearts won' },
   lines: [                            // Abrechnung, wird Zeile für Zeile hochgezählt
     { label: { de: 'Grundwert Herz', en: 'Base value hearts' }, value: '10' },
@@ -353,6 +359,7 @@ export default (kit) => ({
 - `sheet`: ein Bild mit allen Karten ohne Zwischenraum, zeilenweise in der Reihenfolge `order`. Alternativ einzelne Dateien: `"faces": { "CA": "kreuz-ass.png", … }`.
 - `pixelated: true` vergrößert ohne Weichzeichnen (für Pixelgrafik).
 - `large: true` heißt: Die Eckwerte sind schon groß gedruckt. Sonst legt der Tisch bei Patiencen über kleine Karten einen eigenen, größeren Eckwert.
+- `colors: { "C": "#1f7a46", … }`: Farbe für die Eckwerte, wenn dein Set andere als Rot und Schwarz benutzt.
 - Fehlt einem Set ein Blatt, das ein Spiel braucht, zeigt die App dafür das Standardset.
 - `names` (optional): andere Farb- oder Rangnamen, z. B. fürs deutsche Blatt.
 - `letters` (optional): Buchstaben in den Ecken der Bilder, `{ "J": "B", "Q": "D", "K": "K" }`.

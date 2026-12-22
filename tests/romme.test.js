@@ -404,6 +404,8 @@ test('Klopfen: nur mit der Hausregel, nur wenn der Nächste nicht will, mit Stra
   assert.equal(faces(t.state.hands[0]), 'C3 D9 HK C8', 'danach zieht, wer dran ist');
   assert.deepEqual([t.state.phase, t.state.turn, t.state.pile.length], ['play', 0, 0]);
   assert.equal(faces(t.state.known[1]), 'S6', 'die Strafkarte bleibt geheim');
+  const marks = (seat) => t.view(seat).zones.flatMap((z) => z.cards).filter((c) => c.mark).map((c) => `${c.face} ${c.mark.de}`).sort();
+  assert.deepEqual(marks(1), ['C5 Strafe', 'S6 neu']); assert.deepEqual(marks(0), []); assert.ok(!JSON.stringify(t.view(2)).includes('C5'));
   complete(t.state);
 
   const nein = setup({ ...lage, options: { klopfen: true } }); nein.state.from = 3; nein.act(0, 'stapel'); nein.act(1, 'lassen');
@@ -414,8 +416,10 @@ test('Klopfen mehrere, bekommt die Karte der Erste in Spielrichtung; Vorrang hat
   const lage = { hands: ['C3 D9 HK', 'H6 C6 DK', 'S7 S8 D2', 'S5 S4 CQ'], pile: 'S6', stock: 'C5 C8', options: { klopfen: true, ablage: true } };
   const t = setup(lage); t.act(0, 'stapel');
   assert.deepEqual(t.turns(), [1, 2, 3]);
-  t.act(3, 'klopfen'); t.act(2, 'klopfen'); assert.equal(t.state.phase, 'klopfen'); t.act(1, 'lassen');
+  t.act(3, 'klopfen'); assert.equal(t.view(0).seats[3].badges[0].text.de, 'klopft'); t.act(2, 'klopfen'); assert.equal(t.state.phase, 'klopfen'); t.act(1, 'lassen');
   assert.ok(faces(t.state.hands[2]).includes('S6')); assert.equal(t.state.hands[3].length, 3);
+  const w = setup(lage); w.act(0, 'stapel'); w.act(2, 'klopfen'); assert.deepEqual(w.turns(), [1], 'wer weiter weg sitzt, wird nicht mehr gefragt'); w.act(1, 'klopfen');
+  assert.ok(faces(w.state.hands[1]).includes('S6')); assert.equal(w.state.phase, 'play');
   const v = setup(lage); v.act(0, 'ablage');
   assert.equal(v.state.phase, 'play', 'nimmt er sie selbst, wird niemand gefragt');
   const zwei = setup({ hands: ['C3 D9', 'S7 S8'], pile: 'S6', options: { klopfen: true } }); zwei.state.from = 1; zwei.act(0, 'stapel');

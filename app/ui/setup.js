@@ -2,7 +2,7 @@
 import { h, fill } from '../dom.js';
 import { tr, tx } from '../i18n.js';
 import { read, write, saves } from '../store.js';
-import { defaultOptions, cleanOptions, playerCounts, roundChoices } from '../../core/runtime.js';
+import { defaultOptions, cleanOptions, withoutOnce, playerCounts, roundChoices } from '../../core/runtime.js';
 import * as packs from '../packs.js';
 import { btn, sheet, chips, field, optionControls, levelMark, toggle, toast, errorText } from './common.js';
 
@@ -59,7 +59,7 @@ export function openSetup(app, book, go) {
   s.body.append(online);
   const old = saves.get(book.id); if (old) s.body.append(h('p.note', old.snapshot?.round > 1 ? tr(`Deine angefangene Partie (Runde ${old.snapshot.round}) wird damit beendet.`, `This ends the game you have in progress (round ${old.snapshot.round}).`) : tr('Deine angefangene Partie wird damit beendet.', 'This ends the game you have in progress.')));
   s.footer(btn(tr('Karten geben', 'Deal the cards'), async () => {
-    write(`setup.${book.id}`, { players: state.players, rounds: state.rounds, options: state.options, crew: state.crew.slice(0, 7) });
+    write(`setup.${book.id}`, { players: state.players, rounds: state.rounds, options: withoutOnce(m, state.options), crew: state.crew.slice(0, 7) });
     const seats = [{ kind: 'human' }, ...crew().map((key) => { const c = packs.character(key); return { kind: 'ai', key, name: tx(c.name), level: c.level, pack: c.pack }; })];
     if (state.ranked && !online.hidden) {
       const { ensureOnline } = await import('./online.js'); if (!await ensureOnline(app)) return;

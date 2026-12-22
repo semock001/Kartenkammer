@@ -11,12 +11,16 @@ export default () => {
       if (has('fertig')) return 'fertig';
       const now = sample(); const key = keyOf(now);
       if (plan?.key !== key) { const steps = game.solve(now, [0, 500, 3000, 40000][level]); plan = steps ? { key, steps } : null; }
-      if (!plan?.steps.length) return has('zurueck') ? 'zurueck' : legal.find((a) => a.card)?.id || 'aufgeben';
+      if (!plan?.steps.length) {
+        const back = level > 2 ? game.wayBack(now) : 1; if (back === null) return 'aufgeben';   // selbst gewählte Nummer, die nicht aufgeht
+        if (!has('zurueck')) return legal.find((a) => a.card)?.id || 'aufgeben';
+        return back > 8 && back > now.log.length * 0.6 ? 'neu' : 'zurueck';
+      }
       const [from, to, n] = plan.steps[0];
       const m = game.moves(now).find((x) => x.from === from && x.to === to && x.n === n);
       if (!m) { plan = null; return has('zurueck') ? 'zurueck' : 'aufgeben'; }
       // Stellung nach diesem Schritt vormerken, damit der nächste Tipp denselben Weg weitergeht
-      plan = { key: keyOf(game.after(now, m)), steps: plan.steps.slice(1) };
+      const next = game.after(now, m); plan = { key: keyOf(next.state), steps: plan.steps.slice(1 + next.home) };
       return game.idOf(m);
     },
   };

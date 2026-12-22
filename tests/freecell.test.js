@@ -2,13 +2,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Table, kit, think, makeRng, clone } from '../core/runtime.js';
+import { Table, kit, think, makeRng, clone, cleanOptions, withoutOnce } from '../core/runtime.js';
 import makeGame from '../packs/games/freecell/game.js';
 import makeBrain from '../packs/games/freecell/ai.js';
 
 const manifest = JSON.parse(readFileSync(new URL('../packs/games/freecell/paket.json', import.meta.url)));
 const game = makeGame(kit);
-const newTable = (options = {}, seed = 1) => new Table({ game, manifest, players: 1, options, seed });
+const newTable = (options = {}, seed = 1) => new Table({ game, manifest, players: 1, options: { sicher: false, ...options }, seed });
 const ids = (text) => text.split(' ').filter(Boolean).map((c) => `${c}.0`);
 const cards = (s) => [...s.cells.filter(Boolean), ...Object.values(s.found).flat(), ...s.cols.flat()];
 const actions = (table) => table.legal(0).map((a) => a.id);
@@ -84,6 +84,41 @@ test('Der Tippgeber führt sicher zum Gewinn, auch mit drei und zwei Zellen', ()
     for (let n = 0; n < 400 && !table.over; n++) { if (table.auto()) { table.runAuto(); continue; } const id = think(table, 0, brain, 3, rng); assert.ok(id !== 'zurueck' && id !== 'aufgeben', `${zellen} Zellen, Startwert ${seed}`); assert.ok(game.explain(table.state, 0, id)); table.act(0, id); }
     assert.ok(table.state.won); assert.deepEqual(table.result.winners, [0]);
   }
+});
+
+test('Mit sicherem Ablegen: keine Extrazüge, der Tipp bleibt auf seinem Weg, Zurück nimmt alles auf einmal', () => {
+  for (let seed = 1; seed <= 12; seed++) {
+    const table = newTable({ sicher: true }, seed); const rng = makeRng(1); const brain = makeBrain(kit); let flows = 0; let taps = 0;
+    while (!table.over && taps < 400) {
+      if (table.auto()) { flows += table.auto().id === 'sicher'; table.runAuto(); continue; }
+      const before = clone(table.state); const id = think(table, 0, brain, 3, rng); assert.ok(id !== 'zurueck' && id !== 'neu' && id !== 'aufgeben'); table.act(0, id); if (id === 'fertig') continue; taps += 1;
+      while (table.auto()?.id === 'sicher') { flows += 1; table.runAuto(); } assert.equal(table.state.moves, taps);
+      if (table.over || table.auto()) continue;
+      table.act(0, 'zurueck'); taps += 1; for (const k of ['cols', 'cells', 'found', 'log']) assert.deepEqual(table.state[k], before[k]); assert.ok(!table.auto(), 'nach Zurück bleibt alles liegen');
+      table.act(0, id); taps += 1; while (table.auto()?.id === 'sicher') table.runAuto();
+    }
+    assert.ok(table.state.won, `Startwert ${seed}`); assert.ok(flows > 0);
+  }
+  const t = newTable({ sicher: true }); setup(t, { reihen: ['H3 CK', 'C2 CA S2 DK', 'CQ'], ablage: 'H2 D2 SA' }); t.act(0, 't0.1>t3');
+  assert.equal(t.auto(), null); assert.equal(t.state.found.H.length, 2, 'auf die Herz-3 muss vielleicht noch die Kreuz-2'); t.act(0, 't1.3>t4');
+  while (t.auto()) t.runAuto(); assert.deepEqual([t.state.found.S.length, t.state.found.C.length], [2, 2], 'Zweien und Asse gehen immer');
+  assert.equal(t.state.found.H.length, 3, 'jetzt ist auch die Herz-3 frei');
+});
+
+test('Nummer wählen: genau dieses Spiel, unlösbare werden nicht als lösbar ausgegeben', () => {
+  const t = newTable({ nummer: 617 }); assert.equal(t.state.deal, 617); assert.deepEqual(t.state.cols, game.dealt(617)); assert.equal(t.state.sure, true);
+  const no = newTable({ nummer: 11982 }); assert.equal(no.state.sure, false); no.act(0, 'aufgeben'); assert.deepEqual(no.result.notes, []);
+  for (const bad of [0, -5, 1.5, '617', 1e7]) { assert.equal(cleanOptions(manifest, { nummer: bad }).nummer, 0, String(bad)); }
+  assert.deepEqual(withoutOnce(manifest, { zellen: 3, nummer: 617, sicher: false }), { zellen: 3, nummer: 0, sicher: false });
+});
+
+test('Verfahren: der Tipp nennt, wie weit es zurückgeht, und warum eine Karte nicht geht', () => {
+  const t = newTable({ zellen: 2 }, 3); const rng = makeRng(5);
+  for (let n = 0; n < 60; n++) { const l = t.legal(0).filter((a) => a.card && a.zone !== 'f'); if (!l.length) break; t.act(0, rng.pick(l).id); }
+  const k = game.wayBack(clone(t.state)); assert.ok(k > 0 && k <= t.state.log.length);
+  if (k > 1) assert.match(game.explain(t.state, 0, 'zurueck').de, new RegExp(`nach ${k} Zügen`));
+  const w = newTable(); setup(w, { reihen: ['H9 S8 D7', 'CT', 'C2', 'S2', 'S3', 'S4', 'S5', 'H4 CK'], zellen: 'HA DA CA' });
+  const { why } = w.view(0).board; assert.match(why['H9.0'].de, /3 Karten.*für 2/); assert.match(why['H4.0'].de, /Folge/); assert.equal(why['D7.0'], undefined);
 });
 
 test('Alles ablegen erscheint, sobald der Rest von selbst aufgeht', () => {

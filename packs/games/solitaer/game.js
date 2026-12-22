@@ -4,7 +4,7 @@
  * Zustand: cols[k] = { down: [verdeckt], up: [offen] }, found[f] = Karten je Farbe,
  * talon = alle Karten aus Stapel und offenem Stapel in Gebereihenfolge. Die ersten
  * pos Karten davon liegen offen, der Rest ist der Stapel. So ist ein neuer Durchgang
- * einfach pos = 0, und jeder Zug lässt sich mit einem kurzen Eintrag in log zurücknehmen.
+ * einfach pos = 0 (unseen zählt die Karten hinten im Stapel, die noch nie offen lagen), und jeder Zug lässt sich mit einem kurzen Eintrag in log zurücknehmen.
  */
 export default (kit) => {
   const SUITS = ['C', 'H', 'S', 'D'];                 // Ablagen: schwarz und rot im Wechsel
@@ -61,7 +61,7 @@ export default (kit) => {
   function deal(state) {
     const old = state.pos;
     if (old >= state.talon.length) { state.pos = 0; state.passes += 1; return ['d', old, 1]; }
-    state.pos = Math.min(state.talon.length, old + state.draw);
+    state.pos = Math.min(state.talon.length, old + state.draw); state.unseen = Math.min(state.unseen, state.talon.length - state.pos);
     return ['d', old, 0];
   }
   function undo(state, [from, to, n, flip]) {
@@ -144,8 +144,8 @@ export default (kit) => {
 
   /* ------------------------------------------------------ Von selbst */
   const hiddenLeft = (state) => kit.sum(state.cols, (c) => c.down.length);
-  /** Kennt der Spieler die Reihenfolge im Stapel? Ja, sobald er einmal durch ist. */
-  const knowsStock = (state) => state.passes > 0 || state.pos >= state.talon.length;
+  /** Kennt der Spieler die Reihenfolge im Stapel? Ja, sobald er einmal durch war, auch wenn er danach Züge zurücknimmt. */
+  const knowsStock = (state) => !state.unseen;
   /** Nächster Schritt beim Ablegen von selbst: eine Karte auf die Ablage, sonst weiter aufdecken. */
   function nextHome(state) {
     for (let c = 0; c < 7; c++) { const { up } = state.cols[c]; if (up.length && goesHome(state, last(up))) return { from: c, i: up.length - 1, to: 'f', card: last(up) }; }
@@ -166,7 +166,7 @@ export default (kit) => {
   function lay(state, cards) {
     const rest = cards.slice(); state.cols = [];
     for (let k = 0; k < 7; k++) { const c = rest.splice(0, k + 1); state.cols.push({ down: c.slice(0, -1), up: c.slice(-1) }); }
-    Object.assign(state, { talon: rest, found: { C: [], H: [], S: [], D: [] }, pos: 0, passes: 0, log: [] });
+    Object.assign(state, { talon: rest, found: { C: [], H: [], S: [], D: [] }, pos: 0, passes: 0, log: [], unseen: state.unseen ?? 24 });
     return state;
   }
   /** 10 je abgelegte und 5 je aufgedeckte Karte. Wer gewinnt, bekommt bis zu 500 für wenige Züge dazu. */
@@ -206,7 +206,7 @@ export default (kit) => {
       if (state.pos < state.talon.length) list.push({ id: 'geben', zone: 'stapel', title: { de: 'Karte vom Stapel aufdecken', en: 'Turn up from the stock' } });
       else if (state.talon.length > (state.draw === 1 ? 1 : 0)) list.push({ id: 'geben', zone: 'stapel', title: { de: 'Stapel umdrehen und von vorn', en: 'Turn the stock over' } });
       if (runsOut(state)) list.push({ id: 'fertig', label: { de: 'Alles ablegen', en: 'Finish' }, tone: 'gold' });
-      if (state.log.length) list.push({ id: 'zurueck', label: { de: 'Zurück', en: 'Undo' }, tone: 'blue', quiet: true });
+      if (state.log.length) list.push({ id: 'zurueck', label: { de: 'Zurück', en: 'Undo' }, tone: 'blue', quiet: true, undo: true });
       if (state.log.length) list.push({ id: 'neu', label: { de: 'Von vorn', en: 'Restart' }, tone: 'muted', quiet: true, confirm: { de: 'Alle Karten liegen dann wieder wie am Anfang. Deine Züge zählen weiter.', en: 'All cards go back to where they started. Your moves keep counting.' } });
       list.push({ id: 'aufgeben', label: { de: 'Aufgeben', en: 'Give up' }, tone: 'muted', quiet: true, confirm: { de: 'Die Partie endet und zählt als verloren.', en: 'The game ends and counts as lost.' } });
       return list;
@@ -224,7 +224,7 @@ export default (kit) => {
     },
 
     explain(state, seat, id) {
-      if (id === 'geben') return state.pos < state.talon.length ? { de: 'ich würde erst einmal weiter aufdecken', en: 'I would turn up more cards first' } : { de: 'dann geht es noch einmal durch den Stapel', en: 'then go through the stock once more' };
+      if (id === 'geben') return state.pos < state.talon.length ? { de: 'ich würde erst einmal weiter aufdecken', en: 'I would turn up more cards first' } : { de: 'im nächsten Durchgang passt vielleicht mehr', en: 'more may fit on the next pass' };
       if (id === 'aufgeben') return { de: 'hier ist kein Weg mehr zu finden', en: 'there is no way left to go' };
       if (id === 'fertig') return { de: 'es liegt alles offen', en: 'everything is face up' };
       if (id === 'zurueck') return { de: 'von hier aus finde ich keinen Weg zum Gewinn', en: 'I see no way to win from here' };
@@ -245,7 +245,7 @@ export default (kit) => {
       zones.push({ id: 'stapel', kind: 'stack', at: [6, 0], wide: [0, 0], label: { de: 'Stapel', en: 'Stock' }, empty: { text: state.pos ? '↻' : '' }, count: state.talon.length - state.pos, cards: state.pos < state.talon.length ? kit.hide(1, 'st') : [] });
       state.cols.forEach((c, k) => zones.push({ id: `t${k}`, kind: 'column', at: [k, 1.14], wide: [1.25 + k, 0], empty: {}, label: { de: `Reihe ${k + 1}`, en: `Column ${k + 1}` }, cards: [...kit.hide(c.down.length, `v${k}-`), ...c.up.map((id) => kit.show(id))] }));
       return {
-        phase: state.over ? 'ende' : 'spiel', board: { cols: 7, wide: 10.5, dock: [8.5, 2], source: 'stapel' }, dealer: null, prompt,
+        phase: state.over ? 'ende' : 'spiel', board: { cols: 7, wide: 10.5, dock: [8.5, 2], source: 'stapel', colors: true }, dealer: null, prompt,
         tip: state.moves < 2 && !state.over ? { de: 'Tipp eine Karte an, dann legt sie sich an den besten Platz. Oder zieh sie dorthin, wo du sie haben willst.', en: 'Tap a card and it goes to the best place. Or drag it wherever you like.' } : null,
         seats: [{ cards: 0 }], zones,
         facts: [{ label: { de: 'Punkte', en: 'Points' }, value: String(s.total) }, { label: { de: 'Züge', en: 'Moves' }, value: String(state.moves) }, ...(state.passes ? [{ label: { de: 'Durchgang', en: 'Pass' }, value: String(state.passes + 1) }] : [])],
@@ -276,7 +276,7 @@ export default (kit) => {
      */
     determinize(state, seat, rng) {
       const s = kit.clone(state); if (s.sure) return s;
-      const cut = knowsStock(s) ? s.talon.length : s.pos;
+      const cut = s.talon.length - s.unseen;
       const unknown = kit.shuffle([...s.cols.flatMap((c) => c.down), ...s.talon.slice(cut)], rng);
       for (const c of s.cols) c.down = unknown.splice(0, c.down.length);
       s.talon = [...s.talon.slice(0, cut), ...unknown];

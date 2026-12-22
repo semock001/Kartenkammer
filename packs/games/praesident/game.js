@@ -47,7 +47,9 @@ export default (kit) => {
     for (const r of ORDER) {
       const c = count[r]; if (!c) continue;
       if (!top) for (let n = c; n > 0; n--) out.push({ r, n });
-      else if (state.vier === 'raeumen' && c === 4) { if (need < 4 && c > need && height(state, r) > beat) out.push({ r, n: need }); out.push({ r, n: 4 }); } else if (c >= need && height(state, r) > beat) out.push({ r, n: need });
+      else if (state.vier === 'raeumen' && c === 4) {                                       // der Vierling zuerst: Er schlägt alles
+        out.push({ r, n: 4 }); if (need < 4 && height(state, r) > beat) out.push({ r, n: need });
+      } else if (c >= need && height(state, r) > beat) out.push({ r, n: need });
     }
     return out;
   }
@@ -122,7 +124,7 @@ export default (kit) => {
   function tip(state, seat) {
     const { phase, top, turn } = state; const hand = state.hands[seat] || [];
     if (phase === 'geben' && state.tausch.some((x) => x.an === seat && !x.fertig)) return { de: 'Gib niedrige Karten weg, die zu keinem Paar gehören. Die neuen Karten sind markiert.', en: 'Give away low cards that are not part of a pair. The new cards are marked.' };
-    if (phase === 'abgabe' && state.tausch.some((x) => x.von === seat)) return { de: 'Der Tausch macht es unten schwer. Dafür darfst du je nach Hausregel beginnen.', en: 'The swap makes life hard at the bottom. Depending on the house rules, you may lead instead.' };
+    if (phase === 'abgabe' && state.anfang === 'bettler' && state.rang[seat] === state.hands.length - 1) return { de: 'Dafür beginnst du gleich und wirst deine niedrigen Karten los.', en: 'In return you lead first and can get rid of your low cards.' };
     if (phase !== 'spiel' || turn !== seat) return null;
     if (state.umgedreht) return { de: 'Revolution! Jetzt ist die Drei am höchsten und die Zwei am niedrigsten.', en: 'Revolution! Threes are now highest and twos lowest.' };
     if (!top) return { de: 'Fang mit niedrigen Karten an und leg gleiche zusammen. Die Drei ist am niedrigsten, die Zwei am höchsten.', en: 'Start low and play equal cards together. Threes are lowest, twos are highest.' };
@@ -157,7 +159,7 @@ export default (kit) => {
     auto(state) {
       if (state.phase === 'abgabe') return { id: 'nehmen', delay: 2600 };
       if (state.phase === 'raeumen') return { id: 'weg', delay: 1100 };
-      if (state.phase === 'spiel' && state.top && !plays(state, state.turn).length) return { id: 'passen', delay: 700 };   // wer nicht kann, muss nicht drücken
+      if (state.phase === 'spiel' && state.top && !plays(state, state.turn).length) return { id: 'passen', delay: 1000 };   // wer nicht kann, muss nicht drücken
       return null;
     },
 
@@ -173,7 +175,7 @@ export default (kit) => {
       const hand = state.hands[seat]; const list = []; const all = plays(state, seat);
       for (const card of hand) for (const { r, n } of all) {
         if (r !== rank(card)) continue; const cards = pickCards(hand, card, n);
-        list.push({ id: `leg:${card}:${n}`, card, ...(n > 1 ? { cards } : {}), label: many(n, r), tone: list.some((a) => a.card === card) ? 'blue' : 'gold', hidden: true, pace: 1.1 });
+        list.push({ id: `leg:${card}:${n}`, card, ...(n > 1 ? { cards } : {}), label: n === 4 && state.vier === 'revolution' ? { de: `${many(4, r).de}: Revolution!`, en: `${many(4, r).en}: revolution!` } : many(n, r), tone: list.some((a) => a.card === card) ? 'blue' : 'gold', hidden: true, pace: 1.1 });
       }
       if (state.top) list.push({ id: 'passen', label: { de: 'Passen', en: 'Pass' }, tone: 'muted', pace: 0.9 });
       return list;
@@ -214,7 +216,8 @@ export default (kit) => {
       const { phase, top, hands, order, rang } = state; const n = hands.length; const over = phase === 'ende';
       const give = phase === 'abgabe' ? state.tausch.find((t) => t.von === seat)?.karten || [] : [];
       const mine = (c) => (give.includes(c) ? { mark: { de: 'weg', en: 'gone' } } : (state.neu[seat] || []).includes(c) ? { mark: { de: 'neu', en: 'new' } } : {});
-      const zones = hands.map((h, s) => ({ id: `hand${s}`, kind: 'hand', owner: s, cards: s === seat ? h.map((c) => show(c, mine(c))) : over ? h.map((c) => show(c)) : hide(h.length, `h${s}-`) }));
+      const row = (h) => (state.umgedreht ? h.slice().reverse() : h);   // immer von niedrig nach hoch
+      const zones = hands.map((h, s) => ({ id: `hand${s}`, kind: 'hand', owner: s, cards: s === seat ? row(h).map((c) => show(c, mine(c))) : over ? h.map((c) => show(c)) : hide(h.length, `h${s}-`) }));
       if (top) {
         zones.push({ id: 'alt', kind: 'stack', count: state.pile.length, cards: state.pile.slice(-1).map((c) => show(c, { dim: true })), label: state.pile.length ? { de: 'Stapel', en: 'Pile' } : undefined });
         const t = many(top.cards.length, rank(top.cards[0]));
@@ -224,14 +227,14 @@ export default (kit) => {
         const badges = []; const place = order.indexOf(s);
         if (place >= 0) badges.push({ text: { de: `${place + 1}. ${title(place, n).de}`, en: `${place + 1}. ${title(place, n).en}` }, tone: place === 0 ? 'gold' : place === n - 1 ? 'red' : 'green' });
         else if (state.passed[s] && phase !== 'ende') badges.push({ text: { de: 'passt', en: 'passed' }, tone: 'muted' });
-        else if (rang) badges.push({ text: title(rang[s], n), tone: rang[s] === 0 ? 'gold' : 'blue' });
+        else if (rang && !order.length) badges.push({ text: title(rang[s], n), tone: rang[s] === 0 ? 'gold' : 'blue' });
         return { cards: h.length, badges };
       });
       const facts = [];
       if (state.umgedreht) facts.push({ label: { de: 'Revolution', en: 'Revolution' }, value: { de: '3 schlägt 2', en: '3 beats 2' } });
       if (order.length) facts.push({ label: { de: 'Präsident', en: 'President' }, seat: order[0] });
       const left = inside(state).length; if (order.length && !over) facts.push({ label: { de: 'Noch dabei', en: 'Still in' }, value: String(left) });
-      return { phase, prompt: prompt(state, seat), tip: tip(state, seat), dealer: null, idle: seat >= 0 && !hands[seat].length && !over, seats, zones, facts };
+      return { phase, prompt: prompt(state, seat), tip: tip(state, seat), dealer: null, idle: seat >= 0 && !hands[seat].length && !over, counts: true, seats, zones, facts };
     },
 
     /** Der Erste bekommt so viele Punkte, wie es Mitspieler gibt, jeder weitere einen weniger. */
@@ -240,7 +243,8 @@ export default (kit) => {
       const n = state.hands.length; const points = Array(n).fill(0); state.order.forEach((s, i) => { points[s] = n - 1 - i; });
       const first = state.order[0]; const again = state.rang?.[first] === 0;
       return {
-        points, winners: [first], carry: { order: state.order },
+        points, winners: [first], aside: state.order.slice(1, -1), carry: { order: state.order },
+        heads: points.map((p) => { const t = title(n - 1 - p, n); return { de: `Du bist ${t.de}`, en: `You finish as ${t.en}` }; }),
         title: again ? { de: `Weiter Präsident: {s${first}}`, en: `Still President: {s${first}}` } : { de: `Präsident: {s${first}}`, en: `President: {s${first}}` },
         lines: state.order.map((s, i) => ({ label: { de: `${i + 1}. {s${s}}`, en: `${i + 1}. {s${s}}` }, value: title(i, n) })),
         notes: state.rang && state.rang[first] === n - 1 ? [{ de: 'Vom Bettler zum Präsidenten: Das gelingt nicht oft.', en: 'From beggar to President: that does not happen often.' }] : [],

@@ -85,3 +85,19 @@ test('Der Stapel bleibt verdeckt, bis man ihn gesehen hat', () => {
   const json = JSON.stringify(table.view(0)); for (const id of table.state.talon.slice(1)) assert.ok(!json.includes(id));
   const s = game.determinize(table.state, 0, makeRng(5)); assert.equal(s.talon[0], table.state.talon[0]); assert.notDeepEqual(s.talon, table.state.talon);
 });
+
+test('Der Tipp dreht sich nicht im Kreis, auch wenn Pyramiden nicht aufgehen', () => {
+  for (let seed = 1; seed <= 4; seed++) {
+    const table = newTable({ loesbar: false, runden: 1 + (seed % 3) }, seed); const rng = makeRng(seed); const brain = makeBrain(kit); let n = 0;
+    while (!table.over && n < 260) { const id = think(table, 0, brain, 3, rng); const why = game.explain(table.state, 0, id); assert.ok(why.de && why.en); table.act(0, id); n += 1; }
+    assert.ok(table.over, `Startwert ${seed}: nach ${n} Tipps kein Ende`);
+  }
+});
+
+test('Einmal gesehen bleibt bekannt, auch nach Zurück; Gründe für Karten, die nicht gehen', () => {
+  const table = newTable({ loesbar: false }, 3); const all = table.state.talon.length;
+  while (table.state.pos < all) table.act(0, 'geben'); assert.equal(table.state.unseen, 0);
+  for (let n = 0; n < 10; n++) table.act(0, 'zurueck'); assert.ok(game.knowsStock(table.state)); assert.deepEqual(game.determinize(table.state, 0, makeRng(5)).talon, table.state.talon);
+  const { why } = table.view(0).board; assert.match(why[table.state.pyr[0]].de, /liegen noch Karten/);
+  setup(table, { 0: 'H8', 1: 'S5', 2: 'D3' }, 'CT C5 C8'); assert.match(table.view(0).board.why['S5.0'].de, /5 \+ 8 = 13/);
+});

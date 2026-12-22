@@ -23,13 +23,13 @@ export function layoutTableau(t, deal) {
   t.felt.classList.add('board'); t.felt.classList.toggle('flat', flat); t.felt.classList.remove('tight', 'crowd');
   const cols = (wide && v.board.wide) || v.board.cols; const at = (z) => (wide && z.wide) || z.at || [0, 0];
   const beside = wide && !!v.board.dock;   // Knöpfe in einer freien Spalte statt unter den Reihen
+  t.felt.classList.toggle('beside', beside); if (!beside) Object.assign(t.dock.style, { left: '', right: '', width: '', bottom: '6px' });   // erst einrichten, dann messen: Nach dem Drehen ist die Leiste sonst noch schmal und hoch
   const dockH = beside ? 0 : t.dock.offsetHeight; const pad = flat ? 4 : 8; const room = H - dockH - pad - (dockH ? 12 : 4);
   const need = Math.max(...v.zones.map((z) => at(z)[1] * GAP + (z.kind === 'column' ? 2.15 : 1)));
   const cw = Math.max(28, Math.min((W - 8) / (cols * GAP), room / (need * ratio), 126)); const ch = cw * ratio;
   t.cw = cw; t.ch = ch; t.handTop = H; t.felt.style.setProperty('--cw', `${cw}px`); t.felt.style.setProperty('--ch', `${ch}px`);
   const left = (W - cols * cw * GAP) / 2; const px = (x) => left + (x + 0.5) * cw * GAP; const py = (y) => pad + ch * (y * GAP + 0.5);
-  Object.assign(t.dock.style, beside ? { left: `${px(v.board.dock[0]) - cw * 0.5}px`, right: "auto", width: `${cw * (1 + (v.board.dock[1] - 1) * GAP)}px`, bottom: '8px' } : { left: '', right: '', width: '', bottom: '6px' });
-  t.felt.classList.toggle('beside', beside);
+  if (beside) Object.assign(t.dock.style, { left: `${px(v.board.dock[0]) - cw * 0.5}px`, right: 'auto', width: `${cw * (1 + (v.board.dock[1] - 1) * GAP)}px`, bottom: '8px' });
 
   const deep = Math.max(0, ...v.zones.filter((z) => z.kind === 'column').map((z) => at(z)[1])); const open = Math.min(OPEN[1], Math.max(OPEN[0], (room / ch - deep * GAP - 1 - 6 * HIDDEN) / 9));   // reicht ohne Zusammenrücken für neun offene Karten
 
@@ -47,7 +47,7 @@ export function layoutTableau(t, deal) {
         const seen = sum(steps.filter((_, i) => z.cards[i].face != null)); const shut = sum(steps) - seen; const k = seen > 0 ? Math.max(ch * 0.05, free - shut) / seen : 1;
         if (k < 1) z.cards.slice(0, -1).forEach((c, i) => { if (c.face != null) steps[i] *= k; });
       }
-      let cy = y; z.cards.forEach((c, i) => { put(c, i, x, cy, i < n - 1 && !big && (cw < BIG || steps[i] < ch * 0.29) ? { corner: 'strip' } : null); if (i < n - 1) cy += steps[i]; });
+      let cy = y; z.cards.forEach((c, i) => { put(c, i, x, cy, i < n - 1 && (big || cw < BIG || steps[i] < ch * 0.29) ? { corner: 'strip' } : null); if (i < n - 1) cy += steps[i]; });
       end = { x, y: cy };
     } else if (z.kind === 'row') {
       const step = cw * 0.34; z.cards.forEach((c, i) => put(c, i, dir === 'right' ? x + i * step : x - (n - 1 - i) * step, y));
@@ -61,6 +61,8 @@ export function layoutTableau(t, deal) {
   const source = v.zones.find((z) => z.id === v.board.source); const s = source && t.zoneBox.get(source.id); t.center = s ? { x: s.x, y: s.y } : { x: W / 2, y: H / 2 };
   if (t.aims && !t.dragging) hideAims(t);
   t.spots = new Map(); t.place(want, deal, t.spots); t.targets();
+  const tip = t.legal?.find((a) => a.id === t.tipCard && a.card && a.zone);   // Rahmen nach dem Drehen wieder zeigen
+  if (!t.dragging && tip) showAims(t, { id: tip.card }, tip); else if (!t.dragging && v.board.pair && t.selected) showAims(t, { id: t.selected });
 }
 
 /** Alle Karten, die mitkommen, wenn man k zieht: in einer Reihe auch die darüberliegenden. */
@@ -72,8 +74,8 @@ export function runOf(t, k) {
 /** Großer Eckwert über dem gedruckten: für kleine Karten und eng liegende Reihen. „strip“ füllt den ganzen sichtbaren Rand. */
 export function corner(k, face, kind) {
   k.corner = kind && face ? kind + face : null; k.el.querySelector('.corner')?.remove(); if (!k.corner || !'CSHD'.includes(face[0])) return;
-  const red = 'HD'.includes(face[0]) && !packs.suitRename(); const rank = face[1] === 'T' ? '10' : /\d/.test(face[1]) ? face[1] : packs.rankLetter(face[1]);
-  k.el.querySelector('.f.a').append(h(`span.corner.${kind}${red ? '.red' : ''}${packs.suitRename() ? '.de' : ''}${rank.length > 1 ? '.two' : ''}`, { 'aria-hidden': 'true' }, h('b', rank), suitIcon(face[0])));
+  const own = packs.currentCards().manifest.colors?.[face[0]]; const red = !own && 'HD'.includes(face[0]) && !packs.suitRename(); const rank = face[1] === 'T' ? '10' : /\d/.test(face[1]) ? face[1] : packs.rankLetter(face[1]);
+  k.el.querySelector('.f.a').append(h(`span.corner.${kind}${red ? '.red' : ''}${packs.suitRename() ? '.de' : ''}${rank.length > 1 ? '.two' : ''}`, { 'aria-hidden': 'true', ...(own ? { style: { color: own } } : {}) }, h('b', rank), own ? h('i.suit.plain', { style: { maskImage: `url("assets/suits/${face[0]}-form.png")`, webkitMaskImage: `url("assets/suits/${face[0]}-form.png")` } }) : suitIcon(face[0])));
 }
 
 /** Erlaubte Ziele beim Ziehen hervorheben, oder nur das eine aus dem Tipp. */
@@ -107,7 +109,7 @@ export function cheer(t, faces) {
     const from = homes[i % homes.length]; let { x, y } = from; let vx = (Math.random() < 0.5 ? -1 : 1) * (3 + Math.random() * 9) * (W / 700); let vy = -Math.random() * 9; const frames = [];
     for (let f = 0; f < 46; f++) { frames.push({ transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)` }); x += vx * 2; vy += 2.1; y += vy * 2; if (y > H - t.ch / 2) { y = H - t.ch / 2; vy *= -0.74; } }
     const el = h('div.card.party', h('div.in', h('div.f.a'))); Object.assign(el.querySelector('.f').style, packs.faceStyle(face)); el.style.transform = frames[0].transform; el.style.zIndex = String(300 - i); t.layer.append(el);
-    el.animate(frames, { duration: 1700, delay: i * 55, easing: 'linear', fill: 'forwards' }).onfinish = () => el.remove();
+    el.animate(frames, { duration: 1700, delay: i * (2000 / faces.length), easing: 'linear', fill: 'forwards' }).onfinish = () => el.remove();
   });
 }
 export const zoneName = (t, id) => { const z = t.view.zones.find((x) => x.id === id); return z?.label ? t.text(z.label) : tr('Tisch', 'Table'); };

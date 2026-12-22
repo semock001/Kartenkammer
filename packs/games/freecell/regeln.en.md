@@ -1,4 +1,4 @@
-FreeCell is the solitaire for people who do not trust luck. All cards are face up from the start. If you lose, it was your plan, because every deal you get here can be solved.
+FreeCell is the solitaire for people who do not trust luck. All cards are face up from the start. If you lose, it was your plan, because every deal you are given here can be solved.
 
 ## Goal
 
@@ -27,17 +27,17 @@ You may move a correct sequence together as long as there is room for the steps 
 
 ## Controls
 
-Tap a card and it goes to the best place. Drag it to choose the target yourself. You can undo every move as often as you like.
+Tap a card and it goes to the best place. Drag it to choose the target yourself. You can undo every move as often as you like. Cards nobody needs any more go to their pile by themselves. You can switch that off before the game.
 
 ## Points
 
 - 10 points for each card on its pile
-- up to 500 more if you win. Each move costs 2 of them.
+- up to 500 more if you win. Each move costs 2 of them, undoing and restarting included.
 - with three cells everything counts 1.25 times, with two cells 1.5 times
 
 ## Numbered deals
 
-Every deal has a number. It gives the same cards as in many other FreeCell programs, so you can compete on the same deal.
+Every deal has a number. Enter it before you start and you get exactly these cards. They are the same as in many other FreeCell programs, so you can compete on the same deal. A number you pick yourself may turn out to be unsolvable.
 
 ## Tips for beginners
 
