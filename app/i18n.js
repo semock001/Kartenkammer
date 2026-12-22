@@ -19,5 +19,5 @@ export function countryName(code) {
   if (!code) return tr('Ohne Land', 'No country');
   try { return new Intl.DisplayNames([settings.lang], { type: 'region' }).of(code); } catch { return code; }
 }
-export const num = (n) => new Intl.NumberFormat(settings.lang).format(n);
+export const num = (n) => new Intl.NumberFormat(settings.lang).format(n).replace(/^-/, '−');
 export const signed = (n) => (n > 0 ? `+${num(n)}` : n < 0 ? `−${num(-n)}` : '0');

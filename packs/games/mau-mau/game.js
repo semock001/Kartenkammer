@@ -120,7 +120,7 @@ export default (kit) => {
       return {
         points: state.hands.map((_, i) => (i === state.winner ? total : 0)),
         winners: [state.winner],
-        title: { de: `{s${state.winner}} hat keine Karten mehr`, en: `{s${state.winner}} ran out of cards` },
+        title: { de: `{s${state.winner}}: alle Karten los`, en: `{s${state.winner}}: all cards gone` },
         lines,
         total: String(total),
         totalSeat: state.winner,
@@ -148,7 +148,7 @@ export default (kit) => {
         phase: state.phase,
         prompt,
         tip,
-        seats: state.hands.map((h) => ({ cards: h.length, badges: h.length === 1 ? [{ text: { de: 'Mau', en: 'Mau' }, tone: 'red' }] : [{ text: { de: `${h.length} Karten`, en: `${h.length} cards` }, tone: 'muted' }] })),
+        seats: state.hands.map((h, i) => ({ cards: h.length, badges: i === seat ? [] : h.length === 1 ? [{ text: { de: 'Mau', en: 'Mau' }, tone: 'red' }] : [{ text: { de: `${h.length} Karten`, en: `${h.length} cards` }, tone: 'muted' }] })),
         zones: [
           ...state.hands.map((h, i) => ({ id: `hand${i}`, kind: 'hand', owner: i, cards: i === seat ? h.slice().sort((a, b) => order(a) - order(b)).map((c) => show(c)) : hide(h.length, `h${i}-`) })),
           { id: 'stock', kind: 'stack', label: { de: 'Ziehstapel', en: 'Draw pile' }, cards: state.stock.length ? hide(1, 'stock') : [], count: state.stock.length },

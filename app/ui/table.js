@@ -284,7 +284,7 @@ export class TableView {
     const el = k.el; const acts = this.byCard.get(k.id); const can = !!acts && !this.pending; const mine = k.owner === this.me; const active = this.byCard.size > 0 && this.myTurn;
     el.classList.toggle('can', can); el.classList.toggle('dim', (mine && active && !can && k.face != null) || !!w.c.dim);
     el.classList.toggle('sel', can && (this.selected === k.id || acts.some((a) => a.selected))); el.classList.toggle('tip', this.tipCard != null && !!acts?.some((a) => a.id === this.tipCard));
-    if (can) { el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-label', packs.cardLabel(k.id)); } else { el.removeAttribute('tabindex'); if (k.face != null) { el.setAttribute('role', 'img'); el.setAttribute('aria-label', packs.cardLabel(k.id)); } else { el.removeAttribute('role'); el.removeAttribute('aria-label'); } }
+    if (can) { el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-label', acts[0].label ? this.text(acts[0].label) : packs.cardLabel(k.id)); } else { el.removeAttribute('tabindex'); if (k.face != null) { el.setAttribute('role', 'img'); el.setAttribute('aria-label', packs.cardLabel(k.id)); } else { el.removeAttribute('role'); el.removeAttribute('aria-label'); } }
     const note = w.c.mark; const cnt = w.cnt; let m = el.querySelector('.mark, .cnt');
     if (note || cnt) { if (!m) { m = h('span'); el.firstChild.append(m); } m.className = note ? 'mark' : 'cnt'; m.textContent = note || String(cnt); } else m?.remove();
   }
@@ -401,7 +401,7 @@ export class TableView {
     const local = this.session.kind === 'local';
     if (over) {
       const max = Math.max(...t.totals); const tie = t.totals.filter((x) => x === max).length > 1; const champion = t.totals[this.me] === max; const others = t.totals.filter((_, i) => i !== this.me); const gain = Math.round(t.totals[this.me] - others.reduce((a, b) => a + b, 0) / Math.max(1, others.length));
-      if (t.rounds > 1) body.prepend(h('p', { style: { textAlign: 'center', fontSize: '24px' } }, tie && champion ? tr('Gleichstand an der Spitze!', 'A tie at the top!') : champion ? tr('Du gewinnst die Partie!', 'You win the game!') : tr(`${this.seat(t.totals.indexOf(max)).name} gewinnt die Partie.`, `${this.seat(t.totals.indexOf(max)).name} wins the game.`)));
+      if (t.rounds > 1) { const sub = body.querySelector('.v-sub'); if (sub) sub.textContent = tr(`Letzte Runde: ${sub.textContent}`, `Last round: ${sub.textContent}`); body.querySelector('.v-title').replaceWith(h(`h2.v-title${champion ? '' : '.lost'}`, tie && champion ? tr('Gleichstand an der Spitze!', 'A tie at the top!') : champion ? tr('Du gewinnst die Partie!', 'You win the game!') : tr(`${this.seat(t.totals.indexOf(max)).name} gewinnt die Partie.`, `${this.seat(t.totals.indexOf(max)).name} wins the game.`))); }
       body.append(this.totals());
       if (!this.recorded) {
         this.recorded = true; const paid = Math.max(gain, -Math.min(20, Math.max(0, purse.get() - 20))); this.paid = paid; purse.add(paid);
