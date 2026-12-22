@@ -2,13 +2,13 @@
   "format": "kartenkammer/paket@1",
   "kind": "game",
   "id": "doppelkopf",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": { "de": "Doppelkopf", "en": "Doppelkopf" },
   "author": "semock001",
   "license": "AGPL-3.0-only",
   "entry": "game.js",
   "ai": "ai.js",
-  "players": [4],
+  "players": [4, 5],
   "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["9", "T", "J", "Q", "K", "A"], "copies": 2, "jokers": 0 },
   "difficulty": 4,
   "minutes": 25,
@@ -18,38 +18,146 @@
     "en": "Two against two, and at first nobody knows who is on whose side. Played by the tournament rules of the German Doppelkopf Association."
   },
   "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
-  "rounds": { "default": 4, "choices": [4, 8, 12, 24] },
+  "rounds": { "default": 1, "choices": [1, 2, 3, 6], "perPlayer": true },
   "unit": { "de": "Punkte", "en": "points" },
   "options": [
     {
-      "id": "neunen", "type": "toggle", "default": true,
+      "id": "neunen", "type": "toggle", "default": true, "group": { "de": "Karten und Trumpf", "en": "Cards and trumps" },
       "label": { "de": "Mit Neunen", "en": "With nines" },
       "help": { "de": "An: 48 Karten, zwölf für jeden (Turnierregel). Aus: 40 Karten, zehn für jeden. Alle Fristen für Ansagen rücken dann um zwei Karten.", "en": "On: 48 cards, twelve each (tournament rule). Off: 40 cards, ten each. All announcement deadlines then move by two cards." }
     },
     {
-      "id": "dullen", "type": "toggle", "default": true,
+      "id": "dullen", "type": "toggle", "default": true, "group": { "de": "Karten und Trumpf", "en": "Cards and trumps" },
       "label": { "de": "Dullen", "en": "Dullen (tens of hearts)" },
       "help": { "de": "Die beiden Herz-Zehnen sind die höchsten Trümpfe (Turnierregel). Aus: Sie gehören zur Farbe Herz.", "en": "The two tens of hearts are the highest trumps (tournament rule). Off: they belong to the heart suit." }
     },
     {
-      "id": "zweiteDulle", "type": "toggle", "default": false,
+      "id": "zweiteDulle", "type": "toggle", "default": false, "group": { "de": "Karten und Trumpf", "en": "Cards and trumps" },
+      "needs": { "dullen": true },
       "label": { "de": "Zweite Dulle schlägt die erste", "en": "Second Dulle beats the first" },
       "help": { "de": "Liegen beide Herz-Zehnen im selben Stich, gewinnt die später gespielte. Nach Turnierregel gewinnt die erste.", "en": "If both tens of hearts fall in the same trick, the later one wins. By tournament rules the first one does." }
     },
     {
-      "id": "schweinchen", "type": "toggle", "default": false,
+      "id": "letztedulle", "type": "toggle", "default": false, "group": { "de": "Karten und Trumpf", "en": "Cards and trumps" },
+      "needs": { "dullen": true, "zweiteDulle": true },
+      "label": { "de": "Im letzten Stich gilt die erste Dulle", "en": "First Dulle wins the last trick" },
+      "help": { "de": "Eine Ausnahme von der Regel mit der zweiten Dulle: Fallen beide erst im letzten Stich, gewinnt doch die erste.", "en": "An exception to the second-Dulle rule: if both fall in the very last trick, the first one wins after all." }
+    },
+    {
+      "id": "schweinchen", "type": "toggle", "default": false, "group": { "de": "Karten und Trumpf", "en": "Cards and trumps" },
       "label": { "de": "Schweinchen", "en": "Piglets" },
       "help": { "de": "Wer beide Karo-Asse auf der Hand hat, besitzt die zwei höchsten Trümpfe. Angesagt wird automatisch, wenn das erste fällt. Gilt nur, solange Karo Trumpf ist.", "en": "Whoever holds both aces of diamonds owns the two highest trumps. They are announced automatically when the first is played. Only while diamonds are trumps." }
     },
     {
-      "id": "karlchen", "type": "toggle", "default": true,
+      "id": "superschweinchen", "type": "toggle", "default": false, "group": { "de": "Karten und Trumpf", "en": "Cards and trumps" },
+      "needs": { "schweinchen": true },
+      "label": { "de": "Superschweinchen", "en": "Super piglets" },
+      "help": { "de": "Sind Schweinchen angesagt, stehen beide Karo-Neunen auf einer Hand noch darüber. Ohne Neunen gilt das für die Karo-Zehnen.", "en": "Once piglets are announced, both nines of diamonds in one hand rank above them. Without nines this applies to the tens of diamonds." }
+    },
+    {
+      "id": "schmeissen", "type": "toggle", "default": false, "group": { "de": "Besondere Spiele", "en": "Special deals" },
+      "label": { "de": "Schmeißen", "en": "Throwing in a hand" },
+      "help": { "de": "Du darfst neu geben lassen: mit fünf Neunen, fünf Königen, acht Vollen (Assen und Zehnen) oder wenn dein höchster Trumpf ein Fuchs oder kleiner ist.", "en": "You may ask for a new deal with five nines, five kings, eight aces and tens, or if your highest trump is a fox or lower." }
+    },
+    {
+      "id": "armut", "type": "toggle", "default": false, "group": { "de": "Besondere Spiele", "en": "Special deals" },
+      "label": { "de": "Armut", "en": "Poverty" },
+      "help": { "de": "Mit höchstens drei Trümpfen darfst du sie verdeckt anbieten. Wer sie nimmt, gibt drei Karten zurück und spielt mit dir als Re. Nimmt sie niemand, wird neu gegeben.", "en": "With three trumps or fewer you may offer them face down. Whoever takes them gives three cards back and joins you as Re. If nobody does, the cards are dealt again." }
+    },
+    {
+      "id": "klaerung", "type": "toggle", "default": false, "group": { "de": "Besondere Spiele", "en": "Special deals" },
+      "label": { "de": "Klärungsstich wählen", "en": "Choose the clarifying trick" },
+      "help": { "de": "Bei der Hochzeit wählst du, welcher Stich den Partner bestimmt: der erste fremde Stich, Trumpfstich oder Fehlstich. Aus: immer der erste fremde Stich.", "en": "In a marriage you choose which trick decides your partner: the first trick, trump trick or plain-suit trick won by someone else. Off: always the first trick." }
+    },
+    {
+      "id": "koenigssolo", "type": "toggle", "default": false, "group": { "de": "Besondere Spiele", "en": "Special deals" },
+      "label": { "de": "Königssolo", "en": "Kings solo" },
+      "help": { "de": "Ein weiteres Solo: Nur die Könige sind Trumpf, Kreuz vor Pik, Herz und Karo.", "en": "One more solo: only the kings are trumps, clubs before spades, hearts and diamonds." }
+    },
+    {
+      "id": "pflichtsolo", "type": "toggle", "default": false, "group": { "de": "Besondere Spiele", "en": "Special deals" },
+      "label": { "de": "Pflichtsolo", "en": "Compulsory solo" },
+      "help": { "de": "Jeder muss in der Partie einmal ein Solo spielen und spielt dabei selbst aus. Wer zu lange wartet, muss in den letzten Runden ran. Gilt ab acht Runden, zu fünft ab zehn.", "en": "Everyone must play one solo per match and leads to it. Those who wait too long have to play in the last deals. Applies from eight deals, or ten with five players." }
+    },
+    {
+      "id": "genscher", "type": "toggle", "default": false, "group": { "de": "Besondere Spiele", "en": "Special deals" },
+      "label": { "de": "Genscher", "en": "Genscher" },
+      "help": { "de": "Hast du beide Karo-Könige, darfst du dir beim Ausspielen des ersten einen neuen Partner aussuchen. Nicht im Solo, in der Armut und in der Schwarzen Sau.", "en": "If you hold both kings of diamonds you may choose a new partner when you play the first one. Not in solos, poverty or the Black Sow." }
+    },
+    {
+      "id": "schwarzesau", "type": "choice", "default": "aus", "group": { "de": "Besondere Spiele", "en": "Special deals" },
+      "label": { "de": "Schwarze Sau", "en": "Black Sow" },
+      "help": { "de": "Ohne Vorbehalt gilt: Wer den Stich mit der zweiten Pik-Dame bekommt, wählt mit den restlichen Karten ein Solo und spielt ab da allein gegen drei. Die Fassung nach Bock braucht eingeschaltete Bockrunden.", "en": "If nobody makes a reservation, whoever takes the trick with the second queen of spades chooses a solo with the remaining cards and plays alone against three from then on. The version after Bock needs Bock rounds to be on." },
+      "choices": [
+        { "value": "aus", "label": { "de": "Aus", "en": "Off" } },
+        { "value": "bock", "label": { "de": "Eine Runde nach jeder Bockrunde", "en": "One round after each Bock round" } },
+        { "value": "immer", "label": { "de": "In jedem Spiel ohne Vorbehalt", "en": "In every deal without a reservation" } }
+      ]
+    },
+    {
+      "id": "karlchen", "type": "toggle", "default": true, "group": { "de": "Sonderpunkte", "en": "Bonus points" },
       "label": { "de": "Karlchen", "en": "Charlie" },
       "help": { "de": "Ein Sonderpunkt, wenn der Kreuz-Bube den letzten Stich gewinnt (Turnierregel).", "en": "One bonus point if the jack of clubs wins the last trick (tournament rule)." }
     },
     {
-      "id": "bock", "type": "toggle", "default": false,
+      "id": "karlchenfang", "type": "toggle", "default": false, "group": { "de": "Sonderpunkte", "en": "Bonus points" },
+      "label": { "de": "Karlchen fangen", "en": "Catching Charlie" },
+      "help": { "de": "Ein Sonderpunkt, wenn du im letzten Stich einen Kreuz-Buben der Gegner fängst.", "en": "One bonus point for catching an opposing jack of clubs in the last trick." }
+    },
+    {
+      "id": "fuchsend", "type": "toggle", "default": false, "group": { "de": "Sonderpunkte", "en": "Bonus points" },
+      "label": { "de": "Fuchs am End", "en": "Fox at the end" },
+      "help": { "de": "Ein Sonderpunkt, wenn ein Karo-Ass den letzten Stich gewinnt. Schweinchen zählen nicht.", "en": "One bonus point if an ace of diamonds wins the last trick. Piglets do not count." }
+    },
+    {
+      "id": "dullenfang", "type": "toggle", "default": false, "group": { "de": "Sonderpunkte", "en": "Bonus points" },
+      "needs": { "dullen": true, "zweiteDulle": true },
+      "label": { "de": "Dulle fangen", "en": "Catching a Dulle" },
+      "help": { "de": "Ein Sonderpunkt, wenn du einen Stich mit einer Herz-Zehn der Gegner gewinnst.", "en": "One bonus point for winning a trick with an opposing ten of hearts in it." }
+    },
+    {
+      "id": "verdoppeln", "type": "toggle", "default": false, "group": { "de": "Ansagen und Abrechnung", "en": "Announcements and scoring" },
+      "label": { "de": "Re und Kontra verdoppeln", "en": "Re and Kontra double" },
+      "help": { "de": "Jede der beiden Ansagen verdoppelt den Wert des Spiels, statt zwei Punkte zu bringen. Sonderpunkte wie der Fuchs bleiben einfach.", "en": "Each of the two announcements doubles the value of the game instead of adding two points. Bonus points such as the fox stay single." }
+    },
+    {
+      "id": "pflichtansage", "type": "toggle", "default": false, "group": { "de": "Ansagen und Abrechnung", "en": "Announcements and scoring" },
+      "label": { "de": "Pflichtansage ab 30 Augen", "en": "Forced announcement at 30 points" },
+      "help": { "de": "Liegen im ersten Stich 30 Augen oder mehr, muss der Gewinner Re oder Kontra sagen. Hat seine Partei das schon getan, gilt die nächste Absage.", "en": "If the first trick holds 30 card points or more, its winner must say Re or Kontra. If their side already has, the next announcement applies." }
+    },
+    {
+      "id": "feigheit", "type": "toggle", "default": false, "group": { "de": "Ansagen und Abrechnung", "en": "Announcements and scoring" },
+      "label": { "de": "Feigheit", "en": "Cowardice" },
+      "help": { "de": "Wer viel höher gewinnt als angesagt, verliert: ohne Ansage unter 60, nach Re oder Kontra unter 30, nach „keine 90“ schwarz. Gilt nicht, wenn einer allein spielt.", "en": "If you win by far more than announced, you lose: under 60 without a call, under 30 after Re or Kontra, all tricks after “no 90”. Not when someone plays alone." }
+    },
+    {
+      "id": "bock", "type": "toggle", "default": false, "group": { "de": "Bockrunden", "en": "Bock rounds" },
       "label": { "de": "Bockrunden", "en": "Bock rounds" },
-      "help": { "de": "Bedienen alle vier in einem Stich Herz oder endet ein Spiel mit null Punkten, zählen die nächsten vier Spiele doppelt.", "en": "If all four players follow to hearts in one trick, or a deal ends with zero points, the next four deals count double." }
+      "help": { "de": "Nach besonderen Spielen zählt eine ganze Runde doppelt, also ein Spiel für jeden am Tisch. Welche Anlässe gelten, stellst du darunter ein.", "en": "After special deals a whole round counts double, one deal for everyone at the table. Choose the occasions below." }
+    },
+    {
+      "id": "bockherz", "type": "toggle", "default": true, "group": { "de": "Bockrunden", "en": "Bock rounds" },
+      "needs": { "bock": true },
+      "label": { "de": "Bock nach einem Herzstich", "en": "Bock after a hearts trick" },
+      "help": { "de": "Bockrunde, wenn in einem Stich alle vier Herz bedienen. Mit Dullen kommt das nur selten vor.", "en": "Bock round if all four players follow to hearts in one trick. With Dullen this is rare." }
+    },
+    {
+      "id": "bocknull", "type": "toggle", "default": true, "group": { "de": "Bockrunden", "en": "Bock rounds" },
+      "needs": { "bock": true },
+      "label": { "de": "Bock nach null Punkten", "en": "Bock after zero points" },
+      "help": { "de": "Bockrunde, wenn ein Spiel mit null Punkten endet.", "en": "Bock round if a deal ends with zero points." }
+    },
+    {
+      "id": "bock120", "type": "toggle", "default": false, "group": { "de": "Bockrunden", "en": "Bock rounds" },
+      "needs": { "bock": true },
+      "label": { "de": "Bock nach 120 zu 120", "en": "Bock after 120 to 120" },
+      "help": { "de": "Bockrunde, wenn beide Parteien genau 120 Augen haben.", "en": "Bock round if both sides have exactly 120 card points." }
+    },
+    {
+      "id": "bockansage", "type": "toggle", "default": false, "group": { "de": "Bockrunden", "en": "Bock rounds" },
+      "needs": { "bock": true },
+      "label": { "de": "Bock nach verlorener Ansage", "en": "Bock after a lost announcement" },
+      "help": { "de": "Bockrunde, wenn eine Partei etwas angesagt hat und verliert. Wie alle Anlässe gilt das nicht nach einem Solo.", "en": "Bock round if a side has announced something and loses. Like all occasions, not after a solo." }
     }
   ],
   "phrases": [
