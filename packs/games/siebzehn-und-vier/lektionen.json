@@ -1,0 +1,69 @@
+{
+  "lessons": [
+    {
+      "id": "grundlagen",
+      "name": {"de": "Karte oder genug?", "en": "Another card or enough?"},
+      "summary": {"de": "Kartenwerte, Einsatz und wann du besser aufhörst.", "en": "Card values, stakes and when to stop."},
+      "minutes": 4,
+      "players": 3,
+      "dealer": 1,
+      "hands": [["SA"], ["DK"], ["C9"]],
+      "stock": ["SK", "HJ", "CT", "HT", "D7", "DQ"],
+      "seed": 617,
+      "steps": [
+        {"say": {"de": "Komm näher an 21 heran als die Bank, aber nie darüber. Die Bank hält gerade {s1}, alle anderen spielen dagegen.", "en": "Get closer to 21 than the bank, but never over it. {s1} holds the bank right now, and everyone else plays against it."}, "mark": ["sitz1"]},
+        {"say": {"de": "So zählen die Karten: Ass 11, König 4, Dame 3, Bube 2. Zehn, Neun, Acht und Sieben zählen ihre Zahl.", "en": "This is what cards count: ace 11, king 4, queen 3, jack 2. Ten, nine, eight and seven count their number."}, "mark": ["hand0"]},
+        {"do": "setze:10", "say": {"de": "Du siehst erst eine Karte und wählst dann deinen Einsatz. Ein Ass ist der beste Anfang, also trau dich: 10 Münzen.", "en": "You see one card first and then choose your stake. An ace is the best start, so be bold: 10 coins."}, "no": {"any": {"de": "Das ginge auch. Aber besser als mit einem Ass wird es nicht. Setz 10.", "en": "That would work too. But it does not get better than an ace. Stake 10."}}},
+        {"then": ["setze:2"], "say": {"de": "{s2} setzt 2 Münzen. Jetzt bekommt jeder die zweite Karte.", "en": "{s2} stakes 2 coins. Now everyone gets a second card."}, "mark": ["sitz2"]},
+        {"then": ["karte"], "say": {"de": "{s2} ist zuerst dran und nimmt eine Karte zu viel: 23. Über 21 ist man überkauft, und der Einsatz ist sofort weg.", "en": "{s2} goes first and takes one card too many: 23. Over 21 you are bust, and your stake is gone at once."}, "mark": ["sitz2"]},
+        {"ask": {"de": "Du hast ein Ass und einen Buben, das sind 13. Welche Karte wäre jetzt zu viel?", "en": "You have an ace and a jack, which makes 13. Which card would be too much now?"}, "mark": ["hand0"], "answers": [{"text": {"de": "Ein König", "en": "A king"}, "say": {"de": "Der König zählt nur 4. Damit hättest du 17.", "en": "A king only counts 4. That would give you 17."}}, {"text": {"de": "Eine Acht", "en": "An eight"}, "say": {"de": "Das wären genau 21, besser geht es nicht!", "en": "That would be exactly 21, you cannot do better!"}}, {"text": {"de": "Eine Neun", "en": "A nine"}, "right": true, "say": {"de": "Richtig, das wären 22. Auch Zehn und Ass wären zu viel, alles andere hilft dir.", "en": "Right, that would be 22. A ten or an ace would be too much as well, anything else helps you."}}]},
+        {"do": "karte", "say": {"de": "Mit 13 gewinnst du selten. Nimm noch eine Karte.", "en": "13 rarely wins. Take another card."}, "no": {"genug": {"de": "Mit 13 schlägt dich die Bank fast immer. Die meisten Karten helfen dir, also zieh.", "en": "The bank nearly always beats 13. Most cards help you, so draw."}}},
+        {"do": "genug", "say": {"de": "Eine Sieben, das macht 20! Jetzt ist es genug.", "en": "A seven, that makes 20! Now it is enough."}, "no": {"karte": {"de": "Mit 20 ist jede weitere Karte zu viel, sogar ein Bube. Hör auf!", "en": "With 20, any further card is too much, even a jack. Stop!"}}},
+        {"say": {"de": "Alle sind fertig. Erst jetzt deckt die Bank auf. Sie zieht offen, bis es ihr reicht.", "en": "Everyone is done. Only now does the bank turn its cards up. It draws in the open until it has enough."}, "mark": ["sitz1"], "hold": true},
+        {"then": ["karte"], "say": {"de": "König und Zehn sind nur 14. {s1} nimmt noch eine Karte …", "en": "King and ten make only 14. {s1} takes another card …"}, "mark": ["bank"]},
+        {"then": ["genug"], "say": {"de": "Eine Dame, zusammen 17. {s1} hört auf.", "en": "A queen, 17 in all. {s1} stops."}, "mark": ["bank"]},
+        {"say": {"de": "20 schlägt 17, und du bekommst 10 Münzen dazu! Aber merk dir: Bei Gleichstand gewinnt immer die Bank.", "en": "20 beats 17, and you win 10 coins! But remember: the bank always wins ties."}, "mark": ["hand0", "bank"]},
+        {"do": "weiter", "say": {"de": "Nach jedem Blatt wird neu gemischt, und die Bank wandert zum Nächsten.", "en": "After every hand the cards are shuffled, and the bank moves on to the next player."}},
+        {"then": ["1|weiter", "2|weiter"]},
+        {"do": "setze:2", "say": {"de": "Jetzt hält {s2} die Bank. Du fängst nur mit einer Acht an. Setz lieber wenig: 2 Münzen.", "en": "Now {s2} holds the bank. You start with just an eight. Better stake little: 2 coins."}, "no": {"any": {"de": "Mit einer Acht am Anfang ist die Bank im Vorteil. Setz 2 Münzen.", "en": "When you start with an eight, the bank has the edge. Stake 2 coins."}}},
+        {"then": ["1|setze:5"]},
+        {"ask": {"de": "Acht und Sieben sind 15. Fast zwei von drei Karten wären jetzt zu viel. Was machst du?", "en": "Eight and seven make 15. Nearly two cards in three would be too much now. What do you do?"}, "mark": ["hand0"], "answers": [{"text": {"de": "Noch eine Karte", "en": "Another card"}, "say": {"de": "Meistens wärst du damit draußen. Auch die Bank kann sich noch überkaufen.", "en": "That would put you out most of the time. The bank may still go bust as well."}}, {"text": {"de": "Genug", "en": "Enough"}, "right": true, "say": {"de": "Gut. Ab 14 hört man besser auf.", "en": "Good. From 14 on, it is better to stop."}}]},
+        {"do": "genug", "say": {"de": "Bleib bei 15 und hoff auf die Bank.", "en": "Stay on 15 and put your hopes in the bank."}, "no": {"karte": {"de": "Das Risiko ist zu groß. Sag Genug.", "en": "The risk is too high. Say Enough."}}},
+        {"then": ["genug"], "say": {"de": "{s1} hört auch auf. Welche Karten es sind, siehst du erst am Schluss.", "en": "{s1} stops too. You only get to see the cards at the end."}, "mark": ["sitz1"]},
+        {"then": ["karte"], "say": {"de": "Die Bank hat ebenfalls 15. Wer schon steht, könnte mehr haben, also zieht {s2} noch eine Karte …", "en": "The bank has 15 as well. The others might have more, so {s2} takes another card …"}, "mark": ["bank"]},
+        {"say": {"de": "Überkauft! Die Bank zahlt alle aus, die noch im Spiel sind. So gewinnt manchmal auch ein schwaches Blatt.", "en": "Bust! The bank pays everyone still in the game. That is how even a weak hand can win."}, "mark": ["bank"]},
+        {"end": {"de": "Merk dir: bis 13 ziehen, ab 14 aufhören. Und setz nur dann viel, wenn deine erste Karte gut ist.", "en": "Remember: draw up to 13, stop from 14. And only stake a lot when your first card is good."}}
+      ]
+    },
+    {
+      "id": "bank",
+      "name": {"de": "Du hältst die Bank", "en": "You hold the bank"},
+      "summary": {"de": "Als Letzter spielen, Gleichstand gewinnen und das seltene Feuer.", "en": "Playing last, winning ties and the rare fire."},
+      "minutes": 4,
+      "players": 3,
+      "dealer": 0,
+      "hands": [["D9"], ["ST"], ["H8"]],
+      "stock": ["H7", "SK", "HK", "DT", "CK"],
+      "seed": 8492,
+      "steps": [
+        {"then": ["1|setze:5", "2|setze:2"], "say": {"de": "Diesmal hältst du die Bank und setzt selbst nichts. {s1} setzt 5 und {s2} setzt 2 Münzen gegen dich.", "en": "This time you hold the bank and stake nothing yourself. {s1} stakes 5 and {s2} stakes 2 coins against you."}, "mark": ["sitz1", "sitz2"]},
+        {"then": ["genug"], "say": {"de": "{s1} ist zuerst dran und hört sofort auf. Das klingt nach einem guten Blatt.", "en": "{s1} goes first and stops at once. That sounds like a good hand."}, "mark": ["sitz1"]},
+        {"then": ["karte"], "say": {"de": "{s2} zieht und ist überkauft. Die 2 Münzen gehören dir, ganz egal, was du noch ziehst.", "en": "{s2} draws and goes bust. Those 2 coins are yours, no matter what you draw yourself."}, "mark": ["sitz2"]},
+        {"ask": {"de": "Du spielst als Letzter. Warum ist das ein Vorteil?", "en": "You play last. Why is that an advantage?"}, "answers": [{"text": {"de": "Ich sehe die Karten der anderen", "en": "I can see the others' cards"}, "say": {"de": "Nein, die Blätter bleiben verdeckt. Nur wer überkauft ist oder genau 21 hat, zeigt seine Karten.", "en": "No, the hands stay hidden. Only players who are bust or have exactly 21 show their cards."}}, {"text": {"de": "Andere überkaufen sich vor mir", "en": "Others go bust before me"}, "right": true, "say": {"de": "Genau. {s2} hat schon verloren, bevor du eine Karte gezogen hast.", "en": "Right. {s2} lost before you drew a single card."}}, {"text": {"de": "Ich darf über 21 kommen", "en": "I may go over 21"}, "say": {"de": "Nein. Überkauft sich die Bank, muss sie alle auszahlen, die noch im Spiel sind.", "en": "No. If the bank goes bust, it has to pay everyone still in the game."}}]},
+        {"do": "karte", "say": {"de": "Du hast nur 13. Damit schlägst du niemanden, der freiwillig aufgehört hat. Zieh!", "en": "You only have 13. That will not beat anyone who chose to stop. Draw!"}, "no": {"genug": {"de": "Mit 13 hätte {s1} fast sicher mehr. Nimm noch eine Karte.", "en": "With 13, {s1} almost certainly has more. Take another card."}}},
+        {"do": "genug", "say": {"de": "17! Als Bank darfst du damit aufhören. Jede Karte über 4 wäre zu viel, und Gleichstand gehört dir.", "en": "17! As the bank you can stop with that. Any card above 4 would be too much, and ties are yours."}, "no": {"karte": {"de": "Mehr als jede zweite Karte wäre zu viel. Mit 17 hast du gute Karten, sag Genug.", "en": "More than half of the cards would be too much. 17 is a decent hand, so say Enough."}}},
+        {"say": {"de": "{s1} hat auch 17. Gleichstand gewinnt die Bank, also bekommst du die 5 Münzen. Zusammen sind das 7.", "en": "{s1} has 17 as well. The bank wins ties, so the 5 coins are yours. That makes 7 in all."}, "mark": ["sitz1", "hand0"]},
+        {"do": "weiter", "say": {"de": "Jetzt wandert die Bank weiter zu {s1}, und du setzt wieder selbst.", "en": "Now the bank moves on to {s1}, and you place a stake again."}},
+        {"then": ["1|weiter", "2|weiter"]},
+        {"do": "setze:10", "say": {"de": "Wieder ein Ass am Anfang! Mit so einer Karte lohnt sich der höchste Einsatz.", "en": "An ace to start again! A card like that is worth the highest stake."}, "no": {"any": {"de": "Bei einem Ass darf es ruhig mehr sein. Setz 10 Münzen.", "en": "With an ace you can afford more. Stake 10 coins."}}},
+        {"then": ["2|setze:2"]},
+        {"then": ["genug"]},
+        {"say": {"de": "Feuer! Zwei Asse als erste Karten sind das beste Blatt. Du gewinnst sofort das Doppelte deines Einsatzes, also 20 Münzen.", "en": "Fire! Two aces as your first cards are the best hand of all. You win double your stake at once, so 20 coins."}, "mark": ["hand0"], "hold": true},
+        {"ask": {"de": "Zwei Asse zählen zusammen 22. Warum bist du nicht überkauft?", "en": "Two aces add up to 22. Why are you not bust?"}, "mark": ["hand0"], "answers": [{"text": {"de": "Ein Ass zählt dann nur 1", "en": "One ace then counts 1"}, "say": {"de": "So ist es bei Blackjack. Hier zählt ein Ass immer 11.", "en": "That is how Blackjack works. Here an ace always counts 11."}}, {"text": {"de": "Zwei Asse sind die Ausnahme", "en": "Two aces are the exception"}, "right": true, "say": {"de": "Richtig. Aber nur als allererste zwei Karten. Später gezogen wäre das zweite Ass zu viel.", "en": "Right. But only as your very first two cards. Drawn later, the second ace would be too much."}}]},
+        {"then": ["1|genug"], "say": {"de": "{s1} muss das Blatt nur noch gegen {s2} zu Ende spielen.", "en": "{s1} only has to finish the hand against {s2}."}, "mark": ["bank"]},
+        {"say": {"de": "Hat die Bank selbst Feuer, kassiert sie alle Einsätze, die noch im Spiel sind. Das ist aber sehr selten.", "en": "If the bank itself has fire, it collects all stakes still in the game. But that is very rare."}},
+        {"end": {"de": "Merk dir: Als Bank hörst du ab 17 auf, und Gleichstand gehört dir. In einer Runde hält jeder die Bank gleich oft.", "en": "Remember: as the bank you stop from 17, and ties are yours. In a round, everyone holds the bank equally often."}}
+      ]
+    }
+  ]
+}

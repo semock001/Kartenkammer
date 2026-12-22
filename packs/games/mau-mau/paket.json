@@ -10,6 +10,7 @@
   "author": "semock001",
   "license": "CC0-1.0",
   "entry": "game.js",
+  "lessons": "lektionen.json",
   "players": {
     "min": 2,
     "max": 5
