@@ -388,10 +388,11 @@ export const fallbackBrain = {
 /* Runner: taktet einen Tisch (Pausen, KI-Züge). Läuft überall gleich.   */
 /* ------------------------------------------------------------------ */
 /** Wie viel von der üblichen Denkpause eine KI vor diesem Zug braucht (0 bis 1). */
-export function paceFactor(table, seat, lastSeat) {
+export function paceFactor(table, seat, lastSeat, actionId) {
   // Ein bloßes „Weiter“ geht schnell. Bei Karten nicht: Eilige Züge würden verraten, dass es keine Wahl gab.
   const legal = table.legal(seat);
   if (legal.length === 1 && !legal[0].card) return 0.2;
+  if (legal.find((a) => a.id === actionId)?.selected !== undefined) return 0.1;   // Karte an- oder abwählen sieht niemand
   if (table.turns().length > 1) return 0.3;    // mehrere entscheiden gleichzeitig
   return lastSeat === seat ? 0.45 : 1;         // mehrere Schritte desselben Sitzes: aufnehmen, drücken, ansagen
 }
@@ -454,7 +455,7 @@ export class Runner {
     const started = Date.now();
     Promise.resolve(this.thinkFn(seat, this.seats[seat])).then((actionId) => {
       if (token !== this.token || this.stopped) return;
-      const wait = Math.max(0, (this.seats[seat].delay ?? 750) * paceFactor(table, seat, this.lastSeat) * this.pace - (Date.now() - started));
+      const wait = Math.max(0, (this.seats[seat].delay ?? 750) * paceFactor(table, seat, this.lastSeat, actionId) * this.pace - (Date.now() - started));
       this.lastSeat = seat;
       this.timer = setTimeout(() => {
         if (token !== this.token || this.stopped) return;

@@ -151,11 +151,15 @@ export class TableView {
     const groups = new Map();
     for (const a of this.legal) if ((!a.card && !a.zone) || a.label || (this.selected === a.card && this.byCard.get(a.card).length > 1)) { const g = a.group ? this.text(a.group) : ''; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(a); }
     if (groups.size && !v.result) {
-      const side = this.legal.every((a) => a.card || a.zone || a.quiet); const box = h(`div.acts${side ? '.side' : ''}`);   // Nebenaktionen kleiner
+      // Nebenaktionen kleiner: im Breitformat am Rand, am Handy in derselben Zeile
+      const wide = this.felt.clientWidth > this.felt.clientHeight * 1.05; const low = wide && this.felt.clientHeight < 430;
+      const side = [...groups.values()].flat().every((a) => a.quiet || (low && (a.card || a.zone)));
+      const box = h(`div.acts${side ? '.side' : ''}`); const edge = !side && wide ? h('div.acts.side') : null;
       for (const [g, list] of groups) {
         if (g) box.append(h('span.group', h('span', g)));
-        for (const a of list) box.append(btn([a.icon && suitIcon(a.icon), a.label ? (a.icon ? suitText(a.label, a.icon) : this.text(a.label)) : tr('Hierhin', 'Here')], () => this.act(a), `${a.tone || (a.icon ? 'paper' : 'blue')}${a.selected ? ' on' : ''}${this.tipCard === a.id ? ' on' : ''}`, a.selected !== undefined ? { 'aria-pressed': String(!!a.selected) } : {}));
+        for (const a of list) (a.quiet && edge || box).append(btn([a.icon && suitIcon(a.icon), a.label ? (a.icon ? suitText(a.label, a.icon) : this.text(a.label)) : tr('Hierhin', 'Here')], () => this.act(a), `${a.tone || (a.icon ? 'paper' : 'blue')}${a.selected ? ' on' : ''}${this.tipCard === a.id ? ' on' : ''}${a.quiet && !side && !edge ? ' q' : ''}`, a.selected !== undefined ? { 'aria-pressed': String(!!a.selected) } : {}));
       }
+      if (edge?.children.length) top.push(edge);
       top.push(box);
     }
     const mine = this.view.seats[this.me] || {}; const badges = [];
@@ -190,7 +194,8 @@ export class TableView {
     const ratio = packs.cardRatio(); const wide = W / H > 1.05; const n = v.table.players;
     const rel = (s) => (s - this.me + n) % n;
     const myGrid = v.zones.find((z) => z.kind === 'grid' && z.owner === this.me);
-    const tight = (W - 10) / Math.max(1, n - 1) < 84;   // viele Gegner: schmale Schilder ohne Fächer
+    const tight = (W - 10) / Math.max(1, n - 1) < 112 && !wide || (W - 10) / Math.max(1, n - 1) < 84;   // viele Gegner: schmale Schilder ohne Fächer
+    const rowTop = n > 4 || !v.zones.some((z) => z.kind === 'trick');   // ohne Stich in der Mitte sitzen alle oben, dann bleibt Platz für Auslagen
     this.felt.classList.toggle('tight', tight); this.felt.classList.toggle('crowd', !tight && n > 5);   // viele Fächer: Kartenzahl dazuschreiben
     const pw = wide ? Math.min(230, W * 0.3, (W - 10) / Math.max(1, n - 1) - 6) : Math.min(210, (W - 10) / Math.max(1, n - 1) - 6);
     for (const p of this.plates.values()) p.style.setProperty('--pw', `${pw}px`);
@@ -207,14 +212,15 @@ export class TableView {
     const spots = new Map();
     for (let s = 0; s < n; s++) {
       if (s === this.me) continue; const r = rel(s); let x; let y;
-      if (n === 2) { x = W / 2; y = 4; } else if (!wide) { x = W * (r - 0.5) / (n - 1); y = 4; } else if (n === 3) { x = r === 1 ? pw / 2 + 14 : W - pw / 2 - 14; y = H * 0.1; } else if (n === 4) { x = [0, pw / 2 + 14, W / 2, W - pw / 2 - 14][r]; y = r === 2 ? 6 : H * 0.24; } else { x = W * (r - 0.5) / (n - 1); y = 6; }
+      if (n === 2) { x = W / 2; y = 4; } else if (!wide) { x = W * (r - 0.5) / (n - 1); y = 4; } else if (rowTop) { x = W * (r - 0.5) / (n - 1); y = 6; } else if (n === 3) { x = r === 1 ? pw / 2 + 14 : W - pw / 2 - 14; y = H * 0.1; } else { x = [0, pw / 2 + 14, W / 2, W - pw / 2 - 14][r]; y = r === 2 ? 6 : H * 0.24; }
       spots.set(s, { x, y, side: n === 2 || !wide ? 'top' : x < W * 0.35 ? 'left' : x > W * 0.65 ? 'right' : 'top' });
       const p = this.plates.get(s); if (p) { p.style.left = `${x}px`; p.style.top = `${y}px`; }
     }
     const own = v.zones.find((z) => z.kind === 'hand' && z.owner === this.me)?.cards.length || 0; const two = own > Math.floor((Math.min(W, 900) - 14 - cw) / 21) + 1;
     const handH = myGrid ? gridRows * ch * 1.07 + 10 : ch * (two ? 1.38 : 0.92) + 8;
+    const fans = v.zones.some((z) => z.owner != null && z.owner !== this.me && z.cards.some((c) => c.face));   // offene Blätter bei den Gegnern
     const low = wide && H < 430; const ts = myGrid ? 1.04 : low ? 0.8 : 1;   // Stichkarten im flachen Querformat kleiner
-    const top = 4 + plateH + (myGrid ? gridRows * ch * 1.07 + 8 : !wide ? ch * 0.42 : n === 4 || n > 4 ? ch * 0.4 : 0);
+    const top = 4 + plateH + (myGrid ? gridRows * ch * 1.07 + 8 : tight && !fans ? 6 : !wide ? ch * 0.42 : n === 4 || rowTop ? ch * 0.44 : 0);
     const bottom = H - handH - dockH - 6;
     const cx = W / 2; const cy = Math.max(top + ch * 0.5, (top + bottom) / 2); this.center = { x: cx, y: cy }; this.handTop = H - handH;
     this.dock.style.bottom = `${handH + ch * (myGrid ? 0.02 : 0.2)}px`;
@@ -261,7 +267,7 @@ export class TableView {
   flow(zones, put, label, W, top, bottom, wide) {
     if (!zones.length) return;
     const H = Math.max(60, bottom - top - 6); const room = W - 16; const { cw, ch } = this;
-    let step = 1.06;   // Abstand in Reihen: erst nebeneinander, wenn das nicht passt, überlappend
+    let step = zones.filter((z) => z.kind === 'row').length > 1 ? 0.42 : 1.06;   // eine Reihe liegt offen nebeneinander, mehrere (Auslagen) überlappen
     const width = (z, s) => cw * s * (z.kind === 'row' ? 1 + Math.max(0, z.cards.length - 1) * step : 1.12) + 12;
     const wrap = (s) => { const lines = [[]]; let x = 0; for (const z of zones) { const w = width(z, s); if (x + w > room && lines.at(-1).length) { lines.push([]); x = 0; } lines.at(-1).push(z); x += w; } return lines; };
     const tall = (l, k) => l.length * (ch * k + (k > 0.5 ? 26 : 9)); const fits = (l, k) => tall(l, k) <= H && zones.every((z) => width(z, k) <= room);
@@ -350,7 +356,7 @@ export class TableView {
     el.classList.toggle('sel', can && (this.selected === k.id || acts.some((a) => a.selected))); el.classList.toggle('tip', this.tipCard != null && !!acts?.some((a) => a.id === this.tipCard));
     if (can) { el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-label', acts[0].label ? this.text(acts[0].label) : packs.cardLabel(k.id)); } else { el.removeAttribute('tabindex'); if (k.face != null) { el.setAttribute('role', 'img'); el.setAttribute('aria-label', `${this.where(k)}: ${packs.cardLabel(k.id)}`); } else { el.removeAttribute('role'); el.removeAttribute('aria-label'); } }
     const note = w.c.mark; const cnt = w.cnt; let m = el.querySelector('.mark, .cnt');
-    if (note || cnt) { if (!m) { m = h('span'); el.firstChild.append(m); } m.className = note ? 'mark' : 'cnt'; m.textContent = note || String(cnt); } else m?.remove();
+    if (note || cnt) { if (!m) { m = h('span'); el.firstChild.append(m); } m.className = note ? 'mark' : 'cnt'; m.textContent = note ? this.text(note) : String(cnt); } else m?.remove();
   }
   remark() { for (const z of this.view.zones) for (const c of z.cards) { const k = this.cards.get(c.id); if (k) this.mark(k, { c }); } }
 
@@ -415,7 +421,7 @@ export class TableView {
   }
   float(seat, text, big, delay = 0) { this.later(() => { const p = this.point(seat); const el = h(`div.floaty${big ? '.big' : ''}`, { style: { left: `${clamp(70, p.x, this.felt.clientWidth - 70)}px`, top: `${p.y + (seat === this.me ? -20 : 26)}px`, fontSize: text.length > 9 ? '30px' : null } }, text); this.felt.append(el); const half = el.offsetWidth / 2 + 6; el.style.left = `${clamp(half, p.x, this.felt.clientWidth - half)}px`; setTimeout(() => el.remove(), 1200); }, delay); }
   bubble(seat, text, ms) {
-    this.bubbles ||= new Map(); this.bubbles.get(seat)?.remove(); const p = this.point(seat);
+    this.bubbles ||= new Map(); this.bubbles.get(seat)?.remove(); if (this.felt.classList.contains('tight')) for (const b of this.bubbles.values()) b.remove();   // enge Plätze: immer nur eine Blase const p = this.point(seat);
     const el = h('div.bubble.notch', text); this.felt.append(el); const w = el.offsetWidth / 2; el.style.left = `${clamp(w + 6, p.x, this.felt.clientWidth - w - 6)}px`; el.style.top = seat === this.me ? `${p.y - el.offsetHeight}px` : `${p.y}px`;
     this.bubbles.set(seat, el); setTimeout(() => el.remove(), ms || Math.max(1500, text.length * 70));
   }
@@ -427,7 +433,7 @@ export class TableView {
   /* ------------------------------------------------------------ Hilfen */
   showHint({ action, why }) {
     this.hintBtn.disabled = !this.myTurn; const a = this.legal.find((x) => x.id === action); if (!a) return; this.tipCard = action; play('bonus');
-    const what = a.label ? (a.icon ? suitText(a.label, a.icon) : this.text(a.label)).trim().replace(/[.!?]+$/, '') : packs.cardLabel(a.card); const because = why ? `, ${this.text(why)}` : '';
+    const what = a.label ? (a.icon ? suitText(a.label, a.icon) : this.text(a.label)).trim().replace(/[.!?]+$/, '') : a.card ? packs.cardLabel(a.card) : tr('hier anlegen', 'add here'); const because = why ? `, ${this.text(why)}` : '';
     if (a.card) { this.selected = null; this.remark(); }
     this.tipNote = tr(`Tipp: ${what}${because}`, `Hint: ${what}${because}`); this.drawDock(this.tipNote);
   }

@@ -320,7 +320,7 @@ export class Match {
       : Promise.resolve().then(() => this.think({ gameFile: this.pack.gameFile, brainFile: mind.brainFile, manifest: this.pack.manifest, snapshot: this.table.snapshot(), seat, level: mind.level }));
     answer.catch(() => null).then((actionId) => {
       if (token !== this.token || this.over || this.paused) return;
-      const wait = this.times.aiDelay * paceFactor(this.table, seat, this.lastSeat) * this.pace - (this.clock.now() - started);
+      const wait = this.times.aiDelay * paceFactor(this.table, seat, this.lastSeat, actionId) * this.pace - (this.clock.now() - started);
       this.lastSeat = seat;
       this._later('step', Math.max(0, wait), () => {
         if (token !== this.token) return;
