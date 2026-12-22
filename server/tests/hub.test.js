@@ -207,6 +207,30 @@ test('Tempo: allein gegen KI frei wählbar, zu mehreren gilt für alle dasselbe'
   await a.ask('lobby.create', { game: 'schnapsen', players: 2 }); const lobby = [...hub.lobbies.values()].at(-1); await b.ask('lobby.join', { id: lobby.id }); await a.ask('lobby.start'); assert.equal(lobby.match.pace, base); await a.ask('pace', { value: 2 }); assert.equal(lobby.match.pace, base);
 });
 
+test('Spielhilfe: jeder selbst oder eine Stufe für alle, Fehlgriffe zählen, ein Foul sehen alle', async () => {
+  const { hub, clock } = makeHub(); const a = await join(hub, clock, 'Anna'); const b = await join(hub, clock, 'Ben');
+  assert.equal((await a.ask('help', { value: 'quatsch' })).code, 'bad-request'); assert.equal((await a.ask('help', { value: 'aus' })).t, 'ok');
+  assert.equal((await a.ask('lobby.create', { game: 'schnapsen', players: 2, help: 'x' })).code, 'bad-request');
+  const { lobby: open } = await a.ask('lobby.create', { game: 'schnapsen', players: 2, options: { ziel: 3 } }); assert.equal(open.help, 'frei');
+  const seen = await b.ask('lobbies.watch', {}); const list = (seen.list || b.last?.list || hub._list()); assert.deepEqual(list[0].options, { ziel: 3 }, 'die Liste nennt nur, was abweicht'); assert.equal(list[0].help, 'frei');
+  await b.ask('lobby.join', { id: open.id }); await a.ask('lobby.start'); const lobby = [...hub.lobbies.values()].at(-1); const { match } = lobby; assert.deepEqual(match.table.help, ['aus', 'aktiv'], 'jeder hat seine eigene');
+  // bis Anna etwas Unerlaubtes versuchen kann
+  const people = [a, b]; for (let i = 0; i < 160 && !match.table.tries(0).some((x) => x.id[0] === '?'); i++) { await clock.advance(3000); if (match.table.roundOver) { await a.ask('ready'); await b.ask('ready'); continue; } const s = match.table.turns()[0]; const g = s === undefined || match.table.auto() ? null : people[s].game; if (!g?.legal.length) continue; await people[s].ask('act', { seq: g.seq, action: (g.legal.find((x) => x.card) || g.legal[0]).id }); }
+  const wrong = match.table.tries(0).find((x) => x.id[0] === '?');
+  assert.ok(wrong, 'irgendwann muss Anna bedienen'); {
+    const { seq } = a.game; const r = await a.ask('try', { seq, id: wrong.id }); assert.equal(r.t, 'game'); assert.equal(r.events[0].type, 'fail'); assert.equal(r.view.table.help.fails[0], 1); assert.equal(r.seq, seq, 'der Stand bleibt derselbe');
+    assert.equal(match.table.view(1).table.help.fails[0], null); assert.equal((await b.ask('try', { seq, id: wrong.id })).code, 'illegal');
+    await a.ask('help', { value: 'faul' }); const f = await a.ask('try', { seq: a.game.seq, id: wrong.id }); assert.equal(f.events[0].type, 'foul'); assert.ok(f.view.result, 'die Runde ist verloren'); assert.equal(b.game.events[0].type, 'foul'); assert.equal(b.game.view.table.help.fails[0], 2);
+  }
+});
+
+test('Spielhilfe für alle: Der Tisch gibt die Stufe vor, der Gastgeber ändert sie vor dem Start', async () => {
+  const { hub, clock } = makeHub(); const a = await join(hub, clock, 'Anna'); const b = await join(hub, clock, 'Ben'); await a.ask('help', { value: 'aktiv' });
+  const { lobby } = await a.ask('lobby.create', { game: 'schnapsen', players: 2, help: 'aus' }); assert.equal(lobby.help, 'aus'); await b.ask('lobby.join', { id: lobby.id });
+  assert.equal((await b.ask('lobby.config', { help: 'aktiv' })).t, 'error'); assert.equal((await a.ask('lobby.config', { help: 'faul' })).lobby.help, 'faul'); await a.ask('lobby.start'); const { match } = [...hub.lobbies.values()].at(-1);
+  assert.deepEqual(match.table.help, ['faul', 'faul']); await a.ask('help', { value: 'aktiv' }); assert.deepEqual(match.table.help, ['faul', 'faul'], 'eigene Wünsche zählen hier nicht');
+});
+
 test('Eine selbst gewählte Spielnummer gilt nicht für gewertete Partien', async () => {
   const { hub, clock } = makeHub(); const c = await join(hub, clock, 'Anna');
   const { lobby } = await c.ask('lobby.solo', { game: 'freecell', players: 1, options: { zellen: 3, nummer: 617 } });

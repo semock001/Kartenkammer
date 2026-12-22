@@ -35,7 +35,7 @@ export class LocalSession extends Emitter {
     const post = foreign ? await this.#sandbox(brainPacks) : this.#worker(brainPacks);
     this.post = post; this.ready = false;
     await new Promise((resolve, reject) => { this.booted = () => { this.ready = true; resolve(); }; this.failed = reject; setTimeout(() => reject(new Error(tr('Das Paket antwortet nicht.', 'The pack does not respond.'))), 12000); });
-    const common = { seats: this.seats, pace: settings.pace };
+    const common = { seats: this.seats, pace: settings.pace, help: settings.help };
     if (this.snapshot) post({ t: 'restore', snapshot: this.snapshot, ...common });
     else post({ t: 'new', options: this.options, rounds: this.rounds, seed: crypto.getRandomValues(new Uint32Array(1))[0], ...common });
   }
@@ -121,6 +121,8 @@ export class LocalSession extends Emitter {
   }
 
   act(action) { this.post({ t: 'act', action }); }
+  attempt(id) { this.post({ t: 'try', id }); }
+  setHelp(mode) { this.post?.({ t: 'help', mode }); }
   next() { this.post({ t: 'next' }); }
   hint() { this.post({ t: 'hint' }); }
   setPace(pace) { this.post?.({ t: 'pace', pace }); }

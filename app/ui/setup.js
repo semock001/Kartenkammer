@@ -1,10 +1,10 @@
 /* Neue Partie gegen KI vorbereiten. */
 import { h, fill } from '../dom.js';
 import { tr, tx } from '../i18n.js';
-import { read, write, saves } from '../store.js';
+import { read, write, saves, settings, setSetting } from '../store.js';
 import { defaultOptions, cleanOptions, withoutOnce, playerCounts, roundChoices, goalOf, teamsOf } from '../../core/runtime.js';
 import * as packs from '../packs.js';
-import { btn, sheet, chips, field, optionControls, levelMark, toggle, toast, errorText } from './common.js';
+import { btn, sheet, chips, field, optionControls, helpField, levelMark, toggle, toast, errorText } from './common.js';
 
 /** Figur auswählen. */
 export function pickOpponent(gameId, current) {
@@ -56,6 +56,7 @@ export function openSetup(app, book, go) {
   s.body.append(people);
   s.body.append(rounds);
   if (m.options?.length && Math.max(...counts) === 1) s.body.append(...optionControls(m, state.options, () => rounds.redraw())); else if (m.options?.length) { const more = h('div', { hidden: true }, optionControls(m, state.options, () => rounds.redraw())); const b = btn(tr('Hausregeln', 'House rules'), () => { more.hidden = !more.hidden; b.setAttribute('aria-expanded', String(!more.hidden)); }, 'muted small', { 'aria-expanded': 'false' }); s.body.append(h('div', b, more)); }
+  s.body.append(helpField(settings.help, (v) => setSetting('help', v), m));
   if (!book.pack.imported && app.backend.state !== 'none') online.append(toggle(tr('Für die weltweite Bestenliste spielen', 'Play for the worldwide high scores'), false, (v) => { state.ranked = v; }, tr('Die Partie läuft dann auf dem Server. Den Tipp-Knopf gibt es dabei nicht.', 'The game then runs on the server. The hint button is off in this mode.')));
   s.body.append(online);
   const old = saves.get(book.id); if (old) s.body.append(h('p.note', old.snapshot?.round > 1 ? tr(`Deine angefangene Partie (Runde ${old.snapshot.round}) wird damit beendet.`, `This ends the game you have in progress (round ${old.snapshot.round}).`) : tr('Deine angefangene Partie wird damit beendet.', 'This ends the game you have in progress.')));

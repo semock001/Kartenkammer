@@ -101,6 +101,7 @@ Kartensets liefern Bilder je **Blatt**. Ein deutsches Blatt benutzt dieselben K�
 - `options`: Hausregeln. `type` ist `toggle` (an oder aus), `choice` (eine von mehreren) oder `number` mit `min` und `max`, wobei 0 „nichts eingetragen“ heißt. `group` setzt eine Überschrift darüber (gleiche Texte hintereinander gehören zusammen). `needs` nennt die Voraussetzung: `"needs": { "klopfen": true }` oder mit mehreren erlaubten Werten `{ "wertung": ["seeger", "klassisch"] }`. Ohne sie ist die Regel ausgeblendet und steht auf der Vorgabe. Mit `"once": true` gilt die Einstellung nur für eine Partie und nie in gewerteten Partien, z. B. eine Spielnummer, die vorher jeder nachsehen könnte.
 - `goal`: Gespielt wird bis zu einem Punktestand statt über feste Runden. Hier steht die `id` einer `choice`-Option, deren Werte die Punktziele sind, z. B. `"goal": "ziel"` mit 50, 100 und 200. Die Partie endet, sobald einer allein vorn liegt und das Ziel erreicht hat. Solange ein Ziel gilt, spielen feste Runden keine Rolle. Soll beides gehen, gib der Option den Wert 0 für „feste Rundenzahl“, sonst setz `rounds` auf `{ "default": 99 }`. Hat niemand Pluspunkte, endet die Partie, sobald jemand so weit im Minus ist. Vorlagen: `packs/games/schnapsen`, `packs/games/gin-rummy`.
 - `teams`: feste Teams je Spielerzahl, z. B. `"teams": { "4": 2 }`: Zu viert spielen Sitz 0 und 2 gegen 1 und 3. `ctx.teams` nennt das Team je Sitz. Beide Partner bekommen dieselben Punkte. Vorlage: `packs/games/canasta`.
+- `foul`: Was ein falscher Zug mit der Spielhilfe „Foul“ kostet, siehe 3.8. `{ "text": { "de": "…", "en": "…" }, "points": 25 }`, `points` ist optional.
 - `penalty`: `true` heißt Strafpunkte, also gewinnt, wer am wenigsten hat. Gib `points` dann negativ an (−13 statt 13). Der Tisch zeigt sie ohne Minus, und mit `goal` ist Schluss, sobald jemand so viele Strafpunkte hat. Vorlage: `packs/games/hearts`.
 - `unit`: was gezählt wird (Punkte, Münzen, Leben). Steht in der Abrechnung über dem Gesamtstand.
 - `cards`: Kartenbild, das zu diesem Spiel gehört, z. B. `{ "prefer": "deutsches-blatt", "names": { "S": { "de": "Gras", "en": "Leaves" } } }`. Gilt, solange der Spieler selbst kein Kartenset gewählt hat. `names` ersetzt einzelne Namen, wenn ein deutsches Blatt auf dem Tisch liegt.
@@ -161,6 +162,7 @@ Zufall kommt immer aus `ctx.rng` (nie `Math.random`): `rng()` 0 bis 1, `rng.int(
 - `quiet: true`: Nebensache, die man auch lassen kann (z. B. eine Ansage). Der Knopf erscheint kleiner am Rand.
 - `confirm`: Rückfrage vor endgültigen Aktionen, z. B. `{ de: 'Die Partie zählt dann als verloren.', en: '…' }`.
 - `zone: 'zonen-id'`: Diese Zone in der Mitte wird antippbar, z. B. um gewählte Karten an eine ausgelegte Reihe anzulegen. Ohne `label` gibt es dafür keinen Knopf.
+- `assist: true`: Der Knopf nimmt dem Spieler Arbeit ab („Fertige wählen“). Ohne Spielhilfe fehlt er.
 - `pace`: wie lange eine KI vor dieser Aktion zögert. 1 ist normal, 0.2 passt für ein bloßes „Weiter“, 2 für etwas, das alle lesen sollen. Für Menschen ändert sich nichts. Unsichtbare Zwischenschritte (Karten an- und abwählen) laufen von selbst schnell durch.
 - `card` **und** `label` zusammen: Die Karte ist antippbar und es gibt einen Knopf (z. B. Ziehstapel: `card: '?stock0'`).
 
@@ -296,6 +298,17 @@ Anhören kannst du alle in den Einstellungen unter „Töne anhören“. Unbekan
   pay: 25,                            // optional: Taler für die Partie, sonst zählt der Abstand zu den Mitspielern
 }
 ```
+
+### 3.8 Spielhilfe
+
+Jeder Spieler wählt eine von drei Stufen. `aktiv` hebt Mögliches hervor, und nur Erlaubtes geht. `aus` zeigt nichts an, falsche Versuche werden mit einem Ton geblockt und gezählt. Bei `faul` (im Spiel heißt die Stufe „Foul“) haben sie Folgen. Das meiste macht der Tisch:
+
+- **Falsche Karten** erkennt er selbst: jede eigene Karte, die in `legal()` fehlt, während andere Handkarten gehen. Als Grund nennt er deinen Text aus `view().why`.
+- **Falsche Knöpfe** meldest du mit `tempting(state, seat)`: eine Liste wie bei `legal()`, aber mit Aktionen, die gerade nicht erlaubt sind, und `why` dazu. Beispiel: „Auslegen“, obwohl die Auswahl nicht reicht. Die IDs dürfen nicht zugleich in `legal()` stehen, `apply()` bekommt sie nie.
+- **Folgen eines Fouls**, eine von drei Möglichkeiten:
+  - Das Spiel regelt es: `foul(state, seat, ctx)` ändert den Zustand, z. B. Runde verloren (`packs/games/hearts`) oder Strafkarte (`packs/games/mau-mau`).
+  - Strafpunkte: `"foul": { "text": …, "points": 50 }` im Manifest. Der Tisch zieht sie am Ende der Runde ab und schreibt sie in die Abrechnung.
+  - Keins von beidem: Dann sehen es nur alle.
 
 ---
 

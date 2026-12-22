@@ -67,6 +67,12 @@
     "de": "Münzen",
     "en": "coins"
    },
+   "foul": {
+    "text": {
+     "de": "In diesem Spiel gibt es keine unerlaubten Züge, hier ändert sich nur die Anzeige.",
+     "en": "This game has no illegal moves, so only the display changes."
+    }
+   },
    "options": [
     {
      "id": "guthaben",
@@ -225,6 +231,13 @@
    "unit": {
     "de": "Punkte",
     "en": "points"
+   },
+   "foul": {
+    "text": {
+     "de": "Wer etwas Falsches auslegt oder das Paket nehmen will, ohne es zu dürfen, bekommt 50 Strafpunkte.",
+     "en": "Laying down something wrong, or reaching for the pile when you may not, costs 50 points."
+    },
+    "points": 50
    },
    "options": [
     {
@@ -649,6 +662,13 @@
     "de": "Punkte",
     "en": "points"
    },
+   "foul": {
+    "text": {
+     "de": "Jeder falsche Zug kostet 10 Punkte.",
+     "en": "Every wrong move costs 10 points."
+    },
+    "points": 10
+   },
    "options": [
     {
      "id": "zellen",
@@ -780,6 +800,13 @@
     "de": "Punkte",
     "en": "points"
    },
+   "foul": {
+    "text": {
+     "de": "Wer klopft, ohne es zu dürfen, oder eine gesperrte Karte abwirft, bekommt 10 Strafpunkte.",
+     "en": "Knocking when you may not, or discarding a blocked card, costs 10 points."
+    },
+    "points": 10
+   },
    "options": [
     {
      "id": "ziel",
@@ -892,6 +919,12 @@
    "unit": {
     "de": "Strafpunkte",
     "en": "penalty points"
+   },
+   "foul": {
+    "text": {
+     "de": "Wer eine falsche Karte spielt, beendet die Runde und bekommt alle Strafpunkte.",
+     "en": "Playing a wrong card ends the round and costs you every penalty point."
+    }
    },
    "options": [
     {
@@ -1144,6 +1177,12 @@
     "de": "Punkte",
     "en": "points"
    },
+   "foul": {
+    "text": {
+     "de": "In diesem Spiel gibt es keine unerlaubten Züge, hier ändert sich nur die Anzeige.",
+     "en": "This game has no illegal moves, so only the display changes."
+    }
+   },
    "options": [
     {
      "id": "karten",
@@ -1312,6 +1351,12 @@
     "de": "Punkte",
     "en": "points"
    },
+   "foul": {
+    "text": {
+     "de": "Wer eine falsche Karte legt, zieht eine Strafkarte.",
+     "en": "Playing a wrong card means drawing a penalty card."
+    }
+   },
    "options": [
     {
      "id": "siebenerkette",
@@ -1418,6 +1463,12 @@
    "unit": {
     "de": "Punkte",
     "en": "points"
+   },
+   "foul": {
+    "text": {
+     "de": "Wer eine falsche Karte spielt, hat das Spiel verloren.",
+     "en": "Playing a wrong card loses the game."
+    }
    },
    "options": [
     {
@@ -1537,6 +1588,12 @@
    "unit": {
     "de": "Punkte",
     "en": "points"
+   },
+   "foul": {
+    "text": {
+     "de": "Falsche Karten bleiben auf der Hand, aber alle sehen den Fehler.",
+     "en": "Wrong cards stay in your hand, but everybody sees the mistake."
+    }
    },
    "options": [
     {
@@ -1712,6 +1769,13 @@
    "unit": {
     "de": "Punkte",
     "en": "points"
+   },
+   "foul": {
+    "text": {
+     "de": "Jeder falsche Zug kostet 10 Punkte.",
+     "en": "Every wrong move costs 10 points."
+    },
+    "points": 10
    },
    "options": [
     {
@@ -2032,6 +2096,12 @@
     "de": "Punkte",
     "en": "points"
    },
+   "foul": {
+    "text": {
+     "de": "Wer eine falsche Karte spielt, verliert das Spiel für seine Partei.",
+     "en": "Playing a wrong card loses the game for your side."
+    }
+   },
    "options": [
     {
      "id": "weiter",
@@ -2208,6 +2278,12 @@
     "de": "Punkte",
     "en": "game points"
    },
+   "foul": {
+    "text": {
+     "de": "Wer eine falsche Karte spielt, verliert die Runde. Der andere bekommt zwei Punkte.",
+     "en": "Playing a wrong card loses the round. The other player gets two points."
+    }
+   },
    "options": [
     {
      "id": "ziel",
@@ -2339,6 +2415,12 @@
     "de": "Punkte",
     "en": "points"
    },
+   "foul": {
+    "text": {
+     "de": "In diesem Spiel gibt es keine unerlaubten Züge, hier ändert sich nur die Anzeige.",
+     "en": "This game has no illegal moves, so only the display changes."
+    }
+   },
    "options": [
     {
      "id": "leben",
@@ -2457,6 +2539,12 @@
    "unit": {
     "de": "Punkte",
     "en": "game points"
+   },
+   "foul": {
+    "text": {
+     "de": "Wer eine falsche Karte spielt, verliert die Runde. Der andere bekommt zwei Punkte.",
+     "en": "Playing a wrong card loses the round. The other player gets two points."
+    }
    },
    "options": [
     {
@@ -2602,6 +2690,12 @@
    "unit": {
     "de": "Münzen",
     "en": "coins"
+   },
+   "foul": {
+    "text": {
+     "de": "In diesem Spiel gibt es keine unerlaubten Züge, hier ändert sich nur die Anzeige.",
+     "en": "This game has no illegal moves, so only the display changes."
+    }
    },
    "options": [
     {
@@ -2952,6 +3046,13 @@
     "de": "Punkte",
     "en": "points"
    },
+   "foul": {
+    "text": {
+     "de": "Jeder falsche Zug kostet 10 Punkte.",
+     "en": "Every wrong move costs 10 points."
+    },
+    "points": 10
+   },
    "options": [
     {
      "id": "ziehen",
@@ -3061,6 +3162,13 @@
    "unit": {
     "de": "Punkte",
     "en": "points"
+   },
+   "foul": {
+    "text": {
+     "de": "Jeder falsche Zug kostet 10 Punkte.",
+     "en": "Every wrong move costs 10 points."
+    },
+    "points": 10
    },
    "options": [
     {

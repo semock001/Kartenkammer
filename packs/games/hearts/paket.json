@@ -22,6 +22,7 @@
   "goal": "ziel",
   "penalty": true,
   "unit": { "de": "Strafpunkte", "en": "penalty points" },
+  "foul": { "text": { "de": "Wer eine falsche Karte spielt, beendet die Runde und bekommt alle Strafpunkte.", "en": "Playing a wrong card ends the round and costs you every penalty point." } },
   "options": [
     {
       "id": "ziel", "type": "choice", "default": 100,

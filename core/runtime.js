@@ -159,6 +159,9 @@ export class Table {
     this.goal = goalOf(cfg.manifest, this.options);
     if (this.goal) this.rounds = Math.max(this.rounds, 99);      // gespielt wird bis zum Punktziel, nicht über feste Runden
     this.teams = teamsOf(cfg.manifest, cfg.players);
+    this.help = Array.from({ length: cfg.players }, (_, i) => cleanHelp(cfg.help?.[i]));   // Spielhilfe je Sitz
+    this.fails = new Array(cfg.players).fill(0);                                         // Fehlversuche in dieser Partie
+    this.fouls = new Array(cfg.players).fill(0);                                         // davon in dieser Runde bestraft
     this.rng = makeRng(cfg.seed ?? Math.floor(Math.random() * 2 ** 32));
     this.round = 0;
     this.totals = new Array(this.players).fill(0);
@@ -175,6 +178,7 @@ export class Table {
   static restore(snapshot, { game, manifest }) {
     const table = Object.create(Table.prototype);
     Object.assign(table, clone(snapshot));
+    table.help ||= new Array(table.players).fill('aktiv'); table.fails ||= new Array(table.players).fill(0); table.fouls ||= new Array(table.players).fill(0);   // ältere Spielstände
     table.game = game;
     table.manifest = manifest;
     table.rng = makeRng(0);
@@ -199,6 +203,7 @@ export class Table {
     const events = [];
     this.round += 1;
     this.result = null;
+    this.fouls.fill(0);
     this.state = this.game.setup(this._ctx(events));
     this._settle();
     return events;
@@ -208,10 +213,49 @@ export class Table {
     if (this.result) return;
     const result = this.game.result(this.state);
     if (!result) return;
-    this.result = result;
-    result.points.forEach((p, i) => { this.totals[i] += p; });
+    this.result = this._fined(result);
+    this.result.points.forEach((p, i) => { this.totals[i] += p; });
     this.history.push({ round: this.round, points: result.points.slice(), title: result.title || null });
     if ('carry' in result) this.carry = result.carry;
+  }
+
+  /** Strafpunkte für Fehlgriffe (Spielhilfe „Foul“) auf das Ergebnis der Runde. */
+  _fined(result) {
+    const fine = this.manifest.foul?.points; if (!fine || !this.fouls.some(Boolean)) return result;
+    const lines = this.fouls.map((n, i) => (n ? { label: { de: `{s${i}}: ${n === 1 ? 'ein Foul' : `${n} Fouls`}`, en: `{s${i}}: ${n === 1 ? 'one foul' : `${n} fouls`}` }, value: `−${n * fine}` } : null)).filter(Boolean);
+    return { ...result, points: result.points.map((p, i) => p - fine * this.fouls[i]), lines: [...(result.lines || []), ...lines] };
+  }
+
+  /* ------------------------------------------------------ Spielhilfe */
+  setHelp(seat, mode) { this.help[seat] = cleanHelp(mode); }
+
+  /**
+   * Was seat gerade versuchen könnte, aber nicht darf: Karten, die nicht gehen, und was das Spiel in tempting() nennt.
+   * Mit der Hilfe „aktiv“ ist die Liste leer, denn dann ist Unerlaubtes ohnehin gesperrt.
+   */
+  tries(seat, view) {
+    if (this.help[seat] === 'aktiv' || this.help[seat] === undefined || this.roundOver || this.auto() || !this.turns().includes(seat)) return [];
+    const legal = this.legal(seat); const v = view || this.game.view(this.state, seat); const may = new Set(legal.map((a) => a.card).filter(Boolean)); const out = [];
+    const cards = v.zones.filter((z) => (v.board ? true : z.owner === seat && z.kind !== 'trick')).flatMap((z) => z.cards).filter((c) => c.face != null).map((c) => c.id);
+    const choosing = legal.some((a) => a.selected !== undefined);                            // Auswählen (drei Karten weitergeben) ist kein Spielzug
+    if (!choosing && (v.board || cards.some((c) => may.has(c)))) for (const card of cards) if (!may.has(card)) out.push({ id: `?${card}`, card, why: v.why?.[card] || v.board?.why?.[card] || null });
+    const ids = new Set(legal.map((a) => a.id)); for (const a of this.game.tempting?.(this.state, seat) || []) if (!ids.has(a.id)) out.push({ ...a, id: `!${a.id}` });
+    return out;
+  }
+
+  /**
+   * Ein unerlaubter Versuch. Er wird gezählt, mit der Stufe „Foul“ auch bestraft: durch das Spiel selbst (foul()),
+   * mit Strafpunkten (manifest.foul.points) oder nur dadurch, dass es alle sehen.
+   */
+  attempt(seat, id) {
+    const [card, zone] = String(id).slice(1).split('>'); let found = this.tries(seat).find((a) => a.id === id);
+    if (!found && zone && id[0] === '?' && this.help[seat] !== 'aktiv' && !this.roundOver && !this.auto() && this.turns().includes(seat)) {   // Patience: auf ein Feld gezogen, das nicht passt
+      const v = this.game.view(this.state, seat); const at = v.zones.find((z) => z.cards.some((c) => c.id === card && c.face != null)); if (at && v.zones.some((z) => z.id === zone) && at.id !== zone && !this.legal(seat).some((a) => a.card === card && a.zone === zone)) found = { why: null };
+    }
+    if (!found) throw new RuleError('illegal');
+    this.fails[seat] += 1; const open = this.help[seat] === 'faul'; const events = [{ type: open ? 'foul' : 'fail', seat, text: found.why || null }];
+    if (open) { this.fouls[seat] += 1; if (this.game.foul) { this.game.foul(this.state, seat, this._ctx(events)); this.moves += 1; } this._settle(); }
+    return events;
   }
 
   get roundOver() { return this.result !== null; }
@@ -267,15 +311,16 @@ export class Table {
 
   view(seat) {
     const v = this.game.view(this.state, seat ?? -1);
-    const turns = this.turns();
+    const turns = this.turns(); const tries = seat >= 0 ? this.tries(seat, v) : [];
     return {
-      ...v,
+      ...v, ...(tries.length ? { tries } : {}),
       turns,
       result: this.result,
       table: {
         round: this.round, rounds: this.rounds, goal: this.goal, teams: this.teams, dealer: this.dealer, players: this.players,
         totals: this.totals.slice(), history: this.history, over: this.over, moves: this.moves,
         options: this.options,
+        help: { mode: this.help[seat] || 'aktiv', fails: this.fails.map((n, i) => (i === seat || this.help[i] === 'faul' ? n : null)) },
       },
     };
   }
@@ -312,6 +357,18 @@ export function cleanOptions(manifest, given = {}) {
 
 /** Punktziel einer Partie: der Wert der Option, die im Manifest unter "goal" steht. null heißt feste Rundenzahl (auch der Wert 0). */
 export const goalOf = (manifest, options = {}) => (manifest.goal ? (options[manifest.goal] ?? defaultOptions(manifest)[manifest.goal]) || null : null);
+/** Spielhilfe: aktiv (nur Erlaubtes geht), aus (Fehler werden geblockt und gezählt), faul (Foul: Fehler haben Folgen). */
+export const HELP = ['aktiv', 'aus', 'faul'];
+export const cleanHelp = (mode) => (HELP.includes(mode) ? mode : 'aktiv');
+
+/** Alle Regeln, die vom Üblichen abweichen: [{ id, label, value }], value ist der Text der gewählten Einstellung. */
+export function deviations(manifest, options = {}) {
+  const set = cleanOptions(manifest, options);
+  return (manifest.options || []).filter((o) => set[o.id] !== o.default && optionOpen(o, set)).map((o) => ({
+    id: o.id, label: o.label, value: o.type === 'toggle' ? (set[o.id] ? { de: 'an', en: 'on' } : { de: 'aus', en: 'off' }) : o.type === 'number' ? String(set[o.id]) : o.choices.find((c) => c.value === set[o.id]).label, off: o.type === 'toggle' && !set[o.id],
+  }));
+}
+
 /** Feste Teams: Team je Sitz oder null. Im Manifest steht je Spielerzahl, wie viele Teams es gibt, z. B. { "4": 2 }. Partner sitzen sich gegenüber. */
 export const teamsOf = (manifest, players) => { const n = manifest.teams?.[players]; return n ? Array.from({ length: players }, (_, i) => i % n) : null; };
 
@@ -465,6 +522,8 @@ export class Runner {
     this._changed(events);
   }
 
+  /** Unerlaubter Versuch, siehe Table.attempt. */
+  attempt(seat, id) { this._changed(this.table.attempt(seat, id)); }
   nextRound() { this._changed(this.table.nextRound()); }
   setSeat(seat, info) { this.seats[seat] = info; this.kick(); }
 
@@ -543,6 +602,7 @@ export function validateManifest(m, lang = 'de') {
     need(m.rounds === undefined || (m.rounds && isInt(m.rounds.default, 1, 200) && (m.rounds.choices === undefined || isList(m.rounds.choices, (n) => isInt(n, 1, 200)))), '"rounds": { "default": 3, "choices": [1, 3, 5] }.', '"rounds": { "default": 3, "choices": [1, 3, 5] }.');
     need(m.phrases === undefined || isList(m.phrases, (x) => x && typeof x.id === 'string' && isText(x.text)), '"phrases": Liste aus { "id", "text" }.', '"phrases": list of { "id", "text" }.');
     need(m.teams === undefined || (m.teams && typeof m.teams === 'object' && Object.entries(m.teams).every(([n, k]) => isInt(k, 2, 8) && Number(n) % k === 0)), '"teams": Spielerzahl zu Zahl der Teams, z. B. { "4": 2 }.', '"teams": player count to number of teams, e.g. { "4": 2 }.');
+    need(m.foul === undefined || (m.foul && isText(m.foul.text) && (m.foul.points === undefined || isInt(m.foul.points, 1, 1e6))), '"foul": { "text": {…}, "points": 25 }.', '"foul": { "text": {…}, "points": 25 }.');
     need(m.penalty === undefined || typeof m.penalty === 'boolean', '"penalty" ist true oder false.', '"penalty" is true or false.');
     need(m.goal === undefined || (Array.isArray(m.options) && m.options.some((o) => o?.id === m.goal && o.type === 'choice' && isList(o.choices, (c) => isInt(c?.value, 0, 1e6)))), '"goal": id einer choice-Option, deren Werte ganze Zahlen sind.', '"goal": id of a choice option whose values are whole numbers.');
     if (need(m.options === undefined || Array.isArray(m.options), '"options" muss eine Liste sein.', '"options" must be a list.')) {

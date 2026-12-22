@@ -64,6 +64,7 @@
     "de": "Punkte",
     "en": "points"
   },
+  "foul": { "text": { "de": "Falsche Karten bleiben auf der Hand, aber alle sehen den Fehler.", "en": "Wrong cards stay in your hand, but everybody sees the mistake." } },
   "options": [
     {
       "id": "tausch",

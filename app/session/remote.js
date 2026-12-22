@@ -22,8 +22,10 @@ export class RemoteSession extends Emitter {
     ];
   }
   #seats() { this.seats = this.lobby.seats; }
-  async start() { this.setPace(settings.pace); if (this.last) this.emit('game', this.last); }
+  async start() { this.setPace(settings.pace); this.setHelp(settings.help); if (this.last) this.emit('game', this.last); }
   act(action) { this.backend.act(this.seq, action); }
+  attempt(id) { this.backend.attempt(this.seq, id); }
+  setHelp(mode) { this.backend.help?.(mode); }   // zählt nur, wenn der Tisch es jedem selbst überlässt
   next() { this.backend.ready(); }
   back() { this.backend.ready(); }   // „Ich bin wieder da“: nimmt der KI den Platz wieder ab
   hint() {}

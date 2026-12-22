@@ -58,7 +58,7 @@ export default (kit) => {
 
   function finish(state, winner, why) {
     let pay = 0;
-    if (why === 'falsch') pay = state.closed?.seat === 1 - winner ? failed(state) : state.tricks[winner] ? 2 : 3;
+    if (why === 'foul') pay = 2; else if (why === 'falsch') pay = state.closed?.seat === 1 - winner ? failed(state) : state.tricks[winner] ? 2 : 3;
     else if (winner !== null) pay = state.closed && winner !== state.closed.seat ? failed(state) : why === 'letzter' ? 1 : worth(state, winner);
     state.end = { winner, why, pay }; state.phase = 'ende'; state.turn = null;
   }
@@ -250,6 +250,9 @@ export default (kit) => {
       };
     },
 
+    /** Falsche Karte bei der Spielhilfe „Foul“: Der andere bekommt zwei Punkte. */
+    foul(state, seat) { if (state.phase !== 'ende') finish(state, 1 - seat, 'foul'); },
+
     result(state) {
       if (state.phase !== 'ende') return null;
       const { winner, why, pay } = state.end; const { closed, rules } = state; const p = [0, 0]; if (winner !== null) p[winner] = pay;
@@ -257,11 +260,12 @@ export default (kit) => {
       const title = {
         genug: state.end.pair ? { de: `66 geschafft mit ${state.end.pair.value} in ${suitWord(state.end.pair.suit).de}: ${w}`, en: `Reached 66 with ${state.end.pair.value} in ${suitWord(state.end.pair.suit).en.toLowerCase()}: ${w}` } : { de: `66 geschafft: ${w}`, en: `Reached 66: ${w}` }, letzter: { de: `Letzter Stich: ${w}`, en: `Last trick: ${w}` }, mehr: { de: `Mehr Augen: ${w}`, en: `More points: ${w}` },
         gescheitert: { de: `${rules.words.isShut.de[0].toUpperCase()}${rules.words.isShut.de.slice(1)} und die 66 verfehlt: ${l}`, en: `Closed and missed 66: ${l}` }, vergessen: { de: `66 nicht gemeldet: ${l}`, en: `Did not call 66: ${l}` }, falsch: { de: `Zu früh gemeldet: ${l}`, en: `Called too early: ${l}` }, gleich: { de: 'Gleichstand', en: 'A draw' },
+        foul: { de: `Foul: ${l}`, en: `Foul: ${l}` },
       }[why];
       const lines = [0, 1].map((s) => ({ label: `{s${s}}`, value: { de: `${points(state, s)} Augen`, en: `${points(state, s)} card points` } }));
       if (winner !== null) {
         const lost = closed && winner !== closed.seat; const at = closed && rules.fixed && !lost ? { de: ' beim Zudrehen', en: ' when the stock was closed' } : { de: '', en: '' };
-        const reason = why === 'falsch' ? { de: 'Falsch gemeldet', en: 'Wrong call' } : lost ? { de: `${l} hatte ${rules.words.isShut.de}${pay === 3 ? ', bevor der andere einen Stich hatte' : ''}`, en: `${l} had closed${pay === 3 ? ' before the other side had a trick' : ''}` }
+        const reason = why === 'foul' ? { de: 'Falsche Karte gespielt', en: 'Played a wrong card' } : why === 'falsch' ? { de: 'Falsch gemeldet', en: 'Wrong call' } : lost ? { de: `${l} hatte ${rules.words.isShut.de}${pay === 3 ? ', bevor der andere einen Stich hatte' : ''}`, en: `${l} had closed${pay === 3 ? ' before the other side had a trick' : ''}` }
           : pay === 3 ? { de: `Ohne Stich${at.de}: ${l}`, en: `Without a trick${at.en}: ${l}` } : pay === 2 ? { de: `Unter 33${at.de}: ${l}`, en: `Below 33${at.en}: ${l}` } : { de: 'Einfacher Sieg', en: 'Plain win' };
         lines.push({ label: reason, value: { de: `+${pay} ${pay === 1 ? 'Punkt' : 'Punkte'}`, en: `+${pay} game ${pay === 1 ? 'point' : 'points'}` } });
       }

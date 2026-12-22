@@ -60,6 +60,7 @@
     "de": "Punkte",
     "en": "points"
   },
+  "foul": { "text": { "de": "Jeder falsche Zug kostet 10 Punkte.", "en": "Every wrong move costs 10 points." }, "points": 10 },
   "options": [
     {
       "id": "farben",

@@ -33,11 +33,14 @@ const handlers = {
     send({ t: 'ready' });
   },
   new(m) {
-    const table = new rt.Table({ game, manifest, players: m.seats.length, options: m.options, rounds: m.rounds, seed: m.seed });
+    const table = new rt.Table({ game, manifest, players: m.seats.length, options: m.options, rounds: m.rounds, seed: m.seed, help: m.seats.map((s) => (s.kind === 'human' ? m.help : 'aktiv')) });
     begin(table, m.seats, m.pace, table.opening);
   },
-  restore(m) { begin(rt.Table.restore(m.snapshot, { game, manifest }), m.seats, m.pace, []); },
+  restore(m) { const table = rt.Table.restore(m.snapshot, { game, manifest }); table.setHelp(m.seats.findIndex((s) => s.kind === 'human'), m.help); begin(table, m.seats, m.pace, []); },
   act(m) { try { runner.act(me, m.action); } catch (e) { if (e instanceof rt.RuleError) send({ t: 'reject', reason: e.message }); else throw e; } },
+  /** Unerlaubter Versuch bei abgeschalteter Spielhilfe. */
+  try(m) { try { runner.attempt(me, m.id); } catch (e) { if (e instanceof rt.RuleError) send({ t: 'reject', reason: e.message }); else throw e; } },
+  help(m) { if (!runner) return; runner.table.setHelp(me, m.mode); update({ events: [] }); },
   next() { try { runner.nextRound(); } catch { /* schon weiter */ } },
   pace(m) { runner?.setPace(m.pace); },
   hint() {

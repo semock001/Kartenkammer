@@ -11,3 +11,5 @@
 .avatars { display: flex; flex-wrap: wrap; gap: 8px; } .avatars button { padding: 4px; } .avatars img { width: 52px; height: 52px; } .avatars button[aria-pressed="true"] { box-shadow: 0 0 0 4px var(--brass); }
 .section-t { font-size: 27px; color: var(--brass); }
 .lobby-chat { display: grid; gap: 8px; } .lobby-chat .log { max-height: 180px; overflow-y: auto; display: grid; gap: 6px; background: rgba(16, 8, 26, .35); padding: 10px 12px; min-height: 60px; align-content: start; font-size: 19px; overflow-wrap: anywhere; } .lobby-chat .log b { font-weight: 400; color: var(--brass); } .lobby-chat .quick { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; } .lobby-chat .quick .chip { white-space: nowrap; flex: none; font-size: 18px; min-height: 38px; }
+/* Abweichende Regeln am Tisch */
+.rule-tags { display: inline-flex; flex-wrap: wrap; gap: 5px; } .rule-tags .tag { white-space: normal; } .lobby-row .rules-line { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 5px; } .masthead .stack-v { justify-items: start; } .btn.on { box-shadow: inset 0 0 0 3px var(--brass); }

@@ -85,7 +85,9 @@ export default (kit) => {
 
   /** Strafpunkte der Runde je Sitz, dazu, ob jemand durchmarschiert ist. */
   function score(state) {
-    const { rules } = state; const got = state.won.map((_, i) => taken(state, i)); const all = total(rules); const moon = got.indexOf(all);
+    const { rules } = state; const all = total(rules);
+    if (state.foul != null) { const p = state.hands.map((_, i) => (i === state.foul ? all : 0)); return { got: p, moon: -1, half: p.map(() => 0), points: p }; }   // falsch gespielt: alles geht an ihn
+    const got = state.won.map((_, i) => taken(state, i)); const moon = got.indexOf(all);
     const points = moon < 0 ? got.slice() : got.map((_, i) => (rules.durchmarsch === 'selbst' ? (i === moon ? -all : 0) : i === moon ? 0 : all));
     if (rules.karobube) state.won.forEach((w, i) => { if (w.includes(JACK)) points[i] -= 10; });
     const half = points.map((p, i) => { const sum = state.sum[i] + p; return rules.genau && state.goal && sum === state.goal ? sum - Math.floor(state.goal / 2) : 0; });
@@ -219,6 +221,7 @@ export default (kit) => {
 
     result(state) {
       if (state.phase !== 'ende') return null;
+      if (state.foul != null) { const { points } = score(state); return { points: points.map((p) => 0 - p), winners: points.map((_, i) => i).filter((i) => i !== state.foul), title: { de: `Foul: {s${state.foul}}`, en: `Foul: {s${state.foul}}` }, lines: [{ label: { de: `{s${state.foul}}: falsche Karte gespielt`, en: `{s${state.foul}}: played a wrong card` }, value: String(points[state.foul]) }], heads: points.map((p) => (p ? { de: 'Gefailt!', en: 'Foul!' } : { de: 'Glück gehabt!', en: 'Lucky you!' })) }; }
       const { rules } = state; const { got, moon, half, points } = score(state); const least = Math.min(...points); const lady = state.won.findIndex((w) => w.includes(QUEEN));
       const lines = points.map((p, i) => {
         const hearts = state.won[i].filter((c) => suit(c) === 'H').length; const parts = { de: [], en: [] }; const add = (de, en) => { parts.de.push(de); parts.en.push(en); };
@@ -234,6 +237,9 @@ export default (kit) => {
         heads: points.map((p, i) => (moon === i ? { de: 'Durchmarsch!', en: 'You shot the moon!' } : got[i] === 0 && moon < 0 ? { de: 'Sauber geblieben!', en: 'Not a single point!' } : p === 1 ? { de: 'Ein Strafpunkt', en: 'One penalty point' } : p < 0 ? { de: `${-p} Punkte abgebaut`, en: `${-p} points off` } : { de: `${p} Strafpunkte`, en: `${p} penalty points` })),
       };
     },
+
+    /** Spielhilfe „Foul“: Eine falsche Karte beendet die Runde. */
+    foul(state, seat) { if (state.phase === 'spiel') { state.foul = seat; state.phase = 'ende'; state.turn = null; } },
 
     /** Mischt neu, was seat nicht wissen kann: fremde Hände und was die anderen zum Weitergeben ausgesucht haben. */
     determinize(state, seat, rng) {

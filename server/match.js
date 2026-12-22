@@ -82,6 +82,7 @@ export class Match {
       missed: 0, ready: false, own: 0, ai: 0, moved: false, present: 0, offlineTimer: null,
     }));
     this.config = { game: cfg.pack.game, manifest: cfg.pack.manifest, players: cfg.seats.length, options: cfg.options, rounds: cfg.rounds, seed: 0, dealer: randomInt(cfg.seats.length) };
+    this.help = cfg.seats.map(() => 'aktiv');   // Spielhilfe je Sitz
     this.table = null;
     this.seq = 0;
     this.token = 0;
@@ -97,7 +98,7 @@ export class Match {
 
   start() {
     this._guard(() => {
-      this.table = new ServerTable(this.config);
+      this.table = new ServerTable({ ...this.config, help: this.help });
       this.seats.forEach((s, seat) => { if (s.playerId && !s.online) this._startOffline(seat); });
       if (!this._anyoneOnline()) this._pause();
       this._changed(this.table.startEvents);
@@ -122,6 +123,25 @@ export class Match {
       this._changed(events, seat);
     });
     if (wasAway) this.on.seats();
+  }
+
+  /** Stufe der Spielhilfe. tell: gleich zeigen, sonst mit dem nächsten Stand. */
+  setHelp(seat, mode, tell = false) {
+    this.help[seat] = mode; if (!this.table || this.over) return;
+    this.table.setHelp(seat, mode); if (tell && this.seats[seat].online) this._guard(() => this.on.send(seat, this.message(seat)));
+  }
+
+  /**
+   * Ein Mensch versucht etwas, das nicht erlaubt ist. Ohne Spielhilfe zählt das nur für ihn selbst,
+   * bei „Foul“ hat es Folgen, und alle sehen es. Die Frist läuft dabei weiter.
+   */
+  attempt(seat, seq, id) {
+    this.back(seat); if (this.over || seq !== this.seq || this._guard(() => this.table.roundOver || !!this.table.auto())) fail('stale');
+    const s = this.seats[seat]; s.missed = 0; s.moved = true;
+    this._guard(() => {
+      let events; try { events = this.table.attempt(seat, id); } catch (error) { if (error instanceof RuleError) fail('illegal'); throw error; }
+      if (this.table.help[seat] === 'faul') this._changed(events); else this.on.send(seat, this.message(seat, events));
+    });
   }
 
   /** Bereit für die nächste Runde, zugleich „ich bin wieder da“. */

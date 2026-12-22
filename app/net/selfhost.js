@@ -113,6 +113,8 @@ export class SelfhostBackend extends Emitter {
   kick(playerId) { return this.request('lobby.kick', { playerId }); }
   startLobby() { return this.request('lobby.start'); }
   act(seq, action) { this.send('act', { seq, action }); }
+  attempt(seq, id) { this.send('try', { seq, id }); }
+  help(value) { this.send('help', { value }); }
   ready() { this.send('ready'); }
   pace(value) { this.send('pace', { value }); }
   rematch() { this.send('rematch'); }

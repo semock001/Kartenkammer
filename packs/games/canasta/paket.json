@@ -22,6 +22,7 @@
   "rounds": { "default": 99 },
   "goal": "ziel",
   "unit": { "de": "Punkte", "en": "points" },
+  "foul": { "text": { "de": "Wer etwas Falsches auslegt oder das Paket nehmen will, ohne es zu dürfen, bekommt 50 Strafpunkte.", "en": "Laying down something wrong, or reaching for the pile when you may not, costs 50 points." }, "points": 50 },
   "options": [
     {
       "id": "ziel", "type": "choice", "default": 5000,

@@ -31,9 +31,9 @@ App → `{ t:'forget' }` löscht den Spieler samt Bestenlisten-Einträgen → `{
 App → `{ t:'lobbies.watch', game? }` / `{ t:'lobbies.unwatch' }`
 Server → `{ t:'lobbies', list:[LobbyInfo…] }` sofort und bei jeder Änderung (höchstens zweimal pro Sekunde)
 
-`LobbyInfo = { id, name, game, players, humans, bots, locked, state:'open'|'playing', rounds, host:{name,country} }`
+`LobbyInfo = { id, name, game, players, humans, bots, locked, state:'open'|'playing', rounds, goal, help, options, host:{name,country} }`. `options` nennt nur Regeln, die vom Üblichen abweichen. Damit filtert die App die Liste.
 
-- `lobby.create` `{ name?, game, players, options, rounds, password?, listed }` — `password` gesetzt oder `listed:false` macht die Lobby **privat**
+- `lobby.create` `{ name?, game, players, options, rounds, help?, password?, listed }` — `password` gesetzt oder `listed:false` macht die Lobby **privat**
 - `lobby.join` `{ id }` oder `{ code }`, dazu `password?` — der sechsstellige Einladungscode ersetzt das Passwort
 - `lobby.quick` `{ game }` — tritt der vollsten offenen Lobby ohne Passwort bei oder eröffnet eine
 - `lobby.solo` `{ game, players, options, rounds, bots:[{character, level}] }` — gewertete Partie allein gegen KI, startet sofort, nicht gelistet
@@ -43,7 +43,7 @@ Wer schon an einem Tisch in Vorbereitung oder nach Partieende sitzt, verlässt i
 
 Nur Gastgeber, nur vor dem Start:
 - `lobby.seat` `{ seat, to:'open' }` oder `{ seat, to:'ai', character, level }`
-- `lobby.config` `{ options?, rounds?, players?, name?, password? }`
+- `lobby.config` `{ options?, rounds?, players?, name?, help?, password? }`
 - `lobby.kick` `{ playerId }`
 - `lobby.start` — freie Plätze werden mit KI gefüllt
 
@@ -52,7 +52,7 @@ Ein öffentlicher Tisch, an dem schon andere Menschen sitzen, lässt sich nicht 
 Server → `{ t:'lobby', lobby:Lobby }` nach jeder Änderung an alle darin
 
 ```
-Lobby = { id, code, name, game, state:'open'|'playing'|'done', private, locked, hostId, rounds, options, players,
+Lobby = { id, code, name, game, state:'open'|'playing'|'done', private, locked, hostId, rounds, options, help, players,
           freeText,                      // true nur in privaten Lobbys
           startsAt,
           seats:[ { kind:'open' } | { kind:'human', id, name, country, avatar, online, ready, away } | { kind:'ai', character, name, level } ] }
@@ -68,6 +68,8 @@ Server → `{ t:'lobby.left', reason:'left'|'kicked'|'closed' }`
 Server → `{ t:'game', seq, seat, view, legal, events, deadline }` nach jeder Änderung, für jeden Spieler die eigene Sicht. `seat` ist der eigene Sitz, `deadline` ein Zeitstempel in ms oder `null`.
 
 App → `{ t:'act', seq, action }` — `seq` ist die Nummer des Standes, auf den sich der Zug bezieht. Veraltete Züge werden mit `stale` abgewiesen, außer die Aktion ist weiterhin erlaubt.
+App → `{ t:'try', seq, id }` — ein unerlaubter Versuch bei abgeschalteter Spielhilfe. `id` stammt aus `view.tries` (`?karte`, `!aktion`) oder heißt in Patiencen `?karte>zone`. Antwort ist `game` mit dem Ereignis `fail` (nur an diesen Spieler, `seq` bleibt) oder `foul` (an alle).
+App → `{ t:'help', value }` — eigene Spielhilfe: `aktiv`, `aus` oder `faul`. Sie gilt an Tischen mit `help:'frei'`. Bei jedem anderen Wert von `Lobby.help` gilt dieser für alle.
 App → `{ t:'ready' }` — bereit für die nächste Runde. Weiter geht es, wenn alle bereit sind, spätestens nach 25 Sekunden.
 App → `{ t:'pace', value }` — Tempo der Pausen, 1 ist normal, 2 doppelt so lang, 0.5 halb so lang (erlaubt sind 0.05 bis 4). Gilt nur, solange ein Mensch allein gegen KI spielt.
 App → `{ t:'rematch' }` — nach Partieende: zurück in die Lobby mit denselben Leuten.

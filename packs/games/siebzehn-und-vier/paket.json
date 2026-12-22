@@ -17,6 +17,7 @@
   "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
   "rounds": { "default": 3, "choices": [1, 2, 3, 5] },
   "unit": { "de": "Münzen", "en": "coins" },
+  "foul": { "text": { "de": "In diesem Spiel gibt es keine unerlaubten Züge, hier ändert sich nur die Anzeige.", "en": "This game has no illegal moves, so only the display changes." } },
   "options": [
     { "id": "guthaben", "type": "choice", "default": 50, "label": { "de": "Spielmünzen zu Beginn", "en": "Toy coins to start with" },
       "help": { "de": "Mit mehr Münzen steigen auch die Einsätze. Bei 100 setzt du bis zu 20.", "en": "More coins mean higher stakes. With 100 you can stake up to 20." },

@@ -211,14 +211,18 @@ export default (kit) => {
       }
     },
 
+    /** Falsche Karte bei der Spielhilfe „Foul“. */
+    foul(state, seat) { if (state.phase === 'play' && state.trump) { state.foul = seat; state.phase = 'end'; } },
+
     result(state) {
       if (state.phase !== 'end') return null;
       const { declarer } = state;
       const other = 1 - declarer;
-      const won = state.eyes[declarer] >= 61;
+      const foul = state.foul ?? null;                                  // Spielhilfe „Foul“: Wer falsch bedient, verliert
+      const won = foul !== null ? foul !== declarer : state.eyes[declarer] >= 61;
       const loser = won ? other : declarer;
-      const schwarz = state.tricks[loser] === 0;
-      const schneider = state.eyes[loser] <= 30;
+      const schwarz = foul === null && state.tricks[loser] === 0;
+      const schneider = foul === null && state.eyes[loser] <= 30;
       const v = value(state);
       const lines = [];
       let points;
@@ -243,7 +247,7 @@ export default (kit) => {
       return {
         points,
         winners: [won ? declarer : other],
-        title: {
+        title: foul !== null ? { de: `Foul: {s${foul}}`, en: `Foul: {s${foul}}` } : {
           de: `{s${declarer}}: ${TRUMP_NAME[state.trump].de} ${won ? 'gewonnen' : 'verloren'}, ${state.eyes[declarer]} zu ${state.eyes[other]} Augen`,
           en: `{s${declarer}}: ${TRUMP_NAME[state.trump].en} ${won ? 'won' : 'lost'}, ${state.eyes[declarer]} to ${state.eyes[other]}`,
         },

@@ -13,7 +13,7 @@
  * Nachrichten: docs/PROTOKOLL.md
  */
 import { createHash, randomBytes, randomInt, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
-import { RUNTIME_VERSION, cleanOptions, goalOf, withoutOnce, playerCounts, roundChoices } from '../core/runtime.js';
+import { HELP, RUNTIME_VERSION, cleanHelp, cleanOptions, deviations, goalOf, withoutOnce, playerCounts, roundChoices } from '../core/runtime.js';
 import { ProtocolError, fail } from './errors.js';
 import { isObject, int, string, chatText, cleanName, profile, country } from './checks.js';
 import { Buckets, DEFAULT_LIMITS } from './limits.js';
@@ -292,7 +292,9 @@ export class Hub {
       const count = (kind) => l.seats.filter((s) => s.kind === kind).length;
       return {
         id: l.id, name: l.name, game: l.pack.id, players: l.seats.length, humans: count('human'), bots: count('ai'),
-        locked: !!l.secret, state: l.state, rounds: l.rounds, goal: goalOf(l.pack.manifest, l.options), host: { name: host?.name ?? '', country: host?.country ?? null },
+        locked: !!l.secret, state: l.state, rounds: l.rounds, goal: goalOf(l.pack.manifest, l.options), help: l.help,
+        options: Object.fromEntries(deviations(l.pack.manifest, l.options).map((o) => [o.id, l.options[o.id]])),   // nur was vom Üblichen abweicht
+        host: { name: host?.name ?? '', country: host?.country ?? null },
       };
     });
   }
@@ -317,7 +319,7 @@ export class Hub {
     return {
       id: lobby.id, code: lobby.code, name: lobby.name, game: lobby.pack.id, state: lobby.state,
       private: isPrivate, locked: !!lobby.secret, hostId: lobby.hostId, rounds: lobby.rounds, goal: goalOf(lobby.pack.manifest, lobby.options),
-      options: lobby.options, players: lobby.seats.length, freeText: isPrivate, startsAt: lobby.startsAt,
+      options: lobby.options, help: lobby.help, players: lobby.seats.length, freeText: isPrivate, startsAt: lobby.startsAt,
       seats: lobby.seats.map((s, i) => {
         if (s.kind === 'open') return { kind: 'open' };
         if (s.kind === 'ai') return { kind: 'ai', character: s.character.id, name: s.character.name, level: s.level };
@@ -370,6 +372,9 @@ export class Hub {
     return cleanOptions(pack.manifest, value || {});
   }
 
+  /** Spielhilfe am Tisch: „frei“ überlässt sie jedem selbst, sonst gilt eine Stufe für alle. */
+  _help(value) { if (value == null) return 'frei'; if (value !== 'frei' && !HELP.includes(value)) fail('bad-request'); return value; }
+
   _password(value) { return value == null || value === '' ? null : string(value, 64, 'password'); }
 
   /** Prüft einen gewünschten Gegner. Beides darf fehlen, dann sucht der Server aus. */
@@ -404,12 +409,12 @@ export class Hub {
     return code;
   }
 
-  _open(player, { pack, name, players, options, rounds, secret = null, listed, quick = false }) {
+  _open(player, { pack, name, players, options, rounds, help = 'frei', secret = null, listed, quick = false }) {
     if (this.lobbies.size >= this.limits.lobbies) fail('server', 'Gerade sind alle Tische belegt. Versuch es später noch einmal.', 'All tables are taken right now. Please try again later.');
     const code = this._freeCode();
     const lobby = {
       id: `l${randomBytes(9).toString('base64url')}`, code, name, pack, state: 'open', listed, secret, quick,
-      hostId: player.id, rounds, options, seats: Array.from({ length: players }, () => ({ kind: 'open' })),
+      hostId: player.id, rounds, options, help, seats: Array.from({ length: players }, () => ({ kind: 'open' })),
       match: null, lastMatch: null, answer: null, startsAt: null, startTimer: null, banned: new Set(),
       created: this.clock.now(), touched: this.clock.now(),
     };
@@ -446,7 +451,7 @@ export class Hub {
     const players = this._players(pack, msg.players);
     const cfg = {
       pack, name: this._tableName(player, msg.name), players,
-      options: this._options(pack, msg.options), rounds: this._rounds(pack, players, msg.rounds), listed: msg.listed !== false,
+      options: this._options(pack, msg.options), rounds: this._rounds(pack, players, msg.rounds), help: this._help(msg.help), listed: msg.listed !== false,
     };
     const password = this._password(msg.password);
     this._mustBeFree(player);
@@ -517,9 +522,10 @@ export class Hub {
     this._mustBeFree(player);
     if (player.lobby?.quick && player.lobby.pack === pack && player.lobby.state === 'open') { this._lobbyChanged(player.lobby, { link, rid }); return; }
     const free = (l) => l.seats.filter((s) => s.kind === 'open').length;
+    const odd = (l) => (deviations(l.pack.manifest, l.options).length ? 1 : 0);   // lieber an einen Tisch mit üblichen Regeln
     const [best] = [...this.lobbies.values()]
-      .filter((l) => l.listed && !l.secret && l.state === 'open' && l.pack === pack && free(l) && l !== player.lobby && !l.banned.has(player.id) && this._humans(l).some((p) => p.links.size))
-      .sort((a, b) => free(a) - free(b) || a.created - b.created);
+      .filter((l) => l.listed && !l.secret && l.state === 'open' && l.pack === pack && free(l) && l.help !== 'aus' && l.help !== 'faul' && l !== player.lobby && !l.banned.has(player.id) && this._humans(l).some((p) => p.links.size))
+      .sort((a, b) => odd(a) - odd(b) || free(a) - free(b) || a.created - b.created);
     if (best) { this._join(link, best, rid); return; }
     this._limitCreate(link);
     if (player.lobby) this._leave(player, null);
@@ -612,6 +618,7 @@ export class Hub {
     const next = {};
     if (msg.options !== undefined) next.options = this._options(lobby.pack, { ...lobby.options, ...(isObject(msg.options) ? msg.options : fail('bad-request')) });
     if (msg.name !== undefined) next.name = this._tableName(link.player, msg.name);
+    if (msg.help !== undefined) next.help = this._help(msg.help);
     if (msg.players !== undefined) next.players = this._players(lobby.pack, msg.players);
     const seats = next.players ?? lobby.seats.length;
     if (msg.rounds !== undefined) next.rounds = this._rounds(lobby.pack, seats, msg.rounds);
@@ -689,6 +696,7 @@ export class Hub {
     });
     lobby.match = match;
     this._setPace(lobby);
+    people.forEach((p, i) => { if (p) match.setHelp(i, this._helpFor(lobby, p)); });
     this._lobbyChanged(lobby, answer);
     match.start();
   }
@@ -704,6 +712,25 @@ export class Hub {
   _setPace(lobby) {
     const people = this._humans(lobby);
     lobby.match.pace = this.pace * (people.length === 1 ? people[0].pace ?? 1 : 1);
+  }
+
+  _helpFor(lobby, player) { return lobby.help === 'frei' ? cleanHelp(player.help) : lobby.help; }
+
+  /** Eigene Spielhilfe. Sie wirkt nur an Tischen, die das jedem selbst überlassen. */
+  onHelp(link, msg, rid) {
+    if (!HELP.includes(msg.value)) fail('bad-request');
+    const { player } = link; player.help = msg.value; const { lobby } = player;
+    if (lobby?.match) lobby.match.setHelp(this._seatOf(lobby, player), this._helpFor(lobby, player), true);
+    this._ok(link, rid);
+  }
+
+  /** Unerlaubter Versuch bei abgeschalteter Spielhilfe. */
+  onTry(link, msg, rid) {
+    const { lobby, match, seat } = this._playing(link.player);
+    const id = string(msg.id, 80, 'id');
+    if (!Number.isSafeInteger(msg.seq)) fail('bad-request');
+    lobby.answer = { player: link.player, link, rid };
+    try { match.attempt(seat, msg.seq, id); } finally { lobby.answer = null; }
   }
 
   onPace(link, msg, rid) {
@@ -917,6 +944,8 @@ const HANDLERS = new Map(Object.entries({
   'lobby.kick': Hub.prototype.onKick,
   'lobby.start': Hub.prototype.onStart,
   act: Hub.prototype.onAct,
+  try: Hub.prototype.onTry,
+  help: Hub.prototype.onHelp,
   pace: Hub.prototype.onPace,
   ready: Hub.prototype.onReady,
   rematch: Hub.prototype.onRematch,

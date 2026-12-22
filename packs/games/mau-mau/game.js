@@ -106,6 +106,9 @@ export default (kit) => {
       if (state.steps > 400) { state.phase = 'end'; state.winner = state.hands.reduce((best, h, i) => (h.length < state.hands[best].length ? i : best), 0); }
     },
 
+    /* Spielhilfe „Foul“: Eine falsche Karte kostet eine Strafkarte. */
+    foul(state, seat, ctx) { const c = drawCard(state, ctx); if (c) state.hands[seat].push(c); },
+
     /* 5. Ist die Runde vorbei? Der Gewinner bekommt, was die anderen noch auf der Hand haben. */
     result(state) {
       if (state.phase !== 'end') return null;

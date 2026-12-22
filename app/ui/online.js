@@ -2,11 +2,12 @@
 import { h, fill } from '../dom.js';
 import { tr, tx, countryName } from '../i18n.js';
 import { settings, setSetting } from '../store.js';
-import { defaultOptions, playerCounts } from '../../core/runtime.js';
+import { cleanOptions, defaultOptions, playerCounts } from '../../core/runtime.js';
 import * as packs from '../packs.js';
 import { theme } from '../backdrop.js';
 import { play } from '../audio.js';
-import { btn, sheet, chips, field, toggle, toast, errorText, optionControls, levelMark, confirmSheet } from './common.js';
+import { btn, sheet, chips, field, toggle, toast, errorText, optionControls, levelMark, confirmSheet, helpField, helpName, ruleTags, ruleList } from './common.js';
+import { emptyFilter, filterCount, fits, gameSelect, openFilter } from './tischsuche.js';
 import { profileForm, openSettings } from './settings.js';
 import { pickOpponent, roundsField } from './setup.js';
 import { chatParts } from './chat.js';
@@ -41,16 +42,21 @@ const gameName = (id, app) => tx(packs.game(id)?.manifest.name || app.backend.ga
 
 export async function openOnline(app, gameId) {
   if (!await ensureOnline(app)) return;
-  const b = app.backend; const playable = together(b.games?.length ? b.games : packs.all('game').map((p) => p.manifest)); let filter = gameId || ''; let list = [];
+  const b = app.backend; const playable = together(b.games?.length ? b.games : packs.all('game').map((p) => p.manifest)); let filter = app.tableFilter && (!gameId || app.tableFilter.game === gameId) ? app.tableFilter : emptyFilter(gameId || ''); let list = [];
   if (b.lobby) { app.enterLobby(false); return; }
   const quick = async () => {
     // Der vollste offene Tisch gewinnt, egal welches Spiel. Gibt es keinen, wird nach dem Spiel gefragt.
-    if (filter) { enter(b.quick(filter)); return; }
-    const best = list.filter((l) => !l.locked && l.state === 'open' && l.humans + l.bots < l.players).sort((x, y) => (y.humans / y.players) - (x.humans / x.players))[0];
+    if (filter.game && !filterCount(filter)) { enter(b.quick(filter.game)); return; }
+    const best = shown().filter((l) => !l.locked && l.state === 'open' && l.humans + l.bots < l.players).sort((x, y) => (y.humans / y.players) - (x.humans / x.players))[0];
     if (best) { enter(b.joinLobby({ id: best.id })); return; }
+    if (filterCount(filter)) { openCreate(app, filter.game, enter, preset()); return; }   // passt keiner, eröffnet man ihn selbst
     const q = sheet(tr('Welches Spiel?', 'Which game?')); q.body.append(h('div.stack-v', playable.map((g) => btn(tx(g.name), () => { q.close(); enter(b.quick(g.id)); }, 'wide'))));
   };
   const s = sheet(tr('Offene Tische', 'Open tables'), { wide: true, onclose: () => { off(); b.unwatchLobbies(); } }); const box = h('div.stack-v');
+  const manifestOf = (id) => packs.game(id)?.manifest || playable.find((g) => g.id === id);
+  const shown = (f = filter) => list.filter((l) => fits(l, f, manifestOf(l.game)));
+  /** Ein neuer Tisch übernimmt, wonach gerade gesucht wird. */
+  const preset = () => ({ players: filter.seats || null, help: filter.help || 'frei', options: { ...filter.rules } });
   const enter = async (p) => { try { await p; s.close(); app.enterLobby(); } catch (e) { toast(errorText(e), true); } };
   const join = async (l) => {
     if (!l.locked) { enter(b.joinLobby({ id: l.id })); return; }
@@ -58,28 +64,38 @@ export async function openOnline(app, gameId) {
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); }); w.body.append(h('p', tr(`„${l.name}“ ist mit einem Passwort geschützt.`, `“${l.name}” is protected by a password.`)), input); w.footer(btn(tr('Beitreten', 'Join'), send, 'gold')); input.focus();
   };
   const draw = () => {
-    const show = list.filter((l) => !filter || l.game === filter);
-    fill(box, show.length ? show.map((l) => h('div.lobby-row', h('b', l.name, l.locked && h('span.tag.gold', { style: { marginLeft: '8px', verticalAlign: '3px' } }, tr('Passwort', 'Password'))), h('small', `${gameName(l.game, app)}, ${tr(`${l.humans} von ${l.players} Plätzen`, `${l.humans} of ${l.players} seats`)}, ${lengthText(l)}${l.host?.country ? `, ${countryName(l.host.country)}` : ''}${l.state === 'playing' ? `, ${tr('läuft', 'in progress')}` : ''}`), btn(tr('Beitreten', 'Join'), () => join(l), 'green small', { disabled: l.state !== 'open' || l.humans + l.bots >= l.players }))) : h('div.empty', h('p', tr('Gerade ist kein Tisch offen. Mach den ersten auf, andere sehen ihn sofort.', 'No table is open right now. Open the first one, others will see it at once.')), btn(tr('Tisch eröffnen', 'Open a table'), () => openCreate(app, filter, enter), 'gold')));
+    app.tableFilter = filter; const show = shown(); const n = filterCount(filter); filterBtn.textContent = n ? `${tr('Filter', 'Filter')} (${n})` : tr('Filter', 'Filter'); filterBtn.classList.toggle('on', n > 0);
+    const row = (l) => {
+      const m = manifestOf(l.game); const tags = ruleTags(m, l.options || {}, 14); const help = l.help && l.help !== 'frei' && h('span.tag.gold', tr(`Spielhilfe: ${helpName(l.help)}`, `Help: ${helpName(l.help)}`));
+      return h('div.lobby-row', h('b', l.name, l.locked && h('span.tag.gold', { style: { marginLeft: '8px', verticalAlign: '3px' } }, tr('Passwort', 'Password'))),
+        h('small', `${gameName(l.game, app)}, ${tr(`${l.humans} von ${l.players} Plätzen`, `${l.humans} of ${l.players} seats`)}, ${lengthText(l)}${l.host?.country ? `, ${countryName(l.host.country)}` : ''}${l.state === 'playing' ? `, ${tr('läuft', 'in progress')}` : ''}`),
+        btn(tr('Beitreten', 'Join'), () => join(l), 'green small', { disabled: l.state !== 'open' || l.humans + l.bots >= l.players }), (tags || help) && h('div.rules-line', help, tags));
+    };
+    const open = () => openCreate(app, filter.game, enter, preset());
+    fill(box, show.length ? show.map(row) : list.length && (n || filter.game) ? h('div.empty', h('p', tr('Kein Tisch passt zu deiner Suche.', 'No table matches your search.')), h('div.row', { style: { flexWrap: 'wrap', justifyContent: 'center' } }, btn(tr('Alle zeigen', 'Show all'), () => { filter = emptyFilter(); fill(gameBox, gameSelect(playable, '', pickGame)); draw(); }, 'muted'), btn(tr('So einen Tisch eröffnen', 'Open a table like this'), open, 'gold')))
+      : h('div.empty', h('p', tr('Gerade ist kein Tisch offen. Mach den ersten auf, andere sehen ihn sofort.', 'No table is open right now. Open the first one, others will see it at once.')), btn(tr('Tisch eröffnen', 'Open a table'), open, 'gold')));
   };
+  const pickGame = (v) => { filter = { ...filter, game: v, rules: {} }; draw(); }; const gameBox = h('div.grow', gameSelect(playable, filter.game, pickGame));
+  const filterBtn = btn(tr('Filter', 'Filter'), () => openFilter(playable, filter, (f) => shown(f).length, (f) => { filter = f; fill(gameBox, gameSelect(playable, f.game, pickGame)); draw(); }), 'blue');
   const off = b.on('lobbies', (m) => { list = m.list; if (box.isConnected) draw(); });
   const code = h('input.input', { placeholder: tr('Einladungscode', 'Invite code'), maxlength: '6', autocapitalize: 'characters', autocomplete: 'off', 'aria-label': tr('Einladungscode', 'Invite code'), style: { textTransform: 'uppercase' } });
-  s.body.append(playable.length > 1 ? chips([{ value: '', label: tr('Alle Spiele', 'All games') }, ...playable.map((g) => ({ value: g.id, label: tx(g.name) }))], filter, (v) => { filter = v; draw(); }, tr('Spiel', 'Game')) : h('span'), box, h('form.row', { style: { flexWrap: 'wrap' }, onsubmit: (e) => { e.preventDefault(); if (code.value.trim()) enter(b.joinLobby({ code: code.value.trim().toUpperCase() })); } }, h('div', { style: { flex: '1 1 190px' } }, code), h('button.btn', { type: 'submit' }, tr('Mit Code beitreten', 'Join with code'))));
-  s.footer(btn(tr('Schnelles Spiel', 'Quick game'), quick, 'blue'), btn(tr('Tisch eröffnen', 'Open a table'), () => openCreate(app, filter, enter), 'gold')); draw(); b.watchLobbies();
+  s.body.append(h('div.row', { style: { gap: '10px' } }, gameBox, filterBtn), box, h('form.row', { style: { flexWrap: 'wrap' }, onsubmit: (e) => { e.preventDefault(); if (code.value.trim()) enter(b.joinLobby({ code: code.value.trim().toUpperCase() })); } }, h('div', { style: { flex: '1 1 190px' } }, code), h('button.btn', { type: 'submit' }, tr('Mit Code beitreten', 'Join with code'))));
+  s.footer(btn(tr('Schnelles Spiel', 'Quick game'), quick, 'blue'), btn(tr('Tisch eröffnen', 'Open a table'), () => openCreate(app, filter.game, enter, preset()), 'gold')); draw(); b.watchLobbies();
 }
 
-function openCreate(app, gameId, enter) {
-  const games = together(app.backend.games?.length ? app.backend.games : packs.all('game').map((p) => p.manifest)); const st = { game: gameId || games[0].id, password: '', listed: true };
+function openCreate(app, gameId, enter, wish = {}) {
+  const games = together(app.backend.games?.length ? app.backend.games : packs.all('game').map((p) => p.manifest)); const st = { game: gameId || games[0].id, password: '', listed: true, help: wish.help || 'frei' };
   const s = sheet(tr('Tisch eröffnen', 'Open a table')); const rest = h('div.stack-v');
   const name = h('input.input', { maxlength: '30', value: tr(`Tisch von ${settings.name}`, `${settings.name}’s table`), 'aria-label': tr('Name des Tischs', 'Table name') });
   const pass = h('input.input', { maxlength: '40', placeholder: tr('Leer lassen für einen offenen Tisch', 'Leave empty for an open table'), autocomplete: 'off', 'aria-label': tr('Passwort', 'Password'), oninput: () => { note(); } });
   const info = h('p.note'); const note = () => { info.textContent = pass.value || !st.listed ? tr('Private Runde: freier Text im Chat ist erlaubt.', 'Private table: free text in the chat is allowed.') : tr('Offene Runde: Im Chat gibt es nur fertige Sätze.', 'Open table: ready-made phrases only in the chat.'); };
   const draw = () => {
-    const m = games.find((g) => g.id === st.game); const counts = playerCounts(m).filter((n) => n > 1); st.players = counts.includes(4) && !counts.includes(3) ? 4 : counts[0]; st.rounds = null; st.options = defaultOptions(m); const rounds = roundsField(m, st);
+    const m = games.find((g) => g.id === st.game); const counts = playerCounts(m).filter((n) => n > 1); const wanted = st.game === gameId ? wish : {}; st.players = counts.includes(wanted.players) ? wanted.players : counts.includes(4) && !counts.includes(3) ? 4 : counts[0]; st.rounds = null; st.options = cleanOptions(m, wanted.options); const rounds = roundsField(m, st);
     const more = h('div', { hidden: true }, optionControls(m, st.options, () => rounds.redraw()));
-    fill(rest, counts.length > 1 && field(tr('Plätze', 'Seats'), chips(counts.map((n) => ({ value: n, label: String(n) })), st.players, (n) => { st.players = n; rounds.redraw(); })), rounds, m.options?.length > 0 && h('div', btn(tr('Hausregeln', 'House rules'), () => { more.hidden = !more.hidden; }, 'muted small'), more));
+    fill(rest, counts.length > 1 && field(tr('Plätze', 'Seats'), chips(counts.map((n) => ({ value: n, label: String(n) })), st.players, (n) => { st.players = n; rounds.redraw(); })), rounds, helpField(st.help, (v) => { st.help = v; }, m, true), m.options?.length > 0 && h('div', btn(tr('Hausregeln', 'House rules'), () => { more.hidden = !more.hidden; }, 'muted small'), more));
   };
-  s.body.append(field(tr('Spiel', 'Game'), chips(games.map((g) => ({ value: g.id, label: tx(g.name) })), st.game, (v) => { st.game = v; draw(); })), field(tr('Name des Tischs', 'Table name'), name), field(tr('Passwort', 'Password'), pass), toggle(tr('In der Liste zeigen', 'Show in the list'), true, (v) => { st.listed = v; note(); }, tr('Ausgeschaltet kommt man nur mit dem Einladungscode herein.', 'When off, people can only join with the invite code.')), info, rest); draw(); note();
-  s.footer(btn(tr('Eröffnen', 'Open'), () => { s.close(); enter(app.backend.createLobby({ name: name.value.trim() || undefined, game: st.game, players: st.players, options: st.options, rounds: st.rounds, password: pass.value || undefined, listed: st.listed })); }, 'gold big'));
+  s.body.append(field(tr('Spiel', 'Game'), h('select.select', { 'aria-label': tr('Spiel', 'Game'), onchange: (e) => { st.game = e.target.value; draw(); } }, games.map((g) => h('option', { value: g.id, selected: g.id === st.game }, tx(g.name))))), field(tr('Name des Tischs', 'Table name'), name), field(tr('Passwort', 'Password'), pass), toggle(tr('In der Liste zeigen', 'Show in the list'), true, (v) => { st.listed = v; note(); }, tr('Ausgeschaltet kommt man nur mit dem Einladungscode herein.', 'When off, people can only join with the invite code.')), info, rest); draw(); note();
+  s.footer(btn(tr('Eröffnen', 'Open'), () => { s.close(); enter(app.backend.createLobby({ name: name.value.trim() || undefined, game: st.game, players: st.players, options: st.options, rounds: st.rounds, help: st.help, password: pass.value || undefined, listed: st.listed })); }, 'gold big'));
 }
 
 /** Warteraum einer Lobby. */
@@ -91,16 +107,14 @@ export function lobbyRoom(app) {
   const chatBox = h('div.lobby-chat');
   let chat = null; let free = null;
   const drawChat = () => { if (chat && free === b.lobby?.freeText) { chat.refresh(); return; } free = b.lobby?.freeText; chat = chatParts(chatApi, app.chatLog, muted); fill(chatBox, chat.list, chat.quick, chat.form); };
-  /** Runden und Hausregeln in Worten, damit auch Gäste wissen, was gespielt wird. */
-  const ruleText = (l, m) => (m.options || []).map((o) => `${tx(o.label)}: ${o.type === 'toggle' ? (l.options[o.id] ? tr('an', 'on') : tr('aus', 'off')) : o.type === 'number' ? l.options[o.id] || tr('zufällig', 'random') : tx(o.choices.find((c) => c.value === l.options[o.id])?.label)}`).join(', ');
   const editRules = (l, m) => {
-    const st = { rounds: l.rounds, players: l.seats.length, options: { ...l.options } }; const s = sheet(tr('Regeln am Tisch', 'Table rules'));
+    const st = { rounds: l.rounds, players: l.seats.length, options: { ...l.options }, help: l.help || 'frei' }; const s = sheet(tr('Regeln am Tisch', 'Table rules'));
     const rounds = roundsField(m, st);
-    s.body.append(rounds, ...optionControls(m, st.options, () => rounds.redraw())); s.footer(btn(tr('Übernehmen', 'Apply'), async () => { try { await b.configLobby({ rounds: st.rounds, options: st.options }); s.close(); } catch (e) { toast(errorText(e), true); } }, 'gold'));
+    s.body.append(rounds, helpField(st.help, (v) => { st.help = v; }, m, true), ...optionControls(m, st.options, () => rounds.redraw())); s.footer(btn(tr('Übernehmen', 'Apply'), async () => { try { await b.configLobby({ rounds: st.rounds, options: st.options, help: st.help }); s.close(); } catch (e) { toast(errorText(e), true); } }, 'gold'));
   };
   const draw = () => {
     const l = b.lobby; if (!l) return; const host = l.hostId === b.you.id; const m = manifest(); const link = `${location.origin}${location.pathname}#code=${l.code}`; const humans = l.seats.filter((x) => x.kind === 'human').length;
-    fill(root, h('header.masthead', { style: { gridTemplateColumns: '1fr' } }, h('h1', { style: { fontSize: 'clamp(34px, 9vw, 56px)' } }, l.name), h('p', `${tx(m.name)}, ${lengthText(l)}`), h('p.note', ruleText(l, m))),
+    fill(root, h('header.masthead', { style: { gridTemplateColumns: '1fr' } }, h('h1', { style: { fontSize: 'clamp(34px, 9vw, 56px)' } }, l.name), h('p', `${tx(m.name)}, ${lengthText(l)}`), h('p.note', l.help && l.help !== 'frei' ? tr(`Spielhilfe: ${helpName(l.help)}, für alle gleich`, `Game help: ${helpName(l.help)}, the same for everyone`) : tr('Spielhilfe: wählt jeder selbst', 'Game help: everyone chooses')), m.options?.length > 0 && ruleList(m, l.options)),
       h('div.stack-v', { style: { gap: '18px' } }, h('div.panel', { style: { padding: '14px 16px' } }, h('div.row.between', { style: { flexWrap: 'wrap' } }, h('div', h('div.note', tr('Einladungscode', 'Invite code')), h('div.code', l.code)), btn(tr('Link teilen', 'Share link'), async () => { const text = tr(`Komm an meinen Kartentisch: ${l.name}`, `Join my card table: ${l.name}`); try { if (navigator.share) await navigator.share({ title: 'Kartenkammer', text, url: link }); else { await navigator.clipboard.writeText(link); toast(tr('Link kopiert.', 'Link copied.')); } } catch { /* abgebrochen */ } }, 'blue'))),
         h('div.stack-v', l.seats.map((x, i) => {
           if (x.kind === 'human') return h('div.seat', h('img.portrait', { src: packs.avatarUrl(x.avatar), alt: '' }), h('div.grow', x.name, x.country && h('span.tag', { style: { marginLeft: '8px' } }, x.country), h('div.note', [x.id === l.hostId && tr('Gastgeber', 'Host'), x.online === false && tr('nicht verbunden', 'not connected')].filter(Boolean).join(', ') || (x.id === b.you.id ? tr('Du', 'You') : tr('Mitspieler', 'Player')))), host && x.id !== b.you.id && btn(tr('Entfernen', 'Remove'), async () => { if (await confirmSheet(tr(`${x.name} entfernen?`, `Remove ${x.name}?`), tr('Der Einladungscode wird dabei erneuert.', 'The invite code will be renewed.'), tr('Entfernen', 'Remove'))) guard(b.kick(x.id)); }, 'muted small'));

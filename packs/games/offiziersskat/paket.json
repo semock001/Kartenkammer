@@ -20,6 +20,7 @@
   "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
   "rounds": { "default": 2, "choices": [1, 2, 4, 8] },
   "unit": { "de": "Punkte", "en": "points" },
+  "foul": { "text": { "de": "Wer eine falsche Karte spielt, hat das Spiel verloren.", "en": "Playing a wrong card loses the game." } },
   "options": [
     {
       "id": "kontra", "type": "toggle", "default": true,

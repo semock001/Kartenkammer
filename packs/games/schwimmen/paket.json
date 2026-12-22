@@ -17,6 +17,7 @@
   "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
   "rounds": { "default": 1, "choices": [1, 3, 5] },
   "unit": { "de": "Punkte", "en": "points" },
+  "foul": { "text": { "de": "In diesem Spiel gibt es keine unerlaubten Züge, hier ändert sich nur die Anzeige.", "en": "This game has no illegal moves, so only the display changes." } },
   "options": [
     { "id": "leben", "type": "choice", "default": 3, "label": { "de": "Leben", "en": "Lives" },
       "help": { "de": "Wer keines mehr hat, schwimmt. Wer dann noch einmal verliert, ist raus.", "en": "With none left you are swimming. Lose once more and you are out." },

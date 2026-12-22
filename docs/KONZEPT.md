@@ -164,6 +164,7 @@ Häkchen bedeuten: im Projekt vorhanden und beim Schreiben dieses Dokuments nach
 - [x] Punktziel, Schnapsen, Sechsundsechzig und Gin Rommé
 - [x] Strafpunkte und Hearts
 - [x] Teams und Canasta
+- [x] Spielhilfe in drei Stufen, abweichende Regeln am Tisch und Suche nach Regeln
 - [x] Schafkopf
 - [x] Blackjack
 - [ ] Poker auf den Einsätzen von Siebzehn und Vier aufbauen

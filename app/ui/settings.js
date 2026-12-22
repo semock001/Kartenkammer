@@ -5,7 +5,7 @@ import { settings, setSetting, wipe } from '../store.js';
 import * as packs from '../packs.js';
 import { play, unlock, SOUND_LIST } from '../audio.js';
 import { config, APP_VERSION } from '../config.js';
-import { btn, sheet, chips, field, paceField, toggle, toast, confirmSheet, errorText } from './common.js';
+import { btn, sheet, chips, field, helpField, paceField, toggle, toast, confirmSheet, errorText } from './common.js';
 
 export function profileForm() {
   const name = h('input.input', { value: settings.name, maxlength: '20', placeholder: tr('Dein Name', 'Your name'), 'aria-label': tr('Name', 'Name'), autocomplete: 'nickname', oninput: (e) => setSetting('name', e.target.value.trim()) });
@@ -25,9 +25,9 @@ export function openSettings(app) {
     fill(s.body, field(tr('Sprache', 'Language'), chips([{ value: 'de', label: 'Deutsch' }, { value: 'en', label: 'English' }], settings.lang, async (v) => { setSetting('lang', v); s.close(); if (!app.table) await app.home(); openSettings(app); })),
       head(tr('Spielen', 'Playing')),
       field(tr('Karte spielen mit', 'Play a card with'), chips([{ value: 'one', label: tr('einmal tippen', 'one tap') }, { value: 'two', label: tr('zweimal tippen', 'two taps') }], settings.tap, set('tap'))), h('p.note', tr('Bei Patiencen geht eine angetippte Karte sofort an den besten Platz, weil du jeden Zug zurücknehmen kannst. Nur bei Pyramide tippst du erst eine Karte an und dann ihren Partner. Das Ziel bestimmst du selbst, wenn du die Karte ziehst.', 'In solitaire games a tapped card goes to the best place at once, because you can undo every move. Only in Pyramid you tap one card and then its partner. To choose the target yourself, drag the card.')),
-      paceField(settings.pace, set('pace')),
+      helpField(settings.help, set('help')), paceField(settings.pace, set('pace')),
       h('p.note', tr('Karten lassen sich auch immer auf den Tisch ziehen.', 'You can always drag cards onto the table as well.')),
-      toggle(tr('Einsteigerhilfe', 'Beginner help'), settings.hints, set('hints'), tr('Kurze Erklärungen am Tisch, wenn du dran bist', 'Short explanations at the table when it is your turn')),
+      toggle(tr('Einsteigerhilfe', 'Beginner help'), settings.hints, set('hints'), tr('Kurze Erklärungen am Tisch, wenn du dran bist. Nur mit aktiver Spielhilfe', 'Short explanations at the table when it is your turn. Only with active game help')),
       head(tr('Karten und Münzen', 'Cards and coins')), h('div.row', { style: { flexWrap: 'wrap' } }, btn(tr('Aussehen wählen', 'Choose the look'), async () => { const { openWorkshop } = await import('./workshop.js'); s.close(); openWorkshop(app, 'cards'); })),
       head(tr('Bild und Ton', 'Picture and sound')),
       field(tr('Lautstärke', 'Volume'), h('input.range', { type: 'range', min: '0', max: '1', step: '0.1', value: String(settings.sound), 'aria-label': tr('Lautstärke', 'Volume'), oninput: (e) => { unlock(); setSetting('sound', Number(e.target.value)); play('trick'); } })), h('div.row', btn(tr('Töne anhören', 'Listen to the sounds'), openSounds)),
@@ -43,7 +43,7 @@ export function openSettings(app) {
 const SOUND_NAMES = {
   knock: { de: 'Klopfen', en: 'Knock' }, slide: { de: 'Schieben', en: 'Slide' }, pass: { de: 'Passen', en: 'Pass' }, bid: { de: 'Reizen', en: 'Bid' }, announce: { de: 'Ansage', en: 'Announcement' }, double: { de: 'Kontra', en: 'Double' }, redouble: { de: 'Re', en: 'Redouble' }, pair: { de: 'Paar, 20 und 40', en: 'Pair, 20 and 40' }, close: { de: 'Zudrehen', en: 'Close' }, swap: { de: 'Tauschen', en: 'Swap' }, last: { de: 'Letzte Karte, Mau', en: 'Last card, Mau' }, done: { de: 'Fertig', en: 'Finished' }, fire: { de: 'Feuer', en: 'Fire' }, lie: { de: 'Gelogen', en: 'A lie' }, truth: { de: 'Stimmt', en: 'All true' }, bust: { de: 'Überkauft', en: 'Bust' }, stake: { de: 'Einsatz', en: 'Stake' },
   card: { de: 'Karte legen', en: 'Play a card' }, draw: { de: 'Karte ziehen', en: 'Draw a card' }, take: { de: 'Stapel nehmen', en: 'Take the pile' }, meld: { de: 'Auslegen', en: 'Lay down' }, home: { de: 'Auf die Ablage', en: 'Onto its pile' }, sweep: { de: 'Abräumen', en: 'Clear the pile' }, undo: { de: 'Zurück', en: 'Undo' }, deal: { de: 'Geben', en: 'Deal' }, flip: { de: 'Aufdecken', en: 'Turn up' },
-  trick: { de: 'Stich', en: 'Trick' }, big: { de: 'Fetter Stich', en: 'Big trick' }, bonus: { de: 'Extrapunkte', en: 'Bonus' }, turn: { de: 'Du bist dran', en: 'Your turn' }, coin: { de: 'Münzen', en: 'Coins' }, win: { de: 'Gewonnen', en: 'Won' }, lose: { de: 'Verloren', en: 'Lost' },
+  trick: { de: 'Stich', en: 'Trick' }, big: { de: 'Fetter Stich', en: 'Big trick' }, bonus: { de: 'Extrapunkte', en: 'Bonus' }, turn: { de: 'Du bist dran', en: 'Your turn' }, coin: { de: 'Münzen', en: 'Coins' }, win: { de: 'Gewonnen', en: 'Won' }, lose: { de: 'Verloren', en: 'Lost' }, fail: { de: 'Fehlgriff', en: 'Mistake' }, foul: { de: 'Foul', en: 'Foul' },
 };
 export function openSounds() {
   const s = sheet(tr('Töne', 'Sounds')); if (!settings.sound) s.body.append(h('p.note', tr('Der Ton ist aus. Stell zuerst die Lautstärke höher.', 'Sound is off. Turn up the volume first.')));

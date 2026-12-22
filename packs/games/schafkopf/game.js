@@ -256,7 +256,7 @@ export default (kit) => {
   function ramschResult(state) {
     const legt = state.legt.filter(Boolean).length;
     const lines = [];
-    const sweep = SEATS.find((s) => state.tricks[s] === state.size);
+    const sweep = state.foul != null ? undefined : SEATS.find((s) => state.tricks[s] === state.size);
     const factor = 2 ** legt;
     const legen = () => { if (legt) lines.push({ label: legt === 1 ? { de: 'Einmal gelegt', en: 'One coin laid' } : { de: `${legt} mal gelegt`, en: `${legt} coins laid` }, value: `× ${factor}` }); };
     if (sweep !== undefined) {
@@ -268,7 +268,7 @@ export default (kit) => {
         lines: lines.concat({ label: { de: 'Drei Gegner zahlen', en: 'Three opponents pay' }, value: '× 3' }),
       };
     }
-    const loser = ramschLoser(state);
+    const loser = state.foul ?? ramschLoser(state);
     const maids = SEATS.filter((s) => state.tricks[s] === 0).length;
     const value = 2 ** maids * factor;
     lines.push({ label: { de: 'Grundtarif', en: 'Base rate' }, value: '1' });
@@ -633,15 +633,18 @@ export default (kit) => {
       }
     },
 
+    /** Falsche Karte bei der Spielhilfe „Foul“. */
+    foul(state, seat) { if (state.phase === 'play') { state.foul = seat; state.phase = 'end'; } },
+
     result(state) {
       if (state.phase !== 'end') return null;
       const g = state.game;
       if (g.type === 'ramsch') return ramschResult(state);
-      const mine = SEATS.map((s) => isDeclarer(state, s));
+      const mine = SEATS.map((s) => isDeclarer(state, s)); const foul = state.foul ?? null;   // Spielhilfe „Foul“: Die Partei des Fehlers verliert, ohne Schneider und Schwarz
       const own = sum(SEATS, (s) => (mine[s] ? state.eyes[s] : 0));
       const alone = g.type !== 'ruf';
       const { won, steps, value } = settle({
-        type: g.type, tout: g.tout, eyes: own, tricks: sum(SEATS, (s) => (mine[s] ? state.tricks[s] : 0)), size: state.size,
+        type: g.type, tout: foul === null && g.tout, eyes: foul === null ? own : mine[foul] ? 59 : 62, tricks: foul !== null ? 1 : sum(SEATS, (s) => (mine[s] ? state.tricks[s] : 0)), size: state.size,
         runs: g.type === 'sie' ? 8 : runners(state).n, stoss: state.stoss !== null, re: state.re, legt: state.legt.filter(Boolean).length, muss: state.muss !== null && g.type === 'ruf',
       });
       const lines = steps.slice();

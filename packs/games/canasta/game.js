@@ -221,9 +221,16 @@ export default (kit) => {
       if (x?.ok) list.push({ id: 'auslegen', label: x.rest === 0 ? { de: 'Auslegen und Schluss', en: 'Lay down and go out' } : pick.every((c) => state.melds[t][rankOf(c)]) ? { de: 'Anlegen', en: 'Add to melds' } : { de: 'Auslegen', en: 'Lay down' }, tone: 'gold' });
       if (pick.length && pick.every(isWild)) for (const r of Object.keys(state.melds[t])) if (lay(state, seat, pick, { to: r }).ok) list.push({ id: `an:${r}`, zone: `m${t}${r}`, title: { de: `Zu den ${dative(NAME[r][0])}`, en: `Add to the ${NAME[r][1]}` } });
       if (pick.length === 1 && mayDrop(state, seat)) list.push({ id: 'abwerfen', label: hand.length === 1 ? { de: 'Abwerfen und Schluss', en: 'Discard and go out' } : { de: 'Abwerfen', en: 'Discard' }, tone: 'red', zone: 'pile' });
-      if (!x?.ok) { const cards = ready(state, seat); if (cards && !(pick.length === cards.length && pick.every((c) => cards.includes(c)))) list.push({ id: 'fertige', label: need(state, t) ? { de: 'Erste Auslage wählen', en: 'Pick first meld' } : { de: 'Passende wählen', en: 'Pick what fits' }, tone: 'green', quiet: true }); }
+      if (!x?.ok) { const cards = ready(state, seat); if (cards && !(pick.length === cards.length && pick.every((c) => cards.includes(c)))) list.push({ id: 'fertige', label: need(state, t) ? { de: 'Erste Auslage wählen', en: 'Pick first meld' } : { de: 'Passende wählen', en: 'Pick what fits' }, tone: 'green', quiet: true, assist: true }); }
       if (pick.length > 1 && !x?.ok) list.push({ id: 'leeren', label: { de: 'Auswahl weg', en: 'Clear' }, tone: 'muted', quiet: true });
       return list;
+    },
+
+    /** Ohne Spielhilfe stehen „Auslegen“ und das Paket immer bereit, auch wenn es nicht geht. */
+    tempting(state, seat) {
+      if (state.phase === 'ende' || seat !== state.turn) return [];
+      if (state.phase === 'ziehen') return pickup(state, seat) || !state.pile.length ? [] : [{ id: 'paket', label: { de: `Paket nehmen (${state.pile.length})`, en: `Take the pile (${state.pile.length})` }, tone: 'blue', why: isBlack(top(state)) || isWild(top(state)) ? { de: 'Diese Karte sperrt das Paket', en: 'That card blocks the pile' } : frozen(state, seat) ? { de: 'Gefroren: Dafür brauchst du zwei passende Karten und genug Punkte', en: 'Frozen: you need two matching cards and enough points' } : { de: 'Die oberste Karte passt nirgends', en: 'The top card does not fit anywhere' } }];
+      const x = state.pick.length > 1 ? lay(state, seat, state.pick) : null; return x && !x.ok ? [{ id: 'auslegen', label: { de: 'Auslegen', en: 'Lay down' }, tone: 'gold', why: x.why }] : [];
     },
 
     apply(state, seat, id, ctx) {

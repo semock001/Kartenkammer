@@ -51,6 +51,7 @@
     "de": "Punkte",
     "en": "game points"
   },
+  "foul": { "text": { "de": "Wer eine falsche Karte spielt, verliert die Runde. Der andere bekommt zwei Punkte.", "en": "Playing a wrong card loses the round. The other player gets two points." } },
   "options": [
     {
       "id": "ziel",

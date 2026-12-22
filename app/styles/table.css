@@ -97,3 +97,8 @@
 }
 
 @media (max-width: 899px) and (max-height: 720px) and (max-aspect-ratio: 5/4) { .acts.side .group { display: none; } }
+/* Ohne Spielhilfe: Erlaubtes und Unerlaubtes sieht gleich aus */
+.nohelp .card.can .in, .nohelp .card.can:hover .in { transform: none; } .nohelp .card.can:focus-visible .in, .nohelp .card.lift.can .in { transform: translateY(-13%) scale(1.05); } .nohelp .card.sel .in, .nohelp .card.sel:hover .in { transform: translateY(-15%) scale(1.05); }
+.nohelp .card[data-set]::after { display: none; } .nohelp .zone-hit { border-color: transparent; background: none; animation: none; }
+.plate-p.shake { animation: wiggle .4s; } @keyframes wiggle { 20% { translate: 5px 0; } 45% { translate: -5px 0; } 70% { translate: 3px 0; } }
+button.fact.rules { border: 0; font: inherit; cursor: pointer; background: var(--plum-2); }

@@ -58,6 +58,7 @@
     "de": "Punkte",
     "en": "points"
   },
+  "foul": { "text": { "de": "Wer eine falsche Karte legt, zieht eine Strafkarte.", "en": "Playing a wrong card means drawing a penalty card." } },
   "options": [
     {
       "id": "siebenerkette",

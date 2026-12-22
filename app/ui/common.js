@@ -4,7 +4,7 @@ import { tr, tx } from '../i18n.js';
 import { play } from '../audio.js';
 import * as packs from '../packs.js';
 import { layer } from '../nav.js';
-import { optionOpen } from '../../core/runtime.js';
+import { deviations, optionOpen } from '../../core/runtime.js';
 
 export function suitIcon(code) {
   const german = 'CSHD'.includes(code) && packs.suitRename()?.[code];
@@ -96,6 +96,34 @@ export function paceField(pace, onchange) {
   const note = h('span.note'); const say = (n) => { note.textContent = `${n}: ${words()[n - 1]}`; input.setAttribute('aria-valuetext', note.textContent); };
   const input = h('input.range', { type: 'range', min: '1', max: '5', step: '1', value: String(paceLevel(pace)), 'aria-label': tr('Spieltempo', 'Game speed'), oninput: (e) => { const n = Number(e.target.value); say(n); play('tap'); onchange(PACES[n - 1]); } });
   say(paceLevel(pace)); return field(tr('Spieltempo', 'Game speed'), h('div.stack-v.pace', input, h('div.ticks', { 'aria-hidden': 'true' }, [1, 2, 3, 4, 5].map((n) => h('span', String(n)))), note));
+}
+
+/** Spielhilfe in drei Stufen. Intern heißt die dritte „faul“. */
+export const helpName = (mode) => ({ frei: tr('jeder selbst', 'everyone chooses'), aktiv: tr('Aktiv', 'Active'), aus: tr('Aus', 'Off'), faul: 'Foul' })[mode] || mode;
+/** open: mit der Auswahl „jeder selbst“ für Online-Tische. manifest: nennt, was ein Foul in diesem Spiel kostet. */
+export function helpField(value, onchange, manifest, open = false) {
+  const words = {
+    frei: tr('Jeder am Tisch wählt seine Spielhilfe selbst.', 'Everyone at the table picks their own help.'),
+    aktiv: tr('Mögliche Karten werden hervorgehoben, und nur Erlaubtes geht. Dazu gibt es Erklärungen und den Tipp-Knopf.', 'Playable cards are highlighted and only legal moves work. You also get explanations and the hint button.'),
+    aus: tr('Nichts wird hervorgehoben. Falsche Züge werden mit einem Ton geblockt und gezählt.', 'Nothing is highlighted. Wrong moves are blocked with a sound and counted.'),
+    faul: `${tr('Wie „Aus“, aber falsche Züge haben Folgen.', 'Like “Off”, but wrong moves have consequences.')} ${manifest?.foul ? tx(manifest.foul.text) : tr('Je nach Spiel verlierst du die Runde, bekommst Strafpunkte, oder alle sehen es.', 'Depending on the game you lose the round, get penalty points, or everybody sees it.')}`,
+  };
+  const note = h('p.note', words[value]); const modes = [...(open ? ['frei'] : []), 'aktiv', 'aus', 'faul'];
+  return h('div.stack-v', field(tr('Spielhilfe', 'Game help'), chips(modes.map((m) => ({ value: m, label: helpName(m) })), value, (v) => { note.textContent = words[v]; onchange(v); }, tr('Spielhilfe', 'Game help'))), note);
+}
+
+/** „Schweinchen“, „ohne Neunen“, „Karlchen: aus“, „Gespielt wird bis: 50 Punkte“: eine abweichende Regel in wenigen Worten. */
+export const ruleWord = (d) => (d.off && /^(mit|with) /i.test(tx(d.label)) ? tr(`ohne ${tx(d.label).slice(4)}`, `without ${tx(d.label).slice(5)}`) : d.value && tx(d.value) === tr('an', 'on') ? tx(d.label) : `${tx(d.label)}: ${tx(d.value)}`);
+/** Alle Regeln, die vom Üblichen abweichen, als kleine Schilder. */
+export function ruleTags(manifest, options, most = 99) {
+  const list = manifest ? deviations(manifest, options) : []; const shown = list.slice(0, most);
+  return list.length ? h('span.rule-tags', shown.map((d) => h('span.tag.blue', ruleWord(d))), list.length > most && h('span.tag.muted', tr(`und ${list.length - most} weitere`, `and ${list.length - most} more`))) : null;
+}
+/** Regeln am Tisch: zuerst, was abweicht, auf Wunsch alles. */
+export function ruleList(manifest, options) {
+  const tags = ruleTags(manifest, options); const all = h('div.stack-v', { hidden: true, style: { gap: '2px' } }, manifest.options.filter((o) => optionOpen(o, options)).map((o) => h('p.note', `${tx(o.label)}: ${o.type === 'toggle' ? (options[o.id] ? tr('an', 'on') : tr('aus', 'off')) : o.type === 'number' ? options[o.id] || tr('zufällig', 'random') : tx(o.choices.find((c) => c.value === options[o.id])?.label)}`)));
+  const more = btn(tr('Alle Regeln zeigen', 'Show all rules'), () => { all.hidden = !all.hidden; more.textContent = all.hidden ? tr('Alle Regeln zeigen', 'Show all rules') : tr('Weniger zeigen', 'Show less'); }, 'muted small');
+  return h('div.stack-v', tags || h('p.note', tr('Es gelten die üblichen Regeln.', 'The usual rules apply.')), h('div', more), all);
 }
 
 /** Zahl eintippen. Leer heißt 0, also „egal“. */

@@ -100,6 +100,15 @@ export function dropAction(t, k, x, y) {
   return best;
 }
 
+/** Über welchem Feld wurde losgelassen, auch wenn die Karte dort nicht hindarf? Kleine Rutscher zählen nicht. */
+export function dropZone(t, k, x, y) {
+  let best = null; let most = t.cw * t.ch * 0.35;
+  for (const [id, b] of t.zoneBox) {
+    if (id === k.zone || id === t.view.board.source) continue; const w = Math.min(x, b.x) + t.cw - Math.max(x, b.x); const top = b.y - b.h / 2; const hh = Math.min(y + t.ch / 2, top + b.h) - Math.max(y - t.ch / 2, top); const area = w > 0 && hh > 0 ? w * hh : 0; if (area > most) { most = area; best = id; }
+  }
+  return best;
+}
+
 /** Gewonnen: Die Karten springen von den Ablagen, wie es sich gehört. */
 export function cheer(t, faces) {
   if (!settings.motion || !t.layer.animate) return;

@@ -160,6 +160,12 @@ export default (kit) => {
       return list;
     },
 
+    /** Ohne Spielhilfe steht „Klopfen“ immer da, auch wenn zu viel übrig ist. */
+    tempting(state, seat) {
+      if (seat !== state.turn || state.phase !== 'abwerfen' || knockWith(state, seat) || leftOf(state.hands[seat]) === 0) return [];
+      return [{ id: 'klopfen', label: { de: 'Klopfen', en: 'Knock' }, tone: 'gold', why: { de: 'Dafür bleibt noch zu viel übrig', en: 'You still have too much left over for that' } }];
+    },
+
     apply(state, seat, actionId, ctx) {
       const [verb, card] = actionId.split(':');
       if (verb === 'nehmen') { takeTop(state, seat); return; }

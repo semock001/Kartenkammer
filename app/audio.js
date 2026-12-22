@@ -42,6 +42,8 @@ const SOUNDS = {
   win: () => { [0, 4, 7, 12, 7, 12, 16].forEach((n, i) => tone(N(n + 12), i * 0.1, 0.2, { type: 'triangle', vol: 0.2 })); },
   lose: () => { [7, 5, 3, 0].forEach((n, i) => tone(N(n), i * 0.14, 0.24, { type: 'triangle', vol: 0.18 })); },
   book: () => { hiss(0, 0.22, { freq: 700, q: 0.6, vol: 0.3 }); hiss(0.16, 0.16, { freq: 1500, q: 0.6, vol: 0.2 }); },
+  fail: () => { tone(233, 0, 0.12, { vol: 0.12, to: 208 }); tone(156, 0.14, 0.24, { vol: 0.13, to: 131 }); },   // zwei fallende Töne: „mööp“
+  foul: () => { [[7, 0, 0.17], [6, 0.2, 0.17], [5, 0.4, 0.17], [4, 0.6, 0.62]].forEach(([n, at, len], i) => { tone(N(n), at, len, { type: 'sawtooth', vol: 0.2, rise: 0.025, to: N(n - (i === 3 ? 1.4 : 0.3)) }); tone(N(n - 12), at, len, { type: 'triangle', vol: 0.16, rise: 0.025, to: N(n - 12 - (i === 3 ? 1.4 : 0.3)) }); }); },   // traurige Posaune
   error: () => tone(150, 0, 0.12, { vol: 0.08, to: 100 }),
   /* Bewegungen der Karten */
   draw: () => hiss(0, 0.13, { freq: 1300, to: 2700, q: 1, vol: 0.3, rise: 0.045 }),
@@ -69,11 +71,11 @@ const SOUNDS = {
   bust: () => { tone(620, 0, 0.42, { vol: 0.17, to: 80 }); tone(110, 0.42, 0.18, { type: 'sine', vol: 0.5, to: 48 }); hiss(0.42, 0.1, { freq: 420, vol: 0.35 }); },
   stake: () => { [0, 0.05, 0.085, 0.14].forEach((at, i) => { tone(2350 + i * 270, at, 0.045, { type: 'triangle', vol: 0.26 }); tone(4100 - i * 330, at, 0.03, { type: 'sine', vol: 0.16 }); hiss(at, 0.012, { freq: 5200, q: 1, vol: 0.4 }); }); },
 };
-const LOUD = new Set(['knock', 'slide', 'pass', 'bid', 'announce', 'double', 'redouble', 'pair', 'close', 'swap', 'last', 'done', 'fire', 'lie', 'truth', 'bust', 'stake', 'meld', 'sweep', 'take']);
+const LOUD = new Set(['knock', 'slide', 'pass', 'bid', 'announce', 'double', 'redouble', 'pair', 'close', 'swap', 'last', 'done', 'fire', 'lie', 'truth', 'bust', 'stake', 'meld', 'sweep', 'take', 'fail', 'foul']);
 /** Kennt die App diesen Ton? Pakete nennen ihn in ihren Ereignissen: { type: 'say', …, sound: 'knock' }. */
 export const hasSound = (name) => typeof name === 'string' && Object.hasOwn(SOUNDS, name);
 /** Alle Töne zum Anhören, in der Reihenfolge der Liste in den Einstellungen. */
-export const SOUND_LIST = ['knock', 'slide', 'pass', 'bid', 'announce', 'double', 'redouble', 'pair', 'close', 'swap', 'last', 'done', 'fire', 'lie', 'truth', 'bust', 'stake', 'card', 'draw', 'take', 'meld', 'home', 'sweep', 'undo', 'deal', 'flip', 'trick', 'big', 'bonus', 'turn', 'coin', 'win', 'lose'];
+export const SOUND_LIST = ['knock', 'slide', 'pass', 'bid', 'announce', 'double', 'redouble', 'pair', 'close', 'swap', 'last', 'done', 'fire', 'lie', 'truth', 'bust', 'stake', 'card', 'draw', 'take', 'meld', 'home', 'sweep', 'undo', 'deal', 'flip', 'trick', 'big', 'bonus', 'turn', 'coin', 'win', 'lose', 'fail', 'foul'];
 /** step hebt die Tonhöhe an, für hochzählende Punkte. */
 export function play(name, step) {
   if (!settings.sound || !ctx || ctx.state !== 'running' || document.hidden) return;
