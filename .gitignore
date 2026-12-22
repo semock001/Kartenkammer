@@ -3,3 +3,6 @@ server/data/
 *.log
 .DS_Store
 __pycache__/
+.env
+/pakete/
+*.db

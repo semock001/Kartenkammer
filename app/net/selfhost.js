@@ -25,7 +25,7 @@ export class SelfhostBackend extends Emitter {
       ws.onerror = () => { clearTimeout(timer); fail(Object.assign(new Error('offline'), { code: 'offline' })); };
     }).catch((e) => { this.#lost(ws); throw Object.assign(e, { code: 'offline' }); });
     ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch { return; } this.#receive(m); };
-    ws.onclose = () => this.#lost(ws);
+    ws.onclose = (e) => { if (e.code === 4000) this.wanted = false; this.#lost(ws); };   // 4000: zu viele offene Tabs, nicht neu verbinden
     const tokens = read('tokens', {});
     const w = await this.request('hello', { proto: 1, token: tokens[url], name: settings.name || 'Gast', country: settings.country || null, avatar: settings.avatar, lang: settings.lang });
     write('tokens', { ...read('tokens', {}), [url]: w.token });
@@ -56,7 +56,8 @@ export class SelfhostBackend extends Emitter {
     });
   }
   #receive(m) {
-    if (m.t === 'lobby') this.lobby = m.lobby;
+    if (m.t === 'lobby') { if (this.lobby?.id !== m.lobby.id || m.lobby.state === 'open') this.lastGame = null; this.lobby = m.lobby; }
+    if (m.t === 'game') this.lastGame = m;   // falls der Tisch noch lädt
     if (m.t === 'lobby.left') { this.lobby = null; this.emit('lobbyLeft', m); }
     if (m.t === 'profile') this.you = m.you;
     const w = m.rid != null && this.waiting.get(m.rid);

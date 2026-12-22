@@ -43,7 +43,7 @@ export async function openOnline(app, gameId) {
   };
   const off = b.on('lobbies', (m) => { list = m.list; if (box.isConnected) draw(); });
   const code = h('input.input', { placeholder: tr('Einladungscode', 'Invite code'), maxlength: '6', autocapitalize: 'characters', autocomplete: 'off', 'aria-label': tr('Einladungscode', 'Invite code'), style: { textTransform: 'uppercase' } });
-  s.body.append(playable.length > 1 ? chips([{ value: '', label: tr('Alle Spiele', 'All games') }, ...playable.map((g) => ({ value: g.id, label: tx(g.name) }))], filter, (v) => { filter = v; draw(); }, tr('Spiel', 'Game')) : h('span'), box, h('form.row', { onsubmit: (e) => { e.preventDefault(); if (code.value.trim()) enter(b.joinLobby({ code: code.value.trim().toUpperCase() })); } }, h('div.grow', code), h('button.btn', { type: 'submit' }, tr('Mit Code beitreten', 'Join with code'))));
+  s.body.append(playable.length > 1 ? chips([{ value: '', label: tr('Alle Spiele', 'All games') }, ...playable.map((g) => ({ value: g.id, label: tx(g.name) }))], filter, (v) => { filter = v; draw(); }, tr('Spiel', 'Game')) : h('span'), box, h('form.row', { style: { flexWrap: 'wrap' }, onsubmit: (e) => { e.preventDefault(); if (code.value.trim()) enter(b.joinLobby({ code: code.value.trim().toUpperCase() })); } }, h('div', { style: { flex: '1 1 190px' } }, code), h('button.btn', { type: 'submit' }, tr('Mit Code beitreten', 'Join with code'))));
   s.footer(btn(tr('Schnelles Spiel', 'Quick game'), () => enter(b.quick(filter || gameId || playable[0].id)), 'blue'), btn(tr('Tisch eröffnen', 'Open a table'), () => openCreate(app, filter, enter), 'gold')); draw(); b.watchLobbies();
 }
 

@@ -6,6 +6,8 @@ Welche Nachricht die Antwort ist: Bei `lobby.*`, `rematch` und `ready` die näch
 
 Vor `hello` nimmt der Server nichts anderes an. Derselbe Spieler darf mit bis zu vier Verbindungen (Tabs, Geräte) gleichzeitig angemeldet sein; alle bekommen dieselben Nachrichten.
 
+Schließt der Server die Verbindung, sagt der Code, warum: `1012` Neustart (neu verbinden), `4000` zu viele Verbindungen desselben Spielers (nicht von selbst neu verbinden, sonst verdrängen sich zwei Tabs endlos), `1008` zu viele oder fehlerhafte Nachrichten, `1009` Nachricht zu groß.
+
 Die App spricht den Server nur über `app/net/backend.js` an. Wer auf Firebase oder einen anderen Dienst wechseln will, ersetzt diese Datei (siehe `docs/FIREBASE.md`). Die Spiel-Logik (`core/runtime.js`) bleibt gleich.
 
 ## Anmelden

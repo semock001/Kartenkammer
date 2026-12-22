@@ -69,7 +69,8 @@ export class TableView {
   update(m) {
     const first = !this.view; const before = this.view;
     this.me = Math.max(0, m.seat); this.view = m.view; this.legal = m.legal || []; this.deadline = m.deadline || null; this.pending = false; this.selected = null; this.tipCard = null;
-    const v = this.view; const newRound = !before || before.table.round !== v.table.round;
+    const v = this.view; const newRound = !before || before.table.round !== v.table.round || (!!before.result && !v.result);
+    if (newRound && before?.table.over) { this.recorded = false; this.match = null; this.record = false; }   // Revanche am selben Tisch
     this.byCard = new Map(); for (const a of this.legal) if (a.card) { if (!this.byCard.has(a.card)) this.byCard.set(a.card, []); this.byCard.get(a.card).push(a); }
     this.myTurn = v.turns.includes(this.me) && this.legal.length > 0;
     if (newRound && !v.result) { this.verdict?.remove(); this.verdict = null; this.lastCount = null; }
@@ -173,11 +174,12 @@ export class TableView {
       const p = this.plates.get(s); if (p) { p.style.left = `${x}px`; p.style.top = `${y}px`; }
     }
     const handH = myGrid ? gridRows * ch * 1.07 + 10 : ch * 0.92 + 8;
-    const top = 4 + plateH + (myGrid ? gridRows * ch * 1.07 + 8 : wide ? 0 : ch * 0.42);
+    const low = wide && H < 430; const ts = myGrid ? 1.04 : low ? 0.8 : 1;   // Stichkarten im flachen Querformat kleiner
+    const top = 4 + plateH + (myGrid ? gridRows * ch * 1.07 + 8 : !wide ? ch * 0.42 : n === 4 || n > 4 ? ch * 0.4 : 0);
     const bottom = H - handH - dockH - 6;
     const cx = W / 2; const cy = Math.max(top + ch * 0.5, (top + bottom) / 2); this.center = { x: cx, y: cy }; this.handTop = H - handH;
     this.dock.style.bottom = `${handH + ch * (myGrid ? 0.02 : 0.2)}px`;
-    const spread = Math.min(1, Math.max(0.5, (bottom - top) / (ch * 1.75)));
+    const spread = Math.min(1, Math.max(0.42, (bottom - top) / (ch * ts * 1.75)));
 
     /* Zielplätze aller Karten */
     const want = new Map(); const put = (c, x, y, r, s, z, extra) => want.set(c.id, { c, x, y, r, s, z, ...extra });
@@ -190,7 +192,7 @@ export class TableView {
     });
     for (const z of v.zones) {
       if (z.kind === 'trick') {
-        z.cards.forEach((c, i) => { const r = c.by == null ? i : rel(c.by); const a = n === 2 ? [Math.PI / 2, -Math.PI / 2][r] : n === 3 ? [Math.PI / 2, Math.PI * 1.13, -Math.PI * 0.13][r] : Math.PI / 2 + (r / n) * Math.PI * 2; put(c, cx + Math.cos(a) * cw * (n === 2 ? 0 : 0.72) + (n === 2 ? (r ? 0.36 : -0.36) * cw : 0), cy + Math.sin(a) * ch * (n === 2 ? 0.1 : 0.34) * spread, [2, -6, -2, 6, 3, -3][r % 6], myGrid ? 1.04 : 1, 40 + i); });
+        z.cards.forEach((c, i) => { const r = c.by == null ? i : rel(c.by); const a = n === 2 ? [Math.PI / 2, -Math.PI / 2][r] : n === 3 ? [Math.PI / 2, Math.PI * 1.13, -Math.PI * 0.13][r] : Math.PI / 2 + (r / n) * Math.PI * 2; put(c, cx + Math.cos(a) * cw * ts * (n === 2 ? 0 : 0.72) + (n === 2 ? (r ? 0.36 : -0.36) * cw : 0), cy + Math.sin(a) * ch * ts * (n === 2 ? 0.1 : 0.34) * spread, [2, -6, -2, 6, 3, -3][r % 6], ts, 40 + i); });
         continue;
       }
       if (z.owner == null) continue;
@@ -387,15 +389,15 @@ export class TableView {
     play(won ? 'win' : 'lose'); if (won) theme('sieg');
     const local = this.session.kind === 'local';
     if (over) {
-      const max = Math.max(...t.totals); const champion = t.totals[this.me] === max; const others = t.totals.filter((_, i) => i !== this.me); const gain = Math.round(t.totals[this.me] - others.reduce((a, b) => a + b, 0) / Math.max(1, others.length));
-      if (t.rounds > 1) body.prepend(h('p', { style: { textAlign: 'center', fontSize: '24px' } }, champion ? tr('Du gewinnst die Partie!', 'You win the game!') : tr(`${this.seat(t.totals.indexOf(max)).name} gewinnt die Partie.`, `${this.seat(t.totals.indexOf(max)).name} wins the game.`)));
+      const max = Math.max(...t.totals); const tie = t.totals.filter((x) => x === max).length > 1; const champion = t.totals[this.me] === max; const others = t.totals.filter((_, i) => i !== this.me); const gain = Math.round(t.totals[this.me] - others.reduce((a, b) => a + b, 0) / Math.max(1, others.length));
+      if (t.rounds > 1) body.prepend(h('p', { style: { textAlign: 'center', fontSize: '24px' } }, tie && champion ? tr('Gleichstand an der Spitze!', 'A tie at the top!') : champion ? tr('Du gewinnst die Partie!', 'You win the game!') : tr(`${this.seat(t.totals.indexOf(max)).name} gewinnt die Partie.`, `${this.seat(t.totals.indexOf(max)).name} wins the game.`)));
       body.append(this.totals());
       if (!this.recorded) {
         this.recorded = true; const paid = Math.max(gain, -purse.get()); this.paid = paid; purse.add(paid);
         if (local) { const old = stats.get(this.game.id).best; stats.record(this.game.id, { points: t.totals[this.me], won: champion, rounds: t.rounds, level: Math.max(...this.session.seats.map((s) => s.level || 0)) }); this.record = old != null && t.totals[this.me] > old; }
       }
       const pay = this.paid; const pile = packs.coinsFor(Math.abs(pay)).flatMap((c) => Array.from({ length: Math.min(c.n, 6) }, () => c.url)).slice(0, 12);
-      body.append(h('div.payout', h('span.pile', pile.map((u, i) => h('img', { src: u, alt: '', style: { animationDelay: `${i * 60}ms` } }))), h('span', pay >= 0 ? tr(`Du bekommst ${num(pay)} ${currency()}`, `You collect ${num(pay)} ${currency()}`) : tr(`Du zahlst ${num(-pay)} ${currency()}`, `You pay ${num(-pay)} ${currency()}`)))); if (pile.length) play('coin');
+      if (pay) body.append(h('div.payout', h('span.pile', pile.map((u, i) => h('img', { src: u, alt: '', style: { animationDelay: `${i * 60}ms` } }))), h('span', pay >= 0 ? tr(`Du bekommst ${num(pay)} ${currency()}`, `You collect ${num(pay)} ${currency()}`) : tr(`Du zahlst ${num(-pay)} ${currency()}`, `You pay ${num(-pay)} ${currency()}`)))); if (pile.length) play('coin');
       if (this.record) body.append(h('p', { style: { textAlign: 'center', color: 'var(--mint)' } }, tr('Dein neuer Rekord!', 'Your new record!')));
       const rate = this.match?.rating?.find((x) => x.seat === this.me); if (rate) body.append(h('p', { style: { textAlign: 'center' } }, tr(`Wertung ${rate.before} auf ${rate.after} (${signed(rate.after - rate.before)})`, `Rating ${rate.before} to ${rate.after} (${signed(rate.after - rate.before)})`)));
       this.later(() => { const w = t.totals.indexOf(max); if (w !== this.me) this.quip('win', w, 1); else this.quip('lose', null, 1); }, 500);
@@ -405,7 +407,7 @@ export class TableView {
       const b = btn(tr('Nächste Runde', 'Next round'), () => { b.disabled = true; if (!local) b.textContent = tr('Warte auf die anderen …', 'Waiting for the others …'); this.session.next(); }, 'gold big'); foot.append(b); b.focus({ preventScroll: true });
     }
   }
-  lobbyChanged() { if (this.view) { this.drawPlates(); this.layout(); } if (this.session.lobby.state === 'open') this.app.toLobby(this.session); }
+  lobbyChanged() { if (this.view) { this.drawPlates(); this.layout(); } if (this.session.lobby.state === 'open' && !this.asked && this.view?.table.over) { this.asked = true; toast(tr('Revanche gewünscht! Tippe auf „Revanche“, um dabei zu sein.', 'Rematch wanted! Tap “Rematch” to join in.')); } if (this.session.lobby.state === 'playing') this.asked = false; }
 
   /* ------------------------------------------------------------ Chat */
   toggleChat() { if (this.chat) { this.chat.remove(); this.chat = null; return; } this.unread = 0; this.chatBadge.hidden = true; this.chat = chatPanel(this.session, this.app.chatLog, this.muted, () => this.toggleChat()); this.el.append(this.chat); }

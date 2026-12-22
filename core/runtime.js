@@ -162,7 +162,8 @@ export class Table {
     this.state = null;
     this.result = null;
     this.moves = 0;
-    this._startRound();
+    const opening = this._startRound();
+    Object.defineProperty(this, 'opening', { value: opening, enumerable: false });   // Ereignisse der ersten Runde
   }
 
   static restore(snapshot, { game, manifest }) {

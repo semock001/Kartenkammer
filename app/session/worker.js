@@ -32,7 +32,7 @@ const handlers = {
   },
   new(m) {
     const table = new rt.Table({ game, manifest, players: m.seats.length, options: m.options, rounds: m.rounds, seed: m.seed });
-    begin(table, m.seats, m.pace, [{ type: 'deal' }]);
+    begin(table, m.seats, m.pace, table.opening);
   },
   restore(m) { begin(rt.Table.restore(m.snapshot, { game, manifest }), m.seats, m.pace, []); },
   act(m) { try { runner.act(me, m.action); } catch (e) { if (e instanceof rt.RuleError) send({ t: 'reject', reason: e.message }); else throw e; } },

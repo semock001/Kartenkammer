@@ -1,0 +1,5 @@
+# Reverse Proxy mit automatischem HTTPS-Zertifikat. KK_DOMAIN kommt aus .env.
+{$KK_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy kartenkammer:8787
+}

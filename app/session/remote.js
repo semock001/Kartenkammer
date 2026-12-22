@@ -8,7 +8,7 @@ export class RemoteSession extends Emitter {
     this.kind = 'remote'; this.backend = backend; this.lobby = lobby; this.gameId = lobby.game;
     this.pack = packs.game(lobby.game) || { id: lobby.game, manifest: backend.games.find((g) => g.id === lobby.game), imported: false };
     this.can = { hint: false, chat: true, pause: false };
-    this.seq = 0; this.last = null; this.match = null;
+    this.seq = backend.lastGame?.seq || 0; this.last = backend.lastGame || null; this.match = null;
     this.#seats();
     this.off = [
       backend.on('game', (m) => { this.seq = m.seq; this.last = m; this.emit('game', m); }),

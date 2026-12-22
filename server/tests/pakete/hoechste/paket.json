@@ -1,0 +1,20 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "hoechste",
+  "version": "1.0.0",
+  "name": "Höchste Karte (Testspiel)",
+  "license": "CC0-1.0",
+  "entry": "game.js",
+  "players": { "min": 1, "max": 5 },
+  "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["7", "8", "9", "T", "J", "Q", "K", "A"] },
+  "difficulty": 1,
+  "summary": "Drei Karten, drei Stiche, die höchste gewinnt.",
+  "rules": { "de": "regeln.de.md" },
+  "rounds": { "default": 2, "choices": [1, 2, 4] },
+  "options": [
+    { "id": "kaputt", "type": "toggle", "default": false, "label": "Wirft beim ersten Stich einen Fehler" },
+    { "id": "tausch", "type": "toggle", "default": false, "label": "Vorher bestätigen alle gleichzeitig" }
+  ],
+  "phrases": [{ "id": "hoch", "text": "Hoch hinaus!" }]
+}
