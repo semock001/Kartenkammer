@@ -1281,6 +1281,7 @@
    "license": "AGPL-3.0-only",
    "entry": "game.js",
    "ai": "ai.js",
+   "lessons": "lektionen.json",
    "players": {
     "min": 3,
     "max": 5,
@@ -1830,6 +1831,7 @@
    "license": "AGPL-3.0-only",
    "entry": "game.js",
    "ai": "ai.js",
+   "lessons": "lektionen.json",
    "players": [
     2
    ],
@@ -2240,6 +2242,474 @@
      "help": {
       "de": "Vor dem Geben wird geprüft, ob es einen Weg zum Gewinn gibt.",
       "en": "Before dealing, the game checks that there is a way to win."
+     }
+    }
+   ]
+  }
+ },
+ {
+  "path": "packs/games/quartett/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "quartett",
+   "version": "1.0.0",
+   "name": {
+    "de": "Quartett",
+    "en": "Quartets"
+   },
+   "author": "semock001",
+   "license": "AGPL-3.0-only",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "lessons": "lektionen.json",
+   "players": {
+    "min": 2,
+    "max": 5,
+    "usual": 3
+   },
+   "deck": {
+    "suits": [
+     "C",
+     "S",
+     "H",
+     "D"
+    ],
+    "ranks": [
+     "7",
+     "8",
+     "9",
+     "T",
+     "J",
+     "Q",
+     "K",
+     "A"
+    ],
+    "copies": 1,
+    "jokers": 0
+   },
+   "cards": {
+    "only": "quartett-monster"
+   },
+   "difficulty": 1,
+   "minutes": 5,
+   "category": "familie",
+   "summary": {
+    "de": "Frag nach dem richtigen Monster und merk dir, wer wonach gefragt hat.",
+    "en": "Ask for the right monster and remember who asked for what."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "rounds": {
+    "default": 1,
+    "choices": [
+     1,
+     2,
+     3,
+     5
+    ]
+   },
+   "unit": {
+    "de": "Punkte",
+    "en": "points"
+   },
+   "foul": {
+    "text": {
+     "de": "Fragst du nach einer Gruppe, von der du keine Karte hast, ist dein Zug vorbei. Beim Trumpf-Quartett gilt das für einen gesperrten Wert.",
+     "en": "If you ask for a group of which you hold no card, your turn is over. In Top Values the same goes for a blocked value."
+    }
+   },
+   "options": [
+    {
+     "id": "art",
+     "type": "choice",
+     "default": "sammeln",
+     "group": {
+      "de": "Spielart",
+      "en": "Game"
+     },
+     "label": {
+      "de": "Was wird gespielt?",
+      "en": "Which game?"
+     },
+     "help": {
+      "de": "Beim Sammeln fragt ihr einander nach Karten. Beim Trumpf-Quartett vergleicht ihr die Werte der obersten Karte.",
+      "en": "When collecting you ask each other for cards. In Top Values you compare the values of your top cards."
+     },
+     "choices": [
+      {
+       "value": "sammeln",
+       "label": {
+        "de": "Quartette sammeln",
+        "en": "Collecting"
+       }
+      },
+      {
+       "value": "trumpf",
+       "label": {
+        "de": "Trumpf-Quartett",
+        "en": "Top Values"
+       }
+      }
+     ]
+    },
+    {
+     "id": "karten",
+     "type": "choice",
+     "default": 32,
+     "group": {
+      "de": "Spielart",
+      "en": "Game"
+     },
+     "label": {
+      "de": "Karten im Spiel",
+      "en": "Cards in play"
+     },
+     "help": {
+      "de": "Mit 24 Karten bleiben die Gruppen G und H in der Schachtel. Das geht schneller.",
+      "en": "With 24 cards the groups G and H stay in the box. That makes for a shorter game."
+     },
+     "choices": [
+      {
+       "value": 32,
+       "label": {
+        "de": "32 (A bis H)",
+        "en": "32 (A to H)"
+       }
+      },
+      {
+       "value": 24,
+       "label": {
+        "de": "24 (A bis F)",
+        "en": "24 (A to F)"
+       }
+      }
+     ]
+    },
+    {
+     "id": "frage",
+     "type": "choice",
+     "default": "karte",
+     "needs": {
+      "art": "sammeln"
+     },
+     "group": {
+      "de": "Quartette sammeln",
+      "en": "Collecting"
+     },
+     "label": {
+      "de": "Gefragt wird nach",
+      "en": "You ask for"
+     },
+     "help": {
+      "de": "Bei einer ganzen Gruppe bekommst du alle Karten, die die andere Person davon hat. Das ist leichter.",
+      "en": "If you ask for a whole group you get every card of it that the other player holds. That is easier."
+     },
+     "choices": [
+      {
+       "value": "karte",
+       "label": {
+        "de": "einer bestimmten Karte",
+        "en": "one particular card"
+       }
+      },
+      {
+       "value": "gruppe",
+       "label": {
+        "de": "einer ganzen Gruppe",
+        "en": "a whole group"
+       }
+      }
+     ]
+    },
+    {
+     "id": "weiter",
+     "type": "toggle",
+     "default": true,
+     "needs": {
+      "art": "sammeln"
+     },
+     "group": {
+      "de": "Quartette sammeln",
+      "en": "Collecting"
+     },
+     "label": {
+      "de": "Nach einem Treffer weiterfragen",
+      "en": "Ask again after a hit"
+     },
+     "help": {
+      "de": "Sonst ist nach jeder Frage jemand anderes dran.",
+      "en": "Otherwise somebody else is up after every question."
+     }
+    },
+    {
+     "id": "danach",
+     "type": "choice",
+     "default": "gefragt",
+     "needs": {
+      "art": "sammeln"
+     },
+     "group": {
+      "de": "Quartette sammeln",
+      "en": "Collecting"
+     },
+     "label": {
+      "de": "Nach einem Nein fragt",
+      "en": "After a no, the next to ask is"
+     },
+     "help": {
+      "de": "Ist die gefragte Person dran, musst du dir gut überlegen, wen du fragst.",
+      "en": "If it is the player you asked, choose carefully who that is."
+     },
+     "choices": [
+      {
+       "value": "gefragt",
+       "label": {
+        "de": "wer gefragt wurde",
+        "en": "the player you asked"
+       }
+      },
+      {
+       "value": "reihum",
+       "label": {
+        "de": "wer links sitzt",
+        "en": "the player on the left"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ansagen",
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "art": "sammeln"
+     },
+     "group": {
+      "de": "Quartette sammeln",
+      "en": "Collecting"
+     },
+     "label": {
+      "de": "Quartette selbst ansagen",
+      "en": "Announce your quartets"
+     },
+     "help": {
+      "de": "Hast du vier Karten zusammen, musst du es sagen, bevor du weiterfragst. Vergisst du es, ist dein Zug vorbei.",
+      "en": "Once you hold all four cards you must say so before you ask again. If you forget, your turn is over."
+     }
+    },
+    {
+     "id": "stapel",
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "art": "sammeln"
+     },
+     "group": {
+      "de": "Quartette sammeln",
+      "en": "Collecting"
+     },
+     "label": {
+      "de": "Mit Nachziehstapel",
+      "en": "With a stock"
+     },
+     "help": {
+      "de": "Ein Teil der Karten bleibt verdeckt liegen. Wer ein Nein hört, zieht eine davon. Zu zweit ist das immer so.",
+      "en": "Some cards stay face down. Whoever hears a no draws one of them. With two players this always applies."
+     }
+    },
+    {
+     "id": "gleich",
+     "type": "choice",
+     "default": "haufen",
+     "needs": {
+      "art": "trumpf"
+     },
+     "group": {
+      "de": "Trumpf-Quartett",
+      "en": "Top Values"
+     },
+     "label": {
+      "de": "Bei Gleichstand",
+      "en": "If there is a tie"
+     },
+     "help": {
+      "de": "Die Karten bleiben als Haufen liegen. Um ihn spielen im nächsten Stich alle oder nur die Beteiligten.",
+      "en": "The cards stay on the table as a pile. Either everyone plays for it in the next trick, or only those who tied."
+     },
+     "choices": [
+      {
+       "value": "haufen",
+       "label": {
+        "de": "spielen alle weiter",
+        "en": "everyone plays on"
+       }
+      },
+      {
+       "value": "stechen",
+       "label": {
+        "de": "stechen nur die Gleichen",
+        "en": "only those tied play off"
+       }
+      },
+      {
+       "value": "ansager",
+       "label": {
+        "de": "gewinnt, wer angesagt hat",
+        "en": "the caller wins"
+       }
+      }
+     ]
+    },
+    {
+     "id": "schluss",
+     "type": "choice",
+     "default": 25,
+     "needs": {
+      "art": "trumpf"
+     },
+     "group": {
+      "de": "Trumpf-Quartett",
+      "en": "Top Values"
+     },
+     "label": {
+      "de": "Schluss nach",
+      "en": "The round ends after"
+     },
+     "help": {
+      "de": "Dann gewinnt, wer die meisten Karten hat. Hat jemand vorher alle, ist gleich Schluss.",
+      "en": "Whoever has the most cards then wins. If somebody gets them all, it ends at once."
+     },
+     "choices": [
+      {
+       "value": 15,
+       "label": {
+        "de": "15 Stichen",
+        "en": "15 tricks"
+       }
+      },
+      {
+       "value": 25,
+       "label": {
+        "de": "25 Stichen",
+        "en": "25 tricks"
+       }
+      },
+      {
+       "value": 50,
+       "label": {
+        "de": "50 Stichen",
+        "en": "50 tricks"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ansage",
+     "type": "choice",
+     "default": "gewinner",
+     "needs": {
+      "art": "trumpf"
+     },
+     "group": {
+      "de": "Trumpf-Quartett",
+      "en": "Top Values"
+     },
+     "label": {
+      "de": "Den nächsten Wert nennt",
+      "en": "The next value is named by"
+     },
+     "help": {
+      "de": "Reihum kommt jeder gleich oft dran, das ist gerechter.",
+      "en": "Taking turns is fairer, since everyone gets to choose equally often."
+     },
+     "choices": [
+      {
+       "value": "gewinner",
+       "label": {
+        "de": "wer den Stich gewinnt",
+        "en": "whoever wins the trick"
+       }
+      },
+      {
+       "value": "reihum",
+       "label": {
+        "de": "einer nach dem anderen",
+        "en": "everyone in turn"
+       }
+      }
+     ]
+    },
+    {
+     "id": "mief",
+     "type": "toggle",
+     "default": true,
+     "needs": {
+      "art": "trumpf"
+     },
+     "group": {
+      "de": "Trumpf-Quartett",
+      "en": "Top Values"
+     },
+     "label": {
+      "de": "Beim Mief gewinnt der kleinste Wert",
+      "en": "For stink the lowest value wins"
+     },
+     "help": {
+      "de": "Sonst gewinnt überall der höchste Wert, auch beim Mief.",
+      "en": "Otherwise the highest value always wins, even for stink."
+     }
+    },
+    {
+     "id": "wechsel",
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "art": "trumpf"
+     },
+     "group": {
+      "de": "Trumpf-Quartett",
+      "en": "Top Values"
+     },
+     "label": {
+      "de": "Nie zweimal derselbe Wert",
+      "en": "Never the same value twice"
+     },
+     "help": {
+      "de": "Der Wert vom letzten Stich ist für die nächste Ansage gesperrt.",
+      "en": "The value used in the last trick is blocked for the next one."
+     }
+    }
+   ],
+   "phrases": [
+    {
+     "id": "gemerkt",
+     "text": {
+      "de": "Das hab ich mir gemerkt!",
+      "en": "I’ll remember that!"
+     }
+    },
+    {
+     "id": "gern",
+     "text": {
+      "de": "Das hättest du wohl gern!",
+      "en": "You’d like that, wouldn’t you!"
+     }
+    },
+    {
+     "id": "monster",
+     "text": {
+      "de": "Pass auf, meins beißt!",
+      "en": "Careful, mine bites!"
+     }
+    },
+    {
+     "id": "mief",
+     "text": {
+      "de": "Hier mieft doch was.",
+      "en": "Something stinks here."
      }
     }
    ]
@@ -2915,6 +3385,7 @@
    "license": "AGPL-3.0-only",
    "entry": "game.js",
    "ai": "ai.js",
+   "lessons": "lektionen.json",
    "players": [
     4
    ],
@@ -3119,6 +3590,7 @@
    "license": "AGPL-3.0-only",
    "entry": "game.js",
    "ai": "ai.js",
+   "lessons": "lektionen.json",
    "players": [
     2
    ],
@@ -3381,6 +3853,7 @@
    "license": "AGPL-3.0-only",
    "entry": "game.js",
    "ai": "ai.js",
+   "lessons": "lektionen.json",
    "players": [
     2
    ],
@@ -4745,6 +5218,197 @@
      "X1",
      "X2"
     ]
+   }
+  }
+ },
+ {
+  "path": "packs/cards/quartett-monster/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "cards",
+   "id": "quartett-monster",
+   "version": "1.0.0",
+   "name": {
+    "de": "Kammermonster",
+    "en": "Chamber monsters"
+   },
+   "author": "semock001",
+   "license": "CC0-1.0",
+   "for": "quartett",
+   "size": {
+    "w": 60,
+    "h": 84
+   },
+   "pixelated": true,
+   "large": true,
+   "back": "back.png",
+   "sheet": {
+    "image": "karten.png",
+    "columns": 8,
+    "order": [
+     "C7",
+     "S7",
+     "H7",
+     "D7",
+     "C8",
+     "S8",
+     "H8",
+     "D8",
+     "C9",
+     "S9",
+     "H9",
+     "D9",
+     "CT",
+     "ST",
+     "HT",
+     "DT",
+     "CJ",
+     "SJ",
+     "HJ",
+     "DJ",
+     "CQ",
+     "SQ",
+     "HQ",
+     "DQ",
+     "CK",
+     "SK",
+     "HK",
+     "DK",
+     "CA",
+     "SA",
+     "HA",
+     "DA"
+    ]
+   },
+   "titles": {
+    "C7": {
+     "de": "A1 Mottrich",
+     "en": "A1 Mottrich"
+    },
+    "S7": {
+     "de": "A2 Gurkuline",
+     "en": "A2 Gurkuline"
+    },
+    "H7": {
+     "de": "A3 Klimper",
+     "en": "A3 Klimper"
+    },
+    "D7": {
+     "de": "A4 Knollbert",
+     "en": "A4 Knollbert"
+    },
+    "C8": {
+     "de": "B1 Modderik",
+     "en": "B1 Modderik"
+    },
+    "S8": {
+     "de": "B2 Blubbine",
+     "en": "B2 Blubbine"
+    },
+    "H8": {
+     "de": "B3 Quabbo",
+     "en": "B3 Quabbo"
+    },
+    "D8": {
+     "de": "B4 Lulatsch",
+     "en": "B4 Lulatsch"
+    },
+    "C9": {
+     "de": "C1 Schmökrat",
+     "en": "C1 Schmökrat"
+    },
+    "S9": {
+     "de": "C2 Tintula",
+     "en": "C2 Tintula"
+    },
+    "H9": {
+     "de": "C3 Leselotte",
+     "en": "C3 Leselotte"
+    },
+    "D9": {
+     "de": "C4 Foliantus",
+     "en": "C4 Foliantus"
+    },
+    "CT": {
+     "de": "D1 Pladder",
+     "en": "D1 Pladder"
+    },
+    "ST": {
+     "de": "D2 Blitzine",
+     "en": "D2 Blitzine"
+    },
+    "HT": {
+     "de": "D3 Bibberich",
+     "en": "D3 Bibberich"
+    },
+    "DT": {
+     "de": "D4 Pustolin",
+     "en": "D4 Pustolin"
+    },
+    "CJ": {
+     "de": "E1 Brodulf",
+     "en": "E1 Brodulf"
+    },
+    "SJ": {
+     "de": "E2 Toastav",
+     "en": "E2 Toastav"
+    },
+    "HJ": {
+     "de": "E3 Zwiebella",
+     "en": "E3 Zwiebella"
+    },
+    "DJ": {
+     "de": "E4 Teekla",
+     "en": "E4 Teekla"
+    },
+    "CQ": {
+     "de": "F1 Gerölf",
+     "en": "F1 Gerölf"
+    },
+    "SQ": {
+     "de": "F2 Glitzberta",
+     "en": "F2 Glitzberta"
+    },
+    "HQ": {
+     "de": "F3 Lavinia",
+     "en": "F3 Lavinia"
+    },
+    "DQ": {
+     "de": "F4 Kieselinde",
+     "en": "F4 Kieselinde"
+    },
+    "CK": {
+     "de": "G1 Mondolin",
+     "en": "G1 Mondolin"
+    },
+    "SK": {
+     "de": "G2 Ringolf",
+     "en": "G2 Ringolf"
+    },
+    "HK": {
+     "de": "G3 Kometa",
+     "en": "G3 Kometa"
+    },
+    "DK": {
+     "de": "G4 Antenno",
+     "en": "G4 Antenno"
+    },
+    "CA": {
+     "de": "H1 Zotteline",
+     "en": "H1 Zotteline"
+    },
+    "SA": {
+     "de": "H2 Wuschka",
+     "en": "H2 Wuschka"
+    },
+    "HA": {
+     "de": "H3 Sockrates",
+     "en": "H3 Sockrates"
+    },
+    "DA": {
+     "de": "H4 Knuddolf",
+     "en": "H4 Knuddolf"
+    }
    }
   }
  },

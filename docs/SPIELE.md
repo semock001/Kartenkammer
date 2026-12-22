@@ -17,7 +17,7 @@ Die Tage sind Schätzungen in Personentagen für jemanden, der das Paketformat u
 | L | 7 bis 12 |
 | XL | ab 13 |
 
-Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 20 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 30 sind zusammen auf 174 Personentage geschätzt.
+Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 21 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 29 sind zusammen auf 171 Personentage geschätzt.
 
 ## Übersicht
 
@@ -39,7 +39,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 14 | [Spider](#spider) ★ | 104 | 1 | 3 | S | 3 |
 | 15 | [Bridge](#bridge) | 52 | 4 | 5 | XL | 20 |
 | 16 | [Jass (Schieber)](#jass) | 36 | 4 | 4 | L | 9 |
-| 17 | [Quartett](#quartett) | 32 | 3–5 | 1 | S | 3 |
+| 17 | [Quartett](#quartett) ★ | 32 | 2–5 | 1 | S | 3 |
 | 18 | [Schnapsen](#schnapsen) ★ | 20 | 2 | 3 | M | 5 |
 | 19 | [Lügen](#luegen) ★ | 52 | 3–8 | 1 | S | 3 |
 | 20 | [Sechsundsechzig](#sechsundsechzig) ★ | 24 | 2 | 2 | S | 2 |
@@ -87,9 +87,9 @@ Empfohlen nach Nutzen und Aufwand: zuerst, was viele kennen und wenig kostet, da
 7. **Baccarat** (S, 2 Tage): Schnell gebaut: Tisch, Einsätze und Karten zählen kommen von Blackjack.
 8. **Schwarzer Peter** (S, 2 Tage): Das erste Buch für Kinder: ohne Vorwissen, schnell gebaut, auch zu zweit mit den Großeltern.
 9. **Oh Hell** (S, 3 Tage): Jeder sagt an, wie viele Stiche er holt, und jede Runde wird kürzer. Kommt nach Spades fast von selbst.
-10. **Quartett** (S, 3 Tage): Das zweite Buch für Kinder. Fragen und Sammeln ist schnell erklärt, neu ist das Fragen selbst.
+10. **Go Fish** (S, 2 Tage): Das zweite Buch für Kinder. Fragen, Nachziehstapel und Merkzettel gibt es seit Quartett, es fehlt fast nur noch das eigene Buch.
 
-Zusammen sind das etwa 53 Personentage.
+Zusammen sind das etwa 52 Personentage.
 
 ## Fehlende Bausteine
 
@@ -392,17 +392,19 @@ Das Schweizer Nationalspiel: Trumpf wählen oder zum Partner schieben.
 <a id="quartett"></a>
 ### 17. Quartett
 
-Frag nach der richtigen Karte und merk dir, wer wonach gefragt hat.
+Frag nach dem richtigen Monster und merk dir, wer wonach gefragt hat.
 
+- **Stand:** spielbar
 - **Art:** Familienspiel
 - **Englisch:** Quartets
+- **Auch bekannt als oder nah verwandt:** Trumpf-Quartett, Happy Families
 - **Karten:** 32
-- **Blatt:** 32 Blatt, je vier Karten mit gleichem Wert
-- **Spieler:** 3–5, etwa 15 Minuten, Schwierigkeit 1 von 5
+- **Blatt:** 32 eigene Karten: acht Gruppen mit je vier Monstern
+- **Spieler:** 2–5, etwa 5 Minuten, Schwierigkeit 1 von 5
 - **Aufwand:** S, 3 Tage
   - Regeln: Kurz und eindeutig.
   - KI: Mittel: Der Kopf muss sich gestellte Fragen merken. Auf leichter Stufe darf er vergessen, das wirkt menschlich.
-  - Oberfläche: Auswahl in zwei Schritten: erst Person, dann Karte. Die Frage erscheint als Sprechblase.
+  - Oberfläche: Auswahl in drei Schritten: Gruppe, Karte, Person. Die Frage erscheint als Sprechblase. Dazu ein eigenes Blatt mit 32 Monstern.
   - Fehlende Bausteine: keine
 
 <a id="schnapsen"></a>

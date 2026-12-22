@@ -2,7 +2,7 @@
 
 # Hausregeln
 
-Alle Hausregeln, die wir für unsere 20 Spiele kennen und die sich als Einstellung einbauen lassen. 121 von 249 gibt es schon, sie sind mit ✔ markiert. Die übrigen 128 sind Vorschläge.
+Alle Hausregeln, die wir für unsere 21 Spiele kennen und die sich als Einstellung einbauen lassen. 133 von 270 gibt es schon, sie sind mit ✔ markiert. Die übrigen 137 sind Vorschläge.
 
 Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die Nummern bleiben gleich, neue Regeln kommen immer unten dazu.
 
@@ -36,6 +36,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Hearts](#hearts) | 9 | 7 | 4 |
 | [Siebzehn und Vier](#siebzehn-und-vier) | 4 | 8 | 6 |
 | [Pyramide](#pyramide) | 2 | 4 | 0 |
+| [Quartett](#quartett) | 12 | 9 | 4 |
 
 ## Womit wir anfangen würden
 
@@ -419,6 +420,33 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 4 | Eine freie Zelle | Eine Karte darf zwischendurch parken. | öfter | offen, mittel |
 | 5 | Zwei offene Karten am Stapel | Auch die nächste Karte des Stapels ist spielbar. | öfter | offen, mittel |
 | 6 | Alles muss weg | Gewonnen hast du erst, wenn auch der Stapel leer ist. | selten | offen, mittel |
+
+<a id="quartett"></a>
+## Quartett
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Was wird gespielt? | Quartette sammeln oder Trumpf-Quartett mit Werten. | häufig | ✔ einstellbar, Vorgabe: Quartette sammeln |
+| 2 | Karten im Spiel | 32 oder für eine kürzere Runde 24 Karten. | öfter | ✔ einstellbar, Vorgabe: 32 (A bis H) |
+| 3 | Gefragt wird nach | Nach einer bestimmten Karte oder nur nach der Gruppe. Dann gibt es alles, was die Person davon hat. | häufig | ✔ einstellbar, Vorgabe: einer bestimmten Karte |
+| 4 | Nach einem Treffer weiterfragen | Sonst ist nach jeder Frage jemand anderes dran. | häufig | ✔ einstellbar, Vorgabe: an |
+| 5 | Nach einem Nein fragt | Wer gefragt wurde oder wer links sitzt. | häufig | ✔ einstellbar, Vorgabe: wer gefragt wurde |
+| 6 | Quartette selbst ansagen | Wer es vor der nächsten Frage vergisst, ist den Zug los. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 7 | Mit Nachziehstapel | Nicht alle Karten werden verteilt, nach einem Nein wird gezogen. Zu zweit immer. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 8 | Nach jeder Gruppe fragen | Man darf auch nach Gruppen fragen, von denen man selbst nichts hat. | öfter | offen, mittel |
+| 9 | Glück beim Ziehen | Zieht man vom Stapel genau die gefragte Karte, darf man weiterfragen. | öfter | offen, klein |
+| 10 | Nur eine Karte je Gruppe | Wird nach der Gruppe gefragt, sucht die gefragte Person eine einzige Karte aus. | öfter | offen, mittel |
+| 11 | Bitte und danke | Wer beim Fragen das Zauberwort vergisst, bekommt die Karte nicht. | öfter | offen, mittel |
+| 12 | Karte blind ziehen | Für kleine Kinder: Statt zu fragen, zieht man reihum eine verdeckte Karte. | öfter | offen, mittel |
+| 13 | Bei Gleichstand | Trumpf: Alle spielen um den Haufen, nur die Gleichen stechen, oder der Ansager gewinnt. | häufig | ✔ einstellbar, Vorgabe: spielen alle weiter |
+| 14 | Schluss nach | Trumpf: 15, 25 oder 50 Stiche. | öfter | ✔ einstellbar, Vorgabe: 25 Stichen |
+| 15 | Den nächsten Wert nennt | Trumpf: Wer den Stich gewinnt oder einer nach dem anderen. | öfter | ✔ einstellbar, Vorgabe: wer den Stich gewinnt |
+| 16 | Beim Mief gewinnt der kleinste Wert | Trumpf: Ein Wert, bei dem weniger mehr ist. | öfter | ✔ einstellbar, Vorgabe: an |
+| 17 | Nie zweimal derselbe Wert | Trumpf: Der Wert vom letzten Stich ist gesperrt. | selten | ✔ einstellbar, Vorgabe: aus |
+| 18 | Ein Monster schlägt alle | Trumpf: Eine Karte gewinnt immer, nur nicht gegen die Karten mit der Nummer 1. | öfter | offen, klein |
+| 19 | Der Verlierer sagt an | Trumpf: Den nächsten Wert nennt, wer den kleinsten hatte. | selten | offen, klein |
+| 20 | Zwei Werte auf einmal | Trumpf: Man nennt zwei Werte und muss in beiden vorn liegen. | selten | offen, mittel |
+| 21 | Bis einer alle Karten hat | Trumpf: Ohne Obergrenze. Das kann sehr lange dauern. | häufig | offen, klein |
 
 ## Woher die Regeln kommen
 
