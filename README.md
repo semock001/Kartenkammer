@@ -6,6 +6,8 @@ Klassische Kartenspiele im Bücherregal. Zieh ein Buch heraus, lies die Regeln u
 
 **Spielbar:** Skat, Doppelkopf, Schafkopf, Bauernskat, Schnapsen, Sechsundsechzig, Hearts, Rommé, Gin Rommé, Canasta, Schwimmen, Mau-Mau, Präsident, Lügen, Siebzehn und Vier, Blackjack, Solitär, Spider, FreeCell, Pyramide. Im Regal stehen 50 Bücher, die übrigen warten noch auf ihre Regeln.
 
+**Zum Lernen:** Tutorials mit festen Karten für Skat, Doppelkopf, Rommé und Schwimmen, dazu ein Tipp-Knopf. **Zum Streiten:** über 120 einstellbare Hausregeln. **Für Könner:** Spielhilfe aus, oder „Foul“, dann haben falsche Karten Folgen.
+
 ## Ausprobieren
 
 Ohne Installation, gegen Computergegner: **https://semock001.github.io/Kartenkammer/**
@@ -42,7 +44,7 @@ Kartensets und Münzen brauchen nur Bilder. Ein Spiel ist eine einzige JavaScrip
 | `catalog/` | die 50 Spiele im Regal, fertige Chatsätze |
 | `examples/` | Beispielpakete |
 | `tools/` | Prüfwerkzeug, Paketindex, Grafik-Skripte |
-| `docs/` | [Konzept](docs/KONZEPT.md), [alle 50 Spiele mit Aufwand](docs/SPIELE.md), [alle Hausregeln](docs/HAUSREGELN.md), [Protokoll](docs/PROTOKOLL.md), [Umstieg auf Firebase](docs/FIREBASE.md) |
+| `docs/` | [Konzept](docs/KONZEPT.md), [alle 50 Spiele mit Aufwand](docs/SPIELE.md), [alle Hausregeln](docs/HAUSREGELN.md), [Entwurf fürs Spielen am selben Ort](docs/LOKAL.md), [Protokoll](docs/PROTOKOLL.md), [Umstieg auf Firebase](docs/FIREBASE.md) |
 
 ## Mitmachen
 
