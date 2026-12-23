@@ -2,7 +2,7 @@
   "format": "kartenkammer/paket@1",
   "kind": "game",
   "id": "quartett",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": { "de": "Quartett", "en": "Quartets" },
   "author": "semock001",
   "license": "AGPL-3.0-only",
@@ -76,10 +76,10 @@
       "choices": [ { "value": 15, "label": { "de": "15 Stichen", "en": "15 tricks" } }, { "value": 25, "label": { "de": "25 Stichen", "en": "25 tricks" } }, { "value": 50, "label": { "de": "50 Stichen", "en": "50 tricks" } } ]
     },
     {
-      "id": "ansage", "type": "choice", "default": "gewinner", "needs": { "art": "trumpf" }, "group": { "de": "Trumpf-Quartett", "en": "Top Values" },
+      "id": "ansage", "type": "choice", "default": "reihum", "needs": { "art": "trumpf" }, "group": { "de": "Trumpf-Quartett", "en": "Top Values" },
       "label": { "de": "Den nächsten Wert nennt", "en": "The next value is named by" },
-      "help": { "de": "Reihum kommt jeder gleich oft dran, das ist gerechter.", "en": "Taking turns is fairer, since everyone gets to choose equally often." },
-      "choices": [ { "value": "gewinner", "label": { "de": "wer den Stich gewinnt", "en": "whoever wins the trick" } }, { "value": "reihum", "label": { "de": "einer nach dem anderen", "en": "everyone in turn" } } ]
+      "help": { "de": "Nennt ihn immer der Sieger, kann es passieren, dass jemand die ganze Runde nie dran ist.", "en": "If the winner always names it, somebody may never get to choose all round." },
+      "choices": [ { "value": "reihum", "label": { "de": "einer nach dem anderen", "en": "everyone in turn" } }, { "value": "gewinner", "label": { "de": "wer den Stich gewinnt", "en": "whoever wins the trick" } } ]
     },
     {
       "id": "mief", "type": "toggle", "default": true, "needs": { "art": "trumpf" }, "group": { "de": "Trumpf-Quartett", "en": "Top Values" },

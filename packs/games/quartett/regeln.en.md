@@ -27,10 +27,12 @@ Players without cards are done and keep their quartets. The round ends when ever
 1. Everyone gets the same number of cards as a pile and sees only the top one. If cards are left over, they go to the winner of the first trick.
 2. The player whose turn it is names one value of their monster: size, fright, speed, age or stink.
 3. Everyone shows their card. The **highest value** wins them all. Only for **stink** the lowest wins.
-4. Cards you win go under your pile. The winner names the next value.
+4. Cards you win go under your pile. The player on the left names the next value.
 5. If there is a tie, the cards stay on the table as a pile. Whoever wins the next trick gets it.
 
-The round ends after 25 tricks or when somebody has all the cards. Every card is worth one point.
+The round ends after 25 tricks or when somebody has all the cards.
+
+**Points:** one per four cards, rounded up, and an extra one for the most cards.
 
 ## House rules
 
@@ -38,11 +40,11 @@ The round ends after 25 tricks or when somebody has all the cards. Every card is
 - **Collecting:** ask for whole groups instead of single cards, play without asking again, use a stock, or let the player on the left ask after every no.
 - **Announce your quartets:** if you forget before your next question, your turn is over. The quartet still counts.
 - **Ties in Top Values:** everyone plays for the pile, only those tied play off, or the caller wins.
-- **Also:** number of tricks, naming values in turn, stink like any other value, never the same value twice in a row.
+- **Also:** number of tricks, the winner names the next value, stink like any other value, never the same value twice in a row.
 
 ## Tips
 
 - Every question tells the table that you collect this group. And every no tells everyone where the card is not.
-- After a no, the player you asked is up. If in doubt, ask somebody who cannot take much from you.
-- Fetch what you know for certain first. Guess afterwards.
-- In Top Values the biggest number is not the best one. What counts is how rare it is: 60 km/h is fast, 60 cm is small.
+- After a no, the player you asked is up. Better ask somebody who cannot take much from you.
+- Fetch what you know for certain first, then guess.
+- In Top Values it counts how rare a number is: 60 km/h is fast, 60 cm is small.

@@ -13,14 +13,18 @@
  *   frage    → state.turn sucht Gruppe, Karte und Person aus
  *   gefragt  → die Frage steht im Raum (von selbst weiter)
  *   antwort  → Ja oder Nein ist zu lesen, danach wechselt vielleicht der Zug
+ *   zieht    → jemand hat eine Karte vom Nachziehstapel genommen
  *   quartett → vier Karten liegen kurz offen in der Mitte
  *   end
  * Ablauf Trumpf: wahl → vergleich → wahl … end
+ * In beiden kann foul dazwischenkommen: Ein falscher Versuch hat den Zug gekostet, das steht kurz da.
  *
  * Was alle wissen, steht im Zustand: state.wer[karte] ist eine Bitmaske der Orte, an denen die Karte nach
  * allen Fragen und Antworten liegen kann (Bit 0 bis 4: Sitz, das nächste Bit: Nachziehstapel).
  * state.wann[karte] ist die Nummer der letzten Frage danach, so kann eine KI auch etwas vergessen.
  * state.min[sitz][gruppe] sagt, wie viele Karten der Gruppe dort mindestens sind: Wer fragt, hat eine.
+ * state.wissen[sitz] ist dasselbe wie wer, aber aus Sicht dieses Sitzes und mit allem, was er schon geschlossen hat.
+ * Zieht jemand eine Karte, geht so nichts Sicheres verloren.
  * denken() macht daraus zusammen mit dem eigenen Blatt sicheres Wissen, für Merkzettel, Tipps und KI.
  */
 export default (kit) => {
@@ -36,7 +40,7 @@ export default (kit) => {
   /** Größe in cm, Schreck, Tempo in km/h, Alter in Jahren, Mief. Beim Mief ist weniger mehr. */
   const VALUES = [
     { name: { de: 'Größe', en: 'Size' }, unit: { de: ' cm', en: ' cm' } }, { name: { de: 'Schreck', en: 'Fright' } }, { name: { de: 'Tempo', en: 'Speed' }, unit: { de: ' km/h', en: ' km/h' } },
-    { name: { de: 'Alter', en: 'Age' }, unit: { de: ' Jahre', en: ' years' } }, { name: { de: 'Mief', en: 'Stink' }, low: true },
+    { name: { de: 'Alter', en: 'Age' }, unit: { de: ' Jahre', en: ' years' }, one: { de: ' Jahr', en: ' year' }, dative: { de: ' Jahren', en: ' years' } }, { name: { de: 'Mief', en: 'Stink' }, low: true },
   ];
   const MONSTERS = [
     ['Mottrich', [168, 65, 18, 410, 60], 'Hat mehr Löcher als Gespenst.', 'More holes than ghost.'],
@@ -109,21 +113,25 @@ export default (kit) => {
   const at = (state, card) => state.cards.indexOf(card);
   const STOCK = (state) => bit(size(state));
 
-  function drawOne(state, seat) {
-    const all = STOCK(state); const last = state.stock.length === 1;
-    state.hands[seat].push(state.stock.pop()); state.neu = { seat, cards: [state.hands[seat].at(-1)], von: 'stapel' };
-    state.wer = state.wer.map((m) => (m & all ? (m | bit(seat)) & (last ? ~all : ~0) : m));
+  /** Alle halten fest, was sie bis hierher schließen können, danach ändert change(maske, karte, wer) die Lage. −1 heißt: was alle wissen. */
+  function learn(state, change) {
+    const next = [-1, ...state.hands.keys()].map((v) => denken(state, v).map((m, i) => (m ? change(m, state.cards[i], v) : 0))); [state.wer, ...state.wissen] = next;
   }
-  /** Wer nichts mehr hat, zieht gleich nach, solange etwas da ist. */
-  function refill(state) { state.hands.forEach((h, i) => { if (!h.length && state.stock.length) drawOne(state, i); }); }
-
+  /** seat zieht eine Karte. Welche es ist, weiß nur seat. */
+  function draw(state, seat) {
+    const all = STOCK(state); const last = state.stock.length === 1; const card = state.stock.at(-1);
+    learn(state, (m, c, v) => { if (v === seat) return c === card ? bit(seat) : last ? m & ~all : m; return m & all ? (m | bit(seat)) & (last ? ~all : ~0) : m; });
+    state.stock.pop(); state.hands[seat].push(card);
+  }
   function learnAsk(state) {
-    const { by, g, card } = state.frage; state.min[by][g] = Math.max(1, state.min[by][g]);
-    if (card) { state.wer[at(state, card)] &= ~bit(by); state.wann[at(state, card)] = state.fragen; } else for (const c of cardsOf(g)) state.wann[at(state, c)] = state.fragen;
+    const { by, g, card } = state.frage;
+    learn(state, (m, c) => (c === card ? m & ~bit(by) : m));
+    state.min[by][g] = Math.max(1, state.min[by][g]); for (const c of card ? [card] : cardsOf(g)) state.wann[at(state, c)] = state.fragen;
   }
+  /** Diese Karten wandern offen zum Fragenden. Was sonst gefragt war, hat die Person nicht. Wird vor dem Umlegen aufgerufen. */
   function learnAnswer(state, cards) {
-    const { by, to, g, card } = state.frage; const asked = card ? [card] : cardsOf(g);
-    for (const c of asked) if (state.hands[by].includes(c) && cards.includes(c)) state.wer[at(state, c)] = bit(by); else state.wer[at(state, c)] &= ~bit(to);
+    const { by, to, g, card } = state.frage;
+    learn(state, (m, c) => (cards.includes(c) ? bit(by) : c === card || (!card && groupOf(c) === g) ? m & ~bit(to) : m));
     state.min[by][g] = Math.min(4, state.min[by][g] + cards.length); state.min[to][g] = card ? Math.max(0, state.min[to][g] - cards.length) : 0;
   }
 
@@ -133,8 +141,9 @@ export default (kit) => {
    */
   function denken(state, viewer) {
     const n = size(state); const places = n + (state.stock.length ? 1 : 0); const sizes = [...state.hands.map((h) => h.length), state.stock.length];
-    const m = state.wer.map((x, i) => (viewer < 0 || !x ? x : state.hands[viewer].includes(state.cards[i]) ? bit(viewer) : x & ~bit(viewer)));
-    const own = state.regeln.ansagen || ['start', 'antwort', 'quartett'].includes(state.phase);      // sonst hat niemand ein ganzes Quartett auf der Hand
+    const base = viewer < 0 ? state.wer : state.wissen[viewer];
+    const m = base.map((x, i) => (viewer < 0 || !x ? x : state.hands[viewer].includes(state.cards[i]) ? bit(viewer) : x & ~bit(viewer)));
+    const own = fullHands(state);
     let again = true; const set = (i, x) => { if (m[i] !== x) { m[i] = x; again = true; } };
     while (again) {
       again = false;
@@ -150,6 +159,8 @@ export default (kit) => {
     }
     return m;
   }
+  /** Kann gerade jemand ein ganzes Quartett auf der Hand haben? Sonst liegt es längst auf dem Tisch. */
+  const fullHands = (state) => state.regeln.ansagen || ['start', 'antwort', 'zieht', 'quartett'].includes(state.phase);
   /** Bei wem steckt die Karte sicher? Sitz, „stapel“ oder null. */
   function holder(state, mask) { const n = size(state); for (let i = 0; i < n; i++) if (mask === bit(i)) return i; return mask === STOCK(state) ? 'stapel' : null; }
   /** Fehlende Karten eigener Gruppen, deren Besitzer sicher ist. */
@@ -167,14 +178,14 @@ export default (kit) => {
     const each = stapel ? { 2: small ? 8 : 10, 3: small ? 6 : 7, 4: small ? 4 : 6, 5: small ? 4 : 5 }[n] : Infinity;
     cards.forEach((c, i) => { const seat = (ctx.dealer + 1 + i) % n; if (i < each * n) state.hands[seat].push(c); else state.stock.push(c); });
     const everywhere = (1 << (n + (state.stock.length ? 1 : 0))) - 1;
-    Object.assign(state, { platz: [...LETTERS].flatMap((_, g) => cardsOf(g).map((c) => at(state, c))), wer: state.cards.map(() => everywhere), wann: state.cards.map(() => -99), min: state.hands.map(() => Array(8).fill(0)), laid: state.hands.map(() => []), wahl: null, karte: null, frage: null, treffer: null, fertig: null, fragen: 0, grenze: LIMIT[n], folgt: null });
+    Object.assign(state, { platz: [...LETTERS].flatMap((_, g) => cardsOf(g).map((c) => at(state, c))), wer: state.cards.map(() => everywhere), wissen: state.hands.map(() => state.cards.map(() => everywhere)), wann: state.cards.map(() => -99), min: state.hands.map(() => Array(8).fill(0)), laid: state.hands.map(() => []), wahl: null, karte: null, frage: null, treffer: null, fertig: null, fragen: 0, grenze: LIMIT[n], folgt: null, gleiche: null, zieher: null });
     if (!state.regeln.ansagen && state.hands.some((h) => complete(h).length)) state.phase = 'start';
   }
 
   /** seat legt Gruppe g ab: Die vier Karten liegen erst kurz in der Mitte. Danach fragt next. note: Das Ansagen wurde vergessen. */
   function layDown(state, seat, g, next, ctx, note = false) {
     state.hands[seat] = state.hands[seat].filter((c) => groupOf(c) !== g); state.fertig = { seat, g, note }; state.folgt = next; state.phase = 'quartett'; state.wahl = null; state.karte = null; state.frage = null; state.neu = null;
-    for (const c of cardsOf(g)) state.wer[at(state, c)] = 0; for (const row of state.min) row[g] = 0;
+    for (const c of cardsOf(g)) for (const m of [state.wer, ...state.wissen]) m[at(state, c)] = 0; for (const row of state.min) row[g] = 0;
     ctx.emit({ type: 'say', seat, sound: note ? 'bust' : 'done', text: note ? { de: 'Ach, mein Quartett!', en: 'Oh, my quartet!' } : { de: 'Quartett!', en: 'Quartet!' } }); ctx.emit({ type: 'bonus', seat, sound: 'meld', text: { de: `Quartett ${LETTERS[g]}`, en: `Quartet ${LETTERS[g]}` } });
   }
 
@@ -183,12 +194,21 @@ export default (kit) => {
     for (const g of openGroups(state)) { const n = state.hands.map((h) => count(h, g)); const best = Math.max(...n); if (n.filter((x) => x === best).length !== 1) continue; state.laid[n.indexOf(best)].push(g); state.hands = state.hands.map((h) => h.filter((c) => groupOf(c) !== g)); }
   }
 
-  /** Die nächste Frage kommt von seat, oder, wenn dort keine Karten mehr sind, vom Nächsten links. */
-  function pass(state, seat) {
-    state.wahl = null; state.karte = null; state.frage = null; state.folgt = null; refill(state);
+  /** seat zieht vom Stapel. Das steht einen Moment lang da, danach fragt next weiter, vielleicht in Gruppe g. */
+  function take(state, seat, next, g, ctx) {
+    draw(state, seat); state.phase = 'zieht'; state.zieher = seat; state.folgt = next; state.gleiche = g; state.wahl = null; state.karte = null; state.neu = { seat, cards: [state.hands[seat].at(-1)], von: 'stapel' };
+    ctx.emit({ type: 'bonus', seat, sound: 'draw', text: '+1' });
+  }
+
+  /** Die nächste Frage kommt von seat, oder, wenn dort keine Karten mehr sind, vom Nächsten links. g: Gruppe, die gleich wieder gewählt ist. */
+  function pass(state, seat, ctx, g = null) {
+    state.wahl = null; state.karte = null;
+    const empty = state.stock.length ? state.hands.findIndex((h) => !h.length) : -1; if (empty >= 0) { state.frage = null; take(state, empty, seat, g, ctx); return; }      // mit leerer Hand wird gleich nachgezogen
+    state.frage = null; state.folgt = null; state.gleiche = null;
     if (openGroups(state).length === 0) { state.phase = 'end'; state.turn = null; state.grund = 'alle'; return; }
     if (state.fragen >= state.grenze) { share(state); state.phase = 'end'; state.turn = null; state.grund = 'bremse'; return; }
     state.phase = 'frage'; state.turn = state.hands[seat].length ? seat : nextWith(state, seat);
+    if (g !== null && state.turn === seat && count(state.hands[seat], g) % 4) choose(state, seat, g);
   }
 
   function ask(state, seat, g, card, to, ctx) {
@@ -201,7 +221,7 @@ export default (kit) => {
 
   function answer(state, ctx) {
     const { by, to, g, card } = state.frage; const cards = (card ? [card] : cardsOf(g)).filter((c) => state.hands[to].includes(c));
-    state.hands[to] = state.hands[to].filter((c) => !cards.includes(c)); state.hands[by].push(...cards); learnAnswer(state, cards); state.treffer = cards; state.phase = 'antwort';
+    learnAnswer(state, cards); state.hands[to] = state.hands[to].filter((c) => !cards.includes(c)); state.hands[by].push(...cards); state.treffer = cards; state.phase = 'antwort';
     if (cards.length) {
       state.neu = { seat: by, cards, von: to };
       ctx.emit({ type: 'say', seat: to, sound: 'take', text: ctx.rng.pick([{ de: 'Hier, bitte!', en: 'Here you go!' }, { de: 'Na gut …', en: 'Oh, fine …' }, { de: 'Erwischt!', en: 'You got me!' }]) });
@@ -211,12 +231,13 @@ export default (kit) => {
 
   /** Nach der Antwort: vielleicht ziehen, vielleicht ein Quartett ablegen, dann weiterfragen oder abgeben. */
   function afterAnswer(state, ctx) {
-    const { by, to, g } = state.frage; const hit = state.treffer.length > 0; const { weiter, danach, ansagen } = state.regeln; const left = (by + 1) % size(state);
+    const { by, to, g } = state.frage; const hit = state.treffer.length > 0; const { weiter, danach } = state.regeln; const left = (by + 1) % size(state);
     const next = hit ? (weiter ? by : left) : danach === 'gefragt' ? to : left; state.treffer = null; state.neu = null;
-    if (!hit && state.stock.length) drawOne(state, by);
-    const [done] = ansagen ? [] : complete(state.hands[by]); if (done !== undefined) { layDown(state, by, done, next, ctx); return; }
-    pass(state, next);
-    if (hit && state.phase === 'frage' && state.turn === by && count(state.hands[by], g) < 4) choose(state, by, g);      // meistens fragt man in derselben Gruppe weiter
+    if (!hit && state.stock.length) take(state, by, next, null, ctx); else finishMove(state, by, next, hit && weiter ? g : null, ctx);      // meistens fragt man in derselben Gruppe weiter
+  }
+  /** seat hat eine Karte bekommen oder gezogen: Ist jetzt ein Quartett voll? */
+  function finishMove(state, seat, next, g, ctx) {
+    const [done] = state.regeln.ansagen ? [] : complete(state.hands[seat]); if (done !== undefined) layDown(state, seat, done, next, ctx); else pass(state, next, ctx, g);
   }
 
   /** Das Quartett wandert zu seinem Besitzer. Nach dem Geben können es mehrere sein. */
@@ -224,7 +245,7 @@ export default (kit) => {
     if (state.fertig) { state.laid[state.fertig.seat].push(state.fertig.g); state.fertig = null; }
     const next = state.folgt ?? state.turn;
     if (!state.regeln.ansagen) for (let i = 0; i < size(state); i++) { const [g] = complete(state.hands[i]); if (g !== undefined) { layDown(state, i, g, next, ctx); return; } }
-    pass(state, next);
+    pass(state, next, ctx);
   }
 
   /* ---------------------------------------------------------------- */
@@ -250,7 +271,7 @@ export default (kit) => {
 
   function collect(state, ctx) {
     const seat = state.turn; const cards = state.tisch.map((t) => t.card); let win = state.sieger.length === 1 ? state.sieger[0] : null; const tied = state.sieger; let text = null;
-    state.zuletzt = state.wert; state.letzter = { winner: win, cards: state.tisch }; state.haufen.push(...cards); state.tisch = [];
+    state.zuletzt = state.wert; state.letzter = { winner: win, cards: state.tisch, wert: state.wert }; state.haufen.push(...cards); state.tisch = [];
     if (win === null) {
       // Gleichstand: Die Karten bleiben liegen. Kann keiner der Beteiligten weiterspielen, gehört der Haufen dem, der angesagt hat.
       const able = tied.filter((i) => state.hands[i].length); const all = state.hands.filter((h) => h.length).length;
@@ -258,6 +279,7 @@ export default (kit) => {
       if (win === null) ctx.emit({ type: 'bonus', seat: tied[0], sound: 'close', text: { de: 'Gleichstand!', en: 'A tie!' } }); else text = { de: 'Der Haufen!', en: 'The pile!' };
     }
     if (win !== null) {
+      if (state.blind) text = { de: `${state.blind} Karten extra!`, en: `${state.blind} extra cards!` };
       const n = state.haufen.length; state.hands[win].push(...state.haufen); state.haufen = []; state.duell = null;
       state.alt[win] += state.blind; state.blind = 0;                                  // die übrigen Karten vom Geben hat noch niemand gesehen
       ctx.emit({ type: 'trick', seat: win, value: n }); if (text) ctx.emit({ type: 'bonus', seat: win, text });
@@ -265,17 +287,22 @@ export default (kit) => {
     state.sieger = null; state.wert = null; const left = state.hands.filter((h) => h.length).length;
     if (left < 2 || state.stiche >= state.regeln.schluss) { state.phase = 'end'; state.turn = null; state.grund = left < 2 ? 'alle' : 'grenze'; return; }
     state.phase = 'wahl';
-    if (state.duell) state.turn = state.duell.includes(seat) ? seat : state.duell[0]; else { const next = win !== null && state.regeln.ansage === 'gewinner' ? win : win !== null ? nextWith(state, seat) : seat; state.turn = state.hands[next].length ? next : nextWith(state, next); }
+    if (state.duell) state.turn = state.duell.includes(seat) ? seat : state.duell[0]; else { const next = state.regeln.ansage === 'reihum' ? (seat + 1) % size(state) : win ?? seat; state.turn = state.hands[next].length ? next : nextWith(state, next); }
   }
 
   /** So viele andere Monster im Spiel haben einen besseren Wert als diese Karte. */
   const beatenBy = (state, card, k) => state.cards.filter((c) => c !== card && better(state, k, value(c, k), value(card, k))).length;
-  const valueText = (card, k) => { const v = VALUES[k]; return { de: `${v.name.de} ${value(card, k)}${v.unit?.de || ''}`, en: `${v.name.en} ${value(card, k)}${v.unit?.en || ''}` }; };
+  /** „130 km/h“, „1 Jahr“ */
+  const measure = (n, k) => { const u = (n === 1 && VALUES[k].one) || VALUES[k].unit; return { de: `${n}${u?.de || ''}`, en: `${n}${u?.en || ''}` }; };
+  const valueText = (card, k) => { const v = VALUES[k].name; const m = measure(value(card, k), k); return { de: `${v.de} ${m.de}`, en: `${v.en} ${m.en}` }; };
 
   /* ---------------------------------------------------------------- */
   /* Texte: Sammeln                                                    */
   /* ---------------------------------------------------------------- */
   const what = (frage) => (frage.card ? { de: full(frage.card), en: full(frage.card) } : { de: `Gruppe ${LETTERS[frage.g]}`, en: `group ${LETTERS[frage.g]}` });
+
+  /** Ein falscher Versuch hat den Zug gekostet. Den Grund setzt der Tisch bei dem, der ihn gemacht hat, selbst ein. */
+  const fouled = (state, seat) => (state.turn === seat ? { de: 'Foul! Dein Zug ist vorbei', en: 'Foul! Your turn is over' } : { de: `Foul! Der Zug von ${s(state.turn)} ist vorbei`, en: `Foul! The turn of ${s(state.turn)} is over` });
 
   function promptSammeln(state, seat) {
     const { phase, turn, frage, fertig, wahl, karte } = state; const mine = turn === seat && phase === 'frage';
@@ -293,6 +320,11 @@ export default (kit) => {
       const none = frage.card ? { de: `hat ${x.de} nicht`, en: `does not have ${x.en}` } : { de: `hat nichts aus ${x.de}`, en: `has nothing from ${x.en}` };
       return to === seat ? { de: frage.card ? `Du hast ${x.de} nicht` : `Du hast nichts aus ${x.de}`, en: frage.card ? `You do not have ${x.en}` : `You have nothing from ${x.en}` } : { de: `${s(to)} ${none.de}`, en: `${s(to)} ${none.en}` };
     }
+    if (phase === 'zieht') {
+      const who = state.zieher; if (who !== seat) return { de: `${s(who)} zieht eine Karte`, en: `${s(who)} draws a card` };
+      const [card] = state.neu.cards; const x = full(card); return frage?.card === card ? { de: `Glück gehabt: Du ziehst ${x}!`, en: `Lucky you: you draw ${x}!` } : { de: `Du ziehst ${x}`, en: `You draw ${x}` };
+    }
+    if (phase === 'foul') return fouled(state, seat);
     if (!mine) return { de: `${s(turn)} ist dran und überlegt`, en: `${s(turn)} is up and thinking` };
     if (state.regeln.ansagen && complete(state.hands[seat]).length) return { de: 'Du hast ein Quartett. Sag es an, bevor du fragst!', en: 'You have a quartet. Announce it before you ask!' };
     if (wahl === null) return { de: 'Du bist dran: Wähle eine Gruppe', en: 'Your turn: choose a group' };
@@ -317,7 +349,7 @@ export default (kit) => {
       const x = m[at(state, karte)]; const who = holder(state, x);
       if (typeof who === 'number') return { de: `${s(who)} hat ${code(karte)} ganz sicher.`, en: `${s(who)} has ${code(karte)} for sure.` };
       if (who === 'stapel') return { de: `${code(karte)} liegt noch im Stapel. Die hat gerade niemand.`, en: `${code(karte)} is still in the stock. Nobody has it.` };
-      const not = askable(state, seat).filter((i) => !(x & bit(i))); if (not.length) return { de: `${not.map(s).join(' und ')} ${not.length > 1 ? 'haben' : 'hat'} ${code(karte)} nicht, das hast du schon gehört.`, en: `${not.map(s).join(' and ')} ${not.length > 1 ? 'do' : 'does'} not have ${code(karte)}. You heard that already.` };
+      const not = askable(state, seat).filter((i) => !(x & bit(i))); if (not.length) return { de: `${not.map(s).join(' und ')} ${not.length > 1 ? 'haben' : 'hat'} ${code(karte)} nicht, das steht fest.`, en: `${not.map(s).join(' and ')} ${not.length > 1 ? 'do' : 'does'} not have ${code(karte)}, that is certain.` };
     }
     if (collects !== undefined) return { de: `${s(collects)} hat selbst nach Gruppe ${LETTERS[wahl]} gefragt, hat also eine Karte davon.`, en: `${s(collects)} asked for group ${LETTERS[wahl]}, so there is a card of it over there.` };
     return karte || !state.regeln.genau ? { de: 'Deine Frage hören alle. Sie wissen dann, dass du diese Gruppe sammelst.', en: 'Everyone hears your question and knows that you collect this group.' } : { de: 'In der Mitte liegt, was dir fehlt. Tipp an, was du haben willst.', en: 'The middle shows what you are missing. Tap the one you want.' };
@@ -333,7 +365,7 @@ export default (kit) => {
         return [typeof who === 'number' ? [s(who), s(who)] : who === 'stapel' ? ['im Stapel', 'in the stock'] : not ? [`nicht ${not}`, `not ${not}`] : ['?', '?']].map(([a, b]) => [`${code(c)} ${a}`, `${code(c)} ${b}`])[0];
       });
       de = list.map((x) => x[0]).join(' · '); en = list.map((x) => x[1]).join(' · ');
-    } else { const sure = safeAsks(state, seat).slice(0, 3).map(({ card, who }) => `${code(card)} ${s(who)}`).join(' · '); if (sure) de = en = sure; }
+    } else { const all = safeAsks(state, seat); const sure = all.slice(0, 3).map(({ card, who }) => `${code(card)} ${s(who)}`).join(' · '); if (sure) de = en = `${sure}${all.length > 3 ? ` +${all.length - 3}` : ''}`; }
     return [{ label: { de: 'Merkzettel', en: 'Notes' }, value: { de, en }, assist: true }];
   }
 
@@ -361,7 +393,8 @@ export default (kit) => {
   /* ---------------------------------------------------------------- */
   /* Texte: Trumpf                                                     */
   /* ---------------------------------------------------------------- */
-  function promptTrumpf(state, seat) {
+  /** open: Der gesperrte Wert darf im Satz stehen. Ohne Spielhilfe muss man ihn sich selbst merken. */
+  function promptTrumpf(state, seat, open = true) {
     const { phase, turn, wert, sieger, tisch, duell } = state;
     if (phase === 'end') return { de: 'Runde beendet', en: 'Round over' };
     if (phase === 'vergleich') {
@@ -369,22 +402,26 @@ export default (kit) => {
       if (sieger.length > 1) return state.regeln.gleich === 'stechen' ? { de: `${v.de}: Gleichstand bei ${x}! Jetzt wird gestochen`, en: `${v.en}: a tie at ${x}! Now for the play-off` } : { de: `${v.de}: Gleichstand bei ${x}! Die Karten bleiben liegen`, en: `${v.en}: a tie at ${x}! The cards stay on the table` };
       return sieger[0] === seat ? { de: `${v.de}: ${name} gewinnt mit ${x} für dich!`, en: `${v.en}: ${name} wins it for you with ${x}!` } : { de: `${v.de}: ${name} von ${s(sieger[0])} gewinnt mit ${x}`, en: `${v.en}: ${name} wins for ${s(sieger[0])} with ${x}` };
     }
+    if (phase === 'foul') return fouled(state, seat);
+    if (turn === seat && open && blocked(state) !== null) { const v = VALUES[blocked(state)].name; return { de: `Nenn einen Wert, ${v.de} ist gesperrt`, en: `Name a value, ${v.en} is blocked` }; }
     if (turn === seat) return duell ? { de: 'Stechen: Du nennst wieder einen Wert', en: 'Play-off: you name another value' } : { de: `Welcher Wert von ${monster(state.hands[seat][0])[0]} gewinnt?`, en: `Which value of ${monster(state.hands[seat][0])[0]} wins?` };
     return duell ? { de: `Stechen: ${s(turn)} nennt einen Wert`, en: `Play-off: ${s(turn)} names a value` } : { de: `${s(turn)} sucht einen Wert aus`, en: `${s(turn)} is choosing a value` };
   }
-  function strongest(state, card) { let best = null; for (let k = 0; k < 5; k++) { if (k === blocked(state)) continue; const n = beatenBy(state, card, k); if (!best || n < best.n) best = { k, n }; } return best; }
   /** Wert, der gerade gesperrt ist (Hausregel „Nie zweimal derselbe Wert“). */
   const blocked = (state) => (state.regeln.wechsel ? state.zuletzt : null);
   /** „nur drei andere Monster sind besser“ */
   const rivals = (n) => (n === 0 ? { de: 'kein anderes Monster ist besser', en: 'no other monster is better' } : n === 1 ? { de: 'nur ein anderes Monster ist besser', en: 'only one other monster is better' } : { de: `${n > 9 ? '' : 'nur '}${n} andere Monster sind besser`, en: `${n > 9 ? '' : 'only '}${n} other monsters are better` });
-  const up = (text) => text[0].toUpperCase() + text.slice(1);
+  /** „Größe geht hier von 17 bis 480 cm“: Jeder Stich stellt einen anderen Wert vor, egal, welche Karte oben liegt. Was gut ist, muss man selbst entscheiden. */
+  function scaleOf(state, k) {
+    const all = state.cards.map((c) => value(c, k)).sort((a, b) => a - b); const v = VALUES[k]; const low = v.low && state.regeln.mief; const u = v.dative || v.unit || { de: '', en: '' }; const top = all.at(-1); const mid = all[all.length / 2];
+    return { de: `${v.name.de} geht hier von ${all[0]} bis ${top}${u.de}, etwa die Hälfte liegt unter ${mid}${u.de}.${low ? ' Der kleinste Wert gewinnt.' : ''}`, en: `${v.name.en} goes from ${all[0]} to ${top}${u.en} here, and about half of them are below ${mid}${u.en}.${low ? ' The lowest value wins.' : ''}` };
+  }
   function tipTrumpf(state, seat) {
     const { phase, turn, sieger, tisch } = state;
     if (phase === 'vergleich') return joke(tisch.find((t) => t.seat === sieger[0]).card);
     if (phase !== 'wahl' || seat < 0 || !state.hands[seat].length) return null; const card = state.hands[seat][0];
     if (turn !== seat) return joke(card);
-    const { k, n } = strongest(state, card); const x = rivals(n); const v = valueText(card, k); const low = VALUES[k].low && state.regeln.mief;
-    return { de: `${v.de} ist dein bester Wert. ${low ? 'Beim Mief gewinnt der kleinste, und ' : ''}${low ? x.de : up(x.de)}.`, en: `${v.en} is your best value. ${low ? 'For stink the lowest wins, and ' : ''}${low ? x.en : up(x.en)}.` };
+    const k = state.stiche % 5; return scaleOf(state, k === blocked(state) ? (k + 1) % 5 : k);
   }
 
   /* ---------------------------------------------------------------- */
@@ -414,33 +451,40 @@ export default (kit) => {
       const k = laid[i].length; const badges = []; const letters = laid[i].map((g) => LETTERS[g]).sort().join(' ');
       if (k) badges.push({ text: i !== seat && (n > 3 || k > 3) ? letters : { de: `${k === 1 ? 'Quartett' : 'Quartette'} ${letters}`, en: `${k === 1 ? 'Quartet' : 'Quartets'} ${letters}` }, tone: 'gold' });
       if (k && i !== seat && h.length && n > 2) badges.push({ text: cardsText(h.length), tone: 'muted' });      // offene Karten am Platz: Dann schreibt der Tisch die Zahl nicht mehr dazu
+      if (i === seat && phase === 'zieht' && state.zieher === i) badges.push({ text: `+${code(neu.cards[0])}`, tone: 'green' });
+      if (phase === 'foul' && i === state.turn) badges.push({ text: { de: 'Zug vorbei', en: 'turn over' }, tone: 'red' });
       if (i !== seat && !h.length && phase !== 'end' && !stock.length && fertig?.seat !== i) badges.push({ text: { de: 'fertig', en: 'done' }, tone: 'muted' });
       return { cards: h.length, badges };
     });
     const open = openGroups(state).filter((g) => g !== fertig?.g).map((g) => LETTERS[g]).join(' ');
     const facts = [{ label: { de: 'Noch offen', en: 'Still open' }, value: open || { de: 'nichts mehr', en: 'none' } }, ...notes(state, seat)]; const left = state.grenze - state.fragen; if (left <= NEAR && phase !== 'end') facts.push({ label: { de: 'Fragen übrig', en: 'Questions left' }, value: String(left) });
     const idle = seat >= 0 && !state.hands[seat].length && !stock.length && phase !== 'end' && fertig?.seat !== seat;
+    // Ab vier Spielern dauert es, bis man wieder dran ist. Solange nur andere fragen und antworten, darf man vorspulen.
+    const busy = { frage: [state.turn], gefragt: [frage?.by, frage?.to], antwort: [frage?.by, frage?.to], quartett: [fertig?.seat], zieht: [state.zieher] }[phase]; const wait = n > 3 && seat >= 0 && !!busy && !busy.includes(seat);
     const why = {}; if (mine && narrow(state, seat)) for (const c of state.hands[seat]) if (groupOf(c) !== state.wahl) why[c] = { de: 'Für eine andere Gruppe tipp erst die gewählte Karte wieder ab', en: 'To switch groups, tap the chosen card again first' };
-    return { phase, prompt: promptSammeln(state, seat), ...(mine && narrow(state, seat) ? { why } : {}), ...(mine && state.regeln.ansagen ? { plain: { de: 'Du bist dran', en: 'Your turn' } } : {}), tip: tipSammeln(state, seat), seats, zones, facts, counts: true, ...(idle ? { idle } : {}) };
+    return { phase, prompt: promptSammeln(state, seat), ...(mine && narrow(state, seat) ? { why } : {}), ...(mine && state.regeln.ansagen ? { plain: { de: 'Du bist dran', en: 'Your turn' } } : {}), tip: tipSammeln(state, seat), seats, zones, facts, counts: true, ...(idle ? { idle } : wait ? { idle: 'turn' } : {}) };
   }
 
+  /** Zwischen den Stichen sieht jeder seine oberste Karte. */
+  const seesTop = (state) => ['wahl', 'foul'].includes(state.phase);
   function viewTrumpf(state, seat) {
-    const { phase, tisch, sieger, wert, haufen } = state;
-    const top = phase === 'wahl' && seat >= 0 ? state.hands[seat][0] : null; const mine = top || tisch.find((t) => t.seat === seat)?.card || null;
+    const { phase, turn, tisch, sieger, wert, haufen } = state;
+    const top = seesTop(state) && seat >= 0 ? state.hands[seat][0] : null; const mine = top || tisch.find((t) => t.seat === seat)?.card || null;
     // Vom eigenen Stapel sieht man nur die oberste Karte. Beim Vergleich liegt sie in der Mitte, darunter ist alles verdeckt.
     const zones = state.hands.map((h, i) => handZone(state, i, i !== seat ? hide(Math.min(6, h.length), `h${i}-`) : top ? [show(top)] : phase === 'end' ? [] : hide(Math.min(1, h.length), 'mein'))).map((z) => (z.owner === seat ? { ...z, big: true } : z));
     for (const t of tisch) zones.push({ id: `liegt${t.seat}`, kind: 'row', label: `${s(t.seat)} ${value(t.card, wert)}`, cards: [show(t.card, { by: t.seat, ...(sieger.includes(t.seat) ? {} : { dim: true }) })] });
-    if (haufen.length) zones.push({ id: 'haufen', kind: 'stack', label: { de: 'Haufen', en: 'Pile' }, cards: hide(Math.min(3, haufen.length), 'haufen'), count: haufen.length });
+    if (haufen.length) zones.push({ id: 'haufen', kind: 'stack', label: state.blind && phase !== 'vergleich' ? { de: 'Extra für den ersten Stich', en: 'Extra for the first trick' } : { de: 'Haufen', en: 'Pile' }, cards: hide(Math.min(3, haufen.length), 'haufen'), count: haufen.length });
     const seats = state.hands.map((h, i) => {
       const k = h.length; const badges = []; const inside = tisch.some((t) => t.seat === i);
       if (!k && !inside && phase !== 'end') badges.push({ text: { de: 'raus', en: 'out' }, tone: 'muted' }); else if (i === seat) badges.push({ text: cardsText(k), tone: 'muted' });
+      if (phase === 'foul' && i === state.turn) badges.push({ text: { de: 'Zug vorbei', en: 'turn over' }, tone: 'red' });
       if (sieger?.length === 1 && sieger[0] === i) badges.push({ text: { de: 'gewinnt', en: 'wins' }, tone: 'gold' }); else if (sieger?.includes(i)) badges.push({ text: { de: 'gleich', en: 'tied' }, tone: 'blue' });
       return { cards: k, badges };
     });
-    const facts = [{ label: { de: 'Stich', en: 'Trick' }, value: { de: `${Math.min(state.regeln.schluss, state.stiche + (phase === 'wahl' ? 1 : 0))} von ${state.regeln.schluss}`, en: `${Math.min(state.regeln.schluss, state.stiche + (phase === 'wahl' ? 1 : 0))} of ${state.regeln.schluss}` } }];
+    const facts = [{ label: { de: 'Stich', en: 'Trick' }, value: { de: `${Math.min(state.regeln.schluss, state.stiche + (seesTop(state) ? 1 : 0))} von ${state.regeln.schluss}`, en: `${Math.min(state.regeln.schluss, state.stiche + (seesTop(state) ? 1 : 0))} of ${state.regeln.schluss}` } }];
     if (mine) VALUES.forEach((v, k) => facts.push({ label: v.name, value: String(value(mine, k)) }));
     const idle = seat >= 0 && !state.hands[seat].length && !tisch.some((t) => t.seat === seat) && phase !== 'end';
-    return { phase, prompt: promptTrumpf(state, seat), tip: tipTrumpf(state, seat), seats, zones, facts, counts: true, ...(idle ? { idle } : {}), ...(state.letzter && state.letzter.winner !== null ? { lastTrick: { winner: state.letzter.winner, cards: state.letzter.cards.map((t) => show(t.card, { by: t.seat })) } } : {}) };
+    return { phase, prompt: promptTrumpf(state, seat), ...(phase === 'wahl' && turn === seat && blocked(state) !== null ? { plain: promptTrumpf(state, seat, false) } : {}), tip: tipTrumpf(state, seat), seats, zones, facts, counts: true, ...(idle ? { idle } : {}), ...(state.letzter && state.letzter.winner !== null ? { lastTrick: { winner: state.letzter.winner, label: VALUES[state.letzter.wert].name, cards: state.letzter.cards.map((t) => show(t.card, { by: t.seat, note: measure(value(t.card, state.letzter.wert), state.letzter.wert) })) } } : {}) };
   }
 
   /* ---------------------------------------------------------------- */
@@ -451,9 +495,9 @@ export default (kit) => {
    * Karten getauscht, solange beide am neuen Ort liegen können und jeder behält, was er durch Fragen verraten hat.
    */
   function shuffleSammeln(state, seat, rng) {
-    if (seat !== state.turn) { state.wahl = null; state.karte = null; } if (state.neu?.seat !== seat) state.neu = null; const n = size(state); const m = denken(state, seat); const spots = [];
+    if (seat !== state.turn) { state.wahl = null; state.karte = null; } if (state.neu?.seat !== seat) state.neu = null; const n = size(state); const m = denken(state, seat); state.wissen = state.wissen.map((w, v) => (v === seat ? w : state.wer.slice())); const spots = [];
     state.hands.forEach((h, i) => { if (i !== seat) h.forEach((c, k) => spots.push([h, k, i])); }); state.stock.forEach((c, k) => spots.push([state.stock, k, n]));
-    const have = state.hands.map((h) => Array.from({ length: 8 }, (_, g) => count(h, g))); const own = state.regeln.ansagen || ['start', 'antwort', 'quartett'].includes(state.phase);
+    const have = state.hands.map((h) => Array.from({ length: 8 }, (_, g) => count(h, g))); const own = fullHands(state);
     const fits = (i, out, into) => i === n || out === into || (have[i][out] - 1 >= state.min[i][out] && (own || have[i][into] < 3));
     for (let t = spots.length * 30; t > 0; t--) {
       const a = spots[Math.floor(rng() * spots.length)]; const b = spots[Math.floor(rng() * spots.length)]; const x = a[0][a[1]]; const y = b[0][b[1]]; if (a === b) continue;
@@ -466,12 +510,20 @@ export default (kit) => {
   }
   /** Unbekannt sind die Karten, die seit dem Geben noch niemand gesehen hat. Die eigene oberste kennt man. */
   function shuffleTrumpf(state, seat, rng) {
-    const spots = []; state.hands.forEach((h, i) => { for (let k = i === seat && state.phase === 'wahl' ? 1 : 0; k < state.alt[i]; k++) spots.push([h, k]); }); for (let k = 0; k < state.blind; k++) spots.push([state.haufen, k]);
+    const spots = []; state.hands.forEach((h, i) => { for (let k = i === seat && seesTop(state) ? 1 : 0; k < state.alt[i]; k++) spots.push([h, k]); }); for (let k = 0; k < state.blind; k++) spots.push([state.haufen, k]);
     kit.shuffle(spots.map(([l, k]) => l[k]), rng).forEach((c, j) => { const [l, k] = spots[j]; l[k] = c; });
   }
 
   /* ---------------------------------------------------------------- */
   const trumpf = (state) => state.art === 'trumpf';
+  const valueButton = (state, seat, k) => ({ id: `wert:${k}`, label: valueText(state.hands[seat][0], k), tone: 'blue', order: k, pace: 1.6, group: state.regeln.mief ? { de: 'Der höchste gewinnt, beim Mief der kleinste', en: 'Highest wins, for stink the lowest' } : { de: 'Der höchste Wert gewinnt', en: 'The highest value wins' } });
+  /** Ohne Spielhilfe stehen alle offenen Gruppen als Knöpfe da, auch die falschen (tempting). Mit Spielhilfe reicht der Tipp auf eine Karte (plain). */
+  const groupButton = (g) => ({ id: `gruppe:${g}`, label: LETTERS[g], tone: 'muted', order: g, group: { de: 'Nach einer Gruppe fragen', en: 'Ask for a group' } });
+  /** Nach einem Foul ist der Nächste dran. */
+  function afterFoul(state, ctx) {
+    const next = (state.turn + 1) % size(state); if (!trumpf(state)) { pass(state, next, ctx); return; }
+    const who = inStich(state); state.phase = 'wahl'; state.turn = who[(who.indexOf(state.turn) + 1) % who.length];
+  }
 
   return {
     /* Für KI und Tests: Werte und sicheres Wissen. Beides kennt oder erschließt jeder am Tisch selbst. */
@@ -493,67 +545,67 @@ export default (kit) => {
 
     /* 2. Fragen, Antworten und Vergleiche brauchen Zeit zum Lesen. */
     auto(state) {
-      const wait = { start: ['ablegen', 1200], gefragt: ['antwort', 1200], antwort: ['weiter', state.treffer?.length ? 1000 : 1300], quartett: ['ablegen', 1900], vergleich: ['einsammeln', state.sieger?.length > 1 ? 3400 : 2900] }[state.phase];
+      const wait = { start: ['ablegen', 1200], gefragt: ['antwort', 1200], zieht: ['gezogen', 1700], foul: ['foul', 2600], antwort: ['weiter', state.treffer?.length ? 1000 : 1300], quartett: ['ablegen', 1900], vergleich: ['einsammeln', state.sieger?.length > 1 ? 3400 : 2900] }[state.phase];
       return wait ? { id: wait[0], delay: wait[1] } : null;
     },
 
     /* 3. Erst die Gruppe, dann die Karte, dann die Person. Zu zweit fällt die Person weg. */
     legal(state, seat) {
       if (seat !== state.turn) return [];
-      if (state.phase === 'wahl') { const card = state.hands[seat][0]; return VALUES.map((_, k) => k).filter((k) => k !== blocked(state)).map((k) => ({ id: `wert:${k}`, label: valueText(card, k), tone: 'blue', pace: 1.6, group: state.regeln.mief ? { de: 'Der höchste gewinnt, beim Mief der kleinste', en: 'Highest wins, for stink the lowest' } : { de: 'Der höchste Wert gewinnt', en: 'The highest value wins' } })); }
+      if (state.phase === 'wahl') return VALUES.map((_, k) => k).filter((k) => k !== blocked(state)).map((k) => valueButton(state, seat, k));
       if (state.phase !== 'frage') return [];
       const hand = sorted(state.hands[seat]); const done = complete(hand); const people = askable(state, seat); const { genau } = state.regeln; const { wahl, karte } = state; const out = [];
       for (const g of state.regeln.ansagen ? done : []) out.push({ id: `quartett:${g}`, label: done.length > 1 ? { de: `Quartett ${LETTERS[g]}!`, en: `Quartet ${LETTERS[g]}!` } : { de: 'Quartett!', en: 'Quartet!' }, tone: 'gold' });
       // Ist eine von mehreren Karten gewählt, geht es nur noch um die Person. Zurück führt die eigene Gruppe oder die gewählte Karte.
       if (people.length) for (const card of hand) if (!done.includes(groupOf(card)) && (!narrow(state, seat) || groupOf(card) === wahl)) out.push({ id: `wahl:${card}`, card, selected: groupOf(card) === wahl });
-      if (wahl === null) return out;
+      if (wahl === null) { if (people.length) for (const g of openGroups(state)) if (count(hand, g) && !done.includes(g)) out.push({ ...groupButton(g), plain: true }); return out; }
       const lack = missing(state, seat, wahl);
       if (genau) for (const card of lack) if (people.length === 1) out.push({ id: `karte:${card}`, card, pace: 1.3 }); else if (lack.length > 1) out.push({ id: `karte:${card}`, card, selected: card === karte });
       if (karte || !genau) for (const i of people) out.push({ id: `frag:${i}`, label: s(i), tone: 'blue', pace: 1.3 });
       return out;
     },
 
-    /* Falsche Versuche ohne Spielhilfe: nach einer Gruppe fragen, die man nicht hat, oder ein Quartett ansagen, das keins ist. */
+    /* Falsche Versuche ohne Spielhilfe: eine Gruppe, die man nicht hat, ein Quartett, das keins ist, der gesperrte Wert. Jeder steht an dem Platz, an dem er auch erlaubt stünde. */
     tempting(state, seat) {
-      if (seat !== state.turn) return [];
-      if (state.phase === 'wahl') { const k = blocked(state); return k === null ? [] : [{ id: `wert:${k}`, label: valueText(state.hands[seat][0], k), tone: 'blue', group: state.regeln.mief ? { de: 'Der höchste gewinnt, beim Mief der kleinste', en: 'Highest wins, for stink the lowest' } : { de: 'Der höchste Wert gewinnt', en: 'The highest value wins' }, why: { de: `${VALUES[k].name.de} war gerade dran. Nimm einen anderen Wert`, en: `${VALUES[k].name.en} was used just now. Pick another value` } }]; }
-      if (state.phase !== 'frage' || state.wahl !== null) return [];
-      const hand = state.hands[seat]; const out = [];
+      if (seat !== state.turn) return []; const k = state.phase === 'wahl' ? blocked(state) : null;
+      if (k !== null) return [{ ...valueButton(state, seat, k), why: { de: `${VALUES[k].name.de} war gerade dran und ist gesperrt`, en: `${VALUES[k].name.en} was used just now and is blocked` } }];
+      if (state.phase !== 'frage' || state.wahl !== null) return []; const hand = state.hands[seat]; const out = [];
       if (state.regeln.ansagen && !complete(hand).length) out.push({ id: 'quartett', label: { de: 'Quartett!', en: 'Quartet!' }, tone: 'gold', why: { de: 'Du hast noch keine vier Karten einer Gruppe', en: 'You do not hold four cards of a group yet' } });
-      for (const g of openGroups(state)) if (!count(hand, g)) out.push({ id: `gruppe:${g}`, label: LETTERS[g], tone: 'muted', group: { de: 'Nach einer anderen Gruppe fragen', en: 'Ask for another group' }, why: { de: `Du hast keine Karte aus Gruppe ${LETTERS[g]}, also darfst du nicht danach fragen`, en: `You hold no card of group ${LETTERS[g]}, so you may not ask for it` } });
+      for (const g of openGroups(state)) if (!count(hand, g)) out.push({ ...groupButton(g), why: { de: `Du hast keine Karte aus ${LETTERS[g]}, danach darfst du nicht fragen`, en: `You hold no card of ${LETTERS[g]}, so you may not ask for it` } });
       return out;
     },
-    /* Foul: Der Zug ist weg. */
+    /* Foul: Der Zug ist weg. Damit man es lesen kann, wartet der Tisch einen Moment. */
     foul(state, seat, ctx) {
-      if (state.turn !== seat) return; ctx.emit({ type: 'sound', name: 'bust' });
-      if (state.phase === 'frage') pass(state, (seat + 1) % size(state)); else if (state.phase === 'wahl') { const who = inStich(state); state.turn = who[(who.indexOf(seat) + 1) % who.length]; }
+      if (state.turn !== seat || !['frage', 'wahl'].includes(state.phase)) return; state.phase = 'foul'; ctx.emit({ type: 'sound', name: 'bust' });
     },
 
     /* 4. Eine Aktion ausführen. */
     apply(state, seat, actionId, ctx) {
       const [verb, arg] = actionId.split(':');
-      if (verb === 'wahl') { const g = groupOf(arg); choose(state, seat, state.wahl === g && !narrow(state, seat) ? null : g); state.neu = null; } else if (verb === 'karte') {
+      if (verb === 'wahl') { const g = groupOf(arg); choose(state, seat, state.wahl === g && !narrow(state, seat) ? null : g); state.neu = null; } else if (verb === 'gruppe') { choose(state, seat, Number(arg)); state.neu = null; } else if (verb === 'karte') {
         const people = askable(state, seat); if (people.length === 1) ask(state, seat, state.wahl, arg, people[0], ctx); else state.karte = state.karte === arg ? null : arg;
       } else if (verb === 'frag') ask(state, seat, state.wahl, state.regeln.genau ? state.karte : null, Number(arg), ctx);
       else if (verb === 'quartett') layDown(state, seat, Number(arg), seat, ctx); else if (verb === 'antwort') answer(state, ctx);
       else if (verb === 'weiter') afterAnswer(state, ctx);
+      else if (verb === 'gezogen') { const { zieher, folgt, gleiche } = state; state.neu = null; finishMove(state, zieher, folgt, gleiche, ctx); } else if (verb === 'foul') afterFoul(state, ctx);
       else if (verb === 'ablegen') store(state, ctx);
       else if (verb === 'wert') compare(state, seat, Number(arg), ctx);
       else if (verb === 'einsammeln') collect(state, ctx);
     },
 
-    /* 5. Abrechnung: ein Punkt je Quartett, beim Trumpf-Quartett je Karte. */
+    /* 5. Abrechnung: ein Punkt je Quartett. Beim Trumpf-Quartett sind vier Karten so viel wert wie ein Quartett, dazu kommt einer für den Sieg. */
     result(state) {
       if (state.phase !== 'end') return null; const n = size(state); const cards = trumpf(state); const { grund } = state;
-      const points = cards ? state.hands.map((h) => h.length) : state.laid.map((l) => l.length); const best = Math.max(...points); const winners = points.map((_, i) => i).filter((i) => points[i] === best);
+      const have = cards ? state.hands.map((h) => h.length) : state.laid.map((l) => l.length); const best = Math.max(...have); const winners = have.map((_, i) => i).filter((i) => have[i] === best);
+      const points = cards ? have.map((k, i) => Math.ceil(k / 4) + (winners.includes(i) ? 1 : 0)) : have;
       const names = (list, lang) => (list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} ${lang === 'de' ? 'und' : 'and'} ${list.at(-1)}`); const who = (lang) => names(winners.map(s), lang);
       const unit = cards ? { de: 'Karten', en: 'cards' } : { de: best === 1 ? 'Quartett' : 'Quartette', en: best === 1 ? 'quartet' : 'quartets' };
-      const title = cards && best === state.cards.length ? { de: `Alle Karten: ${who('de')}`, en: `All the cards: ${who('en')}` } : winners.length > 1 ? { de: `Gleichstand mit ${best} ${unit.de}: ${who('de')}`, en: `Tied on ${best} ${unit.en}: ${who('en')}` } : { de: `Die meisten ${cards ? 'Karten' : 'Quartette'}: ${who('de')}`, en: `Most ${cards ? 'cards' : 'quartets'}: ${who('en')}` };
-      const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => points[b] - points[a] || a - b); const notes = [];
-      if (cards) { notes.push({ de: 'Jede Karte zählt am Ende einen Punkt.', en: 'Every card counts one point in the end.' }); if (grund === 'grenze') notes.push({ de: `Nach ${state.regeln.schluss} Stichen ist Schluss.`, en: `The round ends after ${state.regeln.schluss} tricks.` }); if (state.haufen.length) notes.push({ de: `${state.haufen.length} Karten vom letzten Gleichstand bekommt niemand.`, en: `Nobody gets the ${state.haufen.length} cards from the last tie.` }); } else { notes.push({ de: 'Jedes Quartett bringt einen Punkt.', en: 'Every quartet is worth one point.' }); if (grund === 'bremse') notes.push({ de: `Nach ${state.grenze} Fragen ist Schluss. Offene Gruppen bekommt, wer die meisten Karten davon hat.`, en: `The round ends after ${state.grenze} questions. Open groups go to whoever holds most of their cards.` }); }
+      const title = cards && best === state.cards.length ? { de: `Alle Karten: ${who('de')}`, en: `All the cards: ${who('en')}` } : winners.length > 1 ? { de: `Gleichstand mit ${best} ${cards || best === 1 ? unit.de : 'Quartetten'}: ${who('de')}`, en: `Tied on ${best} ${unit.en}: ${who('en')}` } : { de: `Die meisten ${cards ? 'Karten' : 'Quartette'}: ${who('de')}`, en: `Most ${cards ? 'cards' : 'quartets'}: ${who('en')}` };
+      const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => have[b] - have[a] || a - b); const notes = [];
+      if (cards) { notes.push({ de: 'Ein Punkt je vier Karten, aufgerundet, und einer extra für die meisten Karten.', en: 'One point per four cards, rounded up, and an extra one for the most cards.' }); if (grund === 'grenze') notes.push({ de: `Nach ${state.regeln.schluss} Stichen ist Schluss.`, en: `The round ends after ${state.regeln.schluss} tricks.` }); if (state.haufen.length) notes.push({ de: `${state.haufen.length} Karten vom letzten Gleichstand bekommt niemand.`, en: `Nobody gets the ${state.haufen.length} cards from the last tie.` }); } else { notes.push({ de: 'Jedes Quartett bringt einen Punkt.', en: 'Every quartet is worth one point.' }); if (grund === 'bremse') notes.push({ de: `Nach ${state.grenze} Fragen ist Schluss. Offene Gruppen bekommt, wer die meisten Karten davon hat.`, en: `The round ends after ${state.grenze} questions. Open groups go to whoever holds most of their cards.` }); }
       return {
         points, winners, title, notes,
-        lines: order.map((i) => ({ label: s(i), value: cards ? cardsText(points[i]) : points[i] ? { de: `${points[i]} (${state.laid[i].map((g) => LETTERS[g]).sort().join(' ')})`, en: `${points[i]} (${state.laid[i].map((g) => LETTERS[g]).sort().join(' ')})` } : '0' })),
+        lines: order.map((i) => ({ label: s(i), value: cards ? cardsText(have[i]) : have[i] ? { de: `${have[i]} (${state.laid[i].map((g) => LETTERS[g]).sort().join(' ')})`, en: `${have[i]} (${state.laid[i].map((g) => LETTERS[g]).sort().join(' ')})` } : '0' })),
       };
     },
 

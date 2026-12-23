@@ -29,11 +29,11 @@ function exact(hands, options = {}, gone = []) {
   if (options.art === 'trumpf') { s.alt = s.hands.map((h) => h.length); s.blind = 0; return t; }
   const all = (1 << (players + (s.stock.length ? 1 : 0))) - 1; s.laid[players - 1] = gone.map(g); s.wer = s.cards.map((x) => (gone.includes('ABCDEFGH'['789TJQKA'.indexOf(x[1])]) ? 0 : all)); return t;
 }
-function settle(t) { const events = []; while (t.auto()) events.push(...t.runAuto()); return events; }
-/** Sitz fragt to nach einer Karte und wartet alles ab. */
-function ask(t, seat, card, to) {
+function settle(t, until) { const events = []; while (t.auto() && t.auto().id !== until) events.push(...t.runAuto()); return events; }
+/** Sitz fragt to nach einer Karte und wartet alles ab, oder bis zum Schritt until. */
+function ask(t, seat, card, to, until) {
   const own = t.state.hands[seat].find((x) => x[1] === c(card)[1]); const events = []; if (t.state.wahl !== g(card[0])) events.push(...t.act(seat, `wahl:${own}`));
-  if (t.state.karte !== c(card)) events.push(...t.act(seat, `karte:${c(card)}`)); if (t.state.phase === 'frage') events.push(...t.act(seat, `frag:${to}`)); events.push(...settle(t)); return events;
+  if (t.state.karte !== c(card)) events.push(...t.act(seat, `karte:${c(card)}`)); if (t.state.phase === 'frage') events.push(...t.act(seat, `frag:${to}`)); events.push(...settle(t, until)); return events;
 }
 const ids = (t, seat) => t.legal(seat).map((a) => a.id);
 const zone = (v, id) => v.zones.find((z) => z.id === id);
@@ -85,7 +85,7 @@ test('Verteilung: alle Karten im Spiel, zu zweit und mit Hausregel ein Stapel, 2
 /* Sammeln                                                              */
 /* ------------------------------------------------------------------ */
 test('Fragen: erst Gruppe, dann Karte, dann Person, und nur nach Gruppen, von denen man etwas hat', () => {
-  const t = deal(['A1 B1 B2', 'A2 A3', 'C1']); assert.ok(ids(t, 0).every((id) => id.startsWith('wahl:'))); assert.deepEqual(ids(t, 1), []);
+  const t = deal(['A1 B1 B2', 'A2 A3', 'C1']); assert.ok(t.legal(0).every((a) => a.id.startsWith('wahl:') || (a.plain && a.id.startsWith('gruppe:')))); assert.deepEqual(ids(t, 1), []);
   t.act(0, `wahl:${c('A1')}`); assert.deepEqual(zone(t.view(0), 'fehlt').cards.map((x) => game.code(x.id)).filter((x) => x[0] !== 'A'), []); assert.equal(zone(t.view(1), 'fehlt'), undefined, 'die Auswahl sieht sonst niemand'); assert.equal(zone(t.view(-1), 'fehlt'), undefined);
   assert.ok(!ids(t, 0).includes(`karte:${c('A1')}`), 'die eigene Karte nicht'); t.act(0, `karte:${c('A2')}`); assert.deepEqual(ids(t, 0).filter((x) => x.startsWith('frag')), ['frag:1', 'frag:2']);
   assert.throws(() => t.act(0, `wahl:${c('B1')}`), RuleError); assert.ok(t.view(0).why[c('B1')].de); t.act(0, `karte:${c('A2')}`); assert.equal(t.state.karte, null); t.act(0, `wahl:${c('B1')}`); assert.equal(t.state.wahl, 1);
@@ -127,9 +127,10 @@ test('Quartette selbst ansagen: Der Knopf legt ab, Vergessen kostet den Zug, das
 });
 
 test('Nachziehstapel: Nach einem Nein ziehen, mit leerer Hand sofort nachziehen, zu zweit immer', () => {
-  const t = exact(['A1 B1', 'A2 B2', 'A3 B3'], { stapel: true, rest: 'B4 A4' }, [...'CDEFGH']); ask(t, 0, 'A2', 2); assert.deepEqual(t.state.hands[0], cs('A1 B1 A4')); assert.equal(t.state.stock.length, 1); assert.deepEqual(t.turns(), [2]); assert.equal(zone(t.view(0), 'stapel').count, 1);
+  const t = exact(['A1 B1', 'A2 B2', 'A3 B3'], { stapel: true, rest: 'B4 A4' }, [...'CDEFGH']); ask(t, 0, 'A2', 2, 'gezogen'); assert.equal(t.view(0).prompt.de, 'Du ziehst A4 Knollbert'); assert.equal(t.view(0).seats[0].badges.at(-1).text, '+A4'); assert.equal(t.view(1).prompt.de, '{s0} zieht eine Karte'); assert.equal(JSON.stringify(game.view(t.state, 1)).includes('A4'), false); settle(t); assert.deepEqual(t.state.hands[0], cs('A1 B1 A4')); assert.equal(t.state.stock.length, 1); assert.deepEqual(t.turns(), [2]); assert.equal(zone(t.view(0), 'stapel').count, 1);
   assert.equal(JSON.stringify(t.view(1)).includes(c('A4')), false, 'was gezogen wurde, sieht sonst niemand');
   const u = exact(['A1 A2 A3', 'A4 B1'], { rest: 'B2 B3 B4' }, [...'CDEFGH']); ask(u, 0, 'A4', 1); assert.deepEqual(u.state.laid[0], [0]); assert.equal(u.state.hands[0].length, 1, 'leere Hand zieht nach'); assert.deepEqual(u.turns(), [0]);
+  const w = exact(['A1 B1', 'A2 B2', 'A3 B3'], { stapel: true, rest: 'B4 A4 A2' }, [...'CDEFGH']); w.state.hands[1] = cs('B2'); ask(w, 0, 'A2', 2, 'gezogen'); assert.match(w.view(0).prompt.de, /^Glück gehabt: Du ziehst A2/); assert.doesNotMatch(w.view(1).prompt.de, /Glück/);
 });
 
 test('Zu zweit fragt schon der Tipp auf die Karte', () => { const t = exact(['A1 B1', 'A2 B2 B3'], { rest: 'A3 A4 B4' }, [...'CDEFGH']); t.act(0, `wahl:${c('A1')}`); assert.ok(!ids(t, 0).some((x) => x.startsWith('frag'))); t.act(0, `karte:${c('A2')}`); assert.equal(t.state.phase, 'gefragt'); assert.equal(t.state.frage.to, 1); });
@@ -169,13 +170,33 @@ test('Die Mitte zeigt anderen die gefragte Karte, ohne zu verraten, ob es sie do
   for (const v of [-1, 1, 2]) { const [x] = zone(t.view(v), 'frage').cards; assert.equal(x.face, 'S7'); assert.notEqual(x.id, c('A2')); } assert.equal(zone(t.view(0), 'frage').cards[0].id, c('A2')); assert.match(t.view(1).prompt.de, /fragt dich nach A2 Gurkuline/); assert.match(t.view(2).prompt.de, /\{s0\} fragt \{s1\}/); assert.ok(t.view(2).tip.de.startsWith('Gurkuline:'));
 });
 
+test('Was ein Sitz sicher weiß, vergisst der Merkzettel auch nicht, wenn jemand zieht', () => {
+  let draws = 0; const rng = makeRng(3);
+  for (let seed = 1; seed <= 40; seed++) {
+    const t = new Table({ game, manifest, players: 2 + (seed % 3), options: { stapel: true, frage: seed % 4 ? 'karte' : 'gruppe' }, rounds: 1, seed });
+    while (!t.over) {
+      const before = t.state.stock.length; const known = t.state.hands.map((_, v) => game.denken(t.state, v)); if (t.auto()) t.runAuto(); else { const s = t.turns()[0]; t.act(s, think(t, s, brain, 2, rng)); }
+      if (t.state.stock.length === before) continue; draws++;      // jemand hat gezogen
+      known.forEach((m, v) => { const now = game.denken(t.state, v); m.forEach((x, i) => { if (x && !(x & (x - 1)) && x < 1 << t.players) assert.equal(now[i], x, `Startwert ${seed}: Sitz ${v} vergisst ${t.state.cards[i]}`); }); });
+    }
+  } assert.ok(draws > 200, String(draws));
+  const u = exact(['E1 E3 A1 B1', 'E2 A2 B2'], { rest: 'E4 A3 A4 B3 B4' }, [...'CDFGH']); u.state.turn = 1; ask(u, 1, 'E4', 0); assert.match(note(u, 0), /E2 \{s1\}/, 'wer nach E fragt und E4 nicht hat, hält E2'); assert.equal(u.state.stock.length, 4);
+});
+
+test('Mehr als drei sichere Karten: Der Merkzettel nennt die Zahl der übrigen', () => { const t = exact(['A1 B1', 'A2 A3 B2 B3 B4', 'A4'], { ansagen: true }, [...'CDEFGH']); for (const x of cs('A2 A3 B2 B3 B4')) t.state.wissen[0][t.state.cards.indexOf(x)] = 1 << 1; assert.match(note(t, 0), /A2 \{s1\} · A3 \{s1\} · A4 \{s2\} \+3$/); });
+
+test('Vorspulen ab vier Spielern, solange nur andere fragen und antworten', () => {
+  const t = exact(['A1 B1', 'A2 B2', 'A3 B3', 'A4 B4'], {}, [...'CDEFGH']); assert.deepEqual([0, 1, 2, 3].map((v) => t.view(v).idle), [undefined, 'turn', 'turn', 'turn']); t.act(0, `wahl:${c('A1')}`); t.act(0, `karte:${c('A2')}`); t.act(0, 'frag:1'); assert.deepEqual([0, 1, 2, 3].map((v) => t.view(v).idle), [undefined, undefined, 'turn', 'turn']); t.runAuto(); assert.equal(t.view(1).idle, undefined);
+  assert.equal(exact(['A1 B1', 'A2 B2', 'A3 A4 B3 B4'], {}, [...'CDEFGH']).view(1).idle, undefined, 'zu dritt nicht');
+});
+
 /* ------------------------------------------------------------------ */
 /* Trumpf                                                               */
 /* ------------------------------------------------------------------ */
-test('Trumpf: Der höchste Wert gewinnt alle Karten, sie kommen unter den Stapel, der Sieger sagt an', () => {
+test('Trumpf: Der höchste Wert gewinnt alle Karten, sie kommen unter den Stapel, der Nächste sagt an', () => {
   const t = exact(['F1 A1', 'C1 A2', 'B4 A3'], T); assert.deepEqual(t.legal(0).map((a) => a.label.de), ['Größe 420 cm', 'Schreck 90', 'Tempo 6 km/h', 'Alter 810 Jahre', 'Mief 55']); assert.deepEqual(ids(t, 1), []);
   t.act(0, 'wert:0'); const v = t.view(1); assert.equal(v.phase, 'vergleich'); assert.deepEqual(['liegt0', 'liegt1', 'liegt2'].map((x) => zone(v, x).label), ['{s0} 420', '{s1} 31', '{s2} 480']); assert.match(v.prompt.de, /Lulatsch von \{s2\} gewinnt mit 480/); settle(t);
-  assert.deepEqual(t.state.hands, [cs('A1'), cs('A2'), cs('A3 F1 C1 B4')]); assert.deepEqual(t.turns(), [2]); assert.equal(t.view(0).lastTrick.winner, 2);
+  assert.deepEqual(t.state.hands, [cs('A1'), cs('A2'), cs('A3 F1 C1 B4')]); assert.deepEqual(t.turns(), [1], 'angesagt wird reihum'); const last = t.view(0).lastTrick; assert.equal(last.winner, 2); assert.equal(last.label.de, 'Größe'); assert.deepEqual(last.cards.map((x) => x.note.de), ['420 cm', '31 cm', '480 cm']);
 });
 
 test('Trumpf: Beim Mief gewinnt der kleinste Wert, abgeschaltet der größte', () => {
@@ -183,8 +204,8 @@ test('Trumpf: Beim Mief gewinnt der kleinste Wert, abgeschaltet der größte', (
 });
 
 test('Trumpf: Gleichstand lässt einen Haufen liegen, um den alle spielen', () => {
-  const t = exact(['F2 A1 B1', 'E4 A2 B2', 'A3 F1 B3'], T); t.act(0, 'wert:4'); assert.deepEqual(t.state.sieger, [0, 1]); assert.match(t.view(0).prompt.de, /Gleichstand bei 5/); settle(t); assert.equal(zone(t.view(0), 'haufen').count, 3); assert.deepEqual(t.turns(), [0]);
-  t.act(0, 'wert:0'); assert.equal(t.state.tisch.length, 3); settle(t); assert.equal(t.state.hands[2].length, 1 + 6); assert.equal(t.state.haufen.length, 0);
+  const t = exact(['F2 A1 B1', 'E4 A2 B2', 'A3 F1 B3'], T); t.act(0, 'wert:4'); assert.deepEqual(t.state.sieger, [0, 1]); assert.match(t.view(0).prompt.de, /Gleichstand bei 5/); settle(t); assert.equal(zone(t.view(0), 'haufen').count, 3); assert.deepEqual(t.turns(), [1]);
+  t.act(1, 'wert:0'); assert.equal(t.state.tisch.length, 3); settle(t); assert.equal(t.state.hands[2].length, 1 + 6); assert.equal(t.state.haufen.length, 0);
 });
 
 test('Trumpf: Stechen nur unter den Gleichen, oder wer angesagt hat, gewinnt', () => {
@@ -192,28 +213,41 @@ test('Trumpf: Stechen nur unter den Gleichen, oder wer angesagt hat, gewinnt', (
   const u = exact(['F2 A1 B1', 'E4 A2 B2', 'A3 F1 B3'], { ...T, gleich: 'ansager' }); u.act(0, 'wert:4'); assert.deepEqual(u.state.sieger, [0]);
 });
 
-test('Trumpf: Gleichstand mit den letzten Karten geht an den, der angesagt hat', () => { const t = exact(['F2', 'E4'], T); t.act(0, 'wert:4'); settle(t); assert.ok(t.roundOver); assert.deepEqual(t.result.points, [2, 0]); });
+test('Abrechnung: vier Karten sind so viel wert wie ein Quartett, die Mehrheit bringt einen Punkt extra', () => {
+  const end = (hands, options = T) => { const t = exact(hands, options); t.state.phase = 'end'; t.state.grund = 'grenze'; return game.result(t.state); };
+  const a = end(['A1 A2 A3 A4 B1', 'B2 B3 B4 C1', 'C2']); assert.deepEqual(a.points, [3, 1, 1]); assert.deepEqual(a.winners, [0]); assert.equal(a.lines[0].value.de, '5 Karten'); assert.deepEqual(end(['A1 A2', 'A3 A4', 'B1']).points, [2, 2, 1]);
+  const q = exact(['', '', ''], {}); q.state.laid = [[0, 1], [2, 3], [4]]; q.state.phase = 'end'; assert.equal(game.result(q.state).title.de, 'Gleichstand mit 2 Quartetten: {s0} und {s1}');
+});
+
+test('Trumpf: Einheiten stimmen auch in der Einzahl, der erste Haufen sagt, wem er gehört', () => {
+  const t = exact(['E3 A1', 'C1 A2'], T); assert.equal(t.legal(0)[3].label.de, 'Alter 1 Jahr'); assert.equal(t.legal(0)[3].label.en, 'Age 1 year'); assert.equal(t.legal(0)[2].label.de, 'Tempo 16 km/h');
+  const u = new Table({ game, manifest, players: 3, options: T, seed: 4, dealer: 2, rounds: 1 }); assert.equal(zone(u.view(0), 'haufen').label.de, 'Extra für den ersten Stich');
+});
+
+test('Trumpf: Gleichstand mit den letzten Karten geht an den, der angesagt hat', () => { const t = exact(['F2', 'E4'], T); t.act(0, 'wert:4'); settle(t); assert.ok(t.roundOver); assert.deepEqual(t.state.hands.map((h) => h.length), [2, 0]); assert.deepEqual(t.result.points, [2, 0]); });
+
+test('Trumpf: Mit Hausregel sagt immer der Sieger an, bei Gleichstand noch einmal derselbe', () => { const t = exact(['F1 A1', 'C1 A2', 'B4 A3'], { ...T, ansage: 'gewinner' }); t.act(0, 'wert:0'); settle(t); assert.deepEqual(t.turns(), [2]); const u = exact(['F2 A1', 'E4 A2', 'A3 F1'], { ...T, ansage: 'gewinner' }); u.act(0, 'wert:4'); settle(u); assert.deepEqual(u.turns(), [0]); });
 
 test('Trumpf: Ansagen reihum, gesperrter Wert und Obergrenze', () => {
-  const t = exact(['F1 A1', 'C1 A2', 'C3 A3'], { ...T, ansage: 'reihum', wechsel: true, schluss: 15 }); t.act(0, 'wert:0'); settle(t); assert.deepEqual(t.turns(), [1]); assert.ok(!ids(t, 1).includes('wert:0')); assert.throws(() => t.act(1, 'wert:0'), RuleError); assert.deepEqual(game.tempting(t.state, 1).map((a) => a.id), ['wert:0']);
+  const t = exact(['F1 A1', 'C1 A2', 'C3 A3'], { ...T, wechsel: true, schluss: 15 }); t.act(0, 'wert:0'); settle(t); assert.deepEqual(t.turns(), [1]); assert.ok(!ids(t, 1).includes('wert:0')); assert.throws(() => t.act(1, 'wert:0'), RuleError); assert.deepEqual(game.tempting(t.state, 1).map((a) => [a.id, a.order]), [['wert:0', 0]]); assert.deepEqual(t.legal(1).map((a) => a.order), [1, 2, 3, 4]); assert.match(t.view(1).prompt.de, /Größe ist gesperrt/); assert.doesNotMatch(t.view(1).plain.de, /Größe/); assert.match(t.view(1).tip.de, /^Schreck geht/);
   t.state.stiche = 14; t.act(1, 'wert:3'); settle(t); assert.ok(t.roundOver); assert.equal(t.state.grund, 'grenze'); assert.match(t.result.notes[1].de, /Nach 15 Stichen/);
 });
 
 test('Trumpf: Die übrigen Karten vom Geben bekommt der erste Sieger, und niemand kennt sie', () => {
-  const t = new Table({ game, manifest, players: 3, options: T, seed: 4, dealer: 2, rounds: 1 }); const blind = t.state.haufen.slice(); assert.equal(blind.length, 2); t.act(0, 'wert:1'); settle(t); if (t.state.haufen.length) return; const w = t.state.hands.findIndex((h) => h.includes(blind[0])); assert.equal(t.state.alt[w], 9 + 2); assert.ok(blind.every((x) => t.state.hands[w].slice(0, 11).includes(x)));
+  const t = new Table({ game, manifest, players: 3, options: T, seed: 4, dealer: 2, rounds: 1 }); const blind = t.state.haufen.slice(); assert.equal(blind.length, 2); t.act(0, 'wert:1'); const events = settle(t); if (t.state.haufen.length) return; assert.ok(events.some((e) => e.type === 'bonus' && e.text.de === '2 Karten extra!')); const w = t.state.hands.findIndex((h) => h.includes(blind[0])); assert.equal(t.state.alt[w], 9 + 2); assert.ok(blind.every((x) => t.state.hands[w].slice(0, 11).includes(x)));
 });
 
 /* ------------------------------------------------------------------ */
 /* Spielhilfe, Tipps                                                    */
 /* ------------------------------------------------------------------ */
 test('Foul: Wer nach einer fremden Gruppe fragt, ist den Zug los', () => {
-  const t = exact(['A1 B1', 'A2 B2 B3 C1', 'A3 A4 B4 C2 C3 C4'], {}, [...'DEFGH']); t.setHelp(0, 'faul'); const tries = t.tries(0); assert.deepEqual(tries.map((x) => x.id), ['!gruppe:2']); assert.match(tries[0].why.de, /keine Karte aus Gruppe C/); t.attempt(0, '!gruppe:2'); assert.deepEqual(t.turns(), [1]); assert.equal(t.fails[0], 1);
+  const t = exact(['A1 B1', 'A2 B2 B3 C1', 'A3 A4 B4 C2 C3 C4'], {}, [...'DEFGH']); t.setHelp(0, 'faul'); const tries = t.tries(0); assert.deepEqual(tries.map((x) => x.id), ['!gruppe:2']); assert.match(tries[0].why.de, /keine Karte aus C/); assert.equal(t.legal(0).filter((a) => a.plain).map((a) => a.label).join(' '), 'A B', 'die erlaubten Gruppen stehen daneben'); t.attempt(0, '!gruppe:2'); assert.deepEqual(t.turns(), []); assert.match(t.view(1).prompt.de, /Der Zug von \{s0\} ist vorbei/); assert.equal(t.view(0).seats[0].badges.at(-1).text.de, 'Zug vorbei'); assert.ok(t.auto().delay >= 2000); settle(t); assert.deepEqual(t.turns(), [1]); assert.equal(t.fails[0], 1);
   const u = exact(['A1 B1', 'A2 B2 B3 C1', 'A3 A4 B4 C2 C3 C4'], { ansagen: true }, [...'DEFGH']); u.setHelp(0, 'aus'); assert.ok(u.tries(0).some((x) => x.id === '!quartett')); u.attempt(0, '!quartett'); assert.deepEqual(u.turns(), [0]);
 });
 
 test('Tipps und Begründungen nennen nur, was stimmt', () => {
   const t = exact(['A1 A2 B1', 'A3 B2 B3', 'A4 B4 C1 C2 C3 C4'], { ansagen: true }, [...'DEFGH']); ask(t, 0, 'A3', 2); t.state.turn = 0; assert.match(t.view(0).tip.de, /\{s1\} hat A3/); assert.match(game.explain(t.state, 0, `wahl:${c('A1')}`).de, /sicher/); t.act(0, `wahl:${c('A1')}`); assert.equal(game.explain(t.state, 0, `karte:${c('A3')}`).de, 'die hat sicher {s1}'); t.act(0, `karte:${c('A3')}`); assert.equal(t.view(0).tip.de, '{s1} hat A3 ganz sicher.'); assert.equal(game.explain(t.state, 0, 'frag:1').de, 'da steckt sie sicher');
-  const u = exact(['B4 A1', 'C1 A2'], T); assert.equal(game.explain(u.state, 0, 'wert:0').de, 'kein anderes Monster ist besser'); assert.match(u.view(0).tip.de, /^Größe 480 cm ist dein bester Wert/);
+  const u = exact(['B4 A1', 'C1 A2'], T); assert.equal(game.explain(u.state, 0, 'wert:0').de, 'kein anderes Monster ist besser'); assert.equal(u.view(0).tip.de, 'Größe geht hier von 17 bis 480 cm, etwa die Hälfte liegt unter 104 cm.', 'der Tipp verrät nicht, was am besten ist'); u.state.stiche = 3; assert.match(u.view(0).tip.de, /von 1 bis 980 Jahren/);
 });
 
 /* ------------------------------------------------------------------ */
@@ -222,7 +256,7 @@ test('Tipps und Begründungen nennen nur, was stimmt', () => {
 test('Zufallspartien mit allen Hausregeln ohne Auffälligkeit', () => { const { errors, steps } = checkGame({ game, manifest }, { rounds: 80, seed: 500 }); assert.deepEqual(errors, []); assert.ok(steps > 5000); });
 
 test('KI spielt mit zufälligen Hausregeln jede Partie zu Ende, Punkte passen', () => {
-  const rng = makeRng(31); for (let seed = 1; seed <= 60; seed++) { const options = anyOptions(rng); const players = 2 + (seed % 4); const t = play({ players, options, seed, levels: seed % 5 ? [1, 2] : [3, 1, 2] }); const total = kit.sum(t.result.points); if (options.art === 'trumpf') assert.equal(total + t.state.haufen.length, options.karten); else if (t.state.grund === 'alle') assert.equal(total, options.karten / 4); else assert.ok(total <= options.karten / 4); }
+  const rng = makeRng(31); for (let seed = 1; seed <= 60; seed++) { const options = anyOptions(rng); const players = 2 + (seed % 4); const t = play({ players, options, seed, levels: seed % 5 ? [1, 2] : [3, 1, 2] }); const total = kit.sum(t.result.points); if (options.art === 'trumpf') { assert.equal(kit.sum(t.state.hands, (h) => h.length) + t.state.haufen.length, options.karten); for (const w of t.result.winners) t.result.points.forEach((p, i) => { if (!t.result.winners.includes(i)) assert.ok(p < t.result.points[w]); }); } else if (t.state.grund === 'alle') assert.equal(total, options.karten / 4); else assert.ok(total <= options.karten / 4); }
 });
 
 test('KI sieht keine fremden Blätter: gleiche Sicht, gleiche Frage, und alle drei Schritte gehören zusammen', () => {
