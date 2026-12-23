@@ -178,7 +178,7 @@ zones: [
 
 **Undo** is up to you: keep a short entry per move in the state and offer an action with `quiet: true` and `undo: true` (which adds Ctrl+Z). Also offer “Give up” with `confirm`, otherwise a stuck game can never end.
 
-**Playing alone:** with `players: [1]` there are no opponents. `winners: [0]` means won, `[]` lost. `pay` in the result says how many talers the match earns. High scores use the best number of points. The hint button needs an `ai` file.
+**Playing alone:** with `players: [1]` there are no opponents. `winners: [0]` means won, `[]` lost. `pay` in the result says how many talers the match earns. It may also be a list with one entry per seat. High scores use the best number of points. The hint button needs an `ai` file.
 
 ### 3.6 Events
 

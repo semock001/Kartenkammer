@@ -243,8 +243,8 @@
     "id": "texas-holdem",
     "place": 6,
     "name": {
-      "de": "Poker (Texas Hold'em)",
-      "en": "Poker (Texas Hold'em)"
+      "de": "Poker",
+      "en": "Poker"
     },
     "aka": [
       "Hold'em",
@@ -272,8 +272,8 @@
       "en": "Texas, 20th century"
     },
     "summary": {
-      "de": "Zwei eigene Karten, fünf für alle und ein Gesicht, das nichts verrät.",
-      "en": "Two cards of your own, five for everyone and a face that gives nothing away."
+      "de": "Texas Hold'em: zwei eigene Karten, fünf für alle und ein Gesicht, das nichts verrät.",
+      "en": "Texas Hold'em: two cards of your own, five for everyone and a face that gives nothing away."
     },
     "blurb": {
       "de": "Bei Poker gewinnt nicht immer das beste Blatt. Manchmal reicht es, dass alle anderen daran glauben. Gespielt wird hier nur mit Spielmünzen.\n\n## Ziel\n\nGewinne den Topf mit dem besten Blatt oder bringe alle anderen zum Aussteigen.\n\n## So läuft es\n\n1. Zwei Spieler setzen die Grundeinsätze, den Small Blind und den Big Blind.\n2. Jeder bekommt zwei verdeckte Karten, dann folgt die erste Setzrunde.\n3. In die Mitte kommen drei offene Karten, danach die vierte und die fünfte. Nach jedem Schritt wird gesetzt.\n4. Du kannst schieben, mitgehen, erhöhen oder aussteigen.\n5. Wer übrig ist, zeigt. Es zählt die beste Kombination aus fünf der sieben Karten.\n\n## Rangfolge\n\nRoyal Flush, Straight Flush, Vierling, Full House, Flush, Straße, Drilling, zwei Paare, ein Paar, höchste Karte.\n\n## Gut zu wissen\n\nBei gleichem Blatt wird der Topf geteilt. Geht jemand mit allen Münzen mit, kann er nur den Teil des Topfs gewinnen, den er mitbezahlt hat.",

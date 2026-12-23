@@ -37,7 +37,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Siebzehn und Vier](#siebzehn-und-vier) | 4 | 8 | 6 |
 | [Pyramide](#pyramide) | 2 | 4 | 0 |
 | [Quartett](#quartett) | 12 | 9 | 4 |
-| [Poker (Texas Hold'em)](#texas-holdem) | 11 | 10 | 3 |
+| [Poker](#texas-holdem) | 11 | 10 | 3 |
 
 ## Womit wir anfangen würden
 
@@ -52,7 +52,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | Präsident | 7 | Nicht mit der Zwei enden | klein | Verbreitet, und das Ende wird spannender. |
 | Schafkopf | 6 | Farbwenz | mittel | Baut auf Wenz und Geier auf. Neu ist vor allem, wie die KI das Blatt einschätzt. |
 | Blackjack | 7 | Europäische Bank | klein | In Europa die übliche Form. |
-| Poker (Texas Hold'em) | 17 | Omaha | mittel | Nach Texas Hold'em das meistgespielte Poker. Setzen, Töpfe und Tisch sind fertig, neu ist nur der Handvergleich. |
+| Poker | 17 | Omaha | mittel | Nach Texas Hold'em das meistgespielte Poker. Setzen, Töpfe und Tisch sind fertig, neu ist nur der Handvergleich. |
 
 <a id="skat"></a>
 ## Skat
@@ -451,7 +451,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 21 | Bis einer alle Karten hat | Trumpf: Ohne Obergrenze. Das kann sehr lange dauern. | häufig | offen, klein |
 
 <a id="texas-holdem"></a>
-## Poker (Texas Hold'em)
+## Poker
 
 | Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
 |---:|---|---|---|---|

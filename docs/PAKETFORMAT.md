@@ -302,7 +302,7 @@ Anhören kannst du alle in den Einstellungen unter „Töne anhören“. Unbekan
   carry: null,                        // optional: an setup() der nächsten Runde
   nextDealer: 1,                      // optional: sonst wandert der Geber weiter
   matchOver: false,                   // optional: Partie vorzeitig beenden
-  pay: 25,                            // optional: Taler für die Partie, sonst zählt der Abstand zu den Mitspielern
+  pay: 25,                            // optional: Taler für die Partie, sonst zählt der Abstand zu den Mitspielern. Auch eine Liste je Sitz
 }
 ```
 

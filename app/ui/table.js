@@ -300,6 +300,11 @@ export class TableView {
     const bottom = H - handH - dockH - 6 - over; if (over) ts = clamp(0.7, (bottom - top) / (ch * 1.45), ts);
     const cx = W / 2; const cy = Math.max(top + ch * 0.5, (top + bottom) / 2); this.center = { x: cx, y: cy }; this.handTop = H - handH;
     this.dock.style.bottom = `${handH + ch * (myGrid ? 0.02 : 0.2)}px`;
+    // Flaches Querformat: Reichen die Knöpfe am Rand bis zu den Gegnern hinauf, rutschen sie neben die Hand, wenn dort Platz ist
+    const edge = low && this.dock.querySelector('.acts.side'); if (edge) {
+      const short = top + 2 - (H - handH - ch * 0.2 - edge.offsetHeight); const reach = W / 2 + (cw + Math.max(0, own - 1) * cw * 0.8) / 2;
+      edge.style.bottom = short > 0 && reach < W - 20 - edge.offsetWidth ? `${-Math.min(short, handH + ch * 0.2 - 8)}px` : '';
+    }
     const spread = Math.min(1, Math.max(0.42, (bottom - top) / (ch * ts * 1.75)));
 
     /* Zielplätze aller Karten */
@@ -704,7 +709,7 @@ export class TableView {
     const { winners, aside } = this.view.result; play(won ? 'win' : winners?.length && !aside?.includes(this.me) ? 'lose' : 'trick'); if (won) theme('sieg');
     const local = this.session.kind === 'local';
     if (over) {
-      const max = Math.max(...t.totals); const alone = t.players === 1; const ahead = t.totals.map((_, i) => i).filter((i) => t.totals[i] === max); const tie = new Set(ahead.map((i) => (t.teams ? t.teams[i] : i))).size > 1; const champion = alone ? (t.rounds > 1 ? t.totals[0] > 0 : won) : t.totals[this.me] === max; const others = t.totals.filter((_, i) => i !== this.me && !(t.teams && t.teams[i] === t.teams[this.me])); const { pay } = this.view.result; const gain = (Array.isArray(pay) ? pay[this.me] : pay) ?? Math.round(t.totals[this.me] - others.reduce((a, b) => a + b, 0) / Math.max(1, others.length));
+      const max = Math.max(...t.totals); const alone = t.players === 1; const ahead = t.totals.map((_, i) => i).filter((i) => t.totals[i] === max); const tie = new Set(ahead.map((i) => (t.teams ? t.teams[i] : i))).size > 1; const champion = alone ? (t.rounds > 1 ? t.totals[0] > 0 : won) : t.totals[this.me] === max; const others = t.totals.filter((_, i) => i !== this.me && !(t.teams && t.teams[i] === t.teams[this.me])); const prize = this.view.result.pay; const gain = (Array.isArray(prize) ? prize[this.me] : prize) ?? Math.round(t.totals[this.me] - others.reduce((a, b) => a + b, 0) / Math.max(1, others.length));
       if (t.rounds > 1) { const sub = body.querySelector('.v-sub'); if (sub) { const mark = sub.textContent.includes(':') ? ',' : ':'; sub.textContent = tr(`Letzte Runde${mark} ${sub.textContent}`, `Last round${mark} ${sub.textContent}`); } body.querySelector('.v-title').replaceWith(h(`h2.v-title${champion ? '' : '.lost'}`, alone ? `${signed(t.totals[0])} ${tx(this.game.unit) || tr('Punkte', 'points')}` : tie && champion ? tr('Gleichstand an der Spitze!', 'A tie at the top!') : t.teams ? (champion ? tr('Ihr gewinnt die Partie!', 'Your team wins the game!') : tr(`${ahead.map((i) => this.seat(i).name).join(' und ')} gewinnen die Partie.`, `${ahead.map((i) => this.seat(i).name).join(' and ')} win the game.`)) : champion ? tr('Du gewinnst die Partie!', 'You win the game!') : tr(`${this.seat(t.totals.indexOf(max)).name} gewinnt die Partie.`, `${this.seat(t.totals.indexOf(max)).name} wins the game.`))); }
       if (!alone || t.rounds > 1) body.append(this.totals());
       if (!this.recorded) {

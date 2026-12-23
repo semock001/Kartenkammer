@@ -4851,8 +4851,8 @@
    "id": "texas-holdem",
    "version": "1.0.0",
    "name": {
-    "de": "Poker (Texas Hold'em)",
-    "en": "Poker (Texas Hold'em)"
+    "de": "Poker",
+    "en": "Poker"
    },
    "author": "semock001",
    "license": "AGPL-3.0-only",
@@ -4893,8 +4893,8 @@
    "minutes": 20,
    "category": "casino",
    "summary": {
-    "de": "Zwei eigene Karten, fünf für alle und ein Gesicht, das nichts verrät.",
-    "en": "Two cards of your own, five for everyone and a face that gives nothing away."
+    "de": "Texas Hold'em: zwei eigene Karten, fünf für alle und ein Gesicht, das nichts verrät.",
+    "en": "Texas Hold'em: two cards of your own, five for everyone and a face that gives nothing away."
    },
    "rules": {
     "de": "regeln.de.md",

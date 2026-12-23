@@ -28,7 +28,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 3 | [Rommé](#romme) ★ | 110 | 2–6 | 2 | L | 9 |
 | 4 | [Solitär](#solitaer) ★ | 52 | 1 | 2 | M | 5 |
 | 5 | [Doppelkopf](#doppelkopf) ★ | 48 | 4 oder 5 | 4 | XL | 14 |
-| 6 | [Poker (Texas Hold'em)](#texas-holdem) ★ | 52 | 2–8 | 3 | L | 8 |
+| 6 | [Poker](#texas-holdem) ★ | 52 | 2–8 | 3 | L | 8 |
 | 7 | [Schafkopf](#schafkopf) ★ | 32 | 4 | 4 | L | 10 |
 | 8 | [Canasta](#canasta) ★ | 108 | 2–4 | 3 | L | 8 |
 | 9 | [Schwimmen](#schwimmen) ★ | 32 | 2–8 | 1 | S | 3 |
@@ -195,9 +195,9 @@ Zwei gegen zwei, nur weiß am Anfang niemand, wer zu wem gehört.
   - Fehlende Bausteine: keine
 
 <a id="texas-holdem"></a>
-### 6. Poker (Texas Hold'em)
+### 6. Poker
 
-Zwei eigene Karten, fünf für alle und ein Gesicht, das nichts verrät.
+Texas Hold'em: zwei eigene Karten, fünf für alle und ein Gesicht, das nichts verrät.
 
 - **Stand:** spielbar
 - **Art:** Casino (nur Spielgeld)
