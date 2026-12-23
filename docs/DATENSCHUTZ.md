@@ -6,7 +6,7 @@
 
 ## Spielen gegen den Computer
 
-Die App läuft vollständig auf deinem Gerät. Einstellungen, Spielstände, Statistik und importierte Pakete liegen nur im Speicher deines Browsers. Es gibt keine Werbung, keine Analyse-Dienste und keine Cookies. Schriften, Bilder und Töne kommen von derselben Adresse wie die App. Lädst du ein Paket von einer fremden Adresse, sieht der Anbieter dieser Adresse deine IP-Adresse.
+Die App läuft vollständig auf deinem Gerät. Einstellungen, Spielstände, Statistik, Erfolge, Tagesaufgaben und importierte Pakete liegen nur im Speicher deines Browsers. Es gibt keine Werbung, keine Analyse-Dienste und keine Cookies. Schriften, Bilder und Töne kommen von derselben Adresse wie die App. Lädst du ein Paket von einer fremden Adresse, sieht der Anbieter dieser Adresse deine IP-Adresse.
 
 ## Aufruf der Seite
 

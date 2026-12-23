@@ -60,6 +60,10 @@
     "en": "points"
   },
   "foul": { "text": { "de": "Wer eine falsche Karte legt, zieht eine Strafkarte.", "en": "Playing a wrong card means drawing a penalty card." } },
+  "feats": [
+    { "id": "berg", "name": { "de": "Kartenberg", "en": "Mountain of cards" }, "text": { "de": "Gewinne eine Runde, während ein Gegner zehn oder mehr Karten hat.", "en": "Win a round while an opponent holds ten or more cards." } },
+    { "id": "ohne", "name": { "de": "Nichts gezogen", "en": "Nothing drawn" }, "text": { "de": "Gewinne eine Runde, ohne eine einzige Karte zu ziehen.", "en": "Win a round without drawing a single card." } }
+  ],
   "options": [
     {
       "id": "siebenerkette",

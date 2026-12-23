@@ -228,7 +228,7 @@ export default (kit) => {
     after(state, m) { const s = kit.clone(state); return { home: move(s, m).length - 1, state: s }; },
 
     setup(ctx) {
-      const { zellen, nummer, sicher } = ctx.options; const state = { size: zellen, deal: nummer, moves: 0, won: false, over: false, auto: false, flow: false, sicher, sure: false };
+      const { zellen, nummer, sicher } = ctx.options; const state = { size: zellen, deal: nummer, moves: 0, won: false, over: false, auto: false, flow: false, sicher, sure: false, back: 0 };
       if (nummer) state.sure = !!solve(lay(state), 20000);
       for (let n = 0; n < 40 && !nummer && !state.sure; n++) { state.deal = 1 + ctx.rng.int(999999); state.sure = !!solve(lay(state), 5000); }
       ctx.emit({ type: 'deal' });
@@ -251,7 +251,7 @@ export default (kit) => {
     apply(state, seat, id, ctx) {
       if (id === 'ablegen') carry(state, nextHome(state));
       else if (id === 'sicher') { state.log.at(-1).push(carry(state, nextHome(state, true))); state.flow = !!nextHome(state, true); }
-      else if (id === 'zurueck') { ctx.emit({ type: 'sound', name: 'undo' }); undo(state, state.log.pop()); state.moves += 1; return; } else if (id === 'neu') { lay(state); state.moves += 1; ctx.emit({ type: 'deal' }); return; } else if (id === 'aufgeben') { state.over = true; return; } else if (id === 'fertig') { state.auto = true; return; } else { state.log.push([carry(state, moves(state).find((m) => idOf(m) === id))]); state.moves += 1; state.flow = state.sicher && !!nextHome(state, true); }
+      else if (id === 'zurueck') { ctx.emit({ type: 'sound', name: 'undo' }); undo(state, state.log.pop()); state.moves += 1; state.back += 1; return; } else if (id === 'neu') { lay(state); state.moves += 1; state.back += 1; ctx.emit({ type: 'deal' }); return; } else if (id === 'aufgeben') { state.over = true; return; } else if (id === 'fertig') { state.auto = true; return; } else { state.log.push([carry(state, moves(state).find((m) => idOf(m) === id))]); state.moves += 1; state.flow = state.sicher && !!nextHome(state, true); }
       if (done(state)) { state.won = true; state.over = true; state.log = []; ctx.emit({ type: 'cheer', faces: SUITS.flatMap((s) => state.found[s].slice().reverse().map(kit.face)) }); }
     },
 
@@ -286,6 +286,7 @@ export default (kit) => {
 
     result(state) {
       if (!state.over) return null;
+      const feats = state.won ? [state.back === 0 && 'glatt', state.size < 4 && 'drei', state.size < 3 && 'zwei'].filter(Boolean) : [];   // besondere Erfolge (paket.json, feats)
       const s = score(state); const laid = s.home / 10; const f = FACTOR[state.size];
       return {
         points: [s.total], winners: state.won ? [0] : [], pay: state.won ? { 4: 30, 3: 40, 2: 50 }[state.size] : 0,
@@ -295,7 +296,7 @@ export default (kit) => {
           ...(state.won ? [{ label: { de: 'Wenige Züge', en: 'Few moves' }, value: `+${s.quick}` }] : []),
           ...(f > 1 ? [{ label: { de: `Nur ${state.size} Zellen`, en: `Only ${state.size} cells` }, value: `× ${String(f).replace('.', ',')}` }] : []),
         ],
-        total: String(s.total),
+        total: String(s.total), ...(feats.length ? { feats: [feats] } : {}),
         notes: state.won || !state.sure ? [] : [{ de: 'Dieses Spiel war lösbar. Beim nächsten Mal klappt es bestimmt.', en: 'This deal could be solved. You will get the next one.' }],
       };
     },

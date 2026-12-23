@@ -131,8 +131,14 @@ export default (kit) => {
     ctx.emit({ type: 'bonus', seat, sound: won ? 'bonus' : 'bust', text: won ? `+${n}` : `−${n}` });
   }
 
+  /** Besondere Erfolge (paket.json, feats) aus dem Blatt, das gerade zu Ende ist. */
+  function honour(state, s) {
+    const h = state.hands[s]; state.feats ||= state.hands.map(() => []); if (state.delta[s] <= 0) return; const five = s !== state.bank && h.length >= 5;
+    for (const [id, ok] of [['feuer', isFire(h)], ['fuenf', five], ['genau', five && total(h) === GOAL]]) if (ok && !state.feats[s].includes(id)) state.feats[s].push(id);
+  }
   function finish(state) {
     const { bank, delta } = state; const n = delta.length;
+    delta.forEach((_, s) => honour(state, s));
     state.open = state.open.map(() => true);
     state.phase = 'fertig'; state.turn = null; state.wait = delta.map((_, i) => i);
     delta.forEach((d, s) => { if (d > state.best.n) state.best = { seat: s, n: d }; });
@@ -349,7 +355,7 @@ export default (kit) => {
       return {
         points, winners, aside: points.map((_, i) => i).filter((i) => points[i] === 0),
         title: winners.length ? { de: `${names} vorn mit +${top}`, en: `${names} ahead with +${top}` } : { de: 'Alle gleichauf', en: 'All square' },
-        lines,
+        lines, ...(state.feats?.some((f) => f.length) ? { feats: state.feats } : {}),
         ...(best.length === 1 ? { total: `+${top}`, totalSeat: best[0] } : {}),
         carry: { coins: state.coins.slice(), debt: state.debt.slice() },
         nextDealer: state.next,

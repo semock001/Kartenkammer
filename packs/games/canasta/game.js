@@ -306,8 +306,9 @@ export default (kit) => {
       const lines = all.flatMap((x, t) => x.lines.map((l) => ({ label: { de: `${names(state, t).join(', ')}: ${l.de}`, en: `${names(state, t).join(', ')}: ${l.en}` }, value: String(l.v).replace('-', '−') })));
       const winners = state.team.map((_, i) => i).filter((i) => all[state.team[i]].sum === best); const w = state.winner;
       const plus = (v) => (v < 0 ? `−${-v}` : `+${v}`);
+      const feats = state.team.map((t, i) => { const own = done(state.melds[t]).map((r) => state.melds[t][r]); return [own.filter((x) => !x.some(isWild)).length > 1 && 'rein', state.hidden && w === i && 'verdeckt', own.length > 5 && 'sechs'].filter(Boolean); });   // besondere Erfolge (paket.json, feats)
       return {
-        points: state.team.map((t) => all[t].sum), winners, lines,
+        points: state.team.map((t) => all[t].sum), winners, lines, ...(feats.some((f) => f.length) ? { feats } : {}),
         title: w === null ? { de: 'Der Stapel ist leer', en: 'The stock ran out' } : state.hidden ? { de: `Verdeckt Schluss: ${s(w)}`, en: `Out in one go: ${s(w)}` } : { de: `Schluss: ${s(w)}`, en: `Went out: ${s(w)}` },
         heads: state.team.map((t) => { const v = plus(all[t].sum); return duo ? { de: `${v} für euch`, en: `${v} for you two` } : { de: `${v} Punkte`, en: `${v} points` }; }),
       };

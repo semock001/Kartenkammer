@@ -87,7 +87,7 @@ export default (kit) => {
       const suits = ctx.options.farben;
       const cards = kit.shuffle(buildCards(SUITS[suits]), ctx.rng);
       ctx.emit({ type: 'deal' });
-      return { ...lay({}, cards), start: cards, suits, moves: 0, won: false, over: false };
+      return { ...lay({}, cards), start: cards, suits, moves: 0, won: false, over: false, back: 0 };
     },
 
     turn: (state) => (finished(state) >= 0 ? null : 0),
@@ -112,7 +112,7 @@ export default (kit) => {
         return;
       }
       if (id === 'aufgeben') { state.over = true; return; }
-      state.moves += 1;
+      state.moves += 1; if (id === 'zurueck' || id === 'neu') state.back += 1;
       if (id === 'zurueck') { undo(state); ctx.emit({ type: 'sound', name: 'undo' }); }
       else if (id === 'neu') { lay(state, state.start); ctx.emit({ type: 'deal' }); } else if (id === 'geben') { for (const col of state.cols) if (state.stock.length) col.up.push(state.stock.pop()); state.log.push(['g']); ctx.emit({ type: 'deal' }); } else if (carry(state, moves(state).find((m) => idOf(m) === id))) ctx.emit({ type: 'flip' });
     },
@@ -153,6 +153,7 @@ export default (kit) => {
 
     result(state) {
       if (!state.over) return null;
+      const feats = state.won ? [state.back === 0 && 'glatt', state.suits > 1 && 'zwei', state.suits > 2 && 'vier'].filter(Boolean) : [];   // besondere Erfolge (paket.json, feats)
       const s = score(state); const n = state.done.length;
       return {
         points: [s.total], winners: state.won ? [0] : [], pay: state.won ? { 1: 20, 2: 45, 4: 90 }[state.suits] : 0,
@@ -162,7 +163,7 @@ export default (kit) => {
           ...(state.won ? [{ label: { de: 'Wenige Züge', en: 'Few moves' }, value: `+${s.quick}` }] : []),
           ...(s.times > 1 ? [{ label: { de: `${state.suits === 2 ? 'Zwei' : 'Vier'} Farben`, en: `${state.suits === 2 ? 'Two' : 'Four'} suits` }, value: `× ${s.times}` }] : []),
         ],
-        total: String(s.total),
+        total: String(s.total), ...(feats.length ? { feats: [feats] } : {}),
       };
     },
 

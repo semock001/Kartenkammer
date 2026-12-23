@@ -154,6 +154,11 @@ export function faceStyle(face, set = currentCards()) {
   return style;
 }
 events.on('change', () => styleCache.clear());
+/** Rückseite am Tisch: der gewählte Kartenrücken, sonst der des Kartensets. Ein Spiel mit eigenem Blatt (Quartett) behält seinen. */
+export function backStyle() {
+  const set = currentCards(); const own = faceStyle(null, set); const { w, h } = set.manifest.size;
+  return settings.back && !setOf(wish?.only) && Math.abs(h / w - 1.4) < 0.03 ? { ...own, imageRendering: 'pixelated', backgroundImage: `url("assets/backs/${settings.back}.png")` } : own;
+}
 
 export const cardRatio = (set = currentCards()) => set.manifest.size.h / set.manifest.size.w;
 
@@ -184,7 +189,9 @@ export function characters(gameId) {
 }
 export const character = (key) => characters().find((c) => c.key === key || c.id === key) || characters()[0];
 export const AVATARS = ['fuchs', 'eule', 'baer', 'frosch', 'hase', 'rabe', 'igel', 'drache'];
-export const avatarUrl = (id) => `assets/avatars/${AVATARS.includes(id) ? id : 'fuchs'}.png`;
+/** Zum Freischalten, siehe erfolge.js. */
+export const EXTRA_AVATARS = ['otter', 'dachs', 'wolf', 'phoenix'];
+export const avatarUrl = (id) => `assets/avatars/${AVATARS.includes(id) || EXTRA_AVATARS.includes(id) ? id : 'fuchs'}.png`;
 
 /** Beispielkarten für Vorschauen. */
 export const sampleFaces = (deck) => (deck ? [...new Set(buildDeck(deck).map(faceOf))].slice(-4) : ['CJ', 'SQ', 'HK', 'DA']);

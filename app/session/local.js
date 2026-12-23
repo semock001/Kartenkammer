@@ -7,24 +7,27 @@
 import { Emitter } from '../dom.js';
 import { settings, saves } from '../store.js';
 import { tr } from '../i18n.js';
+import { slotOf } from '../tag.js';
 import * as packs from '../packs.js';
 import { SANDBOX_HTML } from './sandbox.js';
 
 const abs = (path) => new URL(path, document.baseURI).href;
 
 export class LocalSession extends Emitter {
-  constructor({ gameId, seats, options, rounds, snapshot, lesson, at = 0 }) {
+  constructor({ gameId, seats, options, rounds, snapshot, lesson, at = 0, seed, daily }) {
     super();
     this.kind = 'local';
     this.gameId = gameId; this.pack = gameId && packs.game(gameId);
     this.seats = seats; this.options = options; this.rounds = rounds; this.snapshot = snapshot || null;
     this.at = at; this.lesson = lesson || null;                                // Lernpartie: { id, name, steps … } aus dem Paket
+    this.seed = seed; this.daily = daily || null;                              // Tagesaufgabe: feste Karten, eigener Spielstand { key, kind, late, nr }
+    this.slot = daily ? slotOf(daily.key, daily.kind) : gameId;
     this.can = { hint: true, chat: false, pause: true };
     this.last = null;
   }
 
-  static resume(gameId) {
-    const save = saves.get(gameId);
+  static resume(gameId, slot = gameId) {
+    const save = saves.get(slot);
     if (!save || !packs.game(gameId) || save.version !== packs.game(gameId).manifest.version) return null;
     return new LocalSession({ gameId, ...save });
   }
@@ -39,7 +42,7 @@ export class LocalSession extends Emitter {
     const common = { seats: this.seats, pace: settings.pace, help: settings.help };
     if (this.lesson) post({ t: 'lesson', lesson: this.lesson, at: this.at, pace: settings.pace });
     else if (this.snapshot) post({ t: 'restore', snapshot: this.snapshot, ...common });
-    else post({ t: 'new', options: this.options, rounds: this.rounds, seed: crypto.getRandomValues(new Uint32Array(1))[0], ...common });
+    else post({ t: 'new', options: this.options, rounds: this.rounds, seed: this.seed ?? crypto.getRandomValues(new Uint32Array(1))[0], single: !!this.daily, ...common });
   }
 
   #worker(brainPacks) {
@@ -81,8 +84,8 @@ export class LocalSession extends Emitter {
     if (m.t === 'ready') this.booted();
     else if (m.t === 'game') {
       this.last = m; this.#watch(m);
-      if (this.lesson) { /* eine Lernpartie fasst den Spielstand nicht an */ } else if (m.view?.table?.over) saves.clear(this.gameId);
-      else saves.set(this.gameId, { version: this.pack.manifest.version, seats: this.seats, options: this.options, rounds: this.rounds, snapshot: m.snapshot, at: Date.now() });
+      if (this.lesson) { /* eine Lernpartie fasst den Spielstand nicht an */ } else if (m.view?.table?.over) saves.clear(this.slot);
+      else saves.set(this.slot, { ...(this.daily && { daily: this.daily, seed: this.seed }), version: this.pack.manifest.version, seats: this.seats, options: this.options, rounds: this.rounds, snapshot: m.snapshot, at: Date.now() });
       this.emit('game', { ...m, deadline: null });
     } else if (m.t === 'hint') this.emit('hint', m);
     else if (m.t === 'reject') this.emit('error', { code: 'illegal' });

@@ -677,9 +677,10 @@ export default (kit) => {
         };
       }
       const sum = kit.sum(owe) * f;
+      const feats = [kit.sum(owe) >= 100 && 'hundert', state.out.every((x, i) => i === winner || !x) && 'zuerst', state.grand && 'hand'].filter(Boolean);   // besondere Erfolge (paket.json, feats)
       if (f > 1) lines.push({ label: { de: 'Hand-Rommé, alles in einem Zug', en: 'Hand rummy, all in one turn' }, value: '× 2' });
       return {
-        points: owe.map((n, i) => (i !== winner ? -n * f : minus ? 0 : sum)), winners: [winner], lines, carry,
+        points: owe.map((n, i) => (i !== winner ? -n * f : minus ? 0 : sum)), winners: [winner], lines, carry, ...(feats.length ? { feats: owe.map((_, i) => (i === winner ? feats : [])) } : {}),
         title: state.grand ? { de: `Hand-Rommé: {s${winner}}`, en: `Hand rummy: {s${winner}}` } : { de: `Alle Karten los: {s${winner}}`, en: `All cards gone: {s${winner}}` },
         ...(minus ? {} : { total: String(sum), totalSeat: winner }),
         notes: [minus ? { de: 'Wer Schluss macht, verliert nichts. Alle anderen verlieren den Wert ihrer Handkarten.', en: 'Whoever goes out loses nothing. Everyone else loses the value of the cards they still hold.' } : { de: 'Wer Schluss macht, bekommt die Handkarten aller anderen als Punkte.', en: 'Whoever goes out scores what everyone else still holds.' }],

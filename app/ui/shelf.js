@@ -1,7 +1,7 @@
 /* Startseite: das Bücherregal. */
 import { h, fill } from '../dom.js';
 import { tr, tx, num } from '../i18n.js';
-import { settings, setSetting, purse, saves, read, events as storeEvents } from '../store.js';
+import { settings, setSetting, purse, saves, stats, read, events as storeEvents } from '../store.js';
 import * as packs from '../packs.js';
 import { btn, chips, suitIcon, coinRow } from './common.js';
 import { openBook } from './book.js';
@@ -10,6 +10,10 @@ import { openWorkshop } from './workshop.js';
 import { openOnline } from './online.js';
 import { openProfile } from './settings.js';
 import { quickStart } from './setup.js';
+import { todayBox } from './tag.js';
+import { greet, sealBar, tierSeal } from './erfolge.js';
+import { REWARDS, isOpen } from '../erfolge.js';
+import { dayKey } from '../tag.js';
 
 export const CATEGORIES = [
   ['stich', () => tr('Stichspiele', 'Trick-taking')], ['ablegen', () => tr('Ablegen und Loswerden', 'Shedding')], ['sammeln', () => tr('Sammeln und Auslegen', 'Collecting and melding')],
@@ -39,7 +43,7 @@ function spine(book, H, phone) {
     type: 'button', 'data-id': book.id, 'aria-label': live ? tr(`${name}, spielbar`, `${name}, playable`) : tr(`${name}, noch nicht spielbar`, `${name}, not playable yet`), title: name,
     style: { '--w': `${w}px`, '--bh': `${bh}px`, '--cover': cover, '--foil': live ? '#ffd37a' : null, '--band': live ? 'rgba(255, 211, 122, .75)' : 'rgba(255, 255, 255, .13)', '--band2': 'transparent', '--fs': `${fs.toFixed(1)}px` },
     onclick: () => openBook(app_, book, el),
-  }, h('span', name), live && suitIcon(['C', 'S', 'H', 'D'][n % 4]), saves.get(book.id) && h('i.ribbon', { title: tr('Angefangene Partie', 'Game in progress') }));
+  }, h('span', name), live && (tierSeal(book.id) || suitIcon(['C', 'S', 'H', 'D'][n % 4])), saves.get(book.id) && h('i.ribbon', { title: tr('Angefangene Partie', 'Game in progress') }));
   return { el, w: w + 2 };
 }
 let app_;
@@ -57,14 +61,15 @@ function cases(root, query) {
   const live = list.filter((b) => b.pack); const kinds = settings.shelf === 'kinds';   // zwei Ansichten: Spielbares zuerst oder alles nach Kategorien
   if (live.length && !kinds) pushRows(tr('Jetzt spielbar', 'Ready to play'), live, true);
   for (const [key, title] of CATEGORIES) { const items = list.filter((b) => b.category === key && (kinds || !b.pack)).sort((a, b) => !!b.pack - !!a.pack); if (items.length) pushRows(title(), items); }
-  let prop = 0; const box = h('div.case', { style: { '--h': `${H}px` } });
+  let prop = 0; let top = null; const box = h('div.case', { style: { '--h': `${H}px` } });
   for (const r of rows) {
     const shelf = h('div.books', r.items); let left = r.left; const zoom = phone ? 2 : 2.6; const want = r.first ? 3 : 1; let placed = 0;
     for (let i = 0; i < PROPS.length && placed < want; i++) { const [name, w, ph] = PROPS[prop % PROPS.length]; if (w * zoom + 14 > left) { if (r.first) prop++; else break; continue; } prop++; placed++; left -= w * zoom + 14; shelf.append(h('img.prop', { src: `assets/props/${name}.png`, alt: '', width: Math.round(w * zoom), height: Math.round(ph * zoom) })); }
     box.append(h('section.shelf', { 'aria-label': r.label || null }, shelf, h('div.board', r.label && h('span.plate', r.label))));
   }
+  if (rows.length && !q) { const mine = REWARDS.filter((r) => r.kind === 'prop' && isOpen('prop', r.id)); const wide = mine.reduce((a, r) => a + r.w + 6, 0); const zoom = phone ? (wide * 1.5 > W ? 1 : 1.5) : 2; if (mine.length) top = h('div.mantel', { 'aria-hidden': 'true' }, mine.map((r) => h('img.pix', { src: `assets/props/${r.id}.png`, alt: '', title: tx(r.name), width: r.w * zoom, height: r.h * zoom }))); }
   if (!rows.length) box.append(h('div.empty', h('p', tr(`Kein Buch heißt „${query}“.`, `No book is called “${query}”.`)), btn(tr('Alle Bücher zeigen', 'Show all books'), () => { const f = root.querySelector('.search'); f.value = ''; f.dispatchEvent(new Event('input')); }, 'small')));
-  return box;
+  return h('div', top, box);
 }
 
 export function shelfView(app, focusGame) {
@@ -73,14 +78,16 @@ export function shelfView(app, focusGame) {
   const me = h('button.me', { type: 'button', onclick: () => openProfile(app), 'aria-label': tr('Dein Profil', 'Your profile') });
   const drawMe = () => fill(me, h('span', h('b', settings.name || tr('Gast', 'Guest')), coinRow(purse.get(), num(purse.get()))), h('img.portrait', { src: packs.avatarUrl(settings.avatar), alt: '' }));
   const search = h('input.input.search', { type: 'search', placeholder: tr('Spiel suchen', 'Find a game'), 'aria-label': tr('Spiel suchen', 'Find a game'), oninput: (e) => { query = e.target.value; draw(); } });
-  const last = read('last', 'offiziersskat'); const free = books().filter((b) => b.pack).length;
-  const root = h('main.home', h('header.masthead', h('h1', 'Kartenkammer'), me, h('p', tr('Zieh ein Buch aus dem Regal und spiel los. Gegen den Computer sofort, online mit Freunden oder an offenen Tischen.', 'Pull a book from the shelf and play. Against the computer right away, online with friends or at open tables.'))),
+  greet(); const known = books().some((b) => b.pack && stats.get(b.id).games); const last = read('last', 'offiziersskat'); const free = books().filter((b) => b.pack).length;
+  const root = h('main.home', h('header.masthead', h('h1', 'Kartenkammer'), me, !known && h('p', tr('Zieh ein Buch aus dem Regal und spiel los.', 'Pull a book from the shelf and play.'))),
+    h(`div.nook${known ? '' : '.fresh'}`, todayBox(app), sealBar(app)),
     h('nav.bar', btn(saves.get(last) ? tr('Weiterspielen', 'Continue playing') : tr('Sofort spielen', 'Play now'), () => quickStart(app), 'gold'), btn(tr('Online', 'Online'), () => openOnline(app), 'blue'), btn(tr('Werkstatt', 'Workshop'), () => openWorkshop(app)), btn(tr('Einstellungen', 'Settings'), () => openSettings(app)), search), h('div.sorting', chips([{ value: 'live', label: tr('Spielbare zuerst', 'Playable first') }, { value: 'kinds', label: tr('Nach Kategorien', 'By category') }], settings.shelf, (v) => { setSetting('shelf', v); draw(); }, tr('Regal ordnen', 'Arrange the shelf'))), holder,
     h('footer.legend', h('span', tr(`${free} von ${books().length} Büchern sind spielbar. Die grauen warten noch auf ihre Regeln.`, `${free} of ${books().length} books are playable. The grey ones are still waiting for their rules.`)), h('button', { type: 'button', onclick: () => import('./settings.js').then((m) => m.openAbout()) }, tr('Über, Impressum, Datenschutz', 'About, legal, privacy'))));
   draw(); drawMe(); document.fonts?.load?.('20px "Jersey 10"').then(() => { if (root.isConnected || !holder.isConnected) draw(); });
   let width = innerWidth; const onResize = () => { if (!root.isConnected) { off(); return; } if (Math.abs(innerWidth - width) > 8) { width = innerWidth; draw(); } };
+  const day = dayKey(); const onShow = () => { if (!root.isConnected) off(); else if (!document.hidden && dayKey() !== day && !document.querySelector('.sheet-back, .reader')) app.home(); };   // über Nacht offen geblieben: neues Kalenderblatt
   const offs = [storeEvents.on('settings', (k) => { if (!root.isConnected) return off(); if (k !== 'lang') { drawMe(); if (k === 'cards') draw(); } return null; }), storeEvents.on('purse', drawMe), packs.events.on('change', () => { if (root.isConnected) draw(); })];
-  const off = () => { removeEventListener('resize', onResize); offs.forEach((f) => f()); }; addEventListener('resize', onResize);
+  const off = () => { removeEventListener('resize', onResize); document.removeEventListener('visibilitychange', onShow); offs.forEach((f) => f()); }; addEventListener('resize', onResize); document.addEventListener('visibilitychange', onShow);
   if (focusGame) requestAnimationFrame(() => root.querySelector(`.book[data-id="${CSS.escape(focusGame)}"]`)?.focus({ preventScroll: true }));
   return root;
 }

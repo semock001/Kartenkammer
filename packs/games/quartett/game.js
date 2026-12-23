@@ -222,6 +222,7 @@ export default (kit) => {
   function answer(state, ctx) {
     const { by, to, g, card } = state.frage; const cards = (card ? [card] : cardsOf(g)).filter((c) => state.hands[to].includes(c));
     learnAnswer(state, cards); state.hands[to] = state.hands[to].filter((c) => !cards.includes(c)); state.hands[by].push(...cards); state.treffer = cards; state.phase = 'antwort';
+    const run = state.serie?.by === by ? state.serie.n : 0; state.serie = { by, n: cards.length ? run + 1 : 0 }; if (state.serie.n === 10) state.kenner = [...(state.kenner || []), by];   // zehn Treffer hintereinander
     if (cards.length) {
       state.neu = { seat: by, cards, von: to };
       ctx.emit({ type: 'say', seat: to, sound: 'take', text: ctx.rng.pick([{ de: 'Hier, bitte!', en: 'Here you go!' }, { de: 'Na gut …', en: 'Oh, fine …' }, { de: 'Erwischt!', en: 'You got me!' }]) });
@@ -603,8 +604,10 @@ export default (kit) => {
       const title = cards && best === state.cards.length ? { de: `Alle Karten: ${who('de')}`, en: `All the cards: ${who('en')}` } : winners.length > 1 ? { de: `Gleichstand mit ${best} ${cards || best === 1 ? unit.de : 'Quartetten'}: ${who('de')}`, en: `Tied on ${best} ${unit.en}: ${who('en')}` } : { de: `Die meisten ${cards ? 'Karten' : 'Quartette'}: ${who('de')}`, en: `Most ${cards ? 'cards' : 'quartets'}: ${who('en')}` };
       const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => have[b] - have[a] || a - b); const notes = [];
       if (cards) { notes.push({ de: 'Ein Punkt je vier Karten, aufgerundet, und einer extra für die meisten Karten.', en: 'One point per four cards, rounded up, and an extra one for the most cards.' }); if (grund === 'grenze') notes.push({ de: `Nach ${state.regeln.schluss} Stichen ist Schluss.`, en: `The round ends after ${state.regeln.schluss} tricks.` }); if (state.haufen.length) notes.push({ de: `${state.haufen.length} Karten vom letzten Gleichstand bekommt niemand.`, en: `Nobody gets the ${state.haufen.length} cards from the last tie.` }); } else { notes.push({ de: 'Jedes Quartett bringt einen Punkt.', en: 'Every quartet is worth one point.' }); if (grund === 'bremse') notes.push({ de: `Nach ${state.grenze} Fragen ist Schluss. Offene Gruppen bekommt, wer die meisten Karten davon hat.`, en: `The round ends after ${state.grenze} questions. Open groups go to whoever holds most of their cards.` }); }
+      const share = (k) => (cards ? k : 4 * k) / state.cards.length;   // besondere Erfolge (paket.json, feats)
+      const feats = have.map((k, i) => [!cards && n > 2 && share(k) > 0.5 && 'haelfte', !cards && state.kenner?.includes(i) && 'serie', cards && n > 2 && share(k) >= 0.75 && 'herde'].filter(Boolean));
       return {
-        points, winners, title, notes,
+        points, winners, title, notes, ...(feats.some((f) => f.length) ? { feats } : {}),
         lines: order.map((i) => ({ label: s(i), value: cards ? cardsText(have[i]) : have[i] ? { de: `${have[i]} (${state.laid[i].map((g) => LETTERS[g]).sort().join(' ')})`, en: `${have[i]} (${state.laid[i].map((g) => LETTERS[g]).sort().join(' ')})` } : '0' })),
       };
     },

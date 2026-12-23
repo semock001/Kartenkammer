@@ -5,6 +5,7 @@ import { app } from './app.js';
 import { loadPacks } from './packs.js';
 import { initBackdrop } from './backdrop.js';
 import { unlock } from './audio.js';
+import { tidy } from './tag.js';
 import { h, fill } from './dom.js';
 
 const root = document.getElementById('app');
@@ -18,12 +19,14 @@ initBackdrop(document.getElementById('backdrop'));
 for (const type of ['pointerdown', 'keydown']) addEventListener(type, unlock, { passive: true });
 app.mount(root);
 
+const daily = location.hash === '#tag';   // Link aus einem geteilten Ergebnis
 const code = /^#code=([A-Za-z0-9]{6})$/.exec(location.hash)?.[1];   // Einladungslink
 try {
-  await loadPacks();
+  await loadPacks(); tidy();
   await app.home();
   if (settings.online && read('seat', null)) app.backToTable(); else app.backend.available().catch(() => {});
   addEventListener('hashchange', async () => { const c = /^#code=([A-Za-z0-9]{6})$/.exec(location.hash)?.[1]; if (c) { const { joinByCode } = await import('./ui/online.js'); joinByCode(app, c.toUpperCase()); } });
+  if (daily) { const { openCalendar } = await import('./ui/tag.js'); openCalendar(app); }
   if (code) { const { joinByCode } = await import('./ui/online.js'); joinByCode(app, code.toUpperCase()); }
 } catch (error) {
   console.error(error);

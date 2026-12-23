@@ -38,7 +38,7 @@ const handlers = {
     send({ t: 'ready' });
   },
   new(m) {
-    const table = new rt.Table({ game, manifest, players: m.seats.length, options: m.options, rounds: m.rounds, seed: m.seed, help: m.seats.map((s) => (s.kind === 'human' ? m.help : 'aktiv')) });
+    const table = new rt.Table({ game, manifest, players: m.seats.length, options: m.options, rounds: m.rounds, seed: m.seed, single: m.single, help: m.seats.map((s) => (s.kind === 'human' ? m.help : 'aktiv')) });
     begin(table, m.seats, m.pace, table.opening);
   },
   restore(m) { const table = rt.Table.restore(m.snapshot, { game, manifest }); table.setHelp(m.seats.findIndex((s) => s.kind === 'human'), m.help); begin(table, m.seats, m.pace, []); },

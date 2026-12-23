@@ -75,6 +75,7 @@ export default (kit) => {
     const losers = reason === 'feuer' ? seats.filter((s) => value(state.hands[s]) !== FIRE) : seats.filter((_, i) => values[i] === low);
     state.phase = 'auf'; state.reason = reason; state.hero = seat; state.pick = null;
     // Würden alle Übrigen zugleich ausscheiden, zählt das Blatt nicht.
+    if (reason === 'feuer') { state.feuer ||= []; state.feuer.push(seat); }   // für die besonderen Erfolge
     const survivors = seats.filter((s) => !losers.includes(s) || state.lives[s] > 0);
     state.losers = survivors.length ? losers : [];
     if (!survivors.length) state.reason = 'patt';
@@ -220,7 +221,10 @@ export default (kit) => {
       let gone = 0;
       for (const group of state.out) { for (const s of group) before[s] = gone; gone += group.length; }
       before[winner] = gone;
+      const real = state.full > 1 && gone > 1;   // besondere Erfolge (paket.json, feats)
+      const feats = state.lives.map((n, s) => [s === winner && real && !n && 'rettung', state.feuer?.includes(s) && 'feuer', s === winner && real && n === state.full && 'trocken'].filter(Boolean));
       return {
+        ...(feats.some((f) => f.length) ? { feats } : {}),
         points: before,
         winners: [winner],
         title: { de: `Als Letzter über Wasser: {s${winner}}`, en: `Last one afloat: {s${winner}}` },

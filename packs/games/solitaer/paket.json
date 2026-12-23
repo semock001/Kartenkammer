@@ -62,6 +62,11 @@
     "en": "points"
   },
   "foul": { "text": { "de": "Jeder falsche Zug kostet 10 Punkte.", "en": "Every wrong move costs 10 points." }, "points": 10 },
+  "feats": [
+    { "id": "glatt", "name": { "de": "Ohne Zurück", "en": "No take-backs" }, "text": { "de": "Gewinne, ohne einen Zug zurückzunehmen oder von vorn anzufangen.", "en": "Win without undoing a move or starting over." } },
+    { "id": "drei", "name": { "de": "Drei auf einmal", "en": "Three at a time" }, "text": { "de": "Gewinne, wenn immer drei Karten vom Stapel aufgedeckt werden.", "en": "Win while turning up three cards at a time from the stock." } },
+    { "id": "flink", "name": { "de": "Hundert Züge", "en": "A hundred moves" }, "text": { "de": "Gewinne in höchstens 100 Zügen.", "en": "Win in no more than 100 moves." } }
+  ],
   "options": [
     {
       "id": "ziehen",

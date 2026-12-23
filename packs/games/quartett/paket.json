@@ -23,6 +23,11 @@
   "rounds": { "default": 1, "choices": [1, 2, 3, 5] },
   "unit": { "de": "Punkte", "en": "points" },
   "foul": { "text": { "de": "Fragst du nach einer Gruppe, von der du keine Karte hast, ist dein Zug vorbei. Beim Trumpf-Quartett gilt das für einen gesperrten Wert.", "en": "If you ask for a group of which you hold no card, your turn is over. In Top Values the same goes for a blocked value." } },
+  "feats": [
+    { "id": "haelfte", "name": { "de": "Mehr als die Hälfte", "en": "More than half" }, "text": { "de": "Sammle mit mindestens drei Spielern mehr als die Hälfte aller Quartette.", "en": "Collect more than half of all the quartets with at least three players." } },
+    { "id": "serie", "name": { "de": "Gedankenleser", "en": "Mind reader" }, "text": { "de": "Frag zehnmal hintereinander richtig.", "en": "Ask correctly ten times in a row." } },
+    { "id": "herde", "name": { "de": "Monsterherde", "en": "Monster herd" }, "text": { "de": "Hol im Trumpf-Quartett mit mindestens drei Spielern drei Viertel aller Karten.", "en": "Win three quarters of all the cards in Top Values with at least three players." } }
+  ],
   "options": [
     {
       "id": "art", "type": "choice", "default": "sammeln", "main": true, "group": { "de": "Spielart", "en": "Game" },

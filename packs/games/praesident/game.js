@@ -144,7 +144,7 @@ export default (kit) => {
       const order = ctx.carry?.order?.length === n ? ctx.carry.order : null;
       const state = {
         phase: 'spiel', hands: hands.map(sorted), turn: null, top: null, pile: [], passed: hands.map(() => false), order: [],
-        rang: order ? hands.map((_, s) => order.indexOf(s)) : null, umgedreht: false, vier, anfang, wieder: passen === 'wieder',
+        rang: order ? hands.map((_, s) => order.indexOf(s)) : null, serie: order ? ctx.carry.serie || 1 : 0, umgedreht: false, vier, anfang, wieder: passen === 'wieder',
         tausch: [], wahl: hands.map(() => []), neu: hands.map(() => []), known: hands.map(() => ({})),
       };
       if (order && tausch) {
@@ -242,8 +242,9 @@ export default (kit) => {
       if (state.phase !== 'ende') return null;
       const n = state.hands.length; const points = Array(n).fill(0); state.order.forEach((s, i) => { points[s] = n - 1 - i; });
       const first = state.order[0]; const again = state.rang?.[first] === 0;
+      const serie = again ? (state.serie || 1) + 1 : 1; const feats = [state.rang?.[first] === n - 1 && 'aufstieg', serie >= 3 && 'dreimal', serie >= 5 && 'fuenfmal'].filter(Boolean);   // besondere Erfolge (paket.json, feats)
       return {
-        points, winners: [first], aside: state.order.slice(1, -1), carry: { order: state.order },
+        points, winners: [first], aside: state.order.slice(1, -1), carry: { order: state.order, serie }, ...(feats.length ? { feats: points.map((_, s) => (s === first ? feats : [])) } : {}),
         heads: points.map((p) => { const t = title(n - 1 - p, n); return { de: `Du bist ${t.de}`, en: `You finish as ${t.en}` }; }),
         title: again ? { de: `Weiter Präsident: {s${first}}`, en: `Still President: {s${first}}` } : { de: `Präsident: {s${first}}`, en: `President: {s${first}}` },
         lines: state.order.map((s, i) => ({ label: { de: `${i + 1}. {s${s}}`, en: `${i + 1}. {s${s}}` }, value: title(i, n) })),

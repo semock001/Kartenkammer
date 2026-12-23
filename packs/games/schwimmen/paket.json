@@ -19,6 +19,11 @@
   "rounds": { "default": 1, "choices": [1, 3, 5] },
   "unit": { "de": "Punkte", "en": "points" },
   "foul": { "text": { "de": "In diesem Spiel gibt es keine unerlaubten Züge, hier ändert sich nur die Anzeige.", "en": "This game has no illegal moves, so only the display changes." } },
+  "feats": [
+    { "id": "rettung", "name": { "de": "Gerade noch", "en": "By a whisker" }, "text": { "de": "Gewinne mit mindestens zwei Gegnern, obwohl du schon schwimmst.", "en": "Win against at least two opponents while you are already swimming." } },
+    { "id": "feuer", "name": { "de": "Feuer", "en": "Fire" }, "text": { "de": "Hab drei Asse auf der Hand.", "en": "Hold three aces." } },
+    { "id": "trocken", "name": { "de": "Trocken geblieben", "en": "Dry feet" }, "text": { "de": "Gewinne gegen mindestens zwei Gegner, ohne ein Leben zu verlieren.", "en": "Win against at least two opponents without losing a life." } }
+  ],
   "options": [
     { "id": "leben", "type": "choice", "default": 3, "label": { "de": "Leben", "en": "Lives" },
       "help": { "de": "Wer keines mehr hat, schwimmt. Wer dann noch einmal verliert, ist raus.", "en": "With none left you are swimming. Lose once more and you are out." },

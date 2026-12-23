@@ -137,7 +137,7 @@ export default (kit) => {
       const up = cards.pop(); const okla = ctx.options.oklahoma; ctx.emit({ type: 'deal' });
       return {
         phase: 'angebot', hands, stock: cards, pile: [up], turn: first, passed: 0, first: false, dealer: ctx.dealer, known: [[], []], taken: null, fresh: null, refused: [[], []],
-        limit: !okla ? 10 : rank(up) === 'A' ? 0 : worth(up), double: okla && suit(up) === 'S', okla, up, knock: null, draws: 0,
+        sum: ctx.totals, goal: ctx.goal, limit: !okla ? 10 : rank(up) === 'A' ? 0 : worth(up), double: okla && suit(up) === 'S', okla, up, knock: null, draws: 0,
       };
     },
 
@@ -238,9 +238,10 @@ export default (kit) => {
       const lines = [seat, other].map((s) => ({ label: `{s${s}}`, value: { de: `${k.left[s]} übrig`, en: `${k.left[s]} left over` } }));
       lines.push({ label: { de: 'Unterschied', en: 'Difference' }, value: String(Math.abs(diff)) });
       if (bonus) lines.push({ label: k.big ? { de: 'Big Gin', en: 'Big gin' } : k.gin ? { de: 'Gin', en: 'Gin' } : { de: 'Unterboten', en: 'Undercut' }, value: `+${bonus}` });
+      const feats = [under && 'unter', k.gin && 'gin', state.goal >= 100 && !!state.sum && state.sum[winner] + total >= state.goal && state.sum[1 - winner] === 0 && 'zunull'].filter(Boolean);   // besondere Erfolge (paket.json, feats)
       if (state.double) lines.push({ label: { de: 'Pik lag offen', en: 'A spade was turned up' }, value: '× 2' });
       return {
-        points, winners: [winner], lines, total: String(total), totalSeat: winner,
+        points, winners: [winner], lines, total: String(total), totalSeat: winner, ...(feats.length ? { feats: [0, 1].map((s) => (s === winner ? feats : [])) } : {}),
         title: k.gin ? { de: `${k.big ? 'Big Gin' : 'Gin'}: {s${seat}}`, en: `${k.big ? 'Big gin' : 'Gin'}: {s${seat}}` } : under ? { de: `Unterboten: {s${1 - seat}}`, en: `Undercut by {s${1 - seat}}` } : { de: `Geklopft: {s${seat}}`, en: `Knocked: {s${seat}}` },
         notes: under ? [{ de: 'Hat der andere gleich viel oder weniger übrig als der Klopfer, bekommt er den Unterschied und 25 Punkte dazu.', en: 'If the other player has the same or less left over than the knocker, they score the difference plus 25 points.' }] : [],
       };

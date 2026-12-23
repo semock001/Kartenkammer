@@ -18,6 +18,11 @@
   "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
   "unit": { "de": "Münzen", "en": "coins" },
   "foul": { "text": { "de": "In diesem Spiel gibt es keine unerlaubten Züge, hier ändert sich nur die Anzeige.", "en": "This game has no illegal moves, so only the display changes." } },
+  "feats": [
+    { "id": "siebenzwei", "name": { "de": "Sieben-Zwei", "en": "Seven-deuce" }, "text": { "de": "Gewinne einen Topf mit Sieben und Zwei auf der Hand.", "en": "Win a pot holding seven and two." } },
+    { "id": "vierling", "name": { "de": "Vierling", "en": "Four of a kind" }, "text": { "de": "Gewinne beim Aufdecken mit einem Vierling oder besser.", "en": "Win a showdown with four of a kind or better." } },
+    { "id": "alles", "name": { "de": "Alle Münzen", "en": "All the coins" }, "text": { "de": "Gewinne gegen mindestens zwei Gegner alle Münzen am Tisch.", "en": "Win every coin on the table against at least two opponents." } }
+  ],
   "options": [
     { "id": "guthaben", "group": { "de": "Partie", "en": "Game" }, "type": "choice", "default": 200, "label": { "de": "Spielmünzen zu Beginn", "en": "Toy coins to start with" },
       "help": { "de": "Die ersten Blinds sind 1 und 2. Mit 100 Münzen geht es schnell um alles, mit 500 bleibt mehr Platz zum Taktieren.", "en": "The first blinds are 1 and 2. With 100 coins it soon gets serious, with 500 there is more room for tactics." },

@@ -23,6 +23,11 @@
   "unit": { "de": "Punkte", "en": "points" },
   "goal": "bierlachs",
   "foul": { "text": { "de": "Wer eine falsche Karte spielt, verliert das Spiel sofort für seine Seite, im Ramsch mit 120 Augen.", "en": "Playing a wrong card loses the game for your side at once, in Ramsch with 120 card points." } },
+  "feats": [
+    { "id": "grand", "name": { "de": "Grand", "en": "Grand" }, "text": { "de": "Gewinne einen Grand als Alleinspieler.", "en": "Win a Grand as declarer." } },
+    { "id": "ouvert", "name": { "de": "Null ouvert", "en": "Null Ouvert" }, "text": { "de": "Gewinne einen Null ouvert.", "en": "Win a Null Ouvert." } },
+    { "id": "schwarz", "name": { "de": "Schwarz", "en": "Schwarz" }, "text": { "de": "Hol als Alleinspieler alle zehn Stiche.", "en": "Win all ten tricks as declarer." } }
+  ],
   "options": [
     {
       "id": "bierlachs", "type": "choice", "default": 0,

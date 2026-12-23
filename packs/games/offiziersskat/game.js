@@ -244,8 +244,9 @@ export default (kit) => {
         if (extra > 1) lines.push({ label: schwarz ? { de: 'Schwarz', en: 'Schwarz' } : { de: 'Schneider', en: 'Schneider' }, value: `× ${extra}` });
         if (!won) lines.push({ label: { de: 'Verloren zählt doppelt', en: 'Lost games count double' }, value: '× −2' });
       }
+      const best = won ? declarer : other; const feats = foul !== null ? [] : [schneider && 'schneider', best === other && state.kontra === 2 && 'kontra', state.eyes[best] >= 100 && 'hundert'].filter(Boolean);   // besondere Erfolge (paket.json, feats)
       return {
-        points,
+        points, ...(feats.length ? { feats: [0, 1].map((s) => (s === best ? feats : [])) } : {}),
         winners: [won ? declarer : other],
         title: foul !== null ? { de: `Foul: {s${foul}}`, en: `Foul: {s${foul}}` } : {
           de: `{s${declarer}}: ${TRUMP_NAME[state.trump].de} ${won ? 'gewonnen' : 'verloren'}, ${state.eyes[declarer]} zu ${state.eyes[other]} Augen`,

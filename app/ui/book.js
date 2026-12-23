@@ -13,6 +13,7 @@ import { openOnline } from './online.js';
 import { openWorkshop } from './workshop.js';
 import { openLessons, lessonsOf, doneLessons } from './lessons.js';
 import { coverOf } from './shelf.js';
+import { bookSeals } from './erfolge.js';
 
 const span = (list) => { const a = Math.min(...list); const b = Math.max(...list); return a === b ? String(a) : list.length === 2 && b - a > 1 ? list.join(tr(' oder ', ' or ')) : tr(`${a} bis ${b}`, `${a} to ${b}`); };
 
@@ -35,7 +36,7 @@ export function openBook(app, book, from) {
     save && btn(tr('Neue Partie', 'New game'), () => openSetup(app, book, go), 'paper'), app.backend.state !== 'none' && Math.max(...people) > 1 && btn(tr('Online', 'Online'), go(() => openOnline(app, book.id)), save ? 'paper' : 'blue'), btn(tr('Bestenliste', 'High scores'), () => openBoard(app, book.id), 'paper'), m.lessons && learn)
     : h('div.actions', { style: { gridTemplateColumns: '1fr' } }, h('p', { style: { fontFamily: 'var(--book)', fontSize: '18px', lineHeight: '1.35' } }, tr('Dieses Spiel gibt es hier noch nicht. Wer mag, baut es als Paket und stellt es selbst ins Regal.', 'This game is not here yet. If you like, build it as a pack and put it on the shelf yourself.')), btn(tr('So baut man ein Spiel', 'How to build a game'), go(() => openWorkshop(app, 'help')), 'paper'));
   const facts = [[tr('Karten', 'Cards'), num(cards)], [tr('Spieler', 'Players'), span(people)], [tr('Dauer', 'Time'), tr(`${m?.minutes || book.minutes} Min.`, `${m?.minutes || book.minutes} min`)], [tr('Schwierigkeit', 'Difficulty'), pips(m?.difficulty || book.difficulty || 1)]];
-  if (live && s.games) facts.push([tr('Gespielt', 'Played'), num(s.games)], [tr('Gewonnen', 'Won'), num(s.wins)]);
+  if (live && s.games) facts.push([tr('Gespielt', 'Played'), num(s.games)], [tr('Gewonnen', 'Won'), num(s.wins)]); if (live && !book.pack.imported) facts.push([tr('Siegel', 'Seals'), bookSeals(app, book.id)]);
   const tome = h('div.tome', { style: { '--cover': cover } }, h('div.cover'), h('div.pages', h('section.page.left', h('h2', tx(book.name)), h('p.lead', tx(m?.summary || book.summary)), h('dl.facts', facts.flatMap(([a, b]) => [h('dt', a), h('dd', b)])), actions), h('section.page.right', blurb)), h('button.icon.closer', { type: 'button', 'aria-label': tr('Buch zurückstellen', 'Put the book back'), onclick: close }, '✕'));
   const root = h('div.reader', { role: 'dialog', 'aria-modal': 'true', 'aria-label': tx(book.name), onpointerdown: (e) => { if (e.target === root) close(); } }, tome);
   if (from && settings.motion) { const r = from.getBoundingClientRect(); tome.style.setProperty('--fx', `${r.left + r.width / 2 - innerWidth / 2}px`); tome.style.setProperty('--fy', `${r.top + r.height / 2 - innerHeight / 2}px`); tome.style.setProperty('--fs', String(Math.max(0.16, r.height / Math.min(680, innerHeight)))); root.classList.add('opening'); }

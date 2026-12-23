@@ -41,6 +41,10 @@ Der Weg ist immer derselbe: **Regal → Buch → Tisch**.
 - **Buch.** Links stehen Kartenzahl, Spielerzahl, Schwierigkeit, Dauer sowie die Knöpfe zum Starten, Fortsetzen und für die Bestenliste. Rechts lässt sich der Klappentext mit den Regeln scrollen.
 - **Tisch.** Deine Karten liegen unten, die Gegner sitzen außen herum, der Stich liegt in der Mitte. Knöpfe erscheinen nur, wenn es etwas zu entscheiden gibt.
 
+Über dem Regal hängt das Kalenderblatt mit der **Tagesaufgabe**: eine Patience nach Wochentag und eine Partie gegen die KI, für alle mit denselben Karten. Spiel, Gegner und Mischung folgen allein aus dem Datum, deshalb braucht es keinen Server. `tools/tage.mjs` spielt jeden Tag vorab durch und tauscht Karten aus, die nicht zu schaffen sind. Wer am selben Tag eine der beiden schafft, verlängert seine Serie. Ältere Tage lassen sich nachholen, zählen dafür aber nicht.
+
+**Erfolge** geben Siegel: allgemeine, drei Stufen für Siege in jedem Spiel und besondere Leistungen, die das Spiel selbst meldet. Mit der Zahl der Siegel kommen Dinge für die eigene Kammer dazu, alle nur fürs Auge. Kaufen kann man nichts, und kein Erfolg macht das Spielen leichter.
+
 Maus und Finger sind gleichwertig. Eine Karte spielst du mit Klick oder Tipp oder du ziehst sie auf den Tisch. Nichts darf nur beim Überfahren mit der Maus sichtbar sein, weil es das auf dem Handy nicht gibt. Karten, die gerade nicht erlaubt sind, werden erkennbar zurückgenommen. Antippflächen bleiben groß genug für Daumen, auch bei zwölf Handkarten.
 
 ## Aussehen
@@ -166,6 +170,8 @@ Häkchen bedeuten: im Projekt vorhanden und beim Schreiben dieses Dokuments nach
 - [x] Teams und Canasta
 - [x] Spielhilfe in drei Stufen, abweichende Regeln am Tisch und Suche nach Regeln
 - [x] Tutorials: geführte Lernpartien im Paketformat, für jedes spielbare Spiel
+- [x] Tagesaufgabe: jeden Tag eine Patience und eine Partie, für alle mit denselben Karten, ohne Server
+- [x] Erfolge mit Siegeln, dazu Regalstücke, Tischtücher, Kartenrücken und Avatare zum Freischalten
 - [ ] Am selben Ort spielen, auch per Bluetooth: Entwurf in [LOKAL.md](LOKAL.md)
 - [x] Schafkopf
 - [x] Blackjack

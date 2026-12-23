@@ -66,6 +66,11 @@
     "en": "points"
   },
   "foul": { "text": { "de": "Falsche Karten bleiben auf der Hand, aber alle sehen den Fehler.", "en": "Wrong cards stay in your hand, but everybody sees the mistake." } },
+  "feats": [
+    { "id": "dreimal", "name": { "de": "Dritte Amtszeit", "en": "Third term" }, "text": { "de": "Werde dreimal hintereinander Präsident.", "en": "Become President three times in a row." } },
+    { "id": "aufstieg", "name": { "de": "Steiler Aufstieg", "en": "Rags to riches" }, "text": { "de": "Werde vom Bettler direkt zum Präsidenten.", "en": "Go straight from Beggar to President." } },
+    { "id": "fuenfmal", "name": { "de": "Ewiger Präsident", "en": "President for life" }, "text": { "de": "Werde fünfmal hintereinander Präsident.", "en": "Become President five times in a row." } }
+  ],
   "options": [
     {
       "id": "tausch",

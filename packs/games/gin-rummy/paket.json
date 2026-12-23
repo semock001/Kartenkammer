@@ -60,6 +60,11 @@
     "en": "points"
   },
   "foul": { "text": { "de": "Wer klopft, ohne es zu dürfen, oder eine gesperrte Karte abwirft, bekommt 10 Strafpunkte.", "en": "Knocking when you may not, or discarding a blocked card, costs 10 points." }, "points": 10 },
+  "feats": [
+    { "id": "unter", "name": { "de": "Unterboten", "en": "Undercut" }, "text": { "de": "Unterbiete einen Klopfer.", "en": "Undercut a player who knocked." } },
+    { "id": "gin", "name": { "de": "Gin", "en": "Gin" }, "text": { "de": "Mach Schluss mit Gin, also ohne eine übrige Karte.", "en": "Go gin, with no unmatched card left." } },
+    { "id": "zunull", "name": { "de": "Zu null", "en": "Shutout" }, "text": { "de": "Gewinne eine Partie bis mindestens 100, ohne dass dein Gegner einen Punkt bekommt.", "en": "Win a game to at least 100 without your opponent scoring a single point." } }
+  ],
   "options": [
     {
       "id": "ziel",

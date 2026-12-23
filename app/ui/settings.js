@@ -5,11 +5,12 @@ import { settings, setSetting, wipe } from '../store.js';
 import * as packs from '../packs.js';
 import { play, unlock, SOUND_LIST } from '../audio.js';
 import { config, APP_VERSION } from '../config.js';
+import { REWARDS, isOpen } from '../erfolge.js';
 import { btn, sheet, chips, field, helpField, paceField, toggle, toast, confirmSheet, errorText } from './common.js';
 
 export function profileForm() {
   const name = h('input.input', { value: settings.name, maxlength: '20', placeholder: tr('Dein Name', 'Your name'), 'aria-label': tr('Name', 'Name'), autocomplete: 'nickname', oninput: (e) => setSetting('name', e.target.value.trim()) });
-  const avatars = h('div.avatars', packs.AVATARS.map((a) => h('button', { type: 'button', 'aria-pressed': String(a === settings.avatar), 'aria-label': `Avatar ${a}`, onclick: (e) => { play('tap'); for (const x of avatars.children) x.setAttribute('aria-pressed', 'false'); e.currentTarget.setAttribute('aria-pressed', 'true'); setSetting('avatar', a); } }, h('img.pix', { src: packs.avatarUrl(a), alt: '' }))));
+  const avatars = h('div.avatars', [...packs.AVATARS, ...packs.EXTRA_AVATARS].map((a) => (!isOpen('avatar', a) ? h('span.locked', { title: tr('Schaltest du mit Erfolgen frei', 'Unlocked with achievements') }, h('img.pix', { src: packs.avatarUrl(a), alt: '' }), h('small', tr(`ab ${REWARDS.find((r) => r.id === a).at} Siegeln`, `${REWARDS.find((r) => r.id === a).at} seals`))) : h('button', { type: 'button', 'aria-pressed': String(a === settings.avatar), 'aria-label': `Avatar ${a}`, onclick: (e) => { play('tap'); for (const x of avatars.querySelectorAll('button')) x.setAttribute('aria-pressed', 'false'); e.currentTarget.setAttribute('aria-pressed', 'true'); setSetting('avatar', a); } }, h('img.pix', { src: packs.avatarUrl(a), alt: '' })))));
   const land = h('select.select', { 'aria-label': tr('Land', 'Country'), onchange: (e) => setSetting('country', e.target.value || null) }, h('option', { value: '' }, tr('Kein Land angeben', 'Do not show a country')), countries().map((c) => h('option', { value: c.code, selected: c.code === settings.country }, c.name)));
   return h('div.stack-v', { style: { gap: '16px' } }, field(tr('Name', 'Name'), name), field('Avatar', avatars), field(tr('Land für die Bestenliste', 'Country for the high scores'), land));
 }

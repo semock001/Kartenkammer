@@ -52,6 +52,11 @@
     "en": "game points"
   },
   "foul": { "text": { "de": "Wer eine falsche Karte spielt, verliert die Runde. Der andere bekommt zwei Punkte.", "en": "Playing a wrong card loses the round. The other player gets two points." } },
+  "feats": [
+    { "id": "zu", "name": { "de": "Zugedreht", "en": "Closed" }, "text": { "de": "Dreh zu und hol drei Punkte.", "en": "Close the stock and score three game points." } },
+    { "id": "paare", "name": { "de": "Doppelt gepaart", "en": "Two pairs" }, "text": { "de": "Sag in einem Spiel zwei Paare an, davon eines mit 40, und gewinne.", "en": "Declare two pairs in one deal, one of them for 40, and win." } },
+    { "id": "zunull", "name": { "de": "Schneiderbummerl", "en": "Schneiderbummerl" }, "text": { "de": "Gewinne eine Partie bis mindestens 7, ohne dass dein Gegner einen Punkt bekommt.", "en": "Win a game to at least 7 without your opponent scoring a single point." } }
+  ],
   "options": [
     {
       "id": "ziel",

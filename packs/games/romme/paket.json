@@ -20,6 +20,11 @@
   "goal": "ziel",
   "unit": { "de": "Punkte", "en": "points" },
   "foul": { "text": { "de": "Wer etwas Ungültiges auslegen will, bekommt 20 Strafpunkte.", "en": "Trying to lay down something invalid costs 20 penalty points." }, "points": 20 },
+  "feats": [
+    { "id": "hundert", "name": { "de": "Volle Hände", "en": "Hands full" }, "text": { "de": "Mach Schluss, wenn die anderen zusammen noch 100 Punkte oder mehr auf der Hand haben.", "en": "Go out while the others still hold 100 points or more between them." } },
+    { "id": "zuerst", "name": { "de": "Schneller als alle", "en": "Faster than all" }, "text": { "de": "Mach Schluss, bevor ein anderer etwas ausgelegt hat.", "en": "Go out before anyone else has melded." } },
+    { "id": "hand", "name": { "de": "Hand-Rommé", "en": "Hand rummy" }, "text": { "de": "Leg alle Karten in einem einzigen Zug aus.", "en": "Lay down all your cards in a single turn." } }
+  ],
   "options": [
     { "id": "erst", "type": "choice", "default": 40, "group": { "de": "Auslegen", "en": "Laying down" }, "label": { "de": "Erste Auslage", "en": "First meld" },
       "help": { "de": "So viele Punkte braucht deine erste Auslage zusammen. Ohne Grenze kommt jeder schneller auf den Tisch.", "en": "Points your first cards on the table need in total. Without a limit everyone gets going sooner." },

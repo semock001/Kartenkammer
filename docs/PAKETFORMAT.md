@@ -103,6 +103,7 @@ Kartensets liefern Bilder je **Blatt**. Ein deutsches Blatt benutzt dieselben K�
 - `teams`: feste Teams je Spielerzahl, z. B. `"teams": { "4": 2 }`: Zu viert spielen Sitz 0 und 2 gegen 1 und 3. `ctx.teams` nennt das Team je Sitz. Beide Partner bekommen dieselben Punkte. Vorlage: `packs/games/canasta`.
 - `foul`: Was ein falscher Zug mit der Spielhilfe „Foul“ kostet, siehe 3.8. `{ "text": { "de": "…", "en": "…" }, "points": 25 }`, `points` ist optional.
 - `lessons`: Datei mit geführten Lernpartien, siehe 3.9.
+- `feats`: besondere Leistungen, für die es ein Siegel gibt, siehe 3.10.
 - `penalty`: `true` heißt Strafpunkte, also gewinnt, wer am wenigsten hat. Gib `points` dann negativ an (−13 statt 13). Der Tisch zeigt sie ohne Minus, und mit `goal` ist Schluss, sobald jemand so viele Strafpunkte hat. Vorlage: `packs/games/hearts`.
 - `unit`: was gezählt wird (Punkte, Münzen, Leben). Steht in der Abrechnung über dem Gesamtstand.
 - `cards`: Kartenbild, das zu diesem Spiel gehört, z. B. `{ "prefer": "deutsches-blatt", "names": { "S": { "de": "Gras", "en": "Leaves" } } }`. Gilt, solange der Spieler selbst kein Kartenset gewählt hat. `names` ersetzt einzelne Namen, wenn ein deutsches Blatt auf dem Tisch liegt.
@@ -290,6 +291,7 @@ Anhören kannst du alle in den Einstellungen unter „Töne anhören“. Unbekan
 {
   points: [36, 0, 0],                 // je Sitz, wird zur Partie addiert (darf negativ sein)
   winners: [0],                       // Gewinner der Runde
+  feats: [["grand"], [], []],          // optional: besondere Leistungen je Sitz, siehe 3.10
   aside: [3],                         // optional: hat ausgesetzt, weder gewonnen noch verloren
   heads: [{ de: 'Du bist Vize', en: 'You finish as Vice' }],   // optional: eigene Überschrift je Sitz statt „Gewonnen“ und „Verloren“
   title: { de: 'Herz gewonnen', en: 'Hearts won' },
@@ -356,6 +358,18 @@ Jeder Spieler wählt eine von drei Stufen. `aktiv` hebt Mögliches hervor, und n
 - `carry` neben `steps`: was eine Vorrunde an `setup()` weitergegeben hätte, z. B. die Ränge beim Präsidenten.
 - Kurz fassen: höchstens etwa 170 Zeichen je Schritt, sonst verdeckt die Tafel am Handy den Tisch. `{s1}` wird zum Namen von Platz 1.
 - `node tools/lektionen.mjs <ordner> --zeigen` spielt alles durch und druckt nach jedem Schritt Blätter und erlaubte Aktionen. `tools/pruefen.mjs` prüft die Lektionen mit.
+
+### 3.10 Besondere Leistungen
+
+`feats` im Manifest nennt Dinge, auf die man stolz sein darf:
+
+```json
+"feats": [
+  { "id": "grand", "name": { "de": "Grandios", "en": "Grand master" }, "text": { "de": "Gewinne einen Grand als Alleinspieler.", "en": "Win a grand as the declarer." } }
+]
+```
+
+Wer es geschafft hat, sagt das Ergebnis der Runde: `feats: [["grand"], [], []]`, eine Liste je Sitz. Fehlt das Feld, ist nichts passiert. Die Bedingung muss aus dem Zustand folgen, auch nach dem Laden eines älteren Spielstands. Gut sind ein bis drei je Spiel: eines für fast jeden, eines, das selten gelingt. Unter „Erfolge“ stehen nur die mitgelieferten Spiele, sonst könnte sich jeder mit einem eigenen Paket alles freischalten.
 
 ## 4. Gegner (`kind: "ai"`)
 

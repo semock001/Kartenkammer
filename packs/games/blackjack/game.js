@@ -157,6 +157,11 @@ export default (kit) => {
     if (hand.status !== 'dran') state.phase = 'pause';
   }
 
+  /** Besondere Erfolge (paket.json, feats) aus den Blättern eines Sitzes. */
+  function honour(state, s) {
+    const list = state.hands[s]; const won = list.filter((h) => h.won > 0); state.feats ||= state.hands.map(() => []);
+    for (const [id, ok] of [['fuenf', won.some((h) => h.cards.length >= 5)], ['teilen', list.length > 1 && won.length === list.length], ['sechs', won.some((h) => h.cards.length >= 6)]]) if (ok && !state.feats[s].includes(id)) state.feats[s].push(id);
+  }
   function finish(state, ctx) {
     const house = total(state.house); const jack = natural(state.house);
     state.hands.forEach((list, s) => {
@@ -167,6 +172,7 @@ export default (kit) => {
         settle(state, s, h, h.bet * back);
       }
       for (const h of list) state.tally[s][h.won > 0 ? 0 : h.won < 0 ? 1 : 2] += 1;
+      honour(state, s);
       if (open.length) { const n = kit.sum(open, (h) => h.won) + (state.safe[s] ? (jack ? 2 : -1) * state.safe[s] : 0); ctx.emit({ type: 'bonus', seat: s, text: n ? signed(n) : { de: 'Einsatz zurück', en: 'Stake back' } }); }
     });
     if (state.blatt < state.blaetter) openBets(state, ctx);
@@ -444,7 +450,7 @@ export default (kit) => {
       if (n > 1) lines.push({ label: { de: 'Ergebnis der Bank', en: 'Dealer’s result' }, value: signed(state.bank) });
       state.debt.forEach((d, i) => { if (d > state.lent[i]) lines.push({ label: n === 1 ? { de: 'Nachschub, zählt als Minus', en: 'Top-up, counts as a loss' } : { de: `{s${i}}: Nachschub, zählt als Minus`, en: `{s${i}}: top-up, counts as a loss` }, value: `−${d - state.lent[i]}` }); });
       return {
-        points, winners, aside: points.map((_, i) => i).filter((i) => points[i] === 0), title, lines,
+        points, winners, aside: points.map((_, i) => i).filter((i) => points[i] === 0), title, lines, ...(state.feats?.some((f) => f.length) ? { feats: state.feats } : {}),
         ...(n === 1 ? { total: signed(top), totalSeat: 0 } : best.length === 1 ? { total: `+${top}`, totalSeat: best[0] } : {}),
         carry: { coins: state.coins.slice(), debt: state.debt.slice(), last: state.last.slice(), out: [...state.out, ...state.house, ...state.hands.flat().flatMap((h) => h.cards)].sort() },
       };

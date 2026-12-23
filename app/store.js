@@ -18,7 +18,7 @@ const region = (typeof navigator !== 'undefined' && /-([A-Z]{2})$/.exec(navigato
 const defaults = {
   lang, name: '', avatar: ['fuchs', 'eule', 'baer', 'frosch', 'hase', 'rabe', 'igel', 'drache'][Math.floor(Math.random() * 8)], country: region,
   sound: 0.6, crt: true, motion: true, pace: 1, help: 'aktiv', tap: touch ? 'two' : 'one',
-  cards: '', coins: 'messingtaler', hints: true, server: '', online: false, table: 'filz', shelf: 'live',
+  cards: '', coins: 'messingtaler', hints: true, server: '', online: false, table: 'filz', back: '', shelf: 'live',
 };
 export const events = new Emitter();
 export const settings = { ...defaults, ...read('settings', {}) };

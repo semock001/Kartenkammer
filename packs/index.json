@@ -74,6 +74,41 @@
      "en": "This game has no illegal moves, so only the display changes."
     }
    },
+   "feats": [
+    {
+     "id": "fuenf",
+     "name": {
+      "de": "Fünf Karten",
+      "en": "Five cards"
+     },
+     "text": {
+      "de": "Gewinne ein Blatt mit fünf oder mehr Karten.",
+      "en": "Win a hand with five or more cards."
+     }
+    },
+    {
+     "id": "teilen",
+     "name": {
+      "de": "Doppelt hält besser",
+      "en": "Split decision"
+     },
+     "text": {
+      "de": "Teile ein Paar und gewinne alle geteilten Blätter.",
+      "en": "Split a pair and win every one of the split hands."
+     }
+    },
+    {
+     "id": "sechs",
+     "name": {
+      "de": "Sechs Karten",
+      "en": "Six cards"
+     },
+     "text": {
+      "de": "Gewinne ein Blatt mit sechs oder mehr Karten.",
+      "en": "Win a hand with six or more cards."
+     }
+    }
+   ],
    "options": [
     {
      "id": "guthaben",
@@ -242,6 +277,41 @@
     },
     "points": 50
    },
+   "feats": [
+    {
+     "id": "rein",
+     "name": {
+      "de": "Zwei reine Canastas",
+      "en": "Two natural canastas"
+     },
+     "text": {
+      "de": "Leg in einer Runde zwei reine Canastas, also ohne Joker und Zweien.",
+      "en": "Complete two natural canastas in one round, so without jokers or twos."
+     }
+    },
+    {
+     "id": "verdeckt",
+     "name": {
+      "de": "Verdeckt Schluss",
+      "en": "Out in one go"
+     },
+     "text": {
+      "de": "Mach Schluss, ohne vorher etwas ausgelegt zu haben.",
+      "en": "Go out without having melded anything before."
+     }
+    },
+    {
+     "id": "sechs",
+     "name": {
+      "de": "Sechs Canastas",
+      "en": "Six canastas"
+     },
+     "text": {
+      "de": "Beende eine Runde mit sechs Canastas auf deiner Seite.",
+      "en": "Finish a round with six canastas on your side."
+     }
+    }
+   ],
    "options": [
     {
      "id": "ziel",
@@ -498,6 +568,41 @@
      "en": "Playing a wrong card loses the game for your side at once."
     }
    },
+   "feats": [
+    {
+     "id": "doppelkopf",
+     "name": {
+      "de": "Doppelkopf",
+      "en": "Doppelkopf"
+     },
+     "text": {
+      "de": "Hol einen Stich mit 40 Augen oder mehr.",
+      "en": "Win a trick worth 40 card points or more."
+     }
+    },
+    {
+     "id": "karlchen",
+     "name": {
+      "de": "Karlchen",
+      "en": "Charlie"
+     },
+     "text": {
+      "de": "Mach den letzten Stich mit dem Kreuz-Buben.",
+      "en": "Win the last trick with the jack of clubs."
+     }
+    },
+    {
+     "id": "solo",
+     "name": {
+      "de": "Allein gegen drei",
+      "en": "One against three"
+     },
+     "text": {
+      "de": "Gewinne ein Solo.",
+      "en": "Win a solo."
+     }
+    }
+   ],
    "options": [
     {
      "id": "neunen",
@@ -1078,6 +1183,41 @@
     },
     "points": 10
    },
+   "feats": [
+    {
+     "id": "glatt",
+     "name": {
+      "de": "Ohne Zurück",
+      "en": "No take-backs"
+     },
+     "text": {
+      "de": "Gewinne, ohne einen Zug zurückzunehmen oder von vorn anzufangen.",
+      "en": "Win without undoing a move or starting over."
+     }
+    },
+    {
+     "id": "drei",
+     "name": {
+      "de": "Drei Zellen",
+      "en": "Three cells"
+     },
+     "text": {
+      "de": "Gewinne mit höchstens drei freien Zellen.",
+      "en": "Win with no more than three free cells."
+     }
+    },
+    {
+     "id": "zwei",
+     "name": {
+      "de": "Zwei Zellen",
+      "en": "Two cells"
+     },
+     "text": {
+      "de": "Gewinne mit nur zwei freien Zellen.",
+      "en": "Win with only two free cells."
+     }
+    }
+   ],
    "options": [
     {
      "id": "zellen",
@@ -1217,6 +1357,41 @@
     },
     "points": 10
    },
+   "feats": [
+    {
+     "id": "unter",
+     "name": {
+      "de": "Unterboten",
+      "en": "Undercut"
+     },
+     "text": {
+      "de": "Unterbiete einen Klopfer.",
+      "en": "Undercut a player who knocked."
+     }
+    },
+    {
+     "id": "gin",
+     "name": {
+      "de": "Gin",
+      "en": "Gin"
+     },
+     "text": {
+      "de": "Mach Schluss mit Gin, also ohne eine übrige Karte.",
+      "en": "Go gin, with no unmatched card left."
+     }
+    },
+    {
+     "id": "zunull",
+     "name": {
+      "de": "Zu null",
+      "en": "Shutout"
+     },
+     "text": {
+      "de": "Gewinne eine Partie bis mindestens 100, ohne dass dein Gegner einen Punkt bekommt.",
+      "en": "Win a game to at least 100 without your opponent scoring a single point."
+     }
+    }
+   ],
    "options": [
     {
      "id": "ziel",
@@ -1338,6 +1513,41 @@
      "en": "Playing a wrong card ends the round and costs you every penalty point."
     }
    },
+   "feats": [
+    {
+     "id": "unter40",
+     "name": {
+      "de": "Leichte Hand",
+      "en": "Light touch"
+     },
+     "text": {
+      "de": "Gewinne eine Partie bis 100 mit weniger als 40 Strafpunkten.",
+      "en": "Win a game to 100 with fewer than 40 penalty points."
+     }
+    },
+    {
+     "id": "mond",
+     "name": {
+      "de": "Durchmarsch",
+      "en": "Shooting the moon"
+     },
+     "text": {
+      "de": "Hol in einer Runde alle Herzen und die Pik-Dame.",
+      "en": "Take all the hearts and the queen of spades in one round."
+     }
+    },
+    {
+     "id": "unter20",
+     "name": {
+      "de": "Weiße Weste",
+      "en": "Clean sheet"
+     },
+     "text": {
+      "de": "Gewinne eine Partie bis 100 mit weniger als 20 Strafpunkten.",
+      "en": "Win a game to 100 with fewer than 20 penalty points."
+     }
+    }
+   ],
    "options": [
     {
      "id": "ziel",
@@ -1596,6 +1806,41 @@
      "en": "This game has no illegal moves, so only the display changes."
     }
    },
+   "feats": [
+    {
+     "id": "frech",
+     "name": {
+      "de": "Frech gewonnen",
+      "en": "Barefaced"
+     },
+     "text": {
+      "de": "Gewinne mit einer Lüge als letztem Zug.",
+      "en": "Win with a lie as your last play."
+     }
+    },
+    {
+     "id": "nie",
+     "name": {
+      "de": "Sauberer Tisch",
+      "en": "Spotless"
+     },
+     "text": {
+      "de": "Gewinne eine Runde, ohne ein einziges Mal den Stapel zu nehmen.",
+      "en": "Win a round without ever taking the pile."
+     }
+    },
+    {
+     "id": "meister",
+     "name": {
+      "de": "Meisterlügner",
+      "en": "Master liar"
+     },
+     "text": {
+      "de": "Nimm nie den Stapel und gewinne mit einer Lüge als letztem Zug.",
+      "en": "Never take the pile and win with a lie as your last play."
+     }
+    }
+   ],
    "options": [
     {
      "id": "karten",
@@ -1771,6 +2016,30 @@
      "en": "Playing a wrong card means drawing a penalty card."
     }
    },
+   "feats": [
+    {
+     "id": "berg",
+     "name": {
+      "de": "Kartenberg",
+      "en": "Mountain of cards"
+     },
+     "text": {
+      "de": "Gewinne eine Runde, während ein Gegner zehn oder mehr Karten hat.",
+      "en": "Win a round while an opponent holds ten or more cards."
+     }
+    },
+    {
+     "id": "ohne",
+     "name": {
+      "de": "Nichts gezogen",
+      "en": "Nothing drawn"
+     },
+     "text": {
+      "de": "Gewinne eine Runde, ohne eine einzige Karte zu ziehen.",
+      "en": "Win a round without drawing a single card."
+     }
+    }
+   ],
    "options": [
     {
      "id": "siebenerkette",
@@ -1885,6 +2154,41 @@
      "en": "Playing a wrong card loses the game."
     }
    },
+   "feats": [
+    {
+     "id": "schneider",
+     "name": {
+      "de": "Schneider",
+      "en": "Schneider"
+     },
+     "text": {
+      "de": "Gewinne ein Spiel mit mindestens 90 Augen.",
+      "en": "Win a game with at least 90 card points."
+     }
+    },
+    {
+     "id": "kontra",
+     "name": {
+      "de": "Kontra gewonnen",
+      "en": "Double trouble"
+     },
+     "text": {
+      "de": "Sag Kontra und gewinne das Spiel.",
+      "en": "Double the game and win it."
+     }
+    },
+    {
+     "id": "hundert",
+     "name": {
+      "de": "Hundert Augen",
+      "en": "A hundred points"
+     },
+     "text": {
+      "de": "Gewinne ein Spiel mit mindestens 100 Augen.",
+      "en": "Win a game with at least 100 card points."
+     }
+    }
+   ],
    "options": [
     {
      "id": "kontra",
@@ -2011,6 +2315,41 @@
      "en": "Wrong cards stay in your hand, but everybody sees the mistake."
     }
    },
+   "feats": [
+    {
+     "id": "dreimal",
+     "name": {
+      "de": "Dritte Amtszeit",
+      "en": "Third term"
+     },
+     "text": {
+      "de": "Werde dreimal hintereinander Präsident.",
+      "en": "Become President three times in a row."
+     }
+    },
+    {
+     "id": "aufstieg",
+     "name": {
+      "de": "Steiler Aufstieg",
+      "en": "Rags to riches"
+     },
+     "text": {
+      "de": "Werde vom Bettler direkt zum Präsidenten.",
+      "en": "Go straight from Beggar to President."
+     }
+    },
+    {
+     "id": "fuenfmal",
+     "name": {
+      "de": "Ewiger Präsident",
+      "en": "President for life"
+     },
+     "text": {
+      "de": "Werde fünfmal hintereinander Präsident.",
+      "en": "Become President five times in a row."
+     }
+    }
+   ],
    "options": [
     {
      "id": "tausch",
@@ -2194,6 +2533,41 @@
     },
     "points": 10
    },
+   "feats": [
+    {
+     "id": "glatt",
+     "name": {
+      "de": "Ohne Zurück",
+      "en": "No take-backs"
+     },
+     "text": {
+      "de": "Gewinne, ohne einen Zug zurückzunehmen oder von vorn anzufangen.",
+      "en": "Win without undoing a move or starting over."
+     }
+    },
+    {
+     "id": "einmal",
+     "name": {
+      "de": "Ein Durchgang",
+      "en": "One pass"
+     },
+     "text": {
+      "de": "Räum die Pyramide ab, ohne den Stapel umzudrehen.",
+      "en": "Clear the pyramid without turning the stock over."
+     }
+    },
+    {
+     "id": "blind",
+     "name": {
+      "de": "Blindflug",
+      "en": "Flying blind"
+     },
+     "text": {
+      "de": "Räum die Pyramide ab, ohne den Stapel umzudrehen und ohne einen Zug zurückzunehmen.",
+      "en": "Clear the pyramid without turning the stock over and without undoing a move."
+     }
+    }
+   ],
    "options": [
     {
      "id": "runden",
@@ -2321,6 +2695,41 @@
      "en": "If you ask for a group of which you hold no card, your turn is over. In Top Values the same goes for a blocked value."
     }
    },
+   "feats": [
+    {
+     "id": "haelfte",
+     "name": {
+      "de": "Mehr als die Hälfte",
+      "en": "More than half"
+     },
+     "text": {
+      "de": "Sammle mit mindestens drei Spielern mehr als die Hälfte aller Quartette.",
+      "en": "Collect more than half of all the quartets with at least three players."
+     }
+    },
+    {
+     "id": "serie",
+     "name": {
+      "de": "Gedankenleser",
+      "en": "Mind reader"
+     },
+     "text": {
+      "de": "Frag zehnmal hintereinander richtig.",
+      "en": "Ask correctly ten times in a row."
+     }
+    },
+    {
+     "id": "herde",
+     "name": {
+      "de": "Monsterherde",
+      "en": "Monster herd"
+     },
+     "text": {
+      "de": "Hol im Trumpf-Quartett mit mindestens drei Spielern drei Viertel aller Karten.",
+      "en": "Win three quarters of all the cards in Top Values with at least three players."
+     }
+    }
+   ],
    "options": [
     {
      "id": "art",
@@ -2793,6 +3202,41 @@
     },
     "points": 20
    },
+   "feats": [
+    {
+     "id": "hundert",
+     "name": {
+      "de": "Volle Hände",
+      "en": "Hands full"
+     },
+     "text": {
+      "de": "Mach Schluss, wenn die anderen zusammen noch 100 Punkte oder mehr auf der Hand haben.",
+      "en": "Go out while the others still hold 100 points or more between them."
+     }
+    },
+    {
+     "id": "zuerst",
+     "name": {
+      "de": "Schneller als alle",
+      "en": "Faster than all"
+     },
+     "text": {
+      "de": "Mach Schluss, bevor ein anderer etwas ausgelegt hat.",
+      "en": "Go out before anyone else has melded."
+     }
+    },
+    {
+     "id": "hand",
+     "name": {
+      "de": "Hand-Rommé",
+      "en": "Hand rummy"
+     },
+     "text": {
+      "de": "Leg alle Karten in einem einzigen Zug aus.",
+      "en": "Lay down all your cards in a single turn."
+     }
+    }
+   ],
    "options": [
     {
      "id": "erst",
@@ -3454,6 +3898,41 @@
      "en": "Playing a wrong card loses the game for your side."
     }
    },
+   "feats": [
+    {
+     "id": "solo",
+     "name": {
+      "de": "Solo",
+      "en": "Solo"
+     },
+     "text": {
+      "de": "Gewinne ein Solo.",
+      "en": "Win a solo."
+     }
+    },
+    {
+     "id": "wenz",
+     "name": {
+      "de": "Wenz",
+      "en": "Wenz"
+     },
+     "text": {
+      "de": "Gewinne einen Wenz.",
+      "en": "Win a Wenz."
+     }
+    },
+    {
+     "id": "schwarz",
+     "name": {
+      "de": "Alle Stiche",
+      "en": "Every trick"
+     },
+     "text": {
+      "de": "Gewinne ein Einzelspiel mit allen Stichen.",
+      "en": "Win a game on your own with every single trick."
+     }
+    }
+   ],
    "options": [
     {
      "id": "weiter",
@@ -3637,6 +4116,41 @@
      "en": "Playing a wrong card loses the round. The other player gets two points."
     }
    },
+   "feats": [
+    {
+     "id": "zu",
+     "name": {
+      "de": "Zugedreht",
+      "en": "Closed"
+     },
+     "text": {
+      "de": "Dreh zu und hol drei Punkte.",
+      "en": "Close the stock and score three game points."
+     }
+    },
+    {
+     "id": "paare",
+     "name": {
+      "de": "Doppelt gepaart",
+      "en": "Two pairs"
+     },
+     "text": {
+      "de": "Sag in einem Spiel zwei Paare an, davon eines mit 40, und gewinne.",
+      "en": "Declare two pairs in one deal, one of them for 40, and win."
+     }
+    },
+    {
+     "id": "zunull",
+     "name": {
+      "de": "Schneiderbummerl",
+      "en": "Schneiderbummerl"
+     },
+     "text": {
+      "de": "Gewinne eine Partie bis mindestens 7, ohne dass dein Gegner einen Punkt bekommt.",
+      "en": "Win a game to at least 7 without your opponent scoring a single point."
+     }
+    }
+   ],
    "options": [
     {
      "id": "ziel",
@@ -3775,6 +4289,41 @@
      "en": "This game has no illegal moves, so only the display changes."
     }
    },
+   "feats": [
+    {
+     "id": "rettung",
+     "name": {
+      "de": "Gerade noch",
+      "en": "By a whisker"
+     },
+     "text": {
+      "de": "Gewinne mit mindestens zwei Gegnern, obwohl du schon schwimmst.",
+      "en": "Win against at least two opponents while you are already swimming."
+     }
+    },
+    {
+     "id": "feuer",
+     "name": {
+      "de": "Feuer",
+      "en": "Fire"
+     },
+     "text": {
+      "de": "Hab drei Asse auf der Hand.",
+      "en": "Hold three aces."
+     }
+    },
+    {
+     "id": "trocken",
+     "name": {
+      "de": "Trocken geblieben",
+      "en": "Dry feet"
+     },
+     "text": {
+      "de": "Gewinne gegen mindestens zwei Gegner, ohne ein Leben zu verlieren.",
+      "en": "Win against at least two opponents without losing a life."
+     }
+    }
+   ],
    "options": [
     {
      "id": "leben",
@@ -3901,6 +4450,41 @@
      "en": "Playing a wrong card loses the round. The other player gets two points."
     }
    },
+   "feats": [
+    {
+     "id": "zu",
+     "name": {
+      "de": "Gedeckt",
+      "en": "Closed"
+     },
+     "text": {
+      "de": "Deck den Talon und hol drei Punkte.",
+      "en": "Close the stock and score three game points."
+     }
+    },
+    {
+     "id": "paare",
+     "name": {
+      "de": "Doppelt gepaart",
+      "en": "Two pairs"
+     },
+     "text": {
+      "de": "Sag in einem Spiel zwei Paare an, davon eines mit 40, und gewinne.",
+      "en": "Declare two pairs in one deal, one of them for 40, and win."
+     }
+    },
+    {
+     "id": "zunull",
+     "name": {
+      "de": "Zu null",
+      "en": "Shutout"
+     },
+     "text": {
+      "de": "Gewinne eine Partie bis mindestens 7, ohne dass dein Gegner einen Punkt bekommt.",
+      "en": "Win a game to at least 7 without your opponent scoring a single point."
+     }
+    }
+   ],
    "options": [
     {
      "id": "ziel",
@@ -4053,6 +4637,41 @@
      "en": "This game has no illegal moves, so only the display changes."
     }
    },
+   "feats": [
+    {
+     "id": "feuer",
+     "name": {
+      "de": "Feuer",
+      "en": "Fire"
+     },
+     "text": {
+      "de": "Gewinne ein Blatt mit zwei Assen.",
+      "en": "Win a hand with two aces."
+     }
+    },
+    {
+     "id": "fuenf",
+     "name": {
+      "de": "Fünf Karten",
+      "en": "Five cards"
+     },
+     "text": {
+      "de": "Gewinne gegen die Bank mit fünf oder mehr Karten.",
+      "en": "Beat the bank with five or more cards."
+     }
+    },
+    {
+     "id": "genau",
+     "name": {
+      "de": "Punktlandung",
+      "en": "Right on the dot"
+     },
+     "text": {
+      "de": "Gewinne gegen die Bank mit fünf oder mehr Karten und genau 21.",
+      "en": "Beat the bank with five or more cards and exactly 21."
+     }
+    }
+   ],
    "options": [
     {
      "id": "guthaben",
@@ -4257,6 +4876,41 @@
      "en": "Playing a wrong card loses the game for your side at once, in Ramsch with 120 card points."
     }
    },
+   "feats": [
+    {
+     "id": "grand",
+     "name": {
+      "de": "Grand",
+      "en": "Grand"
+     },
+     "text": {
+      "de": "Gewinne einen Grand als Alleinspieler.",
+      "en": "Win a Grand as declarer."
+     }
+    },
+    {
+     "id": "ouvert",
+     "name": {
+      "de": "Null ouvert",
+      "en": "Null Ouvert"
+     },
+     "text": {
+      "de": "Gewinne einen Null ouvert.",
+      "en": "Win a Null Ouvert."
+     }
+    },
+    {
+     "id": "schwarz",
+     "name": {
+      "de": "Schwarz",
+      "en": "Schwarz"
+     },
+     "text": {
+      "de": "Hol als Alleinspieler alle zehn Stiche.",
+      "en": "Win all ten tricks as declarer."
+     }
+    }
+   ],
    "options": [
     {
      "id": "bierlachs",
@@ -4685,6 +5339,41 @@
     },
     "points": 10
    },
+   "feats": [
+    {
+     "id": "glatt",
+     "name": {
+      "de": "Ohne Zurück",
+      "en": "No take-backs"
+     },
+     "text": {
+      "de": "Gewinne, ohne einen Zug zurückzunehmen oder von vorn anzufangen.",
+      "en": "Win without undoing a move or starting over."
+     }
+    },
+    {
+     "id": "drei",
+     "name": {
+      "de": "Drei auf einmal",
+      "en": "Three at a time"
+     },
+     "text": {
+      "de": "Gewinne, wenn immer drei Karten vom Stapel aufgedeckt werden.",
+      "en": "Win while turning up three cards at a time from the stock."
+     }
+    },
+    {
+     "id": "flink",
+     "name": {
+      "de": "Hundert Züge",
+      "en": "A hundred moves"
+     },
+     "text": {
+      "de": "Gewinne in höchstens 100 Zügen.",
+      "en": "Win in no more than 100 moves."
+     }
+    }
+   ],
    "options": [
     {
      "id": "ziehen",
@@ -4803,6 +5492,41 @@
     },
     "points": 10
    },
+   "feats": [
+    {
+     "id": "zwei",
+     "name": {
+      "de": "Zwei Farben",
+      "en": "Two suits"
+     },
+     "text": {
+      "de": "Gewinne mit mindestens zwei Farben.",
+      "en": "Win with at least two suits."
+     }
+    },
+    {
+     "id": "glatt",
+     "name": {
+      "de": "Ohne Zurück",
+      "en": "No take-backs"
+     },
+     "text": {
+      "de": "Gewinne, ohne einen Zug zurückzunehmen oder von vorn anzufangen.",
+      "en": "Win without undoing a move or starting over."
+     }
+    },
+    {
+     "id": "vier",
+     "name": {
+      "de": "Vier Farben",
+      "en": "Four suits"
+     },
+     "text": {
+      "de": "Gewinne mit allen vier Farben.",
+      "en": "Win with all four suits."
+     }
+    }
+   ],
    "options": [
     {
      "id": "farben",
@@ -4910,6 +5634,41 @@
      "en": "This game has no illegal moves, so only the display changes."
     }
    },
+   "feats": [
+    {
+     "id": "siebenzwei",
+     "name": {
+      "de": "Sieben-Zwei",
+      "en": "Seven-deuce"
+     },
+     "text": {
+      "de": "Gewinne einen Topf mit Sieben und Zwei auf der Hand.",
+      "en": "Win a pot holding seven and two."
+     }
+    },
+    {
+     "id": "vierling",
+     "name": {
+      "de": "Vierling",
+      "en": "Four of a kind"
+     },
+     "text": {
+      "de": "Gewinne beim Aufdecken mit einem Vierling oder besser.",
+      "en": "Win a showdown with four of a kind or better."
+     }
+    },
+    {
+     "id": "alles",
+     "name": {
+      "de": "Alle Münzen",
+      "en": "All the coins"
+     },
+     "text": {
+      "de": "Gewinne gegen mindestens zwei Gegner alle Münzen am Tisch.",
+      "en": "Win every coin on the table against at least two opponents."
+     }
+    }
+   ],
    "options": [
     {
      "id": "guthaben",

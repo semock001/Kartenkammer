@@ -354,6 +354,11 @@ export default (kit) => {
   }
 
   const isPrize = (hand) => hand.length === 2 && hand.map(rank).sort().join('') === '27';
+  /** Besondere Erfolge (paket.json, feats) aus einem gewonnenen Blatt. */
+  function honour(state, s) {
+    state.feats ||= state.coins.map(() => []);
+    for (const [id, ok] of [['siebenzwei', isPrize(state.hands[s])], ['vierling', !state.quiet && kind(worth(state, s)) >= QUADS]]) if (ok && !state.feats[s].includes(id)) state.feats[s].push(id);
+  }
   function finish(state, ctx) {
     const champs = [...new Set(state.pots.flatMap((p) => p.winners))]; const all = sum(state.pots, (p) => p.n);
     if (all > state.top.n) { const v = state.quiet ? null : worth(state, champs[0]); state.top = { n: all, seats: champs.slice(), v: !state.quiet && champs.every((s) => worth(state, s) === v) ? v : null, quiet: state.quiet }; }
@@ -364,6 +369,7 @@ export default (kit) => {
       ctx.emit({ type: 'say', sound: 'fire', seat: s, text: { de: `Sieben-Zwei! +${prize}`, en: `Seven-deuce! +${prize}` } });
     }
     state.delta = state.coins.map((c, i) => c - state.before[i]);
+    for (const s of champs) if (state.delta[s] > 0) honour(state, s);
     const broke = seatsOf(state).filter((s) => state.in[s] && !state.coins[s]);
     const buy = broke.filter((s) => state.bought[s] < state.rebuys);
     for (const s of broke) if (!buy.includes(s)) { state.gone.push(s); ctx.emit({ type: 'say', sound: 'bust', seat: s, text: { de: 'Ich bin pleite', en: 'I am broke' } }); }
@@ -700,7 +706,9 @@ export default (kit) => {
       if (state.top.n) lines.push({ label: { de: `Größter Topf: ${names(state.top.seats, -1, 'de')}${state.top.quiet ? ', ohne aufzudecken' : state.top.v === null ? '' : ` ${withOf(state.top.v).de}`}`, en: `Biggest pot: ${names(state.top.seats, -1, 'en')}${state.top.quiet ? ', without a showdown' : state.top.v === null ? '' : ` ${withOf(state.top.v).en}`}` }, value: String(state.top.n) });
       if (state.best) lines.push({ label: { de: `Bestes Blatt: {s${state.best.seat}}`, en: `Best hand: {s${state.best.seat}}` }, value: shortOf(state.best.v) });
       state.bought.forEach((k, i) => { if (k) lines.push({ label: { de: `{s${i}}: nachgekauft, zählt als Minus`, en: `{s${i}}: bought in again, counts as a loss` }, value: `−${k * state.start}` }); });
+      const feats = points.map((_, i) => [...(state.feats?.[i] || []), ...(alone && best[0] === i && points.length > 2 ? ['alles'] : [])]);
       return {
+        ...(feats.some((f) => f.length) ? { feats } : {}),
         points, pay: points.map((p) => Math.round(p / state.start * 20)), winners: points.map((_, i) => i).filter((i) => points[i] > 0), aside: points.map((_, i) => i).filter((i) => !points[i]),
         title: alone ? { de: `Alle Münzen: {s${best[0]}}`, en: `All the coins: {s${best[0]}}` } : best.length ? { de: `${names(best, -1, 'de')} vorn mit +${top}`, en: `${names(best, -1, 'en')} ahead with +${top}` } : { de: 'Alle gleichauf', en: 'All square' },
         lines, ...(best.length === 1 ? { total: `+${top}`, totalSeat: best[0] } : {}), matchOver: true,

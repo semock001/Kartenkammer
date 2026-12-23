@@ -127,7 +127,7 @@ export default (kit) => {
     after(state, step) { const s = kit.clone(state); if (step === 'geben') deal(s); else take(s, step); return s; },
 
     setup(ctx) {
-      const state = { passes: ctx.options.runden, moves: 0, won: false, over: false, sure: false, unseen: 24 }; let cards;
+      const state = { passes: ctx.options.runden, moves: 0, won: false, over: false, sure: false, unseen: 24, back: 0 }; let cards;
       for (let n = 0; n < 500; n++) {   // mit nur einem Durchgang geht etwa jede fünfzigste Verteilung auf
         cards = kit.shuffle(kit.buildDeck(ctx.manifest.deck), ctx.rng);
         if (!ctx.options.loesbar) break;
@@ -156,7 +156,7 @@ export default (kit) => {
 
     apply(state, seat, id, ctx) {
       if (id === 'aufgeben') { state.over = true; return; }
-      state.moves += 1;
+      state.moves += 1; if (id === 'zurueck' || id === 'neu') state.back += 1;
       if (id === 'zurueck') { ctx.emit({ type: 'sound', name: 'undo' }); undo(state, state.log.pop()); return; }
       if (id === 'neu') { lay(state, state.start); ctx.emit({ type: 'deal' }); return; }
       if (id === 'geben') { state.log.push(deal(state)); ctx.emit({ type: 'flip' }); return; }
@@ -198,6 +198,7 @@ export default (kit) => {
 
     result(state) {
       if (!state.over) return null;
+      const feats = state.won ? [state.back === 0 && 'glatt', state.pass === 1 && 'einmal', state.pass === 1 && state.back === 0 && 'blind'].filter(Boolean) : [];   // besondere Erfolge (paket.json, feats)
       const s = score(state); const n = 28 - left(state); const f = FACTOR[state.passes];
       return {
         points: [s.total], winners: state.won ? [0] : [], pay: state.won ? { 3: 20, 2: 30, 1: 45 }[state.passes] : 0,
@@ -207,7 +208,7 @@ export default (kit) => {
           ...(state.won ? [{ label: { de: 'Wenige Züge', en: 'Few moves' }, value: `+${s.quick}` }] : []),
           ...(f > 1 ? [{ label: { de: state.passes === 1 ? 'Nur ein Durchgang' : 'Nur zwei Durchgänge', en: state.passes === 1 ? 'Only one pass' : 'Only two passes' }, value: `× ${String(f).replace('.', ',')}` }] : []),
         ],
-        total: String(s.total),
+        total: String(s.total), ...(feats.length ? { feats: [feats] } : {}),
         notes: !state.won && state.sure ? [{ de: 'Diese Pyramide war lösbar. Beim nächsten Mal klappt es bestimmt.', en: 'This pyramid could be cleared. You will get the next one.' }] : [],
       };
     },

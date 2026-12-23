@@ -249,7 +249,11 @@ export default (kit) => {
         return { label: { de: `{s${i}}: ${parts.de.join(', ')}`, en: `{s${i}}: ${parts.en.join(', ')}` }, value: minus(p) };
       });
       const notes = []; if (state.early) notes.push({ de: 'Alle Strafpunkte sind verteilt, deshalb endet die Runde früher.', en: 'All penalty points are gone, so the round ends early.' });
+      // Besondere Erfolge (paket.json, feats). Zwei davon zählen Strafpunkte einer ganzen Partie bis 100.
+      const end = points.map((p, i) => state.sum[i] + p); const first = state.goal >= 100 && Math.max(...end) >= state.goal ? Math.min(...end) : Infinity;
+      const feats = points.map((_, i) => [moon === i && 'mond', end[i] === first && first < 40 && 'unter40', end[i] === first && first < 20 && 'unter20'].filter(Boolean));
       return {
+        ...(feats.some((f) => f.length) ? { feats } : {}),
         points: points.map((p) => 0 - p), winners: moon >= 0 ? [moon] : points.map((_, i) => i).filter((i) => points[i] === least), lines, notes,
         title: moon >= 0 ? { de: `Durchmarsch: {s${moon}}`, en: `Shot the moon: {s${moon}}` } : { de: `Pik-Dame: {s${lady}}`, en: `Queen of spades: {s${lady}}` },
         heads: points.map((p, i) => (moon === i ? { de: 'Durchmarsch!', en: 'You shot the moon!' } : got[i] === 0 && moon < 0 ? { de: 'Sauber geblieben!', en: 'Not a single point!' } : p === 1 ? { de: 'Ein Strafpunkt', en: 'One penalty point' } : p < 0 ? { de: `${-p} Punkte abgebaut`, en: `${-p} points off` } : { de: `${p} Strafpunkte`, en: `${p} penalty points` })),

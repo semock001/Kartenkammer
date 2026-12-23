@@ -62,6 +62,11 @@
     "en": "points"
   },
   "foul": { "text": { "de": "Jeder falsche Zug kostet 10 Punkte.", "en": "Every wrong move costs 10 points." }, "points": 10 },
+  "feats": [
+    { "id": "zwei", "name": { "de": "Zwei Farben", "en": "Two suits" }, "text": { "de": "Gewinne mit mindestens zwei Farben.", "en": "Win with at least two suits." } },
+    { "id": "glatt", "name": { "de": "Ohne Zurück", "en": "No take-backs" }, "text": { "de": "Gewinne, ohne einen Zug zurückzunehmen oder von vorn anzufangen.", "en": "Win without undoing a move or starting over." } },
+    { "id": "vier", "name": { "de": "Vier Farben", "en": "Four suits" }, "text": { "de": "Gewinne mit allen vier Farben.", "en": "Win with all four suits." } }
+  ],
   "options": [
     {
       "id": "farben",

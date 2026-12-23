@@ -272,7 +272,10 @@ export default (kit) => {
       const sum = state.sum.map((x, i) => x + p[i]); const notes = [];
       if (why === 'gleich') notes.push({ de: 'Beide haben gleich viele Augen. Niemand bekommt einen Punkt, und es wird noch einmal gegeben.', en: 'Both have the same number of points. Nobody scores, and the cards are dealt again.' });
       if (winner !== null && sum[winner] >= state.goal && sum[loser] === 0 && state.goal >= 7) notes.push(rules.low === 'J' ? { de: `Schneiderbummerl, kein einziger Punkt: ${l}. Unter Schnapsern zählt das doppelt.`, en: `Schneiderbummerl, not a single point: ${l}. Among Schnapsen players that counts twice.` } : { de: 'Zu null gewonnen!', en: 'Won to nil!' });
+      const own = state.said.filter((x) => x.seat === winner);   // besondere Erfolge (paket.json, feats)
+      const feats = winner === null || why === 'foul' ? [] : [closed?.seat === winner && pay === 3 && 'zu', own.length > 1 && own.some((x) => x.value === 40) && 'paare', state.goal >= 7 && sum[winner] >= state.goal && sum[loser] === 0 && 'zunull'].filter(Boolean);
       return {
+        ...(feats.length ? { feats: [0, 1].map((s) => (s === winner ? feats : [])) } : {}),
         points: p, winners: winner === null ? [] : [winner], ...(winner === null ? { aside: [0, 1] } : {}), title, lines, notes,
         ...(rules.winnerDeals ? { nextDealer: winner ?? state.dealer } : {}),
       };

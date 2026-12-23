@@ -45,6 +45,7 @@ export default (kit) => {
         draw: 0,                                  // wie viele Karten wegen Siebenen zu ziehen sind
         drawn: false,                             // hat der Spieler in diesem Zug schon gezogen?
         chain: ctx.options.siebenerkette, winner: null, steps: 0,
+        took: hands.map(() => 0),                 // wie viele Karten jeder gezogen hat
       };
     },
 
@@ -94,10 +95,12 @@ export default (kit) => {
         ctx.emit({ type: 'say', sound: 'announce', seat, text: { de: `Ich wünsche mir ${SUIT_NAMES[arg].de}`, en: `I want ${SUIT_NAMES[arg].en.toLowerCase()}` } });
       } else if (verb === 'take') {
         for (let i = 0; i < state.draw; i++) { const c = drawCard(state, ctx); if (c) hand.push(c); }
+        if (state.took) state.took[seat] += state.draw;
         state.draw = 0;
       } else if (verb === 'draw') {
         const c = drawCard(state, ctx);
         if (c) hand.push(c);
+        if (state.took) state.took[seat] += 1;
         if (c && fits(state, c)) { state.drawn = true; return; }          // passt sie, darf man sie noch legen
       }
       state.drawn = false;
@@ -120,7 +123,13 @@ export default (kit) => {
         total += value;
         lines.push({ label: { de: `{s${i}}: ${h.length} ${h.length === 1 ? 'Karte' : 'Karten'}`, en: `{s${i}}: ${h.length} ${h.length === 1 ? 'card' : 'cards'}` }, value: `+${value}` });
       });
+      // Besondere Erfolge: Name und Text stehen im paket.json unter „feats“, hier je Sitz die geschafften IDs.
+      const feats = state.hands.map((h, i) => {
+        if (i !== state.winner || h.length) return [];
+        return [state.took?.[i] === 0 && 'ohne', state.hands.some((x) => x.length >= 10) && 'berg'].filter(Boolean);
+      });
       return {
+        ...(feats.some((f) => f.length) ? { feats } : {}),
         points: state.hands.map((_, i) => (i === state.winner ? total : 0)),
         winners: [state.winner],
         title: { de: `{s${state.winner}}: alle Karten los`, en: `{s${state.winner}}: all cards gone` },

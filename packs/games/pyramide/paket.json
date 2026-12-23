@@ -62,6 +62,11 @@
     "en": "points"
   },
   "foul": { "text": { "de": "Jeder falsche Zug kostet 10 Punkte.", "en": "Every wrong move costs 10 points." }, "points": 10 },
+  "feats": [
+    { "id": "glatt", "name": { "de": "Ohne Zurück", "en": "No take-backs" }, "text": { "de": "Gewinne, ohne einen Zug zurückzunehmen oder von vorn anzufangen.", "en": "Win without undoing a move or starting over." } },
+    { "id": "einmal", "name": { "de": "Ein Durchgang", "en": "One pass" }, "text": { "de": "Räum die Pyramide ab, ohne den Stapel umzudrehen.", "en": "Clear the pyramid without turning the stock over." } },
+    { "id": "blind", "name": { "de": "Blindflug", "en": "Flying blind" }, "text": { "de": "Räum die Pyramide ab, ohne den Stapel umzudrehen und ohne einen Zug zurückzunehmen.", "en": "Clear the pyramid without turning the stock over and without undoing a move." } }
+  ],
   "options": [
     {
       "id": "runden",

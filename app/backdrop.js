@@ -19,6 +19,7 @@ void main(){
 const THEMES = {
   filz: ['#12483f', '#17574c', '#2a7565'], kammer: ['#1d1429', '#261a35', '#3a2850'],
   C: ['#16323f', '#1b3f4e', '#2f6377'], S: ['#2a2148', '#342a58', '#54468a'], H: ['#5a1f2c', '#6b2632', '#97404a'], D: ['#5d3a17', '#6e461c', '#a06a2c'],
+  bordeaux: ['#4a1424', '#5a1a2e', '#8a3448'], mitternacht: ['#101a3c', '#16234c', '#2c4180'], honig: ['#6b4210', '#7c4f16', '#ae7a2c'], schiefer: ['#23282f', '#2c323a', '#4a545f'],
   G: ['#3a3417', '#4a421d', '#8a7a2f'], N: ['#1c2a3a', '#243548', '#3f5a77'], sieg: ['#6a4a10', '#80591a', '#c08a2c'],
 };
 const rgb = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16) / 255);
@@ -56,4 +57,6 @@ export function initBackdrop(el) {
   addEventListener('resize', size); events.on('settings', (k) => { if (k === 'motion') run(); });
   size(); run();
 }
+/** Farben eines Tischtuchs, für die Vorschau in der Werkstatt. */
+export const clothColors = (name) => THEMES[name] || THEMES.filz;
 export function theme(name) { const next = (THEMES[name] || THEMES.filz).map(rgb); goal = next; document.documentElement.dataset.theme = name; if (canvas && still()) { now = next.map((x) => x.slice()); draw(); } }

@@ -22,6 +22,11 @@
   "rounds": { "default": 2, "choices": [1, 2, 4, 8] },
   "unit": { "de": "Punkte", "en": "points" },
   "foul": { "text": { "de": "Wer eine falsche Karte spielt, hat das Spiel verloren.", "en": "Playing a wrong card loses the game." } },
+  "feats": [
+    { "id": "schneider", "name": { "de": "Schneider", "en": "Schneider" }, "text": { "de": "Gewinne ein Spiel mit mindestens 90 Augen.", "en": "Win a game with at least 90 card points." } },
+    { "id": "kontra", "name": { "de": "Kontra gewonnen", "en": "Double trouble" }, "text": { "de": "Sag Kontra und gewinne das Spiel.", "en": "Double the game and win it." } },
+    { "id": "hundert", "name": { "de": "Hundert Augen", "en": "A hundred points" }, "text": { "de": "Gewinne ein Spiel mit mindestens 100 Augen.", "en": "Win a game with at least 100 card points." } }
+  ],
   "options": [
     {
       "id": "kontra", "type": "toggle", "default": true,

@@ -206,9 +206,16 @@ export default (kit) => {
     return null;
   }
 
+  /** Besondere Erfolge des Alleinspielers (paket.json, feats). */
+  function honours(state, r) {
+    if (!r?.won || (state.foul ?? null) !== null) return [];
+    return [state.game === 'G' && 'grand', state.game === 'N' && state.ann.ouvert && 'ouvert', state.game !== 'N' && state.tricks[state.declarer] === 10 && 'schwarz'].filter(Boolean);
+  }
+
   /** Verdoppelt in der Bockrunde, rückt die Warteschlange weiter und beendet den Bierlachs am Ziel. */
   function closing(state, out, r) {
     const { rules, queue, table } = state;
+    const feats = honours(state, r); if (feats.length) out.feats = [0, 1, 2].map((s) => (s === state.declarer ? feats : []));
     if (stake(state) > 1) out.points = out.points.map((p) => p * 2);
     // Im Bierlachs endet die Partie, sobald einer das Ziel erreicht, auch wenn die anderen gleichauf liegen.
     if (rules.bierlachs && out.points.some((p, s) => p < 0 && state.totals[s] + p <= -rules.bierlachs)) out.matchOver = true;

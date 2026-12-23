@@ -24,6 +24,11 @@
   "penalty": true,
   "unit": { "de": "Strafpunkte", "en": "penalty points" },
   "foul": { "text": { "de": "Wer eine falsche Karte spielt, beendet die Runde und bekommt alle Strafpunkte.", "en": "Playing a wrong card ends the round and costs you every penalty point." } },
+  "feats": [
+    { "id": "unter40", "name": { "de": "Leichte Hand", "en": "Light touch" }, "text": { "de": "Gewinne eine Partie bis 100 mit weniger als 40 Strafpunkten.", "en": "Win a game to 100 with fewer than 40 penalty points." } },
+    { "id": "mond", "name": { "de": "Durchmarsch", "en": "Shooting the moon" }, "text": { "de": "Hol in einer Runde alle Herzen und die Pik-Dame.", "en": "Take all the hearts and the queen of spades in one round." } },
+    { "id": "unter20", "name": { "de": "Weiße Weste", "en": "Clean sheet" }, "text": { "de": "Gewinne eine Partie bis 100 mit weniger als 20 Strafpunkten.", "en": "Win a game to 100 with fewer than 20 penalty points." } }
+  ],
   "options": [
     {
       "id": "ziel", "type": "choice", "default": 100,

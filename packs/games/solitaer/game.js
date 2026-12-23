@@ -186,7 +186,7 @@ export default (kit) => {
     solve, plans, reachable, idOf, knowsStock,
 
     setup(ctx) {
-      const draw = ctx.options.ziehen; const state = { draw, moves: 0, won: false, over: false, sure: false, auto: false };
+      const draw = ctx.options.ziehen; const state = { draw, moves: 0, won: false, over: false, sure: false, auto: false, back: 0 };   // back: wie oft zurückgenommen oder von vorn angefangen
       let cards;
       for (let n = 0; n < 60; n++) {
         cards = kit.shuffle(kit.buildDeck(ctx.manifest.deck), ctx.rng);
@@ -215,7 +215,7 @@ export default (kit) => {
     apply(state, seat, id, ctx) {
       if (id === 'ablegen') {
         const m = nextHome(state); if (m) carry(state, m); else deal(state);
-      } else if (id === 'zurueck') { ctx.emit({ type: 'sound', name: 'undo' }); undo(state, state.log.pop()); state.moves += 1; return; } else if (id === 'neu') { lay(state, state.start); state.moves += 1; ctx.emit({ type: 'deal' }); return; } else if (id === 'aufgeben') { state.over = true; return; } else if (id === 'fertig') { state.auto = true; return; } else if (id === 'geben') { state.log.push(deal(state)); state.moves += 1; ctx.emit({ type: 'flip' }); } else {
+      } else if (id === 'zurueck') { ctx.emit({ type: 'sound', name: 'undo' }); undo(state, state.log.pop()); state.moves += 1; state.back += 1; return; } else if (id === 'neu') { lay(state, state.start); state.moves += 1; state.back += 1; ctx.emit({ type: 'deal' }); return; } else if (id === 'aufgeben') { state.over = true; return; } else if (id === 'fertig') { state.auto = true; return; } else if (id === 'geben') { state.log.push(deal(state)); state.moves += 1; ctx.emit({ type: 'flip' }); } else {
         const entry = carry(state, moves(state).find((m) => idOf(m) === id));
         state.log.push(entry); state.moves += 1;
         if (entry[3]) ctx.emit({ type: 'flip' });
@@ -254,6 +254,7 @@ export default (kit) => {
 
     result(state) {
       if (!state.over) return null;
+      const feats = state.won ? [state.back === 0 && 'glatt', state.draw === 3 && 'drei', state.moves <= 100 && 'flink'].filter(Boolean) : [];   // besondere Erfolge (paket.json, feats)
       const s = score(state); const laid = kit.sum(SUITS, (f) => state.found[f].length);
       return {
         points: [s.total], winners: state.won ? [0] : [], pay: state.won ? (state.draw === 3 ? 40 : 25) : 0,
@@ -264,7 +265,7 @@ export default (kit) => {
           ...(state.won ? [{ label: { de: 'Wenige Züge', en: 'Few moves' }, value: `+${s.quick}` }] : []),
           ...(state.draw === 3 ? [{ label: { de: 'Drei Karten aufgedeckt', en: 'Turning three cards' }, value: '× 1,5' }] : []),
         ],
-        total: String(s.total),
+        total: String(s.total), ...(feats.length ? { feats: [feats] } : {}),
         notes: !state.won && state.sure ? [{ de: 'Dieses Spiel war lösbar. Beim nächsten Mal klappt es bestimmt.', en: 'This deal could be solved. You will get the next one.' }] : [],
       };
     },

@@ -22,6 +22,11 @@
   "rounds": { "default": 1, "choices": [1, 2, 3, 6], "perPlayer": true },
   "unit": { "de": "Punkte", "en": "points" },
   "foul": { "text": { "de": "Wer eine falsche Karte spielt, verliert das Spiel sofort für seine Partei.", "en": "Playing a wrong card loses the game for your side at once." } },
+  "feats": [
+    { "id": "doppelkopf", "name": { "de": "Doppelkopf", "en": "Doppelkopf" }, "text": { "de": "Hol einen Stich mit 40 Augen oder mehr.", "en": "Win a trick worth 40 card points or more." } },
+    { "id": "karlchen", "name": { "de": "Karlchen", "en": "Charlie" }, "text": { "de": "Mach den letzten Stich mit dem Kreuz-Buben.", "en": "Win the last trick with the jack of clubs." } },
+    { "id": "solo", "name": { "de": "Allein gegen drei", "en": "One against three" }, "text": { "de": "Gewinne ein Solo.", "en": "Win a solo." } }
+  ],
   "options": [
     {
       "id": "neunen", "type": "toggle", "default": true, "group": { "de": "Karten und Trumpf", "en": "Cards and trumps" },

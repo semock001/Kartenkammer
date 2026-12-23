@@ -170,7 +170,7 @@ export default (kit) => {
     const liar = state.claim.seat;
     const n = pileSize(state);
     knowTake(state, loser);
-    state.hands[loser].push(...state.pile.flatMap((x) => x.cards));
+    state.hands[loser].push(...state.pile.flatMap((x) => x.cards)); if (state.took) state.took[loser] += 1;
     ctx.emit({ type: 'bonus', seat: loser, sound: 'take', text: `+${n}` });
     const done = !state.hands[liar].length;
     open(state, lie ? doubter : liar);
@@ -295,7 +295,7 @@ export default (kit) => {
       const state = {
         cards, ranks: [...ORDER].filter((r) => !small || SMALL.includes(r)), hands,
         everyone: ctx.options.zweifeln === 'alle', quads: !!ctx.options.vierlinge,
-        gone: [], reveals: 0, lays: 0, record: hands.map(() => ({ lies: 0, truths: 0 })), reason: null, winners: [], know: [],
+        gone: [], reveals: 0, lays: 0, record: hands.map(() => ({ lies: 0, truths: 0 })), reason: null, winners: [], know: [], took: hands.map(() => 0),   // took: wie oft jeder den Stapel genommen hat
       };
       open(state, (ctx.dealer + 1) % n);
       knowDeal(state);
@@ -392,8 +392,10 @@ export default (kit) => {
       const names = winners.map((i) => `{s${i}}`).join(', ');
       const title = reason === 'bremse' ? { de: `Schluss nach ${REVEALS} Zweifeln. Kleinste Hand: ${names}`, en: `${REVEALS} doubts, that is it. Smallest hand: ${names}` } : { de: `Alle Karten los: ${names}`, en: `All cards gone: ${names}` };
       const notes = [{ de: 'Der Sieg bringt zwei Punkte je Mitspieler. Alle anderen bekommen einen Punkt für jeden, der mehr Karten übrig hat.', en: 'Winning is worth two points per opponent. Everybody else gets one point for each player with more cards left.' }];
+      const bluff = reason === 'legen' && state.phase === 'end' && state.pile.length > 0 && last(state).seat === winners[0] && last(state).cards.some((c) => rank(c) !== state.claim.rank);   // besondere Erfolge (paket.json, feats)
+      const feats = hands.map((_, i) => { const free = state.took?.[i] === 0; return reason === 'bremse' || !winners.includes(i) ? [] : [bluff && 'frech', free && 'nie', bluff && free && 'meister'].filter(Boolean); });
       return {
-        points, winners, title, notes,
+        points, winners, title, notes, ...(feats.some((f) => f.length) ? { feats } : {}),
         lines: order.map((i) => ({ label: `{s${i}}`, value: hands[i].length ? cardsText(hands[i].length) : { de: 'fertig', en: 'done' } })),   // die Punkte stehen in der Tabelle darunter
       };
     },

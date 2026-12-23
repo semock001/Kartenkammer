@@ -8,7 +8,8 @@ import { createBackend } from './net/backend.js';
 import { closeSheets, toast } from './ui/common.js';
 import * as packs from './packs.js';
 import { withoutOnce } from '../core/runtime.js';
-import { write } from './store.js';
+import { write, saves } from './store.js';
+import { task, begin, slotOf } from './tag.js';
 
 class App {
   constructor() { this.root = null; this.table = null; this.chatLog = []; this.muted = new Set(); this.backend = createBackend(); }
@@ -36,7 +37,12 @@ class App {
   /** Vom Tutorial direkt zur ersten eigenen Partie. */
   async setup(gameId) { const { openSetup } = await import('./ui/setup.js'); const pack = packs.game(gameId); openSetup(this, { id: gameId, pack, name: pack.manifest.name }, (fn) => fn); }
   resume(gameId) { const s = LocalSession.resume(gameId); if (s) return this.openTable(s); toast(tr('Dieser Spielstand passt nicht mehr zur aktuellen Version.', 'This saved game no longer fits the current version.'), true); return null; }
-  again(session) { session.leave(); return this.playLocal({ gameId: session.gameId, seats: session.seats, options: withoutOnce(packs.game(session.gameId)?.manifest || {}, session.options), rounds: session.rounds }); }
+  /** Tagesaufgabe: angefangene fortsetzen, sonst ein neuer Versuch mit den Karten dieses Tages. */
+  async playDaily(key, kind, fresh = false) {
+    const t = task(key, kind); const slot = slotOf(key, kind); const open = !fresh && LocalSession.resume(t.game, slot); if (open) return this.openTable(open);
+    const { seatsOf } = await import('./ui/tag.js'); saves.clear(slot); return this.openTable(new LocalSession({ gameId: t.game, seats: seatsOf(t), options: t.options, rounds: t.rounds, seed: t.seed, daily: begin(key, kind) }));
+  }
+  again(session) { session.leave(); if (session.daily) return this.playDaily(session.daily.key, session.daily.kind, true); return this.playLocal({ gameId: session.gameId, seats: session.seats, options: withoutOnce(packs.game(session.gameId)?.manifest || {}, session.options), rounds: session.rounds }); }
 
   /* Online */
   async toLobby(session) { this.table?.dispose(); this.table = null; session.detach(); const { lobbyRoom } = await import('./ui/online.js'); if (this.backend.lobby) this.show(lobbyRoom(this)); else this.home(session.gameId); }

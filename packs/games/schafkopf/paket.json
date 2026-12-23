@@ -26,6 +26,11 @@
   "rounds": { "default": 1, "choices": [1, 2, 4, 8], "perPlayer": true },
   "unit": { "de": "Punkte", "en": "points" },
   "foul": { "text": { "de": "Wer eine falsche Karte spielt, verliert das Spiel für seine Partei.", "en": "Playing a wrong card loses the game for your side." } },
+  "feats": [
+    { "id": "solo", "name": { "de": "Solo", "en": "Solo" }, "text": { "de": "Gewinne ein Solo.", "en": "Win a solo." } },
+    { "id": "wenz", "name": { "de": "Wenz", "en": "Wenz" }, "text": { "de": "Gewinne einen Wenz.", "en": "Win a Wenz." } },
+    { "id": "schwarz", "name": { "de": "Alle Stiche", "en": "Every trick" }, "text": { "de": "Gewinne ein Einzelspiel mit allen Stichen.", "en": "Win a game on your own with every single trick." } }
+  ],
   "options": [
     {
       "id": "weiter", "type": "choice", "default": "neu",

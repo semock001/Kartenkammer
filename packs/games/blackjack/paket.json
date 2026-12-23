@@ -19,6 +19,11 @@
   "rounds": { "default": 3, "choices": [1, 3, 5, 10] },
   "unit": { "de": "Münzen", "en": "coins" },
   "foul": { "text": { "de": "In diesem Spiel gibt es keine unerlaubten Züge, hier ändert sich nur die Anzeige.", "en": "This game has no illegal moves, so only the display changes." } },
+  "feats": [
+    { "id": "fuenf", "name": { "de": "Fünf Karten", "en": "Five cards" }, "text": { "de": "Gewinne ein Blatt mit fünf oder mehr Karten.", "en": "Win a hand with five or more cards." } },
+    { "id": "teilen", "name": { "de": "Doppelt hält besser", "en": "Split decision" }, "text": { "de": "Teile ein Paar und gewinne alle geteilten Blätter.", "en": "Split a pair and win every one of the split hands." } },
+    { "id": "sechs", "name": { "de": "Sechs Karten", "en": "Six cards" }, "text": { "de": "Gewinne ein Blatt mit sechs oder mehr Karten.", "en": "Win a hand with six or more cards." } }
+  ],
   "options": [
     { "id": "guthaben", "type": "choice", "default": 100, "label": { "de": "Spielmünzen zu Beginn", "en": "Toy coins to start with" },
       "help": { "de": "Mit mehr Münzen steigen auch die Einsätze. Bei 200 setzt du bis zu 50.", "en": "More coins mean higher stakes. With 200 you can stake up to 50." },

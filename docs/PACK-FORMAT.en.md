@@ -66,6 +66,7 @@ Besides the common fields:
 | `teams` | fixed teams per player count, e.g. `{ "4": 2 }`: seats 0 and 2 play against 1 and 3. `ctx.teams` names each seat's team, and partners score the same points |
 | `foul` | what a wrong move costs with the game help “Foul”: `{ text, points }`. The table subtracts `points` at the end of the round. Or export `foul(state, seat, ctx)` from the game to change the state (round lost, penalty card). `tempting(state, seat)` lists buttons that are not legal right now, each with a `why`; without game help they are shown like legal ones (give every button of the group an `order` so the wrong one keeps its usual place). Wrong cards are detected by the table |
 | `lessons` | file with guided lessons, see 3.8 |
+| `feats` | special achievements that earn a seal, see 3.9 |
 | `penalty` | `true` means penalty points, so the fewest win. Return `points` as negative numbers (−13, not 13). The table shows them without the minus, and with `goal` the game ends once somebody has that many. See `packs/games/hearts` |
 | `unit` | what is counted (points, coins, lives), shown above the total in the scoring |
 | `cards` | card set that belongs to this game, e.g. `{ "prefer": "deutsches-blatt", "names": { "S": { "de": "Gras", "en": "Leaves" } } }`; used until the player picks a set. `names` replaces single names while a German deck is on the table |
@@ -199,6 +200,7 @@ ctx.emit({ type: 'deal' });  ctx.emit({ type: 'flip' });
 {
   points: [36, 0, 0],               // per seat, added to the match (may be negative)
   winners: [0],
+  feats: [["grand"], [], []],   // optional: special achievements per seat, see 3.9
   aside: [3],   // optional: sat out, neither won nor lost
   heads: [{ de: 'Du bist Vize', en: 'You finish as Vice' }],   // optional: own headline per seat
   title: { de: 'Herz gewonnen', en: 'Hearts won' },
@@ -247,6 +249,10 @@ ctx.emit({ type: 'deal' });  ctx.emit({ type: 'flip' });
 - `carry` next to `steps`: what an earlier round would have passed to `setup()`, such as the ranks in President.
 - Keep it short: about 170 characters per step at most, otherwise the panel covers the table on a phone. `{s1}` becomes the name of seat 1.
 - `node tools/lektionen.mjs <folder> --zeigen` plays everything and prints hands and legal actions after each step. `tools/pruefen.mjs` checks the lessons too.
+
+### 3.9 Special achievements
+
+`feats` in the manifest names things to be proud of: `"feats": [{ "id": "grand", "name": { "de": "…", "en": "Grand master" }, "text": { "de": "…", "en": "Win a grand as the declarer." } }]`. The result of a round says who did it: `feats: [["grand"], [], []]`, one list per seat. Leave the field out if nothing happened. The condition has to follow from the state, also after loading an older saved game. One to three per game work well: one for almost everybody, one that is rare. The achievements page only counts built-in games, otherwise anyone could unlock everything with a pack of their own.
 
 ## 4. Opponents (`kind: "ai"`)
 

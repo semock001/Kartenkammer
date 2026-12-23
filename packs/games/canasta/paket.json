@@ -24,6 +24,11 @@
   "goal": "ziel",
   "unit": { "de": "Punkte", "en": "points" },
   "foul": { "text": { "de": "Wer etwas Falsches auslegt oder das Paket nehmen will, ohne es zu dürfen, bekommt 50 Strafpunkte.", "en": "Laying down something wrong, or reaching for the pile when you may not, costs 50 points." }, "points": 50 },
+  "feats": [
+    { "id": "rein", "name": { "de": "Zwei reine Canastas", "en": "Two natural canastas" }, "text": { "de": "Leg in einer Runde zwei reine Canastas, also ohne Joker und Zweien.", "en": "Complete two natural canastas in one round, so without jokers or twos." } },
+    { "id": "verdeckt", "name": { "de": "Verdeckt Schluss", "en": "Out in one go" }, "text": { "de": "Mach Schluss, ohne vorher etwas ausgelegt zu haben.", "en": "Go out without having melded anything before." } },
+    { "id": "sechs", "name": { "de": "Sechs Canastas", "en": "Six canastas" }, "text": { "de": "Beende eine Runde mit sechs Canastas auf deiner Seite.", "en": "Finish a round with six canastas on your side." } }
+  ],
   "options": [
     {
       "id": "ziel", "type": "choice", "default": 5000,

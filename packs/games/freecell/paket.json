@@ -62,6 +62,11 @@
     "en": "points"
   },
   "foul": { "text": { "de": "Jeder falsche Zug kostet 10 Punkte.", "en": "Every wrong move costs 10 points." }, "points": 10 },
+  "feats": [
+    { "id": "glatt", "name": { "de": "Ohne Zurück", "en": "No take-backs" }, "text": { "de": "Gewinne, ohne einen Zug zurückzunehmen oder von vorn anzufangen.", "en": "Win without undoing a move or starting over." } },
+    { "id": "drei", "name": { "de": "Drei Zellen", "en": "Three cells" }, "text": { "de": "Gewinne mit höchstens drei freien Zellen.", "en": "Win with no more than three free cells." } },
+    { "id": "zwei", "name": { "de": "Zwei Zellen", "en": "Two cells" }, "text": { "de": "Gewinne mit nur zwei freien Zellen.", "en": "Win with only two free cells." } }
+  ],
   "options": [
     {
       "id": "zellen",
