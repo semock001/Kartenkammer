@@ -289,6 +289,29 @@
       {"name": "Eine freie Zelle", "spread": 2, "size": "mittel", "text": "Eine Karte darf zwischendurch parken."},
       {"name": "Zwei offene Karten am Stapel", "spread": 2, "size": "mittel", "text": "Auch die nächste Karte des Stapels ist spielbar."},
       {"name": "Alles muss weg", "spread": 1, "size": "mittel", "text": "Gewonnen hast du erst, wenn auch der Stapel leer ist."}
+    ],
+    "texas-holdem": [
+      {"name": "Spielmünzen zu Beginn", "spread": 3, "option": "guthaben", "text": "100, 200 oder 500."},
+      {"name": "Länge der Partie", "spread": 3, "option": "blaetter", "text": "20, 40 oder 80 Blätter, oder bis einer alles hat."},
+      {"name": "Nachkaufen", "spread": 3, "option": "nachkauf", "text": "Wer pleite ist, bekommt noch einmal das Startguthaben. Gar nicht, einmal oder dreimal."},
+      {"name": "Einsatzgrenze", "spread": 3, "option": "limit", "text": "Ohne Limit, höchstens so viel wie der Topf oder feste Beträge."},
+      {"name": "Blinds steigen", "spread": 3, "option": "steigen", "text": "Nie oder alle 5, 10 oder 20 Blätter."},
+      {"name": "Ante", "spread": 3, "option": "ante", "text": "Ein kleiner Einsatz von jedem vor dem Geben. Oder der Big Blind zahlt ihn für alle."},
+      {"name": "Straddle", "spread": 2, "option": "straddle", "text": "Der Spieler nach dem Big Blind setzt blind das Doppelte."},
+      {"name": "Bomb Pot", "spread": 2, "option": "bombe", "text": "Jedes 5. oder 10. Blatt zahlen alle, und es geht sofort mit dem Flop los."},
+      {"name": "Prämie für Sieben-Zwei", "spread": 2, "option": "siebenzwei", "text": "Wer mit dem schwächsten Blatt gewinnt, bekommt von jedem einen Big Blind."},
+      {"name": "Blätter am Ende zeigen", "spread": 3, "option": "zeigen", "text": "Alle zeigen, oder Geschlagene legen verdeckt weg."},
+      {"name": "Zeigen, was noch gekommen wäre", "spread": 2, "option": "rest", "text": "Endet ein Blatt früh, liegen die restlichen Karten trotzdem offen."},
+      {"name": "Freiwilliger Straddle", "spread": 2, "size": "klein", "text": "Den dritten Blind zahlt nur, wer will, und wer danach sitzt, darf noch einmal verdoppeln."},
+      {"name": "Kopfgeld", "spread": 2, "size": "klein", "text": "Wer jemanden aus der Partie wirft, bekommt dafür eine Prämie."},
+      {"name": "Zweimal aufdecken", "spread": 2, "size": "mittel", "text": "Sind alle Münzen drin, wird der Rest zweimal gegeben und der Topf halbiert."},
+      {"name": "Bedenkzeit", "spread": 2, "size": "klein", "text": "Wer zu lange überlegt, schiebt oder steigt aus. Online gibt es schon eine Uhr."},
+      {"name": "Joker im Spiel", "spread": 2, "size": "mittel", "text": "Ein oder zwei Karten dürfen jede andere ersetzen. Fünf Gleiche werden dann möglich."},
+      {"name": "Omaha", "spread": 3, "size": "mittel", "text": "Jeder hat vier eigene Karten und muss genau zwei davon benutzen."},
+      {"name": "Pineapple", "spread": 2, "size": "mittel", "text": "Drei eigene Karten, eine davon legst du vor oder nach dem Flop weg."},
+      {"name": "Kurzes Blatt", "spread": 2, "size": "mittel", "text": "Ohne Zwei bis Fünf. Ein Flush schlägt dann das Full House."},
+      {"name": "Hoch und Tief", "spread": 2, "size": "groß", "text": "Den halben Topf bekommt das beste Blatt, die andere Hälfte das niedrigste."},
+      {"name": "Fünf Karten ziehen", "spread": 2, "size": "groß", "text": "Das klassische Poker: fünf verdeckte Karten, einmal tauschen."}
     ]
   },
   "next": [
@@ -305,6 +328,7 @@
     {"game": "skat", "name": "Schieberamsch", "why": "Für viele Runden gehört das Schieben zum Ramsch dazu."},
     {"game": "skat", "name": "Bockrunden", "why": "Gibt es bei Doppelkopf schon, die Technik ist also da."},
     {"game": "schafkopf", "name": "Farbwenz", "why": "Baut auf Wenz und Geier auf. Neu ist vor allem, wie die KI das Blatt einschätzt."},
-    {"game": "blackjack", "name": "Europäische Bank", "why": "In Europa die übliche Form."}
+    {"game": "blackjack", "name": "Europäische Bank", "why": "In Europa die übliche Form."},
+    {"game": "texas-holdem", "name": "Omaha", "why": "Nach Texas Hold'em das meistgespielte Poker. Setzen, Töpfe und Tisch sind fertig, neu ist nur der Handvergleich."}
   ]
 }

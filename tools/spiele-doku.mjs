@@ -11,7 +11,7 @@ const KATALOG = fileURLToPath(new URL('../catalog/games.json', import.meta.url))
 const ZIEL = fileURLToPath(new URL('../docs/SPIELE.md', import.meta.url));
 
 /** Spiele der ersten Version. Kommt eines dazu, hier ergänzen. */
-export const ERSTE_VERSION = ['skat', 'doppelkopf', 'offiziersskat', 'mau-mau', 'romme', 'schwimmen', 'siebzehn-und-vier', 'luegen', 'solitaer', 'spider', 'blackjack', 'schafkopf', 'freecell', 'pyramide', 'praesident', 'schnapsen', 'sechsundsechzig', 'gin-rummy', 'hearts', 'canasta'];
+export const ERSTE_VERSION = ['skat', 'doppelkopf', 'offiziersskat', 'mau-mau', 'romme', 'schwimmen', 'siebzehn-und-vier', 'luegen', 'solitaer', 'spider', 'blackjack', 'schafkopf', 'freecell', 'pyramide', 'praesident', 'schnapsen', 'sechsundsechzig', 'gin-rummy', 'hearts', 'canasta', 'texas-holdem'];
 
 export const KATEGORIEN = {
   stich: 'Stichspiel', ablegen: 'Ablegespiel', sammeln: 'Sammelspiel',
@@ -31,7 +31,6 @@ export const BAUSTEINE = {
 
 /** Empfohlene nächste Spiele: erst Nutzen, dann Aufwand, dann was darauf aufbaut. */
 export const NAECHSTE = [
-  ['texas-holdem', 'Weltweit gesucht. Einsätze und Guthaben gibt es seit Siebzehn und Vier, neu sind Setzrunden, Nebentöpfe und eine KI, die blufft.'],
   ['jass', 'Der Einstieg in die Schweiz. Stiche, Teams und Trumpfwahl sind aus Doppelkopf und Schafkopf bekannt, neu sind Weis und das Schieben.'],
   ['durak', 'In Osteuropa das Volksspiel schlechthin. Angriff und Abwehr sind neu, Trumpf und Ablegen gibt es schon.'],
   ['watten', 'Bayern, Tirol und Südtirol warten darauf. Baut auf Schafkopf auf, neu sind das geheime Ansagen und das Bieten auf Punkte.'],
@@ -41,6 +40,7 @@ export const NAECHSTE = [
   ['schwarzer-peter', 'Das erste Buch für Kinder: ohne Vorwissen, schnell gebaut, auch zu zweit mit den Großeltern.'],
   ['oh-hell', 'Jeder sagt an, wie viele Stiche er holt, und jede Runde wird kürzer. Kommt nach Spades fast von selbst.'],
   ['quartett', 'Das zweite Buch für Kinder. Fragen und Sammeln ist schnell erklärt, neu ist das Fragen selbst.'],
+  ['belote', 'Frankreichs Nationalspiel. Trumpf, Teams und Ansagen sind nach Jass schon da, neu ist fast nur die Rangfolge.'],
 ];
 
 const zahl = (n) => n.toLocaleString('de-DE');
