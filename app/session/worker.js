@@ -42,7 +42,7 @@ const handlers = {
     begin(table, m.seats, m.pace, table.opening);
   },
   restore(m) { const table = rt.Table.restore(m.snapshot, { game, manifest }); table.setHelp(m.seats.findIndex((s) => s.kind === 'human'), m.help); begin(table, m.seats, m.pace, []); },
-  lesson(m) { tutor?.stop(); me = 0; tutor = new rt.Tutor({ game, manifest, lesson: m.lesson, brain: brains.house || rt.fallbackBrain, onUpdate: teach, pace: m.pace }); tutor.start(); },
+  lesson(m) { tutor?.stop(); me = 0; tutor = new rt.Tutor({ game, manifest, lesson: m.lesson, brain: brains.house || rt.fallbackBrain, onUpdate: teach, pace: m.pace }); tutor.start(m.at); },
   step(m) { if (m.go === 'back') tutor.back(); else if (m.go === 'restart') tutor.replay(0); else if (m.answer !== undefined) tutor.answer(m.answer); else tutor.next(); },
   act(m) { try { if (tutor) tutor.act(m.action); else runner.act(me, m.action); } catch (e) { if (e instanceof rt.RuleError) send({ t: 'reject', reason: e.message }); else throw e; } },
   /** Unerlaubter Versuch bei abgeschalteter Spielhilfe. */

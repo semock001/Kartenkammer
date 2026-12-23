@@ -20,7 +20,9 @@ export default () => ({
     // Einmal ganz durch den Stapel gegangen, ohne etwas zu legen? Dann bringt weiteres Aufdecken nichts.
     let idle = 0; while (idle < now.log.length && now.log.at(-1 - idle)[0] === 'd') idle += 1;
     const tired = idle > Math.ceil(now.talon.length / now.draw) + 2 || (game.knowsStock(now) && !game.plans(now).length); const open = (id) => has(id) && !(tired && id === 'geben');
-    const best = [...votes].filter(([id]) => open(id)).sort((a, b) => b[1] - a[1])[0];
-    return best?.[0] || game.plans(now).map((m) => idFor(now, m)).find(open) || ['geben', 'zurueck'].find(open) || 'aufgeben';
+    // Liegen mehrere Züge fast gleichauf, geht der vor, der eine verdeckte Karte befreit, am liebsten in der längsten Reihe
+    const frees = new Map(game.plans(now).filter((m) => typeof m.from === 'number' && m.i === 0).map((m) => [idFor(now, m), now.cols[m.from].down.length]));
+    const list = [...votes].filter(([id]) => open(id)).sort((a, b) => b[1] - a[1]); const close = list.filter(([, n]) => n >= list[0][1] * 0.6).sort((a, b) => (frees.get(b[0]) || 0) - (frees.get(a[0]) || 0) || b[1] - a[1]);
+    return close[0]?.[0] || game.plans(now).map((m) => idFor(now, m)).find(open) || ['geben', 'zurueck'].find(open) || 'aufgeben';
   },
 });

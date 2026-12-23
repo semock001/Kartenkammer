@@ -6,7 +6,7 @@ Dieses Dokument beschreibt, was die Kartenkammer sein soll, warum sie so gebaut 
 
 Die Kartenkammer ist ein Bücherregal voller Kartenspiele, das im Browser läuft. Jedes Buch ist ein Spiel. Du nimmst es heraus, liest auf dem Klappentext die Regeln und setzt dich an den Tisch, allein gegen die KI oder mit anderen.
 
-Zwanzig Bücher sind spielbar: Skat, Doppelkopf, Schafkopf, Bauernskat, Schnapsen, Sechsundsechzig, Hearts, Rommé, Gin Rommé, Canasta, Schwimmen, Mau-Mau, Präsident, Lügen, Siebzehn und Vier, Blackjack, Solitär, Spider, FreeCell und Pyramide. 32 weitere stehen ausgegraut im Regal. Sie zeigen, wohin die Sammlung wächst, und jeder darf eines davon füllen. Dafür gibt es ein offenes [Paketformat](PAKETFORMAT.md).
+Zweiundzwanzig Bücher sind spielbar: Skat, Doppelkopf, Schafkopf, Bauernskat, Schnapsen, Sechsundsechzig, Hearts, Rommé, Gin Rommé, Canasta, Schwimmen, Mau-Mau, Präsident, Lügen, Quartett, Texas Hold’em, Siebzehn und Vier, Blackjack, Solitär, Spider, FreeCell und Pyramide. 32 weitere stehen ausgegraut im Regal. Sie zeigen, wohin die Sammlung wächst, und jeder darf eines davon füllen. Dafür gibt es ein offenes [Paketformat](PAKETFORMAT.md).
 
 ### Für wen
 
@@ -165,11 +165,11 @@ Häkchen bedeuten: im Projekt vorhanden und beim Schreiben dieses Dokuments nach
 - [x] Strafpunkte und Hearts
 - [x] Teams und Canasta
 - [x] Spielhilfe in drei Stufen, abweichende Regeln am Tisch und Suche nach Regeln
-- [x] Tutorials: geführte Lernpartien im Paketformat, zuerst Schwimmen, Skat, Rommé und Doppelkopf
+- [x] Tutorials: geführte Lernpartien im Paketformat, für jedes spielbare Spiel
 - [ ] Am selben Ort spielen, auch per Bluetooth: Entwurf in [LOKAL.md](LOKAL.md)
 - [x] Schafkopf
 - [x] Blackjack
-- [ ] Poker auf den Einsätzen von Siebzehn und Vier aufbauen
+- [x] Quartett mit eigenem Monsterblatt und Texas Hold’em mit Spielgeld
 
 Die Reihenfolge der nächsten zehn Spiele mit Begründung steht in [SPIELE.md](SPIELE.md#die-nächsten-zehn-spiele).
 

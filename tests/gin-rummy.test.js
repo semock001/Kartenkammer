@@ -53,7 +53,7 @@ test('Anlegen: das Beste für den Gegner, auch mehrere Karten in Folge', () => {
 
 test('Unterboten, Gin und Big Gin', () => {
   const u = setup({ haende: ['C3 C4 C5 S8 H8 D8 HQ DQ SQ H9', 'CA C2 S5 S6 S7 HT DT ST DA HK'], stapel: 'C2 D9 H9 S9 CK' }); u.state.hands[1] = ids('SA S2 S3 HT DT CT H5 H6 H7 D9'); u.act(0, 'stapel'); u.act(0, 'klopfen'); go(u);
-  assert.deepEqual(u.result.points, [0, 25], 'gleich viel übrig: der andere bekommt die Punkte'); assert.match(u.result.title.de, /Zu früh geklopft/);
+  assert.deepEqual(u.result.points, [0, 25], 'gleich viel übrig: der andere bekommt die Punkte'); assert.match(u.result.title.de, /^Unterboten: \{s1\}/);
   const g = setup({ haende: ['C3 C4 C5 S8 H8 D8 HQ DQ SQ C6', 'C7 C8 CQ HK DK D4 D2 H2 HA SA'], stapel: 'C2 D9 H9 S9 CK' }); g.act(0, 'stapel'); assert.equal(g.legal(0).find((a) => a.id === 'klopfen').label.de, 'Gin!'); g.act(0, 'klopfen'); go(g);
   assert.equal(g.state.knock.laid.length, 0, 'bei Gin wird nichts angelegt'); assert.equal(g.result.points[0], 25 + 7 + 8 + 10 + 10 + 10 + 4 + 2 + 2 + 1 + 1);
   const b = setup({ haende: ['C3 C4 C5 S8 H8 D8 HQ DQ SQ C6', 'H7 C8 CJ HK DK D4 D2 H2 HA SA'], stapel: 'C2 D9 H9 S9 C7' }); b.act(0, 'stapel'); assert.ok(verbs(b, 0).includes('gross')); b.act(0, 'gross'); go(b); assert.equal(b.result.lines.find((l) => /Big/.test(l.label.de)).value, '+31');

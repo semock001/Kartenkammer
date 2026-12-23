@@ -241,7 +241,7 @@ export default (kit) => {
       if (state.double) lines.push({ label: { de: 'Pik lag offen', en: 'A spade was turned up' }, value: '× 2' });
       return {
         points, winners: [winner], lines, total: String(total), totalSeat: winner,
-        title: k.gin ? { de: `${k.big ? 'Big Gin' : 'Gin'}: {s${seat}}`, en: `${k.big ? 'Big gin' : 'Gin'}: {s${seat}}` } : under ? { de: `Zu früh geklopft: {s${seat}}`, en: `Knocked too early: {s${seat}}` } : { de: `Geklopft: {s${seat}}`, en: `Knocked: {s${seat}}` },
+        title: k.gin ? { de: `${k.big ? 'Big Gin' : 'Gin'}: {s${seat}}`, en: `${k.big ? 'Big gin' : 'Gin'}: {s${seat}}` } : under ? { de: `Unterboten: {s${1 - seat}}`, en: `Undercut by {s${1 - seat}}` } : { de: `Geklopft: {s${seat}}`, en: `Knocked: {s${seat}}` },
         notes: under ? [{ de: 'Hat der andere gleich viel oder weniger übrig als der Klopfer, bekommt er den Unterschied und 25 Punkte dazu.', en: 'If the other player has the same or less left over than the knocker, they score the difference plus 25 points.' }] : [],
       };
     },

@@ -13,12 +13,12 @@ import { SANDBOX_HTML } from './sandbox.js';
 const abs = (path) => new URL(path, document.baseURI).href;
 
 export class LocalSession extends Emitter {
-  constructor({ gameId, seats, options, rounds, snapshot, lesson }) {
+  constructor({ gameId, seats, options, rounds, snapshot, lesson, at = 0 }) {
     super();
     this.kind = 'local';
     this.gameId = gameId; this.pack = gameId && packs.game(gameId);
     this.seats = seats; this.options = options; this.rounds = rounds; this.snapshot = snapshot || null;
-    this.lesson = lesson || null;                                // Lernpartie: { id, name, steps … } aus dem Paket
+    this.at = at; this.lesson = lesson || null;                                // Lernpartie: { id, name, steps … } aus dem Paket
     this.can = { hint: true, chat: false, pause: true };
     this.last = null;
   }
@@ -37,7 +37,7 @@ export class LocalSession extends Emitter {
     this.post = post; this.ready = false;
     await new Promise((resolve, reject) => { this.booted = () => { this.ready = true; resolve(); }; this.failed = reject; setTimeout(() => reject(new Error(tr('Das Paket antwortet nicht.', 'The pack does not respond.'))), 12000); });
     const common = { seats: this.seats, pace: settings.pace, help: settings.help };
-    if (this.lesson) post({ t: 'lesson', lesson: this.lesson, pace: settings.pace });
+    if (this.lesson) post({ t: 'lesson', lesson: this.lesson, at: this.at, pace: settings.pace });
     else if (this.snapshot) post({ t: 'restore', snapshot: this.snapshot, ...common });
     else post({ t: 'new', options: this.options, rounds: this.rounds, seed: crypto.getRandomValues(new Uint32Array(1))[0], ...common });
   }

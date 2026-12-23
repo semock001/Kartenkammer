@@ -618,7 +618,8 @@ export class Tutor {
     this.at = 0; this.queue = null; this.got = new Set(); this.waits = false; this.note = null; this.answered = null; this.timer = null; this.me = 0; this.done = new Map();   // done: was der Lernende je Schritt getan hat
   }
   get step() { return this.lesson.steps[this.at] || { end: { de: 'Geschafft!', en: 'Done!' } }; }
-  start() { this._show(this.table.opening); }
+  /** at: dort weitermachen, wo jemand aufgehört hat. */
+  start(at = 0) { this.at = at; const to = at && !this.lesson.steps.slice(0, at).some((s) => s.free) && this.lesson.steps[at] ? (this.lesson.steps[at].then ? this._before() : at) : -1; this.at = 0; if (to > 0) this.replay(to); else this._show(this.table.opening); }
   stop() { clearTimeout(this.timer); this.stopped = true; }
   setPace(pace) { this.pace = pace; }
 
@@ -630,7 +631,7 @@ export class Tutor {
   view() {
     const s = this.step; const kind = this.waits ? 'say' : this.busy ? 'watch' : s.end ? 'end' : s.free ? 'free' : s.ask ? 'ask' : s.do || s.all ? 'do' : s.then ? 'watch' : 'say';
     const before = this.lesson.steps.slice(0, this.at).findLast((x) => x.say || x.ask); const text = kind === 'watch' ? (s.then && s.say) || s.free || before?.say || null : s.say || s.ask || s.free || s.end;
-    return { id: this.lesson.id, at: this.at, count: this.lesson.steps.length, kind, text, note: this.note, back: kind !== 'watch' && this._before() >= 0, expect: kind === 'do' ? this._wanted() : [], mark: (kind === 'watch' ? s.mark || before?.mark : s.mark) || [], answers: kind === 'ask' ? s.answers.map((a) => a.text) : null, answered: this.answered, cover: !!s.cover };
+    return { id: this.lesson.id, at: this.at, count: this.lesson.steps.length, kind, text, note: this.note, back: kind !== 'watch' && this._before() >= 0, expect: kind === 'do' ? this._wanted() : [], mark: (kind === 'watch' ? s.mark || before?.mark : s.mark) || [], answers: kind === 'ask' ? s.answers.map((a) => a.text) : null, answered: this.answered, cover: !!s.cover && !(s.ask && this.answered?.right), old: kind === 'watch' && !(s.then && s.say) && !s.free };
   }
   /** Was noch zu tun ist. Bei Karten, die man auswählt, zählt die echte Auswahl: Das Spiel kann eine Karte auch wieder abwählen. */
   _wanted() {

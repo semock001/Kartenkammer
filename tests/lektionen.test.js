@@ -46,3 +46,8 @@ test('stackFor: Blätter und Rest landen, wo sie sollen, Unfug wird gemeldet', a
   assert.equal(new Set([...t.state.hands.flat(), ...t.state.table, ...t.state.stock]).size, 32);
   assert.throws(() => stackFor({ ...base, hands: [['HA'], ['HA']] }), /doppelt/); assert.throws(() => stackFor({ ...base, hands: [['H2']] }), /gibt es/); assert.throws(() => stackFor({ ...base, hands: [['HA', 'H7', 'H8', 'H9']] }), /Mehr Karten/);
 });
+
+test('Tutor: Weitermachen beginnt genau an dem Schritt, an dem man gegangen ist', async () => {
+  const lesson = lessons('mau-mau').lessons[0]; const at = lesson.steps.findIndex((s, i) => i > 5 && (s.do || s.ask)); const { tutor, seen } = await make('mau-mau', lesson);
+  tutor.start(at); assert.equal(seen.length > 0, true); assert.equal(tutor.view().at, at); assert.ok(['do', 'ask', 'watch'].includes(tutor.view().kind)); tutor.stop();
+});
