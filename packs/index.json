@@ -2253,7 +2253,7 @@
    "format": "kartenkammer/paket@1",
    "kind": "game",
    "id": "quartett",
-   "version": "1.0.0",
+   "version": "1.1.0",
    "name": {
     "de": "Quartett",
     "en": "Quartets"
@@ -2610,7 +2610,7 @@
     {
      "id": "ansage",
      "type": "choice",
-     "default": "gewinner",
+     "default": "reihum",
      "needs": {
       "art": "trumpf"
      },
@@ -2623,22 +2623,22 @@
       "en": "The next value is named by"
      },
      "help": {
-      "de": "Reihum kommt jeder gleich oft dran, das ist gerechter.",
-      "en": "Taking turns is fairer, since everyone gets to choose equally often."
+      "de": "Nennt ihn immer der Sieger, kann es passieren, dass jemand die ganze Runde nie dran ist.",
+      "en": "If the winner always names it, somebody may never get to choose all round."
      },
      "choices": [
-      {
-       "value": "gewinner",
-       "label": {
-        "de": "wer den Stich gewinnt",
-        "en": "whoever wins the trick"
-       }
-      },
       {
        "value": "reihum",
        "label": {
         "de": "einer nach dem anderen",
         "en": "everyone in turn"
+       }
+      },
+      {
+       "value": "gewinner",
+       "label": {
+        "de": "wer den Stich gewinnt",
+        "en": "whoever wins the trick"
        }
       }
      ]

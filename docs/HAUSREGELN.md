@@ -442,7 +442,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 12 | Karte blind ziehen | Für kleine Kinder: Statt zu fragen, zieht man reihum eine verdeckte Karte. | öfter | offen, mittel |
 | 13 | Bei Gleichstand | Trumpf: Alle spielen um den Haufen, nur die Gleichen stechen, oder der Ansager gewinnt. | häufig | ✔ einstellbar, Vorgabe: spielen alle weiter |
 | 14 | Schluss nach | Trumpf: 15, 25 oder 50 Stiche. | öfter | ✔ einstellbar, Vorgabe: 25 Stichen |
-| 15 | Den nächsten Wert nennt | Trumpf: Wer den Stich gewinnt oder einer nach dem anderen. | öfter | ✔ einstellbar, Vorgabe: wer den Stich gewinnt |
+| 15 | Den nächsten Wert nennt | Trumpf: Einer nach dem anderen oder immer, wer den Stich gewinnt. | öfter | ✔ einstellbar, Vorgabe: einer nach dem anderen |
 | 16 | Beim Mief gewinnt der kleinste Wert | Trumpf: Ein Wert, bei dem weniger mehr ist. | öfter | ✔ einstellbar, Vorgabe: an |
 | 17 | Nie zweimal derselbe Wert | Trumpf: Der Wert vom letzten Stich ist gesperrt. | selten | ✔ einstellbar, Vorgabe: aus |
 | 18 | Ein Monster schlägt alle | Trumpf: Eine Karte gewinnt immer, nur nicht gegen die Karten mit der Nummer 1. | öfter | offen, klein |
