@@ -104,7 +104,8 @@ export class TableView {
     if (newRound) for (const c of this.cards.values()) { c.el.remove(); } if (newRound) this.cards.clear();
     const round = v.table.goal ? tr(`Runde ${v.table.round}, bis ${v.table.goal} Punkte`, `Round ${v.table.round}, to ${v.table.goal} points`) : v.table.rounds > 1 ? tr(`Runde ${v.table.round} von ${v.table.rounds}`, `Round ${v.table.round} of ${v.table.rounds}`) : '';
     const main = (this.manifest.options || []).filter((o) => o.main).map((o) => tx(o.choices.find((c) => c.value === v.table.options[o.id])?.label || ''));
-    this.sub.textContent = this.lesson ? tx(this.session.lesson.name) : [...main, round].filter(Boolean).join(', ');
+    this.el.classList.toggle('learning', !!this.lesson && !v.board); if (this.lesson && this.savedAt !== `${this.lesson.at}${this.lesson.kind}`) { this.savedAt = `${this.lesson.at}${this.lesson.kind}`; leaveLesson(this); }   // jederzeit weg und später genau hier weiter
+    this.sub.textContent = this.lesson ? this.text(this.session.lesson.name) : [...main, round].filter(Boolean).join(', ');
     this.lastBtn.hidden = !v.lastTrick;
     this.hintBtn.disabled = !this.myTurn; this.hintBtn.hidden = !this.session.can.hint || this.plain || (!!this.lesson && this.lesson.kind !== 'free');
     this.redeal = (m.events || []).some((e) => e.type === 'deal');
@@ -138,7 +139,7 @@ export class TableView {
     }
     const odd = deviations(this.manifest, v.table.options).filter((d) => !d.main);      // abweichende Regeln sind immer zu sehen, ein Tipp zeigt sie genau
     const rules = odd.length > 0 && !this.lesson && h('button.fact.rules', { type: 'button', 'aria-label': tr('Abweichende Regeln zeigen', 'Show special rules'), onclick: () => this.showRules() }, h('span', tr('Regeln', 'Rules')), h('span', { style: { color: '#fff' } }, odd.length === 1 && ruleWord(odd[0]).length < 22 ? ruleWord(odd[0]) : tr(`${odd.length} geändert`, `${odd.length} changed`)));
-    if (v.facts?.length || rules) parts.push(h(`div.t-facts${v.facts?.length > 4 && v.facts.slice(1).every((f) => `${tx(f.label)}${tx(f.value)}`.length < 12) ? '.pairs' : ''}`, (this.lesson?.cover ? [] : v.facts || []).filter((f) => !f.assist || !this.plain).map((f) => h('span.fact', h('span', tx(f.label)), h('span.row', { style: { gap: '6px', color: '#fff' } }, f.icon && suitIcon(f.icon), f.seat != null ? (f.seat === this.me ? tr('Du', 'You') : this.seat(f.seat).name)   : f.icon ? suitText(f.value, f.icon) : this.text(f.value)))), rules));
+    if (v.facts?.length || rules) parts.push(h(`div.t-facts${v.facts?.length > 4 && v.facts.slice(1).every((f) => `${tx(f.label)}${tx(f.value)}`.length < 12) ? '.pairs' : ''}`, (this.lesson?.cover ? [] : v.facts || []).filter((f) => !f.assist || !this.plain).map((f) => h('span.fact', h('span', this.text(f.label)), h('span.row', { style: { gap: '6px', color: '#fff' } }, f.icon && suitIcon(f.icon), f.seat != null ? (f.seat === this.me ? tr('Du', 'You') : this.seat(f.seat).name)   : f.icon ? suitText(f.value, f.icon) : this.text(f.value)))), rules));
     if (v.meters?.length) parts.push(h('div.meters', v.meters.map((m) => h(`div.meter${m.seat === this.me || m.mine ? '.mine' : ''}`, h('span', m.seat != null ? this.seat(m.seat).name : this.text(m.label)), h('b', String(m.value)), h('div.track', h('i', { style: { width: `${clamp(0, m.value / (m.max || 1), 1) * 100}%` } }), m.goal && h('u', { style: { left: `${m.goal / m.max * 100}%` } }))))));
     if (this.lesson && this.aside() && this.lesson.kind !== 'end') parts.unshift(teacher(this)); else if (this.lowBoard() && this.coachText()) parts.push(this.coach());   // flaches Querformat: neben dem Brett ist kein Platz, hier schon
     fill(this.info, parts); this.info.hidden = !parts.length;
@@ -297,7 +298,7 @@ export class TableView {
     const top = 4 + plateH + (laid ? ch * 0.98 : myGrid ? gridRows * ch * 1.07 + 8 : tight && !fans ? 6 : !wide ? ch * 0.42 : n === 4 || rowTop ? ch * (low && !fans ? 0.38 : 0.44) : 0) + (v.pot != null ? 26 : 0);
     // Knöpfe während eines Stichs (Ansagen) sollen die Karten nicht verdecken: Der Stich rückt hoch und wird bei Bedarf kleiner
     const over = !wide && !this.lesson && v.zones.some((z) => z.kind === 'trick' && z.cards.length) ? [...this.dock.children].filter((x) => x.classList.contains('acts')).reduce((n, x) => n + x.offsetHeight + 7, 0) + Math.max(0, tail - dockH) : 0;
-    const bottom = H - handH - dockH - 6 - over; if (over) ts = clamp(0.7, (bottom - top) / (ch * 1.45), ts);
+    const taught = !!this.lesson && !wide && !myGrid; const bottom = H - handH - dockH - 6 - over - (taught ? ch * 0.2 : 0); if (over) ts = clamp(0.7, (bottom - top) / (ch * 1.45), ts); else if (taught) ts = clamp(0.6, (bottom - top) / (ch * 1.64), ts);   // im Tutorial braucht die Tafel Platz
     const cx = W / 2; const cy = Math.max(top + ch * 0.5, (top + bottom) / 2); this.center = { x: cx, y: cy }; this.handTop = H - handH;
     this.dock.style.bottom = `${handH + ch * (myGrid ? 0.02 : 0.2)}px`;
     // Flaches Querformat: Reichen die Knöpfe am Rand bis zu den Gegnern hinauf, rutschen sie neben die Hand, wenn dort Platz ist
@@ -597,7 +598,7 @@ export class TableView {
     const tip = this.legal.find((a) => a.id === this.tipCard); if (tip?.cards?.includes(k.id)) { this.act(tip); return; }
     if (acts[0].hidden && this.selected && (this.selected === k.id || (this.together(acts[0], this.selected) && this.together(acts[0], k.id)))) { this.act(acts[0]); return; }   // der zweite Tipp legt, was sich gehoben hat
     if (acts.length > 1 || acts[0].cards || ((settings.tap === 'two' || slid) && this.selected !== k.id)) {
-      this.selected = this.selected === k.id ? null : k.id; play('tap'); this.remark();
+      this.selected = this.selected === k.id ? null : k.id; play('tap'); this.remark(); if (this.lesson) this.lesson.note = null;   // der Hinweis galt der Karte davor
       this.drawDock(this.selected && acts.length === 1 ? `${acts[0].title || acts[0].label ? this.text(acts[0].title || acts[0].label) : packs.cardLabel(k.id)}: ${acts[0].title || (acts[0].label && !acts[0].hidden) ? tr('noch einmal tippen', 'tap again') : tr('noch einmal tippen zum Spielen', 'tap again to play')}` : null); return;
     }
     this.act(acts[0]);

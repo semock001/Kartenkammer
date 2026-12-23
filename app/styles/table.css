@@ -131,3 +131,6 @@ button.fact.rules { border: 0; font: inherit; cursor: pointer; background: var(-
 /* Viele kurze Angaben stehen im flachen Querformat zu zweit nebeneinander */
 @media (min-aspect-ratio: 5/4) and (max-height: 479px) { .t-facts.pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; } .t-facts.pairs .fact { min-width: 0; padding-inline: 6px; } .t-facts.pairs .fact:first-child, .t-facts.pairs .fact.rules { grid-column: 1 / -1; } }
 @media (min-width: 900px) and (min-height: 480px) { .acts:not(.side) .scale { width: min(620px, 100%); } }
+@media (min-aspect-ratio: 5/4) and (max-height: 479px) { .table.learning { --side: 232px; } }
+/* Kleines Handy: Antworten nutzen die ganze Breite der Tafel */
+@media (max-height: 700px) and (max-aspect-ratio: 5/4) { .teacher .says:has(.answers) > p:first-child { min-height: 36px; } .teacher .answers { margin-left: -42px; gap: 5px; } .teacher .answers .btn { min-height: 36px; padding-inline: 9px; } }

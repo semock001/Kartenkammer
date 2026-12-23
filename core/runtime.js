@@ -630,7 +630,7 @@ export class Tutor {
   /** Was der Tisch anzeigt: Text, erwartete Aktionen, Antworten. */
   view() {
     const s = this.step; const kind = this.waits ? 'say' : this.busy ? 'watch' : s.end ? 'end' : s.free ? 'free' : s.ask ? 'ask' : s.do || s.all ? 'do' : s.then ? 'watch' : 'say';
-    const before = this.lesson.steps.slice(0, this.at).findLast((x) => x.say || x.ask); const text = kind === 'watch' ? (s.then && s.say) || s.free || before?.say || null : s.say || s.ask || s.free || s.end;
+    const before = this.lesson.steps.slice(0, this.at).findLast((x) => x.say || x.ask); const text = kind === 'watch' ? (s.then && s.say) || s.free || before?.say || before?.ask || null : s.say || s.ask || s.free || s.end;
     return { id: this.lesson.id, at: this.at, count: this.lesson.steps.length, kind, text, note: this.note, back: kind !== 'watch' && this._before() >= 0, expect: kind === 'do' ? this._wanted() : [], mark: (kind === 'watch' ? s.mark || before?.mark : s.mark) || [], answers: kind === 'ask' ? s.answers.map((a) => a.text) : null, answered: this.answered, cover: !!s.cover && !(s.ask && this.answered?.right), old: kind === 'watch' && !(s.then && s.say) && !s.free };
   }
   /** Was noch zu tun ist. Bei Karten, die man auswählt, zählt die echte Auswahl: Das Spiel kann eine Karte auch wieder abwählen. */
@@ -676,7 +676,7 @@ export class Tutor {
     const s = this.step; if (this.busy) throw new RuleError('busy'); if (s.free) { this._show(this.table.act(this.me, id)); return; }
     if (!s.do && !s.all) throw new RuleError('illegal'); const wanted = this._wanted();
     if (this.lesson.allow?.includes(id) && !wanted.includes(id)) { this._show(this.table.act(this.me, id)); return; }   // z. B. sortieren: geht immer nebenbei
-    if (!wanted.includes(id)) { if (!this.table.legal(this.me).some((a) => a.id === id)) throw new RuleError('illegal'); this.note = s.no?.[id] || s.no?.any || { de: 'Für diese Übung nimm den markierten Zug.', en: 'For this exercise, use the marked move.' }; this._show(); return; }
+    if (!wanted.includes(id)) { if (!this.table.legal(this.me).some((a) => a.id === id)) throw new RuleError('illegal'); this.note = (s.all?.includes(id) && { de: 'Die hast du schon gewählt.', en: 'You have already picked that one.' }) || s.no?.[id] || s.no?.any || { de: 'Für diese Übung nimm den markierten Zug.', en: 'For this exercise, use the marked move.' }; this._show(); return; }
     const events = this.table.act(this.me, id); this.note = null; this.done.set(this.at, id); if (s.all) { this.got.add(id); if (this._wanted().length) { this._show(events); return; } } this._forward(); this._show(events);
   }
   next() { const s = this.step; if (this.waits) { this._forward(); this._show(); return; } if (this.busy || s.do || s.all || s.then || s.free || s.end || (s.ask && this.answered?.right !== true)) return; this._forward(); this._show(); }
