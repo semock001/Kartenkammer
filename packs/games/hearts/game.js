@@ -115,10 +115,21 @@ export default (kit) => {
   }
   const artikel = (state) => (state.first === 'C2.0' ? 'die Kreuz-Zwei' : 'die Kreuz-Drei');
 
+  /** Hat bisher ein Einziger alle Strafpunkte, gilt „bleib klein“ nicht mehr: Er kann durchmarschieren, die anderen müssen das verhindern. */
+  function moonTip(state, seat) {
+    const { trick } = state; const who = state.won.findIndex((_, i) => taken(state, i) >= 8); if (who < 0 || state.won.some((_, i) => i !== who && taken(state, i))) return null;
+    if (who !== seat) return state.won[who].filter((c) => suit(c) === 'H').length < 4 ? null : { de: `${s(who)} hat bisher alle Strafpunkte. Hol dir einen Stich mit Herz, dann platzt der Durchmarsch.`, en: `${s(who)} has every penalty point so far. Take one trick with a heart to stop the moon shot.` };
+    const hand = state.hands[seat]; if (hand.filter((c) => height(c) >= 8).length * 2 < hand.length) return null;                  // mit kleinen Karten wird das nichts
+    if (!trick.length) return { de: 'Du hast bisher alle Strafpunkte. Für den Durchmarsch brauchst du auch den Rest: Spiel hohe Karten aus.', en: 'You have every penalty point so far. To shoot the moon you need the rest as well: lead high cards.' };
+    if (hand.every((c) => suit(c) === 'H') && suit(trick[0].card) !== 'H') return null;
+    return hand.some((c) => suit(c) === suit(trick[0].card)) ? { de: 'Du hast bisher alle Strafpunkte. Für den Durchmarsch musst du jeden Stich mit Strafpunkten gewinnen.', en: 'You have every penalty point so far. To shoot the moon you must win every trick with penalty points.' } : { de: 'Für den Durchmarsch brauchst du Herz und deine hohen Karten noch. Wirf etwas anderes ab.', en: 'You still need your hearts and high cards to shoot the moon. Throw off something else.' };
+  }
+
   function tip(state, seat) {
     const { phase, turn, trick, rules } = state; const hand = state.hands[seat]; if (!hand) return null;
     if (phase === 'geben' && !state.fertig[seat]) return { de: 'Gib hohe Karten weg: Pik-Dame, Pik-König, Pik-Ass und hohe Herzen. Oder werde eine Farbe ganz los.', en: 'Pass high cards: the queen, king and ace of spades, and high hearts. Or get rid of a whole suit.' };
     if (phase !== 'spiel' || turn !== seat) return null;
+    const moon = moonTip(state, seat); if (moon) return moon;
     const queen = state.gone.includes(QUEEN);
     if (!trick.length) return !state.broken && !rules.offen ? { de: 'Herz darfst du erst ausspielen, wenn schon eines gefallen ist. Niedrige Karten sind sicher.', en: 'You may not lead hearts until one has been played. Low cards are safe.' } : { de: 'Mit niedrigen Karten gibst du den Stich ab.', en: 'Low cards hand the trick to somebody else.' };
     const led = suit(trick[0].card); const follow = hand.some((c) => suit(c) === led);
