@@ -200,11 +200,13 @@ Mehrere Karten auswählen löst man mit einzelnen Aktionen, die an- und abwähle
 
 In `seats` gibt es außerdem `coins: 12`: zeigt Einsatz oder Guthaben des Sitzes mit einer Münze aus dem gewählten Münzset. Ein Abzeichen in `badges` darf neben `text` und `tone` ein `icon` haben (`C S H D G N`).
 
+In `lastTrick` darf `label` stehen (Text über den Karten) und an jeder Karte `note` (Text darunter, z. B. der verglichene Wert). `big: true` an der eigenen Handzone zeigt ein oder zwei Karten groß.
+
 `why: { 'HA.0': { de: 'Gerade genommen …', en: '…' } }` erklärt, warum eine Handkarte gerade nicht geht, sobald jemand sie antippt.
 
 `counts: true` schreibt den Gegnern immer dazu, wie viele Karten sie noch haben. Sonst geschieht das nur an vollen Tischen.
 
-`idle: true` heißt: Dieser Sitz hat in der laufenden Runde nichts mehr zu tun (ausgeschieden, setzt aus). Gegen die KI bekommt er dann einen Knopf zum Vorspulen.
+`idle: true` heißt: Dieser Sitz hat in der laufenden Runde nichts mehr zu tun (ausgeschieden, setzt aus). Gegen die KI bekommt er dann einen Knopf zum Vorspulen. `idle: 'turn'` ist die kleine Form davon: Gerade spielen nur andere. Vorgespult wird, bis man wieder dran ist oder `idle` verschwindet, z. B. weil man etwas gefragt wird.
 
 Das Schild „Geber“ setzt die App selbst. Gibt in deinem Spiel jemand anders, nenne den Sitz in `dealer`, oder lass das Schild mit `dealer: null` weg.
 
@@ -309,7 +311,7 @@ Anhören kannst du alle in den Einstellungen unter „Töne anhören“. Unbekan
 Jeder Spieler wählt eine von drei Stufen. `aktiv` hebt Mögliches hervor, und nur Erlaubtes geht. `aus` zeigt nichts an, falsche Versuche werden mit einem Ton geblockt und gezählt. Bei `faul` (im Spiel heißt die Stufe „Foul“) haben sie Folgen. Das meiste macht der Tisch:
 
 - **Falsche Karten** erkennt er selbst: jede eigene Karte, die in `legal()` fehlt, während andere Handkarten gehen. Als Grund nennt er deinen Text aus `view().why`.
-- **Falsche Knöpfe** meldest du mit `tempting(state, seat)`: eine Liste wie bei `legal()`, aber mit Aktionen, die gerade nicht erlaubt sind, und `why` dazu. Beispiel: „Auslegen“, obwohl die Auswahl nicht reicht. Die IDs dürfen nicht zugleich in `legal()` stehen, `apply()` bekommt sie nie.
+- **Falsche Knöpfe** meldest du mit `tempting(state, seat)`: eine Liste wie bei `legal()`, aber mit Aktionen, die gerade nicht erlaubt sind, und `why` dazu. Beispiel: „Auslegen“, obwohl die Auswahl nicht reicht. Die IDs dürfen nicht zugleich in `legal()` stehen, `apply()` bekommt sie nie. Mit `order` (Zahl) an allen Knöpfen einer Gruppe steht der falsche an seinem gewohnten Platz und verrät sich nicht.
 - **Folgen eines Fouls**, eine von drei Möglichkeiten:
   - Das Spiel regelt es: `foul(state, seat, ctx)` ändert den Zustand, z. B. Runde verloren (`packs/games/hearts`) oder Strafkarte (`packs/games/mau-mau`).
   - Strafpunkte: `"foul": { "text": …, "points": 50 }` im Manifest. Der Tisch zieht sie am Ende der Runde ab und schreibt sie in die Abrechnung.

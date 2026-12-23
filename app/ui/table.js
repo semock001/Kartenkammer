@@ -112,7 +112,7 @@ export class TableView {
     for (const e of m.events || []) this.event(e);
     if (this.myTurn && !(before && before.turns.includes(this.me) && this.wasLegal)) { play('turn'); buzz(12); }
     this.wasLegal = this.legal.length > 0;
-    if (this.fast && (!v.idle || v.result)) { this.fast = false; this.session.setPace(settings.pace); }
+    if (this.fast && (!v.idle || v.result || (v.idle === 'turn' && this.legal.length))) { this.fast = false; this.session.setPace(settings.pace); }
     if (this.goal) { const g = this.goal; this.goal = null; const a = Date.now() - g.at < 1500 && this.myTurn && this.aim(g); if (a) this.later(() => this.act(a), 120); }
     const icon = (v.facts || []).find((f) => f.icon)?.icon; theme(icon || 'filz');
     if (first && !v.result && !(v.table.moves > 0)) this.later(() => this.quip('start', null, 1), 900);
@@ -138,7 +138,7 @@ export class TableView {
     }
     const odd = deviations(this.manifest, v.table.options).filter((d) => !d.main);      // abweichende Regeln sind immer zu sehen, ein Tipp zeigt sie genau
     const rules = odd.length > 0 && !this.lesson && h('button.fact.rules', { type: 'button', 'aria-label': tr('Abweichende Regeln zeigen', 'Show special rules'), onclick: () => this.showRules() }, h('span', tr('Regeln', 'Rules')), h('span', { style: { color: '#fff' } }, odd.length === 1 && ruleWord(odd[0]).length < 22 ? ruleWord(odd[0]) : tr(`${odd.length} geändert`, `${odd.length} changed`)));
-    if (v.facts?.length || rules) parts.push(h('div.t-facts', (this.lesson?.cover ? [] : v.facts || []).filter((f) => !f.assist || !this.plain).map((f) => h('span.fact', h('span', tx(f.label)), h('span.row', { style: { gap: '6px', color: '#fff' } }, f.icon && suitIcon(f.icon), f.seat != null ? (f.seat === this.me ? tr('Du', 'You') : this.seat(f.seat).name)   : f.icon ? suitText(f.value, f.icon) : this.text(f.value)))), rules));
+    if (v.facts?.length || rules) parts.push(h(`div.t-facts${v.facts?.length > 4 && v.facts.slice(1).every((f) => `${tx(f.label)}${tx(f.value)}`.length < 12) ? '.pairs' : ''}`, (this.lesson?.cover ? [] : v.facts || []).filter((f) => !f.assist || !this.plain).map((f) => h('span.fact', h('span', tx(f.label)), h('span.row', { style: { gap: '6px', color: '#fff' } }, f.icon && suitIcon(f.icon), f.seat != null ? (f.seat === this.me ? tr('Du', 'You') : this.seat(f.seat).name)   : f.icon ? suitText(f.value, f.icon) : this.text(f.value)))), rules));
     if (v.meters?.length) parts.push(h('div.meters', v.meters.map((m) => h(`div.meter${m.seat === this.me || m.mine ? '.mine' : ''}`, h('span', m.seat != null ? this.seat(m.seat).name : this.text(m.label)), h('b', String(m.value)), h('div.track', h('i', { style: { width: `${clamp(0, m.value / (m.max || 1), 1) * 100}%` } }), m.goal && h('u', { style: { left: `${m.goal / m.max * 100}%` } }))))));
     if (this.lesson && this.aside() && this.lesson.kind !== 'end') parts.unshift(teacher(this)); else if (this.lowBoard() && this.coachText()) parts.push(this.coach());   // flaches Querformat: neben dem Brett ist kein Platz, hier schon
     fill(this.info, parts); this.info.hidden = !parts.length;
@@ -189,6 +189,7 @@ export class TableView {
       const all = [...groups.values()].flat(); const many = all.filter((a) => !a.scale).length + (all.some((a) => a.scale) ? 1 : 0); const side = all.every((a) => a.quiet) || (low && many < 5);
       const box = h(`div.acts${side ? '.side' : ''}`); const edge = !side && wide ? h('div.acts.side') : null;
       for (const [g, list] of groups) {
+        if (list.some((a) => a.order != null)) list.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));   // z. B. ein gesperrter Wert an seinem gewohnten Platz
         const row = h('div.set', g && h('span.group', h('span', g))); box.append(row);   // im flachen Querformat eine Zeile je Gruppe
         for (const id of new Set(list.map((a) => a.scale).filter(Boolean))) row.append(this.slider(id, list.filter((a) => a.scale === id)));
         for (const a of list.filter((x) => !x.scale)) (a.quiet && edge || row).append(btn([a.icon && suitIcon(a.icon), a.label ? (a.icon ? suitText(a.label, a.icon) : this.text(a.label)) : tr('Hierhin', 'Here')], (e) => this.push(a, e), `${this.lesson?.kind === 'do' && !a.icon ? (this.wanted.has(a.id) ? 'gold' : 'muted') : a.tone || (a.icon ? 'paper' : 'blue')}${a.selected ? ' on' : ''}${this.tipCard === a.id ? ' on' : ''}${this.lesson && this.wanted.has(a.id) ? ' want' : ''}${a.quiet && !side && !edge ? ' q' : ''}`, a.selected !== undefined ? { 'aria-pressed': String(!!a.selected) } : {}));
@@ -199,7 +200,7 @@ export class TableView {
     if (v.idle && !v.result && this.session.kind === 'local' && !this.fast && !this.lesson) top.push(h(`div.acts${low0 ? '.side' : ''}`, btn(tr('Vorspulen', 'Fast forward'), () => { this.fast = true; this.session.setPace(settings.pace * 0.25); this.drawDock(); }, 'muted')));
     const mine = this.view.seats[this.me] || {}; const badges = [];
     if (mine.coins != null) badges.push(this.coins(mine.coins)); if (mine.bet) badges.push(this.bet(mine.bet));
-    if (this.me === this.dealer()) badges.push(h('span.tag.muted', tr('Du gibst', 'You deal')));
+    if (this.me === this.dealer()) badges.push(h('span.tag.muted', tr('Geber', 'Dealer')));
     for (const b of mine.badges || []) badges.push(this.badge(b));
     const fails = this.plain && this.failText(this.me); if (fails) badges.push(h('span.tag.red', fails));
     const flatish = this.flat(); const small = this.felt.clientWidth <= this.felt.clientHeight * 1.05 && this.felt.clientHeight < 560; const quiet = small && groups.size > 0 && top.length === 1 && top[0].classList.contains('side') && !v.board;   // kleines Handy: Abzeichen neben den Nebenknopf, damit der Stich frei bleibt
@@ -650,8 +651,8 @@ export class TableView {
     this.tipNote = tr(`Tipp: ${what}${because}`, `Hint: ${what}${because}`); this.drawDock(this.tipNote);
   }
   showLast() {
-    const l = this.view.lastTrick; if (!l) return; const s = sheet(tr('Letzter Stich', 'Last trick'));
-    s.body.append(h('div.row', { style: { justifyContent: 'center', flexWrap: 'wrap', gap: '14px' } }, l.cards.map((c) => h('div.stack-v', { style: { justifyItems: 'center', gap: '6px' } }, h('div', { style: { width: '84px', height: `${84 * packs.cardRatio()}px`, ...packs.faceStyle(c.face), outline: c.by === l.winner ? '4px solid var(--brass)' : null } }), h('span.note', c.by === this.me ? tr('Du', 'You') : this.seat(c.by).name)))), h('p.note', { style: { textAlign: 'center' } }, l.winner === this.me ? tr('Der Stich ging an dich.', 'You won this trick.') : tr(`Der Stich ging an ${this.seat(l.winner).name}.`, `${this.seat(l.winner).name} won this trick.`)));
+    const l = this.view.lastTrick; if (!l) return; const s = sheet(tr('Letzter Stich', 'Last trick')); if (l.label) s.body.append(h('h3.section-t', { style: { textAlign: 'center' } }, this.text(l.label)));
+    s.body.append(h('div.row', { style: { justifyContent: 'center', flexWrap: 'wrap', gap: '14px' } }, l.cards.map((c) => h('div.stack-v', { style: { justifyItems: 'center', gap: '6px' } }, h('div', { style: { width: '84px', height: `${84 * packs.cardRatio()}px`, ...packs.faceStyle(c.face), outline: c.by === l.winner ? '4px solid var(--brass)' : null } }), h('span.note', c.by === this.me ? tr('Du', 'You') : this.seat(c.by).name), c.note && h('b', this.text(c.note))))), h('p.note', { style: { textAlign: 'center' } }, l.winner === this.me ? tr('Der Stich ging an dich.', 'You won this trick.') : tr(`Der Stich ging an ${this.seat(l.winner).name}.`, `${this.seat(l.winner).name} won this trick.`)));
   }
   /** Welche Hausregeln gelten an diesem Tisch? */
   showRules() { const s = sheet(tr('Regeln an diesem Tisch', 'Rules at this table')); s.body.append(ruleList(this.manifest, this.view.table.options)); s.footer(btn(tr('Verstanden', 'Got it'), () => s.close(), 'gold')); }

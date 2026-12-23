@@ -140,7 +140,7 @@ export function rulesDrawer(manifest, values, onchange = () => {}) {
 function drawer(manifest, values, onchange) {
   const name = () => { const n = deviations(manifest, values).filter((d) => !d.main).length; return `${tr('Hausregeln', 'House rules')}${n ? ` (${n})` : ''}`; };
   const more = h('div', { hidden: true }, optionControls(manifest, values, () => { b.textContent = name(); onchange(); }, (o) => !o.main));
-  const b = btn(name(), () => { more.hidden = !more.hidden; b.setAttribute('aria-expanded', String(!more.hidden)); }, 'muted small', { 'aria-expanded': 'false' });
+  const b = btn(name(), () => { more.hidden = !more.hidden; b.setAttribute('aria-expanded', String(!more.hidden)); if (!more.hidden) b.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 'muted small', { 'aria-expanded': 'false' });
   return h('div', b, more);
 }
 

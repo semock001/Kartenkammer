@@ -128,3 +128,5 @@ button.fact.rules { border: 0; font: inherit; cursor: pointer; background: var(-
 @media (min-aspect-ratio: 5/4) and (max-height: 479px) { .verdict .body > .farewell { grid-row: 3; align-self: start; } .verdict .body:not(:has(> .v-lines)) > .farewell { grid-column: 1 / -1; } }
 /* Der Satz gehört zum Zug davor, gerade spielen andere */
 .teacher.old .says { opacity: .5; transition: opacity .25s .35s; }
+/* Viele kurze Angaben stehen im flachen Querformat zu zweit nebeneinander */
+@media (min-aspect-ratio: 5/4) and (max-height: 479px) { .t-facts.pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; } .t-facts.pairs .fact { min-width: 0; padding-inline: 6px; } .t-facts.pairs .fact:first-child, .t-facts.pairs .fact.rules { grid-column: 1 / -1; } }
