@@ -6,7 +6,7 @@ Dieses Dokument beschreibt, was die Kartenkammer sein soll, warum sie so gebaut 
 
 Die Kartenkammer ist ein Bücherregal voller Kartenspiele, das im Browser läuft. Jedes Buch ist ein Spiel. Du nimmst es heraus, liest auf dem Klappentext die Regeln und setzt dich an den Tisch, allein gegen die KI oder mit anderen.
 
-Zweiundzwanzig Bücher sind spielbar: Skat, Doppelkopf, Schafkopf, Bauernskat, Schnapsen, Sechsundsechzig, Hearts, Rommé, Gin Rommé, Canasta, Schwimmen, Mau-Mau, Präsident, Lügen, Quartett, Texas Hold’em, Siebzehn und Vier, Blackjack, Solitär, Spider, FreeCell und Pyramide. 32 weitere stehen ausgegraut im Regal. Sie zeigen, wohin die Sammlung wächst, und jeder darf eines davon füllen. Dafür gibt es ein offenes [Paketformat](PAKETFORMAT.md).
+Zweiundzwanzig Bücher sind spielbar: Skat, Doppelkopf, Schafkopf, Bauernskat, Schnapsen, Sechsundsechzig, Hearts, Rommé, Gin Rommé, Canasta, Schwimmen, Mau-Mau, Präsident, Lügen, Quartett, Texas Hold’em, Siebzehn und Vier, Blackjack, Solitär, Spider, FreeCell und Pyramide. 28 weitere stehen ausgegraut im Regal. Sie zeigen, wohin die Sammlung wächst, und jeder darf eines davon füllen. Dafür gibt es ein offenes [Paketformat](PAKETFORMAT.md).
 
 ### Für wen
 

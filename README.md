@@ -4,9 +4,9 @@
 
 Klassische Kartenspiele im Bücherregal. Zieh ein Buch heraus, lies die Regeln und spiel los: gegen Computergegner, mit Freunden oder an offenen Tischen. Im Browser, auf dem Handy und am Rechner. Kostenlos, ohne Werbung, ohne Konto.
 
-**Spielbar:** Skat, Doppelkopf, Schafkopf, Bauernskat, Schnapsen, Sechsundsechzig, Hearts, Rommé, Gin Rommé, Canasta, Schwimmen, Mau-Mau, Präsident, Lügen, Siebzehn und Vier, Blackjack, Solitär, Spider, FreeCell, Pyramide. Im Regal stehen 50 Bücher, die übrigen warten noch auf ihre Regeln.
+**Spielbar:** Skat, Doppelkopf, Schafkopf, Bauernskat, Schnapsen, Sechsundsechzig, Hearts, Rommé, Gin Rommé, Canasta, Schwimmen, Mau-Mau, Präsident, Lügen, Quartett, Poker, Siebzehn und Vier, Blackjack, Solitär, Spider, FreeCell, Pyramide. Im Regal stehen 50 Bücher, die übrigen warten noch auf ihre Regeln.
 
-**Zum Lernen:** Tutorials mit festen Karten für jedes Spiel, dazu ein Tipp-Knopf. **Zum Streiten:** über 120 einstellbare Hausregeln. **Für Könner:** Spielhilfe aus, oder „Foul“, dann haben falsche Karten Folgen.
+**Zum Lernen:** Tutorials mit festen Karten für jedes Spiel, dazu ein Tipp-Knopf. **Zum Streiten:** über 140 einstellbare Hausregeln. **Für Könner:** Spielhilfe aus, oder „Foul“, dann haben falsche Karten Folgen.
 
 ## Ausprobieren
 
