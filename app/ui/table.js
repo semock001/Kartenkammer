@@ -198,7 +198,7 @@ export class TableView {
       if (edge?.children.length) top.push(edge);
       top.push(box);
     }
-    if (v.idle && !v.result && this.session.kind === 'local' && !this.fast && !this.lesson) top.push(h(`div.acts${low0 ? '.side' : ''}`, btn(tr('Vorspulen', 'Fast forward'), () => { this.fast = true; this.session.setPace(settings.pace * 0.25); this.drawDock(); }, 'muted')));
+    if (v.idle && !v.result && this.session.kind === 'local' && !this.fast && !this.lesson) top.push(h(`div.acts${low0 ? '.side' : ''}`, btn(tr('Vorspulen', 'Fast forward'), () => { this.fast = true; this.session.setPace(settings.pace * 0.25); this.drawDock(); }, 'muted'), v.idle === 'over' && btn(tr('Zur Abrechnung', 'To the final score'), () => { this.fast = true; this.session.setPace(0); this.drawDock(`${tr('Die anderen spielen zu Ende', 'The others play it out')} …`); }, 'muted')));
     const mine = this.view.seats[this.me] || {}; const badges = [];
     if (mine.coins != null) badges.push(this.coins(mine.coins)); if (mine.bet) badges.push(this.bet(mine.bet));
     if (this.me === this.dealer()) badges.push(h('span.tag.muted', tr('Geber', 'Dealer')));
