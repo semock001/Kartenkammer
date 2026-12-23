@@ -97,7 +97,7 @@ export class TableView {
     if (newRound && before?.table.over) { this.recorded = false; this.match = null; this.record = false; }   // Revanche am selben Tisch
     this.plain = !!v.table.help && v.table.help.mode !== 'aktiv'; if (this.plain) this.tipCard = this.tipNote = null; this.felt.classList.toggle('nohelp', this.plain); this.trials = new Map((v.tries || []).filter((a) => a.id[0] === '?').map((a) => [a.card, a]));   // ohne Spielhilfe sieht Erlaubtes und Unerlaubtes gleich aus
     this.legal = this.legal.filter((a) => !(this.plain ? a.assist : a.plain));
-    if (this.lesson) this.legal = this.legal.filter((a) => !a.confirm || this.wanted.has(a.id));   // Aufgeben und Neu geben gehören nicht in eine Übung
+    if (this.lesson && (v.board || this.lesson.kind !== 'free')) this.legal = this.legal.filter((a) => !a.confirm || this.wanted.has(a.id));   // Aufgeben und Neu geben gehören nicht in eine Übung
     this.byCard = new Map(); for (const a of this.legal) if (a.card) { if (!this.byCard.has(a.card)) this.byCard.set(a.card, []); this.byCard.get(a.card).push(a); }
     this.myTurn = v.turns.includes(this.me) && this.legal.length > 0;
     if (newRound && !v.result) { this.verdict?.remove(); this.verdict = null; this.lastCount = null; }
