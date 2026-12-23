@@ -132,6 +132,10 @@ const setOf = (id) => (packs.get(id)?.kind === 'cards' ? packs.get(id) : null);
 export const currentCards = () => setOf(wish?.only) || setOf(settings.cards) || setOf(wish?.prefer) || standardCards();
 /** Kartensets zum Aussuchen: ohne die, die nur zu einem bestimmten Spiel gehören. */
 export const cardSets = () => all('cards').filter((p) => !p.manifest.for);
+/** Zusammengehörige Sets mit B D K und J Q K: „glatt“ und „glatt-int“ sind eine Familie. */
+export const familyOf = (id) => String(id || '').replace(/-int$/, '');
+/** Das Set der Familie mit den Buchstaben der eingestellten Sprache, sonst das Set selbst. */
+export const inLanguage = (id) => { const own = settings.lang === 'de' ? familyOf(id) : `${familyOf(id)}-int`; return setOf(own) ? own : id; };
 export const missing = (cardPack, gameManifest) => missingFaces(cardPack.manifest, gameManifest.deck).length;
 
 const styleCache = new Map();

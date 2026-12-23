@@ -444,6 +444,8 @@ export default (kit) => ({
 - `sheet`: ein Bild mit allen Karten ohne Zwischenraum, zeilenweise in der Reihenfolge `order`. Alternativ einzelne Dateien: `"faces": { "CA": "kreuz-ass.png", … }`.
 - `pixelated: true` vergrößert ohne Weichzeichnen (für Pixelgrafik).
 - `large: true` heißt: Die Eckwerte sind schon groß gedruckt. Sonst legt der Tisch bei Patiencen über kleine Karten einen eigenen, größeren Eckwert.
+- `corner: { "rank": [2, 3.6, 22.6, 21.6], "suit": [4.4, 27, 18, 12.8] }`: wo Wert und Farbe oben links auf der Karte stehen, als x, y, Breite und Höhe in Prozent der Karte. In eng liegenden Reihen zeigt der Tisch dann genau diese Zeichen vergrößert nebeneinander, statt eigene darüberzulegen.
+- Gibt es ein Set mit B D K und dasselbe mit J Q K, nenne sie `name` und `name-int`. Beim Wechsel der Sprache wechselt die App dann mit.
 - `colors: { "C": "#1f7a46", … }`: Farbe für die Eckwerte, wenn dein Set andere als Rot und Schwarz benutzt.
 - Fehlt einem Set ein Blatt, das ein Spiel braucht, zeigt die App dafür das Standardset.
 - `names` (optional): andere Farb- oder Rangnamen, z. B. fürs deutsche Blatt.

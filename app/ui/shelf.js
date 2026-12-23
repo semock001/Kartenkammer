@@ -1,7 +1,7 @@
 /* Startseite: das Bücherregal. */
 import { h, fill } from '../dom.js';
 import { tr, tx, num } from '../i18n.js';
-import { settings, setSetting, purse, saves, stats, read, events as storeEvents } from '../store.js';
+import { settings, setSetting, purse, saves, stats, read, textScale, events as storeEvents } from '../store.js';
 import * as packs from '../packs.js';
 import { btn, chips, suitIcon, coinRow } from './common.js';
 import { openBook } from './book.js';
@@ -12,6 +12,7 @@ import { openProfile } from './settings.js';
 import { quickStart } from './setup.js';
 import { todayBox } from './tag.js';
 import { greet, sealBar, tierSeal } from './erfolge.js';
+import { easyBar } from './lesbar.js';
 import { REWARDS, isOpen } from '../erfolge.js';
 import { dayKey } from '../tag.js';
 
@@ -37,7 +38,7 @@ function fit(text, room, max) { ruler ||= document.createElement('canvas').getCo
 
 function spine(book, H, phone) {
   const { cover, n } = coverOf(book); const live = !!book.pack; const name = tx(book.name);
-  const w = (live ? (phone ? 62 : 78) : (phone ? 36 : 44)) + (n % 4) * (phone ? 2 : 4); const bh = Math.round(H * (live ? 0.93 : 0.74 + ((n >> 3) % 6) * 0.035));
+  const w = Math.round(((live ? (phone ? 62 : 78) : (phone ? 36 : 44)) + (n % 4) * (phone ? 2 : 4)) * (1 + (textScale() - 1) * 0.6)); const bh = Math.round(H * (live ? 0.93 : 0.74 + ((n >> 3) % 6) * 0.035));
   const fs = fit(name, bh - (live ? 72 : 46), w * 0.6);
   const el = h(`button.book${live ? '.live' : '.off'}`, {
     type: 'button', 'data-id': book.id, 'aria-label': live ? tr(`${name}, spielbar`, `${name}, playable`) : tr(`${name}, noch nicht spielbar`, `${name}, not playable yet`), title: name,
@@ -51,7 +52,7 @@ let app_;
 /** „romme“ findet auch „Rommé“. */
 const plain = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 function cases(root, query) {
-  const phone = innerWidth < 720; const H = phone ? 176 : 214; const W = Math.min(1240, document.documentElement.clientWidth) - 32 - 28 - 12 - 8; const q = plain(query.trim());
+  const phone = innerWidth < 720; const H = Math.round((phone ? 176 : 214) * (1 + (textScale() - 1) * 0.5)); const W = Math.min(1240, document.documentElement.clientWidth) - 32 - 28 - 12 - 8; const q = plain(query.trim());
   const list = books().filter((b) => !q || [...(typeof b.name === 'string' ? [b.name] : Object.values(b.name)), ...(b.aka || []), ...(b.search || [])].some((t) => plain(t).includes(q)));
   const rows = []; const pushRows = (title, items, first) => {
     let row = []; let used = 0; let label = title;
@@ -80,13 +81,13 @@ export function shelfView(app, focusGame) {
   const search = h('input.input.search', { type: 'search', placeholder: tr('Spiel suchen', 'Find a game'), 'aria-label': tr('Spiel suchen', 'Find a game'), oninput: (e) => { query = e.target.value; draw(); } });
   greet(); const known = books().some((b) => b.pack && stats.get(b.id).games); const last = read('last', 'offiziersskat'); const free = books().filter((b) => b.pack).length;
   const root = h('main.home', h('header.masthead', h('h1', 'Kartenkammer'), me, !known && h('p', tr('Zieh ein Buch aus dem Regal und spiel los.', 'Pull a book from the shelf and play.'))),
-    h(`div.nook${known ? '' : '.fresh'}`, todayBox(app), sealBar(app)),
+    h(`div.nook${known ? '' : '.fresh'}`, todayBox(app), known ? sealBar(app) : easyBar()),
     h('nav.bar', btn(saves.get(last) ? tr('Weiterspielen', 'Continue playing') : tr('Sofort spielen', 'Play now'), () => quickStart(app), 'gold'), btn(tr('Online', 'Online'), () => openOnline(app), 'blue'), btn(tr('Werkstatt', 'Workshop'), () => openWorkshop(app)), btn(tr('Einstellungen', 'Settings'), () => openSettings(app)), search), h('div.sorting', chips([{ value: 'live', label: tr('Spielbare zuerst', 'Playable first') }, { value: 'kinds', label: tr('Nach Kategorien', 'By category') }], settings.shelf, (v) => { setSetting('shelf', v); draw(); }, tr('Regal ordnen', 'Arrange the shelf'))), holder,
     h('footer.legend', h('span', tr(`${free} von ${books().length} Büchern sind spielbar. Die grauen warten noch auf ihre Regeln.`, `${free} of ${books().length} books are playable. The grey ones are still waiting for their rules.`)), h('button', { type: 'button', onclick: () => import('./settings.js').then((m) => m.openAbout()) }, tr('Über, Impressum, Datenschutz', 'About, legal, privacy'))));
   draw(); drawMe(); document.fonts?.load?.('20px "Jersey 10"').then(() => { if (root.isConnected || !holder.isConnected) draw(); });
   let width = innerWidth; const onResize = () => { if (!root.isConnected) { off(); return; } if (Math.abs(innerWidth - width) > 8) { width = innerWidth; draw(); } };
   const day = dayKey(); const onShow = () => { if (!root.isConnected) off(); else if (!document.hidden && dayKey() !== day && !document.querySelector('.sheet-back, .reader')) app.home(); };   // über Nacht offen geblieben: neues Kalenderblatt
-  const offs = [storeEvents.on('settings', (k) => { if (!root.isConnected) return off(); if (k !== 'lang') { drawMe(); if (k === 'cards') draw(); } return null; }), storeEvents.on('purse', drawMe), packs.events.on('change', () => { if (root.isConnected) draw(); })];
+  const offs = [storeEvents.on('settings', (k) => { if (!root.isConnected) return off(); if (k !== 'lang') { drawMe(); if (['cards', 'text'].includes(k)) draw(); } return null; }), storeEvents.on('purse', drawMe), packs.events.on('change', () => { if (root.isConnected) draw(); })];
   const off = () => { removeEventListener('resize', onResize); document.removeEventListener('visibilitychange', onShow); offs.forEach((f) => f()); }; addEventListener('resize', onResize); document.addEventListener('visibilitychange', onShow);
   if (focusGame) requestAnimationFrame(() => root.querySelector(`.book[data-id="${CSS.escape(focusGame)}"]`)?.focus({ preventScroll: true }));
   return root;

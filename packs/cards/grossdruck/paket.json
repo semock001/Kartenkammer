@@ -4,8 +4,21 @@
   "id": "grossdruck",
   "version": "1.0.0",
   "name": {
-    "de": "Großdruck, vier Farben",
-    "en": "Large print, four colours"
+    "de": "Großdruck, vier Farben (B D K)",
+    "en": "Large print, four colours (B D K)"
+  },
+  "language": "de",
+  "large": true,
+  "colors": {
+    "C": "#1f7a46",
+    "S": "#24203c",
+    "H": "#d0302f",
+    "D": "#1f69c4"
+  },
+  "letters": {
+    "J": "B",
+    "Q": "D",
+    "K": "K"
   },
   "author": "semock001",
   "license": "CC0-1.0",
@@ -14,9 +27,6 @@
     "h": 84
   },
   "pixelated": true,
-  "large": true,
-  "colors": { "C": "#1f7a46", "S": "#24203c", "H": "#d0302f", "D": "#1f69c4" },
-  "letters": { "J": "B", "Q": "D", "K": "K" },
   "back": "back.png",
   "sheet": {
     "image": "karten.png",

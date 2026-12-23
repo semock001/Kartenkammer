@@ -6,6 +6,7 @@ import * as packs from '../packs.js';
 import { play, unlock, SOUND_LIST } from '../audio.js';
 import { config, APP_VERSION } from '../config.js';
 import { REWARDS, isOpen } from '../erfolge.js';
+import { sizeField, deckField } from './lesbar.js';
 import { btn, sheet, chips, field, helpField, paceField, toggle, toast, confirmSheet, errorText } from './common.js';
 
 export function profileForm() {
@@ -23,12 +24,12 @@ export function openSettings(app) {
   const s = sheet(tr('Einstellungen', 'Settings')); const head = (t) => h('h3.section-t', t);
   const draw = () => {
     const set = (k) => (v) => { setSetting(k, v); };
-    fill(s.body, field(tr('Sprache', 'Language'), chips([{ value: 'de', label: 'Deutsch' }, { value: 'en', label: 'English' }], settings.lang, async (v) => { setSetting('lang', v); s.close(); if (!app.table) await app.home(); openSettings(app); })),
+    fill(s.body, field(tr('Sprache', 'Language'), chips([{ value: 'de', label: 'Deutsch' }, { value: 'en', label: 'English' }], settings.lang, async (v) => { setSetting('lang', v); if (settings.cards) setSetting('cards', packs.inLanguage(settings.cards)); s.close(); if (!app.table) await app.home(); openSettings(app); })),
+      sizeField(), deckField(), h('div', btn(tr('Alle Kartensets, Tischtücher und Münzen', 'All card sets, tablecloths and coins'), async () => { const { openWorkshop } = await import('./workshop.js'); s.close(); openWorkshop(app, 'cards'); }, 'small')),
       head(tr('Spielen', 'Playing')),
       field(tr('Karte spielen mit', 'Play a card with'), chips([{ value: 'one', label: tr('einmal tippen', 'one tap') }, { value: 'two', label: tr('zweimal tippen', 'two taps') }], settings.tap, set('tap'))), h('p.note', tr('Karten lassen sich auch immer auf den Tisch ziehen. Bei Patiencen geht eine angetippte Karte mit aktiver Spielhilfe sofort an den besten Platz, weil du jeden Zug zurücknehmen kannst. Nur bei Pyramide tippst du erst eine Karte an und dann ihren Partner. Das Ziel bestimmst du selbst, wenn du die Karte ziehst.', 'You can always drag cards onto the table as well. In solitaire games with active game help a tapped card goes to the best place at once, because you can undo every move. Only in Pyramid you tap one card and then its partner. To choose the target yourself, drag the card.')),
       helpField(settings.help, set('help')), paceField(settings.pace, set('pace')),
       toggle(tr('Einsteigerhilfe', 'Beginner help'), settings.hints, set('hints'), tr('Kurze Erklärungen am Tisch, wenn du dran bist. Nur mit aktiver Spielhilfe', 'Short explanations at the table when it is your turn. Only with active game help')),
-      head(tr('Karten und Münzen', 'Cards and coins')), h('div.row', { style: { flexWrap: 'wrap' } }, btn(tr('Aussehen wählen', 'Choose the look'), async () => { const { openWorkshop } = await import('./workshop.js'); s.close(); openWorkshop(app, 'cards'); })),
       head(tr('Bild und Ton', 'Picture and sound')),
       field(tr('Lautstärke', 'Volume'), h('input.range', { type: 'range', min: '0', max: '1', step: '0.1', value: String(settings.sound), 'aria-label': tr('Lautstärke', 'Volume'), oninput: (e) => { unlock(); setSetting('sound', Number(e.target.value)); play('trick'); } })), h('div.row', btn(tr('Töne anhören', 'Listen to the sounds'), openSounds)),
       toggle(tr('Röhrenmonitor', 'CRT screen'), settings.crt, set('crt'), tr('Feine Bildzeilen über allem', 'Fine scan lines over everything')), toggle(tr('Bewegung', 'Motion'), settings.motion, set('motion'), tr('Ausschalten für ein ruhiges Bild', 'Turn off for a calm picture')),

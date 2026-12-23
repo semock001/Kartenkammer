@@ -33,11 +33,11 @@ export function layoutTableau(t, deal) {
 
   const deep = Math.max(0, ...v.zones.filter((z) => z.kind === 'column').map((z) => at(z)[1])); const open = Math.min(OPEN[1], Math.max(OPEN[0], (room / ch - deep * GAP - 1 - 6 * HIDDEN) / 9));   // reicht ohne Zusammenrücken für neun offene Karten
 
-  const big = packs.currentCards().manifest.large;   // Großdruck braucht keine Hilfe
+  const { large: big, corner: own } = packs.currentCards().manifest;   // Großdruck braucht keine Hilfe, eigene große Eckzeichen nur im Randstreifen
   t.labels?.forEach((l) => l.remove()); t.labels = []; t.zoneBox = new Map(); const want = new Map();
   for (const z of v.zones) {
     const [zx, zy, dir] = at(z); const x = px(zx); const y = py(zy); const n = z.cards.length;
-    const put = (c, i, cx, cy, extra) => want.set(c.id, { c: { slot: `${z.id}.${i}`, ...c }, x: cx, y: cy, r: 0, s: 1, z: 3 + i + (z.level || 0), corner: cw < BIG && !big ? 'corner' : null, ...extra });
+    const put = (c, i, cx, cy, extra) => want.set(c.id, { c: { slot: `${z.id}.${i}`, ...c }, x: cx, y: cy, r: 0, s: 1, z: 3 + i + (z.level || 0), corner: cw < BIG && !big && !own ? 'corner' : null, ...extra });
     let end = { x, y };
     if (z.kind === 'column' || (z.kind === 'row' && dir === 'down')) {
       const steps = z.cards.slice(0, -1).map((c) => (c.face == null ? HIDDEN : z.kind === 'row' ? 0.28 : open) * ch);
@@ -71,10 +71,18 @@ export function runOf(t, k) {
   return z.cards.slice(z.cards.findIndex((c) => c.id === k.id)).map((c) => t.cards.get(c.id)).filter(Boolean);
 }
 
+/** Hat das Kartenset seine Eckzeichen vermessen (manifest.corner), stehen im Randstreifen dieselben Zeichen, nur größer und nebeneinander. */
+const ZOOM = 1.3;
+function cornerZoom(face) {
+  const at = packs.currentCards().manifest.corner; if (!at) return null; const s = packs.faceStyle(face); const [cols, rows] = s.backgroundSize.split(' ').map((x) => parseFloat(x) / 100); const [px, py] = (s.backgroundPosition || '0% 0%').split(' ').map((x) => parseFloat(x) / 100);
+  return [at.rank, at.suit].map(([x, y, w, hh]) => h('i', { style: { width: `calc(var(--cw) * ${(w / 100) * ZOOM})`, height: `calc(var(--ch) * ${(hh / 100) * ZOOM})`, backgroundImage: s.backgroundImage, backgroundSize: `calc(var(--cw) * ${cols * ZOOM}) calc(var(--ch) * ${rows * ZOOM})`, backgroundPosition: `calc(var(--cw) * ${-((cols - 1) * px + x / 100) * ZOOM}) calc(var(--ch) * ${-((rows - 1) * py + y / 100) * ZOOM})` } }));
+}
+
 /** Großer Eckwert über dem gedruckten: für kleine Karten und eng liegende Reihen. „strip“ füllt den ganzen sichtbaren Rand. */
 export function corner(k, face, kind) {
   k.corner = kind && face ? kind + face : null; k.el.querySelector('.corner')?.remove(); if (!k.corner || !'CSHD'.includes(face[0])) return;
-  const own = packs.currentCards().manifest.colors?.[face[0]]; const red = !own && 'HD'.includes(face[0]) && !packs.suitRename(); const rank = face[1] === 'T' ? '10' : /\d/.test(face[1]) ? face[1] : packs.rankLetter(face[1]);
+  const own = packs.currentCards().manifest.colors?.[face[0]]; const zoom = cornerZoom(face); if (zoom) { k.el.querySelector('.f.a').append(h('span.corner.strip.own', { 'aria-hidden': 'true' }, zoom)); return; }
+  const red = !own && 'HD'.includes(face[0]) && !packs.suitRename(); const rank = face[1] === 'T' ? '10' : /\d/.test(face[1]) ? face[1] : packs.rankLetter(face[1]);
   k.el.querySelector('.f.a').append(h(`span.corner.${kind}${red ? '.red' : ''}${packs.suitRename() ? '.de' : ''}${rank.length > 1 ? '.two' : ''}`, { 'aria-hidden': 'true', ...(own ? { style: { color: own } } : {}) }, h('b', rank), own ? h('i.suit.plain', { style: { maskImage: `url("assets/suits/${face[0]}-form.png")`, webkitMaskImage: `url("assets/suits/${face[0]}-form.png")` } }) : suitIcon(face[0])));
 }
 

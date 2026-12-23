@@ -279,6 +279,8 @@ export default (kit) => ({
 - `sheet`: `{ "image": "karten.png", "columns": 13, "order": ["C2", …, "X2"] }`, one image with all cards, no gaps, row by row; or `faces`: `{ "CA": "ace-of-clubs.png", … }`
 - `pixelated: true`: enlarge without smoothing
 - `large: true`: the corner values are already printed large; otherwise solitaire boards add their own larger corner value on small cards
+- `corner: { "rank": [2, 3.6, 22.6, 21.6], "suit": [4.4, 27, 18, 12.8] }`: where rank and suit are printed in the top left corner, as x, y, width and height in percent of the card. Tight columns then show exactly these signs, enlarged and side by side, instead of adding their own
+- if you have one set with B D K and the same with J Q K, call them `name` and `name-int`. The app switches between them with the language
 - `colors: { "C": "#1f7a46", … }`: colour of those corner values if your set does not use red and black
 - `names` (optional): other suit or rank names, e.g. for German decks
 - `letters` (optional): letters in the corners of the images, `{ "J": "J", "Q": "Q", "K": "K" }`

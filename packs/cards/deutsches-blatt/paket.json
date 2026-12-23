@@ -7,6 +7,11 @@
     "de": "Deutsches Blatt",
     "en": "German deck"
   },
+  "letters": {
+    "J": "U",
+    "Q": "O",
+    "K": "K"
+  },
   "names": {
     "C": {
       "de": "Eichel",
@@ -40,7 +45,6 @@
     "h": 84
   },
   "pixelated": true,
-  "letters": { "J": "U", "Q": "O", "K": "K" },
   "back": "back.png",
   "sheet": {
     "image": "karten.png",

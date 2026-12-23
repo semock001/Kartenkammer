@@ -6083,6 +6083,11 @@
     "de": "Deutsches Blatt",
     "en": "German deck"
    },
+   "letters": {
+    "J": "U",
+    "Q": "O",
+    "K": "K"
+   },
    "names": {
     "C": {
      "de": "Eichel",
@@ -6116,15 +6121,210 @@
     "h": 84
    },
    "pixelated": true,
-   "letters": {
-    "J": "U",
-    "Q": "O",
-    "K": "K"
-   },
    "back": "back.png",
    "sheet": {
     "image": "karten.png",
     "columns": 13,
+    "order": [
+     "C2",
+     "C3",
+     "C4",
+     "C5",
+     "C6",
+     "C7",
+     "C8",
+     "C9",
+     "CT",
+     "CJ",
+     "CQ",
+     "CK",
+     "CA",
+     "S2",
+     "S3",
+     "S4",
+     "S5",
+     "S6",
+     "S7",
+     "S8",
+     "S9",
+     "ST",
+     "SJ",
+     "SQ",
+     "SK",
+     "SA",
+     "H2",
+     "H3",
+     "H4",
+     "H5",
+     "H6",
+     "H7",
+     "H8",
+     "H9",
+     "HT",
+     "HJ",
+     "HQ",
+     "HK",
+     "HA",
+     "D2",
+     "D3",
+     "D4",
+     "D5",
+     "D6",
+     "D7",
+     "D8",
+     "D9",
+     "DT",
+     "DJ",
+     "DQ",
+     "DK",
+     "DA",
+     "X1",
+     "X2"
+    ]
+   }
+  }
+ },
+ {
+  "path": "packs/cards/glatt/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "cards",
+   "id": "glatt",
+   "version": "1.0.0",
+   "name": {
+    "de": "Glattes Blatt (B D K)",
+    "en": "Smooth deck (B D K)"
+   },
+   "language": "de",
+   "author": "semock001",
+   "license": "CC0-1.0",
+   "size": {
+    "w": 240,
+    "h": 336
+   },
+   "letters": {
+    "J": "B",
+    "Q": "D",
+    "K": "K"
+   },
+   "corner": {
+    "rank": [
+     2,
+     3.6,
+     22.6,
+     21.6
+    ],
+    "suit": [
+     4.4,
+     27,
+     18,
+     12.8
+    ]
+   },
+   "back": "back.png",
+   "sheet": {
+    "image": "karten.png",
+    "columns": 9,
+    "order": [
+     "C2",
+     "C3",
+     "C4",
+     "C5",
+     "C6",
+     "C7",
+     "C8",
+     "C9",
+     "CT",
+     "CJ",
+     "CQ",
+     "CK",
+     "CA",
+     "S2",
+     "S3",
+     "S4",
+     "S5",
+     "S6",
+     "S7",
+     "S8",
+     "S9",
+     "ST",
+     "SJ",
+     "SQ",
+     "SK",
+     "SA",
+     "H2",
+     "H3",
+     "H4",
+     "H5",
+     "H6",
+     "H7",
+     "H8",
+     "H9",
+     "HT",
+     "HJ",
+     "HQ",
+     "HK",
+     "HA",
+     "D2",
+     "D3",
+     "D4",
+     "D5",
+     "D6",
+     "D7",
+     "D8",
+     "D9",
+     "DT",
+     "DJ",
+     "DQ",
+     "DK",
+     "DA",
+     "X1",
+     "X2"
+    ]
+   }
+  }
+ },
+ {
+  "path": "packs/cards/glatt-int/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "cards",
+   "id": "glatt-int",
+   "version": "1.0.0",
+   "name": {
+    "de": "Glattes Blatt international (J Q K)",
+    "en": "Smooth deck (J Q K)"
+   },
+   "language": "en",
+   "author": "semock001",
+   "license": "CC0-1.0",
+   "size": {
+    "w": 240,
+    "h": 336
+   },
+   "letters": {
+    "J": "J",
+    "Q": "Q",
+    "K": "K"
+   },
+   "corner": {
+    "rank": [
+     2,
+     3.6,
+     22.6,
+     21.6
+    ],
+    "suit": [
+     4.4,
+     27,
+     18,
+     12.8
+    ]
+   },
+   "back": "back.png",
+   "sheet": {
+    "image": "karten.png",
+    "columns": 9,
     "order": [
      "C2",
      "C3",
@@ -6192,16 +6392,10 @@
    "id": "grossdruck",
    "version": "1.0.0",
    "name": {
-    "de": "Großdruck, vier Farben",
-    "en": "Large print, four colours"
+    "de": "Großdruck, vier Farben (B D K)",
+    "en": "Large print, four colours (B D K)"
    },
-   "author": "semock001",
-   "license": "CC0-1.0",
-   "size": {
-    "w": 60,
-    "h": 84
-   },
-   "pixelated": true,
+   "language": "de",
    "large": true,
    "colors": {
     "C": "#1f7a46",
@@ -6214,6 +6408,107 @@
     "Q": "D",
     "K": "K"
    },
+   "author": "semock001",
+   "license": "CC0-1.0",
+   "size": {
+    "w": 60,
+    "h": 84
+   },
+   "pixelated": true,
+   "back": "back.png",
+   "sheet": {
+    "image": "karten.png",
+    "columns": 13,
+    "order": [
+     "C2",
+     "C3",
+     "C4",
+     "C5",
+     "C6",
+     "C7",
+     "C8",
+     "C9",
+     "CT",
+     "CJ",
+     "CQ",
+     "CK",
+     "CA",
+     "S2",
+     "S3",
+     "S4",
+     "S5",
+     "S6",
+     "S7",
+     "S8",
+     "S9",
+     "ST",
+     "SJ",
+     "SQ",
+     "SK",
+     "SA",
+     "H2",
+     "H3",
+     "H4",
+     "H5",
+     "H6",
+     "H7",
+     "H8",
+     "H9",
+     "HT",
+     "HJ",
+     "HQ",
+     "HK",
+     "HA",
+     "D2",
+     "D3",
+     "D4",
+     "D5",
+     "D6",
+     "D7",
+     "D8",
+     "D9",
+     "DT",
+     "DJ",
+     "DQ",
+     "DK",
+     "DA",
+     "X1",
+     "X2"
+    ]
+   }
+  }
+ },
+ {
+  "path": "packs/cards/grossdruck-int/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "cards",
+   "id": "grossdruck-int",
+   "version": "1.0.0",
+   "name": {
+    "de": "Großdruck international (J Q K)",
+    "en": "Large print, four colours (J Q K)"
+   },
+   "language": "en",
+   "large": true,
+   "colors": {
+    "C": "#1f7a46",
+    "S": "#24203c",
+    "H": "#d0302f",
+    "D": "#1f69c4"
+   },
+   "letters": {
+    "J": "J",
+    "Q": "Q",
+    "K": "K"
+   },
+   "author": "semock001",
+   "license": "CC0-1.0",
+   "size": {
+    "w": 60,
+    "h": 84
+   },
+   "pixelated": true,
    "back": "back.png",
    "sheet": {
     "image": "karten.png",
@@ -6289,6 +6584,11 @@
     "en": "Chamber deck (B D K)"
    },
    "language": "de",
+   "letters": {
+    "J": "B",
+    "Q": "D",
+    "K": "K"
+   },
    "author": "semock001",
    "license": "CC0-1.0",
    "size": {
@@ -6296,11 +6596,6 @@
     "h": 84
    },
    "pixelated": true,
-   "letters": {
-    "J": "B",
-    "Q": "D",
-    "K": "K"
-   },
    "back": "back.png",
    "sheet": {
     "image": "karten.png",
@@ -6376,6 +6671,11 @@
     "en": "Chamber deck (J Q K)"
    },
    "language": "en",
+   "letters": {
+    "J": "J",
+    "Q": "Q",
+    "K": "K"
+   },
    "author": "semock001",
    "license": "CC0-1.0",
    "size": {
@@ -6383,11 +6683,6 @@
     "h": 84
    },
    "pixelated": true,
-   "letters": {
-    "J": "J",
-    "Q": "Q",
-    "K": "K"
-   },
    "back": "back.png",
    "sheet": {
     "image": "karten.png",

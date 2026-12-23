@@ -8,6 +8,11 @@
     "en": "Chamber deck (B D K)"
   },
   "language": "de",
+  "letters": {
+    "J": "B",
+    "Q": "D",
+    "K": "K"
+  },
   "author": "semock001",
   "license": "CC0-1.0",
   "size": {
@@ -15,7 +20,6 @@
     "h": 84
   },
   "pixelated": true,
-  "letters": { "J": "B", "Q": "D", "K": "K" },
   "back": "back.png",
   "sheet": {
     "image": "karten.png",

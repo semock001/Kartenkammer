@@ -1,5 +1,5 @@
 /* Start der App. */
-import { settings, events, read } from './store.js';
+import { settings, events, read, textScale } from './store.js';
 import { tr } from './i18n.js';
 import { app } from './app.js';
 import { loadPacks } from './packs.js';
@@ -13,6 +13,7 @@ function apply() {
   document.documentElement.lang = settings.lang;
   document.documentElement.classList.toggle('no-crt', !settings.crt);
   document.documentElement.classList.toggle('calm', !settings.motion);
+  const z = textScale(); document.documentElement.style.setProperty('--zoom', String(z)); document.documentElement.classList.toggle('large-text', z > 1);
 }
 events.on('settings', apply); apply();
 initBackdrop(document.getElementById('backdrop'));

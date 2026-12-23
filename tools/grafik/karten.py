@@ -366,10 +366,11 @@ def write(folder, manifest, cards, bk, where='packs/cards'):
 
 if __name__ == '__main__':
     de = {'J': 'B', 'Q': 'D'}
-    s1 = write('kammerblatt', {'name': {'de': 'Kammerblatt (B D K)', 'en': 'Chamber deck (B D K)'}, 'language': 'de'}, french(de), back('kammer'))
-    write('kammerblatt-int', {'name': {'de': 'Kammerblatt international (J Q K)', 'en': 'Chamber deck (J Q K)'}, 'language': 'en'}, french({}), back('kammer'))
-    s3 = write('deutsches-blatt', {'name': {'de': 'Deutsches Blatt', 'en': 'German deck'}, 'names': {'C': {'de':'Eichel','en':'Acorns'}, 'S': {'de':'Grün','en':'Leaves'}, 'H': {'de':'Rot','en':'Hearts'}, 'D': {'de':'Schellen','en':'Bells'}, 'J': {'de':'Unter','en':'Unter'}, 'Q': {'de':'Ober','en':'Ober'}}}, german(), back('deutsch'))
-    s4 = write('grossdruck', {'name': {'de': 'Großdruck, vier Farben', 'en': 'Large print, four colours'}}, french(de, True, COL4), back('gross'))
+    s1 = write('kammerblatt', {'name': {'de': 'Kammerblatt (B D K)', 'en': 'Chamber deck (B D K)'}, 'language': 'de', 'letters': {'J': 'B', 'Q': 'D', 'K': 'K'}}, french(de), back('kammer'))
+    write('kammerblatt-int', {'name': {'de': 'Kammerblatt international (J Q K)', 'en': 'Chamber deck (J Q K)'}, 'language': 'en', 'letters': {'J': 'J', 'Q': 'Q', 'K': 'K'}}, french({}), back('kammer'))
+    s3 = write('deutsches-blatt', {'name': {'de': 'Deutsches Blatt', 'en': 'German deck'}, 'letters': {'J': 'U', 'Q': 'O', 'K': 'K'}, 'names': {'C': {'de':'Eichel','en':'Acorns'}, 'S': {'de':'Grün','en':'Leaves'}, 'H': {'de':'Rot','en':'Hearts'}, 'D': {'de':'Schellen','en':'Bells'}, 'J': {'de':'Unter','en':'Unter'}, 'Q': {'de':'Ober','en':'Ober'}}}, german(), back('deutsch'))
+    s4 = write('grossdruck', {'name': {'de': 'Großdruck, vier Farben (B D K)', 'en': 'Large print, four colours (B D K)'}, 'language': 'de', 'large': True, 'colors': {'C': '#1f7a46', 'S': '#24203c', 'H': '#d0302f', 'D': '#1f69c4'}, 'letters': {'J': 'B', 'Q': 'D', 'K': 'K'}}, french(de, True, COL4), back('gross'))
+    write('grossdruck-int', {'name': {'de': 'Großdruck international (J Q K)', 'en': 'Large print, four colours (J Q K)'}, 'language': 'en', 'large': True, 'colors': {'C': '#1f7a46', 'S': '#24203c', 'H': '#d0302f', 'D': '#1f69c4'}, 'letters': {'J': 'J', 'Q': 'Q', 'K': 'K'}}, french({}, True, COL4), back('gross'))
     NIGHT = {'C': ('#7fd6b0','#c5f5de','#3f9a78'), 'S': ('#c9c2f0','#ffffff','#8a80c0'), 'H': ('#ff7f6e','#ffc0b0','#c04a44'), 'D': ('#ffc45c','#ffe9b0','#c4852c')}
     write('kartenset-schlicht', {'name': {'de': 'Nachtblatt', 'en': 'Night deck'}}, french(de, colors=NIGHT, paper='#2a2140', shade='#1c1530', panel='#3d3159'), back('gross'), 'examples')
     prev = Image.new('RGBA', (780, 420*2+84), hexc('#17564c')); prev.alpha_composite(s1, (0, 0)); prev.alpha_composite(s3.crop((0,0,780,336)), (0, 420)); prev.alpha_composite(s4.crop((0,0,780,84)), (0, 756)); 

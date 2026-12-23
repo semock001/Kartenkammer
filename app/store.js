@@ -18,8 +18,11 @@ const region = (typeof navigator !== 'undefined' && /-([A-Z]{2})$/.exec(navigato
 const defaults = {
   lang, name: '', avatar: ['fuchs', 'eule', 'baer', 'frosch', 'hase', 'rabe', 'igel', 'drache'][Math.floor(Math.random() * 8)], country: region,
   sound: 0.6, crt: true, motion: true, pace: 1, help: 'aktiv', tap: touch ? 'two' : 'one',
-  cards: '', coins: 'messingtaler', hints: true, server: '', online: false, table: 'filz', back: '', shelf: 'live',
+  text: 0, cards: '', coins: 'messingtaler', hints: true, server: '', online: false, table: 'filz', back: '', shelf: 'live',
 };
+/** Schriftgröße in drei Stufen: Faktor für alle Texte. Große Überschriften wachsen halb so viel. */
+export const TEXT_SIZES = [1, 1.15, 1.3];
+export const textScale = () => TEXT_SIZES[settings.text] || 1;
 export const events = new Emitter();
 export const settings = { ...defaults, ...read('settings', {}) };
 write('settings', settings);   // Startbild und Sprache festhalten

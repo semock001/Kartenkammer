@@ -28,7 +28,7 @@ Die erste Version soll Leuten gefallen, die das Projekt nicht kennen. Deshalb gi
 4. **Man versteht, was los ist.** Der Tisch sagt, wer dran ist, was erlaubt ist und warum eine Runde so ausging.
 5. **Gegner wirken lebendig.** Sie haben Namen, Gesichter und Sprüche und brauchen einen Moment zum Nachdenken.
 6. **Handy zuerst mitgedacht.** Alles ist mit einem Daumen bedienbar und in jeder Größe lesbar.
-7. **Zugänglich.** Tastaturbedienung, großes Kartenset, abschaltbare Effekte und Töne.
+7. **Zugänglich.** Tastaturbedienung, Schrift in drei Größen, ein glattes und ein großes Kartenset, abschaltbare Effekte und Töne.
 8. **Zwei Sprachen.** Deutsch und Englisch.
 
 Vor jeder Veröffentlichung spielen wir typische Wege durch, jeweils am großen Bildschirm und am Handy: erster Besuch ohne Vorwissen, Partie unterbrechen und fortsetzen, Runde mit Freunden eröffnen, mitten im Spiel die Verbindung verlieren, ein Paket importieren. Was dabei hakt, wird behoben, dann beginnt der Durchgang von vorn.
@@ -172,6 +172,7 @@ Häkchen bedeuten: im Projekt vorhanden und beim Schreiben dieses Dokuments nach
 - [x] Tutorials: geführte Lernpartien im Paketformat, für jedes spielbare Spiel
 - [x] Tagesaufgabe: jeden Tag eine Patience und eine Partie, für alle mit denselben Karten, ohne Server
 - [x] Erfolge mit Siegeln, dazu Regalstücke, Tischtücher, Kartenrücken und Avatare zum Freischalten
+- [x] Gut lesbar: Schriftgröße einstellbar, glattes Kartenset und Großdruck, beides beim ersten Besuch direkt auf der Startseite
 - [ ] Am selben Ort spielen, auch per Bluetooth: Entwurf in [LOKAL.md](LOKAL.md)
 - [x] Schafkopf
 - [x] Blackjack
