@@ -1,4 +1,4 @@
-In poker the best hand does not always win. Sometimes it is enough that everyone else believes in it. You only play with toy coins that have no value.
+In poker the best hand does not always win. Sometimes it is enough that everyone believes in it. You only play with toy coins that have no value.
 
 ## Goal
 
@@ -36,7 +36,7 @@ With the same combination, the higher cards decide. If everything is equal, the 
 
 ## All-in
 
-You may always bet everything you have. If others have more, they play on for a **side pot**. From each player you can only win as much as you have put in yourself. Coins that nobody matches come back.
+You may always bet everything you have. If others have more, they play on for a **side pot**. From each player you can win only what you have put in yourself. Coins that nobody matches come back.
 
 ## The end
 
@@ -44,15 +44,15 @@ A game lasts 40 hands, or until someone has all the coins. The blinds go up ever
 
 ## Controls
 
-Use the slider to choose the amount. “½ pot” and “Pot” jump straight there. The number in the middle is the whole pot, including this round's bets. After folding you can fast forward. “D” marks the dealer.
+Use the slider to choose the amount. “½ pot” and “Pot” jump straight there. “Max” is the most that anyone can still call. The number in the middle is the whole pot, including this round's bets. After folding you can fast forward. “D” marks the dealer.
 
 ## Tips for beginners
 
 - Fold often. Good players see only one flop in three or four.
 - Acting after the others means knowing more. To the dealer's left, only strong hands pay off.
-- Compare the price with the pot: if calling costs 10 and there are 40 in the pot, you need to win one time in five.
+- Compare price and pot: if calling costs 10 for a pot of 40, you need to win one time in five.
 - With a good hand, bet yourself instead of just calling.
-- Bluff rarely, and only against people who do fold.
+- Bluff rarely, only against people who fold.
 
 ## House rules
 

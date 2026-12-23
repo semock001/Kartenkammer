@@ -44,7 +44,7 @@ Eine Partie dauert 40 Blätter oder bis einer alles hat. Alle zehn Blätter stei
 
 ## Bedienung
 
-Mit dem Schieber wählst du die Höhe, „½ Topf“ und „Topf“ springen direkt dorthin. Die Zahl in der Mitte ist alles, was im Topf liegt, auch die Einsätze dieser Runde. Bist du ausgestiegen, kannst du vorspulen. „D“ am Schild heißt Dealer, das ist der Geber.
+Mit dem Schieber wählst du die Höhe, „½ Topf“ und „Topf“ springen direkt dorthin. „Max“ ist das Höchste, was noch jemand mitgehen kann. Die Zahl in der Mitte ist alles, was im Topf liegt, auch die Einsätze dieser Runde. Bist du ausgestiegen, kannst du vorspulen. „D“ am Schild heißt Dealer, das ist der Geber.
 
 ## Tipps für Einsteiger
 

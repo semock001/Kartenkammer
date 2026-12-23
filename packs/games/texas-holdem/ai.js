@@ -17,7 +17,7 @@ export default (kit, tune) => {
     trials: 1500,                     // Stichproben je Entscheidung
     runs: 36,                         // Fortsetzungen, um ein Blatt auf dem Flop einzuschätzen
     base: 0.15, slope: 0.7, soft: 0.07,  // ab welcher Stärke geht jemand bei welchem Preis noch mit
-    most: 2.2,                        // höher als so viele Töpfe setzt sie nicht, außer es ist ohnehin fast alles
+    most: 1.1,                        // höher als so viele Töpfe setzt sie nicht. Mehr bringt gemessen nichts, und als Tipp wäre es kein guter Rat
     push: 0.06, seat: 0.01,           // was starke Blätter in späteren Runden dazugewinnen, was der letzte Platz wert ist
     heat: 0.025,                      // wie oft sie auch den zweitbesten Zug nimmt, in Topfgrößen
     ip: 0.03, oop: 0.06,              // so viel mehr als die Topfchance muss es vor dem Flop sein
@@ -177,6 +177,8 @@ export default (kit, tune) => {
     return look.raises.reduce((a, b) => (Math.abs(b.to - to) < Math.abs(a.to - to) ? b : a)).id;
   }
   const raisesSoFar = (state) => state.log.filter((e) => e.r === 0 && e.a === 'rauf').length;
+  /** Erhöht der letzte Angreifer ständig? 0 heißt unauffällig, 1 heißt bei jedem Blatt. Nach ein paar Blättern merkt das jeder. */
+  function pushy({ state }) { const b = state.last === null ? null : state.book[state.last]; return b && b.n > 5 ? clamp(0, (b.lifts / b.n - 0.35) / 0.65, 1) : 0; }
 
   /* ---------------------------------------------------------------- */
   /* Stufe 1: geht gern mit                                             */
@@ -187,7 +189,7 @@ export default (kit, tune) => {
       if (q > 0.95 && mood < 0.6 && raisesSoFar(state) < 2) return raiseTo(look, state.level + unit * (1 + dice.int(3)));
       if (!owed) return 'schieben';
       const dear = owed / Math.max(1, state.coins[look.seat]);
-      return q > 0.3 + 1.5 * dear - 0.15 * mood ? 'mit' : 'raus';
+      return q > Math.min(0.95 - 0.05 * mood - 0.2 * pushy(look), 0.3 + 1.5 * dear - 0.15 * mood) ? 'mit' : 'raus';   // Spitzenblätter wirft auch sie nie weg
     }
     if (!owed) {
       if (q > 0.85 ? mood < 0.6 : mood < 0.08) return raiseTo(look, state.level + pot * (0.25 + 0.35 * dice()));
@@ -195,7 +197,7 @@ export default (kit, tune) => {
     }
     const share = owed / (pot + owed);
     if (q > 0.96 && mood < 0.35) return raiseTo(look, state.level + owed + pot * 0.5);
-    return q > 0.2 + 0.8 * share + 0.55 * (owed / state.coins[look.seat]) - 0.25 * mood ? 'mit' : 'raus';   // je größer der Teil vom eigenen Rest, desto vorsichtiger
+    return q > Math.min(0.94, 0.2 + 0.8 * share + 0.55 * (owed / state.coins[look.seat]) - 0.25 * mood) ? 'mit' : 'raus';   // je größer der Teil vom eigenen Rest, desto vorsichtiger
   }
 
   /* ---------------------------------------------------------------- */
@@ -205,16 +207,18 @@ export default (kit, tune) => {
     const { state, dice, owed, pot, unit, foes } = look; const mood = dice();
     if (!state.street) {
       const q = PRE[look.hand]; const raised = raisesSoFar(state); const dear = owed / Math.max(1, state.coins[look.seat] + state.bet[look.seat]);
-      if (look.depth < 10 * unit) return q > (raised ? 0.82 : 0.72) ? raiseTo(look, look.depth) : owed ? 'raus' : 'schieben';
+      const nerve = 0.3 * pushy(look);
+      if (look.depth < 10 * unit) return q > (raised ? 0.82 - nerve : 0.72) ? raiseTo(look, look.depth) : owed ? 'raus' : 'schieben';
       if (!raised) return q > (foes.length < 3 ? 0.72 : 0.86) ? raiseTo(look, unit * 3) : !owed ? 'schieben' : q > (foes.length < 3 ? 0.35 : 0.58) ? 'mit' : 'raus';
       if (q > 0.965 && raised < 3) return raiseTo(look, state.level * 3);
-      return q > 0.76 + 0.5 * dear - 0.05 * mood + (raised > 1 ? 0.1 : 0) ? 'mit' : 'raus';
+      return q > Math.min(0.92, 0.76 + 0.5 * dear - 0.05 * mood + (raised > 1 ? 0.1 : 0)) - nerve ? 'mit' : 'raus';
     }
     const any = foes.map((s) => ({ seat: s, w: flat(), all: N }));   // irgendein Blatt für jeden
     const eq = equity(simulate(rate, look.hand, look.board, any, 400, dice)); const fair = 1 / (foes.length + 1);
     if (!owed) {
       if (eq > fair + 0.16 * (2 - fair) / 1.5 && mood < 0.85) return raiseTo(look, pot * (0.45 + 0.3 * dice()));
-      return mood < 0.06 && state.street < 3 ? raiseTo(look, pot * 0.5) : 'schieben';
+      // Bluff: am River nur mit Blättern, die beim Aufdecken ohnehin verlieren, und in derselben Höhe wie mit guten
+      return mood < (state.street < 3 ? 0.06 : eq < fair * 0.6 ? 0.2 : 0) ? raiseTo(look, pot * (0.45 + 0.3 * dice())) : 'schieben';
     }
     const need = owed / (pot + owed);
     if (eq > 0.86 && mood < 0.7) return raiseTo(look, state.level + (pot + owed) * 0.7);

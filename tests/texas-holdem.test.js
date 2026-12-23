@@ -121,6 +121,7 @@ test('Blinds steigen nach Plan, ohne feste Blattzahl spätestens ab Blatt 31', (
   const blinds = (options, upto) => { const t = newTable(2, options); const seen = []; for (let n = 1; n <= upto; n++) { seen.push(t.state.big); t.state.coins.fill(300); run(t, 'raus'); next(t); } return seen; };
   const ten = blinds({ steigen: 10 }, 21); assert.deepEqual([ten[0], ten[9], ten[10], ten[19], ten[20]], [2, 2, 4, 4, 6]);
   assert.deepEqual([...new Set(blinds({ steigen: 0 }, 39))], [2]); const forced = blinds({ steigen: 0, blaetter: 0 }, 41); assert.deepEqual([forced[29], forced[30], forced[40]], [2, 4, 6]);
+  const t = newTable(2, { steigen: 5 }); for (let n = 1; n < 5; n++) { run(t, 'raus'); next(t); } run(t, 'raus'); flow(t); const said = t.act(t.turns()[0], 'weiter').find((e) => /Blinds jetzt/.test(e.text?.de)); assert.equal(said.type, 'bonus', 'eine Sprechblase am eigenen Platz zeigt der Tisch nicht');
 });
 
 /* ------------------------------------------------------------------ */
@@ -157,6 +158,11 @@ test('Schieber: höchstens 40 Stufen, aufsteigend, mit Anfang und Marken', () =>
   assert.ok(seen > 2000 && most <= 40, `${most} Stufen`);
 });
 
+test('Schieber: runde Beträge sind dabei, und mit wenigen Münzen fängt er unten an', () => {
+  const t = newTable(3); const list = raises(t, 0); for (const n of [20, 25, 50, 100, 150]) assert.ok(list.includes(n), String(n)); assert.ok(!list.includes(24) && !list.includes(26));
+  const u = rig(newTable(2), ['SA SK', 'C7 D2'], 'H3 H8 D9', [30, 200]); run(u, 'rauf:14 mit'); flow(u); run(u, 'schieben'); const steps = u.legal(0).filter((a) => a.scale); assert.equal(steps.at(-1).value, 16); assert.equal(steps.find((a) => a.start).value, Math.min(...steps.map((a) => a.value)));
+});
+
 /* ------------------------------------------------------------------ */
 /* Töpfe                                                                */
 /* ------------------------------------------------------------------ */
@@ -177,7 +183,8 @@ test('Geteilter Topf: Restmünzen gehen einzeln an die Ersten links vom Geber', 
 });
 
 test('Steigen alle aus, gewinnt der Letzte, ohne zu zeigen, und bekommt den Rest seines Einsatzes zurück', () => {
-  const t = rig(newTable(3), ['C7 D2', 'S9 S8', 'HA DK']); run(t, 'rauf:20 raus raus'); assert.equal(t.state.phase, 'still'); assert.deepEqual(t.turns(), [0]); assert.deepEqual(t.state.coins, [203, 199, 198]); assert.ok(t.view(1).zones.find((z) => z.id === 'hand0').cards.every((c) => c.face === null));
+  const t = rig(newTable(3), ['C7 D2', 'S9 S8', 'HA DK']); const said = []; run(t, 'rauf:20 raus'); said.push(...t.act(2, 'raus')); assert.equal(said.find((e) => e.type === 'bonus').text.de, '+5, 18 zurück');
+  assert.equal(t.state.phase, 'ruhe'); assert.equal(t.view(0).prompt.de, 'Alle anderen sind raus. Du gewinnst 5, 18 kommen zurück.'); assert.equal(t.view(1).idle, false, 'das Ergebnis steht im normalen Tempo da'); flow(t); assert.equal(t.state.phase, 'still'); assert.deepEqual(t.turns(), [0]); assert.deepEqual(t.state.coins, [203, 199, 198]); assert.ok(t.view(1).zones.find((z) => z.id === 'hand0').cards.every((c) => c.face === null));
   assert.deepEqual(ids(t, 0), ['weiter', 'zeigen']); t.act(0, 'zeigen'); assert.ok(t.view(1).zones.find((z) => z.id === 'hand0').cards.every((c) => c.face)); assert.deepEqual(ids(t, 0), ['weiter']); t.act(0, 'weiter'); assert.equal(t.state.blatt, 2);
 });
 
@@ -185,6 +192,15 @@ test('Aufdecken: Der letzte Angreifer zeigt zuerst, sonst der Erste links vom Ge
   const t = rig(newTable(3), ['S9 S8', 'HA DK', 'C7 D2'], 'DA H4 C6 S3 CT'); run(t, 'mit mit schieben'); flow(t); run(t, 'schieben rauf:4 mit mit'); flow(t); run(t, 'schieben schieben schieben'); flow(t); run(t, 'schieben schieben rauf:6 mit mit'); assert.equal(t.state.phase, 'zeigen'); assert.deepEqual(t.state.queue, [0, 1, 2]);
   assert.equal(t.view(1).prompt.de, 'Aufdecken! {s0} zeigt zuerst.'); t.runAuto(); assert.equal(t.view(1).prompt.de, '{s0} deckt auf. Höchste Karte: Ass'); assert.equal(t.view(0).prompt.de, 'Du deckst auf. Höchste Karte: Ass'); flow(t, 'fertig'); assert.deepEqual(t.state.pots[0].winners, [1]);
   const u = rig(newTable(3), ['S9 S8', 'HA DK', 'C7 D2'], 'DA H4 C6 S3 CT'); run(u, 'mit mit schieben'); for (let k = 0; k < 3; k++) { flow(u); run(u, 'schieben schieben schieben'); } assert.deepEqual(u.state.queue, [1, 2, 0]);
+});
+
+test('Mehrere Töpfe: Nebentöpfe sind nummeriert, der Schlusssatz nennt die Summe, und die zählt auch als größter Topf', () => {
+  const t = rig(newTable(4), ['HQ DQ', 'C9 D9', 'SA SK', 'H7 D2'], 'SQ SJ ST D4 C3', [90, 150, 40, 200]);   // Sitz 2 hat wenig und das beste Blatt, Sitz 0 bekommt nichts vom Haupttopf
+  run(t, 'mit rauf:90 rauf:150 mit mit'); flow(t, 'zahlen'); assert.deepEqual(t.state.pots.map((p) => p.n), [160, 150, 120]); t.runAuto(); assert.equal(t.view(2).prompt.de, 'Haupttopf: Du gewinnst 160 mit einem Royal Flush!');
+  t.runAuto(); assert.equal(t.view(2).prompt.de, '1. Nebentopf: {s0} gewinnt 150 mit einem Drilling'); t.runAuto(); assert.equal(t.view(2).prompt.de, '2. Nebentopf: {s1} gewinnt 120 mit einem Paar'); flow(t);
+  assert.equal(t.view(2).prompt.de, 'Du bekommst 160, {s0} 150, {s1} 120'); assert.equal(t.view(3).prompt.de, 'Du bist pleite. {s2} bekommt 160, {s0} 150, {s1} 120'.replace('Du bist pleite. ', t.state.coins[3] ? '' : 'Du bist pleite. '));
+  assert.deepEqual([t.state.top.n, t.state.top.seats, t.state.top.v], [430, [2, 0, 1], null]);
+  const u = rig(newTable(3), ['SA SK', 'HQ DQ', 'C9 D9'], 'SQ SJ ST D4 C3', [200, 40, 90]); run(u, 'rauf:20 rauf:40 rauf:90 mit'); flow(u); assert.equal(u.view(0).prompt.de, 'Du bekommst 220 aus zwei Töpfen'); assert.equal(u.view(1).prompt.en, 'You are broke. {s0} gets 220 from two pots'); assert.equal(u.state.top.n, 220);
 });
 
 test('Was beim Aufdecken zählt, ist kräftig, der Rest blass, und an jedem Sitz steht die Kombination', () => {
@@ -213,6 +229,7 @@ test('Hausregel Ante: ein wenig von jedem, oder der Big Blind zahlt für alle', 
 
 test('Hausregel Straddle: der Dritte setzt blind das Doppelte und ist zuletzt dran', () => {
   const t = newTable(4, { straddle: true }); assert.deepEqual(t.state.bet, [0, 1, 2, 4]); assert.deepEqual(t.turns(), [0]); assert.equal(Math.min(...raises(t, 0)), 8); run(t, 'mit mit mit'); assert.deepEqual(t.turns(), [3]); assert.equal(ids(t, 3)[0], 'schieben');
+  assert.equal(newTable(4, { straddle: true }).view(0).seats[3].badges[0].text.de || newTable(4, { straddle: true }).view(0).seats[3].badges[0].text, 'Straddle'); assert.equal(newTable(6, { straddle: true }).view(0).seats[3].badges[0].text, 'STR');
   assert.deepEqual(newTable(2, { straddle: true }).state.bet, [1, 2], 'zu zweit gibt es ihn nicht');
 });
 
@@ -222,8 +239,8 @@ test('Hausregel Bomb Pot: alle zahlen, los geht es mit dem Flop', () => {
 });
 
 test('Hausregel Sieben-Zwei: Wer damit gewinnt, zeigt sie und bekommt von jedem einen Big Blind', () => {
-  const t = rig(newTable(4, { siebenzwei: true }), ['C7 D2', 'S9 S8', 'HA DK', 'H4 H5'], '', [200, 200, 200, 200]); run(t, 'raus rauf:6 raus raus'); assert.deepEqual(t.state.delta, [3 + 6, -3, -4, -2]); assert.ok(t.state.open[0]); assert.match(t.view(1).tip.de, /Sieben und Zwei/);
-  const u = rig(newTable(4), ['C7 D2', 'S9 S8', 'HA DK', 'H4 H5']); run(u, 'raus rauf:6 raus raus'); assert.equal(u.state.delta[0], 3); assert.ok(!u.state.open[0]);
+  const t = rig(newTable(4, { siebenzwei: true }), ['C7 D2', 'S9 S8', 'HA DK', 'H4 H5'], '', [200, 200, 200, 200]); run(t, 'raus rauf:6 raus raus'); flow(t); assert.deepEqual(t.state.delta, [3 + 6, -3, -4, -2]); assert.ok(t.state.open[0]); assert.match(t.view(1).tip.de, /Sieben und Zwei/);
+  const u = rig(newTable(4), ['C7 D2', 'S9 S8', 'HA DK', 'H4 H5']); run(u, 'raus rauf:6 raus raus'); flow(u); assert.equal(u.state.delta[0], 3); assert.ok(!u.state.open[0]);
 });
 
 test('Hausregel Blätter zeigen: Wer schon geschlagen ist, legt verdeckt weg', () => {
@@ -238,7 +255,7 @@ test('Hausregel Rest zeigen: Nach einem frühen Ende liegen die übrigen Karten 
 test('Hausregel Nachkaufen: einmal zurück ins Spiel, am Ende zählt es als Minus', () => {
   const t = rig(newTable(3, { nachkauf: 1 }), ['SA SK', 'C7 D2', 'HQ HJ'], 'SQ SJ ST D3 D4', [200, 200, 50]); t.state.start = 200; run(t, 'rauf:50 raus mit'); flow(t); assert.deepEqual(t.turns(), [0, 2], 'wer ausgestiegen war, muss nichts bestätigen');
   assert.deepEqual(ids(t, 2), ['kaufen', 'gehen']); assert.match(t.view(2).prompt.de, /nachkaufen/); t.act(2, 'kaufen'); t.act(0, 'weiter'); assert.equal(t.state.blatt, 2); assert.equal(t.state.in[2], true); assert.equal(t.state.bought[2], 1);
-  const u = rig(newTable(2, { nachkauf: 1 }), ['SA SK', 'HQ HJ'], 'SQ SJ ST D3 D4'); run(u, 'rauf:200 mit'); flow(u); u.act(1, 'gehen'); u.act(0, 'weiter'); assert.ok(u.over); assert.deepEqual(u.result.points, [200, -200]); assert.equal(u.result.title.de, '{s0} hat alle Münzen');
+  const u = rig(newTable(2, { nachkauf: 1 }), ['SA SK', 'HQ HJ'], 'SQ SJ ST D3 D4'); run(u, 'rauf:200 mit'); flow(u); u.act(1, 'gehen'); u.act(0, 'weiter'); assert.ok(u.over); assert.deepEqual(u.result.points, [200, -200]); assert.equal(u.result.title.de, 'Alle Münzen: {s0}');
 });
 
 /* ------------------------------------------------------------------ */
@@ -251,15 +268,26 @@ test('Die Partie endet nach der eingestellten Zahl Blätter. Punkte sind Münzen
 
 test('Wer ausgestiegen oder pleite ist, kann vorspulen', () => {
   const t = newTable(4); assert.equal(t.view(3).idle, false); run(t, 'raus'); assert.equal(t.view(3).idle, true); assert.equal(t.view(0).idle, false); run(t, 'mit mit schieben'); assert.equal(t.view(3).idle, true);
-  const u = rig(newTable(3), ['SA SK', 'C7 D2', 'HQ HJ'], 'SQ SJ ST D3 D4', [200, 200, 50]); run(u, 'rauf:50 raus mit'); flow(u); assert.equal(u.view(2).idle, true); next(u); assert.equal(u.view(2).idle, true); assert.deepEqual(u.view(2).seats[2].badges[0].text.de, 'pleite');
+  const u = rig(newTable(3), ['SA SK', 'C7 D2', 'HQ HJ'], 'SQ SJ ST D3 D4', [200, 200, 50]); run(u, 'rauf:50 raus mit'); flow(u);
+  assert.equal(u.view(2).idle, false, 'erst einmal anhalten'); assert.deepEqual(u.turns(), [0, 2]); assert.deepEqual(u.legal(2).map((a) => a.label.de), ['Zuschauen']); assert.equal(u.view(2).prompt.de, 'Du bist pleite. {s0} bekommt 101'); u.act(0, 'weiter'); assert.equal(u.state.blatt, 1, 'ohne Bestätigung geht es nicht weiter');
+  u.act(2, 'weiter'); assert.equal(u.state.blatt, 2); assert.equal(u.view(2).idle, 'over'); assert.deepEqual(u.view(2).seats[2].badges[0].text.de, 'pleite');
+  const w = rig(newTable(2), ['SA SK', 'HQ HJ'], 'SQ SJ ST D3 D4'); run(w, 'rauf:200 mit'); flow(w); assert.deepEqual(w.legal(1).map((a) => a.label.de), ['Weiter'], 'nach dem letzten Blatt gibt es nichts mehr zuzuschauen');
 });
 
 test('Einsteigerhilfe zählt richtig: Karten, die helfen, Preis und Topf', () => {
-  const t = rig(newTable(3), ['S9 S7', 'HK DT', 'H5 D5'], 'SK S4 D2 HJ C3'); run(t, 'mit mit schieben'); flow(t); run(t, 'rauf:2 raus'); assert.equal(t.view(0).tip.de, '9 von 47 Karten helfen dir noch, zum Flush. 2 für einen Topf von 8: Das lohnt sich, wenn du jedes fünfte Mal gewinnst.');
-  assert.equal(t.view(0).facts[0].value.de, 'Höchste Karte: König'); assert.match(t.view(0).prompt.de, /\{s1\} setzt\. Mitgehen kostet 2\./); assert.equal(t.view(1).tip, null, 'nur wer dran ist, bekommt einen Tipp');
-  const u = rig(newTable(2), ['SQ CJ', 'HK D6'], 'DT C9 H2 S4 C3'); run(u, 'mit schieben'); flow(u); run(u, 'schieben'); assert.match(u.view(0).tip.de, /^14 von 47 Karten helfen dir noch, am besten zur Straße\./, 'acht für die Straße, sechs für ein hohes Paar');
+  const t = rig(newTable(3), ['S9 S7', 'HK DT', 'H5 D5'], 'SK S4 D2 HJ C3'); run(t, 'mit mit schieben'); flow(t); run(t, 'rauf:2 raus'); assert.equal(t.view(0).tip.de, '9 von 47 Karten (19 %) bringen dir noch einen Flush. 2 für einen Topf von 8: Das lohnt sich ab 20 % Gewinnchance.');
+  assert.equal(t.view(0).facts[0].value.de, 'noch nichts, König hoch'); assert.match(t.view(0).prompt.de, /\{s1\} setzt\. Mitgehen kostet 2\./); assert.equal(t.view(1).tip, null, 'nur wer dran ist, bekommt einen Tipp');
+  const u = rig(newTable(2), ['SQ CJ', 'HK D6'], 'DT C9 H2 S4 C3'); run(u, 'mit schieben'); flow(u); run(u, 'schieben'); assert.match(u.view(0).tip.de, /^14 von 47 Karten \(30 %\) helfen dir noch, meist zur Straße\./, 'acht für die Straße, sechs für ein hohes Paar');
+  const five = rig(newTable(2), ['S9 H8', 'HK D6'], 'D9 C5 H2 S4 C3'); run(five, 'mit schieben'); flow(five); run(five, 'schieben'); assert.equal(game.view(five.state, 0).tip.de.includes('am besten'), false);
+  const dear = rig(newTable(2), ['C6 H6', 'HK DT'], 'DA C9 H2 S4 C3', [200, 200]); run(dear, 'mit schieben'); flow(dear); dear.state.dead = 85; run(dear, 'rauf:103'); assert.match(dear.view(0).tip.de, /103 für einen Topf von 192: Das lohnt sich ab 35 % Gewinnchance\./);
   const w = rig(newTable(2), ['SA CA', 'HK DT'], 'DA C9 H2 S4 C3'); run(w, 'mit schieben'); flow(w); run(w, 'schieben'); assert.match(w.view(0).tip.de, /Kaum ein Blatt schlägt dich gerade/);
   const x = rig(newTable(2), ['S8 C6', 'HK DT'], 'DQ CQ HQ S4 C3'); run(x, 'mit schieben'); flow(x); run(x, 'schieben'); assert.match(x.view(0).tip.de, /liegt offen auf dem Tisch/);
+});
+
+test('Einsteigerhilfe vor dem Flop kennt Spielerzahl, Preis und ob man noch erhöhen darf', () => {
+  const tip = (players, hands, moves, coins) => { const t = rig(newTable(players), hands, '', coins); run(t, moves); return t.view(t.turns()[0]).tip.de; };
+  assert.match(tip(2, ['SA D6', 'C7 D2'], ''), /^Zu zweit ist das ein guter Anfang/); assert.match(tip(5, ['', '', '', 'S8 D3', ''], ''), /schwacher Anfang/); assert.match(tip(5, ['', '', '', 'SA DA', ''], ''), /sehr starker Anfang\. Erhöhe/);
+  const shove = tip(2, ['H9 H8', 'SA DA'], 'rauf:200'); assert.match(shove, /Geh mit: Du gewinnst etwa \d\d % der Fälle, und 50 % reichen/); assert.ok(!/rhöhe/.test(shove)); assert.match(tip(3, ['H9 H8', 'S7 D2', 'SK DQ'], 'rauf:200'), /Steig lieber aus/);
 });
 
 test('All-in vor dem River: Die Blätter liegen offen, die Prozente stimmen', () => {
@@ -312,6 +340,23 @@ test('KI: starke Blätter werden nie weggeworfen, schwache nicht teuer bezahlt',
     const t = rig(newTable(2), ['SA CA', 'HK DK'], 'DA HA C9 D2 C3'); run(t, 'mit schieben'); flow(t); run(t, 'rauf:198'); assert.equal(think(t, 0, brain, level), 'mit', `Stufe ${level} mit Vierling`);
     const u = rig(newTable(2), ['H7 C2', 'HK DK'], 'DA SK S9 D5 C3'); run(u, 'mit schieben'); flow(u); run(u, 'rauf:198'); assert.equal(think(u, 0, brain, level), 'raus', `Stufe ${level} ohne alles`);
   }
+});
+
+test('KI: Kein Kopf wirft Spitzenblätter gegen ein All-in weg', () => {
+  for (const level of [1, 2, 3]) for (let seed = 1; seed <= 40; seed++) {
+    for (const own of ['SA DA', 'SK DK']) { const t = rig(newTable(5, {}, { seed }), ['', '', '', 'H9 H8', own]); run(t, 'rauf:200'); assert.equal(think(t, 4, brain, level), 'mit', `Stufe ${level}: ${own}`); }
+    for (const [own, board] of [['S8 D8', 'H8 CK D3'], ['HA H6', 'HK H9 H2']]) { const t = rig(newTable(2, {}, { seed }), [own, 'C7 C5'], board); run(t, 'mit schieben'); flow(t); run(t, 'rauf:198'); assert.equal(think(t, 0, brain, level), 'mit', `Stufe ${level}: ${own} auf ${board}`); }
+  }
+});
+
+test('KI: Stufe 2 blufft am River manchmal, Stufe 3 setzt nach dem Flop höchstens etwa einen Topf', () => {
+  const rng = makeRng(12); let weak = 0; let bets = 0; let most = 0;
+  for (let k = 0; k < 14; k++) play(newTable(4, {}, { seed: 500 + k }), (t, s) => {
+    const level = 2 + s % 2; const id = think(t, s, brain, level, rng); const z = t.state;
+    if (z.phase === 'setzen' && z.street && id.startsWith('rauf:')) { if (level === 3) most = Math.max(most, (Number(id.slice(5)) - z.level) / (kit.sum(z.put) + z.level - z.bet[s])); else if (z.street === 3 && !z.level) { bets += 1; if (value([...z.hands[s], ...z.board]) >>> 26 === 0) weak += 1; } }
+    return id;
+  });
+  assert.ok(most <= 1.2, `${most.toFixed(2)} Töpfe`); assert.ok(weak >= 2 && weak < bets / 2, `${weak} von ${bets} ohne alles`);
 });
 
 test('KI: Stufe 3 gewinnt deutlich gegen Stufe 1', () => {
