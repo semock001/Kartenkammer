@@ -2,7 +2,7 @@ Zwei Spieler, 32 Karten, und die Hälfte davon liegt offen. Du siehst, was dein 
 
 ## Ziel
 
-Hole in 16 Stichen mehr als die Hälfte der 120 Augen. Wer Trumpf angesagt hat, braucht 61.
+In 16 Stichen geht es um 120 Augen. Wer Trumpf angesagt hat, braucht **61**. Dem anderen reichen **60**.
 
 ## So läuft es
 

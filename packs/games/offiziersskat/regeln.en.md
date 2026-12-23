@@ -2,7 +2,7 @@ Two players, 32 cards, and half of them lie face up. You see what your opponent 
 
 ## Goal
 
-Win more than half of the 120 card points over 16 tricks. The player who chose trumps needs 61.
+There are 120 card points in 16 tricks. The player who chose trumps needs **61**. For the other player **60** are enough.
 
 ## How it goes
 

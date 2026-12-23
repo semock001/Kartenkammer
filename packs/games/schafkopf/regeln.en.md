@@ -8,7 +8,7 @@ There are 120 card points in the deck. The declaring side needs **61**, the oppo
 
 ## The deck
 
-32 cards, eight each. The German suits are acorns, leaves, hearts and bells. With other card pictures these are clubs, spades, hearts and diamonds. The Ober is the queen, the Unter is the jack.
+32 cards, eight each. The German suits are acorns, leaves, hearts and bells. In a French deck they are ♣, ♠, ♥ and ♦. There the Ober is marked Q and the Unter J.
 
 ## Trumps in a Rufspiel
 
