@@ -2,7 +2,7 @@ In den meisten Stichspielen willst du gewinnen. Bei Hearts gehst du den Stichen 
 
 ## Ziel
 
-Sammle möglichst wenige Strafpunkte. Jede Herz-Karte kostet **einen** Punkt, die Pik-Dame **13**. Zusammen sind das 26 je Runde.
+Sammle möglichst wenige Strafpunkte. Jede Herz-Karte kostet **einen** Punkt. Die Pik-Dame kostet **13**. Zusammen sind das 26 je Runde.
 
 ## Die Karten
 
@@ -25,11 +25,11 @@ Vor dem ersten Stich suchst du **drei Karten** aus und gibst sie weiter, alle gl
 Zwei Regeln bremsen den Anfang:
 
 - Im **ersten Stich** dürfen keine Strafpunkte fallen.
-- **Herz** darfst du erst ausspielen, wenn schon irgendwo ein Herz abgeworfen wurde. Hast du nur noch Herz, geht es trotzdem.
+- **Herz** darfst du erst ausspielen, wenn schon irgendwo eine Herz-Karte abgeworfen wurde. Hast du nur noch Herz, geht es trotzdem.
 
 ## Durchmarsch
 
-Holst du alle 26 Strafpunkte, bekommst du keinen einzigen und alle anderen bekommen 26. Fehlt dir am Ende auch nur ein Herz, zahlst du dagegen fast alles selbst.
+Holst du alle 26 Strafpunkte, bekommst du keinen einzigen und alle anderen bekommen 26. Fehlt dir am Ende auch nur eine Herz-Karte, zahlst du dagegen fast alles selbst.
 
 ## Schluss
 
@@ -45,7 +45,7 @@ Zum Weitergeben tippst du drei Karten an, dann auf „Karten weitergeben“. Neu
 - Werde eine Farbe früh ganz los. Dann kannst du dort abwerfen.
 - Hohe Karten spielst du am besten in den ersten Stichen. Da bedienen noch alle.
 - Niedrige Karten sind später Gold wert. Verbrauch sie nicht zu früh.
-- Holt einer auffällig viele Herzen, nimm ihm einen Stich mit Herz ab. Einer genügt.
+- Holt einer auffällig viele Herz-Karten, nimm ihm einen Stich mit Herz ab. Einer genügt.
 
 ## Hausregeln
 

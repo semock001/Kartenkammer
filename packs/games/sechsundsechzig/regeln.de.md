@@ -19,7 +19,7 @@ Jeder bekommt sechs Karten. Eine Karte liegt offen und bestimmt die Trumpffarbe.
 
 ## 20 und 40
 
-Hast du König und Dame einer Farbe, spiel eine davon aus. Das bringt **20** Augen, in der Trumpffarbe **40**. Die Augen zählen, sobald du einen Stich hast. Ist der Talon leer oder gedeckt, geht das nicht mehr. Nur wer deckt, darf noch mit einem Paar beginnen.
+Hast du König und Dame einer Farbe, spiel eine der beiden Karten aus. Das bringt **20** Augen, in der Trumpffarbe **40**. Die Augen zählen, sobald du einen Stich hast. Ist der Talon leer oder gedeckt, geht das nicht mehr. Nur wer deckt, darf noch mit einem Paar beginnen.
 
 ## Trumpf tauschen
 

@@ -8,7 +8,7 @@ Im Spiel sind 120 Augen. Die Spielerpartei braucht **61**, den Gegenspielern rei
 
 ## Das Blatt
 
-32 Karten, acht für jeden. Die Farben heißen Eichel, Gras, Herz und Schellen. Spielst du mit anderem Kartenbild, dann sind das Kreuz, Pik, Herz und Karo. Ober ist die Dame, Unter der Bube.
+32 Karten, acht für jeden. Die Farben heißen Eichel, Gras, Herz und Schellen. Ihnen entsprechen im französischen Blatt ♣, ♠, ♥ und ♦. Dort steht D für den Ober und B für den Unter.
 
 ## Trumpf im Rufspiel
 
