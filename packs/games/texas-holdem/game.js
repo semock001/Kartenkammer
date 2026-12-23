@@ -11,8 +11,9 @@
  *   auf     Keiner kann mehr setzen: Alle Blätter werden offen hingelegt, der Rest läuft durch (karte)
  *   zeigen  einer nach dem anderen deckt auf, der letzte Angreifer zuerst
  *   zahlen  Topf für Topf geht an das beste Blatt
- *   still   Alle anderen sind ausgestiegen. Der Gewinner darf sein Blatt zeigen
- *   fertig  alle bestätigen, wer pleite ist, darf vielleicht nachkaufen
+ *   ruhe    Alle anderen sind ausgestiegen, das Ergebnis steht da (danach still)
+ *   still   Der Gewinner darf sein Blatt zeigen
+ *   fertig  alle bestätigen, die bis zum Schluss dabei waren. Wer pleite ist, darf vielleicht nachkaufen
  *
  * Die wichtigsten Felder, alles je Sitz:
  *   coins   Münzen, die noch vor dem Sitz liegen      in      ist in diesem Blatt dabei
@@ -126,6 +127,8 @@ export default (kit) => {
   const shortOf = (v) => (kind(v) === STEEL && rest(v) & 4096 ? { de: 'Royal Flush', en: 'Royal flush' } : SHORT[kind(v)]);
   /** Dasselbe im Satz: „mit zwei Paaren“ */
   const withOf = (v) => ({ de: `mit ${['der höchsten Karte', 'einem Paar', 'zwei Paaren', 'einem Drilling', 'einer Straße', 'einem Flush', 'einem Full House', 'einem Vierling', rest(v) & 4096 ? 'einem Royal Flush' : 'einem Straight Flush'][kind(v)]}`, en: `with ${kind(v) ? kind(v) === STEEL && rest(v) & 4096 ? 'a royal flush' : A_KIND[kind(v)].en : 'the high card'}` });
+  /** Was oben steht, solange gespielt wird. Ohne Kombination heißt es ehrlich „noch nichts“. */
+  const haveOf = (v) => { if (kind(v) !== HIGH) return nameOf(v); const [top] = ranks(rest(v)); return { de: `noch nichts, ${ONE[top][0]} hoch`, en: `nothing yet, ${ONE[top][1]} high` }; };
   /** Zwei Karten vor dem Flop: „Ass und König in Herz“ */
   function startName(hand) {
     const [a, b] = hand.map(rank).sort((x, y) => ORDER.indexOf(y) - ORDER.indexOf(x));
@@ -133,7 +136,6 @@ export default (kit) => {
     const same = suit(hand[0]) === suit(hand[1]);
     return { de: `${ONE[a][0]} und ${ONE[b][0]}${same ? ` in ${kit.SUIT_NAMES[suit(hand[0])].de}` : ''}`, en: `${ONE[a][1][0].toUpperCase()}${ONE[a][1].slice(1)} and ${ONE[b][1]}${same ? ` of ${kit.SUIT_NAMES[suit(hand[0])].en.toLowerCase()}` : ''}` };
   }
-  const coinsText = (n) => ({ de: `${n} ${n === 1 ? 'Münze' : 'Münzen'}`, en: `${n} ${n === 1 ? 'coin' : 'coins'}` });
   const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '±0');
   const names = (seats, seat, lang) => { const list = seats.map((s) => (s === seat ? (lang === 'de' ? 'du' : 'you') : `{s${s}}`)); return list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} ${lang === 'de' ? 'und' : 'and'} ${list.at(-1)}`; };
 
@@ -143,6 +145,8 @@ export default (kit) => {
   const seatsOf = (state) => state.coins.map((_, i) => i);
   const live = (state) => seatsOf(state).filter((s) => state.in[s] && !state.folded[s]);
   const pot = (state) => sum(state.put) + state.dead;
+  /** Das Blatt ist entschieden. */
+  const isDone = (phase) => ['ruhe', 'still', 'fertig', 'ende'].includes(phase);
   /** Alle Sitze im Uhrzeigersinn, angefangen links von from, from selbst zuletzt. */
   const around = (state, from) => seatsOf(state).map((k) => (from + 1 + k) % state.coins.length);
   const next = (state, from, ok) => around(state, from).find(ok);
@@ -206,16 +210,17 @@ export default (kit) => {
   }
   /** Schöne Beträge: Je höher, desto runder. */
   const tidy = (n) => { const q = n < 20 ? 1 : n < 50 ? 2 : n < 120 ? 5 : n < 300 ? 10 : n < 1000 ? 25 : n < 3000 ? 50 : 100; return Math.round(n / q) * q; };
+  const ROUND = [20, 25, 50, 100, 150, 200, 250, 300, 400, 500, 1000, 2000];
   /** Die Stufen des Schiebers: unten eng, oben weit, dazu halber Topf, Topf und alles. */
   function ladder(state, seat) {
     const r = range(state, seat); if (!r) return [];
     const { min, max } = r; if (min >= max) return [{ to: max }];
     const whole = pot(state) + owes(state, seat); const clip = (n) => Math.max(min, Math.min(max, n));
     const half = clip(tidy(state.level + whole / 2)); const full = clip(state.limit === 'topf' ? state.level + whole : tidy(state.level + whole));
-    const grow = Math.max(1.07, (max / min) ** (1 / 30)); const steps = new Set([min, half, full, max]);
-    for (let n = min; n < max; n = Math.max(n + 1, n * grow)) steps.add(clip(tidy(n)));
+    const grow = Math.max(1.07, (max / min) ** (1 / 28)); const steps = new Set([min, half, full, max, ...ROUND.filter((n) => n > min && n < max)]);
+    for (let n = min; n < max; n = Math.max(n + 1, n * grow)) { const k = clip(tidy(n)); if (!ROUND.some((x) => x !== k && Math.abs(x - k) <= Math.max(1, x * 0.05))) steps.add(k); }   // lieber 25 als 24 und 26
     const start = clip(state.street === 0 && state.raises < 2 ? state.level * 3 : tidy(state.level + whole / 2));
-    const list = [...steps].sort((x, y) => x - y); const at = list.reduce((x, y) => (Math.abs(y - start) < Math.abs(x - start) ? y : x));
+    const list = [...steps].sort((x, y) => x - y); let at = list.reduce((x, y) => (Math.abs(y - start) < Math.abs(x - start) ? y : x)); if (at > max * 0.6) at = min;   // mit wenigen Münzen fängt der Schieber unten an, nicht bei fast allem
     return list.map((to) => ({ to, start: to === at, mark: to === max && !(state.limit === 'topf' && to === full) ? 'max' : to === full ? 'topf' : to === half ? 'half' : null }));
   }
 
@@ -267,7 +272,7 @@ export default (kit) => {
     const [top, second] = seatsOf(state).sort((a, b) => state.bet[b] - state.bet[a]);
     const n = state.bet[top] - state.bet[second]; if (n <= 0) return;
     state.bet[top] -= n; state.put[top] -= n; state.coins[top] += n;
-    if (live(state).length > 1) ctx.emit({ type: 'bonus', sound: 'take', seat: top, text: { de: `${n} zurück`, en: `${n} back` } });
+    if (live(state).length > 1) ctx.emit({ type: 'bonus', sound: 'take', seat: top, text: { de: `${n} zurück`, en: `${n} back` } }); else state.back = n;
   }
 
   /** Die nächsten offenen Karten. */
@@ -333,46 +338,42 @@ export default (kit) => {
     p.winners = around(state, state.dealer).filter((s) => seats.includes(s) && worth(state, s) === best);
     const share = Math.floor(p.n / p.winners.length); let odd = p.n - share * p.winners.length;
     for (const s of p.winners) {
-      const n = share + (odd > 0 ? 1 : 0); odd -= 1; state.coins[s] += n;
+      const n = share + (odd > 0 ? 1 : 0); odd -= 1; state.coins[s] += n; state.won[s] += n;
       ctx.emit({ type: 'bonus', seat: s, sound: state.at ? 'bonus' : 'big', text: `+${n}` });
     }
-    record(state, p.n, p.winners, best);
     if (state.best === null || best > state.best.v) state.best = { v: best, seat: p.winners[0] };
     state.at += 1;
   }
-  function record(state, n, winners, v) { if (n > state.top.n) state.top = { n, seats: winners.slice(), v }; }
-
   function uncontested(state, seat, ctx) {
-    const n = pot(state); state.coins[seat] += n;
+    const n = pot(state); state.coins[seat] += n; state.won[seat] = n;
     state.pots = [{ n, seats: [seat], winners: [seat] }]; state.at = 1; state.quiet = true;
-    ctx.emit({ type: 'bonus', seat, sound: 'bonus', text: `+${n}` });
-    record(state, n, [seat], null);
+    ctx.emit({ type: 'bonus', seat, sound: 'bonus', text: state.back ? { de: `+${n}, ${state.back} zurück`, en: `+${n}, ${state.back} back` } : `+${n}` });
     if (state.peek && state.board.length < 5) state.rest = state.stock.splice(0, 5 - state.board.length);
-    finish(state, ctx);
+    state.delta = state.coins.map((c, i) => c - state.before[i]);
+    state.phase = 'ruhe';                                          // ein kurzer Schritt des Tisches: Wer vorgespult hat, sieht das Ergebnis danach wieder im normalen Tempo
   }
 
   const isPrize = (hand) => hand.length === 2 && hand.map(rank).sort().join('') === '27';
   function finish(state, ctx) {
-    const champs = [...new Set(state.pots.flatMap((p) => p.winners))];
+    const champs = [...new Set(state.pots.flatMap((p) => p.winners))]; const all = sum(state.pots, (p) => p.n);
+    if (all > state.top.n) { const v = state.quiet ? null : worth(state, champs[0]); state.top = { n: all, seats: champs.slice(), v: !state.quiet && champs.every((s) => worth(state, s) === v) ? v : null, quiet: state.quiet }; }
     if (state.seventwo) for (const s of champs.filter((x) => isPrize(state.hands[x]))) {
-      state.open[s] = true; let all = 0;
-      for (const o of seatsOf(state)) if (o !== s && state.in[o]) { const n = Math.min(state.big, Math.max(0, state.coins[o] - 1)); state.coins[o] -= n; all += n; }
-      state.coins[s] += all; state.bounty = { seat: s, n: all };
-      ctx.emit({ type: 'say', sound: 'fire', seat: s, text: { de: `Sieben-Zwei! +${all}`, en: `Seven-deuce! +${all}` } });
+      state.open[s] = true; let prize = 0;
+      for (const o of seatsOf(state)) if (o !== s && state.in[o]) { const n = Math.min(state.big, Math.max(0, state.coins[o] - 1)); state.coins[o] -= n; prize += n; }
+      state.coins[s] += prize; state.bounty = { seat: s, n: prize };
+      ctx.emit({ type: 'say', sound: 'fire', seat: s, text: { de: `Sieben-Zwei! +${prize}`, en: `Seven-deuce! +${prize}` } });
     }
     state.delta = state.coins.map((c, i) => c - state.before[i]);
     const broke = seatsOf(state).filter((s) => state.in[s] && !state.coins[s]);
     const buy = broke.filter((s) => state.bought[s] < state.rebuys);
     for (const s of broke) if (!buy.includes(s)) { state.gone.push(s); ctx.emit({ type: 'say', sound: 'bust', seat: s, text: { de: 'Ich bin pleite', en: 'I am broke' } }); }
     state.turn = null;
-    if (state.quiet) { state.phase = 'still'; state.wait = champs; } else { state.phase = 'fertig'; state.wait = seatsOf(state).filter((s) => (state.coins[s] && state.in[s] && !state.folded[s]) || buy.includes(s)); }   // wer ausgestiegen war, muss nichts bestätigen
+    if (state.quiet) { state.phase = 'still'; state.wait = champs; } else { state.phase = 'fertig'; state.wait = seatsOf(state).filter((s) => state.in[s] && !state.folded[s]); }   // Wer ausgestiegen war, muss nichts bestätigen. Wer pleite ist, schon: Da soll nicht gleich das nächste Blatt losgehen
   }
 
   /** Nach dem Bestätigen: neues Blatt oder Schluss. */
-  function onward(state, ctx) {
-    if (seatsOf(state).filter((s) => state.coins[s]).length < 2 || (state.total && state.blatt >= state.total)) state.phase = 'ende';
-    else deal(state, ctx);
-  }
+  function onward(state, ctx) { if (over(state)) state.phase = 'ende'; else deal(state, ctx); }
+  const over = (state) => seatsOf(state).filter((s) => state.coins[s]).length < 2 || (state.total > 0 && state.blatt >= state.total);
 
   /** Neues Blatt: Geber weiter, Blinds setzen, zwei Karten für jeden. */
   function deal(state, ctx) {
@@ -385,17 +386,18 @@ export default (kit) => {
     if (duel && state.blatt > 1 && state.in[state.bb]) state.dealer = state.bb;   // zu zweit gibt, wer zuletzt den Big Blind hatte: Niemand zahlt ihn zweimal nacheinander
     Object.assign(state, {
       phase: 'setzen', street: 0, board: [], rest: [], bet: zero(), put: zero(), dead: 0, folded: no(), open: no(), mucked: no(), acted: new Array(n).fill(null), paid: no(),
-      level: 0, raise: big, raises: 0, last: null, queue: [], shown: null, pots: [], at: 0, odds: null, quiet: false, bounty: null, wait: [], log: [], before: state.coins.slice(), delta: zero(),
+      level: 0, raise: big, raises: 0, last: null, queue: [], shown: null, pots: [], at: 0, odds: null, quiet: false, bounty: null, back: 0, won: zero(), wait: [], log: [], before: state.coins.slice(), delta: zero(),
     });
     const deck = kit.shuffle(state.deck, ctx.rng);
     state.hands = state.coins.map((_, s) => (state.in[s] ? deck.splice(0, 2) : []));
     state.stock = deck;
     for (const s of seats) state.book[s].n += 1;
     ctx.emit({ type: 'deal' });
-    if (up) ctx.emit({ type: 'say', sound: 'announce', seat: state.dealer, text: { de: `Blinds jetzt ${small}/${big}`, en: `Blinds now ${small}/${big}` } });
+    if (up) ctx.emit({ type: 'bonus', sound: 'announce', seat: state.dealer, text: { de: `Blinds jetzt ${small}/${big}`, en: `Blinds now ${small}/${big}` } });
 
     state.sb = duel ? state.dealer : next(state, state.dealer, (s) => state.in[s]);
     state.bb = next(state, state.sb, (s) => state.in[s]);
+    state.third = null;
     state.bomb = !!state.bombs && state.blatt % state.bombs === 0;
     if (state.bomb) {                                              // Bomb Pot: alle zahlen, die erste Setzrunde fällt aus
       for (const s of seats) pay(state, s, 2 * big);
@@ -408,7 +410,7 @@ export default (kit) => {
     if (state.straddle && seats.length > 2) {                      // dritter Blind: Der Erste nach dem Big Blind setzt blind das Doppelte
       state.turn = next(state, state.bb, (s) => state.in[s]); state.third = state.turn;
       pay(state, state.turn, 2 * big); state.level = 2 * big; state.raise = 2 * big;
-    } else state.third = null;
+    }
     advance(state, ctx);
   }
 
@@ -434,7 +436,7 @@ export default (kit) => {
       if (k === PAIR && ORDER.indexOf(rank(c)) < high) continue;   // ein kleines Paar hilft selten
       by[k] += 1; n += 1;
     }
-    const best = by.reduce((x, m, k) => (m >= 4 || (m && !x) ? k : x), 0);
+    const best = by.reduce((x, m, k) => (m && m >= by[x] ? k : x), 0);   // wozu die meisten davon führen
     return { n, all: cards.length, best, only: by[best] === n };
   }
   /** Wie gut sind zwei Karten vor dem Flop? 0 schwach bis 4 sehr stark. */
@@ -446,27 +448,55 @@ export default (kit) => {
     if (same && (a === 12 || (a - b === 1 && a >= 5))) return 2;
     return (a === 12 && b >= 7) || (a >= 9 && b >= 8) || (same && a - b <= 2 && a >= 6) ? 1 : 0;
   }
+  // Alle Paare von Karten mit ihrer Klasse, damit die Schätzung unten schnell geht
+  const FACES = [...SUITS].flatMap((s) => [...ORDER].map((r) => s + r)); const CLASS = FACES.map((a) => Uint8Array.from(FACES, (b) => (a === b ? 0 : startClass([a, b]))));
+  /**
+   * Wie oft gewinnen die eigenen zwei Karten gegen alle, die noch dabei sind? Wer mitgeht oder erhöht hat, bekommt
+   * in der Stichprobe nur Karten, mit denen man das üblicherweise tut. Gleiche Lage, gleiche Stichprobe.
+   */
+  function chance(state, seat) {
+    const own = state.hands[seat].map((c) => FACES.indexOf(c.slice(0, 2))); const rng = kit.makeRng(own[0] * 53 + own[1] + state.log.length * 2809 + state.blatt * 7919);
+    const foes = others(state, seat).map((s) => { const did = state.log.filter((e) => e.s === s && !e.r).map((e) => e.a); return did.includes('rauf') ? (state.raises > 2 || !state.coins[s] ? 3 : 2) : did.includes('mit') ? 1 : 0; });
+    const total = 400; let won = 0; const used = new Uint8Array(52); const card = () => { let c = 0; do c = Math.floor(rng() * 52); while (used[c]); return c; }; const bit = (c) => BIT[FACES[c]];
+    for (let t = 0; t < total; t++) {
+      used.fill(0); used[own[0]] = 1; used[own[1]] = 1; const hands = foes.map((low) => { let a = 0; let b = 0; let n = 0; do { a = card(); used[a] = 1; b = card(); used[a] = 0; } while (CLASS[a][b] < low && ++n < 60); used[a] = 1; used[b] = 1; return [a, b]; });
+      let lo = 0; let hi = 0; for (let k = 0; k < 5; k++) { const c = card(); used[c] = 1; const [x, y] = bit(c); lo |= x; hi |= y; }
+      const points = ([a, b]) => { const [p, q] = bit(a); const [x, y] = bit(b); return rate(lo | p | x, hi | q | y); };
+      const mine = points(own); let tie = 1; for (const h of hands) { const v = points(h); if (v > mine) { tie = 0; break; } if (v === mine) tie += 1; } if (tie) won += 1 / tie;
+    }
+    return won / total;
+  }
   const hundred = (p) => Math.max(1, Math.min(99, Math.round(100 * p)));
-  /** „jedes dritte Mal“ */
-  function times(n) { const k = Math.max(2, Math.floor(n)); return { de: `jedes ${['', '', 'zweite', 'dritte', 'vierte', 'fünfte', 'sechste'][k] || `${k}.`} Mal`, en: k === 2 ? 'every other time' : `one time in ${['', '', '', 'three', 'four', 'five', 'six'][k] || k}` }; }
 
   /* ---------------------------------------------------------------- */
   /* Texte der Ansicht                                                  */
   /* ---------------------------------------------------------------- */
   const STREET = [{ de: 'Flop', en: 'flop' }, { de: 'Turn', en: 'turn' }, { de: 'River', en: 'river' }];
 
-  /** Wer hat welchen Topf gewonnen? */
-  function wonText(state, seat, p, many) {
-    const me = p.winners.includes(seat); const [w] = p.winners; const label = many ? (p === state.pots[0] ? { de: 'Haupttopf: ', en: 'Main pot: ' } : { de: 'Nebentopf: ', en: 'Side pot: ' }) : { de: '', en: '' };
-    if (state.quiet) return me ? { de: `Alle anderen sind raus. Du gewinnst ${coinsText(p.n).de}.`, en: `Everyone else is out. You win ${coinsText(p.n).en}.` } : { de: `Alle anderen sind raus. {s${w}} gewinnt ${p.n}.`, en: `Everyone else is out. {s${w}} wins ${p.n}.` };
+  /** Wer hat diesen Topf gewonnen? */
+  function wonText(state, seat, p) {
+    const me = p.winners.includes(seat); const [w] = p.winners; const nr = state.pots.indexOf(p); const { back } = state;
+    if (state.quiet) {
+      const rest = back ? { de: `, ${back} ${back === 1 ? 'kommt' : 'kommen'} zurück`, en: `, ${back} ${back === 1 ? 'comes' : 'come'} back` } : { de: '', en: '' };
+      return me ? { de: `Alle anderen sind raus. Du gewinnst ${p.n}${rest.de}.`, en: `Everyone else is out. You win ${p.n}${rest.en}.` } : { de: `Alle anderen sind raus. {s${w}} gewinnt ${p.n}${rest.de}.`, en: `Everyone else is out. {s${w}} wins ${p.n}${rest.en}.` };
+    }
+    const one = state.pots.length < 3; const label = state.pots.length < 2 ? { de: '', en: '' } : !nr ? { de: 'Haupttopf: ', en: 'Main pot: ' } : { de: one ? 'Nebentopf: ' : `${nr}. Nebentopf: `, en: one ? 'Side pot: ' : `Side pot ${nr}: ` };
     const how = withOf(worth(state, w));
     if (p.seats.length === 1) return me ? { de: `${label.de}${p.n} gehören dir allein.`, en: `${label.en}${p.n} are yours alone.` } : { de: `${label.de}${p.n} gehen allein an {s${w}}.`, en: `${label.en}${p.n} go to {s${w}} alone.` };
     if (p.winners.length > 1) return { de: `${label.de}${p.n} geteilt: ${names(p.winners, seat, 'de')}, ${how.de}`, en: `${label.en}${p.n} split: ${names(p.winners, seat, 'en')}, ${how.en}` };
     return me ? { de: `${label.de}Du gewinnst ${p.n} ${how.de}!`, en: `${label.en}You win ${p.n} ${how.en}!` } : { de: `${label.de}{s${w}} gewinnt ${p.n} ${how.de}`, en: `${label.en}{s${w}} wins ${p.n} ${how.en}` };
   }
+  const WORD = { de: ['', '', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben'], en: ['', '', 'two', 'three', 'four', 'five', 'six', 'seven'] };
+  /** Schlusssatz: bei mehreren Töpfen, was jeder zusammen bekommt. „Du bekommst 357 aus drei Töpfen, {s2} 40“ */
+  function resultText(state, seat, brief) {
+    if (state.pots.length < 2 && !brief) return wonText(state, seat, state.pots[0]);
+    const champs = [...new Set(state.pots.flatMap((p) => p.winners))].sort((a, b) => (b === seat) - (a === seat) || state.won[b] - state.won[a]);
+    const part = (lang) => champs.map((s, i) => { const k = state.pots.filter((p) => p.winners.includes(s)).length; const from = k > 1 ? (lang === 'de' ? ` aus ${WORD.de[k]} Töpfen` : ` from ${WORD.en[k]} pots`) : ''; const verb = lang === 'de' ? (s === seat ? 'Du bekommst' : i ? `{s${s}}` : `{s${s}} bekommt`) : s === seat ? 'You get' : i ? `{s${s}}` : `{s${s}} gets`; return `${verb} ${state.won[s]}${from}`; }).join(', ');
+    return { de: part('de'), en: part('en') };
+  }
 
   function promptFor(state, seat) {
-    const { phase, turn } = state; const many = state.pots.length > 1;
+    const { phase, turn } = state;
     if (phase === 'ende') return { de: 'Die Partie ist vorbei', en: 'The game is over' };
     if (phase === 'setzen') {
       if (seat !== turn) return state.folded[seat] ? { de: `Du bist ausgestiegen. {s${turn}} überlegt.`, en: `You have folded. {s${turn}} is thinking.` } : { de: `{s${turn}} ist dran`, en: `{s${turn}} is up` };
@@ -487,10 +517,10 @@ export default (kit) => {
       const n = nameOf(worth(state, s)); return s === seat ? { de: `Du deckst auf. ${n.de}`, en: `You show. ${n.en}` } : { de: `{s${s}} deckt auf. ${n.de}`, en: `{s${s}} shows. ${n.en}` };
     }
     if (phase === 'zeigen') { const s = state.queue[0]; return s === seat ? { de: 'Aufdecken! Du zeigst zuerst.', en: 'Showdown! You show first.' } : { de: `Aufdecken! {s${s}} zeigt zuerst.`, en: `Showdown! {s${s}} shows first.` }; }
-    if (phase === 'zahlen') return state.at ? wonText(state, seat, state.pots[state.at - 1], many) : { de: 'Wer hat das beste Blatt?', en: 'Who has the best hand?' };
-    if (phase === 'fertig' && seat >= 0 && state.wait.includes(seat) && !state.coins[seat]) return { de: 'Deine Münzen sind weg. Noch einmal nachkaufen?', en: 'Your coins are gone. Buy in again?' };
-    const mine = state.pots.filter((p) => p.winners.includes(seat));
-    return many && mine.length === state.pots.length && mine.every((p) => p.winners.length === 1) ? { de: `Du gewinnst alle Töpfe, zusammen ${sum(mine, (p) => p.n)}!`, en: `You win every pot, ${sum(mine, (p) => p.n)} in all!` } : wonText(state, seat, mine[0] || state.pots[0], many);
+    if (phase === 'zahlen') return state.at ? wonText(state, seat, state.pots[state.at - 1]) : { de: 'Wer hat das beste Blatt?', en: 'Who has the best hand?' };
+    if (phase === 'fertig' && seat >= 0 && state.wait.includes(seat) && !state.coins[seat] && !state.gone.includes(seat)) return { de: 'Deine Münzen sind weg. Noch einmal nachkaufen?', en: 'Your coins are gone. Buy in again?' };
+    const out = phase === 'fertig' && state.gone.includes(seat) && state.wait.includes(seat); const text = resultText(state, seat, out);
+    return out ? { de: `Du bist pleite. ${text.de}`, en: `You are broke. ${text.en}` } : text;
   }
 
   /** Einsteigerhilfe: Was ist mein Blatt wert, was kann noch kommen, was kostet es? */
@@ -500,32 +530,42 @@ export default (kit) => {
       if (state.bounty) return { de: `Gewonnen mit Sieben und Zwei: Dafür zahlen alle anderen, zusammen ${state.bounty.n}.`, en: `Won with seven-deuce: everyone else pays a prize, ${state.bounty.n} in all.` };
       if (state.total && state.blatt >= state.total) return { de: 'Das war das letzte Blatt.', en: 'That was the last hand.' };
       const up = blindsFor(state, state.blatt + 1); if (up[1] > state.big) return { de: `Ab dem nächsten Blatt sind die Blinds höher: ${up[0]} und ${up[1]}.`, en: `The blinds go up from the next hand: ${up[0]} and ${up[1]}.` };
-      return phase === 'fertig' && state.showdowns < 4 ? { de: 'Es zählen die besten fünf aus sieben Karten. Was nicht zählt, ist blass.', en: 'The best five of seven cards count. Those that do not are faded.' } : null;
+      return phase === 'fertig' && state.showdowns < 4 && !state.gone.includes(seat) ? { de: 'Es zählen die besten fünf aus sieben Karten. Was nicht zählt, ist blass.', en: 'The best five of seven cards count. Those that do not are faded.' } : null;
     }
     if (phase === 'karte' && state.odds) return { de: 'Die Prozente zeigen, wie oft jeder von hier aus gewinnt.', en: 'The percentages show how often each player wins from here.' };
     if (phase !== 'setzen' || seat !== state.turn) return null;
-    const hand = state.hands[seat]; const owed = owes(state, seat); const inside = prize(state, seat);
-    if (!state.street) return startTip(state, hand, owed);
+    const owed = owes(state, seat); const inside = prize(state, seat);
+    if (!state.street) return startTip(state, seat, owed, inside);
     const bad = behind(state, seat); const o = state.street < 3 ? outs(state, seat) : { n: 0 }; const mine = worth(state, seat);
     const shared = kind(mine) === kind(value(state.board)) && kind(mine) > HIGH && kind(mine) !== FLUSH;
     const now = shared ? { de: `${kind(mine) === PAIR ? 'Das Paar' : 'Diese Kombination'} liegt offen auf dem Tisch, das haben alle.`, en: `${kind(mine) === PAIR ? 'That pair' : 'That combination'} is on the table, so everyone has it.` }
       : bad < 0.005 ? { de: 'Kaum ein Blatt schlägt dich gerade.', en: 'Hardly any hand beats you right now.' } : { de: `Gerade schlagen dich ${hundred(bad)} von 100 möglichen Blättern.`, en: `Right now ${hundred(bad)} in 100 possible hands beat you.` };
-    const hope = o.n ? { de: `${o.n} von ${o.all} Karten ${o.n === 1 ? 'hilft' : 'helfen'} dir noch, ${o.only ? '' : 'am besten '}${TO_KIND[o.best]}.`, en: `${o.n} of ${o.all} cards still help you, ${o.only ? '' : 'at best '}to ${A_KIND[o.best].en}.` } : null;
+    const share = hundred(o.n / o.all); const one = o.n === 1;
+    const hope = !o.n ? null : o.only ? { de: `${o.n} von ${o.all} Karten (${share} %) ${one ? 'bringt' : 'bringen'} dir noch ${A_KIND[o.best].de}.`, en: `${o.n} of ${o.all} cards (${share}%) would give you ${A_KIND[o.best].en}.` }
+      : { de: `${o.n} von ${o.all} Karten (${share} %) helfen dir noch, meist ${TO_KIND[o.best]}.`, en: `${o.n} of ${o.all} cards (${share}%) still help you, mostly to ${A_KIND[o.best].en}.` };
     const first = hope && !shared && (bad > 0.25 || o.n >= 12) ? hope : now;
     if (!owed) return bad < 0.15 && !shared ? { de: `${now.de} Setz etwas, damit der Topf wächst.`, en: `${now.en} Bet something to make the pot grow.` } : { de: `${first.de} Schieben kostet nichts.`, en: `${first.en} Checking is free.` };
-    const often = times((inside + owed) / owed);
-    return { de: `${first.de} ${owed} für einen Topf von ${inside}: Das lohnt sich, wenn du ${often.de} gewinnst.`, en: `${first.en} ${owed} for a pot of ${inside}: worth it if you win ${often.en}.` };
+    const need = hundred(owed / (inside + owed));
+    return { de: `${first.de} ${owed} für einen Topf von ${inside}: Das lohnt sich ab ${need} % Gewinnchance.`, en: `${first.en} ${owed} for a pot of ${inside}: worth it with at least a ${need}% chance of winning.` };
   }
 
+  // Ab welcher Stärke man eröffnet, je nachdem, wie viele noch dabei sind. Gemessen an dem, was Stufe 3 tut, damit Hilfe und Tipp-Knopf dasselbe sagen.
+  const OPENING = [0, 0.75, 0.97, 1.2, 1.22];
   /** Einsteigerhilfe vor dem Flop: Wie gut ist der Anfang, und was macht man damit? */
-  function startTip(state, hand, owed) {
-    const k = startClass(hand); const pair = rank(hand[0]) === rank(hand[1]); const raised = state.raises > 1;
-    if (!owed) return k > 2 ? { de: 'Ein guter Anfang. Damit darfst du auch erhöhen.', en: 'A good start. You may well raise with it.' } : { de: 'Schieben kostet nichts, und du siehst den Flop.', en: 'Checking is free, and you get to see the flop.' };
-    if (k === 4) return { de: 'Ein sehr starker Anfang. Erhöhe, damit die anderen für ihre Karten zahlen.', en: 'A very strong start. Raise, so the others pay for their cards.' };
-    if (k === 3) return raised ? { de: 'Ein guter Anfang. Mitgehen lohnt sich, solange es nicht zu teuer wird.', en: 'A good start. Calling pays off as long as it does not get too expensive.' } : { de: 'Ein guter Anfang. Erhöhen ist hier meist besser als nur mitgehen.', en: 'A good start. Raising is usually better than just calling.' };
-    if (k === 2 && pair) return { de: 'Ein kleines Paar. Stark wird es erst, wenn ein Drilling daraus wird.', en: 'A small pair. It only gets strong if it turns into three of a kind.' };
-    if (k === 2) return { de: 'Das kann etwas werden, wenn der Flop passt. Zahl aber nicht zu viel dafür.', en: 'This can turn into something if the flop fits. Just do not pay too much for it.' };
-    if (k === 1) return { de: 'Ein mittelmäßiger Anfang. Nur mitgehen, wenn es billig ist.', en: 'A middling start. Only call if it is cheap.' };
+  function startTip(state, seat, owed, inside) {
+    const e = chance(state, seat); const m = others(state, seat).length; const can = range(state, seat) !== null; const fair = e * (m + 1); const cut = OPENING[Math.min(4, m)];   // fair: 1 heißt, so oft wie ein zufälliges Blatt
+    if (!owed) return can && fair > cut + 0.3 ? { de: 'Ein guter Anfang. Damit darfst du auch erhöhen.', en: 'A good start. You may well raise with it.' } : { de: 'Schieben kostet nichts, und du siehst den Flop.', en: 'Checking is free, and you get to see the flop.' };
+    const need = owed / (inside + owed); const [E, N] = [hundred(e), hundred(need)];
+    if (owed * 3 >= state.coins[seat]) return e >= need ? { de: `Hier geht es um viel. Geh mit: Du gewinnst etwa ${E} % der Fälle, und ${N} % reichen.`, en: `This is for a lot. Call: you win about ${E}% of the time, and ${N}% is enough.` } : { de: `Hier geht es um viel. Steig lieber aus: Du gewinnst nur etwa ${E} % der Fälle, nötig sind ${N} %.`, en: `This is for a lot. Better fold: you only win about ${E}% of the time and need ${N}%.` };
+    if (state.raises > 1 || !can) {
+      if (e > need + 0.2 && can) return { de: 'Ein sehr starker Anfang, auch gegen eine Erhöhung. Du darfst noch einmal erhöhen.', en: 'A very strong start, even against a raise. You may raise again.' };
+      if (e > need + 0.03) return { de: `Gut genug zum Mitgehen: Du gewinnst etwa ${E} % der Fälle, und ${N} % reichen.`, en: `Good enough to call: you win about ${E}% of the time, and ${N}% is enough.` };
+      if (e > need - 0.03) return { de: `Knapp: Du gewinnst etwa ${E} % der Fälle, nötig sind ${N} %. Im Zweifel steig aus.`, en: `Close: you win about ${E}% of the time and need ${N}%. If in doubt, fold.` };
+      return { de: `${state.raises > 1 ? 'Gegen eine Erhöhung zu' : 'Zu'} schwach: Du gewinnst etwa ${E} % der Fälle, nötig sind ${N} %.`, en: `Too weak${state.raises > 1 ? ' against a raise' : ''}: you win about ${E}% of the time and need ${N}%.` };
+    }
+    if (fair > cut + 0.5) return { de: 'Ein sehr starker Anfang. Erhöhe, damit die anderen für ihre Karten zahlen.', en: 'A very strong start. Raise, so the others pay for their cards.' };
+    if (fair > cut + 0.1) return { de: `${m === 1 ? 'Zu zweit ist das ein guter Anfang' : 'Ein guter Anfang'}. Erhöhen ist hier besser als nur mitgehen.`, en: `${m === 1 ? 'With two players this is a good start' : 'A good start'}. Raising is better here than just calling.` };
+    if (fair > cut - 0.1) return { de: 'Ein mittelmäßiger Anfang. Erhöhen geht noch, Aussteigen ist auch nicht falsch.', en: 'A middling start. You can still raise, but folding is not wrong either.' };
     return { de: 'Ein schwacher Anfang. Aussteigen kostet nichts mehr und ist hier meist das Beste.', en: 'A weak start. Folding costs nothing more and is usually best here.' };
   }
 
@@ -557,16 +597,17 @@ export default (kit) => {
 
   function badgesFor(state, i, seat) {
     const { phase } = state; const mine = i === seat; const slim = state.coins.length > 4 && !mine;   // schmale Schilder: höchstens ein Abzeichen neben den Münzen
-    const after = phase === 'fertig' || phase === 'still' || phase === 'ende'; const paid = after || (phase === 'zahlen' && state.at > 0);
+    const after = isDone(phase); const paid = after || (phase === 'zahlen' && state.at > 0);
     if (!state.in[i]) return [{ text: { de: 'pleite', en: 'broke' }, tone: 'muted' }];
     const badges = []; const add = (text, tone = 'muted') => badges.push({ text, tone });
     if (state.folded[i]) { if (!mine) add({ de: 'raus', en: 'folded' }); } else if (state.odds && state.odds[i] !== null) { if (!mine) add(`${state.odds[i]} %`, state.odds[i] >= 50 ? 'gold' : 'blue'); } else if (state.open[i] && state.board.length === 5) { if (!mine) add(shortOf(worth(state, i)), paid && state.pots.some((p) => p.winners?.includes(i)) ? 'gold' : 'muted'); } else if (state.mucked[i]) add({ de: 'verdeckt', en: 'mucked' });
     else if (!state.coins[i] && !after) add('All-in', 'red');
-    if (after && !mine && state.delta[i] && !state.folded[i]) add(signed(state.delta[i]), state.delta[i] > 0 ? 'green' : 'red');
+    if (after && !mine && !slim && state.delta[i] && !state.folded[i]) add(signed(state.delta[i]), state.delta[i] > 0 ? 'green' : 'red');
     if (phase !== 'setzen' || badges.length) return badges;
-    if (slim && i === state.dealer) add('D', 'gold');               // der Dealer-Knopf
+    if (slim && i === state.dealer && (state.street || i !== state.third)) add('D', 'gold');   // der Dealer-Knopf
     else if (!state.street && i === state.sb) add(slim ? 'SB' : 'Small Blind');
     else if (!state.street && i === state.bb) add(slim ? 'BB' : 'Big Blind');
+    else if (!state.street && i === state.third) add(slim ? 'STR' : 'Straddle');
     return badges;
   }
 
@@ -575,7 +616,7 @@ export default (kit) => {
   return {
     /* Für die KI: derselbe Handvergleich, den auch der Tisch benutzt. */
     poker: Object.freeze({ rate, value, BIT, BITS }),
-    nameOf, five,
+    nameOf, five, chance,
 
     /* 1. Sitzung beginnen. */
     setup(ctx) {
@@ -583,7 +624,7 @@ export default (kit) => {
       const state = {
         phase: 'setzen', deck: kit.buildDeck(ctx.manifest.deck), start, blatt: 0, total: o.blaetter, rise: o.steigen, limit: o.limit, ante: o.ante, rebuys: o.nachkauf, hidden: o.zeigen === 'besser', bombs: o.bombe, straddle: !!o.straddle, guided: false, seventwo: !!o.siebenzwei, peek: !!o.rest,
         coins: new Array(n).fill(start), bought: new Array(n).fill(0), dealer: ctx.dealer, sb: null, bb: null, third: null, small: 1, big: 2,
-        gone: [], top: { n: 0, seats: [], v: null }, best: null, showdowns: 0,
+        gone: [], top: { n: 0, seats: [], v: null, quiet: false }, best: null, showdowns: 0,
         book: Array.from({ length: n }, () => ({ n: 0, joined: 0, lifts: 0, bets: 0, checks: 0, raises: 0, faced: 0, gave: 0 })),   // Blätter, freiwillig dabei, erhöht vor dem Flop. Nach dem Flop: gesetzt, geschoben, vor einem Einsatz erhöht, vor einem Einsatz gestanden, davon ausgestiegen
       };
       deal(state, ctx);
@@ -598,6 +639,7 @@ export default (kit) => {
       switch (state.phase) {
         case 'karte': return { id: 'karte', delay: state.odds ? 1900 : state.bomb && !state.street ? 1800 : 950 };
         case 'auf': return { id: 'auf', delay: 1000 };
+        case 'ruhe': return { id: 'ruhe', delay: 500 };
         case 'zeigen': return { id: 'zeigen', delay: state.queue.length > 3 ? 900 : 1300 };
         case 'zahlen': return { id: 'zahlen', delay: state.at >= state.pots.length ? 1300 : state.at ? 2200 : 1400 };
         default: return null;
@@ -609,12 +651,13 @@ export default (kit) => {
       const { phase } = state;
       if (phase === 'still') {
         if (!state.wait.includes(seat)) return [];
-        const out = [{ id: 'weiter', label: { de: 'Weiter', en: 'Continue' }, tone: 'gold', pace: 2.2 }];
-        if (!state.open[seat]) out.push({ id: 'zeigen', label: { de: 'Blatt zeigen', en: 'Show my cards' }, tone: 'muted', quiet: true, pace: 2.2 });
+        const out = [{ id: 'weiter', label: { de: 'Weiter', en: 'Continue' }, tone: 'gold', pace: 2 }];
+        if (!state.open[seat]) out.push({ id: 'zeigen', label: { de: 'Blatt zeigen', en: 'Show my cards' }, tone: 'muted', quiet: true, pace: 2 });
         return out;
       }
       if (phase === 'fertig') {
         if (!state.wait.includes(seat)) return [];
+        if (state.gone.includes(seat)) return [{ id: 'weiter', label: over(state) ? { de: 'Weiter', en: 'Continue' } : { de: 'Zuschauen', en: 'Watch' }, tone: 'gold', pace: 0.3 }];
         if (!state.coins[seat]) return [{ id: 'kaufen', label: { de: `Nachkaufen (${state.start})`, en: `Buy in (${state.start})` }, tone: 'gold', pace: 0.6 }, { id: 'gehen', label: { de: 'Aufhören', en: 'Leave the table' }, tone: 'muted', confirm: { de: 'Du siehst dann nur noch zu.', en: 'You can only watch after that.' } }];
         return [{ id: 'weiter', label: { de: 'Weiter', en: 'Continue' }, tone: 'gold', pace: 1.5 }];
       }
@@ -636,7 +679,7 @@ export default (kit) => {
       const [verb, arg] = actionId.split(':'); if (ctx.guided) state.guided = true;   // Lernpartie
       if (seat === null) {
         if (verb === 'karte') street(state, ctx);
-        else if (verb === 'auf') { for (const s of live(state)) state.open[s] = true; ctx.emit({ type: 'flip' }); odds(state); state.phase = 'karte'; } else if (verb === 'zeigen') reveal(state, ctx);
+        else if (verb === 'auf') { for (const s of live(state)) state.open[s] = true; ctx.emit({ type: 'flip' }); odds(state); state.phase = 'karte'; } else if (verb === 'zeigen') reveal(state, ctx); else if (verb === 'ruhe') finish(state, ctx);
         else payout(state, ctx);
         return;
       }
@@ -654,19 +697,19 @@ export default (kit) => {
       const points = state.coins.map((c, i) => c - state.start * (1 + state.bought[i])); const top = Math.max(...points);
       const best = points.map((_, i) => i).filter((i) => points[i] === top && top > 0); const alone = state.coins.filter((c) => c > 0).length === 1;
       const lines = [{ label: { de: 'Gespielte Blätter', en: 'Hands played' }, value: String(state.blatt) }];
-      if (state.top.n) lines.push({ label: { de: `Größter Topf: ${names(state.top.seats, -1, 'de')}${state.top.v === null ? ', ohne aufzudecken' : ` ${withOf(state.top.v).de}`}`, en: `Biggest pot: ${names(state.top.seats, -1, 'en')}${state.top.v === null ? ', without a showdown' : ` ${withOf(state.top.v).en}`}` }, value: String(state.top.n) });
+      if (state.top.n) lines.push({ label: { de: `Größter Topf: ${names(state.top.seats, -1, 'de')}${state.top.quiet ? ', ohne aufzudecken' : state.top.v === null ? '' : ` ${withOf(state.top.v).de}`}`, en: `Biggest pot: ${names(state.top.seats, -1, 'en')}${state.top.quiet ? ', without a showdown' : state.top.v === null ? '' : ` ${withOf(state.top.v).en}`}` }, value: String(state.top.n) });
       if (state.best) lines.push({ label: { de: `Bestes Blatt: {s${state.best.seat}}`, en: `Best hand: {s${state.best.seat}}` }, value: shortOf(state.best.v) });
       state.bought.forEach((k, i) => { if (k) lines.push({ label: { de: `{s${i}}: nachgekauft, zählt als Minus`, en: `{s${i}}: bought in again, counts as a loss` }, value: `−${k * state.start}` }); });
       return {
         points, pay: points.map((p) => Math.round(p / state.start * 20)), winners: points.map((_, i) => i).filter((i) => points[i] > 0), aside: points.map((_, i) => i).filter((i) => !points[i]),
-        title: alone ? { de: `{s${best[0]}} hat alle Münzen`, en: `{s${best[0]}} has all the coins` } : best.length ? { de: `${names(best, -1, 'de')} vorn mit +${top}`, en: `${names(best, -1, 'en')} ahead with +${top}` } : { de: 'Alle gleichauf', en: 'All square' },
+        title: alone ? { de: `Alle Münzen: {s${best[0]}}`, en: `All the coins: {s${best[0]}}` } : best.length ? { de: `${names(best, -1, 'de')} vorn mit +${top}`, en: `${names(best, -1, 'en')} ahead with +${top}` } : { de: 'Alle gleichauf', en: 'All square' },
         lines, ...(best.length === 1 ? { total: `+${top}`, totalSeat: best[0] } : {}), matchOver: true,
       };
     },
 
     /* 7. Was sieht dieser Sitz? Fremde Karten nur, wenn sie offen liegen. */
     view(state, seat) {
-      const { phase, board, hands } = state; const after = phase === 'fertig' || phase === 'still' || phase === 'ende';
+      const { phase, board, hands } = state; const after = isDone(phase);
       const final = board.length === 5 && !state.quiet && (phase === 'zeigen' || phase === 'zahlen' || after);
       // Beim Abrechnen bleiben nur die Karten kräftig, die zählen: in jeder Hand die eigenen, in der Mitte die des Gewinners.
       const judged = final && state.at > 0 ? state.pots[state.at - 1] : null; const winners = judged ? (after ? [...new Set(state.pots.flatMap((p) => p.winners))] : judged.winners) : [];
@@ -679,7 +722,7 @@ export default (kit) => {
       const opening = phase === 'setzen' && !state.street; const betting = phase === 'setzen' || phase === 'karte' || phase === 'auf'; const crammed = (i) => i === seat && !opening && (seat === state.turn || phase !== 'setzen');
       // Oben ist auf dem Handy nur Platz für eine Zeile: Vor dem Flop sind die Blinds wichtig, danach reichen Blatt und Münzen.
       const facts = []; const here = seat >= 0 && state.in[seat]; const playing = here && !state.folded[seat];
-      if (playing) facts.push({ label: { de: 'Du hast', en: 'You have' }, value: board.length ? nameOf(worth(state, seat)) : startName(hands[seat]), ...(phase === 'setzen' || phase === 'karte' ? { assist: true } : {}) });
+      if (playing) facts.push({ label: { de: 'Du hast', en: 'You have' }, value: !board.length ? startName(hands[seat]) : board.length < 5 || phase === 'setzen' ? haveOf(worth(state, seat)) : nameOf(worth(state, seat)), ...(phase === 'setzen' || phase === 'karte' ? { assist: true } : {}) });
       if (here && !(state.guided && board.length && betting)) facts.push({ label: { de: 'Münzen', en: 'Coins' }, value: `${state.coins[seat]}${after && state.delta[seat] ? ` (${signed(state.delta[seat])})` : ''}` });
       if (playing && state.odds && phase === 'karte') facts.push({ label: { de: 'Chance', en: 'Chance' }, value: `${state.odds[seat]} %` });
       if (playing && phase === 'setzen' && prize(state, seat) < pot(state) && owes(state, seat) === state.coins[seat]) facts.push({ label: { de: 'Für dich drin', en: 'You can win' }, value: String(prize(state, seat)) });
@@ -691,7 +734,7 @@ export default (kit) => {
       return {
         phase, dealer: seat === state.dealer ? (opening ? seat : null) : hands.length > 4 || !betting ? null : state.dealer, prompt: promptFor(state, seat), tip: tipFor(state, seat), zones, facts, pot: after || phase === 'zahlen' ? sum(state.pots, (p) => p.n) : pot(state),
         ...(phase === 'setzen' && seat === state.turn ? { plain: { de: 'Du bist dran', en: 'Your turn' } } : {}),
-        idle: seat >= 0 && phase !== 'ende' && (watching || (!state.coins[seat] && !state.in[seat]) || state.gone.includes(seat)),
+        idle: watching || (phase !== 'ende' && state.gone.includes(seat) && !state.wait.includes(seat) ? 'over' : false),   // 'over': für diese Partie fertig, sonst nur für dieses Blatt
         seats: hands.map((h, i) => ({ cards: state.folded[i] || state.mucked[i] ? 0 : h.length, ...(i === seat ? {} : { coins: state.coins[i] }), badges: badgesFor(state, i, seat), ...(state.bet[i] && betting && !crammed(i) ? { bet: state.bet[i] } : {}) })),
       };
     },
