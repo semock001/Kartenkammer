@@ -4844,6 +4844,476 @@
   }
  },
  {
+  "path": "packs/games/texas-holdem/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "texas-holdem",
+   "version": "1.0.0",
+   "name": {
+    "de": "Poker (Texas Hold'em)",
+    "en": "Poker (Texas Hold'em)"
+   },
+   "author": "semock001",
+   "license": "AGPL-3.0-only",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "lessons": "lektionen.json",
+   "players": {
+    "min": 2,
+    "max": 8,
+    "usual": 5
+   },
+   "deck": {
+    "suits": [
+     "C",
+     "S",
+     "H",
+     "D"
+    ],
+    "ranks": [
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "T",
+     "J",
+     "Q",
+     "K",
+     "A"
+    ],
+    "copies": 1,
+    "jokers": 0
+   },
+   "difficulty": 3,
+   "minutes": 20,
+   "category": "casino",
+   "summary": {
+    "de": "Zwei eigene Karten, fünf für alle und ein Gesicht, das nichts verrät.",
+    "en": "Two cards of your own, five for everyone and a face that gives nothing away."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "unit": {
+    "de": "Münzen",
+    "en": "coins"
+   },
+   "foul": {
+    "text": {
+     "de": "In diesem Spiel gibt es keine unerlaubten Züge, hier ändert sich nur die Anzeige.",
+     "en": "This game has no illegal moves, so only the display changes."
+    }
+   },
+   "options": [
+    {
+     "id": "guthaben",
+     "group": {
+      "de": "Partie",
+      "en": "Game"
+     },
+     "type": "choice",
+     "default": 200,
+     "label": {
+      "de": "Spielmünzen zu Beginn",
+      "en": "Toy coins to start with"
+     },
+     "help": {
+      "de": "Die ersten Blinds sind 1 und 2. Mit 100 Münzen geht es schnell um alles, mit 500 bleibt mehr Platz zum Taktieren.",
+      "en": "The first blinds are 1 and 2. With 100 coins it soon gets serious, with 500 there is more room for tactics."
+     },
+     "choices": [
+      {
+       "value": 100,
+       "label": "100"
+      },
+      {
+       "value": 200,
+       "label": "200"
+      },
+      {
+       "value": 500,
+       "label": "500"
+      }
+     ]
+    },
+    {
+     "id": "blaetter",
+     "group": {
+      "de": "Partie",
+      "en": "Game"
+     },
+     "type": "choice",
+     "default": 40,
+     "label": {
+      "de": "Länge der Partie",
+      "en": "Length of the game"
+     },
+     "help": {
+      "de": "Bis einer alles hat, kann es lange dauern. Deshalb steigen die Blinds dann ab Blatt 31 in jedem Fall.",
+      "en": "Playing until someone has everything can take a while, so in that case the blinds always go up from hand 31."
+     },
+     "choices": [
+      {
+       "value": 20,
+       "label": {
+        "de": "20 Blätter",
+        "en": "20 hands"
+       }
+      },
+      {
+       "value": 40,
+       "label": {
+        "de": "40 Blätter",
+        "en": "40 hands"
+       }
+      },
+      {
+       "value": 80,
+       "label": {
+        "de": "80 Blätter",
+        "en": "80 hands"
+       }
+      },
+      {
+       "value": 0,
+       "label": {
+        "de": "bis einer alles hat",
+        "en": "until one has it all"
+       }
+      }
+     ]
+    },
+    {
+     "id": "nachkauf",
+     "group": {
+      "de": "Partie",
+      "en": "Game"
+     },
+     "type": "choice",
+     "default": 0,
+     "label": {
+      "de": "Nachkaufen",
+      "en": "Buying in again"
+     },
+     "help": {
+      "de": "Wer pleite ist, bekommt noch einmal das Startguthaben. Am Ende zählt es als Minus.",
+      "en": "Anyone who goes broke gets the starting coins again. They count as a loss at the end."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "nein",
+        "en": "no"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "de": "einmal",
+        "en": "once"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "de": "bis zu dreimal",
+        "en": "up to three times"
+       }
+      }
+     ]
+    },
+    {
+     "id": "limit",
+     "group": {
+      "de": "Einsätze",
+      "en": "Stakes"
+     },
+     "type": "choice",
+     "default": "ohne",
+     "label": {
+      "de": "Einsatzgrenze",
+      "en": "Betting limit"
+     },
+     "help": {
+      "de": "Topf-Limit: höchstens so viel dazu, wie im Topf liegt. Festes Limit: Jede Erhöhung ist gleich groß, höchstens drei je Setzrunde.",
+      "en": "Pot limit: raise by the size of the pot at most. Fixed limit: every raise is the same size, three per round at most."
+     },
+     "choices": [
+      {
+       "value": "ohne",
+       "label": {
+        "de": "ohne Limit",
+        "en": "no limit"
+       }
+      },
+      {
+       "value": "topf",
+       "label": {
+        "de": "Topf-Limit",
+        "en": "pot limit"
+       }
+      },
+      {
+       "value": "fest",
+       "label": {
+        "de": "festes Limit",
+        "en": "fixed limit"
+       }
+      }
+     ]
+    },
+    {
+     "id": "steigen",
+     "group": {
+      "de": "Einsätze",
+      "en": "Stakes"
+     },
+     "type": "choice",
+     "default": 10,
+     "label": {
+      "de": "Blinds steigen",
+      "en": "Blinds go up"
+     },
+     "help": {
+      "de": "Die Blinds sind die Grundeinsätze. Steigen sie, kann niemand ewig auf gute Karten warten.",
+      "en": "The blinds are the forced bets. When they go up, nobody can wait for good cards forever."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "nie",
+        "en": "never"
+       }
+      },
+      {
+       "value": 5,
+       "label": {
+        "de": "alle 5 Blätter",
+        "en": "every 5 hands"
+       }
+      },
+      {
+       "value": 10,
+       "label": {
+        "de": "alle 10 Blätter",
+        "en": "every 10 hands"
+       }
+      },
+      {
+       "value": 20,
+       "label": {
+        "de": "alle 20 Blätter",
+        "en": "every 20 hands"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ante",
+     "group": {
+      "de": "Einsätze",
+      "en": "Stakes"
+     },
+     "type": "choice",
+     "default": "nein",
+     "label": {
+      "de": "Ante",
+      "en": "Ante"
+     },
+     "help": {
+      "de": "Ein kleiner Einsatz vor dem Geben, zusätzlich zu den Blinds. Es lohnt sich dann öfter, um den Topf zu kämpfen.",
+      "en": "A small stake before the deal, on top of the blinds. The pot is then worth fighting for more often."
+     },
+     "choices": [
+      {
+       "value": "nein",
+       "label": {
+        "de": "nein",
+        "en": "no"
+       }
+      },
+      {
+       "value": "alle",
+       "label": {
+        "de": "jeder ein wenig",
+        "en": "a little from everyone"
+       }
+      },
+      {
+       "value": "bb",
+       "label": {
+        "de": "der Big Blind für alle",
+        "en": "big blind pays for all"
+       }
+      }
+     ]
+    },
+    {
+     "id": "straddle",
+     "group": {
+      "de": "Einsätze",
+      "en": "Stakes"
+     },
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Dritter Blind (Straddle)",
+      "en": "Third blind (straddle)"
+     },
+     "help": {
+      "de": "Der Spieler nach dem Big Blind setzt blind das Doppelte. Gilt ab drei Spielern.",
+      "en": "The player after the big blind posts double without looking. Needs three players or more."
+     }
+    },
+    {
+     "id": "bombe",
+     "group": {
+      "de": "Extras",
+      "en": "Extras"
+     },
+     "type": "choice",
+     "default": 0,
+     "label": {
+      "de": "Bomb Pot",
+      "en": "Bomb pot"
+     },
+     "help": {
+      "de": "In diesem Blatt zahlt jeder zwei Big Blinds, und es geht sofort mit dem Flop los.",
+      "en": "In that hand everyone pays two big blinds and play starts right on the flop."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "nie",
+        "en": "never"
+       }
+      },
+      {
+       "value": 5,
+       "label": {
+        "de": "jedes 5. Blatt",
+        "en": "every 5th hand"
+       }
+      },
+      {
+       "value": 10,
+       "label": {
+        "de": "jedes 10. Blatt",
+        "en": "every 10th hand"
+       }
+      }
+     ]
+    },
+    {
+     "id": "siebenzwei",
+     "group": {
+      "de": "Extras",
+      "en": "Extras"
+     },
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Prämie für Sieben-Zwei",
+      "en": "Seven-deuce prize"
+     },
+     "help": {
+      "de": "Sieben und Zwei sind das schwächste Blatt. Wer damit gewinnt, bekommt von jedem einen Big Blind.",
+      "en": "Seven and two make the weakest hand. Win with it and everyone pays you a big blind."
+     }
+    },
+    {
+     "id": "zeigen",
+     "group": {
+      "de": "Extras",
+      "en": "Extras"
+     },
+     "type": "choice",
+     "default": "alle",
+     "label": {
+      "de": "Blätter am Ende zeigen",
+      "en": "Showing hands at the end"
+     },
+     "help": {
+      "de": "Im Casino darf verdeckt weglegen, wer schon geschlagen ist. Zum Lernen ist es besser, alle zu sehen.",
+      "en": "In a casino a beaten player may keep their cards hidden. For learning it is better to see them all."
+     },
+     "choices": [
+      {
+       "value": "alle",
+       "label": {
+        "de": "alle, die dabei sind",
+        "en": "everyone still in"
+       }
+      },
+      {
+       "value": "besser",
+       "label": {
+        "de": "nur wer vorn liegt",
+        "en": "only if ahead"
+       }
+      }
+     ]
+    },
+    {
+     "id": "rest",
+     "group": {
+      "de": "Extras",
+      "en": "Extras"
+     },
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Zeigen, was noch gekommen wäre",
+      "en": "Show what would have come"
+     },
+     "help": {
+      "de": "Endet ein Blatt früh, siehst du trotzdem die restlichen offenen Karten.",
+      "en": "When a hand ends early, you still get to see the remaining open cards."
+     }
+    }
+   ],
+   "phrases": [
+    {
+     "id": "bluff",
+     "text": {
+      "de": "Das war doch ein Bluff!",
+      "en": "That was a bluff!"
+     }
+    },
+    {
+     "id": "all-in",
+     "text": {
+      "de": "Na los, alles rein!",
+      "en": "Go on, all in!"
+     }
+    },
+    {
+     "id": "pokerface",
+     "text": {
+      "de": "Schönes Pokerface!",
+      "en": "Nice poker face!"
+     }
+    },
+    {
+     "id": "river",
+     "text": {
+      "de": "Immer dieser River!",
+      "en": "That river again!"
+     }
+    }
+   ]
+  }
+ },
+ {
   "path": "packs/cards/deutsches-blatt/",
   "manifest": {
    "format": "kartenkammer/paket@1",

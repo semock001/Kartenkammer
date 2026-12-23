@@ -17,7 +17,7 @@ Die Tage sind Schätzungen in Personentagen für jemanden, der das Paketformat u
 | L | 7 bis 12 |
 | XL | ab 13 |
 
-Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 21 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 29 sind zusammen auf 171 Personentage geschätzt.
+Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 22 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 28 sind zusammen auf 163 Personentage geschätzt.
 
 ## Übersicht
 
@@ -28,7 +28,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 3 | [Rommé](#romme) ★ | 110 | 2–6 | 2 | L | 9 |
 | 4 | [Solitär](#solitaer) ★ | 52 | 1 | 2 | M | 5 |
 | 5 | [Doppelkopf](#doppelkopf) ★ | 48 | 4 oder 5 | 4 | XL | 14 |
-| 6 | [Poker (Texas Hold'em)](#texas-holdem) | 52 | 2–8 | 3 | L | 8 |
+| 6 | [Poker (Texas Hold'em)](#texas-holdem) ★ | 52 | 2–8 | 3 | L | 8 |
 | 7 | [Schafkopf](#schafkopf) ★ | 32 | 4 | 4 | L | 10 |
 | 8 | [Canasta](#canasta) ★ | 108 | 2–4 | 3 | L | 8 |
 | 9 | [Schwimmen](#schwimmen) ★ | 32 | 2–8 | 1 | S | 3 |
@@ -78,18 +78,18 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 
 Empfohlen nach Nutzen und Aufwand: zuerst, was viele kennen und wenig kostet, dann Spiele, deren Bausteine weitere Spiele billiger machen.
 
-1. **Poker (Texas Hold'em)** (L, 8 Tage): Weltweit gesucht. Einsätze und Guthaben gibt es seit Siebzehn und Vier, neu sind Setzrunden, Nebentöpfe und eine KI, die blufft.
-2. **Jass (Schieber)** (L, 9 Tage): Der Einstieg in die Schweiz. Stiche, Teams und Trumpfwahl sind aus Doppelkopf und Schafkopf bekannt, neu sind Weis und das Schieben.
-3. **Durak** (M, 5 Tage): In Osteuropa das Volksspiel schlechthin. Angriff und Abwehr sind neu, Trumpf und Ablegen gibt es schon.
-4. **Watten** (M, 6 Tage): Bayern, Tirol und Südtirol warten darauf. Baut auf Schafkopf auf, neu sind das geheime Ansagen und das Bieten auf Punkte.
-5. **Spades** (M, 5 Tage): In den USA so verbreitet wie Skat hier. Stiche, Teams und Punktziel sind da, neu ist das Ansagen der Stichzahl.
-6. **Binokel** (L, 10 Tage): Das schwäbische Nationalspiel. Paare ansagen gibt es seit Schnapsen, neu sind Reizen und Melden.
-7. **Baccarat** (S, 2 Tage): Schnell gebaut: Tisch, Einsätze und Karten zählen kommen von Blackjack.
-8. **Schwarzer Peter** (S, 2 Tage): Das erste Buch für Kinder: ohne Vorwissen, schnell gebaut, auch zu zweit mit den Großeltern.
-9. **Oh Hell** (S, 3 Tage): Jeder sagt an, wie viele Stiche er holt, und jede Runde wird kürzer. Kommt nach Spades fast von selbst.
-10. **Go Fish** (S, 2 Tage): Das zweite Buch für Kinder. Fragen, Nachziehstapel und Merkzettel gibt es seit Quartett, es fehlt fast nur noch das eigene Buch.
+1. **Jass (Schieber)** (L, 9 Tage): Der Einstieg in die Schweiz. Stiche, Teams und Trumpfwahl sind aus Doppelkopf und Schafkopf bekannt, neu sind Weis und das Schieben.
+2. **Durak** (M, 5 Tage): In Osteuropa das Volksspiel schlechthin. Angriff und Abwehr sind neu, Trumpf und Ablegen gibt es schon.
+3. **Watten** (M, 6 Tage): Bayern, Tirol und Südtirol warten darauf. Baut auf Schafkopf auf, neu sind das geheime Ansagen und das Bieten auf Punkte.
+4. **Spades** (M, 5 Tage): In den USA so verbreitet wie Skat hier. Stiche, Teams und Punktziel sind da, neu ist das Ansagen der Stichzahl.
+5. **Binokel** (L, 10 Tage): Das schwäbische Nationalspiel. Paare ansagen gibt es seit Schnapsen, neu sind Reizen und Melden.
+6. **Baccarat** (S, 2 Tage): Schnell gebaut: Tisch, Einsätze und Karten zählen kommen von Blackjack.
+7. **Schwarzer Peter** (S, 2 Tage): Das erste Buch für Kinder: ohne Vorwissen, schnell gebaut, auch zu zweit mit den Großeltern.
+8. **Oh Hell** (S, 3 Tage): Jeder sagt an, wie viele Stiche er holt, und jede Runde wird kürzer. Kommt nach Spades fast von selbst.
+9. **Go Fish** (S, 2 Tage): Das zweite Buch für Kinder. Fragen, Nachziehstapel und Merkzettel gibt es seit Quartett, es fehlt fast nur noch das eigene Buch.
+10. **Belote** (M, 6 Tage): Frankreichs Nationalspiel. Trumpf, Teams und Ansagen sind nach Jass schon da, neu ist fast nur die Rangfolge.
 
-Zusammen sind das etwa 52 Personentage.
+Zusammen sind das etwa 50 Personentage.
 
 ## Fehlende Bausteine
 
@@ -199,11 +199,12 @@ Zwei gegen zwei, nur weiß am Anfang niemand, wer zu wem gehört.
 
 Zwei eigene Karten, fünf für alle und ein Gesicht, das nichts verrät.
 
+- **Stand:** spielbar
 - **Art:** Casino (nur Spielgeld)
 - **Auch bekannt als oder nah verwandt:** Hold'em, Texas Hold'em
 - **Karten:** 52
 - **Blatt:** 52 Blatt, französisch
-- **Spieler:** 2–8, etwa 30 Minuten, Schwierigkeit 3 von 5
+- **Spieler:** 2–8, etwa 20 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** Texas, 20. Jahrhundert
 - **Aufwand:** L, 8 Tage
   - Regeln: Handvergleich ist überschaubar. Aufwendig sind Setzrunden, Nebentöpfe, Mindest-Erhöhungen und das Ausscheiden.

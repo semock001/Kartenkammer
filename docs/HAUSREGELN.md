@@ -2,7 +2,7 @@
 
 # Hausregeln
 
-Alle Hausregeln, die wir für unsere 21 Spiele kennen und die sich als Einstellung einbauen lassen. 133 von 270 gibt es schon, sie sind mit ✔ markiert. Die übrigen 137 sind Vorschläge.
+Alle Hausregeln, die wir für unsere 22 Spiele kennen und die sich als Einstellung einbauen lassen. 144 von 291 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
 
 Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die Nummern bleiben gleich, neue Regeln kommen immer unten dazu.
 
@@ -37,6 +37,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Siebzehn und Vier](#siebzehn-und-vier) | 4 | 8 | 6 |
 | [Pyramide](#pyramide) | 2 | 4 | 0 |
 | [Quartett](#quartett) | 12 | 9 | 4 |
+| [Poker (Texas Hold'em)](#texas-holdem) | 11 | 10 | 3 |
 
 ## Womit wir anfangen würden
 
@@ -51,6 +52,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | Präsident | 7 | Nicht mit der Zwei enden | klein | Verbreitet, und das Ende wird spannender. |
 | Schafkopf | 6 | Farbwenz | mittel | Baut auf Wenz und Geier auf. Neu ist vor allem, wie die KI das Blatt einschätzt. |
 | Blackjack | 7 | Europäische Bank | klein | In Europa die übliche Form. |
+| Poker (Texas Hold'em) | 17 | Omaha | mittel | Nach Texas Hold'em das meistgespielte Poker. Setzen, Töpfe und Tisch sind fertig, neu ist nur der Handvergleich. |
 
 <a id="skat"></a>
 ## Skat
@@ -447,6 +449,33 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 19 | Der Verlierer sagt an | Trumpf: Den nächsten Wert nennt, wer den kleinsten hatte. | selten | offen, klein |
 | 20 | Zwei Werte auf einmal | Trumpf: Man nennt zwei Werte und muss in beiden vorn liegen. | selten | offen, mittel |
 | 21 | Bis einer alle Karten hat | Trumpf: Ohne Obergrenze. Das kann sehr lange dauern. | häufig | offen, klein |
+
+<a id="texas-holdem"></a>
+## Poker (Texas Hold'em)
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Spielmünzen zu Beginn | 100, 200 oder 500. | häufig | ✔ einstellbar, Vorgabe: 200 |
+| 2 | Länge der Partie | 20, 40 oder 80 Blätter, oder bis einer alles hat. | häufig | ✔ einstellbar, Vorgabe: 40 Blätter |
+| 3 | Nachkaufen | Wer pleite ist, bekommt noch einmal das Startguthaben. Gar nicht, einmal oder dreimal. | häufig | ✔ einstellbar, Vorgabe: nein |
+| 4 | Einsatzgrenze | Ohne Limit, höchstens so viel wie der Topf oder feste Beträge. | häufig | ✔ einstellbar, Vorgabe: ohne Limit |
+| 5 | Blinds steigen | Nie oder alle 5, 10 oder 20 Blätter. | häufig | ✔ einstellbar, Vorgabe: alle 10 Blätter |
+| 6 | Ante | Ein kleiner Einsatz von jedem vor dem Geben. Oder der Big Blind zahlt ihn für alle. | häufig | ✔ einstellbar, Vorgabe: nein |
+| 7 | Straddle | Der Spieler nach dem Big Blind setzt blind das Doppelte. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 8 | Bomb Pot | Jedes 5. oder 10. Blatt zahlen alle, und es geht sofort mit dem Flop los. | öfter | ✔ einstellbar, Vorgabe: nie |
+| 9 | Prämie für Sieben-Zwei | Wer mit dem schwächsten Blatt gewinnt, bekommt von jedem einen Big Blind. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 10 | Blätter am Ende zeigen | Alle zeigen, oder Geschlagene legen verdeckt weg. | häufig | ✔ einstellbar, Vorgabe: alle, die dabei sind |
+| 11 | Zeigen, was noch gekommen wäre | Endet ein Blatt früh, liegen die restlichen Karten trotzdem offen. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 12 | Freiwilliger Straddle | Den dritten Blind zahlt nur, wer will, und wer danach sitzt, darf noch einmal verdoppeln. | öfter | offen, klein |
+| 13 | Kopfgeld | Wer jemanden aus der Partie wirft, bekommt dafür eine Prämie. | öfter | offen, klein |
+| 14 | Zweimal aufdecken | Sind alle Münzen drin, wird der Rest zweimal gegeben und der Topf halbiert. | öfter | offen, mittel |
+| 15 | Bedenkzeit | Wer zu lange überlegt, schiebt oder steigt aus. Online gibt es schon eine Uhr. | öfter | offen, klein |
+| 16 | Joker im Spiel | Ein oder zwei Karten dürfen jede andere ersetzen. Fünf Gleiche werden dann möglich. | öfter | offen, mittel |
+| 17 | Omaha | Jeder hat vier eigene Karten und muss genau zwei davon benutzen. | häufig | offen, mittel |
+| 18 | Pineapple | Drei eigene Karten, eine davon legst du vor oder nach dem Flop weg. | öfter | offen, mittel |
+| 19 | Kurzes Blatt | Ohne Zwei bis Fünf. Ein Flush schlägt dann das Full House. | öfter | offen, mittel |
+| 20 | Hoch und Tief | Den halben Topf bekommt das beste Blatt, die andere Hälfte das niedrigste. | öfter | offen, groß |
+| 21 | Fünf Karten ziehen | Das klassische Poker: fünf verdeckte Karten, einmal tauschen. | öfter | offen, groß |
 
 ## Woher die Regeln kommen
 
