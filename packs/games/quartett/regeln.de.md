@@ -27,10 +27,12 @@ Wer keine Karten mehr hat, ist fertig und behält seine Quartette. Schluss ist, 
 1. Jeder bekommt gleich viele Karten als Stapel und sieht nur die oberste. Bleiben Karten übrig, bekommt sie, wer den ersten Stich gewinnt.
 2. Wer dran ist, nennt einen Wert seines Monsters: Größe, Schreck, Tempo, Alter oder Mief.
 3. Alle decken auf. Der **höchste Wert** gewinnt alle Karten. Nur beim **Mief** gewinnt der kleinste.
-4. Die gewonnenen Karten kommen unter den eigenen Stapel. Wer gewinnt, nennt den nächsten Wert.
+4. Die gewonnenen Karten kommen unter den eigenen Stapel. Den nächsten Wert nennt, wer links sitzt.
 5. Bei Gleichstand bleiben die Karten als Haufen liegen. Den bekommt, wer den nächsten Stich gewinnt.
 
-Schluss ist nach 25 Stichen oder wenn jemand alle Karten hat. Jede Karte zählt einen Punkt.
+Schluss ist nach 25 Stichen oder wenn jemand alle Karten hat.
+
+**Punkte:** Je vier Karten gibt es einen Punkt, angefangene Vierer zählen mit. Die meisten Karten bringen einen Punkt extra.
 
 ## Hausregeln
 
@@ -38,7 +40,7 @@ Schluss ist nach 25 Stichen oder wenn jemand alle Karten hat. Jede Karte zählt 
 - **Sammeln:** Fragt nach ganzen Gruppen statt nach einzelnen Karten, spielt ohne Weiterfragen, mit Nachziehstapel oder lasst nach einem Nein immer den Nächsten links fragen.
 - **Quartette selbst ansagen:** Wer es vor der nächsten Frage vergisst, ist seinen Zug los. Das Quartett zählt trotzdem.
 - **Gleichstand beim Trumpf-Quartett:** Alle spielen um den Haufen, nur die Gleichen stechen, oder es gewinnt, wer angesagt hat.
-- **Außerdem:** Zahl der Stiche, Ansagen reihum, Mief wie jeder andere Wert, nie zweimal derselbe Wert hintereinander.
+- **Außerdem:** Zahl der Stiche, der Sieger nennt den nächsten Wert, Mief wie jeder andere Wert, nie zweimal derselbe Wert hintereinander.
 
 ## Tipps
 
