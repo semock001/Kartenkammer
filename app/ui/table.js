@@ -14,6 +14,7 @@ import { btn, suitIcon, suitText, deckWords, sheet, confirmSheet, toast, currenc
 import { openRules } from './book.js';
 import { openSettings } from './settings.js';
 import { chatPanel } from './chat.js';
+import { hostLeaves } from './nearby.js';
 import { teacher, lessonEnd, leaveLesson } from './lessons.js';
 import { award } from '../erfolge.js';
 import { newsLines } from './erfolge.js';
@@ -36,7 +37,7 @@ export class TableView {
       session.on('stuck', () => toast(tr('Ein Gegner hat sich verrechnet. Eine andere KI springt ein.', 'An opponent got stuck. Another AI takes over.'))),
       session.on('match', (m) => { this.match = m; if (this.verdict) this.showVerdict(true); }),
       session.on('lobby', () => this.lobbyChanged()),
-      session.on('left', (m) => { this.exit(false); toast(m.reason === 'gone' ? tr('Der Server wurde neu gestartet. Diese Partie gibt es leider nicht mehr.', 'The server was restarted. Unfortunately this game no longer exists.') : m.reason === 'kicked' ? tr('Der Gastgeber hat dich aus der Runde genommen.', 'The host removed you from the table.') : tr('Die Runde wurde geschlossen.', 'The table was closed.')); }),
+      session.on('left', (m) => { this.exit(false); toast(m.reason === 'gone' && !this.session.backend.nearby ? tr('Der Server wurde neu gestartet. Diese Partie gibt es leider nicht mehr.', 'The server was restarted. Unfortunately this game no longer exists.') : m.reason === 'kicked' ? tr('Der Gastgeber hat dich aus der Runde genommen.', 'The host removed you from the table.') : tr('Die Runde wurde geschlossen.', 'The table was closed.')); }),
       session.on('chat', (m) => this.gotChat(m)),
       session.on('status', () => this.banner()),
       storeEvents.on('settings', (k) => { if (['cards', 'lang', 'coins', 'hints', 'back', 'text'].includes(k)) this.restyle(); if (k === 'table') this.cloth(); if (k === 'pace') { this.speed(); session.setPace(settings.pace); } }),
@@ -45,7 +46,7 @@ export class TableView {
     this.keys = (e) => this.onKey(e); addEventListener('keydown', this.keys);
     this.clock = setInterval(() => this.tick(), 500);
     this.cloth();
-    this.offBack = layer(() => { if (this.verdict?.isConnected && (this.view?.table.over || this.lesson)) this.exit(); else this.menu(); });
+    this.offBack = layer(() => { if (this.verdict?.isConnected && (this.view?.table.over || this.lesson)) this.toShelf(); else this.menu(); });
   }
 
   /** Text eines Spiels: Namen statt {s2}, Farbnamen passend zum Kartenset. */
@@ -676,9 +677,9 @@ export class TableView {
   }
   menu() {
     if (this.lesson) { this.lessonMenu(); return; }
-    const s = sheet(tx(this.manifest.name)); const local = this.session.kind === 'local'; const alone = local || this.session.seats.filter((x) => x.kind === 'human').length < 2;
+    const s = sheet(tx(this.manifest.name)); const local = this.session.kind === 'local'; const nearby = !local && this.session.backend.nearby; const host = nearby && this.session.backend.host; const alone = local || this.session.seats.filter((x) => x.kind === 'human').length < 2;
     s.body.append(h('div.stack-v', btn(tr('Weiterspielen', 'Keep playing'), () => s.close(), 'gold big wide'), local && this.view && !this.view.table.over && btn(this.session.daily ? tr('Von vorn', 'Start over') : tr('Neue Partie', 'New game'), async () => { s.close(); if (!(this.view.table.moves > 0) || await (this.session.daily ? confirmSheet(tr('Von vorn?', 'Start over?'), tr('Du bekommst dieselben Karten noch einmal. Das zählt als neuer Versuch.', 'You get the same cards again. This counts as a new try.'), tr('Von vorn', 'Start over')) : confirmSheet(tr('Neue Partie?', 'New game?'), tr('Die laufende Partie endet und zählt nicht. Es geht mit denselben Einstellungen weiter.', 'This game ends and does not count. The new one uses the same settings.'), tr('Neu geben', 'Deal again')))) this.app.again(this.session); }, 'wide'), btn(tr('Regeln nachlesen', 'Read the rules'), () => { s.close(); openRules(this.game); }, 'wide'), btn(tr('Einstellungen', 'Settings'), () => { s.close(); openSettings(this.app); }, 'wide'),
-      local ? btn(tr('Speichern und zum Regal', 'Save and go to the shelf'), () => { s.close(); this.exit(); }, 'wide muted') : btn(tr('Partie verlassen', 'Leave the game'), async () => { s.close(); if (this.view?.table.over || await confirmSheet(tr('Partie verlassen?', 'Leave the game?'), tr('Eine KI übernimmt deinen Platz. Die Partie zählt für dich als letzter Platz.', 'An AI takes over your seat. The game counts as last place for you.'), tr('Verlassen', 'Leave'))) this.exit(); }, 'wide red')));
+      local ? btn(tr('Speichern und zum Regal', 'Save and go to the shelf'), () => { s.close(); this.exit(); }, 'wide muted') : btn(host ? tr('Tisch schließen', 'Close the table') : tr('Partie verlassen', 'Leave the game'), async () => { s.close(); if (this.view?.table.over && !host || await confirmSheet(host ? tr('Tisch schließen?', 'Close the table?') : tr('Partie verlassen?', 'Leave the game?'), host ? hostLeaves() : nearby ? tr('Eine KI übernimmt deinen Platz.', 'An AI takes over your seat.') : tr('Eine KI übernimmt deinen Platz. Die Partie zählt für dich als letzter Platz.', 'An AI takes over your seat. The game counts as last place for you.'), host ? tr('Schließen', 'Close') : tr('Verlassen', 'Leave'))) this.exit(); }, 'wide red')));
     if (alone) s.body.append(paceField(settings.pace, (v) => setSetting('pace', v)));   // zu mehreren gibt der Tisch das Tempo vor
     const fixed = !local && this.session.lobby.help !== 'frei' ? this.session.lobby.help : null;   // am Online-Tisch kann eine Stufe für alle gelten
     if (fixed) s.body.append(h('p.note', tr(`Spielhilfe an diesem Tisch: ${helpName(fixed)}, für alle gleich.`, `Game help at this table: ${helpName(fixed)}, the same for everyone.`))); else s.body.append(helpField(settings.help, (v) => { setSetting('help', v); this.session.setHelp(v); }, this.manifest));
@@ -740,7 +741,7 @@ export class TableView {
       if (this.match?.unrated) body.append(h('p.note', { style: { textAlign: 'center' } }, tx(this.match.unrated.text)));
       const rate = this.match?.rating?.find((x) => x.seat === this.me); if (rate) body.append(h('p', { style: { textAlign: 'center' } }, tr(`Wertung ${rate.before} auf ${rate.after} (${signed(rate.after - rate.before)})`, `Rating ${rate.before} to ${rate.after} (${signed(rate.after - rate.before)})`)));
       this.later(() => { const w = t.totals.indexOf(max); if (w !== this.me) this.quip('win', w, 1); else this.quip('lose', null, 1); }, 500);
-      this.peek(body, this.verdict); foot.append(btn(tr('Zum Regal', 'To the shelf'), () => this.exit(), 'muted'), daily && this.news.day.done ? btn(tr('Teilen', 'Share'), () => share(daily.key), 'gold') : local ? btn(daily ? tr('Noch einmal', 'Try again') : tr('Noch eine Partie', 'Play again'), () => this.app.again(this.session), 'gold') : btn(tr('Revanche', 'Rematch'), () => this.rematch(), 'gold'));
+      this.peek(body, this.verdict); foot.append(btn(tr('Zum Regal', 'To the shelf'), () => this.toShelf(), 'muted'), daily && this.news.day.done ? btn(tr('Teilen', 'Share'), () => share(daily.key), 'gold') : local ? btn(daily ? tr('Noch einmal', 'Try again') : tr('Noch eine Partie', 'Play again'), () => this.app.again(this.session), 'gold') : btn(tr('Revanche', 'Rematch'), () => this.rematch(), 'gold'));
       foot.lastChild.focus({ preventScroll: true });
     } else {
       if (!seen) this.reward(mark, null); body.append(...newsLines(this.news), this.totals());
@@ -755,7 +756,7 @@ export class TableView {
   /** Allein gegen KI geht es sofort weiter, mit anderen zurück in den Warteraum. */
   async rematch() {
     const l = this.session.lobby; const b = this.session.backend;
-    if (l.seats.filter((s) => s.kind === 'human').length > 1) { b.rematch(); this.app.toLobby(this.session); return; }
+    if (b.nearby || l.seats.filter((s) => s.kind === 'human').length > 1) { b.rematch(); this.app.toLobby(this.session); return; }
     const again = { game: l.game, players: l.players, options: l.options, rounds: l.rounds, bots: l.seats.filter((s) => s.kind === 'ai').map((s) => ({ character: s.character, level: s.level })) };
     this.dispose(); this.session.leave(); try { await b.solo(again); this.app.enterLobby(); } catch (e) { toast(errorText(e), true); this.app.home(this.game.id); }
   }
@@ -767,6 +768,11 @@ export class TableView {
     if (this.chat) this.chat.refresh(); else if (m.from.id !== this.session.backend.you?.id) { this.unread = (this.unread || 0) + 1; this.chatBadge.textContent = String(this.unread); this.chatBadge.hidden = false; }
   }
 
+  /** Nach der Partie. Wer den Tisch auf seinem Handy hat, wird vorher gefragt. */
+  async toShelf() {
+    if (this.session.backend?.host && this.session.lobby.seats.filter((s) => s.kind === 'human').length > 1 && !await confirmSheet(tr('Tisch schließen?', 'Close the table?'), hostLeaves(), tr('Schließen', 'Close'))) return;
+    this.exit();
+  }
   exit(leave = true) { if (this.lesson) leaveLesson(this); this.dispose(); if (leave) this.session.leave(); return this.app.home(this.game.id); }
   dispose() { packs.forGame(null); this.offBack(); for (const f of this.off) f(); this.ro.disconnect(); clearInterval(this.clock); for (const t of this.timers) clearTimeout(t); removeEventListener('keydown', this.keys); this.el.remove(); }
 }

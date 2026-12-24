@@ -10,16 +10,21 @@ import * as packs from './packs.js';
 import { withoutOnce } from '../core/runtime.js';
 import { write, saves } from './store.js';
 import { task, begin, slotOf } from './tag.js';
+import { bridge } from './nearby/bridge.js';
 
 class App {
-  constructor() { this.root = null; this.table = null; this.chatLog = []; this.muted = new Set(); this.backend = createBackend(); }
+  constructor() { this.root = null; this.table = null; this.chatLog = []; this.muted = new Set(); this.online = createBackend(); this.backend = this.online; }
+
+  /** Tisch am selben Ort: Solange er offen ist, redet die App mit ihm statt mit dem Spielserver. */
+  sitNearby(table) { this.backend = table; bridge.tell('awake', { on: true }); }
+  #leaveNearby() { const table = this.backend; if (table === this.online) return; this.backend = this.online; table.dispose(); bridge.tell('awake', { on: false }); }
 
   mount(root) { this.root = root; }
   async show(el) { closeSheets(); document.querySelectorAll('.reader').forEach((x) => x.remove()); fill(this.root, el); scrollTo(0, 0); }
 
   async home(focusGame) {
     const { shelfView } = await import('./ui/shelf.js');
-    this.table = null; this.backend.unwatchLobbies(); theme('kammer'); document.title = 'Kartenkammer';
+    this.table = null; this.#leaveNearby(); this.backend.unwatchLobbies(); theme('kammer'); document.title = 'Kartenkammer';
     this.show(shelfView(this, focusGame));
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   }

@@ -7,13 +7,13 @@
  * lässt Fehler eines Spielpakets durchschlagen. Auf dem Server darf ein
  * defektes Paket nur seine eigene Partie beenden.
  */
-import { randomFillSync, randomInt } from 'node:crypto';
 import { Table, RuleError, paceFactor } from '../core/runtime.js';
 import { fail, ProtocolError } from './errors.js';
 import { placements } from './rating.js';
+import { randomInt } from './zufall.js';
 
 export const TIMES = {
-  turn: 45000,          // je Zug
+  turn: 45000,          // je Zug, 0: ohne Zeitlimit, auch zwischen den Runden
   turnTotal: 180000,    // ein Sitz höchstens so lange am Stück, auch mit vielen kleinen Aktionen
   grace: 500,           // Zugabe für die Laufzeit im Netz
   roundBreak: 25000,    // Pause zwischen den Runden
@@ -33,7 +33,7 @@ function secureRng() {
   const pool = new Uint32Array(256);
   let i = pool.length;
   const next = () => {
-    if (i >= pool.length) { randomFillSync(pool); i = 0; }
+    if (i >= pool.length) { crypto.getRandomValues(pool); i = 0; }
     return pool[i++];
   };
   const rng = () => ((next() >>> 5) * 67108864 + (next() >>> 6)) / 9007199254740992;
@@ -228,7 +228,7 @@ export class Match {
   _anyoneOnline() { return this._humans().some((s) => s.online); }
   _byAi(seat) { const s = this.seats[seat]; return !s.playerId || s.left || s.away || s.pilot; }
   /** Zeitlimits gibt es nur, wenn jemand auf jemanden wartet. */
-  _timed() { return this._humans().length > 1; }
+  _timed() { return this.times.turn > 0 && this._humans().length > 1; }
 
   _guard(fn) {
     try { return fn(); } catch (error) {

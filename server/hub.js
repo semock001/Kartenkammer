@@ -12,7 +12,6 @@
  *
  * Nachrichten: docs/PROTOKOLL.md
  */
-import { createHash, randomBytes, randomInt, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
 import { HELP, RUNTIME_VERSION, cleanHelp, cleanOptions, deviations, goalOf, withoutOnce, playerCounts, roundChoices } from '../core/runtime.js';
 import { ProtocolError, fail } from './errors.js';
 import { isObject, int, string, chatText, cleanName, profile, country } from './checks.js';
@@ -20,6 +19,7 @@ import { Buckets, DEFAULT_LIMITS } from './limits.js';
 import { Match } from './match.js';
 import { AI_RATING, rate } from './rating.js';
 import { systemClock } from './clock.js';
+import { hashPassword, randomInt, randomText, randomUUID, samePassword, sha256 } from './zufall.js';
 
 export const PROTOCOL = 1;
 export const MAX_MESSAGE = 16 * 1024;
@@ -39,12 +39,6 @@ const MAX_WAITING = 60;       // unbearbeitete Nachrichten je Verbindung
 const LIST_LENGTH = 100;
 const DAILY_LIMIT = 12;
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // ohne I, L, O, 0, 1
-
-const sha256 = (text) => createHash('sha256').update(text).digest('hex');
-const hashPassword = (password, salt = randomBytes(16)) => new Promise((resolve, reject) => {
-  scrypt(password.normalize('NFKC'), salt, 32, (error, hash) => (error ? reject(error) : resolve({ salt, hash })));
-});
-const samePassword = async (password, secret) => timingSafeEqual((await hashPassword(password, secret.salt)).hash, secret.hash);
 
 /** Eine Verbindung aus Sicht des Hubs. */
 class Link {
@@ -89,6 +83,8 @@ export class Hub {
    *  phrases   IDs der allgemeinen Chat-Sätze
    *  think     async ({ gameFile, brainFile, manifest, snapshot, seat, level }) => Aktions-ID | null
    *  name, version, clock, limits, times, pace, log
+   *  rated     false: keine Wertung (Tisch am selben Ort)
+   *  slim      true: im Willkommen nur Kennung und Fassung der Spiele, die App hat sie selbst
    */
   constructor(cfg) {
     this.store = cfg.store;
@@ -103,6 +99,7 @@ export class Hub {
     this.times = { ...HUB_TIMES, ...cfg.times };
     this.matchTimes = cfg.times || {};
     this.pace = cfg.pace ?? 1;
+    this.rated = cfg.rated !== false;
     this.limits = { ...DEFAULT_LIMITS, ...cfg.limits };
     this.buckets = {};
     for (const [name, limit] of Object.entries(this.limits)) if (isObject(limit)) this.buckets[name] = new Buckets(limit, this.clock.now);
@@ -113,7 +110,7 @@ export class Hub {
     this.codes = new Map();
     this.chatLog = new Map();  // letzte Nachrichten im RAM, nur damit man sie melden kann
     this.listTimer = null;
-    this.welcomeInfo = {
+    this.welcomeInfo = cfg.slim ? { games: [...this.games.values()].map((p) => ({ id: p.id, version: p.manifest.version })), characters: [] } : {
       games: [...this.games.values()].map((p) => ({ ...p.manifest, base: p.base })),
       characters: [...this.characters.values()].map(({ brainFile, ...c }) => c),
     };
@@ -199,13 +196,13 @@ export class Hub {
     const data = profile(msg);
     const at = this.clock.now();
     let token = typeof msg.token === 'string' && /^[\w-]{20,100}$/.test(msg.token) ? msg.token : null;
-    let record = token && await this.store.playerByToken(sha256(token));
+    let record = token && await this.store.playerByToken(await sha256(token));
     if (record) await this.store.updatePlayer(record.id, { ...data, at });
     else {
       this._limit('newPlayer', link.ipKey);
-      token = randomBytes(32).toString('base64url');
-      record = { id: `p${randomBytes(9).toString('base64url')}` };
-      await this.store.createPlayer({ id: record.id, tokenHash: sha256(token), ...data, at });
+      token = randomText(32);
+      record = { id: `p${randomText(9)}` };
+      await this.store.createPlayer({ id: record.id, tokenHash: await sha256(token), ...data, at });
     }
     if (!link.open) return;
 
@@ -413,7 +410,7 @@ export class Hub {
     if (this.lobbies.size >= this.limits.lobbies) fail('server', 'Gerade sind alle Tische belegt. Versuch es später noch einmal.', 'All tables are taken right now. Please try again later.');
     const code = this._freeCode();
     const lobby = {
-      id: `l${randomBytes(9).toString('base64url')}`, code, name, pack, state: 'open', listed, secret, quick,
+      id: `l${randomText(9)}`, code, name, pack, state: 'open', listed, secret, quick,
       hostId: player.id, rounds, options, help, seats: Array.from({ length: players }, () => ({ kind: 'open' })),
       match: null, lastMatch: null, answer: null, startsAt: null, startTimer: null, banned: new Set(),
       created: this.clock.now(), touched: this.clock.now(),
@@ -794,13 +791,13 @@ export class Hub {
     let rating = null;
     let unrated = null;
     if (!complete && !(solo && moved)) unrated = { code: 'aborted', text: { de: 'Die Partie wurde nicht zu Ende gespielt und zählt nicht.', en: 'The match was not finished and does not count.' } };
-    else {
+    else if (this.rated) {
       const at = this.clock.now();
       const day = new Date(at).toISOString().slice(0, 10);
       try {
         const result = await this.store.recordMatch({
           id, game: lobby.pack.id, mode: solo ? 'solo' : 'online', at, day, month: day.slice(0, 7),
-          group: solo ? null : sha256(humans.slice().sort().join(' ')), dailyLimit: DAILY_LIMIT,
+          group: solo ? null : await sha256(humans.slice().sort().join(' ')), dailyLimit: DAILY_LIMIT,
           seats: match.seats.map((s, i) => ({ playerId: s.playerId, fixed: s.playerId ? null : AI_RATING[s.level], place: placement[i], points: totals[i], ...(match.table.teams ? { team: match.table.teams[i] } : {}), ...(match.seats.length === 1 ? { won: match.won() } : {}) })),
         }, rate);
         if (result.rated) rating = result.changes;
@@ -833,7 +830,7 @@ export class Hub {
   onChat(link, msg, rid) {
     const { player } = link;
     const lobby = this._lobbyOf(player);
-    const out = { t: 'chat', id: `c${randomBytes(6).toString('base64url')}`, from: { id: player.id, name: player.name, seat: this._seatOf(lobby, player) } };
+    const out = { t: 'chat', id: `c${randomText(6)}`, from: { id: player.id, name: player.name, seat: this._seatOf(lobby, player) } };
     if (msg.phrase != null) {
       const id = string(msg.phrase, 60, 'phrase');
       if (!this.phrases.has(id) && !(lobby.pack.manifest.phrases || []).some((p) => p.id === id)) fail('not-found', 'Diesen Satz kennt der Server nicht.', 'Unknown phrase.');

@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Kartenkammer Test</string>
+    <string name="old_webview">Die Android-Komponente „System WebView“ ist zu alt. Bitte im Play Store aktualisieren.</string>
+    <string name="table_channel">Offener Tisch</string>
+    <string name="table_open">Dein Bluetooth-Tisch ist offen</string>
+    <string name="table_back">Tippe hier, um weiterzuspielen.</string>
+</resources>

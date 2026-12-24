@@ -1,16 +1,30 @@
-/* Verbindung zum eigenen Server (docs/PROTOKOLL.md). */
+/*
+ * Verbindung zum eigenen Server (docs/PROTOKOLL.md).
+ *
+ * Die Leitung ist austauschbar: dial(url) liefert etwas, das sich wie ein WebSocket benimmt.
+ * nearby: Tisch am selben Ort (app/nearby/). Der lebt nur, solange er offen ist, deshalb
+ * merkt sich das Gerät davon nichts, und das Internet spielt keine Rolle.
+ */
 import { Emitter } from '../dom.js';
 import { read, write, settings } from '../store.js';
 
 export class SelfhostBackend extends Emitter {
-  constructor(resolve) {
+  constructor(resolve, { dial = (url) => new WebSocket(url), nearby = false, wait = 9000 } = {}) {
     super();
-    this.resolve = resolve; this.state = 'off'; this.you = null; this.server = null; this.lobby = null; this.rid = 0; this.waiting = new Map(); this.wanted = false; this.tries = 0; this.url = null;
+    this.resolve = resolve; this.dial = dial; this.nearby = nearby; this.patience = wait; this.tokens = {};
+    this.state = 'off'; this.you = null; this.server = null; this.lobby = null; this.rid = 0; this.waiting = new Map(); this.wanted = false; this.tries = 0; this.url = null;
     // Handy aufgewacht oder Netz zurück: sofort prüfen, statt auf den nächsten Versuch zu warten.
-    addEventListener('online', () => this.#wake());
-    addEventListener('offline', () => { if (this.ws && this.wanted) this.#lost(this.ws); });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) this.#wake(); });
+    this.watch = new AbortController(); const { signal } = this.watch;
+    if (!nearby) {
+      addEventListener('online', () => this.#wake(), { signal });
+      addEventListener('offline', () => { if (this.ws && this.wanted) this.#lost(this.ws); }, { signal });
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) this.#wake(); }, { signal });
   }
+
+  #tokens() { return this.nearby ? this.tokens : read('tokens', {}); }
+  #keepToken(url, token) { if (this.nearby) this.tokens[url] = token; else { const t = read('tokens', {}); if (token) t[url] = token; else delete t[url]; write('tokens', t); } }
+  #keepSeat(id) { if (!this.nearby) write('seat', id); }
 
   #state(state) { if (this.state !== state) { this.state = state; this.emit('status', state); } }
 
@@ -34,23 +48,22 @@ export class SelfhostBackend extends Emitter {
     const url = this.url || await this.resolve();   // die bekannte Adresse bleibt, auch wenn gerade kein Netz da ist
     if (!url) { this.#state('none'); throw Object.assign(new Error('no-server'), { code: 'no-server' }); }
     this.url = url; this.wanted = true; if (this.state !== 'lost') this.#state('connecting');
-    const ws = new WebSocket(url); this.ws = ws;
+    const ws = this.dial(url); this.ws = ws;
     await new Promise((ok, fail) => {
-      const timer = setTimeout(() => { ws.close(); fail(new Error('timeout')); }, 9000);
+      const timer = setTimeout(() => { ws.close(); fail(new Error('timeout')); }, this.patience);
       ws.onopen = () => { clearTimeout(timer); ok(); };
       ws.onerror = () => { clearTimeout(timer); fail(Object.assign(new Error('offline'), { code: 'offline' })); };
     }).catch((e) => { this.#lost(ws); throw Object.assign(e, { code: 'offline' }); });
     ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch { return; } this.#receive(m); };
     ws.onclose = (e) => { if (e.code === 4000) this.wanted = false; this.#lost(ws); };   // 4000: zu viele offene Tabs, nicht neu verbinden
-    const tokens = read('tokens', {});
     let w;
-    try { w = await this.request('hello', { proto: 1, token: tokens[url], name: settings.name || 'Gast', country: settings.country || null, avatar: settings.avatar, lang: settings.lang }); } catch (e) {
+    try { w = await this.request('hello', { proto: 1, token: this.#tokens()[url], name: settings.name || 'Gast', country: settings.country || null, avatar: settings.avatar, lang: settings.lang }); } catch (e) {
       if (e.code !== 'offline') this.close(); else if (this.ws === ws) { this.#lost(ws); ws.close(); }
       throw e;
     }
-    write('tokens', { ...read('tokens', {}), [url]: w.token });
+    this.#keepToken(url, w.token);
     this.you = w.you; this.server = w.server; this.games = w.games || []; this.characters = w.characters || []; this.tries = 0;
-    if (!w.resume && this.lobby) { this.lobby = null; write('seat', undefined); this.#state('online'); this.emit('lobbyLeft', { reason: 'gone' }); return this.you; }
+    if (!w.resume && this.lobby) { this.lobby = null; this.#keepSeat(undefined); this.#state('online'); this.emit('lobbyLeft', { reason: 'gone' }); return this.you; }
     this.#state('online');
     if (w.resume) await new Promise((ok) => { const off = this.on('lobby', () => { off(); ok(); }); setTimeout(() => { off(); ok(); }, 2000); if (this.lobby?.id === w.resume) { off(); ok(); } });
     return this.you;
@@ -76,6 +89,8 @@ export class SelfhostBackend extends Emitter {
     const { ws } = this;   // Verbindung kann tot sein, ohne dass der Browser es merkt
     try { await this.request('ping', {}, 4000); } catch (e) { if (e.code === 'offline' && this.ws === ws) { this.#lost(ws); ws.close(); } }
   }
+  /** Dieses Objekt wird nicht mehr gebraucht. */
+  dispose(hangUp = true) { this.watch.abort(); if (hangUp) this.close(); else { clearTimeout(this.timer); this.wanted = false; } this.clear(); }
   close() { this.wanted = false; clearTimeout(this.timer); this.url = null; this.lobby = null; this.ws?.close(); this.ws = null; this.#state('off'); }
 
   send(t, data = {}) { if (this.ws?.readyState === 1) { this.ws.send(JSON.stringify({ t, ...data })); return true; } return false; }
@@ -88,9 +103,9 @@ export class SelfhostBackend extends Emitter {
     });
   }
   #receive(m) {
-    if (m.t === 'lobby') { if (this.lobby?.id !== m.lobby.id || m.lobby.state === 'open') this.lastGame = null; this.lobby = m.lobby; write('seat', m.lobby.id); }
+    if (m.t === 'lobby') { if (this.lobby?.id !== m.lobby.id || m.lobby.state === 'open') this.lastGame = null; this.lobby = m.lobby; this.#keepSeat(m.lobby.id); }
     if (m.t === 'game') this.lastGame = m;   // falls der Tisch noch lädt
-    if (m.t === 'lobby.left') { this.lobby = null; write('seat', undefined); this.emit('lobbyLeft', m); }
+    if (m.t === 'lobby.left') { this.lobby = null; this.#keepSeat(undefined); this.emit('lobbyLeft', m); }
     if (m.t === 'profile') this.you = m.you;
     const w = m.rid != null && this.waiting.get(m.rid);
     if (w) { this.waiting.delete(m.rid); if (m.t === 'error') w.fail(Object.assign(new Error(m.code), m)); else w.ok(m); }
@@ -100,14 +115,14 @@ export class SelfhostBackend extends Emitter {
 
   /* --- Vorgänge --- */
   setProfile(p) { return this.request('profile', p); }
-  async forget() { await this.request('forget'); const t = read('tokens', {}); delete t[this.url]; write('tokens', t); this.close(); }
+  async forget() { await this.request('forget'); this.#keepToken(this.url, null); this.close(); }
   watchLobbies(game) { this.send('lobbies.watch', game ? { game } : {}); }
   unwatchLobbies() { this.send('lobbies.unwatch'); }
   createLobby(data) { return this.request('lobby.create', data); }
   joinLobby(data) { return this.request('lobby.join', data); }
   quick(game) { return this.request('lobby.quick', { game }); }
   solo(data) { return this.request('lobby.solo', data); }
-  leaveLobby() { this.lobby = null; write('seat', undefined); this.send('lobby.leave'); }
+  leaveLobby() { this.lobby = null; this.#keepSeat(undefined); this.send('lobby.leave'); }
   setSeat(data) { return this.request('lobby.seat', data); }
   configLobby(data) { return this.request('lobby.config', data); }
   kick(playerId) { return this.request('lobby.kick', { playerId }); }
