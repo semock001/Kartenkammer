@@ -45,14 +45,15 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           IMAGE="system-images;android-$API;google_apis;x86_64"
-          yes | sdkmanager --licenses >/dev/null || true
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME" bilder
+          sudo apt-get update -q >/dev/null; sudo apt-get install -yq libpulse0 libxkbfile1 >/dev/null
+          (yes 2>/dev/null || true) | sdkmanager --licenses >/dev/null || true
           sdkmanager --install emulator platform-tools "$IMAGE" >/dev/null
           emulator -version | head -1
           for n in 1 2; do
             echo no | avdmanager create avd -n handy$n -k "$IMAGE" -d pixel_6 --force
-            printf 'hw.ramSize=2560\nhw.keyboard=yes\ndisk.dataPartition.size=3G\n' >> ~/.android/avd/handy$n.avd/config.ini
+            printf 'hw.ramSize=2560\nhw.keyboard=yes\ndisk.dataPartition.size=3G\n' >> "$ANDROID_AVD_HOME/handy$n.avd/config.ini"
           done
-          mkdir -p bilder
           nohup emulator -avd handy1 -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none -cores 2 > bilder/emulator1.txt 2>&1 &
           sleep 15
           nohup emulator -avd handy2 -port 5556 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none -cores 2 > bilder/emulator2.txt 2>&1 &
