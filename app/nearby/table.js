@@ -107,8 +107,11 @@ export class GuestTable extends SelfhostBackend {
   }
   #find(table, outer) {
     return new Promise((resolve) => {
-      const done = (id) => { clearTimeout(timer); off(); outer.stop = null; bridge.search(false); resolve(id); };
-      const off = bridge.on('table', (m) => { if (m.table === table) done(m.id); });
+      const done = (id) => { clearTimeout(timer); clearTimeout(again); offs.forEach((f) => f()); outer.stop = null; bridge.search(false); resolve(id); };
+      let again; const offs = [
+        bridge.on('table', (m) => { if (m.table === table) done(m.id); }),
+        bridge.on('searching', (m) => { if (!m.ok) again = setTimeout(() => bridge.search(true), 2500); }),   // Bluetooth ist aus oder startet gerade neu
+      ];
       const timer = setTimeout(() => done(null), FIND); outer.stop = () => done(null);
       bridge.search(true);
     });

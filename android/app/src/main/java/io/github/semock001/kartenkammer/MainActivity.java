@@ -3,6 +3,7 @@ package io.github.semock001.kartenkammer;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
@@ -61,7 +62,7 @@ public class MainActivity extends Activity {
         root.setOnApplyWindowInsetsListener(MainActivity::fit);
         setContentView(root);
         bluetooth = new Bluetooth(this, this::tell);
-        if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) { tooOld(); return; }
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) || browserVersion() < 100) { tooOld(); return; }
         open();
     }
 
@@ -74,6 +75,12 @@ public class MainActivity extends Activity {
         }
         v.setPadding(in.getSystemWindowInsetLeft(), in.getSystemWindowInsetTop(), in.getSystemWindowInsetRight(), in.getSystemWindowInsetBottom());
         return in.consumeSystemWindowInsets();
+    }
+
+    /** Fassung der eingebauten Browser-Komponente. Sie kommt über den Play Store und ist auch auf älteren Handys meist aktuell. */
+    private int browserVersion() {
+        PackageInfo p = WebViewCompat.getCurrentWebViewPackage(this);
+        try { return Integer.parseInt(p.versionName.split("\\.")[0]); } catch (RuntimeException e) { return 999; }   // eigener Zählstil: einfach versuchen
     }
 
     private void tooOld() {

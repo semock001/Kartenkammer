@@ -27,6 +27,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: Kartenkammer-Test, path: aus/, if-no-files-found: error }
   zwei-handys:
+    name: Zwei Handys, API ${{ matrix.api }}
     needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -34,9 +35,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nr: a, api: 34, gpu: swangle_indirect, webview: '' }
-          - { nr: c, api: 35, gpu: swiftshader_indirect, webview: '' }
-          - { nr: d, api: 33, gpu: swangle_indirect, webview: '--disable-3d-apis' }
+          - { api: 33, gpu: swangle_indirect, webview: '--disable-3d-apis' }
+          - { api: 34, gpu: swangle_indirect, webview: '--disable-3d-apis' }
+          - { api: 35, gpu: swiftshader_indirect, webview: '' }
+          - { api: 36, gpu: swiftshader_indirect, webview: '' }
     env: { API: '${{ matrix.api }}', GPU: '${{ matrix.gpu }}', KK_WEBVIEW: '${{ matrix.webview }}' }
     steps:
       - uses: actions/checkout@v4
@@ -81,8 +83,8 @@ jobs:
           free -m; nproc; sudo dmesg | grep -i "killed\|segfault\|oom" | tail || true
           for n in anna ben; do
             echo "== $n"
-            grep -E "AndroidRuntime|FATAL|ANR in|am_kill|Killing|has died|lowmemorykiller|kk-|BluetoothSocket|DEBUG  " bilder/log-$n.txt 2>/dev/null | tail -n 40 || true
+            grep -E "E/AndroidRuntime|FATAL|ANR in|am_kill|Killing|has died|lowmemorykiller|kk-|F/libc|F/DEBUG" bilder/log-$n.txt 2>/dev/null | tail -n 40 || true
           done
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'bilder-${{ matrix.nr }}', path: bilder/ }
+        with: { name: 'bilder-${{ matrix.api }}', path: bilder/ }
