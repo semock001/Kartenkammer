@@ -77,9 +77,12 @@ jobs:
       - name: Was die Emulatoren melden
         if: always()
         run: |
-          tail -n 25 bilder/emulator1.txt bilder/emulator2.txt || true
+          tail -n 4 bilder/emulator1.txt bilder/emulator2.txt || true
           free -m; nproc; sudo dmesg | grep -i "killed\|segfault\|oom" | tail || true
-          for n in anna ben; do echo "== $n"; grep -E "AndroidRuntime|kartenkammer|chromium" bilder/log-$n.txt 2>/dev/null | grep -E " E/| F/| W/|CONSOLE" | tail -n 25 || true; done
+          for n in anna ben; do
+            echo "== $n"
+            grep -E "AndroidRuntime|FATAL|ANR in|am_kill|Killing|has died|lowmemorykiller|kk-|BluetoothSocket|DEBUG  " bilder/log-$n.txt 2>/dev/null | tail -n 40 || true
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'bilder-${{ matrix.nr }}', path: bilder/ }

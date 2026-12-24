@@ -20,7 +20,7 @@ class Phone {
   async look(name) {
     this.shot(name);
     say(name, this.name, await this.eval(`(() => { const d = document.documentElement; const over = [...document.querySelectorAll('button, .card, h1, h2')].filter((e) => { const r = e.getBoundingClientRect(); return e.offsetParent && r.width && (r.left < -2 || r.right > innerWidth + 2) && !e.closest('.chips, .quick, .shelf, .hand, .board'); }).length;
-      return innerWidth + '×' + innerHeight + ' @' + devicePixelRatio + ', breit ' + d.scrollWidth + ', übersteht ' + over + ': ' + (document.querySelector('.sheet') || document.querySelector('#app')).innerText.replace(/\\s+/g, ' ').slice(0, 260); })()`));
+      return innerWidth + '×' + innerHeight + ' @' + devicePixelRatio + ', breit ' + d.scrollWidth + ', übersteht ' + over + ': ' + ([...document.querySelectorAll('.sheet')].at(-1) || document.querySelector('#app')).innerText.replace(/\\s+/g, ' ').slice(0, 260); })()`));
   }
   shot(name) { writeFileSync(`${out}/${name}-${this.name}.png`, this.adb('exec-out', 'screencap', '-p')); }
 
@@ -45,7 +45,7 @@ class Phone {
       } catch (e) { if (i === 59 || /not found/.test(String(e.stderr))) throw e; await sleep(1000); }
     }
   }
-  note(text) { this.console.push(text); say(`${this.name}:`, text.slice(0, 400)); }
+  note(text) { if (/navigator\.vibrate|\/health/.test(text)) return; this.console.push(text); say(`${this.name}:`, text.slice(0, 400)); }
   call(method, params = {}) { const id = ++this.nr; return new Promise((ok, fail) => { const t = setTimeout(() => fail(new Error(`${this.name}: ${method} antwortet nicht`)), 20000); this.waiting.set(id, (m) => { clearTimeout(t); ok(m); }); this.ws.send(JSON.stringify({ id, method, params })); }); }
   async eval(expression) {
     const { result } = await this.call('Runtime.evaluate', { expression: `(async () => (${expression}))()`, awaitPromise: true, returnByValue: true });
@@ -70,7 +70,7 @@ class Phone {
     }
     // Das Fenster ließ sich nicht lesen: Rechte von außen geben und das Fenster schließen
     for (const r of ['SCAN', 'ADVERTISE', 'CONNECT']) this.sh(`pm grant ${APP} android.permission.BLUETOOTH_${r}`);
-    this.sh('input keyevent KEYCODE_BACK'); return 'von außen';
+    this.sh('input keyevent KEYCODE_BACK'); await sleep(1500); if (!await this.eval('!!document.querySelector(".sheet")')) await this.click('Am selben Ort'); return 'von außen';
   }
   start() { this.sh(`am start -W -n ${APP}/${MAIN}`); }
 }
@@ -84,7 +84,8 @@ try {
     say(p.name, p.serial, 'Android', p.sh('getprop ro.build.version.release'), 'API', p.sh('getprop ro.build.version.sdk'), p.sh('dumpsys package com.google.android.webview | grep versionName | head -1'));
     p.sh('cmd bluetooth_manager enable || svc bluetooth enable'); p.sh('settings put global stay_on_while_plugged_in 7; settings put system screen_off_timeout 1800000; wm dismiss-keyguard');
     if (process.env.KK_WEBVIEW) p.sh(`echo 'webview ${process.env.KK_WEBVIEW}' > /data/local/tmp/webview-command-line; chmod 644 /data/local/tmp/webview-command-line`);   // Emulatoren ohne Grafikkarte stürzen bei WebGL gern ab
-    p.adb('install', '-r', '-t', apk); p.sh('logcat -c'); p.start(); await p.attach();
+    p.adb('install', '-r', '-t', apk); if (p === ben) for (const x of ['SCAN', 'ADVERTISE', 'CONNECT']) p.sh(`pm grant ${APP} android.permission.BLUETOOTH_${x}`);   // Anna wird gefragt, Ben hat schon alles erlaubt
+    p.sh('logcat -c'); p.start(); await p.attach();
     await p.eval(`import('./app/store.js').then(({ setSetting }) => { setSetting('lang', 'de'); setSetting('motion', false); })`); await p.call('Page.reload'); await sleep(1500); await p.attach(); await p.look('01-start');
   }
   say('Hallo:', JSON.stringify(await anna.eval(`import('./app/nearby/bridge.js').then(({ bridge }) => bridge.info)`)), 'Sprache', await anna.eval('navigator.language'), 'Browser', await anna.eval('navigator.userAgent'));
@@ -92,10 +93,10 @@ try {
   const enter = async (p, name) => {
     await p.click('Am selben Ort'); await p.until('document.querySelector(".sheet input.input")', 'Namensfrage'); await p.look('02-name');
     await p.eval(`(() => { const i = document.querySelector('.sheet input.input'); i.value = ${JSON.stringify(name)}; i.dispatchEvent(new Event('input')); })()`); await p.click('Weiter');
-    say(p.name, 'Erlaubnis gefragt:', await p.allow()); await p.until('document.querySelector(".sheet .empty, .sheet .lobby-row")', 'Suche');
+    if (p === anna) say(p.name, 'Erlaubnis gefragt:', await p.allow()); await p.until('document.querySelector(".sheet .empty, .sheet .lobby-row")', 'Suche');
   };
   await enter(anna, 'Anna'); await sleep(1500); await anna.look('03-suche'); await anna.click('Tisch anbieten');
-  await anna.eval(`(() => { const s = [...document.querySelectorAll('.sheet select')].at(-1); s.value = 'mau-mau'; s.dispatchEvent(new Event('change')); })()`); await sleep(400); await anna.look('04-tisch');
+  await anna.eval(`(() => { const s = [...document.querySelectorAll('.sheet select')].at(-1); s.value = 'mau-mau'; s.dispatchEvent(new Event('change')); })()`); await sleep(400); await anna.eval(`[...document.querySelectorAll('.sheet button')].filter((b) => b.textContent.trim() === '1').at(-1)?.click()`); await anna.look('04-tisch');
   await anna.click('Anbieten'); await anna.until('document.querySelector(".seat")', 'Warteraum'); await sleep(2500); await anna.look('05-warteraum');
   say('Schild:', await anna.eval(`import('./app/app.js').then(({ app }) => JSON.stringify(app.backend.offered))`));
 
@@ -107,12 +108,12 @@ try {
   const play = (p, wait) => p.eval(`import('./app/app.js').then(({ app }) => {
     const s = app.table.session; const w = globalThis.probe = { moves: 0, over: false, times: [], states: [] }; let sent = 0;
     const go = (m) => { if (sent) { w.times.push(Math.round(performance.now() - sent)); sent = 0; } if (m.view.table.over) { w.over = true; return; } if (m.view.result) { setTimeout(() => s.next(), 1500); return; }
-      if (m.legal.length && m.view.turns.includes(m.seat)) setTimeout(() => { sent = performance.now(); w.moves += 1; s.act(m.legal[Math.floor(Math.random() * m.legal.length)].id); }, ${wait}); };
+      if (m.legal.length && m.view.turns.includes(m.seat)) setTimeout(() => { sent = performance.now(); w.moves += 1; const good = m.legal.filter((a) => !/^(draw|zieh)/.test(a.id)); const from = good.length ? good : m.legal; s.act(from[Math.floor(Math.random() * from.length)].id); }, ${wait}); };
     s.on('game', go); s.on('status', (x) => w.states.push(x)); go(s.last); return true; })`);
-  await play(anna, 700); await play(ben, 700); await sleep(12000);
+  await play(anna, 1500); await play(ben, 1500); await sleep(8000);
   const probe = (p) => p.eval('globalThis.probe'); say('Züge:', (await probe(anna)).moves, (await probe(ben)).moves);
 
-  say('Gastgeberin legt die App in den Hintergrund'); anna.sh('input keyevent KEYCODE_HOME'); const before = (await probe(ben)).moves; await sleep(25000); const after = (await probe(ben)).moves; anna.shot('09-hintergrund'); ben.shot('09-hintergrund');
+  say('Gastgeberin legt die App in den Hintergrund'); anna.sh('input keyevent KEYCODE_HOME'); const before = (await probe(ben)).moves; await sleep(15000); const after = (await probe(ben)).moves; anna.shot('09-hintergrund'); ben.shot('09-hintergrund');
   say(`Ben hat im Hintergrundbetrieb ${after - before} Züge gemacht`, 'Dienst:', anna.sh(`dumpsys activity services ${APP} | grep -c isForeground=true || true`)); anna.start(); await sleep(1500);
 
   if (!(await probe(ben)).over) {
