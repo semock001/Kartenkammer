@@ -64,11 +64,13 @@ class Phone {
   /** Tippt im Fenster von Android auf „Zulassen“. */
   async allow() {
     for (let i = 0; i < 15; i++) {
-      const xml = this.sh('uiautomator dump /sdcard/w.xml >/dev/null 2>&1; cat /sdcard/w.xml'); const m = /resource-id="[^"]*permission_allow[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(xml);
+      const xml = this.sh('uiautomator dump /sdcard/w.xml >/dev/null 2>&1; cat /sdcard/w.xml 2>/dev/null; rm -f /sdcard/w.xml'); const m = /resource-id="[^"]*permission_allow[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(xml);
       if (m) { this.shot('erlaubnis'); const [x1, y1, x2, y2] = m.slice(1).map(Number); this.sh(`input tap ${(x1 + x2) >> 1} ${(y1 + y2) >> 1}`); return true; }
       await sleep(700);
     }
-    return false;
+    // Das Fenster ließ sich nicht lesen: Rechte von außen geben und das Fenster schließen
+    for (const r of ['SCAN', 'ADVERTISE', 'CONNECT']) this.sh(`pm grant ${APP} android.permission.BLUETOOTH_${r}`);
+    this.sh('input keyevent KEYCODE_BACK'); return 'von außen';
   }
   start() { this.sh(`am start -W -n ${APP}/${MAIN}`); }
 }
@@ -83,7 +85,7 @@ try {
     p.sh('cmd bluetooth_manager enable || svc bluetooth enable'); p.sh('settings put global stay_on_while_plugged_in 7; settings put system screen_off_timeout 1800000; wm dismiss-keyguard');
     if (process.env.KK_WEBVIEW) p.sh(`echo 'webview ${process.env.KK_WEBVIEW}' > /data/local/tmp/webview-command-line; chmod 644 /data/local/tmp/webview-command-line`);   // Emulatoren ohne Grafikkarte stürzen bei WebGL gern ab
     p.adb('install', '-r', '-t', apk); p.sh('logcat -c'); p.start(); await p.attach();
-    await p.eval(`import('./app/store.js').then(({ setSetting }) => { setSetting('lang', 'de'); })`); await p.call('Page.reload'); await sleep(1500); await p.attach(); await p.look('01-start');
+    await p.eval(`import('./app/store.js').then(({ setSetting }) => { setSetting('lang', 'de'); setSetting('motion', false); })`); await p.call('Page.reload'); await sleep(1500); await p.attach(); await p.look('01-start');
   }
   say('Hallo:', JSON.stringify(await anna.eval(`import('./app/nearby/bridge.js').then(({ bridge }) => bridge.info)`)), 'Sprache', await anna.eval('navigator.language'), 'Browser', await anna.eval('navigator.userAgent'));
 

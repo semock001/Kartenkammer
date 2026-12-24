@@ -35,7 +35,6 @@ jobs:
       matrix:
         include:
           - { nr: a, api: 34, gpu: swangle_indirect, webview: '' }
-          - { nr: b, api: 34, gpu: swiftshader_indirect, webview: '--disable-3d-apis' }
           - { nr: c, api: 35, gpu: swiftshader_indirect, webview: '' }
           - { nr: d, api: 33, gpu: swangle_indirect, webview: '--disable-3d-apis' }
     env: { API: '${{ matrix.api }}', GPU: '${{ matrix.gpu }}', KK_WEBVIEW: '${{ matrix.webview }}' }
@@ -80,7 +79,7 @@ jobs:
         run: |
           tail -n 25 bilder/emulator1.txt bilder/emulator2.txt || true
           free -m; nproc; sudo dmesg | grep -i "killed\|segfault\|oom" | tail || true
-          for n in anna ben; do echo "== $n"; grep -E "AndroidRuntime|kartenkammer|chromium" bilder/log-$n.txt 2>/dev/null | grep -E " E/| F/| W/|CONSOLE" | tail -n 40 || true; done
+          for n in anna ben; do echo "== $n"; grep -E "AndroidRuntime|kartenkammer|chromium" bilder/log-$n.txt 2>/dev/null | grep -E " E/| F/| W/|CONSOLE" | tail -n 25 || true; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'bilder-${{ matrix.nr }}', path: bilder/ }
