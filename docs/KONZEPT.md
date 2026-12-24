@@ -173,7 +173,8 @@ Häkchen bedeuten: im Projekt vorhanden und beim Schreiben dieses Dokuments nach
 - [x] Tagesaufgabe: jeden Tag eine Patience und eine Partie, für alle mit denselben Karten, ohne Server
 - [x] Erfolge mit Siegeln, dazu Regalstücke, Tischtücher, Kartenrücken und Avatare zum Freischalten
 - [x] Gut lesbar: Schriftgröße einstellbar, glattes Kartenset und Großdruck, beides beim ersten Besuch direkt auf der Startseite
-- [ ] Am selben Ort spielen, auch per Bluetooth: Entwurf in [LOKAL.md](LOKAL.md)
+- [x] Android-App als Testversion, Tische über Bluetooth: [LOKAL.md](LOKAL.md)
+- [ ] Am selben Ort ohne App (WLAN mit QR-Code), auf dem iPhone, ein Handy für alle: Entwurf in [LOKAL.md](LOKAL.md)
 - [x] Schafkopf
 - [x] Blackjack
 - [x] Quartett mit eigenem Monsterblatt und Texas Hold’em mit Spielgeld

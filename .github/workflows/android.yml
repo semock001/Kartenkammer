@@ -63,8 +63,16 @@ jobs:
             echo "$s bereit"
           done
           sleep 20
+          adb devices
       - name: Partie über Bluetooth
+        timeout-minutes: 20
         run: PATH="$ANDROID_HOME/platform-tools:$PATH" node android/test/zwei-handys.mjs aus/Kartenkammer-Test.apk bilder
+      - name: Was die Emulatoren melden
+        if: always()
+        run: |
+          tail -n 25 bilder/emulator1.txt bilder/emulator2.txt || true
+          free -m; nproc; sudo dmesg | grep -i "killed\|segfault\|oom" | tail || true
+          for n in anna ben; do echo "== $n"; grep -E "AndroidRuntime|kartenkammer|chromium" bilder/log-$n.txt 2>/dev/null | grep -E " E/| F/| W/|CONSOLE" | tail -n 40 || true; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: bilder, path: bilder/ }

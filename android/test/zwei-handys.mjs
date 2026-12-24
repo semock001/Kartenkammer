@@ -14,7 +14,7 @@ const started = Date.now(); const say = (...a) => console.log(`[${((Date.now() -
 
 class Phone {
   constructor(serial, name, port) { this.serial = serial; this.name = name; this.port = port; this.nr = 0; this.waiting = new Map(); this.console = []; }
-  adb(...args) { return execFileSync('adb', ['-s', this.serial, ...args], { maxBuffer: 1 << 26 }); }
+  adb(...args) { return execFileSync('adb', ['-s', this.serial, ...args], { maxBuffer: 1 << 26, timeout: args[0] === 'install' ? 180000 : 40000, stdio: ['ignore', 'pipe', 'pipe'] }); }
   sh(cmd) { return this.adb('shell', cmd).toString().trim(); }
   /** Bild, dazu ins Protokoll, was die Seite gerade zeigt und ob etwas übersteht. */
   async look(name) {
@@ -42,7 +42,7 @@ class Phone {
         };
         await this.call('Runtime.enable'); await this.call('Log.enable');
         await this.until('document.querySelector("nav.bar .btn")', 'Startseite'); return;
-      } catch (e) { if (i === 59) throw e; await sleep(1000); }
+      } catch (e) { if (i === 59 || /not found/.test(String(e.stderr))) throw e; await sleep(1000); }
     }
   }
   note(text) { this.console.push(text); say(`${this.name}:`, text.slice(0, 400)); }
@@ -133,6 +133,7 @@ try {
   anna.sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); await sleep(2500); await anna.look('17-quer');
   const bad = both.flatMap((p) => p.console.filter((t) => t.startsWith('FEHLER')).map((t) => `${p.name}: ${t}`)); if (bad.length) throw new Error(bad.join('\n'));
   say('Alles geklappt.');
-} catch (error) { for (const p of both) { try { p.shot('99-abbruch'); } catch { /* egal */ } } console.error(error); process.exitCode = 1; } finally {
+} catch (error) { for (const p of both) { try { p.shot('99-abbruch'); } catch { /* egal */ } } console.error(error.stderr?.length ? String(error.stderr) : '', error.stack || error); process.exitCode = 1; } finally {
   for (const p of both) { try { writeFileSync(`${out}/log-${p.name}.txt`, p.adb('logcat', '-d', '-v', 'time')); } catch { /* egal */ } p.ws?.close(); }
 }
+process.exit();

@@ -35,6 +35,10 @@ Der Server speichert keine IP-Adressen und keine E-Mail-Adressen. Deine IP-Adres
 
 Rechtsgrundlage ist die Durchführung des Spielangebots, das du anforderst (Art. 6 Abs. 1 lit. b DSGVO), bei gemeldeten Nachrichten das berechtigte Interesse an einem sicheren Miteinander (lit. f).
 
+## Am selben Ort spielen (nur Android-App)
+
+Bietest du einen Tisch über Bluetooth an, können Handys in der Nähe den Namen des Tischs, das Spiel und die Zahl der Plätze sehen. Wer sich dazusetzt, tauscht Name, Avatar und, wenn angegeben, das Land mit den anderen am Tisch aus. Die Verbindung ist nicht verschlüsselt. Ins Internet geht davon nichts, und mit dem Schließen des Tischs ist alles gelöscht. Auf Android 10 und 11 verlangt das System für die Suche die Standortfreigabe. Deinen Standort fragt die App nicht ab.
+
 ## Löschen und deine Rechte
 
 - **Online-Profil löschen:** Einstellungen → „Online-Profil löschen“ entfernt deinen Namen und alle Einträge in den Bestenlisten sofort.
