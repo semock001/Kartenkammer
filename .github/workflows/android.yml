@@ -30,7 +30,15 @@ jobs:
     needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    env: { API: 34 }
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nr: a, api: 34, gpu: swangle_indirect, webview: '' }
+          - { nr: b, api: 34, gpu: swiftshader_indirect, webview: '--disable-3d-apis' }
+          - { nr: c, api: 35, gpu: swiftshader_indirect, webview: '' }
+          - { nr: d, api: 33, gpu: swangle_indirect, webview: '--disable-3d-apis' }
+    env: { API: '${{ matrix.api }}', GPU: '${{ matrix.gpu }}', KK_WEBVIEW: '${{ matrix.webview }}' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -54,9 +62,9 @@ jobs:
             echo no | avdmanager create avd -n handy$n -k "$IMAGE" -d pixel_6 --force
             printf 'hw.ramSize=2560\nhw.keyboard=yes\ndisk.dataPartition.size=3G\n' >> "$ANDROID_AVD_HOME/handy$n.avd/config.ini"
           done
-          nohup emulator -avd handy1 -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none -cores 2 > bilder/emulator1.txt 2>&1 &
+          nohup emulator -avd handy1 -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu $GPU -camera-back none -cores 2 > bilder/emulator1.txt 2>&1 &
           sleep 15
-          nohup emulator -avd handy2 -port 5556 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none -cores 2 > bilder/emulator2.txt 2>&1 &
+          nohup emulator -avd handy2 -port 5556 -no-window -no-audio -no-boot-anim -no-snapshot -gpu $GPU -camera-back none -cores 2 > bilder/emulator2.txt 2>&1 &
           for s in emulator-5554 emulator-5556; do
             timeout 600 adb -s $s wait-for-device
             timeout 600 bash -c "until [ \"\$(adb -s $s shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')\" = 1 ]; do sleep 3; done"
@@ -75,4 +83,4 @@ jobs:
           for n in anna ben; do echo "== $n"; grep -E "AndroidRuntime|kartenkammer|chromium" bilder/log-$n.txt 2>/dev/null | grep -E " E/| F/| W/|CONSOLE" | tail -n 40 || true; done
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: bilder, path: bilder/ }
+        with: { name: 'bilder-${{ matrix.nr }}', path: bilder/ }
