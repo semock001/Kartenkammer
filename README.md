@@ -12,6 +12,8 @@ Klassische Kartenspiele im Bücherregal. Zieh ein Buch heraus, lies die Regeln u
 
 Ohne Installation, gegen Computergegner: **https://semock001.github.io/Kartenkammer/**
 
+**Am selben Ort, ohne Internet:** Eine Android-App (Testversion) verbindet Handys über Bluetooth zu einem Tisch. Bauen und installieren: [android/README.md](android/README.md).
+
 Mit eigenem Server, auch für Online-Partien:
 
 ```
@@ -41,10 +43,11 @@ Kartensets und Münzen brauchen nur Bilder. Ein Spiel ist eine einzige JavaScrip
 | `packs/` | mitgelieferte Spiele, Kartensets, Münzen, Gegner |
 | `app/` | Oberfläche |
 | `server/` | Spielserver mit Lobbys, Chat und Bestenliste |
+| `android/` | Android-App mit Bluetooth-Tischen |
 | `catalog/` | die 50 Spiele im Regal, fertige Chatsätze |
 | `examples/` | Beispielpakete |
 | `tools/` | Prüfwerkzeug, Paketindex, Grafik-Skripte |
-| `docs/` | [Konzept](docs/KONZEPT.md), [alle 50 Spiele mit Aufwand](docs/SPIELE.md), [alle Hausregeln](docs/HAUSREGELN.md), [Entwurf fürs Spielen am selben Ort](docs/LOKAL.md), [Protokoll](docs/PROTOKOLL.md), [Umstieg auf Firebase](docs/FIREBASE.md) |
+| `docs/` | [Konzept](docs/KONZEPT.md), [alle 50 Spiele mit Aufwand](docs/SPIELE.md), [alle Hausregeln](docs/HAUSREGELN.md), [Spielen am selben Ort](docs/LOKAL.md), [Protokoll](docs/PROTOKOLL.md), [Umstieg auf Firebase](docs/FIREBASE.md) |
 
 ## Mitmachen
 

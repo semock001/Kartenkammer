@@ -6,6 +6,7 @@ import { loadPacks } from './packs.js';
 import { initBackdrop } from './backdrop.js';
 import { unlock } from './audio.js';
 import { tidy } from './tag.js';
+import { bridge } from './nearby/bridge.js';
 import { h, fill } from './dom.js';
 
 const root = document.getElementById('app');
@@ -33,4 +34,6 @@ try {
   console.error(error);
   fill(root, h('main.home', h('div.empty', h('p', tr('Die Kartenkammer konnte nicht geladen werden. Prüfe deine Verbindung und lade die Seite neu.', 'Kartenkammer could not be loaded. Check your connection and reload the page.')), h('button.btn.gold', { type: 'button', onclick: () => location.reload() }, tr('Neu laden', 'Reload')))));
 }
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+// In der Android-App liegen alle Dateien schon auf dem Gerät. Teilen kann dort nur die App selbst.
+if (bridge.here) navigator.share ??= async ({ text, url }) => { bridge.tell('share', { text: [text, url].filter(Boolean).join('\n') }); };
+else if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

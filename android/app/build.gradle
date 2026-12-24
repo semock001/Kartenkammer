@@ -1,0 +1,46 @@
+plugins { id 'com.android.application' }
+
+/* Die Webseite kommt unverändert in die App. Vom Spielserver nur das, was auf dem Handy des Gastgebers läuft (app/lokal/). */
+def www = layout.buildDirectory.dir('www')
+def copyWeb = tasks.register('copyWeb', Sync) {
+    into www.map { it.dir('www') }
+    from('../..') {
+        include 'index.html', 'manifest.webmanifest', 'app/**', 'assets/**', 'catalog/**', 'core/**', 'packs/**', 'examples/*.zip', 'LICENSE'
+        include 'docs/IMPRESSUM.md', 'docs/DATENSCHUTZ.md'
+        include 'server/hub.js', 'server/match.js', 'server/errors.js', 'server/checks.js', 'server/limits.js', 'server/rating.js', 'server/clock.js', 'server/zufall.js', 'server/ram-store.js'
+    }
+}
+
+android {
+    namespace 'io.github.semock001.kartenkammer'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'io.github.semock001.kartenkammer'
+        minSdk 26          // Bluetooth-Tische gibt es ab Android 10 (29)
+        targetSdk 35
+        versionCode((System.getenv('KK_BUILD') ?: '1').toInteger())
+        versionName '1.0.0'
+    }
+    signingConfigs {
+        /* Öffentlicher Schlüssel nur für die Testversion, siehe android/README.md */
+        probe { storeFile file('../probe.keystore'); storePassword 'kartenkammer'; keyAlias 'probe'; keyPassword 'kartenkammer' }
+    }
+    buildTypes {
+        release { minifyEnabled false }
+        /* Testversion: eigene Kennung, damit sie neben einer späteren richtigen App liegen kann. */
+        probe {
+            initWith release
+            applicationIdSuffix '.test'
+            versionNameSuffix "-test.${System.getenv('KK_BUILD') ?: '0'}"
+            signingConfig signingConfigs.probe
+            matchingFallbacks = ['release']
+        }
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets { main { assets.srcDir www } }
+    lint { abortOnError false }
+}
+tasks.named('preBuild') { dependsOn copyWeb }
+
+dependencies { implementation 'androidx.webkit:webkit:1.12.1' }

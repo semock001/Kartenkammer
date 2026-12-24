@@ -12,6 +12,9 @@ export function layer(onBack) {
   const entry = { onBack }; layers.push(entry); guard();
   return () => { const i = layers.indexOf(entry); if (i >= 0) layers.splice(i, 1); };
 }
+/** Zurück-Taste der Android-App. false: Es ist nichts offen, die App darf in den Hintergrund. */
+globalThis.kkBack = () => { const top = layers.at(-1); if (!top) return false; top.onBack(); return true; };
+
 addEventListener('popstate', () => {
   if (leaving) return;
   const top = layers.at(-1);

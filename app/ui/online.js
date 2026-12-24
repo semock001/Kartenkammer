@@ -11,6 +11,7 @@ import { emptyFilter, filterCount, fits, gameSelect, openFilter } from './tischs
 import { profileForm, openSettings } from './settings.js';
 import { pickOpponent, roundsField } from './setup.js';
 import { chatParts } from './chat.js';
+import { nearbySign, hostLeaves } from './nearby.js';
 
 /** „3 Runden“ oder „bis 7 Punkte“ */
 const lengthText = (l) => (l.goal ? tr(`bis ${l.goal} Punkte`, `to ${l.goal} points`) : tr(`${l.rounds} ${l.rounds === 1 ? 'Runde' : 'Runden'}`, `${l.rounds} ${l.rounds === 1 ? 'round' : 'rounds'}`));
@@ -22,11 +23,11 @@ function noServer(app) {
 }
 
 /** Patiencen spielt man allein, sie gehören nicht an einen Online-Tisch. */
-const together = (games) => games.filter((g) => playerCounts(g).some((n) => n > 1));
+export const together = (games) => games.filter((g) => playerCounts(g).some((n) => n > 1));
 
 /** Sorgt für Name und Verbindung. Gibt true zurück, wenn man online ist. */
 export async function ensureOnline(app) {
-  if (!await app.backend.available()) { noServer(app); return false; }
+  if (!await app.online.available()) { noServer(app); return false; }
   if (!settings.online || !settings.name) {
     const ok = await new Promise((resolve) => {
       let answer = false; const s = sheet(tr('Wie heißt du am Tisch?', 'What is your name at the table?'), { onclose: () => resolve(answer) });
@@ -35,10 +36,10 @@ export async function ensureOnline(app) {
     });
     if (!ok) return false; setSetting('online', true);
   }
-  try { await app.backend.connect(); return true; } catch (e) { toast(errorText(e), true); if (e.code === 'name-invalid') setSetting('online', false); return false; }
+  try { await app.online.connect(); return true; } catch (e) { toast(errorText(e), true); if (e.code === 'name-invalid') setSetting('online', false); return false; }
 }
 
-const gameName = (id, app) => tx(packs.game(id)?.manifest.name || app.backend.games?.find((g) => g.id === id)?.name || id);
+export const gameName = (id, app) => tx(packs.game(id)?.manifest.name || app.backend.games?.find((g) => g.id === id)?.name || id);
 
 export async function openOnline(app, gameId) {
   if (!await ensureOnline(app)) return;
@@ -83,9 +84,10 @@ export async function openOnline(app, gameId) {
   s.footer(btn(tr('Schnelles Spiel', 'Quick game'), quick, 'blue'), btn(tr('Tisch eröffnen', 'Open a table'), () => openCreate(app, filter.game, enter, preset()), 'gold')); draw(); b.watchLobbies();
 }
 
-function openCreate(app, gameId, enter, wish = {}) {
-  const games = together(app.backend.games?.length ? app.backend.games : packs.all('game').map((p) => p.manifest)); const st = { game: gameId || games[0].id, password: '', listed: true, help: wish.help || 'frei' };
-  const s = sheet(tr('Tisch eröffnen', 'Open a table')); const rest = h('div.stack-v');
+/** make: eröffnet den Tisch. Am selben Ort (nearby) gibt es weder Passwort noch Liste, wer in der Nähe ist, sieht ihn. */
+export function openCreate(app, gameId, enter, wish = {}, { nearby = false, make = (data) => app.backend.createLobby(data) } = {}) {
+  const games = together(!nearby && app.backend.games?.length ? app.backend.games : packs.all('game').filter((p) => !nearby || !p.imported).map((p) => p.manifest)); const st = { game: gameId || games[0].id, password: '', listed: true, help: wish.help || 'frei' };
+  const s = sheet(nearby ? tr('Tisch anbieten', 'Offer a table') : tr('Tisch eröffnen', 'Open a table')); const rest = h('div.stack-v');
   const name = h('input.input', { maxlength: '30', value: tr(`Tisch von ${settings.name}`, `${settings.name}’s table`), 'aria-label': tr('Name des Tischs', 'Table name') });
   const pass = h('input.input', { maxlength: '40', placeholder: tr('Leer lassen für einen offenen Tisch', 'Leave empty for an open table'), autocomplete: 'off', 'aria-label': tr('Passwort', 'Password'), oninput: () => { note(); } });
   const info = h('p.note'); const note = () => { info.textContent = pass.value || !st.listed ? tr('Private Runde: freier Text im Chat ist erlaubt.', 'Private table: free text in the chat is allowed.') : tr('Offene Runde: Im Chat gibt es nur fertige Sätze.', 'Open table: ready-made phrases only in the chat.'); };
@@ -94,8 +96,8 @@ function openCreate(app, gameId, enter, wish = {}) {
     const drawer = m.options?.length > 0 && rulesDrawer(m, st.options, () => rounds.redraw());
     fill(rest, m.options?.some((o) => o.main) && drawer.firstChild, counts.length > 1 && field(tr('Plätze', 'Seats'), chips(counts.map((n) => ({ value: n, label: String(n) })), st.players, (n) => { st.players = n; rounds.redraw(); })), rounds, helpField(st.help, (v) => { st.help = v; }, m, true), drawer);
   };
-  s.body.append(field(tr('Spiel', 'Game'), h('select.select', { 'aria-label': tr('Spiel', 'Game'), onchange: (e) => { st.game = e.target.value; draw(); } }, games.map((g) => h('option', { value: g.id, selected: g.id === st.game }, tx(g.name))))), field(tr('Name des Tischs', 'Table name'), name), field(tr('Passwort', 'Password'), pass), toggle(tr('In der Liste zeigen', 'Show in the list'), true, (v) => { st.listed = v; note(); }, tr('Ausgeschaltet kommt man nur mit dem Einladungscode herein.', 'When off, people can only join with the invite code.')), info, rest); draw(); note();
-  s.footer(btn(tr('Eröffnen', 'Open'), () => { s.close(); enter(app.backend.createLobby({ name: name.value.trim() || undefined, game: st.game, players: st.players, options: st.options, rounds: st.rounds, help: st.help, password: pass.value || undefined, listed: st.listed })); }, 'gold big'));
+  s.body.append(field(tr('Spiel', 'Game'), h('select.select', { 'aria-label': tr('Spiel', 'Game'), onchange: (e) => { st.game = e.target.value; draw(); } }, games.map((g) => h('option', { value: g.id, selected: g.id === st.game }, tx(g.name))))), field(tr('Name des Tischs', 'Table name'), name), ...(nearby ? [] : [field(tr('Passwort', 'Password'), pass), toggle(tr('In der Liste zeigen', 'Show in the list'), true, (v) => { st.listed = v; note(); }, tr('Ausgeschaltet kommt man nur mit dem Einladungscode herein.', 'When off, people can only join with the invite code.')), info]), rest); draw(); note();
+  s.footer(btn(nearby ? tr('Anbieten', 'Offer') : tr('Eröffnen', 'Open'), () => { s.close(); enter(make({ name: name.value.trim() || undefined, game: st.game, players: st.players, options: st.options, rounds: st.rounds, help: st.help, password: pass.value || undefined, listed: st.listed })); }, 'gold big'));
 }
 
 /** Warteraum einer Lobby. */
@@ -112,20 +114,21 @@ export function lobbyRoom(app) {
     const rounds = roundsField(m, st);
     s.body.append(rounds, helpField(st.help, (v) => { st.help = v; }, m, true), ...optionControls(m, st.options, () => rounds.redraw())); s.footer(btn(tr('Übernehmen', 'Apply'), async () => { try { await b.configLobby({ rounds: st.rounds, options: st.options, help: st.help }); s.close(); } catch (e) { toast(errorText(e), true); } }, 'gold'));
   };
+  const invite = (l, link) => h('div.panel', { style: { padding: '14px 16px' } }, h('div.row.between', { style: { flexWrap: 'wrap' } }, h('div', h('div.note', tr('Einladungscode', 'Invite code')), h('div.code', l.code)), btn(tr('Link teilen', 'Share link'), async () => { const text = tr(`Komm an meinen Kartentisch: ${l.name}`, `Join my card table: ${l.name}`); try { if (navigator.share) await navigator.share({ title: 'Kartenkammer', text, url: link }); else { await navigator.clipboard.writeText(link); toast(tr('Link kopiert.', 'Link copied.')); } } catch { /* abgebrochen */ } }, 'blue')));
   const draw = () => {
     const l = b.lobby; if (!l) return; const host = l.hostId === b.you.id; const m = manifest(); const link = `${location.origin}${location.pathname}#code=${l.code}`; const humans = l.seats.filter((x) => x.kind === 'human').length;
     fill(root, h('header.masthead', { style: { gridTemplateColumns: '1fr' } }, h('h1', { style: { fontSize: 'clamp(34px, 9vw, 56px)' } }, l.name), h('p', `${tx(m.name)}, ${lengthText(l)}`), h('p.note', l.help && l.help !== 'frei' ? tr(`Spielhilfe: ${helpName(l.help)}, für alle gleich`, `Game help: ${helpName(l.help)}, the same for everyone`) : tr('Spielhilfe: wählt jeder selbst', 'Game help: everyone chooses')), m.options?.length > 0 && ruleList(m, l.options)),
-      h('div.stack-v', { style: { gap: '18px' } }, h('div.panel', { style: { padding: '14px 16px' } }, h('div.row.between', { style: { flexWrap: 'wrap' } }, h('div', h('div.note', tr('Einladungscode', 'Invite code')), h('div.code', l.code)), btn(tr('Link teilen', 'Share link'), async () => { const text = tr(`Komm an meinen Kartentisch: ${l.name}`, `Join my card table: ${l.name}`); try { if (navigator.share) await navigator.share({ title: 'Kartenkammer', text, url: link }); else { await navigator.clipboard.writeText(link); toast(tr('Link kopiert.', 'Link copied.')); } } catch { /* abgebrochen */ } }, 'blue'))),
+      h('div.stack-v', { style: { gap: '18px' } }, b.nearby ? nearbySign(b) : invite(l, link),
         h('div.stack-v', l.seats.map((x, i) => {
-          if (x.kind === 'human') return h('div.seat', h('img.portrait', { src: packs.avatarUrl(x.avatar), alt: '' }), h('div.grow', x.name, x.country && h('span.tag', { style: { marginLeft: '8px' } }, x.country), h('div.note', [x.id === l.hostId && tr('Gastgeber', 'Host'), x.online === false && tr('nicht verbunden', 'not connected')].filter(Boolean).join(', ') || (x.id === b.you.id ? tr('Du', 'You') : tr('Mitspieler', 'Player')))), host && x.id !== b.you.id && btn(tr('Entfernen', 'Remove'), async () => { if (await confirmSheet(tr(`${x.name} entfernen?`, `Remove ${x.name}?`), tr('Der Einladungscode wird dabei erneuert.', 'The invite code will be renewed.'), tr('Entfernen', 'Remove'))) guard(b.kick(x.id)); }, 'muted small'));
+          if (x.kind === 'human') return h('div.seat', h('img.portrait', { src: packs.avatarUrl(x.avatar), alt: '' }), h('div.grow', x.name, !b.nearby && x.country && h('span.tag', { style: { marginLeft: '8px' } }, x.country), h('div.note', [x.id === l.hostId && tr('Gastgeber', 'Host'), x.online === false && tr('nicht verbunden', 'not connected')].filter(Boolean).join(', ') || (x.id === b.you.id ? tr('Du', 'You') : tr('Mitspieler', 'Player')))), host && x.id !== b.you.id && btn(tr('Entfernen', 'Remove'), async () => { if (await confirmSheet(tr(`${x.name} entfernen?`, `Remove ${x.name}?`), b.nearby ? tr('Wer entfernt wird, kommt an diesen Tisch nicht zurück.', 'Whoever is removed cannot come back to this table.') : tr('Der Einladungscode wird dabei erneuert.', 'The invite code will be renewed.'), tr('Entfernen', 'Remove'))) guard(b.kick(x.id)); }, 'muted small'));
           if (x.kind === 'ai') { const c = packs.character(x.character); return h('div.seat', h('img.portrait', { src: c?.url, alt: '' }), h('div.grow', x.name || tx(c?.name), h('div', levelMark(x.level))), host && btn(tr('Frei machen', 'Free up'), () => guard(b.setSeat({ seat: i, to: 'open' })), 'muted small')); }
           return h('div.seat', h('div.free'), h('div.grow.note', tr('Freier Platz', 'Open seat')), host && btn(tr('KI setzen', 'Add AI'), async () => { const c = await pickOpponent(l.game); if (c) guard(b.setSeat({ seat: i, to: 'ai', character: c.key, level: c.level })); }, 'small'));
         })),
         host ? h('div.stack-v', btn(humans > 1 || l.seats.every((x) => x.kind !== 'open') ? tr('Partie starten', 'Start the game') : tr('Mit KI auffüllen und starten', 'Fill with AI and start'), () => guard(b.startLobby()), 'gold big wide'), btn(tr('Regeln ändern', 'Change the rules'), () => editRules(l, m), 'wide')) : h('p.empty', tr('Der Gastgeber startet die Partie.', 'The host starts the game.')),
         l.startsAt && h('p.count.empty', ''),
-        h('h3.section-t', 'Chat'), chatBox, btn(tr('Tisch verlassen', 'Leave the table'), async () => { if (humans > 1 && !await confirmSheet(tr('Tisch verlassen?', 'Leave the table?'), tr('Du kannst mit dem Code zurückkommen, solange ein Platz frei ist.', 'You can come back with the code while a seat is free.'), tr('Verlassen', 'Leave'))) return; stop(); b.leaveLobby(); app.home(l.game); }, 'muted')));
+        h('h3.section-t', 'Chat'), chatBox, btn(b.host ? tr('Tisch schließen', 'Close the table') : tr('Tisch verlassen', 'Leave the table'), async () => { if (humans > 1 && !await confirmSheet(b.host ? tr('Tisch schließen?', 'Close the table?') : tr('Tisch verlassen?', 'Leave the table?'), b.host ? hostLeaves() : b.nearby ? tr('Du kannst zurückkommen, solange ein Platz frei ist.', 'You can come back while a seat is free.') : tr('Du kannst mit dem Code zurückkommen, solange ein Platz frei ist.', 'You can come back with the code while a seat is free.'), b.host ? tr('Schließen', 'Close') : tr('Verlassen', 'Leave'))) return; stop(); b.leaveLobby(); app.home(l.game); }, 'muted')));
   };
-  const offs = [b.on('lobby', () => { if (!root.isConnected && started) return; if (b.lobby.state === 'playing') { stop(); app.startRemote(); return; } draw(); }), b.on('lobbyLeft', (m) => { stop(); app.home(); toast(m.reason === 'kicked' ? tr('Der Gastgeber hat dich vom Tisch genommen.', 'The host removed you from the table.') : m.reason === 'gone' ? tr('Der Server wurde neu gestartet, den Tisch gibt es nicht mehr.', 'The server was restarted, this table no longer exists.') : tr('Der Tisch wurde geschlossen.', 'The table was closed.')); }), b.on('error', (e) => toast(errorText(e), true)), b.on('status', (s) => { if (s === 'lost') toast(tr('Verbindung verloren. Ich verbinde neu …', 'Connection lost. Reconnecting …'), true); }), b.on('chat', (m) => { app.chatLog.push(m); if (!muted.has(m.from.id)) { drawChat(); play('say'); } })];
+  const offs = [b.on('lobby', () => { if (!root.isConnected && started) return; if (b.lobby.state === 'playing') { stop(); app.startRemote(); return; } draw(); }), b.on('lobbyLeft', (m) => { stop(); app.home(); toast(m.reason === 'kicked' ? tr('Der Gastgeber hat dich vom Tisch genommen.', 'The host removed you from the table.') : m.reason === 'gone' && !b.nearby ? tr('Der Server wurde neu gestartet, den Tisch gibt es nicht mehr.', 'The server was restarted, this table no longer exists.') : tr('Der Tisch wurde geschlossen.', 'The table was closed.')); }), b.on('error', (e) => toast(errorText(e), true)), b.on('offered', () => draw()), b.on('status', (s) => { if (s === 'lost') toast(tr('Verbindung verloren. Ich verbinde neu …', 'Connection lost. Reconnecting …'), true); }), b.on('chat', (m) => { app.chatLog.push(m); if (!muted.has(m.from.id)) { drawChat(); play('say'); } })];
   const count = () => { const el = root.querySelector('.count'); const at = b.lobby?.startsAt; if (el && at) { const n = Math.max(0, Math.ceil((at - Date.now()) / 1000)); el.textContent = tr(`Alle Plätze sind besetzt. Es geht los in ${n} …`, `All seats are taken. Starting in ${n} …`); } };
   const ticker = setInterval(() => { if (!root.isConnected && started) clearInterval(ticker); else count(); }, 250);
   let started = false; const stop = () => { clearInterval(ticker); offs.forEach((f) => f()); }; draw(); drawChat(); setTimeout(() => { started = true; }, 0); return root;
