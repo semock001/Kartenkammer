@@ -13,6 +13,9 @@
  */
 export default (kit) => {
   /** Uhr für alle Zeitgrenzen. Mit der Stellschraube fix steht sie still: Dann zählen feste Stückzahlen, und gleiche Lagen ergeben gleiche Züge (Tests, Messungen). */
+  // TAPE-ANFANG (nur zum Lernen, kommt vor der Übergabe wieder heraus)
+  const tape = []; const record = (x) => { tape.push(x); if (tape.length >= 50) { console.error(`DATA ${tape.join('|')}`); tape.length = 0; } }; const sign = (n) => String.fromCharCode(65 + n);
+  // TAPE-ENDE
   let frozen = false; const clock = () => (frozen ? 0 : performance.now());
   function freeze(rng, what) { frozen = true; let h = 2166136261; const text = JSON.stringify(what); for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); rng.state = h; }
   const SUITS = 'CHSD'; const RANKS = '9JQKTA'; const EYES = [0, 2, 3, 4, 10, 11]; const GOAL = 66; const SHUT = 24; const DRAW = 25; const WIDE = 26;
@@ -495,6 +498,7 @@ export default (kit) => {
       }
       globalThis.PAST?.(past); if (past?.length) w.read = readHands(w, past, rng, { ...READ, ...P });
       search(w, rng, level === 2 ? { rounds: 130, ms: 110 } : level === 3 ? { rounds: 9000, ms: 260 } : P);
+      if (P?.tape) { const list = []; for (let c = 0; c < WIDE; c++) { const k = kids[c]; if (k && seen[k]) list.push(`${c}:${Math.round(1000 * (seat === 0 ? 1 : -1) * won[k] / seen[k])}:${seen[k]}`); } record(`${[w.hand[seat], w.trump, w.up, state.talon.length, w.lead, w.eyes[seat], w.eyes[1 - seat], w.bonus[seat], w.bonus[1 - seat], w.tricks[seat], w.tricks[1 - seat], w.shut < 0 ? 0 : w.shut === seat ? 1 : -1, w.known, w.now ? 1 : 0, w.hidden.reduce((m, c) => m | 1 << c, 0), w.low % 6].join()};${list.join()}`); }
       let best = null; let most = -1;
       for (const a of legal) { const c = a.id === 'zu' ? SHUT : a.id === 'nachziehen' ? DRAW : a.card ? num(a.card) : -1; if (c < 0) continue; const k = kids[c]; if (k && seen[k] > most) { most = seen[k]; best = a.id; } }
       return best || (plays[0] || legal[0]).id;

@@ -24,6 +24,9 @@
  */
 export default (kit) => {
   /** Uhr für alle Zeitgrenzen. Mit der Stellschraube fix steht sie still: Dann zählen feste Stückzahlen, und gleiche Lagen ergeben gleiche Züge (Tests, Messungen). */
+  // TAPE-ANFANG (nur zum Lernen, kommt vor der Übergabe wieder heraus)
+  const tape = []; const record = (x) => { tape.push(x); if (tape.length >= 50) { console.error(`DATA ${tape.join('|')}`); tape.length = 0; } }; const sign = (n) => String.fromCharCode(65 + n);
+  // TAPE-ENDE
   let frozen = false; const clock = () => (frozen ? 0 : performance.now());
   function freeze(rng, what) { frozen = true; let h = 2166136261; const text = JSON.stringify(what); for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); rng.state = h; }
   /* ---------------------------------------------------------------- */
@@ -871,7 +874,7 @@ export default (kit) => {
     const n = weighAll(me, brain[me]); const all = Array.from(options.subarray(0, n), (t, i) => ({ t, sum: 0, w: 0, hint: n > 1 ? marks[i] : 0, ends: [], bias: 0 }));
     const holder = (leader + best) & 3; let mates = 0; let mass = 0; for (const i of worlds) { mass += heavy[i]; if (pool[i].i[holder] === party[me]) mates += heavy[i]; }
     const risky = foxes && tn > 0 && rel[me * 4 + holder] === -1 && !beats(DA, trick[best]);
-    const calm = sensible(me, all, mates / mass); if (calm.length < 2) { const slot = pool[worlds[0]]; for (const i of worlds.slice(0, 120)) { load(pool[i]); play(me, calm[0].t); finishGame(); note(calm[0], me, re, ko, heavy[i]); } load(slot); return calm; }
+    const calm = P.all ? all : sensible(me, all, mates / mass); if (calm.length < 2) { const slot = pool[worlds[0]]; for (const i of worlds.slice(0, 120)) { load(pool[i]); play(me, calm[0].t); finishGame(); note(calm[0], me, re, ko, heavy[i]); } load(slot); return calm; }
     const at = new Int8Array(24).fill(-1); all.forEach((o, i) => { at[o.t] = i; }); const open_ = new Uint8Array(24); let high = -1e9; for (const o of calm) high = Math.max(high, o.hint);
     for (const o of calm) { open_[o.t] = 1; o.bias = BELIEF.prior * (o.hint - high) - (risky && o.t === DA ? BELIEF.fox : 0); }
     plant(); let rounds = 0;
@@ -1170,8 +1173,10 @@ export default (kit) => {
     }
 
     const worlds = imagine(sample, seat, skill.tries, skill.keep, rng, until - skill.ms * 0.6);
+    const log_ = pro?.tape ? () => { const g = state.game || {}; const code_ = (l) => l.map((c) => sign(code(c))).join(''); const start_ = [0, 1, 2, 3].map((s) => code_(state.hands[s].concat(state.log.filter((x) => x.seat === s).map((x) => x.card)))); return `${[seat, g.type, g.solo || '', g.seat ?? '', state.lead, g.by || ''].join()};${start_.join('')};${code_(state.log.map((x) => x.card))};${state.said.map((x, s) => (x ? x[0] + state.saidAt[s] : '-')).join()}`; } : null;
     if (asking) return `partner:${swapValues(seat, worlds.slice(0, 200), state.calls).mate}`;
     const found = pro?.tree && !(size * 4 - nr_(state) <= (pro.exact ?? EXACT)) ? tree(seat, worlds, state.calls, clock() + Math.max(20, until - clock()), pro) : explore(seat, worlds, state.calls, until, pro?.exact);
+    if (log_ && found.length > 1) record(`${log_()};${found.map((o) => `${sign(o.t)}${Math.round(100 * o.sum / o.w)}:${Math.round(o.w)}`).join()}`);
     if (can('genscher')) {
       const swap = swapValues(seat, worlds.slice(0, 100), state.calls);
       if (swap.mean > found[0].sum / found[0].w + (level === 3 ? 0.3 : 0.8)) return 'genscher';

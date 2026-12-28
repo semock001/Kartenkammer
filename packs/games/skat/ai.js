@@ -20,6 +20,9 @@
  */
 export default (kit) => {
   /** Uhr für alle Zeitgrenzen. Mit der Stellschraube fix steht sie still: Dann zählen feste Stückzahlen, und gleiche Lagen ergeben gleiche Züge (Tests, Messungen). */
+  // TAPE-ANFANG (nur zum Lernen, kommt vor der Übergabe wieder heraus)
+  const tape = []; const record = (x) => { tape.push(x); if (tape.length >= 50) { console.error(`DATA ${tape.join('|')}`); tape.length = 0; } }; const sign = (n) => String.fromCharCode(65 + n);
+  // TAPE-ENDE
   let frozen = false; const clock = () => (frozen ? 0 : performance.now());
   /** Stufe 4 bekommt ihre Bedenkzeit vom Tisch, und die kann kürzer sein als die Zeiten von Stufe 3, die sie mitbenutzt. */
   let cap = 0; const most = (ms) => (cap ? Math.min(ms, cap * 0.6) : ms);
@@ -1108,6 +1111,7 @@ export default (kit) => {
     } catch (e) { if (e !== STOP) throw e; }
     if (!done) return playCard({ seat, cards, sample, rng, level: 3, spent: 300 });
     globalThis.PROBE?.(left, seat === d, done * part, clock() - from);
+    if (P.tape) { const num = (c) => sign('CSHD'.indexOf(c[0]) * 8 + '789TJQKA'.indexOf(c[1])); const s = lots.length ? worlds[0].s : s0; const list = bits.map((_, i) => { let v = 0; let w = 0; for (const [m, on, row] of rows) { const j = on.indexOf(i); if (j >= 0) { v += row[j]; w += m; } } return `${num(cards[i])}${Math.round(1000 * v / w)}:${rows.filter((r) => r[1].includes(i)).length}`; }); record(`${[seat, game, d, s0.dealer, s0.hand ? 1 : 0, s0.ann.ouvert ? 1 : 0].join()};${[0, 1, 2].map((p) => s.played[p].concat(s.hands[p]).map(num).join('')).join('')}${s.skat.map(num).join('')};${s0.played.map((l) => l.length).join()};${list.join()}`); }
     const mine = seat === d;
     if (trick.length === 2 && !nul) for (let i = 0; i < n; i++) { let { p, b } = trick[0]; for (const x of [trick[1], { p: seat, b: bits[i] }]) if (GR[x.b] === GR[b] ? x.b > b : GR[x.b] === 0) { p = x.p; b = x.b; } total[i] += weight * SURE * EY[bits[i]] * (mine === (p === d) ? 1 : -1); }
     if (s0.ann.spitze && !mine) for (let i = 0; i < n; i++) if (GR[bits[i]] === 0) total[i] -= weight * 0.06;

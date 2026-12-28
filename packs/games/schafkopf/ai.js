@@ -20,6 +20,9 @@
  */
 export default (kit) => {
   /** Uhr für alle Zeitgrenzen. Mit der Stellschraube fix steht sie still: Dann zählen feste Stückzahlen, und gleiche Lagen ergeben gleiche Züge (Tests, Messungen). */
+  // TAPE-ANFANG (nur zum Lernen, kommt vor der Übergabe wieder heraus)
+  const tape = []; const record = (x) => { tape.push(x); if (tape.length >= 50) { console.error(`DATA ${tape.join('|')}`); tape.length = 0; } }; const sign = (n) => String.fromCharCode(65 + n);
+  // TAPE-ENDE
   let frozen = false; const clock = () => (frozen ? 0 : performance.now());
   function freeze(rng, what) { frozen = true; let h = 2166136261; const text = JSON.stringify(what); for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); rng.state = h; }
   /* ---------------------------------------------------------------- */
@@ -942,7 +945,7 @@ export default (kit) => {
       if (o && grp[o.i] === grp[i] && eye[o.i] === eye[i] && (above[i] & ~above[o.i] & (free | onTable)) === 0) { at[o.i] = -1; o.i = i; o.hint = marks[k]; at[i] = all.length - 1; continue; }   // von gleichwertigen Karten nur die niedrigste
       at[i] = all.length; all.push({ i, hint: n > 1 ? marks[k] : 0, sum: 0, w: 0, wins: 0, gain: 0, bias: 0 });
     }
-    const calm = new Set(sensible(me, all)); let high = -1e9; for (const o of all) high = Math.max(high, o.hint);
+    const calm = new Set(P.all ? all : sensible(me, all)); let high = -1e9; for (const o of all) high = Math.max(high, o.hint);
     for (const o of all) {
       open_[o.i] = 1; const habit = tn > 0 || kind === 'ramsch' ? 0 : grp[o.i] === TRUMP ? firm * (side[me] === 1 ? BELIEF.draw : -BELIEF.keep) : side[me] === -1 && grp[o.i] === called && !searched ? firm * BELIEF.search : 0;
       o.bias = unit * (BELIEF.prior * (o.hint - high) + habit * P.habit - (calm.has(o) ? 0 : BELIEF.calm));
@@ -1310,6 +1313,7 @@ export default (kit) => {
       }
       const worlds = imagine(sample, me, skill.tries, skill.keep, rng, until - skill.ms * 0.5);
       const found = pro?.tree && !nix && state.size * state.hands.length - state.log.length > skill.exact ? tree(me, worlds, until, pro) : explore(me, worlds, until, skill.exact);
+      if (pro?.tape && found.length > 1) { const g = state.game; const code_ = (l) => l.map((c) => sign(CODE[c])).join(''); const start_ = state.hands.map((h, s) => code_(h.concat(state.log.filter((x) => x.seat === s).map((x) => x.card)))); record(`${[me, g.type, g.suit || '', g.tout ? 1 : 0, g.seat, g.mate ?? '', state.first, state.stoss ?? ''].join()};${start_.join('')};${code_(state.log.map((x) => x.card))};${found.map((o) => `${sign(T.back[o.i])}${Math.round(100 * o.sum / o.w)}:${Math.round(o.w)}`).join()}`); }
       if (call && found[0].wins / found[0].w >= skill.stoss + (nix ? 0.15 : pairs ? 0 : skill.wary || 0) + (call.id === 'sub' ? 0.1 : call.id === 'hirsch' ? 0.15 : 0) && found[0].gain > 0) return call.id;
       return chosen(found[0].i);
     },
