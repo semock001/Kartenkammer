@@ -117,7 +117,7 @@ export class TableView {
     if (newRound && !v.result) { this.verdict?.remove(); this.verdict = null; this.lastCount = null; }
     if (newRound) for (const c of this.cards.values()) { c.el.remove(); } if (newRound) this.cards.clear();
     const round = v.table.goal ? tr(`Runde ${v.table.round}, bis ${v.table.goal} Punkte`, `Round ${v.table.round}, to ${v.table.goal} points`) : v.table.rounds > 1 ? tr(`Runde ${v.table.round} von ${v.table.rounds}`, `Round ${v.table.round} of ${v.table.rounds}`) : '';
-    const main = (this.manifest.options || []).filter((o) => o.main).map((o) => tx(o.choices.find((c) => c.value === v.table.options[o.id])?.label || ''));
+    const main = (this.manifest.options || []).filter((o) => o.main).map((o) => tx(o.choices.find((c) => c.value === v.table.options[o.id])?.label || '')).filter((x) => x && !tx(this.manifest.name).includes(x));   // „Jass (Schieber)“ braucht darunter nicht noch einmal „Schieber“
     this.el.classList.toggle('learning', !!this.lesson && !v.board); if (this.lesson && this.savedAt !== `${this.lesson.at}${this.lesson.kind}`) { this.savedAt = `${this.lesson.at}${this.lesson.kind}`; leaveLesson(this); }   // jederzeit weg und später genau hier weiter
     this.sub.textContent = this.lesson ? this.text(this.session.lesson.name) : [this.session.daily && tr('Tagesaufgabe', 'Daily challenge'), ...main, v.round ? this.text(v.round) : round].filter(Boolean).join(', ').replace(/^\p{Ll}/u, (c) => c.toUpperCase());
     this.lastBtn.hidden = !v.lastTrick || !!v.lastTrick.quiet;
