@@ -203,8 +203,8 @@ export default (kit, tune) => {
       set(x) { if (x.seed !== undefined) seed = x.seed | 0 || 1; if (x.n !== undefined) n = x.n; if (x.top !== undefined) top = x.top; if (x.turn !== undefined) turn = x.turn; if (x.draws !== undefined) draws = x.draws; over = false; score = 0; }, set W(x) { W = x; }, end,
       run() { for (let i = 0; i < 90 && !over; i++) step(); return score; } };
   }
-  const MINE = {set: 0.7, run: 0.7, high: -0.1, late: 0.03, gift: 1, meld: 0, take: 60, low: 5, knock: 2.1, knockLate: -0.15, sure: 99, eye: [-0.314, -1.288, -0.654, -0.938, -1.01, -1.04, -0.284, 0.382, -0.339]};
-  const FOE = {set: 0.7, run: 0.7, high: -0.1, late: 0.03, gift: 1, meld: 0, take: 60, low: 5, knock: 6, knockLate: -0.15, sure: 99, eye: [-0.314, -1.288, -0.654, -0.938, -1.01, -1.04, -0.284, 0.382, -0.339]};
+  let MINE = {set: 0.7, run: 0.7, high: -0.31, late: 0, gift: 0.82, meld: 0, take: 60, low: 5, knock: 0.84, knockLate: -0.15, sure: 99, eye: [-0.314, -1.288, -0.654, -0.938, -1.01, -1.04, -0.284, 0.382, -0.339]};
+  let FOE = {set: 0.7, run: 0.7, high: -0.31, late: 0, gift: 0.82, meld: 0, take: 60, low: 5, knock: 6, knockLate: -0.15, sure: 99, eye: [-0.314, -1.288, -0.654, -0.938, -1.01, -1.04, -0.284, 0.382, -0.339]};
   /**
    * Vergleicht Züge in denselben gedachten Verteilungen. arms: Funktionen, die einen Zug in die Welt setzen und das Ergebnis liefern, deal legt die
    * nächste Verteilung hin. Wer deutlich zurückliegt, scheidet aus. Liefert die Nummer des besten, im Zweifel 0.
@@ -245,7 +245,8 @@ export default (kit, tune) => {
     if (knock) { const c = num(knock.card); plays.push(() => { w.throwOut(seat, c); w.end(seat, w.settle(seat).v); return w.score * face; }); acts.push('klopfen'); }
     return acts[duel(deal, plays, ms)];
   }
-  const BASIS = PROFI; function PROBE(o, level) { const p = o?.probe; PROFI = p ? { ...BASIS, ...(level > 4 ? p.b : p.a) } : BASIS; }
+  const BASIS = PROFI; function PROBE(o, level) { const p = o?.probe; PROFI = p ? { ...BASIS, ...(level > 4 ? p.b : p.a) } : BASIS; MINE = { ...MINE0, ...PROFI.mine }; FOE = { ...FOE0, ...PROFI.foe }; }
+  const MINE0 = MINE; const FOE0 = FOE;
 
   return {
     top: 4,

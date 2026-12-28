@@ -208,8 +208,8 @@ export default (kit) => {
 
   /** Bedenkzeiten der KI in Millisekunden und wie oft sie etwas nicht mitbekommt, je Stärke. */
   const TEMPO = { ruhig: 1.6, normal: 1, flott: 0.7 };
-  const RUFT = [1500, 1000, 700]; const MERKT = [3400, 2500, 1800]; const WIRFT = [2500, 1700, 1150]; const ZIEHT = 1500; const WARTET = 2600;
-  const VERGISST = [0.35, 0.12, 0.02]; const SCHLAEFT = [0.55, 0.25, 0.06]; const UEBERSIEHT = [0.5, 0.2, 0.04];
+  const RUFT = [1500, 1000, 700, 600]; const MERKT = [3400, 2500, 1800, 1500]; const WIRFT = [2500, 1700, 1150, 950]; const ZIEHT = 1500; const WARTET = 2600;
+  const VERGISST = [0.35, 0.12, 0.02, 0.01]; const SCHLAEFT = [0.55, 0.25, 0.06, 0.03]; const UEBERSIEHT = [0.5, 0.2, 0.04, 0.02];
 
   /* ---------------------------------------------------------------- */
   /* Texte                                                             */
