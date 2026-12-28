@@ -2,7 +2,7 @@
 
 # Hausregeln
 
-Alle Hausregeln, die wir für unsere 43 Spiele kennen und die sich als Einstellung einbauen lassen. 545 von 692 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
+Alle Hausregeln, die wir für unsere 45 Spiele kennen und die sich als Einstellung einbauen lassen. 611 von 758 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
 
 Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die Nummern bleiben gleich, neue Regeln kommen immer unten dazu.
 
@@ -42,6 +42,8 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Hearts](#hearts) | 9 | 7 | 4 |
 | [Krieg](#krieg) | 13 | 0 | 0 |
 | [Durak](#durak) | 23 | 0 | 0 |
+| [Binokel](#binokel) | 25 | 0 | 0 |
+| [Tarock (Königrufen)](#tarock) | 41 | 0 | 0 |
 | [Siebzehn und Vier](#siebzehn-und-vier) | 4 | 8 | 6 |
 | [Go Fish](#go-fish) | 11 | 0 | 0 |
 | [Spades](#spades) | 38 | 0 | 0 |
@@ -625,6 +627,84 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 21 | Sechsen als Schulterklappen | Jede Sechs im letzten Angriff bringt dem Durak einen Strich extra. | öfter | ✔ einstellbar, Vorgabe: aus |
 | 22 | Zählen nach Plätzen | Je später du fertig wirst, desto mehr Striche bekommst du. | selten | ✔ einstellbar, Vorgabe: nur der Durak |
 | 23 | Partie bis zu 3, 5 oder 10 Strichen | Statt nach festen Runden endet die Partie, sobald jemand so oft verloren hat. | öfter | ✔ einstellbar, Vorgabe: nach festen Runden |
+
+<a id="binokel"></a>
+## Binokel
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Punktziel 500, 1000 oder 1500 | Gespielt wird bis 1000, im Kreuz oft bis 1500, oder über eine feste Zahl von Runden. | häufig | ✔ einstellbar, Vorgabe: 1000 Punkte |
+| 2 | Zu viert setzt der Geber aus | Statt zwei gegen zwei spielen drei jeder für sich, und der Geber macht Pause. | öfter | ✔ einstellbar, Vorgabe: Kreuzbinokel, zwei Paare |
+| 3 | Mit Siebenen | 48 statt 40 Karten, die Siebenen zählen nichts und verlieren gegen alles in ihrer Farbe. | häufig | ✔ einstellbar, Vorgabe: 40 Karten, ohne Siebenen |
+| 4 | Größerer Dabb | In der Mitte liegen sechs bis acht Karten, dafür hat jeder weniger auf der Hand. | öfter | ✔ einstellbar, Vorgabe: normal |
+| 5 | Verdeckter Dabb | Nur der Spieler sieht die Karten aus der Mitte. | selten | ✔ einstellbar, Vorgabe: an |
+| 6 | Anderes Mindestgebot | Das Reizen beginnt bei 100, 200 oder 250 statt bei 150. | öfter | ✔ einstellbar, Vorgabe: 150 |
+| 7 | Größere Reizschritte | Jedes Gebot muss um 20 oder 50 steigen statt um 10. | selten | ✔ einstellbar, Vorgabe: 10 |
+| 8 | Zu zweit gegeneinander reizen | Erst reizen zwei gegeneinander, wer übrig bleibt, reizt gegen den Nächsten. | selten | ✔ einstellbar, Vorgabe: reihum |
+| 9 | Alle weg: einer muss | Will niemand spielen, muss der Geber oder sein linker Nachbar für das kleinste Gebot ran. | öfter | ✔ einstellbar, Vorgabe: neu geben |
+| 10 | Abgehen vor dem Melden oder gar nicht | Aufgeben darf man schon vor dem Melden, oder es ist ganz verboten. | öfter | ✔ einstellbar, Vorgabe: nach dem Melden |
+| 11 | Bonus für die Gegner beim Abgehen | Geht der Spieler ab, bekommen die Gegner zu ihrer Meldung nichts, 30, 40 oder 50 Punkte dazu. | öfter | ✔ einstellbar, Vorgabe: 30 |
+| 12 | Verloren zählt nur einfach | Ein verfehltes Gebot wird einmal abgezogen statt doppelt. | selten | ✔ einstellbar, Vorgabe: an |
+| 13 | Durch | Der Spieler will allein alle Stiche machen, je nach Tisch für 500 oder 1000 Punkte. | häufig | ✔ einstellbar, Vorgabe: 1000 Punkte |
+| 14 | Durch ohne Trumpf | Beim Durch gibt es keine Trumpffarbe. | selten | ✔ einstellbar, Vorgabe: der Spieler wählt Trumpf |
+| 15 | Untendurch oder Bettel | Der Spieler darf allein keinen Stich machen, je nach Tisch für 500 oder 1000 Punkte. | öfter | ✔ einstellbar, Vorgabe: 500 Punkte |
+| 16 | Lockerer Stichzwang | Überstechen muss man nur bei Trumpf oder gar nicht. | öfter | ✔ einstellbar, Vorgabe: in jeder Farbe |
+| 17 | Vorhand spielt aus | Den ersten Stich eröffnet der Platz links vom Geber statt des Spielers. | selten | ✔ einstellbar, Vorgabe: der Spieler |
+| 18 | Letzter Stich ohne Extrapunkte | Die 10 Punkte für den letzten Stich fallen weg. | selten | ✔ einstellbar, Vorgabe: an |
+| 19 | Meldung zählt auch ohne Stich | Wer keinen Stich macht, behält seine Meldung trotzdem. | selten | ✔ einstellbar, Vorgabe: an |
+| 20 | Familie nur in Trumpf | Eine Familie in einer anderen Farbe bringt keine 100 Punkte. | selten | ✔ einstellbar, Vorgabe: in jeder Farbe |
+| 21 | Paar in der Familie zählt extra | König und Ober einer Familie zählen noch einmal als Paar. | selten | ✔ einstellbar, Vorgabe: aus |
+| 22 | Anderer Wert für den doppelten Binokel | Zwei Binokel zusammen zählen 80 oder 500 statt 300. | selten | ✔ einstellbar, Vorgabe: 300 |
+| 23 | Acht Gleiche abgestuft | Acht Asse zählen 1000, acht Könige 800, acht Ober 600 und acht Unter 400. | selten | ✔ einstellbar, Vorgabe: immer 1000 |
+| 24 | Einfache Kartenwerte | Ass und Zehn zählen 10, König und Ober 5, der Unter nichts. | selten | ✔ einstellbar, Vorgabe: genau |
+| 25 | Anders runden | Aufgerundet wird erst ab 6, oder die Augen zählen genau. | öfter | ✔ einstellbar, Vorgabe: ab 5 nach oben |
+
+<a id="tarock"></a>
+## Tarock (Königrufen)
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Welche Spiele | Nur die Grundspiele, die übliche Liste, alle, oder jede Gruppe einzeln an und aus. | häufig | ✔ einstellbar, Vorgabe: Üblich |
+| 2 | Solorufer | Ein Rufer mit Partner, aber ohne den Talon. | häufig | ✔ einstellbar, Vorgabe: an |
+| 3 | Vogerlspiele | Pagat-, Uhu- und Kakadurufer: Tarock 1, 2 oder 3 ist gleich mit angesagt. | häufig | ✔ einstellbar, Vorgabe: an |
+| 4 | Solodreier | Allein gegen drei und ohne Talon. | häufig | ✔ einstellbar, Vorgabe: an |
+| 5 | Bettler | Allein gegen drei ohne einen einzigen Stich. | häufig | ✔ einstellbar, Vorgabe: an |
+| 6 | Piccolo | Allein gegen drei mit genau einem Stich. | häufig | ✔ einstellbar, Vorgabe: an |
+| 7 | Zwiccolo | Allein gegen drei mit genau zwei Stichen. | selten | ✔ einstellbar, Vorgabe: aus |
+| 8 | Offene Spiele | Piccolo und Bettler auch mit aufgelegtem Blatt, für mehr Punkte. | häufig | ✔ einstellbar, Vorgabe: an |
+| 9 | Sechserdreier | Die Vorhand spielt allein mit dem ganzen Talon. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 10 | Farbenspiele | Farbendreier und Farbensolo: Tarock sticht keine Farbe. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 11 | Wenn alle passen | Die Vorhand wählt, oder sie muss Rufer oder Trischaken spielen. | öfter | ✔ einstellbar, Vorgabe: Vorhand wählt |
+| 12 | Trischaken nie zweimal nacheinander | Direkt nach einem Trischaken gibt es keins. | selten | ✔ einstellbar, Vorgabe: aus |
+| 13 | Gleich hoch bieten | Wer näher an der Vorhand sitzt, darf ein Gebot übernehmen. | häufig | ✔ einstellbar, Vorgabe: an |
+| 14 | Aufgeben | Liegt der gerufene König im Talon, darf der Spieler sofort zahlen. | öfter | ✔ einstellbar, Vorgabe: an |
+| 15 | Eigenen König rufen | Dann spielt man heimlich allein. | selten | ✔ einstellbar, Vorgabe: aus |
+| 16 | 35 und 1 Blatt | Manchen genügt zum Gewinnen jede Mehrheit. | selten | ✔ einstellbar, Vorgabe: 35 und 2 Blatt |
+| 17 | Wer ausspielt | Immer die Vorhand, oder der Spieler, wenn er allein spielt. | öfter | ✔ einstellbar, Vorgabe: Immer die Vorhand |
+| 18 | Spielrichtung | Üblich gegen den Uhrzeigersinn. | öfter | ✔ einstellbar, Vorgabe: gegen den Uhrzeigersinn |
+| 19 | Stichzwang | Bei Spielen mit wenig Stichen muss man höher spielen, wenn man kann. | häufig | ✔ einstellbar, Vorgabe: an |
+| 20 | Pagat nur als letztes Tarock | Gilt beim Trischaken, Piccolo und Bettler. | öfter | ✔ einstellbar, Vorgabe: an |
+| 21 | Piccolo und Bettler zu mehreren | Andere dürfen mitgehen und werden einzeln abgerechnet. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 22 | Offene Spiele auflegen | Nach dem ersten Stich oder schon vor dem Ausspielen. | öfter | ✔ einstellbar, Vorgabe: Nach dem ersten Stich |
+| 23 | Talon beim Trischaken | Je eine Karte zu den ersten sechs Stichen, oder alles zum letzten. | öfter | ✔ einstellbar, Vorgabe: Erste sechs Stiche |
+| 24 | Vorhand zahlt doppelt | Wer das Trischaken ausgesucht hat und verliert, zahlt das Doppelte. | öfter | ✔ einstellbar, Vorgabe: an |
+| 25 | Jungfer | Wer beim Trischaken keinen Stich bekommt, macht es für den Verlierer teurer oder gewinnt allein. | öfter | ✔ einstellbar, Vorgabe: Zählt nicht extra |
+| 26 | Bürgermeister | Mehr als die Hälfte der Punkte im Trischaken kostet doppelt. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 27 | Tarif | Was die Spiele wert sind, ist in jeder Runde anders: üblich, klein oder hoch. | häufig | ✔ einstellbar, Vorgabe: Üblich |
+| 28 | Kontra | Kontra, Re, Subkontra und Mordkontra auf das Spiel und auf jede Ansage. | häufig | ✔ einstellbar, Vorgabe: Bis Subkontra |
+| 29 | Prämien ohne Ansage | Zählen einfach, oder nur Angesagtes zählt. | öfter | ✔ einstellbar, Vorgabe: an |
+| 30 | Kaiserstich | Fällt die ganze Trull in einen Stich, gewinnt der Pagat, manchmal mit Prämie. | häufig | ✔ einstellbar, Vorgabe: Der Pagat gewinnt |
+| 31 | Marabu | Ein vierter Vogel: Tarock 4 im viertletzten Stich. | selten | ✔ einstellbar, Vorgabe: aus |
+| 32 | Absolut | Mindestens 45 Punkte bringen einen Punkt extra. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 33 | Mond fangen | Ein Punkt, wenn der Mond der anderen Seite gefangen wird. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 34 | Gerufenen König fangen | Ein Punkt für die Gegner, die den gerufenen König bekommen. | selten | ✔ einstellbar, Vorgabe: aus |
+| 35 | Radl | Nach besonderen Spielen zählen vier Spiele doppelt. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 36 | Radl nach Solodreier und Farbensolo | Egal, wie das Spiel ausgeht. | öfter | ✔ einstellbar, Vorgabe: an |
+| 37 | Radl nach Valat | Wenn eine Seite alle Stiche macht oder das ansagt. | öfter | ✔ einstellbar, Vorgabe: an |
+| 38 | Radl nach einem Kaiserstich | Wenn die ganze Trull in einem Stich lag. | öfter | ✔ einstellbar, Vorgabe: an |
+| 39 | Radl nach Trischaken | Dann wird oft doppelt gespielt. | selten | ✔ einstellbar, Vorgabe: aus |
+| 40 | Radl nach gewonnenem Kontra | Wenn die Gegner Kontra geben und der Spieler verliert. | selten | ✔ einstellbar, Vorgabe: aus |
+| 41 | Letztes Radl doppelt | Die letzten vier Spiele der Partie zählen doppelt. | öfter | ✔ einstellbar, Vorgabe: aus |
 
 <a id="siebzehn-und-vier"></a>
 ## Siebzehn und Vier

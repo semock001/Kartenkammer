@@ -17,7 +17,7 @@ Die Tage sind Schätzungen in Personentagen für jemanden, der das Paketformat u
 | L | 7 bis 12 |
 | XL | ab 13 |
 
-Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 43 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 7 sind zusammen auf 57 Personentage geschätzt.
+Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 45 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 5 sind zusammen auf 27 Personentage geschätzt.
 
 ## Übersicht
 
@@ -49,8 +49,8 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 24 | [Hearts](#hearts) ★ | 52 | 3–5 | 3 | M | 5 |
 | 25 | [Krieg](#krieg) ★ | 52 | 2 | 1 | S | 1 |
 | 26 | [Durak](#durak) ★ | 36 | 2–6 | 2 | M | 5 |
-| 27 | [Binokel](#binokel) | 40 | 3 oder 4 | 4 | L | 10 |
-| 28 | [Tarock (Königrufen)](#tarock) | 54 | 4 | 5 | XL | 20 |
+| 27 | [Binokel](#binokel) ★ | 40 | 2–4 | 4 | L | 10 |
+| 28 | [Tarock (Königrufen)](#tarock) ★ | 54 | 4 | 5 | XL | 20 |
 | 29 | [Siebzehn und Vier](#siebzehn-und-vier) ★ | 32 | 2–7 | 1 | S | 2 |
 | 30 | [Go Fish](#go-fish) ★ | 52 | 2–6 | 1 | S | 2 |
 | 31 | [Spades](#spades) ★ | 52 | 2–4 | 3 | M | 5 |
@@ -60,7 +60,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 35 | [Dou Dizhu](#dou-dizhu) ★ | 54 | 3 oder 4 | 3 | L | 8 |
 | 36 | [Schlafmütze](#schlafmuetze) ★ | 54 | 3–8 | 1 | M | 5 |
 | 37 | [Oh Hell](#oh-hell) ★ | 52 | 3–7 | 2 | S | 3 |
-| 38 | [Cribbage](#cribbage) ★ | 54 | 2–4 | 3 | M | 6 |
+| 38 | [Cribbage](#cribbage) ★ | 52 | 2–4 | 3 | M | 6 |
 | 39 | [Euchre](#euchre) ★ | 24 | 2, 3, 4 oder 6 | 3 | M | 4 |
 | 40 | [Scopa](#scopa) ★ | 40 | 2, 3, 4 oder 6 | 2 | S | 3 |
 | 41 | [Katz und Maus](#katz-und-maus) ★ | 108 | 2–4 | 2 | M | 5 |
@@ -524,10 +524,11 @@ Es gibt keinen Gewinner, nur einen, der am Ende noch Karten hat.
 
 Erst melden, dann stechen: Schwabens Kartenspiel mit doppeltem Blatt.
 
+- **Stand:** spielbar
 - **Art:** Stichspiel
 - **Karten:** 40
 - **Blatt:** 2 × 20 Blatt (Unter, Ober, König, Zehn, Ass), württembergisches Bild
-- **Spieler:** 3 oder 4, etwa 40 Minuten, Schwierigkeit 4 von 5
+- **Spieler:** 2–4, etwa 40 Minuten, Schwierigkeit 4 von 5
 - **Herkunft:** Württemberg, mit Bézique und Pinochle verwandt
 - **Aufwand:** L, 10 Tage
   - Regeln: Meldungen automatisch und eindeutig erkennen, Reizen, Drücken, Stichzwang. Regionale Unterschiede bei Kartenzahl und Punkten.
@@ -539,6 +540,7 @@ Erst melden, dann stechen: Schwabens Kartenspiel mit doppeltem Blatt.
 
 Ruf einen König und hoffe, dass er auf deiner Seite steht.
 
+- **Stand:** spielbar
 - **Art:** Stichspiel
 - **Auch bekannt als oder nah verwandt:** Königrufen, Österreichisches Tarock
 - **Karten:** 54
@@ -709,7 +711,7 @@ Fünfzehn für zwei: ein Wettlauf auf dem Holzbrett, seit Jahrhunderten.
 - **Stand:** spielbar
 - **Art:** Sammelspiel
 - **Auch bekannt als oder nah verwandt:** Crib
-- **Karten:** 54
+- **Karten:** 52
 - **Blatt:** 52 Blatt, französisch
 - **Spieler:** 2–4, etwa 25 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** England, 17. Jahrhundert
