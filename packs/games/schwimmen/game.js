@@ -108,6 +108,7 @@ export default (kit) => {
     const low = lowest(state.hands, seats, R);
     state.phase = 'auf'; state.reason = reason; state.hero = seat; state.pick = null; state.nach = false;
     if (reason === 'feuer') { state.feuer ||= []; state.feuer.push(seat); }   // für die besonderen Erfolge
+    if (reason === 'schnauz') state.voll = (state.voll || 0) | 1 << seat; for (const s of seats) if (mine(s) === R.spielart - 0.5) state.drilling = (state.drilling || 0) | 1 << s;
     // Wie viel kostet es? Meist ein Leben, mit Hausregeln zwei: falsch geklopft oder Feuer.
     const wrong = R.falsch && reason === 'klopfen' && low.includes(seat);
     const hot = reason === 'feuer' && (R.feuer === 'zwei' || (R.feuer === 'geben' && dealt)) ? 2 : 1;
@@ -308,7 +309,7 @@ export default (kit) => {
         const stroke = rules(state).wertung === 'striche'; const good = state.konto.map((n) => (stroke ? -n : n)); const top = Math.max(...good);
         const winners = good.map((_, s) => s).filter((s) => good[s] === top); const names = winners.map((s) => `{s${s}}`).join(', ');
         const order = good.map((_, s) => s).sort((a, b) => good[b] - good[a]);
-        const feats = state.lives.map((_, s) => (state.feuer?.includes(s) ? ['feuer'] : []));
+        const feats = state.lives.map((_, s) => [state.feuer?.includes(s) && 'feuer', state.voll >> s & 1 && 'voll', state.drilling >> s & 1 && 'drilling'].filter(Boolean));
         return {
           ...(feats.some((f) => f.length) ? { feats } : {}),
           points: good.map((n) => good.filter((m) => m < n).length), winners,
@@ -324,7 +325,7 @@ export default (kit) => {
       for (const group of state.out) { for (const s of group) before[s] = gone; gone += group.length; }
       before[winner] = gone;
       const real = state.full > 1 && gone > 1;   // besondere Erfolge (paket.json, feats)
-      const feats = state.lives.map((n, s) => [s === winner && real && !n && 'rettung', state.feuer?.includes(s) && 'feuer', s === winner && real && n === state.full && 'trocken'].filter(Boolean));
+      const feats = state.lives.map((n, s) => [s === winner && real && !n && 'rettung', state.feuer?.includes(s) && 'feuer', s === winner && real && n === state.full && 'trocken', state.voll >> s & 1 && 'voll', state.drilling >> s & 1 && 'drilling'].filter(Boolean));
       return {
         ...(feats.some((f) => f.length) ? { feats } : {}),
         points: before,

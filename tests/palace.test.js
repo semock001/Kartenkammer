@@ -103,7 +103,7 @@ test('Nächste Runde: wer beginnt, und der Kartentausch wie beim Präsidenten', 
 test('Erfolge: vier Gleiche, alles blind getroffen, nie aufgenommen', () => {
   const t = lage(['C8 | | C9', 'H8 D8 CA CK | |', 'C4 | |'], { pile: 'S8' }); run(t, '0|leg:C8:1', '1|leg:H8:2'); settle(t); run(t, '1|leg:CA:1'); assert.equal(t.auto().id, 'nimm'); t.runAuto(); run(t, '0|blind:0'); settle(t); while (!t.roundOver) { if (t.auto()) t.runAuto(); else { const s = t.turns()[0]; t.act(s, think(t, s, brain, 2, makeRng(1))); } }
   assert.deepEqual(t.state.vierer, [0, 1, 0]); assert.ok(t.result.feats[1].includes('vierling')); assert.ok(t.result.feats[0].includes('federleicht')); assert.ok(!t.result.feats[2].includes('federleicht'));
-  const h = lage([' | | C9 CJ CK', 'C5 C6 | |'], { pile: 'C8' }); for (const [k, pile] of [[0, 'C8'], [1, 'C8'], [2, 'C8']]) { h.state.pile = ids(pile); h.state.turn = 0; run(h, `0|blind:${k}`); settle(h); } assert.ok(h.roundOver); assert.deepEqual(h.result.feats, [['hellseher', 'federleicht'], []]);
+  const h = lage([' | | C9 CJ CK', 'C5 C6 | |'], { pile: 'C8' }); for (const [k, pile] of [[0, 'C8'], [1, 'C8'], [2, 'C8']]) { h.state.pile = ids(pile); h.state.turn = 0; run(h, `0|blind:${k}`); settle(h); } assert.ok(h.roundOver); assert.deepEqual(h.result.feats, [['hellseher', 'federleicht', 'erster'], []]);
   const d = lage([' | | C4 CJ CK', 'C5 C6 | |'], { pile: 'C8' }); run(d, '0|blind:0'); settle(d); assert.ok(d.state.blind[0] < 0, 'einmal daneben, kein Hellseher');
 });
 

@@ -104,7 +104,9 @@
         "de": "Nimm nie den Stapel und gewinne mit einer Lüge als letztem Zug.",
         "en": "Never take the pile and win with a lie as your last play."
       }
-    }
+    },
+    { "id": "ehrlich", "name": { "de": "Ehrlich währt länger", "en": "Honesty wins" }, "text": { "de": "Gewinne eine Runde, ohne ein einziges Mal zu lügen.", "en": "Win a round without telling a single lie." } },
+    { "id": "spuernase", "name": { "de": "Lügendetektor", "en": "Lie detector" }, "text": { "de": "Erwisch in einer Runde dreimal jemanden beim Lügen.", "en": "Catch somebody lying three times in one round." } }
   ],
   "options": [
     {

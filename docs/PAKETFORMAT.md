@@ -454,7 +454,7 @@ Jeder Spieler wählt eine von drei Stufen. `aktiv` hebt Mögliches hervor, und n
 ]
 ```
 
-Wer es geschafft hat, sagt das Ergebnis der Runde: `feats: [["grand"], [], []]`, eine Liste je Sitz. Fehlt das Feld, ist nichts passiert. Die Bedingung muss aus dem Zustand folgen, auch nach dem Laden eines älteren Spielstands. Gut sind ein bis drei je Spiel: eines für fast jeden, eines, das selten gelingt. Unter „Erfolge“ stehen nur die mitgelieferten Spiele, sonst könnte sich jeder mit einem eigenen Paket alles freischalten.
+Wer es geschafft hat, sagt das Ergebnis der Runde: `feats: [["grand"], [], []]`, eine Liste je Sitz. Fehlt das Feld, ist nichts passiert. Die Bedingung muss aus dem Zustand folgen, auch nach dem Laden eines älteren Spielstands. Gut sind drei bis fünf je Spiel: eines für fast jeden, eines, das selten gelingt, und der Rest dazwischen. Wie oft sie gelingen, zeigt `node tools/erfolge.mjs <spiel>`. Unter „Erfolge“ stehen nur die mitgelieferten Spiele, sonst könnte sich jeder mit einem eigenen Paket alles freischalten.
 
 ### 3.11 Echtzeit
 

@@ -13,6 +13,7 @@ import { bridge } from '../nearby/bridge.js';
 import { openProfile } from './settings.js';
 import { quickStart } from './setup.js';
 import { todayBox } from './tag.js';
+import { reminder } from './turniere.js';
 import { greet, sealBar, tierSeal } from './erfolge.js';
 import { easyBar } from './lesbar.js';
 import { REWARDS, isOpen } from '../erfolge.js';
@@ -65,13 +66,20 @@ function cases(root, query) {
   const live = list.filter((b) => b.pack); const kinds = settings.shelf === 'kinds';   // zwei Ansichten: Spielbares zuerst oder alles nach Kategorien
   if (live.length && !kinds) pushRows(full() ? tr('Beliebte Spiele', 'Popular games') : tr('Jetzt spielbar', 'Ready to play'), live, true);
   for (const [key, title] of CATEGORIES) { const items = list.filter((b) => b.category === key && (kinds || !b.pack)).sort((a, b) => !!b.pack - !!a.pack); if (items.length) pushRows(title(), items); }
+  // Freigeschaltete Dinge stehen oben auf dem Regal, die neuesten zuerst. Was dort keinen Platz mehr hat, zieht in Lücken neben den Büchern und zuletzt auf ein eigenes Brett.
+  const mine = !rows.length || q ? [] : REWARDS.filter((r) => r.kind === 'prop' && isOpen('prop', r.id)); const wide = mine.reduce((a, r) => a + r.w + 6, 0); const big = phone ? (wide * 1.5 > W ? 1 : 1.5) : 2; const below = mine.slice(); let room = W + 28; while (below.length && below.at(-1).w * big + 6 <= room) room -= below.pop().w * big + 6; const mineBelow = below.length;
   let prop = 0; let top = null; const box = h('div.case', { style: { '--h': `${H}px` } });
   for (const r of rows) {
     const shelf = h('div.books', r.items); let left = r.left; const zoom = phone ? 2 : 2.6; const want = r.first ? 3 : 1; let placed = 0;
-    for (let i = 0; i < PROPS.length && placed < want; i++) { const [name, w, ph] = PROPS[prop % PROPS.length]; if (w * zoom + 14 > left) { if (r.first) prop++; else break; continue; } prop++; placed++; left -= w * zoom + 14; shelf.append(h('img.prop', { src: `assets/props/${name}.png`, alt: '', width: Math.round(w * zoom), height: Math.round(ph * zoom) })); }
+    const put = (id, w, ph) => { placed++; left -= w * zoom + 14; shelf.append(h('img.prop', { src: `assets/props/${id}.png`, alt: '', width: Math.round(w * zoom), height: Math.round(ph * zoom) })); }; const own = below.findIndex((x) => x.w * zoom + 14 <= left); if (own >= 0) { const [x] = below.splice(own, 1); put(x.id, x.w, x.h); }
+    for (let i = 0; i < PROPS.length && placed < want; i++) { const [name, w, ph] = PROPS[prop % PROPS.length]; if (w * zoom + 14 > left) { if (r.first) prop++; else break; continue; } prop++; put(name, w, ph); }
     box.append(h('section.shelf', { 'aria-label': r.label || null }, shelf, h('div.board', r.label && h('span.plate', r.label))));
   }
-  if (rows.length && !q) { const mine = REWARDS.filter((r) => r.kind === 'prop' && isOpen('prop', r.id)); const wide = mine.reduce((a, r) => a + r.w + 6, 0); const zoom = phone ? (wide * 1.5 > W ? 1 : 1.5) : 2; if (mine.length) top = h('div.mantel', { 'aria-hidden': 'true' }, mine.map((r) => h('img.pix', { src: `assets/props/${r.id}.png`, alt: '', title: tx(r.name), width: r.w * zoom, height: r.h * zoom }))); }
+  while (below.length) {
+    const shelf = h('div.books'); let left = W; while (below.length && below[0].w * 2 + 6 <= left) { const x = below.shift(); left -= x.w * 2 + 6; shelf.append(h('img.prop', { src: `assets/props/${x.id}.png`, alt: '', width: x.w * 2, height: x.h * 2 })); }
+    box.append(h('section.shelf', { 'aria-hidden': 'true' }, shelf, h('div.board')));
+  }
+  if (mine.length) top = h('div.mantel', { 'aria-hidden': 'true' }, mine.slice(mineBelow).map((r) => h('img.pix', { src: `assets/props/${r.id}.png`, alt: '', title: tx(r.name), width: r.w * big, height: r.h * big })));
   if (!rows.length) box.append(h('div.empty', h('p', tr(`Kein Buch heißt „${query}“.`, `No book is called “${query}”.`)), btn(tr('Alle Bücher zeigen', 'Show all books'), () => { const f = root.querySelector('.search'); f.value = ''; f.dispatchEvent(new Event('input')); }, 'small')));
   return h('div', top, box);
 }
@@ -84,7 +92,7 @@ export function shelfView(app, focusGame) {
   const search = h('input.input.search', { type: 'search', placeholder: tr('Spiel suchen', 'Find a game'), 'aria-label': tr('Spiel suchen', 'Find a game'), oninput: (e) => { query = e.target.value; draw(); } });
   greet(); const known = books().some((b) => b.pack && stats.get(b.id).games); const last = read('last', 'offiziersskat'); const free = books().filter((b) => b.pack).length;
   const root = h('main.home', h('header.masthead', h('h1', 'Kartenkammer'), me, !known && h('p', tr('Zieh ein Buch aus dem Regal und spiel los.', 'Pull a book from the shelf and play.'))),
-    h(`div.nook${known ? '' : '.fresh'}`, todayBox(app), known ? sealBar(app) : easyBar()),
+    h(`div.nook${known ? '' : '.fresh'}`, todayBox(app), known ? sealBar(app) : easyBar()), reminder(app),
     h('nav.bar', btn(saves.get(last) ? tr('Weiterspielen', 'Continue playing') : tr('Sofort spielen', 'Play now'), () => quickStart(app), 'gold'), bridge.here && btn(tr('Am selben Ort', 'Same room'), () => openNearby(app), 'blue'), (!bridge.here || settings.server) && btn(tr('Online', 'Online'), () => openOnline(app), 'blue'), btn(tr('Werkstatt', 'Workshop'), () => openWorkshop(app)), btn(tr('Einstellungen', 'Settings'), () => openSettings(app)), search), h('div.sorting', chips([{ value: 'live', label: full() ? tr('Beliebte zuerst', 'Popular first') : tr('Spielbare zuerst', 'Playable first') }, { value: 'kinds', label: tr('Nach Kategorien', 'By category') }], settings.shelf, (v) => { setSetting('shelf', v); draw(); }, tr('Regal ordnen', 'Arrange the shelf'))), holder,
     h('footer.legend', h('span', full() ? tr(`${free} Bücher, und jedes lässt sich spielen.`, `${free} books, and every one of them is playable.`) : tr(`${free} von ${books().length} Büchern sind spielbar. Die grauen warten noch auf ihre Regeln.`, `${free} of ${books().length} books are playable. The grey ones are still waiting for their rules.`)), h('button', { type: 'button', onclick: () => import('./settings.js').then((m) => m.openAbout()) }, tr('Über, Impressum, Datenschutz', 'About, legal, privacy'))));
   draw(); drawMe(); document.fonts?.load?.('20px "Jersey 10"', 'aş').then(() => { if (root.isConnected || !holder.isConnected) draw(); });

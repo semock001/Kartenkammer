@@ -297,7 +297,7 @@ export default (kit) => {
     for (const i of S) { const q = quiet(state, i); if (q.length) { const t = (l) => q.map((x) => (x.art === 'satz' ? setName(x)[l] : `${NAME[x.art][l]} ${l === 'de' ? 'von' : 'of'} ${x.n}`)).join(', '); notes.push(both(`${s_(i)}: verschwiegen und nicht gezählt: ${t('de')}.`, `${s_(i)}: kept quiet and not counted: ${t('en')}.`)); } }
     if (f > 1) notes.push(both('Diese Runde zählt doppelt.', 'This deal counts double.'));
     const points = stand.map((n) => n * f); const best = Math.max(...points); const winners = S.filter((i) => points[i] === best);
-    const feats = S.map((i) => [ARTEN.every((art) => state.posten.some((x) => x.seat === i && x.art === art)) && 'dreifach', state.gross[i] === 'repique' && 'repique'].filter(Boolean));
+    const feats = S.map((i) => [ARTEN.every((art) => state.posten.some((x) => x.seat === i && x.art === art)) && 'dreifach', state.gross[i] === 'repique' && 'repique', state.posten.some((x) => x.seat === i && x.art === 'folge' && x.p > 14) && 'quinte', state.stiche[i] === 12 && 'kapott'].filter(Boolean));
     return finish(state, { feats, points, winners, lines, notes, title: winners.length > 1 ? both(`Unentschieden: ${points[0]} zu ${points[1]}`, `Level: ${points[0]} to ${points[1]}`) : both(`${s_(winners[0])}: ${best} zu ${points[1 - winners[0]]}`, `${s_(winners[0])}: ${best} to ${points[1 - winners[0]]}`), heads: points.map((n) => both(`Du zählst ${n}`, `You score ${n}`)) });
   }
   /** Ist die Partie zu Ende? Dann steht hier auch, was sie wert ist. */

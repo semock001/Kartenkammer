@@ -62,7 +62,9 @@
   "feats": [
     { "id": "unter", "name": { "de": "Unterboten", "en": "Undercut" }, "text": { "de": "Unterbiete einen Klopfer.", "en": "Undercut a player who knocked." } },
     { "id": "gin", "name": { "de": "Gin", "en": "Gin" }, "text": { "de": "Mach Schluss mit Gin, also ohne eine übrige Karte.", "en": "Go gin, with no unmatched card left." } },
-    { "id": "zunull", "name": { "de": "Zu null", "en": "Shutout" }, "text": { "de": "Gewinne eine Partie bis mindestens 100, ohne dass dein Gegner einen Punkt bekommt.", "en": "Win a game to at least 100 without your opponent scoring a single point." } }
+    { "id": "zunull", "name": { "de": "Zu null", "en": "Shutout" }, "text": { "de": "Gewinne eine Partie bis mindestens 100, ohne dass dein Gegner einen Punkt bekommt.", "en": "Win a game to at least 100 without your opponent scoring a single point." } },
+    { "id": "vierzig", "name": { "de": "Fette Runde", "en": "Big haul" }, "text": { "de": "Gewinne eine Runde mit mindestens 40 Punkten.", "en": "Win a round worth at least 40 points." } },
+    { "id": "fast", "name": { "de": "Fast Gin", "en": "Almost gin" }, "text": { "de": "Klopf mit nur noch einem oder zwei Punkten auf der Hand und gewinne die Runde.", "en": "Knock with only one or two points left and win the round." } }
   ],
   "options": [
     {

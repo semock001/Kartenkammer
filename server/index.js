@@ -12,31 +12,44 @@
  *   KK_NAME         Name des Servers in der App
  *   KK_ORIGINS      erlaubte Seiten für /ws, durch Komma getrennt, Standard alle
  *   KK_TRUST_PROXY  1, wenn ein Reverse Proxy (Caddy, Cloudflare) davorsteht
+ *   KK_TURNIERE     Datei mit den Zeitplänen der Turniere, Standard turniere.json im Ordner der Datenbank
  */
 import { existsSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createHmac, randomBytes } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { isIPv6 } from 'node:net';
 import { networkInterfaces } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { WebSocketServer } from 'ws';
+import { createApi } from './api.js';
 import { Hub, MAX_MESSAGE } from './hub.js';
 import { createStatic } from './http.js';
 import { DEFAULT_LIMITS } from './limits.js';
 import { loadPacks, loadPhrases, mergedIndex } from './packs.js';
 import { SqliteStore } from './store.js';
 import { ThinkPool } from './think-pool.js';
+import { Circles } from './tischrunden.js';
+import { Tournaments } from './turniere.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HEARTBEAT = 25000;
 const MAX_BUFFER = 1024 * 1024; // so viel darf sich für eine langsame Verbindung stauen
 
-/** Startet alles und liefert { port, hub, pool, store, close() }. */
+/** Liest die Zeitpläne der Turniere. Fehlt die Datei, gibt es keine Turniere. */
+export const readPlans = (file) => async () => {
+  try {
+    const { mtimeMs, size } = await stat(file);
+    if (size > 1024 * 1024) throw new Error(`${file} ist zu groß.`);
+    return { stamp: `${mtimeMs} ${size}`, text: await readFile(file, 'utf8') };
+  } catch (error) { if (error.code === 'ENOENT') return null; throw error; }
+};
+
+/** Startet alles und liefert { port, hub, pool, store, tournaments, circles, close() }. */
 export async function startServer({
   port = 8787, host, root = ROOT, dataDir = path.join(ROOT, 'server', 'data'), packsDir, name = 'Kartenkammer',
-  origins = null, trustProxy = 0, store, limits, times, pace, log = (text) => console.log(`${new Date().toISOString()}  ${text}`),
+  origins = null, trustProxy = 0, plansFile = path.join(dataDir, 'turniere.json'), store, limits, times, pace, log = (text) => console.log(`${new Date().toISOString()}  ${text}`),
 } = {}) {
   const { version } = JSON.parse(await readFile(path.join(ROOT, 'package.json'), 'utf8'));
   const packs = await loadPacks({ dir: path.join(root, 'packs'), extra: packsDir, log });
@@ -46,6 +59,10 @@ export async function startServer({
   const pool = new ThinkPool({ log });
   const max = { ...DEFAULT_LIMITS, ...limits };
   const hub = new Hub({ store, packs, phrases, think: (job) => pool.think(job), name, version, log, limits, times, pace });
+  const tournaments = new Tournaments({ hub, read: readPlans(plansFile) });
+  const circles = new Circles({ hub });
+  hub.use(tournaments); hub.use(circles);
+  try { await tournaments.start(); } catch (error) { log(`Die Turniere konnten nicht starten, alles andere läuft: ${error.stack}`); }
   const serveFile = createStatic({
     root, folders: packs.folders,
     virtual: new Map([['/packs/index.json', () => mergedIndex(path.join(root, 'packs'), packs.own)]]),
@@ -64,13 +81,16 @@ export async function startServer({
     return createHmac('sha256', salt).update(ip).digest('base64url').slice(0, 16);
   };
 
+  const serveApi = createApi({ tournaments, circles, origins, allow: (req) => hub.allow('api', ipKey(req)) });
+  const oops = (req, res, error) => { log(`Fehler bei ${req.method}: ${error.message}`); if (!res.headersSent) res.writeHead(500); res.end(); };
   const server = createServer((req, res) => {
+    if (req.url.startsWith('/api/')) { serveApi(req, res).catch((error) => oops(req, res, error)); return; }
     if (req.url.split('?')[0] === '/health') {
       const body = JSON.stringify({ ok: true, version, ...hub.info() });
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' }).end(req.method === 'HEAD' ? undefined : body);
       return;
     }
-    serveFile(req, res).catch((error) => { log(`Fehler bei ${req.method}: ${error.message}`); if (!res.headersSent) res.writeHead(500); res.end(); });
+    serveFile(req, res).catch((error) => oops(req, res, error));
   });
 
   const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_MESSAGE });
@@ -135,7 +155,7 @@ export async function startServer({
     })();
     return closing;
   };
-  return { port: server.address().port, hub, pool, store, packs, version, close };
+  return { port: server.address().port, hub, pool, store, packs, version, tournaments, circles, close };
 }
 
 /** Bei IPv6 hat ein Anschluss meist ein ganzes /64-Netz. Es zählt als eine Adresse. */
@@ -154,12 +174,14 @@ async function main() {
   const log = (text) => console.log(`${new Date().toISOString()}  ${text}`);
   const port = env.PORT ? Number(env.PORT) : 8787;
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error(`PORT=${env.PORT} ist keine gültige Portnummer.`);
+  if (env.KK_TURNIERE && !existsSync(env.KK_TURNIERE)) log(`Achtung: Die Datei mit den Zeitplänen (KK_TURNIERE) gibt es nicht: ${path.resolve(env.KK_TURNIERE)}`);
   const app = await startServer({
     port,
     host: env.HOST || undefined,
     dataDir: env.KK_DATA ? path.resolve(env.KK_DATA) : undefined,
     packsDir: env.KK_PACKS ? path.resolve(env.KK_PACKS) : undefined,
     name: env.KK_NAME || undefined,
+    plansFile: env.KK_TURNIERE ? path.resolve(env.KK_TURNIERE) : undefined,
     origins: env.KK_ORIGINS && env.KK_ORIGINS.trim() !== '*' ? env.KK_ORIGINS.split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean) : null,
     trustProxy: /^\d+$/.test(env.KK_TRUST_PROXY || '') ? Number(env.KK_TRUST_PROXY) : env.KK_TRUST_PROXY ? 1 : 0,
     log,

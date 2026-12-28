@@ -13,7 +13,21 @@ import { task, begin, slotOf } from './tag.js';
 import { bridge } from './nearby/bridge.js';
 
 class App {
-  constructor() { this.root = null; this.table = null; this.chatLog = []; this.muted = new Set(); this.online = createBackend(); this.backend = this.online; }
+  constructor() { this.root = null; this.table = null; this.chatLog = []; this.muted = new Set(); this.online = createBackend(); this.backend = this.online; this.#tournaments(); }
+
+  /** Turniere melden sich von selbst, egal wo man in der App gerade ist: Aufruf zum Tisch, Einlass, Ergebnis. */
+  #tournaments() {
+    const seat = () => { this.call?.close(); this.call = null; if (this.backend === this.online) this.enterLobby(); };
+    const ask = async (title, text, yes) => { const { sheet, btn } = await import('./ui/common.js'); this.call?.close(); const s = sheet(title); s.body.append((await import('./dom.js')).h('p', text)); s.footer(btn(tr('Zum Tisch', 'To the table'), yes, 'gold big')); this.call = s; };
+    this.online.on('lobby', ({ lobby }) => {
+      if (!lobby.tournament || this.seated === lobby.id || this.returning) return; this.seated = lobby.id; const t = this.table;
+      if (t && !t.view?.table.over && lobby.state !== 'playing') ask(tr('Dein Turniertisch steht bereit', 'Your tournament table is ready'), tr('Die laufende Partie wird gesichert, du kannst sie später fortsetzen.', 'Your current game is saved, you can continue it later.'), seat); else seat();
+    });
+    this.online.on('tournamentCall', (m) => ask(tr('Dein Turniertisch steht bereit', 'Your tournament table is ready'), tr(`${tx(m.name)}, ${m.leg}. Durchgang. Verlass den anderen Tisch und setz dich bis ${new Date(m.until).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr dazu, sonst spielt eine KI für dich.`, `${tx(m.name)}, leg ${m.leg}. Leave the other table and take your seat by ${new Date(m.until).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}, or an AI plays for you.`), async () => { this.call?.close(); this.call = null; if (this.table?.session.kind === 'remote') { this.table.dispose(); this.table = null; } this.online.leaveLobby(); try { await this.online.joinLobby({ id: m.lobbyId }); } catch (e) { const { errorText } = await import('./ui/common.js'); toast(errorText(e), true); this.home(); } }));
+    this.online.on('tournamentNote', async (m) => (await import('./ui/turniere.js')).tournamentNote(this, m));
+  }
+  /** Erfolge, die nicht am Tisch entstehen: turnier, turniersieg, tischrunde. */
+  async won(...what) { const { tell } = await import('./erfolge.js'); const { announce } = await import('./ui/erfolge.js'); const got = what.map(tell); announce({ list: got.flatMap((x) => x.list), rewards: got.flatMap((x) => x.rewards) }); }
 
   /** Tisch am selben Ort: Solange er offen ist, redet die App mit ihm statt mit dem Spielserver. */
   sitNearby(table) { this.backend = table; bridge.tell('awake', { on: true }); }
@@ -51,9 +65,9 @@ class App {
 
   /* Online */
   async toLobby(session) { this.table?.dispose(); this.table = null; session.detach(); const { lobbyRoom } = await import('./ui/online.js'); if (this.backend.lobby) this.show(lobbyRoom(this)); else this.home(session.gameId); }
-  async enterLobby(fresh = true) { if (fresh) { this.chatLog = []; this.muted.clear(); } const { lobbyRoom } = await import('./ui/online.js'); if (this.backend.lobby?.state === 'playing') this.openTable(new RemoteSession(this.backend, this.backend.lobby)); else this.show(lobbyRoom(this)); }
+  async enterLobby(fresh = true) { this.seated = this.backend.lobby?.id; if (fresh) { this.chatLog = []; this.muted.clear(); } const { lobbyRoom } = await import('./ui/online.js'); if (this.backend.lobby?.state === 'playing') this.openTable(new RemoteSession(this.backend, this.backend.lobby)); else this.show(lobbyRoom(this)); }
   /** Nach einem Neuladen zurück an den Tisch, an dem man noch sitzt. */
-  async backToTable() { try { await this.backend.connect(); } catch { return false; } if (!this.backend.lobby) return false; this.enterLobby(false); toast(tr('Willkommen zurück am Tisch.', 'Welcome back to the table.')); return true; }
+  async backToTable() { this.returning = true; try { await this.backend.connect(); } catch { return false; } finally { this.returning = false; } if (!this.backend.lobby) return false; this.enterLobby(false); toast(tr('Willkommen zurück am Tisch.', 'Welcome back to the table.')); return true; }
   startRemote() { return this.openTable(new RemoteSession(this.backend, this.backend.lobby)); }
   chatText(m, manifest) { if (m.text) return m.text; const p = [...packs.phrases, ...(manifest?.phrases || [])].find((x) => x.id === m.phrase); return p ? tx(p.text) : '…'; }
 }

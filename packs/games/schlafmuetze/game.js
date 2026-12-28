@@ -158,6 +158,7 @@ export default (kit) => {
         hands, raus, vorher, gab: hands.map(() => null), eingang: hands.map(() => []), stapel: o.ziehen ? deck : [], ablage: [], neu: hands.map(() => null), luecke: hands.map(() => karten - 1),
         runde: hands.map(() => 0), gave: hands.map(() => []), bekam: hands.map(() => []), oben: [], zeit: [], lag: 0, schlaf: [], grund: null, fehler: hands.map(() => 0),
         finte: null, finten: 0, impuls: hands.map(() => 1), gefoppt: hands.map(() => 0), erster: null, letzter: null,
+        zuvor: ctx.round > 1 ? ctx.carry?.zuerst ?? null : null, schluss: !ziel && ctx.round === ctx.rounds,
       };
       if (o.ziehen) { state.erster = pick(ctx.dealer); state.letzter = source(state, state.erster); take(state, state.erster, ctx); }
       ctx.emit({ type: 'deal' });
@@ -250,9 +251,9 @@ export default (kit) => {
       const title = !lost.length ? { de: 'Kein Vierling weit und breit, neue Karten', en: 'No set in sight, new cards' } : state.grund === 'fehler' ? { de: `Fehlalarm von ${names('de')}`, en: `False alarm by ${names('en')}` } : lost.length > 1 ? { de: `Geschlafen: ${names('de')}`, en: `Asleep: ${names('en')}` } : { de: `Schlafmütze: ${names('de')}`, en: `Sleepyhead: ${names('en')}` };
       // Ende der Partie: bei fester Rundenzahl entscheidet der Tisch, sonst zählt das volle Wort
       let ends = {}; if (state.ziel) { const left = all.filter((s) => !isOut(state, s)); ends = { matchOver: state.scheidet ? left.length < 2 : all.some((s) => strikes(state, s) >= state.ziel) }; }
-      const feats = state.hands.map((_, s) => { const k = state.oben.indexOf(s); const ms = state.zeit[k] - state.zeit[0] - state.lag; return [...(k === 0 ? ['vierling'] : []), ...(k > 0 && ms > 0 && ms <= 500 ? ['flink'] : []), ...(state.gefoppt[s] ? ['finte'] : [])]; });
+      const feats = state.hands.map((_, s) => { const k = state.oben.indexOf(s); const ms = state.zeit[k] - state.zeit[0] - state.lag; return [...(k === 0 ? ['vierling'] : []), ...(k > 0 && ms > 0 && ms <= 500 ? ['flink'] : []), ...(state.gefoppt[s] ? ['finte'] : []), ...(k === 0 && state.zuvor === s ? ['zweimal'] : []), ...(state.schluss && state.nr >= 5 && !strikes(state, s) ? ['wach'] : [])]; });
       return {
-        points: points.map((p) => p || 0), winners: lost.length ? all.filter((s) => !lost.includes(s)) : all, aside: state.raus.slice(), title, lines, ...(feats.some((f) => f.length) ? { feats } : {}), ...(notes.length ? { notes } : {}), ...ends,
+        points: points.map((p) => p || 0), winners: lost.length ? all.filter((s) => !lost.includes(s)) : all, aside: state.raus.slice(), title, lines, ...(feats.some((f) => f.length) ? { feats } : {}), ...(notes.length ? { notes } : {}), ...ends, carry: { zuerst: state.oben[0] ?? null },
         heads: state.hands.map((_, s) => (!inGame(state, s) ? { de: 'Du siehst zu', en: 'You are watching' } : !lost.length ? { de: 'Niemand verliert', en: 'Nobody loses' } : lost.includes(s) ? (state.grund === 'fehler' ? { de: 'Fehlalarm!', en: 'False alarm!' } : { de: 'Du bist die Schlafmütze', en: 'You are the sleepyhead' }) : state.oben[0] === s ? { de: 'Du warst zuerst da!', en: 'You were first!' } : state.grund === 'fehler' ? { de: 'Glück gehabt', en: 'Lucky you' } : { de: 'Rechtzeitig aufgewacht', en: 'Awake in time' })),
       };
     },

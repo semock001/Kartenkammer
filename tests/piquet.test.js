@@ -175,7 +175,8 @@ test('Foul: Die eigenen Punkte verfallen, der andere bekommt 40 dazu', () => {
 });
 test('Erfolge: dreimal gut und Repique', () => {
   const t = talk(ready(...BIG)); const rng = makeRng(1); while (!t.roundOver) { if (t.auto()) t.runAuto(); else { const s = t.turns()[0]; t.act(s, rng.pick(t.legal(s)).id); } } assert.deepEqual(t.result.feats[0].includes('dreifach'), true);
-  const u = talk(ready(...HUGE)); while (!u.roundOver) { if (u.auto()) u.runAuto(); else { const s = u.turns()[0]; u.act(s, rng.pick(u.legal(s)).id); } } assert.deepEqual(u.result.feats[0], ['dreifach', 'repique']); assert.deepEqual(u.result.feats[1], []);
+  const u = talk(ready(...HUGE)); while (!u.roundOver) { if (u.auto()) u.runAuto(); else { const s = u.turns()[0]; u.act(s, rng.pick(u.legal(s)).id); } } assert.deepEqual(u.result.feats[0], ['dreifach', 'repique', 'quinte']); assert.deepEqual(u.result.feats[1], []);
+  u.state.stiche = [12, 0]; u.state.posten = [{ seat: 1, art: 'folge', p: 4 }]; u.state.gross = [null, null]; assert.deepEqual(game.result(u.state).feats, [['kapott'], []]); u.state.stiche = [11, 1]; assert.equal(game.result(u.state).feats, undefined);
 });
 
 /* ---------------------------------------------------------------- Verdecktes */

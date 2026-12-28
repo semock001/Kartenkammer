@@ -1033,6 +1033,7 @@ export default (kit) => {
         title, lines, total: single ? `${won ? '' : '−'}${foes * value}` : String(value),
       };
       const feats = won && single && foes > 1 && foul === null ? [g.type === 'solo' && 'solo', g.type === 'wenz' && 'wenz', state.tricks[g.seat] === state.size && 'schwarz'].filter(Boolean) : [];   // besondere Erfolge (paket.json, feats)
+      if (won && !single && foul === null) feats.push('ruf'); if (won && !bettel && foul === null && own > 90) feats.push('schneider');
       if (feats.length) out.feats = seats.map((s) => (s === g.seat ? feats : []));
       if (single) out.totalSeat = g.seat;
       else out.notes = [{ de: `Spieler und Mitspieler: ${pair(state, true)}. Gegenspieler: ${pair(state, false)}.`, en: `Declarer and partner: ${pair(state, true)}. Opponents: ${pair(state, false)}.` }];

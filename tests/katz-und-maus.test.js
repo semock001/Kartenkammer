@@ -99,7 +99,7 @@ test('Sieg: Vorrat leer, Punkte für die übrigen Karten und fünf für den Sieg
 
 test('Erfolge: Stapel voll gemacht, drei Vorratskarten in einem Zug, Gegner abgehängt', () => {
   const t = setup({ hand: ['CQ S9'], vorrat: ['D7 D6 D5', 'D9.1 D8.1 D8'], mitte: [4, 11] }); t.state.groesse = 5; t.act(0, 'CQ.0>m1'); t.runAuto(); for (const c of ['D5', 'D6', 'D7']) t.act(0, `${c}.0>m0`);
-  assert.deepEqual(t.result.feats, [['stapel', 'drei', 'abgehaengt'], []]);
+  assert.deepEqual(t.result.feats, [['drei', 'abgehaengt'], []]); t.state.fertige = [3, 0]; assert.ok(!game.result(t.state).feats[0].includes('stapel')); t.state.fertige = [4, 0]; t.state.lauf = [5, 0]; assert.deepEqual(game.result(t.state).feats[0], ['stapel', 'drei', 'fuenf', 'abgehaengt']);
   const s = setup({ hand: ['S9'], vorrat: ['D5', 'D9.1 D8.1'], mitte: [4] }); s.state.groesse = 5; s.act(0, 'D5.0>m0'); assert.equal(s.result.feats, undefined);
 });
 

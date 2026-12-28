@@ -255,7 +255,7 @@ export default (kit) => {
   function hand(state, cards, chosen, ctx) {
     const { by, to, g, card } = state.frage;
     learnAnswer(state, cards, chosen); state.hands[to] = state.hands[to].filter((c) => !cards.includes(c)); state.hands[by].push(...cards); state.treffer = cards; state.phase = 'antwort';
-    const run = state.serie?.by === by ? state.serie.n : 0; state.serie = { by, n: cards.length ? run + 1 : 0 }; if (state.serie.n === 10) state.kenner = [...(state.kenner || []), by];   // zehn Treffer hintereinander
+    const run = state.serie?.by === by ? state.serie.n : 0; state.serie = { by, n: cards.length ? run + 1 : 0 }; if (state.serie.n === 5) state.riecher = (state.riecher || 0) | 1 << by; if (state.serie.n === 10) state.kenner = [...(state.kenner || []), by];   // zehn Treffer hintereinander
     if (cards.length) {
       state.neu = { seat: by, cards, von: to };
       ctx.emit({ type: 'say', seat: to, sound: 'take', text: ctx.rng.pick([{ de: 'Hier, bitte!', en: 'Here you go!' }, { de: 'Na gut …', en: 'Oh, fine …' }, { de: 'Erwischt!', en: 'You got me!' }]) });
@@ -351,6 +351,7 @@ export default (kit) => {
       if (state.regeln.gleich === 'stechen') { state.duell = able.length > 1 ? able : null; if (able.length < 2) win = able[0] ?? (tied.includes(seat) ? seat : tied[0]); } else if (all < 2) { const i = state.hands.findIndex((h) => h.length); win = i >= 0 ? i : tied.includes(seat) ? seat : tied[0]; }
       if (win === null) ctx.emit({ type: 'bonus', seat: tied[0], sound: 'close', text: state.uneins ? { de: 'Bleibt liegen!', en: 'It stays!' } : { de: 'Gleichstand!', en: 'A tie!' } }); else text = { de: 'Der Haufen!', en: 'The pile!' };
     }
+    state.zug = win === null ? null : { seat: win, n: state.zug?.seat === win ? state.zug.n + 1 : 1 }; if (state.zug?.n === 4) state.siegeszug = (state.siegeszug || 0) | 1 << win;
     if (win !== null) {
       if (state.blind) text = { de: `${state.blind} Karten extra!`, en: `${state.blind} extra cards!` };
       const n = state.haufen.length; if (state.regeln.beiseite) state.beute[win].push(...state.haufen); else { state.hands[win].push(...state.haufen); state.alt[win] += state.blind; } state.haufen = []; state.duell = null;
@@ -742,7 +743,7 @@ export default (kit) => {
       const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => have[b] - have[a] || a - b); const notes = [];
       if (cards) { notes.push({ de: 'Ein Punkt je vier Karten, aufgerundet, und einer extra für die meisten Karten.', en: 'One point per four cards, rounded up, and an extra one for the most cards.' }); if (grund === 'grenze') notes.push({ de: `Nach ${limit(state)} Stichen ist Schluss.`, en: `The round ends after ${limit(state)} tricks.` }); if (state.haufen.length) notes.push({ de: `${state.haufen.length} Karten vom letzten Gleichstand bekommt niemand.`, en: `Nobody gets the ${state.haufen.length} cards from the last tie.` }); } else { notes.push({ de: 'Jedes Quartett bringt einen Punkt.', en: 'Every quartet is worth one point.' }); if (grund === 'leer') notes.push({ de: 'Jemand hat keine Karten mehr. Was noch offen ist, zählt für niemanden.', en: 'Somebody has run out of cards. Groups that are still open count for nobody.' }); if (grund === 'bremse') notes.push({ de: `Nach ${state.grenze} ${state.regeln.blind ? 'Zügen' : 'Fragen'} ist Schluss. Offene Gruppen bekommt, wer die meisten Karten davon hat.`, en: `The round ends after ${state.grenze} ${state.regeln.blind ? 'turns' : 'questions'}. Open groups go to whoever holds most of their cards.` }); }
       const share = (k) => (cards ? k : 4 * k) / state.cards.length;   // besondere Erfolge (paket.json, feats)
-      const feats = have.map((k, i) => [!cards && n > 2 && share(k) > 0.5 && 'haelfte', !cards && state.kenner?.includes(i) && 'serie', cards && n > 2 && share(k) >= 0.75 && 'herde'].filter(Boolean));
+      const feats = have.map((k, i) => [!cards && n > 2 && share(k) > 0.5 && 'haelfte', !cards && state.kenner?.includes(i) && 'serie', cards && n > 2 && share(k) >= 0.75 && 'herde', !cards && state.riecher >> i & 1 && 'riecher', cards && n > 2 && state.siegeszug >> i & 1 && 'siegeszug'].filter(Boolean));
       return {
         points, winners, title, notes, ...(feats.some((f) => f.length) ? { feats } : {}),
         lines: order.map((i) => ({ label: s(i), value: cards ? cardsText(have[i]) : have[i] ? { de: `${have[i]} (${state.laid[i].map((g) => LETTERS[g]).sort().join(' ')})`, en: `${have[i]} (${state.laid[i].map((g) => LETTERS[g]).sort().join(' ')})` } : '0' })),

@@ -48,7 +48,7 @@ test('Ende: Wer fertig ist, gewinnt, jede übrige Karte kostet einen Punkt', () 
   const s = at(['D 6 7'], ['D8', 'D6 S3', 'H7 S4 S5', 'S7']); act(s, 'leg:D8.0'); const r = game.result(s); assert.deepEqual(r.points, [0, -2, -3, -1]); assert.deepEqual(r.winners, [0]); assert.ok(r.feats[0].includes('glatt')); assert.ok(!r.feats[0].includes('weit')); assert.ok(said.some((e) => e.text?.de === 'Fertig!'));
 });
 test('Erfolge: volle Farbe, ohne Passen, weit voraus', () => {
-  const s = at(['D A 2 3 4 5 6 7 8 9 T J Q'], ['DK', 'S3 S4 S5 S6', 'H7 H8 H9 HT', 'S7 S8 S9 ST']); act(s, 'leg:DK.0'); const { feats } = game.result(s); assert.deepEqual(feats[0], ['voll', 'glatt', 'weit']); assert.deepEqual(feats[1], []);
+  const s = at(['D A 2 3 4 5 6 7 8 9 T J Q'], ['DK', 'S3 S4 S5 S6', 'H7 H8 H9 HT', 'S7 S8 S9 ST']); act(s, 'leg:DK.0'); const { feats } = game.result(s); assert.deepEqual(feats[0], ['voll', 'glatt', 'weit']); assert.deepEqual(feats[1], []); s.shut = [2, 0, 0, 0]; s.passes = [2, 0, 0, 0]; assert.deepEqual(game.result(s).feats[0], ['voll', 'zwei', 'geduld', 'weit']); s.passes = [1, 5, 5, 5]; assert.ok(!game.result(s).feats.flat().includes('geduld'), 'nur wer als Erster fertig ist');
 });
 
 /* ------------------------------------------------------------------ */

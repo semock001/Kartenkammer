@@ -258,18 +258,20 @@ export default (kit) => {
 
     result(state) {
       if (state.phase !== 'ende') return null; const { n, opt, foul } = state; const all = seats(state); const nextDealer = (state.dealer + 1) % n; const group = (list) => list.map(s).join(', ');
-      const value = (i) => state.eyes[i] + (n === 4 ? state.eyes[(i + 2) % 4] : 0); const feats = all.map(() => []);
+      const value = (i) => state.eyes[i] + (n === 4 ? state.eyes[(i + 2) % 4] : 0); const feats = all.map(() => []); const aces = (list) => state.log.filter((x, k) => rank(x.card) === 'A' && list.includes(state.winners[Math.floor(k / n)])).length;
       if (n === 5) {
         const own = all.filter((i) => camp(state, i) === 0); const rest = all.filter((i) => camp(state, i) === 1); const got = sum(own, (i) => state.eyes[i]); const won = foul !== null ? !own.includes(foul) : got >= state.need; const alone = own.length === 1; const cap = opt.cappotto && foul === null && (got === 120 || got === 0) ? 2 : 1; const sign = won ? 1 : -1; const points = all.map((i) => (own.includes(i) ? (i === state.caller ? (alone ? 4 : 2) : 1) : -1) * sign * cap);
         const name = cardName(state.called); const lines = [{ label: `${group(own)} : ${group(rest)}`, value: { de: `${got} : ${120 - got} Augen`, en: `${got} : ${120 - got} points` } }, { label: { de: 'Gebraucht', en: 'Needed' }, value: String(state.need) }, { label: alone ? { de: 'Der Rufer spielte allein gegen vier', en: 'The caller played alone against four' } : { de: 'Der Rufer zählt doppelt', en: 'The caller counts twice' }, value: alone ? '× 4' : '× 2' }];
         if (cap > 1) lines.push({ label: { de: 'Alle 120 Augen', en: 'All 120 points' }, value: '× 2' }); if (won) { feats[state.caller].push('gerufen'); for (const i of own) if (got >= 100) feats[i].push('hundert'); }
+        if (foul === null) for (const list of [own, rest]) { const mine = list === own ? got : 120 - got; for (const i of list) { if (mine >= 80 && (list === own) === won) feats[i].push('klar'); if (aces(list) === 4) feats[i].push('asse'); } }
         return { points, winners: won ? own : rest, nextDealer, lines, ...(feats.some((f) => f.length) ? { feats } : {}), totalSeat: state.caller, total: String(points[state.caller]).replace('-', '−'), title: foul !== null ? { de: `Foul: ${s(foul)}`, en: `Foul: ${s(foul)}` } : won ? { de: `${s(state.caller)} gewinnt mit ${name.de}`, en: `${s(state.caller)} wins with the ${name.en}` } : { de: `${s(state.caller)} verliert mit ${name.de}`, en: `${s(state.caller)} loses with the ${name.en}` } };
       }
       const teams = n === 4 ? [[0, 2], [1, 3]] : all.map((i) => [i]); const score = teams.map((t) => sum(t, (i) => state.eyes[i])); const most = Math.max(...score);
       const best = foul !== null ? teams.filter((t) => !t.includes(foul)) : teams.filter((_, i) => score[i] === most); const winners = best.length === 1 || foul !== null ? best.flat() : []; const cap = opt.cappotto && most === 120 && foul === null ? 2 : 1;
       const lines = teams.map((t, i) => ({ label: group(t), value: { de: `${score[i]} Augen`, en: `${score[i]} points` } })); if (cap > 1) lines.push({ label: { de: 'Alle 120 Augen zählen doppelt', en: 'All 120 points count twice' }, value: '× 2' });
       if (winners.length) lines.push({ label: { de: `Gewonnene Runde: ${group(winners)}`, en: `Round won: ${group(winners)}` }, value: `+${cap}` });
-      for (const i of winners) if (foul === null) { if (value(i) >= 100) feats[i].push('hundert'); if (value(i) === 61) feats[i].push('knapp'); }
+      for (const i of winners) if (foul === null) { if (value(i) >= 100) feats[i].push('hundert'); if (value(i) === 61) feats[i].push('knapp'); if (value(i) >= 80) feats[i].push('klar'); }
+      if (foul === null) for (const t of teams) if (aces(t) === 4) for (const i of t) feats[i].push('asse');
       return {
         points: all.map((i) => (winners.includes(i) ? cap : 0)), winners, nextDealer, lines, ...(feats.some((f) => f.length) ? { feats } : {}), ...(winners.length ? {} : { aside: all }),
         title: foul !== null ? { de: `Foul: ${s(foul)}`, en: `Foul: ${s(foul)}` } : winners.length ? { de: `Gewonnen mit ${most} Augen: ${group(winners)}`, en: `Won with ${most} points: ${group(winners)}` } : { de: `Unentschieden mit ${most} Augen`, en: `A draw with ${most} points` },

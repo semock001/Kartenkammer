@@ -249,7 +249,7 @@ export default (kit) => {
     result(state) {
       if (state.phase !== 'ende') return null; const rest0 = [0, 1].map((s) => (state.kurz ? inHand(state, s) : left(state, s))); const w = state.grund === 'leer' ? state.sieger : rest0[0] === rest0[1] ? null : rest0[0] < rest0[1] ? 0 : 1; const more = w === null ? 0 : rest0[1 - w] - rest0[w];
       const cards = (n) => (n ? { de: `${n} ${n === 1 ? 'Karte' : 'Karten'}`, en: `${n} ${n === 1 ? 'card' : 'cards'}` } : { de: 'keine', en: 'none' }); const prize = w === null ? 0 : state.wertung === 'rest' ? Math.max(1, more) : 1;
-      const feats = [0, 1].map((s) => [...(state.lauf[s] >= 4 ? ['vier'] : []), ...(state.grund === 'leer' && s === w && rest0[1 - s] >= 10 ? ['ueberrannt'] : [])]);
+      const feats = [0, 1].map((s) => [...(state.lauf[s] >= 4 ? ['vier'] : []), ...(state.lauf[s] >= 8 ? ['acht'] : []), ...(state.grund === 'leer' && s === w && rest0[1 - s] <= 2 ? ['knapp'] : []), ...(state.grund === 'leer' && s === w && rest0[1 - s] >= 10 ? ['ueberrannt'] : [])]);
       return {
         points: [0, 1].map((s) => (s === w ? prize : 0)), winners: w === null ? [0, 1] : [w], ...(feats.some((f) => f.length) ? { feats } : {}),
         title: state.grund === 'leer' ? { de: `Alle Karten weg: {s${w}}`, en: `Out of cards: {s${w}}` } : w === null ? { de: 'Unentschieden, gleich viele Karten', en: 'A draw, equal numbers of cards' } : { de: `Festgefahren, am wenigsten Karten: {s${w}}`, en: `Stuck, fewest cards: {s${w}}` },

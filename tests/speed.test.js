@@ -67,8 +67,8 @@ test('Wer nichts mehr hat, gewinnt sofort', () => {
 });
 
 test('Erfolge: vier Karten am Stück und ein überrannter Gegner', () => {
-  const t = setup({ hand: ['H6 H5 H4 H3', 'S9 ST SJ SQ SK'], zieh: ['', 'D8 DT DJ DQ DK'], mitte: ['C7', 'C2'] }); for (const c of ['H6', 'H5', 'H4', 'H3']) t.act(0, plays(t).find((x) => x.startsWith(`leg:${c}`))); assert.deepEqual(t.result.feats, [['vier', 'ueberrannt'], []]);
-  const u = setup({ hand: ['H6', 'S9'], mitte: ['C7', 'C2'] }); u.act(0, 'leg:H6.0'); assert.equal(u.result.feats, undefined);
+  const t = setup({ hand: ['H6 H5 H4 H3', 'S9 ST SJ SQ SK'], zieh: ['', 'D8 DT DJ DQ DK'], mitte: ['C7', 'C2'] }); for (const c of ['H6', 'H5', 'H4', 'H3']) t.act(0, plays(t).find((x) => x.startsWith(`leg:${c}`))); assert.deepEqual(t.result.feats, [['vier', 'ueberrannt'], []]); t.state.lauf = [8, 0]; assert.deepEqual(game.result(t.state).feats[0], ['vier', 'acht', 'ueberrannt']);
+  const u = setup({ hand: ['H6', 'S9'], mitte: ['C7', 'C2'] }); u.act(0, 'leg:H6.0'); assert.deepEqual(u.result.feats, [['knapp'], []]);
 });
 
 test('Vier Stapel in der Mitte', () => { const t = newTable({ mitte: 4 }, 3); begin(t); assert.equal(t.view(0).zones.filter((z) => /^m\d/.test(z.id)).length, 4); assert.ok(t.state.mitte.every((m) => m.length)); });

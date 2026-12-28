@@ -583,10 +583,12 @@ export default (kit) => {
       for (let i = 0; i < n; i++) if (i !== herr) line(won ? `${s(i)}: an den Gutsherrn` : `${s(i)}: vom Gutsherrn`, won ? `${s(i)}: to the landlord` : `${s(i)}: from the landlord`, String(Math.abs(points[i])));
       const side = points.map((_, i) => (i === herr) === won); const notes = [];
       if (sp === 1) notes.push({ de: 'Frühling heißt: Der Gutsherr war fertig, bevor ein Bauer eine einzige Karte legen konnte.', en: 'Spring means the landlord went out before any farmer could play a single card.' }); if (sp === 2) notes.push({ de: 'Gegenfrühling heißt: Nach seinem ersten Zug kam der Gutsherr nie wieder dran.', en: 'Anti-spring means the landlord never got to play again after the first turn.' });
+      const laid = (t, i) => boni.some((b) => b.t === t && b.seat === i);   // besondere Erfolge (paket.json, feats)
+      const feats = points.map((_, i) => (side[i] ? [won && i === herr && 'gutsherr', sp > 0 && 'fruehling', laid('rakete', i) && 'rakete', !won && i === sieger && 'bauer', laid('bombe', i) && 'bombe'].filter(Boolean) : []));
       return {
         points, winners: side.map((x, i) => (x ? i : -1)).filter((i) => i >= 0), carry: { sieger }, title: won ? { de: `Der Gutsherr gewinnt: ${s(herr)}`, en: `The landlord wins: ${s(herr)}` } : { de: 'Die Bauern gewinnen', en: 'The farmers win' },
         lines, total: `${points[herr] > 0 ? '+' : '−'}${Math.abs(points[herr])}`, totalSeat: herr, notes,
-        feats: points.map((_, i) => (side[i] ? [won && i === herr && 'gutsherr', sp > 0 && 'fruehling', boni.some((b) => b.t === 'rakete' && b.seat === i) && 'rakete'].filter(Boolean) : [])),
+        ...(feats.some((f) => f.length) ? { feats } : {}),
       };
     },
 

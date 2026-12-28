@@ -270,3 +270,25 @@ test('Die KI versteht die Regeln: zwei Karten, alle drei mit Klopfen, ohne Schie
   const forced = setup(['HA HK H9', 'H7 S9 D7', 'CT SK DQ'], 'C8 S7 D8', { schieben: 'nie' }); assert.equal(ask(forced), 'klopfen', 'statt 30 Punkte zu zerreißen');
   const now = setup(['HK HQ C7', 'H7 S9 D7'], 'C8 S7 D8', { letzter: 'keiner' }); assert.notEqual(ask(now), 'klopfen', '20 schlagen eine zufällige Hand nur in zwei von drei Fällen'); now.state.hands[0] = cards('HK HQ H8'); assert.equal(ask(now), 'klopfen', '28 fast immer');
 });
+
+/* ------------------------------------------------------------ Profi (Stufe 4) */
+/** Fragt Profi direkt, mit fester Zahl gedachter Verteilungen statt Uhr. Fehler im Gehirn fallen so auf. */
+const fixed = (most) => makeBrain(kit, { most, least: most });
+const ask4 = (t, mind, seed = 1, ms = 20, s = t.turns()[0]) => { const legal = t.legal(s); const rng = makeRng(seed); const id = legal.length < 2 ? legal[0].id : mind.choose({ legal, seat: s, level: 4, rng, ms, view: t.view(s), game, options: t.options, sample: () => t.sample(s, rng) }); assert.ok(legal.some((a) => a.id === id), `${id} ist nicht erlaubt`); return id; };
+/** Der ganze Zug von Profi, Tipp für Tipp. */
+const move4 = (t, seed = 1, most = 300) => { const mind = fixed(most); const s = seat(t); const list = []; while (t.state.phase === 'play' && t.state.turn === s && list.length < 9) { const id = ask4(t, mind, seed); list.push(id); t.act(s, id); } return list.join(' '); };
+test('Profi: spielt mit allen Hausregeln nur Erlaubtes und kommt zu Ende', () => {
+  const mind = fixed(3); const rng = makeRng(33); for (let n = 0; n < 8; n++) { const options = { ...mixed(rng), leben: 1 }; const t = new Table({ game, manifest, players: 2 + n % 6, rounds: 1, seed: 500 + n, options }); for (let k = 0; !t.over && k < 3000; k++) if (t.auto()) t.runAuto(); else t.act(seat(t), ask4(t, mind, k)); assert.ok(t.over, JSON.stringify(options)); }
+});
+test('Profi: macht 31, klopft mit einem starken Blatt sofort und gibt es nicht wieder her', () => {
+  for (const seed of [1, 2, 3]) {
+    assert.equal(move4(setup(['HA HK C7', 'S7 D8 S9', 'C8 D7 SQ'], 'HQ S8 D9'), seed), 'hand:C7.0 tisch:HQ.0');
+    assert.equal(move4(setup(['HA HK H9', 'S7 D8 S9', 'C8 D7 SQ'], 'C9 S8 D9'), seed), 'klopfen', '30 im ersten Zug');
+    assert.equal(move4(setup(['H9 C9 D9', 'S7 D8 S9', 'C8 D7 SQ'], 'CQ C7 HA'), seed), 'klopfen', 'drei Neunen zählen 30½');
+    const last = setup(['HA H7 C8', 'S7 D8 S9', 'C9 D7 SQ'], 'HT S8 D9', {}, { more: { knocker: 2, last: [0, 1], zug: 3 } }); assert.equal(move4(last, seed), 'hand:C8.0 tisch:HT.0', 'nach dem Klopfen zählt nur noch das Blatt selbst');
+  }
+});
+test('Profi: tauscht nicht endlos hin und her, nur um nicht zu schieben', () => {
+  for (const seed of [1, 2, 3]) assert.match(move4(setup(['H9 DJ D9', 'DQ HQ HT'], 'SA C7 H8', {}, { more: { zug: 12 } }), seed), /^(schieben|klopfen)$/);
+});
+test('Profi: hält sich an die Uhr', () => { const t = setup(['HA C7 S8', 'S7 D8 S9', 'C8 D7 SQ'], 'HQ C9 D9'); const start = performance.now(); ask4(t, makeBrain(kit), 1, 40); assert.ok(performance.now() - start < 1500); });
