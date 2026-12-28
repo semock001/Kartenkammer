@@ -149,6 +149,11 @@ test('Gedachte Verteilungen und KI: jede Mischung der Hausregeln läuft durch, o
   assert.deepEqual(trouble, []);
 });
 
+test('Gedachte Verteilungen gehen auch auf, wenn mehrere Fehlfarben ineinandergreifen', () => {
+  const t = setup(['C3 C4 C5', 'D3 D4 S3', 'S4 S5 H3', 'H4 H5 D5'], { broken: true }); const { state } = t; state.voids[1] = { C: true, H: true }; state.voids[2] = { C: true, D: true }; state.voids[3] = { C: true, S: true }; const rng = makeRng(8); const seen = new Set();
+  for (let k = 0; k < 400; k++) { const { hands } = game.determinize(state, 0, rng); hands.forEach((h, i) => { assert.equal(h.length, 3); if (i) for (const c of h) assert.ok(!state.voids[i][c[0]], `${c} bei Sitz ${i}`); }); seen.add(hands.map((h) => h.join()).join('|')); } assert.ok(seen.size > 5, 'und bleiben verschieden');
+});
+
 test('KI: meldet die Pik-Dame nur an, wenn sie sie gut loswird, und gibt sie dem Partner nicht', () => {
   const lage = (hand) => { const t = newTable(4, { melden: true, weitergeben: 'nie' }); const mine = ids(hand); const rest = kit.shuffle(kit.buildDeck(manifest.deck).filter((c) => !mine.includes(c)), makeRng(3)); t.state.hands = [mine, rest.slice(0, 13), rest.slice(13, 26), rest.slice(26)]; return t; };
   const rng = makeRng(1); assert.equal(think(lage('S2 S3 S4 S5 S6 SQ C2 C3 H2 H3 H4 C5 C6'), 0, brain, 3, rng), 'zeig:SQ.0', 'viele kleine Pik und eine Farbe fehlt'); assert.equal(think(lage('SQ SK SA H8 H9 CT C9 C8 C7 DT D9 D8 D7'), 0, brain, 3, rng), 'fertig');
