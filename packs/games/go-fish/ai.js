@@ -102,6 +102,8 @@ export default (kit, tune) => {
     const pond = 1 << n; const know = new Uint8Array(n * 13); const may = new Uint8Array(n * 13); const gone = new Uint8Array(13);
     [...R].forEach((r, k) => { const cards = kit.SUITS.map((s) => `${s}${r}.0`); gone[k] = cards.filter((c) => !state.wer[c]).length; for (let p = 0; p < n; p++) { const i = p * 13 + k; know[i] = state.min[p][r]; const free = cards.some((c) => state.wer[c] & (1 << p) && state.wer[c] & pond || (state.wer[c] & (1 << p) && state.wer[c] & (state.wer[c] - 1))); const age = state.wann[p][r]; may[i] = know[i] ? state.hands[p].length : !free ? 0 : age >= 0 && age < state.fragen ? Math.min(state.hands[p].length, 1 + Math.floor((state.fragen - age) / n / 2)) : state.hands[p].length; } });
     let arms = questions(state, seat, game).map((q) => ({ ...q, r: q.r, k: R.indexOf(q.r), got: [] })); let count = 0; const none = without(state, seat);
+    // Sicheres kostet nichts, wenn der Wert ohnehin verraten ist: Erst holen, dann raten, denn nach einem Nein ist die Reihe weg
+    const safe = arms.filter((a) => state.min[a.to][a.r] > 0); const free = safe.filter((a) => state.min[seat][a.r] > 0).sort((a, b) => game.count(state.hands[seat], b.r) - game.count(state.hands[seat], a.r))[0]; if (free && regeln.weiter) return free;
     const gap = (a, b) => { let m = 0; let q = 0; for (let k = 0; k < count; k++) { const d = a.got[k] - b.got[k]; m += d; q += d * d; } m /= count; return { m, se: Math.sqrt(Math.max(1e-9, q / count - m * m) / count) }; }; const best = () => arms.reduce((a, b) => (gap(b, a).m > 0 ? b : a));
     while (count < W.most && arms.length > 1 && (count < W.least || performance.now() < until)) {
       const x = likely(sample, none, dice); const hands = x.hands.map((h) => h.map((c) => R.indexOf(rank(c)))); const deck = x.stock.map((c) => R.indexOf(rank(c)));
@@ -115,7 +117,7 @@ export default (kit, tune) => {
       for (const a of arms) a.got.push(a.sum); count += 1;
       if (count >= 30 && count % 15 === 0) { const top = best(); arms = arms.filter((a) => { if (a === top) return true; const g = gap(top, a); return g.m < W.cut * g.se; }); }
     }
-    return arms.length > 1 ? best() : arms[0];
+    const top = arms.length > 1 ? best() : arms[0]; return (regeln.weiter && !state.min[top.to][top.r] && safe.find((a) => a.r === top.r)) || top;
   }
 
   let last = { key: '', plan: null };      // der Plan für alle Schritte einer Frage, nur um nicht mehrmals dasselbe zu rechnen
