@@ -139,13 +139,20 @@ Doppelkopf wird fast an jedem Tisch etwas anders gespielt. Vor dem Start kannst 
 - **Zweite Dulle schlägt die erste:** Liegen beide in einem Stich, gewinnt die später gespielte. Auf Wunsch gilt im letzten Stich doch die erste.
 - **Schweinchen:** Beide Füchse auf einer Hand sind die höchsten Trümpfe, noch über den Dullen. Angesagt werden sie von selbst, wenn du den ersten spielst. Als Schweinchen können sie nicht mehr gefangen werden und zählen nicht als Fuchs.
 - **Superschweinchen:** Sind Schweinchen angesagt, stehen beide Karo-Neunen auf einer Hand noch darüber. Wer vorher eine Neun gespielt hat, kann das nicht mehr. Ohne Neunen gilt die Regel für die Karo-Zehnen.
+- **Wann Schweinchen gelten:** Statt beider Füchse kann auch nur der zweite zum Schweinchen werden. Der erste ist dann noch ein gewöhnlicher Fuchs und kann gefangen werden. Oder du musst Schweinchen vor deiner ersten Karte ansagen, sonst bleiben es Füchse.
+- **Hyperschweinchen:** Sind auch Superschweinchen angesagt, stehen beide Karo-Könige auf einer Hand noch über ihnen.
 
 ### Besondere Spiele
 
-- **Schmeißen:** Bist du mit Melden dran, darfst du neu geben lassen: mit fünf Neunen, fünf Königen, acht Vollen (Assen und Zehnen) oder wenn dein höchster Trumpf ein Fuchs oder kleiner ist. Das geht allen Vorbehalten vor. Derselbe Geber gibt noch einmal.
-- **Armut:** Hast du höchstens drei Trümpfe, meldest du als Vorbehalt eine Armut und legst drei Karten verdeckt hin: alle deine Trümpfe, dazu wenn nötig andere Karten. Reihum darf jeder sie nehmen. Wer sie nimmt, gibt dir drei beliebige Karten zurück und wird dein Partner. Ihr seid Re, die anderen Kontra, egal wer die Kreuz-Damen hat. Wie viele Trümpfe zurückgehen, erfährt der ganze Tisch. Nimmt niemand, wird neu gegeben. Ein Solo geht vor, eine Hochzeit nicht.
+- **Schmeißen:** Bist du mit Melden dran, darfst du neu geben lassen: mit fünf Neunen, fünf Königen, acht Vollen (Assen und Zehnen) oder wenn dein höchster Trumpf ein Fuchs oder kleiner ist. Das geht allen Vorbehalten vor. Derselbe Geber gibt noch einmal. Weitere Anlässe kannst du dazunehmen: mindestens 90 oder höchstens 30 Augen, fünf Asse, acht Könige und Neunen, und höchstens drei Trümpfe, wenn es keine Armut gibt.
+- **Armut:** Hast du höchstens drei Trümpfe, meldest du als Vorbehalt eine Armut und legst drei Karten verdeckt hin: alle deine Trümpfe, dazu wenn nötig andere Karten. Reihum darf jeder sie nehmen. Wer sie nimmt, gibt dir drei beliebige Karten zurück und wird dein Partner. Ihr seid Re, die anderen Kontra, egal wer die Kreuz-Damen hat. Wie viele Trümpfe zurückgehen, erfährt der ganze Tisch. Nimmt niemand, wird neu gegeben. Ein Solo geht vor, eine Hochzeit nicht. Auf Wunsch dürfen keine Trümpfe zurück, solange der Partner drei andere Karten hat.
 - **Klärungsstich wählen:** Bei der Hochzeit sagst du mit an, welcher Stich den Partner bestimmt: der erste fremde Stich, der erste fremde Trumpfstich oder der erste fremde Fehlstich. Ein Trumpfstich ist ein Stich, in dem Trumpf ausgespielt wurde. Auch hier muss es in den ersten drei Stichen passieren, sonst spielst du allein.
+- **Frist bei der Hochzeit:** Die Hochzeit hat nur zwei statt drei Stiche Zeit, einen Partner zu finden.
+- **Wer im Solo ausspielt:** Nach Turnierregel spielt links vom Geber aus, nur im Pflichtsolo der Alleinspieler. Auf Wunsch spielt er in jedem Solo aus.
 - **Königssolo:** Nur die Könige sind Trumpf, von oben Kreuz, Pik, Herz, Karo. In den Farben gilt Ass, 10, Dame, Bube, 9.
+- **Gemischtes Solo:** Damen und Buben sind Trumpf, von oben alle Damen, dann alle Buben, jeweils Kreuz, Pik, Herz, Karo. Dazu kannst du den Köhler einschalten: Dort sind auch die Könige Trumpf und stehen über den Damen.
+- **Nullsolo:** Es gibt keinen Trumpf, und der Alleinspieler darf keinen einzigen Stich bekommen. In jeder Farbe gilt Ass, 10, König, Dame, Bube, 9. Mit seinem ersten Stich ist das Spiel vorbei. Es zählt 3 Punkte, dazu kommen Re und Kontra. Absagen gibt es nicht.
+- **Farbsolo ohne Dullen:** Im angesagten Farbsolo gehören die Herz-Zehnen zur Farbe Herz.
 - **Pflichtsolo:** Jeder muss in der Partie einmal ein angesagtes Solo spielen. Dein erstes Solo zählt dafür. Es geht vor allen anderen Vorbehalten, und du spielst selbst aus. Danach gibt derselbe Geber noch einmal. Sind nur noch so viele Runden übrig, wie Pflichtsoli fehlen, muss der Nächste in der Reihe sofort eines spielen, ohne dass jemand etwas anmelden kann. Die Regel braucht mindestens acht Runden, zu fünft zehn. Bei kürzeren Partien ruht sie. Ein stilles Solo oder eine Hochzeit ohne Partner zählt nicht.
 - **Genscher:** Hast du beide Karo-Könige, darfst du dir beim Ausspielen des ersten einen neuen Partner aussuchen. Du behältst deine Partei und holst dir jemanden dazu, die beiden anderen spielen gegen euch. Alle bisherigen Stiche wandern mit ihren Spielern. „Re“ und „Kontra“ bleiben bei ihrer Partei stehen, alle Absagen verfallen. Das geht im Normalspiel und nach einer geklärten Hochzeit, nicht im angesagten Solo, in der Armut und in der Schwarzen Sau.
 - **Schwarze Sau:** Sagen alle „Gesund“, gibt es noch keine Parteien, und die Kreuz-Damen zählen dafür nicht. Wer den Stich mit der zweiten Pik-Dame bekommt, spielt ab da allein gegen drei. Er sucht sich mit den restlichen Karten ein Solo aus und spielt den nächsten Stich aus. Alle Stiche seit dem Anfang zählen mit, abgerechnet wird wie im Solo. Ansagen darf man erst, wenn der Alleinspieler feststeht. Fällt die zweite Pik-Dame erst im letzten Stich, gibt es nichts mehr zu wählen. Du kannst die Regel für jedes Spiel einstellen oder nur für die Runde nach einer Bockrunde.
@@ -157,11 +164,15 @@ Wie Fuchs und Doppelkopf zählen sie nur, wenn zwei gegen zwei spielen.
 - **Karlchen:** Dein Kreuz-Bube gewinnt den letzten Stich.
 - **Karlchen fangen:** Du gewinnst den letzten Stich, und ein Gegner hat darin einen Kreuz-Buben verloren.
 - **Fuchs am End:** Ein Karo-Ass gewinnt den letzten Stich.
+- **Herzdurchlauf:** Du gewinnst einen Stich, in dem alle vier Herz bedienen.
 - **Dulle fangen:** Du gewinnst einen Stich mit einer Herz 10 der Gegner. Das geht nur, wenn die zweite Dulle die erste schlägt.
+- **Ohne Punkt gegen die Alten:** Gewinnt Kontra, gibt es dafür nichts extra.
 
 ### Ansagen und Abrechnung
 
 - **Re und Kontra verdoppeln:** Jede der beiden Ansagen verdoppelt den Wert des Spiels, statt zwei Punkte zu bringen. Sonderpunkte wie Fuchs und Doppelkopf werden danach einfach dazugezählt.
+- **Wert der Ansagen:** Statt zwei Punkten bringen Re und Kontra je einen oder gar keinen. Absagen zählen wie immer.
+- **Fristen für Ansagen:** Im Turnier braucht man für Re und Kontra 11 Karten, für keine 90, keine 60, keine 30 und schwarz 10, 9, 8 und 7. Streng heißt: jeweils eine Karte mehr, Re und Kontra also vor der eigenen ersten Karte. Locker heißt: 11, 9, 6, 3 und 1. Ohne Neunen sind es dann 9, 8, 5, 3 und 1.
 - **Pflichtansage:** Liegen im ersten Stich 30 Augen oder mehr, muss der Gewinner „Re“ oder „Kontra“ sagen. Hat seine Partei das schon getan, sagt sie die nächste Stufe an, also meist „keine 90“. Das geschieht von selbst. Steht noch nicht fest, zu wem er gehört, entfällt die Pflicht.
 - **Feigheit:** Wer viel höher gewinnt als angesagt, verliert das Spiel. Die Stufen sind: nichts gesagt, Re oder Kontra, keine 90, keine 60, keine 30, schwarz. Mehr als zwei Stufen darüber sind zu viel. Ohne Ansage darfst du die anderen also unter 90 halten, aber nicht unter 60. Nach „Re“ oder „Kontra“ ist unter 30 zu viel, nach „keine 90“ schwarz. Alle Punkte gehen dann an die Gegner. Spielt einer allein, gilt das nicht.
 
@@ -173,5 +184,6 @@ In einer Bockrunde zählt jedes Spiel doppelt, und zwar ein Spiel für jeden am 
 - **Null Punkte:** Das Spiel geht am Ende genau auf.
 - **120 zu 120:** Beide Parteien haben gleich viele Augen.
 - **Verlorene Ansage:** Eine Partei hat etwas angesagt und verliert.
+- **Verlorenes Solo:** Ein Alleinspieler verliert. Auch das stille Solo zählt.
 
-Ein Solo löst nie eine Bockrunde aus.
+Alle anderen Anlässe gelten nur, wenn zwei gegen zwei spielen. Mit dem **doppelten Bock** hängt sich eine neue Runde nicht hinten an, sondern legt sich über die laufende. Dann zählen Spiele vierfach, mehr aber nie.
