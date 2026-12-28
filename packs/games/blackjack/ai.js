@@ -16,7 +16,7 @@
  * beim Weiterrechnen gleich. Das genügt: Die Abweichung ist viel kleiner als der Unterschied zwischen zwei Zügen.
  */
 export default (kit, tune) => {
-  const GOAL = 21; const P = { rang: 1, laenge: 14, kosten: 0.05, muenze: 0.5, ...tune };
+  const GOAL = 21; const P = { rang: 1, laenge: 14, kosten: 0.05, muenze: 2.5, ...tune };
 
   /** Rechnet für eine Lage. left: Zahl der Karten je Wert 1 bis 10 (Ass ist 1), bank: Werte der bekannten Bankkarten. */
   function solver(R, weich17, left, bank, peeked) {

@@ -9,14 +9,14 @@
  * offenen Karten als Anzahl je Wert, Z die verdeckten und S der Stapel als Listen, P der Ablagestapel, k die Kartenzahl je Sitz.
  */
 export default (kit, tune) => {
-  const V = { welten: 12000, zeit: 330, tausch: 420, vorrang: 0.012, ...tune };
+  const V = { welten: 12000, zeit: 330, tausch: 420, vorrang: 0.012, weit: 30, ...tune };
   const RANKS = '23456789TJQKAX'; const wert = (c) => (c[0] === 'X' ? 13 : RANKS.indexOf(c[1]));
 
   let kept = null;
   /** Was welcher Wert tut, einmal je Partie nachgeschlagen. */
   function rulesOf(state, game) {
     const { o } = state; const key = JSON.stringify([o, state.voll]); if (kept?.key === key) return kept; const all = [...RANKS];
-    kept = { key, o, h: all.map((r) => game.height(o, r)), sp: all.map((r) => game.special(o, r)), burn: all.map((r) => game.burns(o, r)), clr: all.map((r) => game.clear(o, r)), low: RANKS.indexOf(o.tiefer), skip: RANKS.indexOf(o.aussetzen), turn: RANKS.indexOf(o.richtung), voll: state.voll, reset: o.zwei === 'alles', four: o.vier !== 'aus', solo: o.vier === 'einer', pick: o.joker === 'nehmen' };
+    kept = { key, o, h: all.map((r) => game.height(o, r)), sp: all.map((r) => game.special(o, r)), burn: all.map((r) => game.burns(o, r)), clr: all.map((r) => game.clear(o, r)), low: RANKS.indexOf(o.tiefer), skip: RANKS.indexOf(o.aussetzen), turn: RANKS.indexOf(o.richtung), voll: state.voll, reset: o.zwei === 'alles', four: o.vier !== 'aus', plain: o.zwei === 'alles' && o.zehn === 'raeumt' && [o.unsichtbar, o.tiefer, o.aussetzen, o.richtung].every((r) => !r || r === 'aus') && o.ass === 'hoch' && o.joker === 'ohne' && o.vier === 'stapel' && o.gleich && !o.schluss && !o.probieren && o.wertung !== 'platz', solo: o.vier === 'einer', pick: o.joker === 'nehmen' };
     kept.cost = all.map((r, i) => (kept.burn[i] ? 17 : i === 13 ? 16 : i === 0 && kept.reset ? 15 : kept.clr[i] ? 13 : kept.h[i] + (i === kept.low ? 2 : 0))); return kept;
   }
   const tally = (cards) => { const a = new Array(14).fill(0); for (const c of cards) if (c) a[wert(c)]++; return a; };
@@ -122,13 +122,33 @@ export default (kit, tune) => {
     }
     if (best >= 0 && hand && w.nh[s] === from[at + best] && all4(w, s) === w.nh[s]) many = from[at + best]; return best < 0 ? -1 : best * 16 + many;
   }
-  function play4(w, rng, faust) {
-    for (let g = 0; g < 700 && w.last < 0; g++) {
+  function play4(w, rng, faust = null, most = 700) {
+    for (let g = 0; g < most && w.last < 0; g++) {
       const s = w.turn; const k = faust ? faust[s] : K; if (w.nh[s] + w.no[s] === 0) { const r = w.Z[s * 6 + --w.nz[s]]; if (w.fit[(need4(w) + 1) * 14 + r] && !barred4(w, s, r, 0)) put4(w, s, r, 1, 2); else take4(w, s, r); continue; }
       const m = rule4(w, s, k, rng); if (m >= 0) { put4(w, s, m >> 4, m & 15, w.nh[s] > 0 ? 0 : 1); continue; }
       if (w.x.o.probieren && w.sp < w.sl) { const r = w.S[w.sp++]; if (w.fit[(need4(w) + 1) * 14 + r]) put4(w, s, r, 1, 2); else take4(w, s, r); continue; }
       let extra = -1; if (w.x.o.offenmit && !w.nh[s]) { for (let r = 0; r < 14; r++) if (w.O[s * 14 + r] && (extra < 0 || w.x.cost[r] < w.x.cost[extra])) extra = r; w.O[s * 14 + extra] -= 1; w.no[s] -= 1; } take4(w, s, extra);
     }
+  }
+  /**
+   * Wer wird Letzter? Schätzung für einen Stand mitten in der Partie, gelernt aus 400 000 Lagen (üblichen Regeln). Je Sitz zählen:
+   * Handkarten, offene, verdeckte, Zehnen, Zweien, Asse, Könige, Bilder, Werte, Doppelte auf der Hand, offen Zehn und Zwei, Ass und König,
+   * Bilder, ist dran, muss gleich aufnehmen (wie viel), ist als Nächster dran, leere Hand. Erste Zeile mit Stapel, zweite ohne.
+   */
+  const SORGE = [
+    [0.09, 0, 0, -0.26, -0.06, -0.16, -0.13, -0.11, 0.11, 0.06, -0.31, -0.3, -0.18, -0.02, 0.07, -0, 0],
+    [0.22, 0.29, 0.58, -0.56, 0, -0.22, -0.17, -0.13, 0.41, 0.01, -0.39, -0.31, -0.2, -0.15, 0.42, -0.02, -0.52],
+  ];
+  const sorge = new Float64Array(8);
+  function guess4(w, seat) {
+    const { n, H, O } = w; const f = SORGE[w.sp >= w.sl ? 1 : 0]; const need = (need4(w) + 1) * 14; const next = next4(w, w.turn); let all = 0;
+    for (let s = 0; s < n; s++) {
+      if (!all4(w, s)) { sorge[s] = 0; continue; } const at = s * 14; let kinds = 0; let twins = 0; for (let r = 1; r < 13; r++) { const c = H[at + r]; if (c) { kinds += 1; twins += c - 1; } }
+      let z = f[0] * w.nh[s] / 5 + f[1] * w.no[s] + f[2] * w.nz[s] + f[3] * H[at + 8] + f[4] * H[at] + f[5] * H[at + 12] + f[6] * H[at + 11] + f[7] * (H[at + 10] + H[at + 9]) + f[8] * kinds / 4 + f[9] * twins / 3 + f[10] * (O[at + 8] + O[at]) + f[11] * (O[at + 12] + O[at + 11]) + f[12] * (O[at + 10] + O[at + 9]) + (w.nh[s] ? 0 : f[16]);
+      if (s === w.turn) { z += f[13]; const from = w.nh[s] ? H : w.no[s] ? O : null; if (from) { let can = false; for (let r = 0; r < 14 && !can; r++) can = from[at + r] > 0 && w.fit[need + r] === 1; if (!can) z += f[14] * w.pn / 5; } } else if (s === next) z += f[15];
+      sorge[s] = Math.exp(z); all += sorge[s];
+    }
+    return -sorge[seat] / all;
   }
   /** Wert für seat, wie worth(): Letzter ist schlecht, frühe Plätze zählen ein wenig. */
   function value4(w, seat) {
@@ -157,7 +177,7 @@ export default (kit, tune) => {
     const w = arena(base.x, base.n); w.S = base.S; let pool = Array.from({ length: count }, (_, i) => ({ i, sum: 0, sq: 0 })); let k = 0; const mean = (m) => m.sum / Math.max(1, k) + (m.i ? 0 : lead);   // lead: Vorsprung für die erste Möglichkeit, sie gilt, wenn nichts klar besser ist
     for (let t = 1; t <= most && pool.length > 1; t++) {
       if ((t & 3) === 0 && performance.now() > end) break; k = t; base.deal(); const seed = 1 + Math.floor(rng() * 2147483645);
-      for (const m of pool) { clone4(w, base); go(w, m.i); if (w.last < 0) play4(w, dice4(seed)); const v = value4(w, seat); m.sum += v; m.sq += v * v; }
+      for (const m of pool) { clone4(w, base); go(w, m.i); if (w.last < 0) play4(w, dice4(seed), null, base.x.plain ? V.weit : 700); const v = w.last < 0 ? guess4(w, seat) : value4(w, seat); m.sum += v; m.sq += v * v; }
       if (k >= 64 && k % 32 === 0) { const top = pool.reduce((a, b) => (mean(b) > mean(a) ? b : a)); const err = (m) => (m.sq / k - (m.sum / k) ** 2) / k; pool = pool.filter((m) => m === top || mean(top) - mean(m) < 2.6 * Math.sqrt(err(m) + err(top) + 1e-9)); }
     }
     return pool.reduce((a, b) => (mean(b) > mean(a) ? b : a)).i;
@@ -188,7 +208,7 @@ export default (kit, tune) => {
   }
 
   return {
-    top: 4, arena: { rulesOf, stage4, play4, clone4, arena, K },            // für Tests und zum Einstellen der Faustregel
+    top: 4, arena: { rulesOf, stage4, play4, clone4, arena, step4, value4, guess4, K },            // für Tests und zum Einstellen der Faustregel
     choose(job) {
       const { seat, level = 2, rng, legal, game, sample } = job; if (level === 4) job = { ms: 1200, ...job };
       const state = sample(); const { phase } = state; const has = (id) => legal.some((a) => a.id === id);
