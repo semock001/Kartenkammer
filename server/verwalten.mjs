@@ -8,6 +8,10 @@
  *   node server/verwalten.mjs meldungen [anzahl]    gemeldete Nachrichten ansehen
  *   node server/verwalten.mjs spieler <name>        Spieler suchen
  *   node server/verwalten.mjs loeschen <spieler-id> Spieler samt Wertungen löschen
+ *   node server/verwalten.mjs runden [name]         Tischrunden suchen
+ *   node server/verwalten.mjs rundeloeschen <id>    Tischrunde samt Ergebnissen löschen
+ *
+ * Turniere: node server/turniere.mjs
  */
 import { copyFileSync, existsSync, renameSync, rmSync } from 'node:fs';
 import path from 'node:path';
@@ -19,8 +23,8 @@ const file = path.join(dataDir, 'kartenkammer.db');
 const [command, arg] = process.argv.slice(2);
 const when = (ms) => new Date(ms).toISOString().slice(0, 16).replace('T', ' ');
 
-if (!['sichern', 'zurueckspielen', 'meldungen', 'spieler', 'loeschen'].includes(command)) {
-  console.log('Aufruf: node server/verwalten.mjs sichern [zieldatei] | zurueckspielen <datei> | meldungen [anzahl] | spieler <name> | loeschen <spieler-id>');
+if (!['sichern', 'zurueckspielen', 'meldungen', 'spieler', 'loeschen', 'runden', 'rundeloeschen'].includes(command)) {
+  console.log('Aufruf: node server/verwalten.mjs sichern [zieldatei] | zurueckspielen <datei> | meldungen [anzahl] | spieler <name> | loeschen <spieler-id> | runden [name] | rundeloeschen <id>');
   process.exit(1);
 }
 if (command === 'zurueckspielen') {
@@ -53,5 +57,11 @@ if (command === 'sichern') {
   const list = arg ? await store.findPlayers(arg) : [];
   if (!list.length) console.log('Niemanden gefunden.');
   for (const p of list) console.log(`${p.id}  ${p.name}  ${p.country ?? '--'}  zuletzt da: ${when(p.seen)}`);
+} else if (command === 'runden') {
+  const list = await store.findCircles(arg || '');
+  if (!list.length) console.log('Keine Tischrunde gefunden.');
+  for (const c of list) console.log(`${c.id}  ${c.name}  ${c.game}, ${c.games} Partien, ${c.open ? 'öffentlich' : 'privat'}${c.closed ? ', abgeschlossen' : ''}`);
+} else if (command === 'rundeloeschen') {
+  if (!arg || !await store.circle(arg)) { console.error('Welche Runde? Die ID zeigt „runden <name>“.'); process.exitCode = 1; } else { await store.dropCircle(arg); console.log(`Gelöscht: ${arg}`); }
 } else if (!arg) { console.error('Welcher Spieler? Die ID zeigt „spieler <name>“.'); process.exitCode = 1; } else { await store.deletePlayer(arg); console.log(`Gelöscht: ${arg}`); }
 await store.close();

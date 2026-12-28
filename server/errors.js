@@ -12,6 +12,10 @@ const TEXTS = {
   illegal: { de: 'Dieser Zug ist nicht erlaubt.', en: 'That move is not allowed.' },
   stale: { de: 'Der Tisch war schneller. Schau noch einmal hin.', en: 'The table has moved on. Take another look.' },
   'phrases-only': { de: 'An öffentlichen Tischen gibt es nur fertige Sätze.', en: 'Public tables allow ready-made phrases only.' },
+  closed: { de: 'Dafür ist es zu spät, die Anmeldung ist geschlossen.', en: 'It is too late for that, registration is closed.' },
+  'not-open': { de: 'Das geht jetzt noch nicht.', en: 'That is not possible yet.' },
+  'not-entered': { de: 'Du bist für dieses Turnier nicht angemeldet.', en: 'You are not registered for this tournament.' },
+  clash: { de: 'Du bist schon für ein Turnier gemeldet, das fast zur selben Zeit beginnt.', en: 'You are already registered for a tournament that starts at almost the same time.' },
   rate: { de: 'Das war zu schnell hintereinander. Warte einen Moment.', en: 'Too many requests. Please wait a moment.' },
   server: { de: 'Auf dem Server ist etwas schiefgegangen.', en: 'Something went wrong on the server.' },
 };

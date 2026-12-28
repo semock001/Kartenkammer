@@ -11,6 +11,18 @@
  *   link.closed();
  *
  * Nachrichten: docs/PROTOKOLL.md
+ *
+ * Mehr als Tische kann ein Modul beisteuern (server/turniere.js, server/tischrunden.js): hub.use(modul).
+ * Der Gastgeber in der Android-App benutzt keins, für ihn ändert sich dadurch nichts.
+ *   handlers             { nachrichtentyp: (link, msg, rid) => … }
+ *   welcome(player)      zusätzliche Felder für das Willkommen
+ *   arrive(player)       kommt gerade online, vor dem Willkommen: Wer hier einen Platz bekommt, landet gleich dort
+ *   gone(player)         letzte Verbindung weg      profile(player)  neuer Name
+ *   forget(player)       wird gleich gelöscht       linkClosed(link), shutdown()
+ * Für einen Tisch, den es selbst eröffnet hat (openTable), erfährt es außerdem:
+ *   tableChanged(lobby)  vor jedem neuen Stand. Mit managed bestimmt das Modul startsAt und startet selbst
+ *   tableDone(lobby, match, { totals, placement, left, complete }), tableCrashed(lobby),
+ *   tableLeft(lobby, player, seat)  mitten in der Partie gegangen,  tableClosed(lobby)
  */
 import { HELP, RUNTIME_VERSION, cleanHelp, cleanOptions, deviations, goalOf, withoutOnce, playerCounts, roundChoices } from '../core/runtime.js';
 import { ProtocolError, fail } from './errors.js';
@@ -110,6 +122,8 @@ export class Hub {
     this.codes = new Map();
     this.chatLog = new Map();  // letzte Nachrichten im RAM, nur damit man sie melden kann
     this.listTimer = null;
+    this.modules = [];
+    this.extra = new Map();    // Nachrichten der Module
     this.welcomeInfo = cfg.slim ? { games: [...this.games.values()].map((p) => ({ id: p.id, version: p.manifest.version })), characters: [] } : {
       games: [...this.games.values()].map((p) => ({ ...p.manifest, base: p.base })),
       characters: [...this.characters.values()].map(({ brainFile, ...c }) => c),
@@ -122,6 +136,18 @@ export class Hub {
 
   allow(bucket, key) { return this.buckets[bucket].take(key); }
   _limit(bucket, key) { if (!this.allow(bucket, key)) fail('rate'); }
+
+  /** Steckt ein Modul an, siehe oben. */
+  use(module) {
+    this.modules.push(module);
+    for (const [t, fn] of Object.entries(module.handlers || {})) this.extra.set(t, fn);
+  }
+
+  /** Sagt den Modulen Bescheid. Ein Fehler dort darf weder Anmeldung noch Partie stören. */
+  _tell(modules, hook, ...args) {
+    const failed = (error) => this.log(`Fehler: ${error.stack}`);
+    return Promise.all(modules.map((m) => { try { return Promise.resolve(m?.[hook]?.(...args)).catch(failed); } catch (error) { failed(error); return null; } }));
+  }
 
   /** Wecker, dessen Fehler nur ins Protokoll gehen. */
   _after(ms, fn) {
@@ -144,10 +170,13 @@ export class Hub {
     link.open = false;
     this.links.delete(link);
     this.clock.clearTimeout(link.helloTimer);
+    this._tell(this.modules, 'linkClosed', link);
     const { player } = link;
     if (!player) return;
     player.links.delete(link);
-    if (!player.links.size) this._wentOffline(player);
+    if (player.links.size) return;
+    this._wentOffline(player);
+    this._tell(this.modules, 'gone', player);
   }
 
   tooFast(link) {
@@ -169,7 +198,7 @@ export class Hub {
       }
       if (!isObject(msg) || typeof msg.t !== 'string') fail('bad-request');
       if (msg.rid !== undefined) { if (!Number.isSafeInteger(msg.rid)) fail('bad-request'); rid = msg.rid; }
-      const handler = HANDLERS.get(msg.t);
+      const handler = HANDLERS.get(msg.t) || this.extra.get(msg.t);
       if (!handler) fail('bad-request', 'Diese Nachricht kennt der Server nicht.', 'Unknown message type.');
       if (!link.player && msg.t !== 'hello') fail('bad-request', 'Erst anmelden (hello).', 'Say hello first.');
       await handler.call(this, link, msg, rid);
@@ -210,6 +239,7 @@ export class Hub {
     if (!player) { player = { id: record.id, links: new Set(), lobby: null, chats: [], offlineTimer: null }; this.players.set(player.id, player); }
     Object.assign(player, data, { lang: msg.lang === 'en' ? 'en' : 'de' });
     const wasOnline = player.links.size > 0;
+    if (!wasOnline) this._tell(this.modules, 'arrive', player);
     while (player.links.size >= MAX_LINKS) player.links.values().next().value.drop(4000, 'zu viele Verbindungen');
     link.player = player;
     player.links.add(link);
@@ -220,6 +250,7 @@ export class Hub {
       t: 'welcome', rid, you: this._you(player), token,
       server: { name: this.name, version: this.version, runtime: RUNTIME_VERSION, online: this._online() },
       ...this.welcomeInfo,
+      ...Object.assign({}, ...this.modules.map((m) => m.welcome?.(player))),
       resume: lobby ? lobby.id : null,
     });
     if (!lobby) return;
@@ -239,6 +270,7 @@ export class Hub {
     this._limit('profile', player.id);
     await this.store.updatePlayer(player.id, { ...data, at: this.clock.now() });
     Object.assign(player, data);
+    this._tell(this.modules, 'profile', player);
     this._toPlayer(player, { t: 'profile', you: this._you(player) }, { link, rid });
     if (player.lobby) this._lobbyChanged(player.lobby);
   }
@@ -246,6 +278,7 @@ export class Hub {
   async onForget(link, msg, rid) {
     const { player } = link;
     if (player.lobby) this._leave(player, null);
+    if (this.modules.length) await this._tell(this.modules, 'forget', player);
     await this.store.deletePlayer(player.id);
     for (const [id, c] of this.chatLog) if (c.from === player.id) this.chatLog.delete(id); // sonst käme der Name über eine Meldung zurück
     this._toPlayer(player, { t: 'forgotten' }, { link, rid });
@@ -311,12 +344,15 @@ export class Hub {
     });
   }
 
+  /** Freien Text gibt es nur unter Leuten, die sich verabredet haben. An einem Turniertisch sitzen Fremde. */
+  _freeText(lobby) { return !lobby.managed && (!!lobby.secret || !lobby.listed); }
+
   _lobbyView(lobby) {
-    const isPrivate = !!lobby.secret || !lobby.listed;
     return {
-      id: lobby.id, code: lobby.code, name: lobby.name, game: lobby.pack.id, state: lobby.state,
-      private: isPrivate, locked: !!lobby.secret, hostId: lobby.hostId, rounds: lobby.rounds, goal: goalOf(lobby.pack.manifest, lobby.options),
-      options: lobby.options, help: lobby.help, players: lobby.seats.length, freeText: isPrivate, startsAt: lobby.startsAt,
+      id: lobby.id, code: lobby.managed ? null : lobby.code, name: lobby.name, game: lobby.pack.id, state: lobby.state,
+      private: this._freeText(lobby), locked: !!lobby.secret, hostId: lobby.hostId, rounds: lobby.rounds, goal: lobby.single ? null : goalOf(lobby.pack.manifest, lobby.options),
+      options: lobby.options, help: lobby.help, players: lobby.seats.length, freeText: this._freeText(lobby), startsAt: lobby.startsAt,
+      ...(this.modules.length ? { tournament: lobby.tournament || null, circle: lobby.circle || null } : {}),
       seats: lobby.seats.map((s, i) => {
         if (s.kind === 'open') return { kind: 'open' };
         if (s.kind === 'ai') return { kind: 'ai', character: s.character.id, name: s.character.name, level: s.level };
@@ -329,7 +365,8 @@ export class Hub {
   /** Neuer Stand an alle am Tisch. Wer gefragt hat, bekommt seine rid zurück. */
   _lobbyChanged(lobby, { link, rid } = {}) {
     if (!this.lobbies.has(lobby.id)) return;
-    this._planQuickStart(lobby);
+    if (lobby.module) this._tell([lobby.module], 'tableChanged', lobby);
+    if (!lobby.managed) this._planQuickStart(lobby);
     const msg = { t: 'lobby', lobby: this._lobbyView(lobby) };
     for (const p of this._humans(lobby)) this._toPlayer(p, msg, { link, rid });
     if (lobby.listed) this._listChanged();
@@ -406,18 +443,43 @@ export class Hub {
     return code;
   }
 
-  _open(player, { pack, name, players, options, rounds, help = 'frei', secret = null, listed, quick = false }) {
-    if (this.lobbies.size >= this.limits.lobbies) fail('server', 'Gerade sind alle Tische belegt. Versuch es später noch einmal.', 'All tables are taken right now. Please try again later.');
+  /**
+   * Tisch eines Moduls. host sitzt gleich auf dem ersten Platz und ist Gastgeber, an einem Turniertisch ist er null.
+   * Zusätzlich zu dem, was jeder Tisch hat:
+   *   module      bekommt die Nachrichten vom Tisch, die Regeln stehen damit fest
+   *   admit       (player) => bool: wer sich setzen darf, auch mit Einladungscode
+   *   tournament | circle   Vermerk für die App
+   *   managed     ohne Gastgeber: kein Rauswurf, keine Revanche, und der leere Tisch bleibt stehen
+   *   single      genau so viele Runden wie angegeben, auch wenn das Spiel sonst bis zu einem Punktziel geht
+   */
+  openTable(host, cfg) { return this._open(host, { listed: false, ...cfg }); }
+
+  /** Setzt jemanden an einen Tisch. Von einem wartenden oder fertigen Tisch steht er dafür auf, aus einer laufenden Partie holt ihn niemand. */
+  seatPlayer(lobby, player) {
+    if (player.lobby === lobby) return true;
+    const seat = lobby.seats.findIndex((s) => s.kind === 'open');
+    if (seat < 0 || lobby.state !== 'open' || player.lobby?.state === 'playing') return false;
+    if (player.lobby) { this._leave(player, null); this.players.set(player.id, player); }   // _leave vergisst, wer keine Verbindung hat
+    this._sit(lobby, player, seat);
+    this._lobbyChanged(lobby);
+    return true;
+  }
+
+  /** Derselbe Tisch noch einmal, z. B. für eine Entscheidungsrunde. */
+  reopenTable(lobby, changes = {}) { this._reopen(lobby); Object.assign(lobby, changes); this._lobbyChanged(lobby); }
+
+  _open(player, { pack, name, players, options, rounds, help = 'frei', secret = null, listed, quick = false, ...marks }) {
+    if (this.lobbies.size >= this.limits.lobbies && !marks.managed) fail('server', 'Gerade sind alle Tische belegt. Versuch es später noch einmal.', 'All tables are taken right now. Please try again later.');
     const code = this._freeCode();
     const lobby = {
       id: `l${randomText(9)}`, code, name, pack, state: 'open', listed, secret, quick,
-      hostId: player.id, rounds, options, help, seats: Array.from({ length: players }, () => ({ kind: 'open' })),
+      hostId: player?.id ?? null, rounds, options, help, seats: Array.from({ length: players }, () => ({ kind: 'open' })),
       match: null, lastMatch: null, answer: null, startsAt: null, startTimer: null, banned: new Set(),
-      created: this.clock.now(), touched: this.clock.now(),
+      created: this.clock.now(), touched: this.clock.now(), ...marks,
     };
     this.lobbies.set(lobby.id, lobby);
     this.codes.set(code, lobby);
-    this._sit(lobby, player, 0);
+    if (player) this._sit(lobby, player, 0);
     return lobby;
   }
 
@@ -471,6 +533,7 @@ export class Hub {
       const code = string(msg.code, 20, 'code').toUpperCase().replace(/[^A-Z0-9]/g, '');
       this._limitSecret(link);
       lobby = this.codes.get(code);
+      if (lobby?.admit && !lobby.admit(player)) lobby = null;   // für Fremde ist das ein falscher Code
       invited = !!lobby;
       if (lobby) this._refundSecret(link);
       else fail('not-found', 'Zu diesem Code gibt es keinen Tisch.', 'There is no table with this code.');
@@ -479,7 +542,7 @@ export class Hub {
     const gone = () => fail('not-found', 'Diesen Tisch gibt es nicht mehr.', 'This table no longer exists.');
     if (!lobby) gone();
     if (player.lobby === lobby) { this._lobbyChanged(lobby, { link, rid }); return; }
-    if (!invited && !lobby.listed && !(lobby.secret && password)) gone();
+    if (lobby.admit ? !lobby.admit(player) : !invited && !lobby.listed && !(lobby.secret && password)) gone();
     if (lobby.banned.has(player.id)) fail('not-found', 'Der Gastgeber hat dich von diesem Tisch entfernt.', 'The host has removed you from this table.');
     this._mustBeFree(player);
     if (!invited && lobby.secret) {
@@ -571,8 +634,11 @@ export class Hub {
 
     const rest = this._humans(lobby);
     if (lobby.hostId === player.id && rest.length) lobby.hostId = (rest.find((p) => p.links.size) || rest[0]).id;
-    if (lobby.state === 'playing') lobby.match.leave(seat); // Geht der letzte Mensch, endet hier die Partie
-    if (!rest.length) this._close(lobby); else this._lobbyChanged(lobby);
+    if (lobby.state === 'playing') {
+      if (lobby.module) this._tell([lobby.module], 'tableLeft', lobby, player, seat);
+      lobby.match.leave(seat); // Geht der letzte Mensch, endet hier die Partie
+    }
+    if (!rest.length && !(lobby.managed && lobby.state === 'open')) this._close(lobby); else this._lobbyChanged(lobby);
   }
 
   _close(lobby) {
@@ -586,6 +652,7 @@ export class Hub {
       this._toPlayer(p, { t: 'lobby.left', reason: 'closed' });
       if (!p.links.size) this.players.delete(p.id);
     }
+    if (lobby.module) this._tell([lobby.module], 'tableClosed', lobby);
     if (lobby.listed) this._listChanged();
   }
 
@@ -612,6 +679,7 @@ export class Hub {
 
   async onConfig(link, msg, rid) {
     let lobby = this._hosted(link);
+    if (lobby.module) fail('bad-request', 'An diesem Tisch stehen die Regeln fest.', 'The rules of this table are fixed.');
     const next = {};
     if (msg.options !== undefined) next.options = this._options(lobby.pack, { ...lobby.options, ...(isObject(msg.options) ? msg.options : fail('bad-request')) });
     if (msg.name !== undefined) next.name = this._tableName(link.player, msg.name);
@@ -677,7 +745,7 @@ export class Hub {
     const id = randomUUID();
     const people = lobby.seats.map((s) => s.player || null);
     const match = new Match({
-      pack: lobby.pack, options: lobby.options, rounds: lobby.rounds, clock: this.clock, think: this.think, pace: this.pace, times: this.matchTimes,
+      pack: lobby.pack, options: lobby.options, rounds: lobby.rounds, single: lobby.single, timed: lobby.managed, clock: this.clock, think: this.think, pace: this.pace, times: this.matchTimes,
       spare: { level: 2, brainFile: lobby.pack.brainFile },
       seats: lobby.seats.map((s) => (s.kind === 'human' ? { playerId: s.player.id, online: s.player.links.size > 0 } : { level: s.level, brainFile: s.character.brainFile || lobby.pack.brainFile })),
       on: {
@@ -708,7 +776,7 @@ export class Hub {
   /** Eigenes Tempo gibt es nur, wenn ein Mensch allein gegen KI spielt. Zu mehreren gilt für alle dasselbe. */
   _setPace(lobby) {
     const people = this._humans(lobby);
-    lobby.match.pace = this.pace * (people.length === 1 ? people[0].pace ?? 1 : 1);
+    lobby.match.pace = this.pace * (people.length === 1 && !lobby.managed ? people[0].pace ?? 1 : 1);
   }
 
   _helpFor(lobby, player) { return lobby.help === 'frei' ? cleanHelp(player.help) : lobby.help; }
@@ -766,6 +834,7 @@ export class Hub {
   onRematch(link, msg, rid) {
     const lobby = this._lobbyOf(link.player);
     if (lobby.state === 'playing') fail('already-playing');
+    if (lobby.managed || lobby.last) fail('bad-request', 'An diesem Tisch gibt es keine Revanche.', 'There is no rematch at this table.');
     if (lobby.state === 'done') {
       this._reopen(lobby);
       for (const s of lobby.seats) if (s.kind === 'human') s.ready = false;
@@ -786,9 +855,10 @@ export class Hub {
   }
 
   async _matchDone(lobby, match, id, complete) {
-    const { totals, placement, moved } = match.standing(complete);
+    const { totals, placement, moved, left } = match.standing(complete);
     lobby.state = 'done';
     lobby.touched = this.clock.now();
+    if (lobby.module) this._tell([lobby.module], 'tableDone', lobby, match, { totals, placement, left, complete });
     const humans = match.seats.filter((s) => s.playerId).map((s) => s.playerId);
     const solo = humans.length === 1;
     let rating = null;
@@ -823,6 +893,7 @@ export class Hub {
     this.log(`Partie abgebrochen, Fehler im Spiel „${lobby.pack.id}“: ${error.stack}`);
     if (lobby.match !== match) return;
     this._reopen(lobby);
+    if (lobby.module) this._tell([lobby.module], 'tableCrashed', lobby);
     const text = { de: 'Im Spiel ist ein Fehler aufgetreten. Die Partie wurde abgebrochen und zählt nicht.', en: 'The game ran into an error. The match was cancelled and does not count.' };
     for (const p of this._humans(lobby)) this._toPlayer(p, { t: 'error', code: 'server', text });
     this._lobbyChanged(lobby);
@@ -839,7 +910,7 @@ export class Hub {
       if (!this.phrases.has(id) && !(lobby.pack.manifest.phrases || []).some((p) => p.id === id)) fail('not-found', 'Diesen Satz kennt der Server nicht.', 'Unknown phrase.');
       out.phrase = id;
     } else {
-      if (!lobby.secret && lobby.listed) fail('phrases-only');
+      if (!this._freeText(lobby)) fail('phrases-only');
       out.text = chatText(msg.text);
     }
     const now = this.clock.now();
@@ -909,6 +980,7 @@ export class Hub {
 
   /** Sagt allen Bescheid und trennt sie. Laufende Partien zählen nicht. */
   shutdown() {
+    this._tell(this.modules, 'shutdown');
     this.clock.clearTimeout(this.sweepTimer);
     this.clock.clearTimeout(this.listTimer);
     for (const lobby of this.lobbies.values()) { lobby.match?.stop(); this.clock.clearTimeout(lobby.startTimer); }
