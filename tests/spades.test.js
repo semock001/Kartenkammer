@@ -197,14 +197,26 @@ test('KI: spielt auf allen Stufen erlaubte Züge bis zum Ende, auch blind und mi
 
 test('KI: duckt sich beim Nil, rettet das Nil des Partners, nimmt den nötigen Stich', () => {
   const rng = makeRng(1); const ask = (t, level) => think(t, t.turns()[0], brain, level, rng);
-  for (const level of [2, 3]) {
+  for (const level of [2, 3, 4]) {
     let t = lage(['HT C5', 'HJ H4', 'H9 C4', 'S5 C9'], { bids: [4, 0, 3, 4], count: 11, broken: true, tricks: [3, 0, 4, 4] }); go(t, 'HT'); assert.equal(ask(t, level), 'play:H4.0', `Stufe ${level}: unter der Zehn bleiben`);
     t = lage(['H9 C5', 'H3 C4', 'HA H2', 'S5 C9'], { bids: [0, 4, 6, 3], count: 11, broken: true, tricks: [0, 4, 6, 1] }); go(t, 'H9 H3'); assert.equal(ask(t, level), 'play:HA.0', `Stufe ${level}: das Nil retten`);
     t = lage(['HK C5', 'H3 C4', 'H9 S2', 'C9 S5'], { bids: [3, 5, 3, 2], count: 11, broken: true, tricks: [3, 4, 3, 1] }); go(t, 'HK H3 H9'); assert.equal(ask(t, level), 'play:S5.0', `Stufe ${level}: stechen, der Stich fehlt noch`);
   }
 });
 
+Object.assign(lab.PROFI, { ms: 1e9, most: 80, rounds: 60, bids: 60 });   // Profi rechnet hier mit fester Zahl von Verteilungen, nicht nach der Uhr
+test('Profi: spielt jede Spielart mit Erlaubtem zu Ende, bewertet nur, was der Sitz sieht, und hält die Zeit ein', () => {
+  for (const [players, options] of [[4, {}], [4, { partner: 'einzeln', art: 'whiz' }], [3, { karten: 'joker', stechzwang: true }], [2, {}], [4, { karten: 'jokerzwei', erster: 'kreuz', niltausch: 1, jeder: true }]]) {
+    const t = table(options, { players, seed: 9 }); const rng = makeRng(3); let steps = 0; let k = 0;
+    while (!t.roundOver) {
+      assert.ok(steps++ < 400, 'hängt'); if (t.auto()) { t.runAuto(); continue; }
+    const s = t.turns()[0]; if (t.state.phase === 'spiel' && t.legal(s).length > 1 && k++ % 3 === 0) { const [a, b] = [1, 2].map((n) => { const w = lab.world(game.determinize(t.state, s, makeRng(n)), s, game); const g = lab.fresh(w); lab.load(w, g); const m = lab.gauge(g); return JSON.stringify([...lab.CC.slice(0, m), ...lab.CV.slice(0, m)]); }); assert.equal(a, b, 'die Bewertung einer Karte hängt nur an dem, was der Sitz sieht'); }
+      t.act(s, think(t, s, brain, 4, rng));
+    } assert.equal(t.result.points.length, players);
+  }
+  const old = { ...lab.PROFI }; Object.assign(lab.PROFI, { ms: 0, most: 1e9, rounds: 1e9, bids: 1e9 }); try { const x = table({}, { seed: 3 }); while (x.auto()) x.runAuto(); const at = performance.now(); think(x, x.turns()[0], brain, 4, makeRng(1), { ms: 60 }); assert.ok(performance.now() - at < 1500, 'die Uhr begrenzt das Rechnen'); } finally { Object.assign(lab.PROFI, old); }
+});
 test('KI: ein Blatt voller Asse sagt hoch an, ein Blatt ohne hohe Karten spielt Nil', () => {
-  const rng = makeRng(2); const bid = (hand) => { const t = table({ blindnil: 'nie' }, { seed: 3 }); const want = ids(hand); const rest = t.state.hands.flat().filter((c) => !want.includes(c)); t.state.hands = [want, rest.slice(0, 13), rest.slice(13, 26), rest.slice(26)]; return Number(think(t, 0, brain, 3, rng).slice(4)); };
-  assert.ok(bid('SA SK SQ SJ S9 HA HK DA DK CA C4 C3 D3') >= 7); assert.equal(bid('S3 H2 H4 H5 H7 D2 D3 D6 D8 C3 C4 C6 C7'), 0);
+  const rng = makeRng(2); const bid = (hand, level = 3) => { const t = table({ blindnil: 'nie' }, { seed: 3 }); const want = ids(hand); const rest = t.state.hands.flat().filter((c) => !want.includes(c)); t.state.hands = [want, rest.slice(0, 13), rest.slice(13, 26), rest.slice(26)]; return Number(think(t, 0, brain, level, rng).slice(4)); };
+  for (const level of [3, 4]) { assert.ok(bid('SA SK SQ SJ S9 HA HK DA DK CA C4 C3 D3', level) >= 7); assert.equal(bid('S3 H2 H4 H5 H7 D2 D3 D6 D8 C3 C4 C6 C7', level), 0); }
 });

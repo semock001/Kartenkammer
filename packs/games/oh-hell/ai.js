@@ -250,7 +250,7 @@ export default (kit) => {
     last.n = n; return every.map((a) => [a.c, a.got.length, a.sum / Math.max(1, a.got.length), a.p]).sort((a, b) => b[1] - a[1] || b[2] - a[2]);
   }
 
-  const PROFI = { ms: 0, most: 2000, rounds: 1e9 };   // Tests rechnen mit fester Zahl von Verteilungen statt nach der Uhr
+  const PROFI = { ms: 0, most: 2000, rounds: 1e9, bids: 9000 };   // Tests rechnen mit fester Zahl von Verteilungen statt nach der Uhr
   /** Karte der Stufe 4: erst glaubhafte Verteilungen, dann die Suche. */
   function ponder(w, state, rng, ms) {
     if (PROFI.ms) ms = PROFI.ms; const start = now(); const g = fresh(w); load(w, g); if (gauge(g) < 2) return CC[0]; w.log = story(state, w);
@@ -276,7 +276,7 @@ export default (kit) => {
   return {
     top: 4,
     choose({ seat, level = 2, rng, legal, sample, game, ms = 1200 }) {
-      if (legal.length === 1) return legal[0].id; const state = sample(); const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.85, bidMs: ms * 0.85, rounds: 60000, bid: 9000, deals: 9000 } : SKILL[level] || SKILL[2]; const w = world(state, seat, game); ready(w, state, rng, level > 1 ? 260 : 60); if (level < 3) w.fit.fill(false);   // aus fremden Ansagen auf die Blätter zu schließen, kann nur die stärkste Stufe
+      if (legal.length === 1) return legal[0].id; const state = sample(); const skill = level > 3 ? { ...SKILL[3], ms: (PROFI.ms || ms) * 0.85, bidMs: (PROFI.ms || ms) * 0.85, rounds: PROFI.ms ? 500 : 60000, bid: PROFI.bids, deals: PROFI.bids } : SKILL[level] || SKILL[2]; const w = world(state, seat, game); ready(w, state, rng, level > 1 ? 260 : 60); if (level < 3) w.fit.fill(false);   // aus fremden Ansagen auf die Blätter zu schließen, kann nur die stärkste Stufe
       const can = (id) => legal.some((a) => a.id === id);
       if (state.phase === 'trumpf') { const r = trial(w, state, [0, 1, 2, 3, -1], rng, skill.bidMs, skill.bid, 'trumpf', level === 4)[0].x; return `trumpf:${r < 0 ? 'N' : SUITS[r]}`; }
       if (state.phase === 'reizen') {

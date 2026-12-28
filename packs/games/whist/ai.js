@@ -262,7 +262,7 @@ export default (kit) => {
     last.n = n; return every.map((a) => [a.c, a.got.length, a.sum / Math.max(1, a.got.length), a.p]).sort((a, b) => b[1] - a[1] || b[2] - a[2]);
   }
 
-  const PROFI = { ms: 0, most: 2000, rounds: 1e9 };   // Tests rechnen mit fester Zahl von Verteilungen statt nach der Uhr
+  const PROFI = { ms: 0, most: 2000, rounds: 1e9, bids: 9000 };   // Tests rechnen mit fester Zahl von Verteilungen statt nach der Uhr
   /** Karte der Stufe 4: erst glaubhafte Verteilungen, dann die Suche. */
   function ponder(w, state, rng, ms) {
     if (PROFI.ms) ms = PROFI.ms; const start = now(); const g = fresh(w.n); load(w, g); if (gauge(g) < 2) return CC[0]; w.log = story(state, w);
@@ -335,7 +335,7 @@ export default (kit) => {
   return {
     top: 4,
     choose({ seat, level = 2, rng, legal, sample, game, ms = 1200 }) {
-      if (legal.length === 1) return legal[0].id; const state = sample(); const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.85, bidMs: ms * 0.85, rounds: 60000, bid: 9000, deals: 9000 } : SKILL[level] || SKILL[2]; const ids = legal.map((a) => a.id); const can = (id) => ids.includes(id); const { phase } = state; smart = level > 3;
+      if (legal.length === 1) return legal[0].id; const state = sample(); const skill = level > 3 ? { ...SKILL[3], ms: (PROFI.ms || ms) * 0.85, bidMs: (PROFI.ms || ms) * 0.85, rounds: PROFI.ms ? 500 : 60000, bid: PROFI.bids, deals: PROFI.bids } : SKILL[level] || SKILL[2]; const ids = legal.map((a) => a.id); const can = (id) => ids.includes(id); const { phase } = state; smart = level > 3;
       if (phase === 'bieten') return bidding(state, seat, game, ids, rng, skill); if (phase === 'wahl' || phase === 'ansage') return highLow(state, seat, game, rng, skill);
       if (phase === 'trumpf') { if (state.art === 'knockout') return `trumpf:${pickTrump(state, seat, game, rng, skill)}`; const list = chances(state, seat, game, modesFor(state, state.hands[seat], game, [state.bid.kind], true), rng, skill.bidMs, skill.deals); const top = list.map((x) => ({ x, v: worth(state, seat, state.bid, x.hist) })).sort((a, b) => b.v - a.v)[0].x.mode; return top.trump ? `trumpf:${top.trump}` : `richtung:${top.tief ? 'tief' : 'hoch'}`; }
       if (phase === 'ablegen') { const plan = discard(state, seat, game, skill.plans); const wahl = state.wahl[seat]; const wrong = wahl.find((c) => !plan.includes(c)); if (wrong) return `wahl:${wrong}`; const more = plan.find((c) => !wahl.includes(c)); return more ? `wahl:${more}` : 'weg'; }

@@ -127,9 +127,22 @@ test('KI: spielt auf allen Stufen erlaubte Züge bis zum Ende', () => {
   }
 });
 
+Object.assign(lab.PROFI, { ms: 1e9, most: 80, rounds: 60, bids: 60 });   // Profi rechnet hier mit fester Zahl von Verteilungen, nicht nach der Uhr
+test('Profi: spielt jede Spielart mit Erlaubtem zu Ende, bewertet nur, was der Sitz sieht, und hält die Zeit ein', () => {
+  for (const [players, options] of [[4, { verlauf: 'runter' }], [3, { verlauf: 'runter', trumpf: 'ansage' }], [6, { verlauf: 'runter', meist: 5, joker: true, zwang: 'ueber' }], [5, { einzeln: 'blind' }], [4, { verlauf: 'runter', ansage: 'gleich', gesperrt: true, trumpf: 'ohne' }]]) {
+    const t = table(options, { players, seed: 9 }); const rng = makeRng(3); let steps = 0; let k = 0;
+    while (!t.roundOver) {
+      assert.ok(steps++ < 400, 'hängt'); if (t.auto()) { t.runAuto(); continue; }
+    const s = t.turns()[0]; if (t.state.phase === 'spiel' && t.legal(s).length > 1 && k++ % 3 === 0) { const [a, b] = [1, 2].map((n) => { const w = lab.world(game.determinize(t.state, s, makeRng(n)), s, game); lab.ready(w, t.state, makeRng(n)); const g = lab.fresh(w); lab.load(w, g); const m = lab.gauge(g); return JSON.stringify([...lab.CC.slice(0, m), ...lab.CV.slice(0, m)]); }); assert.equal(a, b, 'die Bewertung einer Karte hängt nur an dem, was der Sitz sieht'); }
+      t.act(s, think(t, s, brain, 4, rng));
+    } assert.equal(t.result.points.length, players);
+  }
+  const old = { ...lab.PROFI }; Object.assign(lab.PROFI, { ms: 0, most: 1e9, rounds: 1e9, bids: 1e9 }); try { const x = table({}, { seed: 3 }); while (x.auto()) x.runAuto(); const at = performance.now(); think(x, x.turns()[0], brain, 4, makeRng(1), { ms: 60 }); assert.ok(performance.now() - at < 1500, 'die Uhr begrenzt das Rechnen'); } finally { Object.assign(lab.PROFI, old); }
+});
+
 test('KI: nimmt den nötigen Stich, duckt sich danach und liest die Stirn der anderen', () => {
   const rng = makeRng(1); const ask = (t, level) => think(t, t.turns()[0], brain, level, rng);
-  for (const level of [2, 3]) {
+  for (const level of [2, 3, 4]) {
     let t = lage(['C5 S9', 'C9 S4', 'C2 D4', 'CA C3'], { count: 3, bids: [2, 1, 1, 1], tricks: [1, 1, 1, 0] }); go(t, 'C5 C9 C2'); assert.equal(ask(t, level), 'play:CA.0', `Stufe ${level}: Stich nehmen`);
     t = lage(['CJ S9', 'C9 S4', 'C2 D4', 'CA C3'], { count: 3, bids: [2, 1, 1, 0], tricks: [1, 1, 1, 0] }); go(t, 'CJ C9 C2'); assert.equal(ask(t, level), 'play:C3.0', `Stufe ${level}: ducken`);
     const s = table({ einzeln: 'stirn', haken: 'nie' }); Object.assign(s.state, { trump: 'H', up: 'H3.0', hands: [['D9.0'], ['HA.0'], ['S4.0'], ['C7.0']] }); assert.equal(ask(s, level), 'bid:0', 'das Trumpf-Ass liegt offen'); s.state.hands[1] = ['C2.0']; assert.equal(ask(s, level), 'bid:1', 'niemand hat Trumpf');

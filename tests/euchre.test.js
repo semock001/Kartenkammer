@@ -130,12 +130,25 @@ test('KI: spielt auf allen Stufen erlaubte Züge bis zum Ende', () => {
   for (const [players, options] of [[4, { gegenallein: true, beste: true, benny: 'joker', ohne: 'beide', alle: 'geber' }], [2, {}], [3, { dritt: 'minus', unten: true }], [6, { neugeben: 'ohnebild' }]]) for (let seed = 1; seed < 5; seed++) { const t = table(options, { players, seed }); const rng = makeRng(seed); let k = 0; while (!t.roundOver) { assert.ok(k++ < 300, 'hängt'); if (t.auto()) { t.runAuto(); continue; } const [s] = t.turns(); t.act(s, think(t, s, brain, ((s + seed) % 3) + 1, rng)); } assert.equal(t.result.points.length, players); }
 });
 
+Object.assign(lab.PROFI, { ms: 1e9, most: 80, rounds: 60, bids: 60 });   // Profi rechnet hier mit fester Zahl von Verteilungen, nicht nach der Uhr
+test('Profi: spielt jede Spielart mit Erlaubtem zu Ende, bewertet nur, was der Sitz sieht, und hält die Zeit ein', () => {
+  for (const [players, options] of [[4, {}], [4, { benny: 'joker', ohne: 'beide', gegenallein: true }], [2, {}], [3, { dritt: 'minus' }], [6, {}], [6, { sechser: 'paare' }]]) {
+    const t = table(options, { players, seed: 9 }); const rng = makeRng(3); let steps = 0; let k = 0;
+    while (!t.roundOver) {
+      assert.ok(steps++ < 400, 'hängt'); if (t.auto()) { t.runAuto(); continue; }
+    const s = t.turns()[0]; if (t.state.phase === 'spiel' && t.legal(s).length > 1 && k++ % 3 === 0) { const [a, b] = [1, 2].map((n) => { const w = lab.world(game.determinize(t.state, s, makeRng(n)), s, game); const g = lab.fresh(w.n); lab.load(w, g); const m = lab.gauge(g); return JSON.stringify([...lab.CC.slice(0, m), ...lab.CV.slice(0, m)]); }); assert.equal(a, b, 'die Bewertung einer Karte hängt nur an dem, was der Sitz sieht'); }
+      t.act(s, think(t, s, brain, 4, rng));
+    } assert.equal(t.result.points.length, players);
+  }
+  const old = { ...lab.PROFI }; Object.assign(lab.PROFI, { ms: 0, most: 1e9, rounds: 1e9, bids: 1e9 }); try { const x = table({}, { seed: 3 }); while (x.auto()) x.runAuto(); const at = performance.now(); think(x, x.turns()[0], brain, 4, makeRng(1), { ms: 60 }); assert.ok(performance.now() - at < 1500, 'die Uhr begrenzt das Rechnen'); } finally { Object.assign(lab.PROFI, old); }
+});
+
 test('KI: nimmt ein starkes Blatt auf, spielt das beste allein, passt mit nichts und legt klug ab', () => {
   const rng = makeRng(1); const ask = (t, level = 3) => think(t, t.turns()[0], brain, level, rng);
-  for (const level of [2, 3]) {
+  for (const level of [2, 3, 4]) {
     let t = blatt(['CA C9 S9 ST D9', 'DK DT CT SK S9', 'DQ SA SQ CQ CJ', 'HA HT DJ C9 DA'], 'HK'); act(t, 'passen', 'passen', 'passen'); assert.match(ask(t, level), /^nehmen/, 'vier Trümpfe'); t = blatt(['C9 CT S9 D9 SQ', 'DK DT CJ SK ST', 'DQ SA SJ CQ CK', 'HA HT DJ C9 DA'], 'HK'); assert.equal(ask(t, level), 'passen', 'gar nichts');
     t = blatt(['HJ DJ HA HQ CA', 'DK DT CJ SK ST', 'DQ SA SJ CQ CK', 'HT H9 C9 D9 DA'], 'HK'); assert.equal(ask(t, level), 'nehmen:allein');
   }
   const t = blatt(['CA C9 S9 ST D9', 'DK DT CT SK SJ', 'DQ SA SQ CQ CJ', 'HA HT DJ C9 DA'], 'HK'); act(t, 'passen', 'passen', 'passen', 'nehmen'); assert.equal(ask(t), 'leg:C9.0', 'die einzige Kreuz-Karte');
-  const p = lage(['HA C9', 'CT SK', 'SA HQ', 'S9 DA'], { maker: 1, turn: 1, count: 3, tricks: [1, 1, 0, 1] }); go(p, 'SK SA S9'); assert.equal(ask(p), 'play:C9.0', 'der Partner gewinnt schon, der Trumpf bleibt');
+  const p = lage(['HA C9', 'CT SK', 'SA HQ', 'S9 DA'], { maker: 1, turn: 1, count: 3, tricks: [1, 1, 0, 1] }); go(p, 'SK SA S9'); for (const level of [3, 4]) assert.equal(ask(p, level), 'play:C9.0', 'der Partner gewinnt schon, der Trumpf bleibt');
 });

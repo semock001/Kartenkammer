@@ -178,9 +178,16 @@ function ending(hands, contract, turn, done = 0) {
 }
 test('KI: sticht mit der höchsten Karte, macht den Schnitt und trumpft', () => {
   const rng = makeRng(1);
-  let t = ending(['A2...', 'K...A', '54...', 'QJ...'], '1N', 0, 6); for (const level of [2, 3]) assert.equal(think(t, 0, brain, level, rng), 'karte:SA.0', 'ein Stich fehlt noch');
-  t = ending(['43...', 'K5...', 'AQ...', 'JT...'], '3N', 0, 7); t.act(0, 'karte:S3.0'); t.act(1, 'karte:S5.0'); assert.equal(think(t, 0, brain, 3, rng), 'karte:SQ.0', 'nur der Schnitt bringt zwei Stiche');
+  let t = ending(['A2...', 'K...A', '54...', 'QJ...'], '1N', 0, 6); for (const level of [2, 3, 4]) assert.equal(think(t, 0, brain, level, rng), 'karte:SA.0', 'ein Stich fehlt noch');
+  t = ending(['43...', 'K5...', 'AQ...', 'JT...'], '3N', 0, 7); t.act(0, 'karte:S3.0'); t.act(1, 'karte:S5.0'); for (const level of [3, 4]) assert.equal(think(t, 0, brain, level, rng), 'karte:SQ.0', 'nur der Schnitt bringt zwei Stiche');
   t = ending(['.2.A3.', '.K.K4.', '.3.65.', '.A.Q7.'], '4C', 1); t.state.contract.strain = 2; t.act(1, 'karte:DK.0'); assert.deepEqual(ids(t, 0), ['karte:D6.0', 'karte:D5.0']);
+});
+test('Profi: reizt und spielt Erlaubtes zu Ende, blufft nicht, bietet den Schlemm und hält die Zeit ein', (c) => {
+  const lab = brain._lab; const old = { ...lab.PROFI }; c.after(() => Object.assign(lab.PROFI, old)); Object.assign(lab.PROFI, { ms: 1e9, most: 24 }); const rng = makeRng(3);
+  for (const [options, seed] of [[{ austeilungen: 1 }, 7], [{ wertung: 'rubber', transfer: true, zweier: 'stark' }, 11], [{ mini: true, austeilungen: 1 }, 5]]) { const t = newTable(options, seed); let n = 0; while (!t.roundOver) { assert.ok(n++ < 200, 'hängt'); if (t.auto()) { t.runAuto(); continue; } const s = t.turns()[0]; const id = think(t, s, brain, 4, rng, { ms: 60 }); assert.ok(ids(t, s).includes(id)); t.act(s, id); } assert.equal(t.result.points.length, 4); }
+  Object.assign(lab.PROFI, { most: 80 }); const says = (text, calls, seat) => { const t = deal([0, 1, 2, 3].map((i) => (i === seat ? text : null)), {}, 0); t.state.calls = calls.split(' ').filter(Boolean); t.state.turn = seat; return think(t, seat, brain, 4, makeRng(5)); };
+  assert.equal(says('J953.QT87.A.T754', '1S P 1N', 3), 'ruf:P', 'mit sieben Punkten über 1 Ohne Trumpf hat niemand etwas zu suchen'); assert.equal(says('KQT.AQ3.KQ92.A87', '2N P', 2), 'ruf:6N', '40 Punkte zusammen gehören in den Schlemm');
+  Object.assign(lab.PROFI, { ms: 0, most: 1e9 }); const t = newTable({}, 3); const at = performance.now(); think(t, t.turns()[0], brain, 4, rng, { ms: 60 }); assert.ok(performance.now() - at < 1500, 'die Uhr begrenzt das Rechnen');
 });
 test('KI: gutes Ausspiel gegen Ohne Trumpf und Farbe', () => {
   const lead = (text, calls) => { const t = deal([null, null, null, text], {}, 2); const list = calls.split(' '); t.state.calls = list; t.state.contract = game.settled(list, 2); t.state.phase = 'spiel'; t.state.turn = 3; return think(t, 3, brain, 2, makeRng(2)); };

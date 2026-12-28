@@ -98,8 +98,25 @@ test('KI: gibt drei Karten weiter und spielt auf allen Stufen erlaubte Züge bis
   }
 });
 
+const lab = brain._lab; Object.assign(lab.PROFI, { ms: 1e9, most: 60, rounds: 40 });   // Profi rechnet hier mit fester Zahl von Verteilungen, nicht nach der Uhr
+test('Profi: spielt jede Spielart mit Erlaubtem zu Ende und bewertet nur, was der Sitz sieht', () => {
+  for (const [n, options] of [[4, {}], [3, { art: 'wert' }], [4, { partner: 'gemeinsam', karobube: true, melden: true, weitergeben: 'mitte' }], [6, { kreuzzehn: true, zahl: 2 }], [5, { uebrig: 'stich', dameweg: true, durchmarsch: 'wahl' }]]) {
+    const t = newTable(n, options, 9); const rng = makeRng(3); let steps = 0; let k = 0;
+    while (!t.roundOver) {
+      assert.ok(steps++ < 400, 'hängt'); if (t.auto()) { t.runAuto(); continue; }
+    const s = t.turns()[0]; if (t.state.phase === 'spiel' && t.legal(s).length > 1 && k++ % 3 === 0) { const [a, b] = [1, 2].map((n) => { const w = lab.world(game.determinize(t.state, s, makeRng(n)), s, game); const g = lab.fresh(w); lab.deal(w, makeRng(n), g); const m = lab.rate(g); return JSON.stringify([...lab.CC.slice(0, m), ...lab.CV.slice(0, m)]); }); assert.equal(a, b, 'die Bewertung einer Karte hängt nur an dem, was der Sitz sieht'); }
+      t.act(s, think(t, s, brain, 4, rng));
+    } assert.equal(t.result.points.length, n);
+  }
+});
+test('Profi: hält einen Durchmarsch auf, gibt die blanke Pik-Dame weiter und hält die Zeit ein', () => {
+  const rng = makeRng(1); const t = setup(['HA H4', 'HK S3', 'H3 D4', 'H5 D6'], { turn: 1, count: 11, broken: true, won: ['', 'SQ H2 H6 H7 H8 H9 HT HJ HQ', '', ''] }); go(t, 'HK H3 H5'); assert.equal(think(t, 0, brain, 4, rng), 'play:HA.0', 'vier Punkte statt 26');
+  const p = newTable(4, {}, 5); const want = ids('SQ S3 H2 H4 H6 D3 D5 D7 D9 C4 C5 C7 C8'); const rest = p.state.hands.flat().filter((c) => !want.includes(c)); p.state.hands = [want, rest.slice(0, 13), rest.slice(13, 26), rest.slice(26)]; while (!p.state.fertig[0]) p.act(0, think(p, 0, brain, 4, rng)); assert.ok(!p.state.hands[0].includes('SQ.0') || p.state.wahl[0].includes('SQ.0'));
+  const old = { ...lab.PROFI }; Object.assign(lab.PROFI, { ms: 0, most: 1e9, rounds: 1e9 }); try { const x = newTable(4, { weitergeben: 'nie' }, 3); x.runAuto(); const at = performance.now(); think(x, x.turns()[0], brain, 4, rng, { ms: 60 }); assert.ok(performance.now() - at < 1500, 'die Uhr begrenzt die Suche'); } finally { Object.assign(lab.PROFI, old); }
+});
+
 test('KI: wirft die Pik-Dame ab und bleibt unter der höchsten Karte', () => {
   const rng = makeRng(1);
-  let t = setup(['D5 D6 S3', 'SQ H3 S4', 'D9 DT S5', 'DK S6 S7']); go(t, 'D5'); for (const level of [2, 3]) assert.equal(think(t, 1, brain, level, rng), 'play:SQ.0');
-  t = setup(['SK S3 C2', 'SQ S2 C4', 'S9 ST C5', 'S5 DA C6']); go(t, 'SK'); for (const level of [2, 3]) assert.equal(think(t, 1, brain, level, rng), 'play:SQ.0');
+  let t = setup(['D5 D6 S3', 'SQ H3 S4', 'D9 DT S5', 'DK S6 S7']); go(t, 'D5'); for (const level of [2, 3, 4]) assert.equal(think(t, 1, brain, level, rng), 'play:SQ.0');
+  t = setup(['SK S3 C2', 'SQ S2 C4', 'S9 ST C5', 'S5 DA C6']); go(t, 'SK'); for (const level of [2, 3, 4]) assert.equal(think(t, 1, brain, level, rng), 'play:SQ.0');
 });

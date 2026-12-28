@@ -200,4 +200,22 @@ test('KI: spielt jede Spielart mit allen Stärken nur mit Erlaubtem zu Ende und 
   for (const [art, players] of [['klassisch', 4], ['bid', 4], ['minnesota', 4], ['norwegisch', 4], ['knockout', 6], ['deutsch', 2]]) { const t = table({ art }, { players, seed: 5 }); while (!t.roundOver) { if (t.auto()) { t.runAuto(); continue; } const s = t.turns()[0]; const id = think(t, s, brain, 1 + (s % 3), rng); assert.ok(t.legal(s).some((a) => a.id === id), id); const why = game.explain(t.state, s, id); assert.ok(why.de && why.en, id); const v = t.view(s); assert.ok(v.prompt.de && v.prompt.en); t.act(s, id); } } Object.assign(lab.SKILL, old);
 });
 
+Object.assign(lab.PROFI, { ms: 1e9, most: 80, rounds: 60, bids: 60 });   // Profi rechnet hier mit fester Zahl von Verteilungen, nicht nach der Uhr
+test('Profi: spielt jede Spielart mit Erlaubtem zu Ende, bewertet nur, was der Sitz sieht, und hält die Zeit ein', () => {
+  for (const [players, options] of [[4, {}], [4, { art: 'bid' }], [4, { art: 'minnesota' }], [4, { art: 'norwegisch' }], [5, { art: 'knockout' }], [2, { art: 'deutsch' }]]) {
+    const t = table(options, { players, seed: 9 }); const rng = makeRng(3); let steps = 0; let k = 0;
+    while (!t.roundOver) {
+      assert.ok(steps++ < 400, 'hängt'); if (t.auto()) { t.runAuto(); continue; }
+    const s = t.turns()[0]; if (t.state.phase === 'spiel' && t.legal(s).length > 1 && k++ % 3 === 0) { const [a, b] = [1, 2].map((n) => { const w = lab.world(game.determinize(t.state, s, makeRng(n)), s, game); const g = lab.fresh(w.n); lab.load(w, g); const m = lab.gauge(g); return JSON.stringify([...lab.CC.slice(0, m), ...lab.CV.slice(0, m)]); }); assert.equal(a, b, 'die Bewertung einer Karte hängt nur an dem, was der Sitz sieht'); }
+      t.act(s, think(t, s, brain, 4, rng));
+    } assert.equal(t.result.points.length, players);
+  }
+  const old = { ...lab.PROFI }; Object.assign(lab.PROFI, { ms: 0, most: 1e9, rounds: 1e9, bids: 1e9 }); try { const x = table({}, { seed: 3 }); while (x.auto()) x.runAuto(); const at = performance.now(); think(x, x.turns()[0], brain, 4, makeRng(1), { ms: 60 }); assert.ok(performance.now() - at < 1500, 'die Uhr begrenzt das Rechnen'); } finally { Object.assign(lab.PROFI, old); }
+});
+test('Profi: klare Lagen beim Whist', () => {
+  let t = lage(['S5 S4', 'SA C2', 'S9 D2', 'SK S3'], { turn: 1, tricks: [3, 3, 3, 2], count: 11 }); go(t, 'SA S9 SK'); assert.equal(pick(t, 4), 'play:S4.0', 'der Stich ist weg, also klein');
+  t = lage(['H2 D4', 'SA C9', 'S4 S3', 'S8 D9'], { turn: 1, count: 11, tricks: [3, 3, 3, 2] }); go(t, 'SA S4 S8'); assert.equal(pick(t, 4), 'play:H2.0', 'ohne Pik sticht sie das Ass');
+  t = lage(['DA D2', 'D9 C9', 'D8 S3', 'DK S8'], { trump: null, tief: true, options: { art: 'minnesota' }, turn: 1, count: 11, tricks: [3, 3, 3, 2] }); go(t, 'D9 D8 DK'); assert.equal(pick(t, 4), 'play:D2.0', 'beim Tiefspiel bleibt sie drunter');
+});
+
 test('Lektionen: alle vier laufen durch', () => { assert.deepEqual(checkLessons(read('lektionen.json')), []); });
