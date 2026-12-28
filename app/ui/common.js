@@ -11,10 +11,10 @@ export function suitIcon(code) {
   const german = 'CSHD'.includes(code) && packs.suitRename()?.[code];
   return h('i.suit', { style: { backgroundImage: `url("${packs.suitImage(code) || `assets/suits/${'CSHDGN'.includes(code) ? code : 'G'}${german ? '-de' : ''}.png`}")` }, 'aria-hidden': 'true' });
 }
-/** Farbnamen an das gewählte Kartenset anpassen („Kreuz“ → „Eichel“), wenn ein Farbsymbol dabei ist. */
+/** Farbnamen an das gewählte Kartenset anpassen („Kreuz“ → „Eichel“), wenn ein Farbsymbol dabei ist. Steht eine Zahl dabei („Kreuz 140“), bleibt sie stehen. */
 export function suitText(text, code) {
-  const n = code && packs.suitRename()?.[code];
-  return n ? tx(n) : tx(text);
+  const n = code && packs.suitRename()?.[code]; const own = tx(text);
+  return n && /^\D+ \d+$/.test(own) ? deckWords(own) : n ? tx(n) : own;
 }
 
 /** Farb- und Bildnamen in Spieltexten an ein deutsches Blatt anpassen („Kreuz-Dame“ → „Eichel-Ober“). */

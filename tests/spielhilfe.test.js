@@ -30,9 +30,8 @@ test('Nur echte Fehlgriffe zählen: nicht am Zug, erlaubte oder fremde Karten we
   assert.equal(t.fails.reduce((a, b) => a + b), 0);
 });
 
-const STRICT = { watten: { zugeben: 'farbe' } };   // hier ist sonst kaum eine Karte verboten
 const MILD = ['bridge'];   // hier kostet ein Foul einen Stich, nicht die ganze Runde
-const STRICT = { briscola: { bedienen: 'immer' } };   // sonst darf man dort jede Karte legen, und es gibt kein Foul
+const STRICT = { watten: { zugeben: 'farbe' }, briscola: { bedienen: 'immer' } };   // sonst darf man dort fast jede Karte legen, und es gibt kein Foul
 test('Foul: Bei Stichspielen ist die Runde für den Fehler verloren', () => {
   for (const id of Object.keys(packs).filter((k) => packs[k].manifest.category === 'stich' && !MILD.includes(k))) {
     for (let seed = 1; seed < 6; seed++) {

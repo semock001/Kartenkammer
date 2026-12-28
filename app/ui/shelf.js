@@ -53,6 +53,7 @@ let app_;
 
 /** „romme“ findet auch „Rommé“. */
 const plain = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const full = () => books().every((b) => b.pack);   // kein graues Buch mehr
 function cases(root, query) {
   const phone = innerWidth < 720; const H = Math.round((phone ? 176 : 214) * (1 + (textScale() - 1) * 0.5)); const W = Math.min(1240, document.documentElement.clientWidth) - 32 - 28 - 12 - 8; const q = plain(query.trim());
   const list = books().filter((b) => !q || [...(typeof b.name === 'string' ? [b.name] : Object.values(b.name)), ...(b.aka || []), ...(b.search || [])].some((t) => plain(t).includes(q)));
@@ -62,7 +63,7 @@ function cases(root, query) {
     for (const b of items) { const s = spine(b, H, phone); if (used + s.w > W) flush(); row.push(s.el); used += s.w; } flush();
   };
   const live = list.filter((b) => b.pack); const kinds = settings.shelf === 'kinds';   // zwei Ansichten: Spielbares zuerst oder alles nach Kategorien
-  if (live.length && !kinds) pushRows(tr('Jetzt spielbar', 'Ready to play'), live, true);
+  if (live.length && !kinds) pushRows(full() ? tr('Beliebte Spiele', 'Popular games') : tr('Jetzt spielbar', 'Ready to play'), live, true);
   for (const [key, title] of CATEGORIES) { const items = list.filter((b) => b.category === key && (kinds || !b.pack)).sort((a, b) => !!b.pack - !!a.pack); if (items.length) pushRows(title(), items); }
   let prop = 0; let top = null; const box = h('div.case', { style: { '--h': `${H}px` } });
   for (const r of rows) {
@@ -84,8 +85,8 @@ export function shelfView(app, focusGame) {
   greet(); const known = books().some((b) => b.pack && stats.get(b.id).games); const last = read('last', 'offiziersskat'); const free = books().filter((b) => b.pack).length;
   const root = h('main.home', h('header.masthead', h('h1', 'Kartenkammer'), me, !known && h('p', tr('Zieh ein Buch aus dem Regal und spiel los.', 'Pull a book from the shelf and play.'))),
     h(`div.nook${known ? '' : '.fresh'}`, todayBox(app), known ? sealBar(app) : easyBar()),
-    h('nav.bar', btn(saves.get(last) ? tr('Weiterspielen', 'Continue playing') : tr('Sofort spielen', 'Play now'), () => quickStart(app), 'gold'), bridge.here && btn(tr('Am selben Ort', 'Same room'), () => openNearby(app), 'blue'), (!bridge.here || settings.server) && btn(tr('Online', 'Online'), () => openOnline(app), 'blue'), btn(tr('Werkstatt', 'Workshop'), () => openWorkshop(app)), btn(tr('Einstellungen', 'Settings'), () => openSettings(app)), search), h('div.sorting', chips([{ value: 'live', label: tr('Spielbare zuerst', 'Playable first') }, { value: 'kinds', label: tr('Nach Kategorien', 'By category') }], settings.shelf, (v) => { setSetting('shelf', v); draw(); }, tr('Regal ordnen', 'Arrange the shelf'))), holder,
-    h('footer.legend', h('span', tr(`${free} von ${books().length} Büchern sind spielbar. Die grauen warten noch auf ihre Regeln.`, `${free} of ${books().length} books are playable. The grey ones are still waiting for their rules.`)), h('button', { type: 'button', onclick: () => import('./settings.js').then((m) => m.openAbout()) }, tr('Über, Impressum, Datenschutz', 'About, legal, privacy'))));
+    h('nav.bar', btn(saves.get(last) ? tr('Weiterspielen', 'Continue playing') : tr('Sofort spielen', 'Play now'), () => quickStart(app), 'gold'), bridge.here && btn(tr('Am selben Ort', 'Same room'), () => openNearby(app), 'blue'), (!bridge.here || settings.server) && btn(tr('Online', 'Online'), () => openOnline(app), 'blue'), btn(tr('Werkstatt', 'Workshop'), () => openWorkshop(app)), btn(tr('Einstellungen', 'Settings'), () => openSettings(app)), search), h('div.sorting', chips([{ value: 'live', label: full() ? tr('Beliebte zuerst', 'Popular first') : tr('Spielbare zuerst', 'Playable first') }, { value: 'kinds', label: tr('Nach Kategorien', 'By category') }], settings.shelf, (v) => { setSetting('shelf', v); draw(); }, tr('Regal ordnen', 'Arrange the shelf'))), holder,
+    h('footer.legend', h('span', full() ? tr(`${free} Bücher, und jedes lässt sich spielen.`, `${free} books, and every one of them is playable.`) : tr(`${free} von ${books().length} Büchern sind spielbar. Die grauen warten noch auf ihre Regeln.`, `${free} of ${books().length} books are playable. The grey ones are still waiting for their rules.`)), h('button', { type: 'button', onclick: () => import('./settings.js').then((m) => m.openAbout()) }, tr('Über, Impressum, Datenschutz', 'About, legal, privacy'))));
   draw(); drawMe(); document.fonts?.load?.('20px "Jersey 10"', 'aş').then(() => { if (root.isConnected || !holder.isConnected) draw(); });
   let width = innerWidth; const onResize = () => { if (!root.isConnected) { off(); return; } if (Math.abs(innerWidth - width) > 8) { width = innerWidth; draw(); } };
   const day = dayKey(); const onShow = () => { if (!root.isConnected) off(); else if (!document.hidden && dayKey() !== day && !document.querySelector('.sheet-back, .reader')) app.home(); };   // über Nacht offen geblieben: neues Kalenderblatt

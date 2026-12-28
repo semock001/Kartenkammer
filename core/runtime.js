@@ -81,7 +81,8 @@ export function buildDeck(def) {
   const cards = [];
   const copies = def.copies || 1;
   for (let c = 0; c < copies; c++) {
-    for (const s of def.suits || SUITS) for (const r of def.ranks || RANKS) cards.push(`${s}${r}.${c}`);
+    if (def.faces) for (const f of def.faces) cards.push(`${f}.${c}`);                       // Ränge je Farbe verschieden: Die Blätter stehen einzeln da
+    else for (const s of def.suits || SUITS) for (const r of def.ranks || RANKS) cards.push(`${s}${r}.${c}`);
     for (let j = 1; j <= (def.jokers || 0); j++) cards.push(`X${j}.${c}`);
     if (def.tarock) for (let n = 0; n <= 21; n++) cards.push(`T${n}.${c}`);
   }
@@ -803,6 +804,7 @@ export function validateManifest(m, lang = 'de') {
     const d = m.deck;
     if (need(d && typeof d === 'object' && !Array.isArray(d), '"deck" fehlt.', '"deck" is missing.')) {
       need((d.suits === undefined || isList(d.suits, (x) => SUITS.includes(x))) && (d.ranks === undefined || isList(d.ranks, (x) => x === 'N' || RANKS.includes(x))), '"deck": Farben sind C S H D, Ränge 2–9 T J N Q K A.', '"deck": suits are C S H D, ranks 2–9 T J N Q K A.');
+      need(d.faces === undefined || (d.suits === undefined && d.ranks === undefined && isList(d.faces, (x) => typeof x === 'string' && x.length === 2 && SUITS.includes(x[0]) && (x[1] === 'N' || RANKS.includes(x[1]))) && d.faces.length > 0 && new Set(d.faces).size === d.faces.length), '"deck": "faces" nennt jedes Blatt einmal, z. B. ["C7", "HA"], und ersetzt "suits" und "ranks".', '"deck": "faces" lists each face once, e.g. ["C7", "HA"], and replaces "suits" and "ranks".');
       need((d.copies === undefined || isInt(d.copies, 1, 8)) && (d.jokers === undefined || isInt(d.jokers, 0, 8)), '"deck": copies 1 bis 8, jokers 0 bis 8.', '"deck": copies 1 to 8, jokers 0 to 8.');
     }
     need(isInt(m.difficulty, 1, 5), '"difficulty": ganze Zahl von 1 bis 5.', '"difficulty": whole number from 1 to 5.');

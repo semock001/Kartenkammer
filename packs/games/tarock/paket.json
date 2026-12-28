@@ -1,0 +1,352 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "tarock",
+  "version": "1.0.0",
+  "name": { "de": "Tarock (Königrufen)", "en": "Tarock (Königrufen)" },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "lessons": "lektionen.json",
+  "players": [4],
+  "deck": {
+    "faces": [
+      "H4", "H3", "H2", "HA", "HJ", "HN", "HQ", "HK", "D4", "D3", "D2", "DA", "DJ", "DN", "DQ", "DK",
+      "S7", "S8", "S9", "ST", "SJ", "SN", "SQ", "SK", "C7", "C8", "C9", "CT", "CJ", "CN", "CQ", "CK"
+    ],
+    "tarock": true, "copies": 1, "jokers": 0
+  },
+  "cards": { "only": "tarockblatt" },
+  "difficulty": 5,
+  "minutes": 40,
+  "category": "stich",
+  "summary": {
+    "de": "Ruf einen König und finde heraus, wer ihn hat. 22 Tarock sind immer Trumpf, vom kleinen Pagat bis zum Sküs.",
+    "en": "Call a king and find out who holds it. The 22 tarocks are always trumps, from the small Pagat up to the Sküs."
+  },
+  "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
+  "rounds": { "default": 1, "choices": [1, 2, 4, 8], "perPlayer": true },
+  "unit": { "de": "Punkte", "en": "points" },
+  "foul": { "text": { "de": "Wer eine falsche Karte spielt, verliert das Spiel für seine Seite.", "en": "Playing a wrong card loses the game for your side." } },
+  "feats": [
+    { "id": "rufer", "name": { "de": "König gefunden", "en": "King found" }, "text": { "de": "Gewinne ein Spiel mit gerufenem König, als Spieler oder als Partner.", "en": "Win a contract with a called king, as declarer or as partner." } },
+    { "id": "pagat", "name": { "de": "Pagat ultimo", "en": "Pagat ultimo" }, "text": { "de": "Gewinne den letzten Stich mit dem Pagat, dem kleinsten Tarock.", "en": "Win the last trick with the Pagat, the smallest tarock." } },
+    { "id": "solo", "name": { "de": "Ganz allein", "en": "All alone" }, "text": { "de": "Gewinne einen Solodreier oder ein Farbensolo: allein gegen drei und ohne Talon.", "en": "Win a Solodreier or a Farbensolo: alone against three and without the talon." } }
+  ],
+  "options": [
+    {
+      "id": "spiele", "type": "choice", "default": "ueblich", "main": true,
+      "label": { "de": "Welche Spiele", "en": "Which contracts" },
+      "help": {
+        "de": "Grundspiele: Rufer, Trischaken, Bettler, Dreier und Solodreier. Üblich: dazu Solorufer, Pagat-, Uhu- und Kakadurufer, Piccolo und die offenen Spiele. Alle: dazu Sechserdreier, Zwiccolo und die Farbenspiele.",
+        "en": "Basic: Rufer, Trischaken, Bettler, Dreier and Solodreier. Usual: plus Solorufer, Pagat-, Uhu- and Kakadurufer, Piccolo and the open contracts. All: plus Sechserdreier, Zwiccolo and the colour games."
+      },
+      "choices": [
+        { "value": "grund", "label": { "de": "Grundspiele", "en": "Basic" } },
+        { "value": "ueblich", "label": { "de": "Üblich", "en": "Usual" } },
+        { "value": "alle", "label": { "de": "Alle", "en": "All" } },
+        { "value": "eigene", "label": { "de": "Selbst wählen", "en": "Pick your own" } }
+      ]
+    },
+    {
+      "id": "solorufer", "type": "toggle", "default": true, "needs": { "spiele": "eigene" },
+      "group": { "de": "Diese Spiele gibt es", "en": "Contracts in use" },
+      "label": { "de": "Solorufer", "en": "Solorufer" },
+      "help": { "de": "Ein Rufer mit Partner, aber ohne den Talon anzusehen. Er zählt mehr.", "en": "A Rufer with a partner, but without looking at the talon. It is worth more." }
+    },
+    {
+      "id": "vogerl", "type": "toggle", "default": true, "needs": { "spiele": "eigene" },
+      "group": { "de": "Diese Spiele gibt es", "en": "Contracts in use" },
+      "label": { "de": "Vogerlspiele", "en": "Bird contracts" },
+      "help": { "de": "Pagat-, Uhu- und Kakadurufer: ein Rufer, bei dem du Tarock 1, 2 oder 3 gleich mit ansagst. Der Vogel muss den letzten, vorletzten oder drittletzten Stich gewinnen.", "en": "Pagat-, Uhu- and Kakadurufer: a Rufer in which you announce tarock 1, 2 or 3 along with it. That bird has to win the last, second-last or third-last trick." }
+    },
+    {
+      "id": "solodreier", "type": "toggle", "default": true, "needs": { "spiele": "eigene" },
+      "group": { "de": "Diese Spiele gibt es", "en": "Contracts in use" },
+      "label": { "de": "Solodreier", "en": "Solodreier" },
+      "help": { "de": "Allein gegen drei und ohne Talon.", "en": "Alone against three and without the talon." }
+    },
+    {
+      "id": "bettler", "type": "toggle", "default": true, "needs": { "spiele": "eigene" },
+      "group": { "de": "Diese Spiele gibt es", "en": "Contracts in use" },
+      "label": { "de": "Bettler", "en": "Bettler" },
+      "help": { "de": "Allein gegen drei, und du darfst keinen Stich machen.", "en": "Alone against three, and you must not win a single trick." }
+    },
+    {
+      "id": "piccolo", "type": "toggle", "default": true, "needs": { "spiele": "eigene" },
+      "group": { "de": "Diese Spiele gibt es", "en": "Contracts in use" },
+      "label": { "de": "Piccolo", "en": "Piccolo" },
+      "help": { "de": "Allein gegen drei, und du musst genau einen Stich machen.", "en": "Alone against three, and you must win exactly one trick." }
+    },
+    {
+      "id": "zwiccolo", "type": "toggle", "default": false, "needs": { "spiele": "eigene" },
+      "group": { "de": "Diese Spiele gibt es", "en": "Contracts in use" },
+      "label": { "de": "Zwiccolo", "en": "Zwiccolo" },
+      "help": { "de": "Wie Piccolo, aber mit genau zwei Stichen.", "en": "Like Piccolo, but with exactly two tricks." }
+    },
+    {
+      "id": "offen", "type": "toggle", "default": true, "needs": [{ "spiele": "eigene", "bettler": true }, { "spiele": "eigene", "piccolo": true }, { "spiele": "eigene", "zwiccolo": true }],
+      "group": { "de": "Diese Spiele gibt es", "en": "Contracts in use" },
+      "label": { "de": "Offene Spiele", "en": "Open contracts" },
+      "help": { "de": "Piccolo, Zwiccolo und Bettler auch mit offen aufgelegtem Blatt, für mehr Punkte.", "en": "Piccolo, Zwiccolo and Bettler can also be played with the hand face up, for more points." }
+    },
+    {
+      "id": "sechser", "type": "toggle", "default": false, "needs": { "spiele": "eigene" },
+      "group": { "de": "Diese Spiele gibt es", "en": "Contracts in use" },
+      "label": { "de": "Sechserdreier", "en": "Sechserdreier" },
+      "help": { "de": "Nur für die Vorhand, wenn alle passen: allein gegen drei, dafür mit dem ganzen Talon.", "en": "Only for forehand, when everyone passes: alone against three, but with the whole talon." }
+    },
+    {
+      "id": "farben", "type": "toggle", "default": false, "needs": { "spiele": "eigene" },
+      "group": { "de": "Diese Spiele gibt es", "en": "Contracts in use" },
+      "label": { "de": "Farbenspiele", "en": "Colour games" },
+      "help": { "de": "Farbendreier und Farbensolo: allein gegen drei, und Tarock sticht keine Farbe. Ausspielen darf man Tarock erst, wenn man nichts anderes mehr hat.", "en": "Farbendreier and Farbensolo: alone against three, and tarocks do not beat the suits. You may lead tarocks only when you have nothing else." }
+    },
+    {
+      "id": "vorhand", "type": "choice", "default": "wahl",
+      "group": { "de": "Lizitieren und Talon", "en": "Bidding and talon" },
+      "label": { "de": "Wenn alle passen", "en": "When everyone passes" },
+      "help": {
+        "de": "Üblich darf die Vorhand zwischen Rufer und Trischaken wählen, oder ein höheres Spiel nehmen. Beim Pflichtrufer gibt es kein Trischaken, beim Pflichttrischaken keinen Rufer.",
+        "en": "Usually forehand chooses between Rufer and Trischaken, or takes a higher contract. With the compulsory Rufer there is no Trischaken, with compulsory Trischaken no Rufer."
+      },
+      "choices": [
+        { "value": "wahl", "label": { "de": "Vorhand wählt", "en": "Forehand chooses" } },
+        { "value": "rufer", "label": { "de": "Pflichtrufer", "en": "Compulsory Rufer" } },
+        { "value": "trischaken", "label": { "de": "Pflichttrischaken", "en": "Compulsory Trischaken" } }
+      ]
+    },
+    {
+      "id": "zweimal", "type": "toggle", "default": false, "needs": { "vorhand": "wahl" },
+      "group": { "de": "Lizitieren und Talon", "en": "Bidding and talon" },
+      "label": { "de": "Trischaken nie zweimal nacheinander", "en": "Never Trischaken twice in a row" },
+      "help": { "de": "Direkt nach einem Trischaken darf die nächste Vorhand keins spielen.", "en": "Right after a Trischaken, the next forehand may not play one." }
+    },
+    {
+      "id": "halten", "type": "toggle", "default": true,
+      "group": { "de": "Lizitieren und Talon", "en": "Bidding and talon" },
+      "label": { "de": "Gleich hoch bieten", "en": "Matching a bid" },
+      "help": { "de": "Wer näher an der Vorhand sitzt, darf ein Gebot mit demselben Spiel übernehmen. Aus: Jeder muss höher bieten.", "en": "Whoever sits nearer to forehand may take over a bid with the same contract. Off: everyone has to bid higher." }
+    },
+    {
+      "id": "aufgeben", "type": "toggle", "default": true,
+      "group": { "de": "Lizitieren und Talon", "en": "Bidding and talon" },
+      "label": { "de": "Aufgeben, wenn der König im Talon liegt", "en": "Conceding when the king is in the talon" },
+      "help": { "de": "Liegt der gerufene König im Talon, hast du keinen Partner. Dann darfst du sofort aufgeben und zahlst den einfachen Wert an alle drei. Aus: Du musst allein spielen.", "en": "If the called king is in the talon, you have no partner. You may then concede at once and pay all three the single value. Off: you have to play alone." }
+    },
+    {
+      "id": "selbstrufen", "type": "toggle", "default": false,
+      "group": { "de": "Lizitieren und Talon", "en": "Bidding and talon" },
+      "label": { "de": "Eigenen König rufen", "en": "Calling your own king" },
+      "help": { "de": "Du darfst einen König rufen, den du selbst hast. Dann spielst du heimlich allein gegen drei.", "en": "You may call a king that you hold yourself. You then secretly play alone against three." }
+    },
+    {
+      "id": "knapp", "type": "choice", "default": "2",
+      "group": { "de": "Lizitieren und Talon", "en": "Bidding and talon" },
+      "label": { "de": "Zum Gewinnen nötig", "en": "Needed to win" },
+      "help": { "de": "Gezählt wird in Dritteln, ein Blatt ist ein Drittelpunkt. Üblich sind 35 Punkte und 2 Blatt. Manchen genügt jede Mehrheit, also schon 35 und 1 Blatt.", "en": "Points are counted in thirds, one card being a third. The usual target is 35 points and 2 cards. Some accept any majority, so 35 and 1 card is enough." },
+      "choices": [
+        { "value": "2", "label": { "de": "35 und 2 Blatt", "en": "35 and 2 cards" } },
+        { "value": "1", "label": { "de": "35 und 1 Blatt", "en": "35 and 1 card" } }
+      ]
+    },
+    {
+      "id": "ausspiel", "type": "choice", "default": "vorhand",
+      "group": { "de": "Lizitieren und Talon", "en": "Bidding and talon" },
+      "label": { "de": "Wer spielt zuerst aus", "en": "Who leads first" },
+      "help": { "de": "Meist beginnt immer die Vorhand. Anderswo beginnt bei allen Spielen allein gegen drei der Spieler.", "en": "Mostly forehand always starts. Elsewhere the declarer starts in every contract alone against three." },
+      "choices": [
+        { "value": "vorhand", "label": { "de": "Immer die Vorhand", "en": "Always forehand" } },
+        { "value": "solist", "label": { "de": "Wer allein spielt", "en": "A lone declarer" } }
+      ]
+    },
+    {
+      "id": "richtung", "type": "choice", "default": "gegen",
+      "group": { "de": "Lizitieren und Talon", "en": "Bidding and talon" },
+      "label": { "de": "Spielrichtung", "en": "Direction of play" },
+      "help": { "de": "Tarock wird gegen den Uhrzeigersinn gespielt, der Nächste sitzt also rechts von dir.", "en": "Tarock is played counter-clockwise, so the next player sits on your right." },
+      "choices": [
+        { "value": "gegen", "label": { "de": "gegen den Uhrzeigersinn", "en": "counter-clockwise" } },
+        { "value": "mit", "label": { "de": "im Uhrzeigersinn", "en": "clockwise" } }
+      ]
+    },
+    {
+      "id": "stichzwang", "type": "toggle", "default": true,
+      "group": { "de": "Trischaken und wenig Stiche", "en": "Trischaken and low contracts" },
+      "label": { "de": "Stichzwang", "en": "Having to beat" },
+      "help": { "de": "Bei Trischaken, Piccolo und Bettler musst du höher spielen, wenn du kannst. Bedienen geht trotzdem vor.", "en": "In Trischaken, Piccolo and Bettler you must play higher if you can. Following suit still comes first." }
+    },
+    {
+      "id": "pagatletzt", "type": "toggle", "default": true,
+      "group": { "de": "Trischaken und wenig Stiche", "en": "Trischaken and low contracts" },
+      "label": { "de": "Pagat nur als letztes Tarock", "en": "Pagat only as the last tarock" },
+      "help": { "de": "Bei diesen Spielen darf der Pagat erst fallen, wenn du sonst kein Tarock mehr hast. Ausnahme ist der Kaiserstich.", "en": "In these contracts the Pagat may only be played once you have no other tarock. The emperor’s trick is the exception." }
+    },
+    {
+      "id": "mitgehen", "type": "toggle", "default": false,
+      "group": { "de": "Trischaken und wenig Stiche", "en": "Trischaken and low contracts" },
+      "label": { "de": "Piccolo und Bettler zu mehreren", "en": "Several players going low" },
+      "help": { "de": "Hat jemand einen Piccolo oder Bettler ersteigert, dürfen andere mitgehen und selbst so ein Spiel versuchen. Jeder wird für sich abgerechnet.", "en": "When someone has won the bidding with a Piccolo or Bettler, others may join in and try such a contract themselves. Each is settled separately." }
+    },
+    {
+      "id": "offenab", "type": "choice", "default": "stich", "needs": { "spiele": ["ueblich", "alle", "eigene"] },
+      "group": { "de": "Trischaken und wenig Stiche", "en": "Trischaken and low contracts" },
+      "label": { "de": "Offene Spiele auflegen", "en": "Showing open hands" },
+      "help": { "de": "Wann der Spieler bei einem offenen Spiel sein Blatt auf den Tisch legt.", "en": "When the declarer of an open contract lays the hand on the table." },
+      "choices": [
+        { "value": "stich", "label": { "de": "Nach dem ersten Stich", "en": "After the first trick" } },
+        { "value": "gleich", "label": { "de": "Vor dem Ausspielen", "en": "Before the first lead" } }
+      ]
+    },
+    {
+      "id": "talonstich", "type": "choice", "default": "sechs", "needs": { "vorhand": ["wahl", "trischaken"] },
+      "group": { "de": "Trischaken und wenig Stiche", "en": "Trischaken and low contracts" },
+      "label": { "de": "Talon beim Trischaken", "en": "Talon in Trischaken" },
+      "help": { "de": "Zu jedem der ersten sechs Stiche kommt eine Karte vom Talon. Oder der letzte Stich bekommt alle sechs.", "en": "Each of the first six tricks gets one card from the talon. Or the last trick gets all six." },
+      "choices": [
+        { "value": "sechs", "label": { "de": "Erste sechs Stiche", "en": "First six tricks" } },
+        { "value": "letzter", "label": { "de": "Letzter Stich", "en": "Last trick" } }
+      ]
+    },
+    {
+      "id": "vorhanddoppelt", "type": "toggle", "default": true, "needs": { "vorhand": ["wahl", "trischaken"] },
+      "group": { "de": "Trischaken und wenig Stiche", "en": "Trischaken and low contracts" },
+      "label": { "de": "Vorhand zahlt beim Trischaken doppelt", "en": "Forehand pays double in Trischaken" },
+      "help": { "de": "Die Vorhand hat das Trischaken ausgesucht. Verliert sie es selbst, zahlt sie das Doppelte.", "en": "Forehand picked the Trischaken. If they lose it themselves, they pay double." }
+    },
+    {
+      "id": "jungfer", "type": "choice", "default": "aus", "needs": { "vorhand": ["wahl", "trischaken"] },
+      "group": { "de": "Trischaken und wenig Stiche", "en": "Trischaken and low contracts" },
+      "label": { "de": "Jungfer beim Trischaken", "en": "Virgin in Trischaken" },
+      "help": { "de": "Jungfer heißt, wer keinen einzigen Stich bekommt. Dann zahlt der Verlierer allen das Doppelte, oder nur die Jungfer gewinnt, und zwar doppelt.", "en": "Someone who takes no trick at all is called a virgin. The loser then pays everyone double, or only the virgin wins, at the double rate." },
+      "choices": [
+        { "value": "aus", "label": { "de": "Zählt nicht extra", "en": "Nothing extra" } },
+        { "value": "doppelt", "label": { "de": "Verlierer zahlt doppelt", "en": "Loser pays double" } },
+        { "value": "allein", "label": { "de": "Nur sie gewinnt", "en": "Only the virgin wins" } }
+      ]
+    },
+    {
+      "id": "buergermeister", "type": "toggle", "default": false, "needs": { "vorhand": ["wahl", "trischaken"] },
+      "group": { "de": "Trischaken und wenig Stiche", "en": "Trischaken and low contracts" },
+      "label": { "de": "Bürgermeister", "en": "Mayor" },
+      "help": { "de": "Wer beim Trischaken mehr als die Hälfte der Punkte bekommt, zahlt doppelt.", "en": "Whoever takes more than half the points in Trischaken pays double." }
+    },
+    {
+      "id": "tarif", "type": "choice", "default": "ueblich",
+      "group": { "de": "Tarif und Prämien", "en": "Rates and bonuses" },
+      "label": { "de": "Tarif", "en": "Rates" },
+      "help": {
+        "de": "Jede Runde hat ihren eigenen Tarif. Üblich: Rufer 1, Solorufer, Piccolo und Bettler 2, Dreier 3, offene Spiele 4, Solodreier 6. Klein: Die hohen Spiele zählen weniger. Hoch: Bettler 3, Dreier 4, Solodreier 8.",
+        "en": "Every group has its own rates. Usual: Rufer 1, Solorufer, Piccolo and Bettler 2, Dreier 3, open contracts 4, Solodreier 6. Low: the big contracts count less. High: Bettler 3, Dreier 4, Solodreier 8."
+      },
+      "choices": [
+        { "value": "ueblich", "label": { "de": "Üblich", "en": "Usual" } },
+        { "value": "klein", "label": { "de": "Klein", "en": "Low" } },
+        { "value": "hoch", "label": { "de": "Hoch", "en": "High" } }
+      ]
+    },
+    {
+      "id": "kontra", "type": "choice", "default": "sub",
+      "group": { "de": "Tarif und Prämien", "en": "Rates and bonuses" },
+      "label": { "de": "Kontra", "en": "Doubling" },
+      "help": { "de": "Vor dem Ausspielen dürfen die Gegner das Spiel und jede Ansage einzeln verdoppeln. Darauf darf die andere Seite antworten, bis zur eingestellten Stufe.", "en": "Before the first lead the opponents may double the contract and each announcement separately. The other side may answer, up to the chosen step." },
+      "choices": [
+        { "value": "aus", "label": { "de": "Aus", "en": "Off" } },
+        { "value": "kontra", "label": { "de": "Nur Kontra", "en": "Kontra only" } },
+        { "value": "re", "label": { "de": "Bis Re", "en": "Up to Re" } },
+        { "value": "sub", "label": { "de": "Bis Subkontra", "en": "Up to Subkontra" } },
+        { "value": "mord", "label": { "de": "Bis Mordkontra", "en": "Up to Mordkontra" } }
+      ]
+    },
+    {
+      "id": "still", "type": "toggle", "default": true,
+      "group": { "de": "Tarif und Prämien", "en": "Rates and bonuses" },
+      "label": { "de": "Prämien ohne Ansage", "en": "Unannounced bonuses" },
+      "help": { "de": "Vögel, König ultimo, Trull und vier Könige zählen auch, wenn niemand sie angesagt hat, dann einfach. Aus: Nur Angesagtes zählt.", "en": "Birds, king ultimo, Trull and four kings also count when nobody announced them, at the single rate. Off: only announcements count." }
+    },
+    {
+      "id": "kaiserstich", "type": "choice", "default": "ja",
+      "group": { "de": "Tarif und Prämien", "en": "Rates and bonuses" },
+      "label": { "de": "Kaiserstich", "en": "Emperor’s trick" },
+      "help": { "de": "Liegen Sküs, Mond und Pagat in einem Stich, gewinnt der kleine Pagat. Mit Prämie bringt das einen Punkt extra. Aus: Der Sküs gewinnt.", "en": "When the Sküs, the Mond and the Pagat meet in one trick, the little Pagat wins it. With the bonus it earns one extra point. Off: the Sküs wins." },
+      "choices": [
+        { "value": "ja", "label": { "de": "Der Pagat gewinnt", "en": "The Pagat wins" } },
+        { "value": "praemie", "label": { "de": "Mit Prämie", "en": "With a bonus" } },
+        { "value": "aus", "label": { "de": "Aus", "en": "Off" } }
+      ]
+    },
+    {
+      "id": "marabu", "type": "toggle", "default": false,
+      "group": { "de": "Tarif und Prämien", "en": "Rates and bonuses" },
+      "label": { "de": "Marabu, der vierte Vogel", "en": "Marabu, the fourth bird" },
+      "help": { "de": "Tarock 4 im viertletzten Stich bringt 4 Punkte, angesagt 8. Gibt es Vogerlspiele, kommt der Maraburufer dazu.", "en": "Tarock 4 winning the fourth-last trick earns 4 points, announced 8. With bird contracts in use there is a Maraburufer too." }
+    },
+    {
+      "id": "absolut", "type": "toggle", "default": false,
+      "group": { "de": "Tarif und Prämien", "en": "Rates and bonuses" },
+      "label": { "de": "Absolut", "en": "Absolut" },
+      "help": { "de": "Eine Seite, die mindestens 45 Punkte holt, bekommt einen Punkt dazu. Man kann es auch ansagen.", "en": "A side that takes at least 45 points earns one extra point. It can be announced as well." }
+    },
+    {
+      "id": "mondfang", "type": "toggle", "default": false,
+      "group": { "de": "Tarif und Prämien", "en": "Rates and bonuses" },
+      "label": { "de": "Mond fangen", "en": "Capturing the Mond" },
+      "help": { "de": "Ein Punkt für die Seite, die den Mond (Tarock 21) der anderen fängt. Das kann der Sküs, oder der Pagat im Kaiserstich.", "en": "One point for the side that captures the other side’s Mond (tarock 21). The Sküs can do it, or the Pagat in the emperor’s trick." }
+    },
+    {
+      "id": "koenigsfang", "type": "toggle", "default": false,
+      "group": { "de": "Tarif und Prämien", "en": "Rates and bonuses" },
+      "label": { "de": "Gerufenen König fangen", "en": "Capturing the called king" },
+      "help": { "de": "Ein Punkt für die Gegner, wenn sie den gerufenen König in einem Stich bekommen. Im letzten Stich zählt stattdessen König ultimo.", "en": "One point for the opponents if they win the called king in a trick. In the last trick king ultimo counts instead." }
+    },
+    {
+      "id": "radl", "type": "toggle", "default": false,
+      "group": { "de": "Doppelte Runden", "en": "Double rounds" },
+      "label": { "de": "Radl", "en": "Radl" },
+      "help": { "de": "Nach besonderen Spielen zählt ein ganzes Radl doppelt, also vier Spiele. Welche Anlässe gelten, stellst du darunter ein.", "en": "After special deals a whole Radl counts double, that is four deals. Choose the occasions below." }
+    },
+    {
+      "id": "radlsolo", "type": "toggle", "default": true, "needs": { "radl": true },
+      "group": { "de": "Doppelte Runden", "en": "Double rounds" },
+      "label": { "de": "Radl nach Solodreier und Farbensolo", "en": "Radl after Solodreier and Farbensolo" },
+      "help": { "de": "Egal, ob gewonnen oder verloren.", "en": "Won or lost." }
+    },
+    {
+      "id": "radlvalat", "type": "toggle", "default": true, "needs": { "radl": true },
+      "group": { "de": "Doppelte Runden", "en": "Double rounds" },
+      "label": { "de": "Radl nach Valat", "en": "Radl after a Valat" },
+      "help": { "de": "Wenn eine Seite alle Stiche macht oder das angesagt hat.", "en": "When one side wins every trick, or has announced it." }
+    },
+    {
+      "id": "radlkaiser", "type": "toggle", "default": true, "needs": { "radl": true, "kaiserstich": ["ja", "praemie"] },
+      "group": { "de": "Doppelte Runden", "en": "Double rounds" },
+      "label": { "de": "Radl nach einem Kaiserstich", "en": "Radl after an emperor’s trick" },
+      "help": { "de": "Wenn die ganze Trull in einem Stich lag.", "en": "When the whole Trull was in one trick." }
+    },
+    {
+      "id": "radltrischaken", "type": "toggle", "default": false, "needs": { "radl": true, "vorhand": ["wahl", "trischaken"] },
+      "group": { "de": "Doppelte Runden", "en": "Double rounds" },
+      "label": { "de": "Radl nach Trischaken", "en": "Radl after Trischaken" },
+      "help": { "de": "Kommt oft vor. Dann wird fast die ganze Zeit doppelt gespielt.", "en": "Happens often, so most of the match is played at double rate." }
+    },
+    {
+      "id": "radlkontra", "type": "toggle", "default": false, "needs": { "radl": true, "kontra": ["kontra", "re", "sub", "mord"] },
+      "group": { "de": "Doppelte Runden", "en": "Double rounds" },
+      "label": { "de": "Radl nach gewonnenem Kontra", "en": "Radl after a successful Kontra" },
+      "help": { "de": "Wenn die Gegner Kontra auf das Spiel gegeben haben und der Spieler verliert.", "en": "When the opponents doubled the contract and the declarer loses." }
+    },
+    {
+      "id": "letztesradl", "type": "toggle", "default": false,
+      "group": { "de": "Doppelte Runden", "en": "Double rounds" },
+      "label": { "de": "Letztes Radl doppelt", "en": "Last Radl double" },
+      "help": { "de": "Die letzten vier Spiele der Partie zählen doppelt. Gilt ab acht Runden.", "en": "The last four deals of the match count double. Applies from eight rounds on." }
+    }
+  ],
+  "phrases": [
+    { "id": "koenig", "text": { "de": "Wer hat den König?", "en": "Who has the king?" } },
+    { "id": "pagat", "text": { "de": "Pass auf den Pagat auf!", "en": "Watch the Pagat!" } },
+    { "id": "tarock", "text": { "de": "So viele Tarock hatte ich noch nie!", "en": "I have never held so many tarocks!" } },
+    { "id": "talon", "text": { "de": "Der Talon war ein Geschenk.", "en": "That talon was a gift." } }
+  ]
+}

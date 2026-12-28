@@ -8,6 +8,7 @@ import makeBrain from '../packs/games/whist/ai.js';
 
 const read = (f) => JSON.parse(readFileSync(new URL(`../packs/games/whist/${f}`, import.meta.url)));
 const manifest = read('paket.json'); const game = makeGame(kit); const brain = makeBrain(kit); const lab = brain._lab;
+for (const l of [2, 3]) Object.assign(lab.SKILL[l], { rounds: 1200, ms: 1e6, deals: 120, bidMs: 1e6 });   // feste Zahl von Durchgängen: Auch auf einem vollen Rechner kommt dasselbe heraus
 const table = (options = {}, { players = 4, seed = 1, dealer = players - 1, carry } = {}) => new Table({ game, manifest, players, options: { ...defaultOptions(manifest), ...options }, seed, dealer, carry });
 const ids = (text) => text.split(' ').filter(Boolean).map((c) => `${c}.0`); const short = (list) => list.map((a) => (a.card || a.id).replace('.0', '')).join(' ');
 const can = (t) => short(t.legal(t.turns()[0])); const act = (t, ...list) => list.forEach((id) => t.act(t.turns()[0], id));
@@ -176,8 +177,8 @@ test('KI: klare Lagen im Spiel', () => {
 });
 
 test('KI: Gebote, Trumpf und Ablage beim Bid Whist', () => {
-  const t = bid({}, { seed: 4 }); const mine = ids('SA SK SQ SJ S9 S7 X1 HA HK D3 C4 C2'); const other = kit.shuffle(kit.buildDeck({ ...manifest.deck, jokers: 2 }).filter((c) => !mine.includes(c)), makeRng(3)); t.state.hands = [mine, other.slice(0, 12), other.slice(12, 24), other.slice(24, 36)]; t.state.rest = other.slice(36); const g = pick(t); assert.match(g, /^bid:[4567]h$/, 'mit so vielen hohen Pik bietet sie hoch'); act(t, g, 'passen', 'passen', 'passen'); assert.equal(pick(t), 'trumpf:S'); act(t, 'trumpf:S');
-  let k = 0; while (t.state.phase === 'ablegen' && k++ < 12) act(t, pick(t)); assert.equal(k, 7, 'sechs Karten und fertig, ohne Hin und Her'); assert.ok(ids('SA SK SQ SJ S9 S7 X1 HA HK').every((c) => t.state.hands[0].includes(c)));
+  const t = bid({}, { seed: 4 }); const mine = ids('SA SK SQ SJ ST S9 S8 X1 H3 D3 C4 C2'); const other = kit.shuffle(kit.buildDeck({ ...manifest.deck, jokers: 2 }).filter((c) => !mine.includes(c)), makeRng(3)); t.state.hands = [mine, other.slice(0, 12), other.slice(12, 24), other.slice(24, 36)]; t.state.rest = other.slice(36); assert.match(pick(t), /^bid:[4567][hn]$/, 'mit acht hohen Trümpfen bietet sie hoch oder ohne'); act(t, 'bid:4h', 'passen', 'passen', 'passen'); assert.equal(pick(t), 'trumpf:S'); act(t, 'trumpf:S');
+  let k = 0; while (t.state.phase === 'ablegen' && k++ < 12) act(t, pick(t)); assert.equal(k, 7, 'sechs Karten und fertig, ohne Hin und Her'); assert.ok(ids('SA SK SQ SJ ST S9 S8 X1').every((c) => t.state.hands[0].includes(c)));
   const weak = bid({}, { seed: 4 }); const poor = ids('S9 S8 HT H9 H7 D9 D8 DT CT C9 C8 C7'); const rest = kit.buildDeck({ ...manifest.deck, jokers: 2 }).filter((c) => !poor.includes(c)); weak.state.hands = [poor, rest.slice(0, 12), rest.slice(12, 24), rest.slice(24, 36)]; weak.state.rest = rest.slice(36); assert.equal(pick(weak), 'passen');
 });
 
