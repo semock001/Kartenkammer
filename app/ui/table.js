@@ -388,8 +388,25 @@ export class TableView {
       const s = clamp(0.5, (H * 0.24) / ch, 0.72); const m = ch * s + 24; const rest = H - m; draw(theirs, 0, top, W, rest * 0.48, 0.52); pile(W / 2, top + rest * 0.48 + ch * s * 0.5 + 4, s); draw(mine, 0, top + rest * 0.48 + m, W, rest * 0.52, 0.56);
     }
   }
+  /**
+   * Paare in der Mitte (kind: 'pairs'), z. B. Angriff und Abwehr: Karten desselben Platzes liegen versetzt übereinander, beide Werte bleiben
+   * sichtbar. Die übrigen Zonen stehen links daneben. Gerechnet wird mit mindestens drei Plätzen, sonst ändert jede neue Karte die Größe.
+   */
+  pairs(z, rest, put, label, W, top, bottom, wide, edge) {
+    const { cw, ch } = this; const hint = bottom - top < ch * 1.25 && this.dock.querySelector('.coach'); if (hint) { bottom += this.dock.offsetHeight; hint.remove(); bottom -= this.dock.offsetHeight; }   // zu eng: Die Karten gehen vor der Einsteigerhilfe
+    const used = Math.max(0, ...z.cards.map((c) => c.slot + 1)); const n = Math.max(3, used); const H = Math.max(60, bottom - top - 4); const dx = 0.27; const dy = 0.31;
+    const t = clamp(0.36, (H - 26) / Math.max(1, rest.length) / (ch * 1.15), wide ? 0.72 : 0.54); const flat = rest.some((r) => r.cards.some((c) => c.turned)); const side = rest.length ? (flat ? cw * t * 0.5 + ch * t * 0.96 : cw * t) + 12 : 0;
+    const room = W - side - 10 - (wide ? Math.max(side, edge * 2) : 0); let best = null;
+    for (let cols = n; cols > 0; cols--) { const rows = Math.ceil(n / cols); const s = Math.min(wide ? 0.92 : 0.96, room / (cols * cw * (1 + dx + 0.09)), H / (rows * ch * (1 + dy + 0.05))); if (!best || s > best.s + 0.01) best = { s, cols, rows }; }
+    const { s, cols } = best; const rows = Math.max(1, Math.ceil(used / cols)); const w = cw * s * (1 + dx + 0.09); const hh = ch * s * (1 + dy + 0.05); const mid = wide ? W / 2 : side + (W - side) / 2; const y0 = top + H / 2 - (rows - 1) * hh / 2;
+    const spot = (slot) => { const row = Math.floor(slot / cols); const many = row === rows - 1 ? used - row * cols : cols; return { x: mid + (slot - row * cols - (many - 1) / 2) * w, y: y0 + row * hh }; };
+    for (let k = 0; k < used; k++) { const p = spot(k); this.zoneBox.set(`${z.id}.${k}`, { ...p, w: w - 4, h: hh - 4 }); z.cards.filter((c) => c.slot === k).forEach((c, i) => put(c, p.x + (i - 0.5) * dx * cw * s, p.y + (i - 0.5) * dy * ch * s, 0, s, 5 + k * 2 + i)); }
+    this.zoneBox.set(z.id, { x: mid, y: top + H / 2, w: cols * w, h: H });
+    rest.forEach((r, i) => { const x = (wide ? Math.max(6, mid - Math.min(cols, n) * w / 2 - side - 6) : 6) + cw * t * 0.5 + 4; const y = top + H / 2 + (i - (rest.length - 1) / 2) * (ch * t + 26) - (r.label ? 9 : 0); this.placeZone(r, put, x, y, t, W); label(r.label, flat ? x + ch * t * 0.2 : x, y + ch * t * 0.5 + 4); });
+  }
   /** Viele Zonen in der Mitte (Stapel, ausgelegte Reihen): so groß wie möglich, zeilenweise umbrochen. */
   flow(zones, put, label, W, top, bottom, wide, edge = 0) {
+    const duo = zones.find((z) => z.kind === 'pairs'); if (duo) { this.pairs(duo, zones.filter((z) => z !== duo), put, label, W, top, bottom, wide, edge); return; }
     const pot = this.view.pot != null ? h('span.pot', h('span.pile', this.pile(this.view.pot, 7)), h('b', num(this.view.pot))) : null; const beside = pot && this.felt.clientHeight < 430 && zones.some((z) => z.cards.length);   // flaches Querformat: Topf neben den Karten statt darüber
     if (pot) { pot.setAttribute('aria-label', tr(`Topf: ${this.view.pot}`, `Pot: ${this.view.pot}`)); this.labels.push(pot); this.layer.append(pot); pot.style.left = `${W / 2}px`; pot.style.top = `${zones.some((z) => z.cards.length) ? top : (top + bottom) / 2 - 18}px`; if (!beside) top += 38; }
     if (!zones.length) return;
@@ -456,7 +473,7 @@ export class TableView {
         }
       } else if (k.el.style.transitionDelay) k.el.style.transitionDelay = '';
       const moved = this.view.board && k.zone && k.zone !== z.id;
-      const news = !deal && !this.redeal && w.c.face != null && z.owner == null && z.kind === 'row' && !this.view.board && k.owner !== this.me && !this.view.result && (k.zone !== z.id || k.face == null) && this.view.table.moves > 0;
+      const news = !deal && !this.redeal && w.c.face != null && z.owner == null && (z.kind === 'row' || z.kind === 'pairs') && !this.view.board && k.owner !== this.me && !this.view.result && (k.zone !== z.id || k.face == null) && this.view.table.moves > 0;
       if (news) { k.el.classList.remove('news'); void k.el.offsetWidth; k.el.classList.add('news'); setTimeout(() => k.el.classList.remove('news'), 1500); }
       if (k.zone && k.zone !== z.id) { if (z.home) heard.home++; else if (z.kind === 'hand') heard.draw++; else if (z.kind === 'row' && !this.view.board) heard.meld++; else if (!this.acted) heard.card++; }
       k.id = id; k.zone = z.id; k.owner = z.owner; k.slot = w.c.slot;
