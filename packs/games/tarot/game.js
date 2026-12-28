@@ -14,7 +14,7 @@
  *
  * Gezählt wird überall in halben Augen (König 9, Dame 7, Reiter 5, Bube 3, der Rest 1), zusammen 182.
  * Wer Partner ist, steht nicht im Zustand. Es folgt immer aus der gerufenen Karte.
- * order sind die Sitze, die mitspielen, ab dem ersten nach dem Geber.
+ * order sind die Sitze, die mitspielen, ab dem ersten nach dem Geber, gegen den Uhrzeigersinn.
  */
 export default (kit) => {
   const { show, sum, tarock, SUIT_NAMES, RANK_NAMES } = kit;
@@ -28,7 +28,7 @@ export default (kit) => {
   const low = (text) => text.toLowerCase();
   const cardText = (c) => (c === EXCUSE ? { de: 'Excuse', en: 'excuse' } : c[0] === 'T' ? { de: `Trumpf ${tarock(c)}`, en: `trump ${tarock(c)}` } : { de: `${SUIT_NAMES[c[0]].de}-${RANK_NAMES[c[1]].de}`, en: `${low(RANK_NAMES[c[1]].en)} of ${low(SUIT_NAMES[c[0]].en)}` });
   const listText = (cards) => { const l = cards.map(cardText); return { de: l.map((x) => x.de).join(', '), en: l.map((x) => x.en).join(', ') }; };
-  const NUM = { de: ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht'], en: ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'] };
+  const NUM = { de: ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'], en: ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'] };
 
   /* ---------------------------------------------------------------- */
   /* Gebote und Zahlen                                                  */
@@ -156,8 +156,11 @@ export default (kit) => {
   const isSec = (hand) => hand.includes(PETIT) && !hand.includes(EXCUSE) && trumpsIn(hand).length === 1;
   const next = (state, seat) => state.order[(state.order.indexOf(seat) + 1) % state.n];
 
+  /** Gespielt und gegeben wird gegen den Uhrzeigersinn, wie in Frankreich: Der Nächste hat die kleinere Nummer. */
+  const before = (state) => (state.dealer + state.hands.length - 1) % state.hands.length;
+
   function deal(state, ctx) {
-    const m = state.hands.length; const sit = state.opt.fuenf === 'aussetzen' && m === 5; state.order = Array.from({ length: m }, (_, i) => (state.dealer + 1 + i) % m).filter((s) => !(sit && s === state.dealer)); state.n = state.order.length;
+    const m = state.hands.length; const sit = state.opt.fuenf === 'aussetzen' && m === 5; state.order = Array.from({ length: m }, (_, i) => (state.dealer + (m - 1) * (i + 1)) % m).filter((s) => !(sit && s === state.dealer)); state.n = state.order.length;
     const { n } = state; state.size = handSize(state.opt, n); state.first = state.order[0]; const cards = kit.shuffle(kit.buildDeck({ ranks: RANKS.split(''), tarock: true }), ctx.rng);
     state.hands = state.hands.map((_, s) => { const i = state.order.indexOf(s); return i < 0 ? [] : cards.slice(i * state.size, (i + 1) * state.size); });
     state.dog = cards.slice(n * state.size); state.bids = state.hands.map(() => null); state.turn = state.first; state.phase = 'bieten'; state.sec = null;
@@ -319,8 +322,9 @@ export default (kit) => {
     if (phase === 'sec') return { de: 'Allein kannst du die 1 kaum retten. Meist ist neu geben besser.', en: 'On its own the 1 is hard to save. Dealing again is usually better.' };
     if (phase === 'bieten') {
       const t = trumpsIn(hand).length; const b = BOUTS.filter((c) => hand.includes(c)).length; const k = hand.filter((c) => c[1] === 'K' && c[0] !== 'T').length;
-      const have = { de: `Du hast ${t === 1 ? 'einen Trumpf' : `${t} Trümpfe`}, ${b === 1 ? 'einen Bout' : `${b} Bouts`} und ${k === 1 ? 'einen König' : `${k} Könige`}.`, en: `You hold ${t} ${t === 1 ? 'trump' : 'trumps'}, ${b} ${b === 1 ? 'bout' : 'bouts'} and ${k} ${k === 1 ? 'king' : 'kings'}.` }; const want = { 3: 9, 4: 7, 5: 6 }[state.n];
-      return { de: `${have.de} Gut sind etwa ${want} Trümpfe mit zwei Bouts. Bouts sind Excuse, 1 und 21.`, en: `${have.en} About ${want} trumps with two bouts are good. Bouts are the excuse, the 1 and the 21.` };
+      const some = (x, one, many) => (x > 1 ? `${NUM.de[x] || x} ${many}` : x ? one : `k${one}`); const few = (x, one) => (x > 1 ? `${NUM.en[x] || x} ${one}s` : x ? `one ${one}` : `no ${one}s`);
+      const have = { de: `Du hast ${some(t, 'einen Trumpf', 'Trümpfe')}, ${some(b, 'einen Bout', 'Bouts')} und ${some(k, 'einen König', 'Könige')}.`, en: `You hold ${few(t, 'trump')}, ${few(b, 'bout')} and ${few(k, 'king')}.` }; const want = { 3: 9, 4: 7, 5: 6 }[state.n];
+      return { de: `${have.de} Gut sind etwa ${NUM.de[want] || want} Trümpfe mit zwei Bouts. Bouts sind Excuse, 1 und 21.`, en: `${have.en} About ${NUM.en[want] || want} trumps with two bouts are good. Bouts are the excuse, the 1 and the 21.` };
     }
     if (phase === 'ruf') return callRank(state) !== 'K' ? { de: 'Du hast alle Könige. Deshalb darfst du die nächsthöhere Karte rufen.', en: 'You hold every king, so you may call the next card down.' } : { de: 'Ruf den König einer Farbe, in der du selbst ein paar Karten hast. Dein Partner bleibt geheim, bis die Karte fällt.', en: 'Call the king of a suit in which you hold a few cards. Your partner stays secret until the card is played.' };
     if (phase === 'ablegen') return { de: 'Werde kurze Farben ganz los, dann kannst du sie später stechen. Damen ohne König sind hier sicher.', en: 'Get rid of short suits completely so that you can trump them later. Queens without a king are safe here.' };
@@ -429,7 +433,7 @@ export default (kit) => {
 
     apply(state, seat, id, ctx) {
       const [verb, arg] = id.split(/:(.*)/);
-      if (verb === 'neu' || verb === 'neugeben') { if (verb === 'neugeben') ctx.emit({ type: 'say', sound: 'announce', seat, text: { de: 'Petit sec!', en: 'Petit sec!' } }); state.dealer = (state.dealer + 1) % state.hands.length; deal(state, ctx); return; }
+      if (verb === 'neu' || verb === 'neugeben') { if (verb === 'neugeben') ctx.emit({ type: 'say', sound: 'announce', seat, text: { de: 'Petit sec!', en: 'Petit sec!' } }); state.dealer = before(state); deal(state, ctx); return; }
       if (verb === 'behalten') { state.shown[seat] = [PETIT]; state.sec = null; state.phase = 'bieten'; ctx.emit({ type: 'say', seat, text: { de: 'Ich spiele trotzdem', en: 'I play anyway' } }); return; }
       if (verb === 'pass' || verb === 'biete') {
         state.bids[seat] = verb === 'pass' ? 'pass' : arg; ctx.emit(verb === 'pass' ? { type: 'say', sound: 'pass', seat, text: { de: 'Passe', en: 'Pass' } } : { type: 'say', sound: 'bid', seat, text: { de: `${NAME[arg]}!`, en: `${NAME[arg]}!` } });
@@ -477,7 +481,7 @@ export default (kit) => {
         if (state.called && mate === null) { const c = cardText(state.called); const at = state.log.some((x) => x.card === state.called) ? { de: `${s(game.seat)} hatte selbst ${c.de}`, en: `${s(game.seat)} held the ${c.en}` } : { de: `${c.de} lag im Hund`, en: `The ${c.en} was in the dog` }; notes.push({ de: `${at.de} und spielte allein gegen vier.`, en: `${at.en}, playing alone against four.` }); }
       }
       const out = {
-        points, winners: state.order.filter((i) => mine[i] === won), totalSeat: game.seat, total: plus(points[game.seat]), lines, notes, nextDealer: (state.dealer + 1) % m,
+        points, winners: state.order.filter((i) => mine[i] === won), totalSeat: game.seat, total: plus(points[game.seat]), lines, notes, nextDealer: before(state),
         title: foul !== null ? { de: `${name} ${won ? 'gewonnen' : 'verloren'} durch ein Foul`, en: `${name} ${won ? 'won' : 'lost'} by a foul` } : { de: `${name} ${won ? 'gewonnen' : 'verloren'} mit ${half(t.pts)} Augen`, en: `${name} ${won ? 'won' : 'lost'} with ${half(t.pts)} points` },
       };
       const aside = state.hands.map((_, i) => i).filter((i) => !state.order.includes(i)); if (aside.length) out.aside = aside;
@@ -491,7 +495,7 @@ export default (kit) => {
         const open = state.zeigt === i && i !== seat ? state.shown[i] : phase === 'sec' && state.sec === i && i !== seat ? [PETIT] : phase === 'neu' && state.sec === i && i !== seat ? [PETIT] : [];
         const fresh = i === seat && phase === 'ablegen' && game.seat === seat ? state.taken : [];
         const cards = i === seat ? sortHand(hand).map((c) => show(c, fresh.includes(c) ? { mark: '+', tone: 'blue' } : undefined)) : open.length ? sortHand(open).map((c) => show(c)) : kit.hide(hand.length, `h${i}-`);
-        return { id: `hand${i}`, kind: 'hand', owner: i, cards };
+        return { id: `hand${i}`, kind: 'hand', owner: i, cards, ...(i === seat ? { step: 0.33 } : {}) };
       });
       const label = { de: 'Hund', en: 'Dog' };
       if (phase === 'sec' || phase === 'bieten' || phase === 'neu' || phase === 'ansage' || (phase === 'ruf' && !state.taken.length)) zones.push({ id: 'hund', kind: 'row', label, cards: kit.hide(state.dog.length, 'hund') });
@@ -524,7 +528,7 @@ export default (kit) => {
           meters = [{ label: own && picksUp(game.bid) ? { de: 'Du mit Abgelegtem', en: 'You with cards aside' } : own ? { de: 'Du ohne Hund', en: 'You without the dog' } : { de: 'Spielerseite in Stichen', en: 'Declarer’s tricks' }, value: t.pts / 2, max: 91, goal: need, mine: mine && known[seat] === true }];
         }
         if (state.opt.wertung !== 'sockel') { const f = factor(state.opt, game.bid); score = { left: 25, right: f, op: '×', total: 25 * f, leftLabel: { de: 'Sockel', en: 'Base' }, rightLabel: { de: 'Gebot', en: 'Bid' } }; }
-      } else facts.push({ label: { de: 'Hund', en: 'Dog' }, value: { de: `${state.dog.length} Karten`, en: `${state.dog.length} cards` } }, { label: { de: 'Nötig', en: 'Needed' }, value: { de: '56, 51, 41, 36 mit 0 bis 3 Bouts', en: '56, 51, 41, 36 with 0 to 3 bouts' } });
+      } else facts.push({ label: { de: 'Nötig', en: 'Needed' }, value: { de: '56, 51, 41, 36 mit 0 bis 3 Bouts', en: '56, 51, 41, 36 with 0 to 3 bouts' } });
 
       const k = state.winners.length; const ok = me && (phase === 'play' || phase === 'ablegen') ? this.legal(state, seat).map((a) => a.card).filter(Boolean) : null;
       return {
@@ -535,30 +539,39 @@ export default (kit) => {
     },
 
     /**
+     * Was seat nicht kennt: pool (die Karten), others (fremde Sitze), room (Plätze je Sitz, zuletzt Hund oder Abgelegtes) und
+     * may(k, karte), ob sie nach allem, was am Tisch zu sehen war, dort liegen kann. Auch ai.js rechnet damit.
+     */
+    unknown(x, seat) {
+      const { phase, game } = x; const taker = game ? game.seat : -1;
+      const others = x.order.filter((i) => i !== seat); const down = !game || phase === 'ruf' || phase === 'hund' || phase === 'ablegen' ? 'dog' : 'aside';
+      const hidden = phase === 'hund' || x.taken.length ? (down === 'aside' && taker !== seat) : true;              // kennt der Sitz den Hund oder das Abgelegte?
+      const pool = others.flatMap((i) => x.hands[i]).concat(hidden ? x[down] : []); const room = others.map((i) => x.hands[i].length).concat(hidden ? x[down].length : 0); const last = others.length;
+      const info = knowledge(x); const only = x.hands.map((_, i) => x.shown[i].includes(EXCUSE) || (x.shown[i].length === 1 && x.shown[i][0] === PETIT)); const shy = x.opt.petitsec === 'schutz';
+      const bare = x.hands.map((_, i) => x.misere.filter((y) => y.seat === i).map((y) => y.art)); const { called } = x; const kings = called && called[1] !== 'K'; const { sec } = x; if (sec !== null) only[sec] = true;
+      const may = (k, c) => {
+        if (k === last) { if (!x.taken.length) return c !== called || !picksUp(game.bid); if (x.open.includes(c)) return true; return c[0] !== 'T' && c[1] !== 'K' && c !== called; }
+        const i = others[k]; if (x.open.includes(c)) return false; if (x.taken.includes(c)) return i === taker; const pin = x.shown.findIndex((l) => l.includes(c)); if (pin >= 0) return pin === i; const it = info[i]; if (c === PETIT && sec !== null) return i === sec;
+        if (kings && c[1] === 'K' && c[0] !== 'T' && taker !== seat) return i === taker;
+        if (c[0] === 'T') { if (only[i]) return false; if (bare[i].includes('trumpf')) return false; return c === EXCUSE || (shy && c === PETIT) || tarock(c) <= it.cap; }
+        if (bare[i].includes('bild') && 'KQNJ'.includes(c[1])) return false; return !it.gone[c[0]];
+      };
+      return { others, down, hidden, pool, room, may };
+    },
+
+    /**
      * Verteilt alles, was seat nicht wissen kann, neu: fremde Hände, Hund und Abgelegtes. Beachtet Fehlfarben, die Trumpfpflicht
      * (wer nicht übertrumpft, hat keinen höheren), den offenen Hund, gezeigte Trümpfe, die Misère und die gerufene Karte.
      */
     determinize(state, seat, rng) {
       const x = copy(state); const { phase, game } = x; if (phase === 'end') return x;
       const taker = game ? game.seat : -1; if (taker !== seat) { x.chosen = []; if (phase === 'ablegen') x.slam = false; }
-      const others = x.order.filter((i) => i !== seat); const down = !game || phase === 'ruf' || phase === 'hund' || phase === 'ablegen' ? 'dog' : 'aside';
-      const hidden = phase === 'hund' || x.taken.length ? (down === 'aside' && taker !== seat) : true;              // kennt der Sitz den Hund oder das Abgelegte?
-      const pool = others.flatMap((i) => x.hands[i]).concat(hidden ? x[down] : []); const room = others.map((i) => x.hands[i].length).concat(hidden ? x[down].length : 0); const last = others.length;
-      const info = knowledge(x); const only = x.hands.map((_, i) => x.shown[i].includes(EXCUSE) || (x.shown[i].length === 1 && x.shown[i][0] === PETIT)); const shy = x.opt.petitsec === 'schutz';
-      const bare = x.hands.map((_, i) => x.misere.filter((y) => y.seat === i).map((y) => y.art)); const { called } = x; const kings = called && called[1] !== 'K'; const own = rng() < 0.12; const { sec } = x; if (sec !== null) only[sec] = true;
-      const may = (k, c, strict) => {
-        if (k === last) { if (!x.taken.length) return c !== called || !picksUp(game.bid); if (x.open.includes(c)) return true; return c[0] !== 'T' && c[1] !== 'K' && c !== called; }
-        const i = others[k]; if (x.open.includes(c)) return false; if (x.taken.includes(c)) return i === taker; const pin = x.shown.findIndex((l) => l.includes(c)); if (pin >= 0) return pin === i; const it = info[i]; if (c === PETIT && sec !== null) return i === sec;
-        if (kings && c[1] === 'K' && c[0] !== 'T' && taker !== seat) return i === taker;
-        if (c === called && i === taker && strict && !own) return false;
-        if (c[0] === 'T') { if (only[i]) return false; if (bare[i].includes('trumpf')) return false; return c === EXCUSE || (shy && c === PETIT) || tarock(c) <= it.cap; }
-        if (bare[i].includes('bild') && 'KQNJ'.includes(c[1])) return false; return !it.gone[c[0]];
-      };
-      let got = null; for (const strict of [true, false]) for (let i = 0; i < 2 && !got; i++) got = spread(pool, room, (k, c) => may(k, c, strict), rng);
+      const { others, down, hidden, pool, room, may } = this.unknown(x, seat); const last = others.length; const own = rng() < 0.12;
+      let got = null; for (const strict of [true, false]) for (let i = 0; i < 2 && !got; i++) got = spread(pool, room, (k, c) => may(k, c) && !(strict && !own && c === x.called && others[k] === taker), rng);
       if (!got) { x.loose = true; got = spread(pool, room, () => true, rng); }                                           // kommt nur vor, wenn eine Annahme oben nicht stimmt (siehe Tests)
       others.forEach((i, k) => { x.hands[i] = got[k]; }); if (hidden) x[down] = got[last];
       if (hidden && down === 'aside' && !x.taken.length) x.dog = x.aside.slice();
-      if (shy && phase === 'play' && !x.log.some((y) => y.card === PETIT)) { const full = x.hands.map((h, i) => h.concat(x.log.filter((y) => y.seat === i).map((y) => y.card))); const i = x.order.find((y) => isSec(full[y])); x.schutz = i === undefined ? null : i; }
+      if (x.opt.petitsec === 'schutz' && phase === 'play' && !x.log.some((y) => y.card === PETIT)) { const full = x.hands.map((h, i) => h.concat(x.log.filter((y) => y.seat === i).map((y) => y.card))); const i = x.order.find((y) => isSec(full[y])); x.schutz = i === undefined ? null : i; }
       return x;
     },
   };

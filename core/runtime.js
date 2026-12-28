@@ -270,7 +270,7 @@ export class Table {
     this.fails[seat] += 1; const open = this.help[seat] === 'faul'; const events = [{ type: open ? 'foul' : 'fail', seat, text: why, points: open ? this.manifest.foul?.points || 0 : 0 }];
     if (open) {
       this.fouls[seat] += 1; if (this.game.foul) { this.game.foul(this.state, seat, this._ctx(events)); this.moves += 1; } this._settle();
-      if (this.result && found.card) { const n = cardName(found.card); this.result = { ...this.result, notes: [{ de: `Falsche Karte: ${n.de}. ${why ? `${why.de}.` : ''}`.trim(), en: `Wrong card: ${n.en}. ${why ? `${why.en}.` : ''}`.trim() }, ...(this.result.notes || [])] }; }
+      if (this.result && found.card) { const own = this.manifest.cards?.titles?.[face(found.card)]; const n = !own ? cardName(found.card) : typeof own === 'string' ? { de: own, en: own } : own; this.result = { ...this.result, notes: [{ de: `Falsche Karte: ${n.de}. ${why ? `${why.de}.` : ''}`.trim(), en: `Wrong card: ${n.en}. ${why ? `${why.en}.` : ''}`.trim() }, ...(this.result.notes || [])] }; }
     }
     return events;
   }
@@ -809,6 +809,7 @@ export function validateManifest(m, lang = 'de') {
     need(m.rules && typeof m.rules === 'object' && Object.keys(m.rules).length > 0 && Object.values(m.rules).every(isFile), '"rules": Dateinamen je Sprache, z. B. { "de": "regeln.de.md" }.', '"rules": file names per language, e.g. { "de": "regeln.de.md" }.');
     need(isText(m.summary), '"summary" fehlt.', '"summary" is missing.');
     need(m.rounds === undefined || (m.rounds && isInt(m.rounds.default, 1, 200) && (m.rounds.choices === undefined || isList(m.rounds.choices, (n) => isInt(n, 1, 200)))), '"rounds": { "default": 3, "choices": [1, 3, 5] }.', '"rounds": { "default": 3, "choices": [1, 3, 5] }.');
+    need(m.cards?.titles === undefined || (m.cards.titles && typeof m.cards.titles === 'object' && Object.values(m.cards.titles).every(isText)), '"cards": "titles" nennt eigene Namen je Blatt, z. B. { "T0": { "de": "…", "en": "…" } }.', '"cards": "titles" gives own names per face, e.g. { "T0": { "de": "…", "en": "…" } }.');
     need(m.phrases === undefined || isList(m.phrases, (x) => x && typeof x.id === 'string' && isText(x.text)), '"phrases": Liste aus { "id", "text" }.', '"phrases": list of { "id", "text" }.');
     need(m.teams === undefined || (m.teams && typeof m.teams === 'object' && [m.teams].flat().every((x) => x && typeof x === 'object' && Object.entries(x).every(([n, k]) => (n === 'needs' ? k && typeof k === 'object' && [k].flat().every((all) => all && Object.keys(all).every((id) => m.options?.some((o) => o?.id === id))) : isInt(k, 2, 8) && Number(n) % k === 0)))), '"teams": Spielerzahl zu Zahl der Teams, z. B. { "4": 2 }, oder eine Liste davon mit "needs".', '"teams": player count to number of teams, e.g. { "4": 2 }, or a list of these with "needs".');
     need(m.lessons === undefined || isFile(m.lessons), '"lessons": Dateiname, z. B. "lektionen.json".', '"lessons": file name, e.g. "lektionen.json".');

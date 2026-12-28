@@ -26,6 +26,8 @@ import { corner, layoutTableau, runOf, showAims, hideAims, dropAction, dropZone,
 
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 const clamp = (a, x, b) => Math.max(a, Math.min(b, x));
+/** Augen, die auch halbe sein dürfen (Tarot): 4.5 wird „4½“. */
+const halves = (n) => (Math.abs(n % 1) === 0.5 ? `${Math.trunc(n) || ''}½` : String(n));
 
 export class TableView {
   constructor(app, session) {
@@ -151,7 +153,7 @@ export class TableView {
     const odd = deviations(this.manifest, v.table.options).filter((d) => !d.main);      // abweichende Regeln sind immer zu sehen, ein Tipp zeigt sie genau
     const rules = odd.length > 0 && !this.lesson && h('button.fact.rules', { type: 'button', 'aria-label': tr('Abweichende Regeln zeigen', 'Show special rules'), onclick: () => this.showRules() }, h('span', tr('Regeln', 'Rules')), h('span', { style: { color: '#fff' } }, odd.length === 1 && ruleWord(odd[0]).length < 22 ? ruleWord(odd[0]) : tr(`${odd.length} geändert`, `${odd.length} changed`)));
     if (v.facts?.length || rules) parts.push(h(`div.t-facts${v.facts?.length > 4 && v.facts.slice(1).every((f) => `${tx(f.label)}${tx(f.value)}`.length < 12) ? '.pairs' : ''}`, (this.lesson?.cover ? [] : v.facts || []).filter((f) => !f.assist || !this.plain).map((f) => h(f.log && v.log?.cells.length ? 'button.fact.more' : 'span.fact', f.log && v.log?.cells.length ? { type: 'button', onclick: () => showLog(this) } : {}, h('span', this.text(f.label)), h('span.row', { style: { gap: '6px', color: '#fff' } }, f.icon && suitIcon(f.icon), f.seat != null ? (f.seat === this.me ? tr('Du', 'You') : this.seat(f.seat).name)   : f.icon ? suitText(f.value, f.icon) : this.text(f.value)))), rules));
-    if (v.meters?.length) parts.push(h('div.meters', v.meters.map((m) => h(`div.meter${m.seat === this.me || m.mine ? '.mine' : ''}`, h('span', m.seat != null ? this.seat(m.seat).name : this.text(m.label)), h('b', String(m.value)), h('div.track', h('i', { style: { width: `${clamp(0, m.value / (m.max || 1), 1) * 100}%` } }), m.goal && h('u', { style: { left: `${m.goal / m.max * 100}%` } }))))));
+    if (v.meters?.length) parts.push(h('div.meters', v.meters.map((m) => h(`div.meter${m.seat === this.me || m.mine ? '.mine' : ''}`, h('span', m.seat != null ? this.seat(m.seat).name : this.text(m.label)), h('b', halves(m.value)), h('div.track', h('i', { style: { width: `${clamp(0, m.value / (m.max || 1), 1) * 100}%` } }), m.goal && h('u', { style: { left: `${m.goal / m.max * 100}%` } }))))));
     if (v.track) parts.unshift(this.pegboard(v.track));
     if (this.lesson && this.aside() && this.lesson.kind !== 'end') parts.unshift(teacher(this)); else if ((this.lowBoard() || this.boxAside()) && this.coachText()) parts.push(this.coach());   // flaches Querformat: neben dem Brett ist kein Platz, hier schon
     fill(this.info, parts); this.info.hidden = !parts.length;
@@ -323,10 +325,10 @@ export class TableView {
       spots.set(s, { x, y, side: n === 2 || !wide ? 'top' : x < W * 0.35 ? 'left' : x > W * 0.65 ? 'right' : 'top' });
       const p = this.plates.get(s); if (p) { p.style.left = `${x}px`; p.style.top = `${y}px`; }
     }
-    const own = v.zones.find((z) => z.kind === 'hand' && z.owner === this.me)?.cards.length || 0; const two = own > Math.floor((Math.min(W, 900) - 14 - cw) / 21) + 1;
+    const own = v.zones.find((z) => z.kind === 'hand' && z.owner === this.me)?.cards.length || 0; const lines = this.handRows(v.zones.find((z) => z.kind === 'hand' && z.owner === this.me), W, H, cw);
     const mine = v.zones.find((z) => z.kind === 'hand' && z.owner === this.me); const big = mine?.big ? clamp(1, H * (wide ? 0.3 : 0.27) / ch, 1.9) : 1;   // eine einzelne Karte, auf die es ankommt, darf größer sein
     const net = v.zones.find((z) => z.kind === 'grid' && z.owner == null); const alone = !!net && !mine;   // Gitter in der Mitte, vielleicht ganz ohne eigene Hand
-    const handH = alone ? 6 : myGrid ? gridRows * ch * 1.07 + 10 : ch * (two ? 1.38 : 0.92 * big) + 8;
+    const handH = alone ? 6 : myGrid ? gridRows * ch * 1.07 + 10 : ch * (lines > 1 ? 0.46 + 0.46 * lines : 0.92 * big) + 8;
     const fans = v.zones.some((z) => z.owner != null && z.owner !== this.me && z.cards.some((c) => c.face));   // offene Blätter bei den Gegnern
     const low = wide && H < 430; let ts = myGrid ? 1.04 : low ? 0.8 : 1;   // Stichkarten im flachen Querformat kleiner
     const laid = !wide && !tight && v.zones.some((z) => z.owner != null && z.owner !== this.me && z.kind !== 'hand' && z.kind !== 'grid' && z.cards.length);   // Auslage eines Gegners unter seinem Fächer
@@ -367,7 +369,7 @@ export class TableView {
       if (z.owner == null) continue;
       if (z.owner === this.me) {
         if (z.kind === 'hand' && big > 1) z.cards.forEach((c, i) => put(c, W / 2 + (i - (z.cards.length - 1) / 2) * cw * big * 1.05, H - ch * big * 0.46, 0, big, 22 + i));
-        else if (z.kind === 'hand') this.fan(z.cards, put, W, H, cw, ch);
+        else if (z.kind === 'hand') this.fan(z, put, W, H, cw, ch);
         else if (z.kind === 'grid') this.grid(z, put, cx, H - gridRows * ch * 1.07 + ch * 0.5, cw, ch, 1);
         else { const s = 0.5; this.placeZone(z, put, wide ? W - cw * s * (z.cards.length * 0.6 + 0.6) - 8 : W - cw * s * 0.8 - (z.cards.length - 1) * cw * s * 0.45 - 4, this.handTop - ch * 0.42, s, W * 0.5); }
         continue;
@@ -494,8 +496,18 @@ export class TableView {
     const m = z.cards.length; const cw = this.cw * s;
     if (z.kind === 'row') { const step = m > 1 ? Math.min(cw * 1.06, (room - cw) / (m - 1)) : 0; z.cards.forEach((c, i) => put(c, x + (i - (m - 1) / 2) * step, y, 0, s, 5 + i)); } else z.cards.forEach((c, i) => put(c, x + i * 7 - (m - 1) * 3.5, y - i * 3, i * 3 - (m - 1) * 1.5, s, 5 + i, i === m - 1 && z.count > m ? { cnt: z.count } : null));
   }
-  fan(cards, put, W, H, cw, ch) {
-    const most = Math.floor((Math.min(W, 900) - 14 - cw) / 21) + 1;
+  /** Wie viele Karten der eigenen Hand nebeneinander passen: je 21 Pixel sichtbar, oder so viel, wie das Spiel mit step verlangt (in Kartenbreiten, im flachen Querformat etwas weniger). */
+  handMost(z, W, H, cw) { return z?.step ? Math.max(6, Math.floor((W - 14 - cw) / Math.max(W > H ? 20 : 23, z.step * cw * (W > H && H < 430 ? 0.8 : 1)) + 0.02) + 1) : Math.floor((Math.min(W, 900) - 14 - cw) / 21) + 1; }
+  handRows(z, W, H, cw) { const n = z?.cards.length || 0; const most = this.handMost(z, W, H, cw); return n <= most ? 1 : z.step ? Math.min(3, Math.ceil(n / most)) : 2; }
+  /** Teilt eine große Hand auf Zeilen auf, möglichst gleich viele Karten und möglichst zwischen zwei Farben. */
+  handLines(cards, rows, most) {
+    if (rows < 2) return [cards]; const n = cards.length; const rest = rows - 1; let best = null;
+    for (let k = Math.max(1, n - rest * most); k <= Math.min(most, n - rest); k++) { const cost = Math.abs(k - n / rows) - (cards[k - 1].face?.[0] !== cards[k].face?.[0] ? 2.6 : 0); if (!best || cost < best.cost) best = { k, cost }; }
+    const { k } = best || { k: Math.ceil(n / rows) }; return [cards.slice(0, k), ...this.handLines(cards.slice(k), rest, most)];
+  }
+  fan(zone, put, W, H, cw, ch) {
+    const { cards } = zone; const most = this.handMost(zone, W, H, cw);
+    if (zone.step && cards.length > most) { const lines = this.handLines(cards, this.handRows(zone, W, H, cw), most); let z = 22; lines.forEach((l, i) => { this.row2(l, put, W, H - ch * 0.46 * (lines.length - 1 - i), cw, ch, z); z += l.length; }); return; }
     if (cards.length > most) { const half = Math.ceil(cards.length / 2); this.row2(cards.slice(0, half), put, W, H - ch * 0.46, cw, ch, 22); this.row2(cards.slice(half), put, W, H, cw, ch, 22 + half); return; }
     const m = cards.length; const bend = Math.min(1.5, 16 / Math.max(m, 1)); const lean = ch * Math.sin(bend * (m - 1) * Math.PI / 360);   // die äußeren Karten liegen schräg und brauchen mehr Platz
     const room = Math.min(W - 8 - lean, m * cw * 0.82 + cw * 0.3); const step = m > 1 ? Math.min(cw * 0.8, (room - cw) / (m - 1)) : 0;
@@ -738,7 +750,7 @@ export class TableView {
   event(e) {
     if (e.type === 'fail' || e.type === 'foul') this.failed(e); else if (e.type === 'deal') { play('deal'); if (this.view.board) this.dealing = Date.now() + 700; } else if (e.type === 'flip') play('flip');
     else if (e.type === 'say') { if (e.seat !== this.me) this.bubble(e.seat, this.text(e.text)); play(hasSound(e.sound) ? e.sound : 'say'); } else if (e.type === 'trick') {
-      const big = e.value >= 25; if (e.value > 0) this.float(e.seat, `+${e.value}`, big); play(big ? 'big' : 'trick');
+      const big = e.value >= 25; if (e.value > 0) this.float(e.seat, `+${halves(e.value)}`, big); play(big ? 'big' : 'trick');
       if (big) { this.quake(); if (e.seat !== this.me && Math.random() < 0.45) this.later(() => this.quip('trick', e.seat, 1), 250); }
     } else if (e.type === 'bonus') { if (e.big) this.later(() => this.quake(), 260); this.float(e.seat, `${this.text(e.text)}${e.value ? ` +${e.value}` : ''}`, true, 260); play(hasSound(e.sound) ? e.sound : 'bonus'); } else if (e.type === 'sound') { if (hasSound(e.name)) play(e.name); } else if (e.type === 'cheer') { play('win'); cheer(this, e.faces || []); }
   }
