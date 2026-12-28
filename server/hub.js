@@ -747,6 +747,9 @@ export class Hub {
     try { match.act(seat, msg.seq, action); } finally { lobby.answer = null; }
   }
 
+  /** Echtzeit: Der Stand ist angekommen. Ohne Antwort, denn gemessen wird nur die Laufzeit. */
+  onSeen(link, msg) { const { player } = link; const match = player.lobby?.match; if (match && Number.isSafeInteger(msg.seq)) match.seen(this._seatOf(player.lobby, player), msg.seq); }
+
   onReady(link, msg, rid) {
     const lobby = this._lobbyOf(link.player);
     lobby.touched = this.clock.now();
@@ -941,6 +944,7 @@ const HANDLERS = new Map(Object.entries({
   'lobby.kick': Hub.prototype.onKick,
   'lobby.start': Hub.prototype.onStart,
   act: Hub.prototype.onAct,
+  seen: Hub.prototype.onSeen,
   try: Hub.prototype.onTry,
   help: Hub.prototype.onHelp,
   pace: Hub.prototype.onPace,

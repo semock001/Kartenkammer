@@ -203,8 +203,9 @@ export class Table {
     return { ...clone(rest), rng: rng.state };
   }
 
-  _ctx(events) {
+  _ctx(events, at = {}) {
     return {
+      now: at.now ?? Date.now(), lag: at.lag || 0,      // Uhrzeit des Tischs und Verzögerung der Leitung in ms, nur um Reaktionszeiten zu zeigen
       players: this.players, options: this.options, dealer: this.dealer, round: this.round,
       rounds: this.rounds, goal: this.goal, teams: this.teams, totals: this.totals.slice(), carry: this.carry, rng: this.rng, manifest: this.manifest, guided: !!this.guided,
       emit: (event) => { events.push(event); },
@@ -246,9 +247,9 @@ export class Table {
    * Mit der Hilfe „aktiv“ ist die Liste leer, denn dann ist Unerlaubtes ohnehin gesperrt.
    */
   tries(seat, view) {
-    if (this.help[seat] === 'aktiv' || this.help[seat] === undefined || this.roundOver || this.auto() || !this.turns().includes(seat)) return [];
+    if (this.help[seat] === 'aktiv' || this.help[seat] === undefined || this.roundOver || this.auto() || !(this.turns().includes(seat) || this.live(seat))) return [];
     const legal = this.legal(seat); const v = view || this.game.view(this.state, seat); const may = new Set(legal.map((a) => a.card).filter(Boolean)); const out = [];
-    const cards = v.zones.filter((z) => (v.board ? true : z.owner === seat && z.kind !== 'trick')).flatMap((z) => z.cards).filter((c) => c.face != null).map((c) => c.id);
+    const cards = v.zones.filter((z) => (v.board ? !z.fixed : z.owner === seat && z.kind !== 'trick')).flatMap((z) => z.cards).filter((c) => c.face != null).map((c) => c.id);
     const choosing = legal.some((a) => a.selected !== undefined);                            // Auswählen (drei Karten weitergeben) ist kein Spielzug
     if (!choosing && (v.board || cards.some((c) => may.has(c)))) for (const card of cards) if (!may.has(card)) out.push({ id: `?${card}`, card, why: v.why?.[card] || v.board?.why?.[card] || null });
     const ids = new Set(legal.map((a) => a.id)); for (const a of this.game.tempting?.(this.state, seat) || []) if (!ids.has(a.id)) out.push({ ...a, id: `!${a.id}` });
@@ -275,8 +276,8 @@ export class Table {
   }
 
   get roundOver() { return this.result !== null; }
-  /** Die Partie ist vorbei: alle Runden gespielt, Punktziel erreicht oder das Spiel beendet sie selbst (result.matchOver). */
-  get over() { return this.roundOver && (this.round >= this.rounds || this.reached || !!this.result.matchOver); }
+  /** Die Partie ist vorbei: alle Runden gespielt, Punktziel erreicht oder das Spiel beendet sie selbst (result.matchOver). Mit matchOver: false sagt es, dass es trotz Ziel weitergeht. */
+  get over() { return this.roundOver && this.result.matchOver !== false && (this.round >= this.rounds || this.reached || !!this.result.matchOver); }
   /** Punktziel erreicht, und zwar von einem (oder einem Team) allein vorn. Bei Gleichstand geht es weiter. Gibt es nur Minus- oder Strafpunkte (manifest.penalty), endet es, wenn der Letzte das Ziel erreicht. */
   get reached() {
     if (!this.goal) return false; const best = Math.max(...this.totals); const ahead = this.totals.map((_, i) => i).filter((i) => this.totals[i] === best);
@@ -298,22 +299,25 @@ export class Table {
     return this.game.legal(this.state, seat) || [];
   }
 
-  act(seat, actionId) {
+  /** Echtzeit: { key, wait, react } für eine KI auf diesem Platz (siehe LiveClock), null im gewöhnlichen Ablauf. */
+  live(seat = 0, level = 2) { return this.roundOver || !this.game.live ? null : this.game.live(this.state, Math.max(0, seat), level) || null; }
+
+  act(seat, actionId, at) {
     if (this.roundOver) throw new RuleError('round-over');
     if (this.auto()) throw new RuleError('busy');
     if (!this.legal(seat).some((a) => a.id === actionId)) throw new RuleError('illegal');
     const events = [];
-    this.game.apply(this.state, seat, actionId, this._ctx(events));
+    this.game.apply(this.state, seat, actionId, this._ctx(events, at));
     this.moves += 1;
     this._settle();
     return events;
   }
 
-  runAuto() {
+  runAuto(at) {
     const auto = this.auto();
     if (!auto) return [];
     const events = [];
-    this.game.apply(this.state, null, auto.id, this._ctx(events));
+    this.game.apply(this.state, null, auto.id, this._ctx(events, at));
     this.moves += 1;
     this._settle();
     return events;
@@ -329,7 +333,7 @@ export class Table {
     const v = this.game.view(this.state, seat ?? -1);
     const turns = this.turns(); const tries = seat >= 0 ? this.tries(seat, v) : [];
     return {
-      ...v, ...(tries.length ? { tries } : {}),
+      ...v, ...(tries.length ? { tries } : {}), ...(this.live(seat) ? { live: true } : {}),
       turns,
       result: this.result,
       table: {
@@ -439,6 +443,39 @@ export function think(table, seat, brain, level = 2, rng = makeRng(Math.floor(Ma
   return fallbackBrain.choose({ seat, level: 1, rng, legal, game: table.game, options: table.options, sample: () => table.sample(seat, rng) });
 }
 
+/**
+ * Uhr für Spiele in Echtzeit: Jede KI hat ihren eigenen Wecker, und der läuft weiter, egal was die anderen tun.
+ * Das Spiel nennt dafür mit live(state, seat, level) drei Dinge:
+ *   key    die Aufgabe dieser KI. Solange der Text gleich bleibt, läuft der Wecker weiter, sonst wird er neu gestellt
+ *   wait   so viele Millisekunden braucht sie dafür im Mittel
+ *   react  Reaktionszeit: So lange muss die letzte Änderung dessen, was sie tun darf, mindestens her sein
+ * Die Zeiten streuen wie bei Menschen: meist etwas kürzer, manchmal deutlich länger. Der Zug selbst wird erst
+ * überlegt, wenn der Wecker klingelt, also mit dem Stand, der dann gilt.
+ */
+export class LiveClock {
+  constructor(random = Math.random) { this.random = random; this.seats = new Map(); }
+  scatter(ms, most) {
+    const bell = Math.sqrt(-2 * Math.log(1 - this.random())) * Math.cos(2 * Math.PI * this.random());
+    return Math.min(most, ms * Math.min(2.4, Math.max(0.55, Math.exp(0.28 * bell))));
+  }
+  /** Wer kommt als Nächster? { seat, at } oder null. levelOf(seat) nennt die Stärke, null heißt Mensch. */
+  next(table, levelOf, now, pace = 1) {
+    const turns = table.turns(); let first = null; for (const seat of [...this.seats.keys()]) if (!turns.includes(seat)) this.seats.delete(seat);
+    for (const seat of turns) {
+      const level = levelOf(seat); const task = level ? table.live(seat, level) : null; if (!task) { this.seats.delete(seat); continue; }
+      const may = table.legal(seat).map((a) => a.id).join(); let e = this.seats.get(seat);
+      if (e?.key !== task.key) { e = { key: task.key, may, at: now + this.scatter(task.wait, 8000) * pace }; this.seats.set(seat, e); } else if (e.may !== may) { e.may = may; e.at = Math.max(e.at, now + this.scatter(task.react || 0, 4000) * pace); }
+      if (!first || e.at < first.at) first = { seat, at: e.at };
+    }
+    return first;
+  }
+  done(seat) { this.seats.delete(seat); }
+  /** Nach einer Pause: alle Wecker um diese Zeit nach hinten. */
+  shift(ms) { for (const e of this.seats.values()) e.at += ms; }
+}
+/** Spieltempo in Echtzeit: Wer es langsam mag, bekommt langsamere Gegner. Schneller als Menschen werden sie nie. 0 heißt sofort (Tests, Abrechnung). */
+export const livePace = (pace) => (pace > 1 ? Math.sqrt(pace) : pace && 1);
+
 /** Spielt eine Stichprobe zufällig zu Ende. Liefert das Rundenergebnis oder null. */
 export function playout(game, state, rng, maxSteps = 600, options = {}) {
   const ctx = { rng, options, emit() {} };
@@ -529,11 +566,15 @@ export class Runner {
     this.timer = null;
     this.token = 0;
     this.stopped = true;
+    this.clock = new LiveClock();
+    this.halted = null;                                // Echtzeit angehalten seit
   }
 
   start(events = []) { this.stopped = false; this._changed(events); }
   stop() { this.stopped = true; this.token += 1; clearTimeout(this.timer); }
   setPace(pace) { this.pace = pace; }
+  /** Hält einen Tisch in Echtzeit an, z. B. solange das Menü offen ist. */
+  halt(on) { if (on === (this.halted != null)) return; if (on) { this.halted = Date.now(); this.token += 1; clearTimeout(this.timer); return; } this.clock.shift(Date.now() - this.halted); this.halted = null; this.kick(); }
 
   act(seat, actionId) {
     const events = this.table.act(seat, actionId);
@@ -553,7 +594,7 @@ export class Runner {
 
   /** Prüft, ob als Nächstes eine Pause oder ein KI-Zug ansteht. */
   kick() {
-    if (this.stopped) return;
+    if (this.stopped || this.halted != null) return;
     clearTimeout(this.timer);
     const token = ++this.token;
     const table = this.table;
@@ -566,6 +607,7 @@ export class Runner {
       }, (auto.delay ?? 700) * this.pace);
       return;
     }
+    if (table.live()) { this._live(token); return; }
     const seat = table.turns().find((s) => this.seats[s]?.kind === 'ai');
     if (seat === undefined) return;
     const started = Date.now();
@@ -580,6 +622,20 @@ export class Runner {
         if (id !== undefined) this._changed(table.act(seat, id));
       }, wait);
     });
+  }
+
+  /** Echtzeit: Es zieht die KI, deren Wecker zuerst klingelt. Kommt ihr jemand zuvor, bleibt der Wecker gestellt. */
+  _live(token) {
+    const { table } = this; const now = Date.now();
+    const alone = this.seats.every((s, i) => s.kind === 'ai' || table.game.view(table.state, i).idle);   // sieht nur zu: Dann gilt das Tempo zum Vorspulen
+    const next = this.clock.next(table, (s) => (this.seats[s]?.kind === 'ai' ? this.seats[s].level || 2 : null), now, alone ? this.pace : livePace(this.pace)); if (!next) return;
+    this.timer = setTimeout(() => {
+      if (token !== this.token || this.stopped) return;
+      Promise.resolve(this.thinkFn(next.seat, this.seats[next.seat])).then((id) => {
+        if (token !== this.token || this.stopped) return;
+        this.clock.done(next.seat); if (table.legal(next.seat).some((a) => a.id === id)) this._changed(table.act(next.seat, id)); else this.kick();
+      });
+    }, Math.max(0, next.at - now));
   }
 }
 
@@ -669,7 +725,12 @@ export class Tutor {
       this._later(s.fast ? 260 : 850, () => { const id = this.queue.shift(); const events = this._play(id); if (!this.queue.length) { if (s.say) this.waits = true; else this._forward(); } this._show(events); }); return;
     }
     if (s.free) {
-      if (table.roundOver) { this._forward(); this._show(); return; } const seat = table.turns().find((x) => x !== this.me);
+      if (table.roundOver) { this._forward(); this._show(); return; }
+      if (table.live()) {
+        this.clock ||= new LiveClock(); const next = this.clock.next(table, (x) => (x === this.me ? null : s.level || 1), Date.now(), livePace(this.pace)); if (!next) return;
+        this._later(Math.max(0, next.at - Date.now()) / (this.pace || 1), () => { this.clock.done(next.seat); const id = think(table, next.seat, this.brain, s.level || 1); if (id) this._show(table.act(next.seat, id)); else this._go(); }); return;
+      }
+      const seat = table.turns().find((x) => x !== this.me);
       if (seat !== undefined && !table.turns().includes(this.me)) this._later(800, () => this._show(table.act(seat, think(table, seat, this.brain, s.level || 2))));
     }
   }

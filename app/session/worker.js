@@ -49,6 +49,7 @@ const handlers = {
   try(m) { try { runner.attempt(me, m.id); } catch (e) { if (e instanceof rt.RuleError) send({ t: 'reject', reason: e.message }); else throw e; } },
   help(m) { if (!runner) return; runner.table.setHelp(me, m.mode); update({ events: [] }); },
   next() { try { runner.nextRound(); } catch { /* schon weiter */ } },
+  halt(m) { runner?.halt(m.on); },
   pace(m) { (tutor || runner)?.setPace(m.pace); },
   hint() {
     const { table } = tutor || runner; const legal = table.auto() ? [] : table.legal(me);

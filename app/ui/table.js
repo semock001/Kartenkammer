@@ -118,10 +118,11 @@ export class TableView {
     this.redeal = (m.events || []).some((e) => e.type === 'deal');
     this.drawInfo(before); this.drawPlates(); this.drawDock(this.tipNote); this.layout(newRound);
     for (const e of m.events || []) this.event(e);
-    if (this.myTurn && !(before && before.turns.includes(this.me) && this.wasLegal)) { play('turn'); buzz(12); }
+    if (this.myTurn && !v.live && !(before && before.turns.includes(this.me) && this.wasLegal)) { play('turn'); buzz(12); }
     this.wasLegal = this.legal.length > 0;
     if (this.fast && (!v.idle || v.result || (v.idle === 'turn' && this.legal.length))) { this.fast = false; this.session.setPace(settings.pace); }
     if (this.goal) { const g = this.goal; this.goal = null; const a = Date.now() - g.at < 1500 && this.myTurn && this.aim(g); if (a) this.later(() => this.act(a), 120); }
+    if (this.wish) { const w = this.wish; const a = v.live && Date.now() - w.at < 700 && this.byCard.get(w.id)?.[0]; if (a) { this.wish = null; this.later(() => this.act(a), 0); } else if (!v.live || Date.now() - w.at >= 700) this.wish = null; }
     this.cloth();
     if (first && !v.result && !(v.table.moves > 0)) this.later(() => this.quip('start', null, 1), 900);
     if (first && this.session.kind !== 'local') { const odd = deviations(this.manifest, v.table.options); const { help } = this.session.lobby; const list = [...(help && help !== 'frei' ? [tr(`Spielhilfe ${helpName(help)}`, `game help ${helpName(help)}`)] : []), ...odd.map(ruleWord)]; if (list.length) toast(tr(`An diesem Tisch gilt: ${list.join(', ')}`, `At this table: ${list.join(', ')}`)); }   // am Online-Tisch soll niemand von Hausregeln überrascht werden
@@ -200,7 +201,7 @@ export class TableView {
         if (list.some((a) => a.order != null)) list.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));   // z. B. ein gesperrter Wert an seinem gewohnten Platz
         const row = h('div.set', g && h('span.group', h('span', g))); box.append(row);   // im flachen Querformat eine Zeile je Gruppe
         for (const id of new Set(list.map((a) => a.scale).filter(Boolean))) row.append(this.slider(id, list.filter((a) => a.scale === id)));
-        for (const a of list.filter((x) => !x.scale)) (a.quiet && edge || row).append(btn([a.icon && suitIcon(a.icon), a.label ? (a.icon ? suitText(a.label, a.icon) : this.text(a.label)) : tr('Hierhin', 'Here')], (e) => this.push(a, e), `${this.lesson?.kind === 'do' && !a.icon ? (this.wanted.has(a.id) ? 'gold' : 'muted') : a.tone || (a.icon ? 'paper' : 'blue')}${a.selected ? ' on' : ''}${this.tipCard === a.id ? ' on' : ''}${this.lesson && this.wanted.has(a.id) ? ' want' : ''}${a.quiet && !side && !edge ? ' q' : ''}`, a.selected !== undefined ? { 'aria-pressed': String(!!a.selected) } : {}));
+        for (const a of list.filter((x) => !x.scale)) (a.quiet && edge || row).append(this.actBtn(a, [a.icon && suitIcon(a.icon), a.label ? (a.icon ? suitText(a.label, a.icon) : this.text(a.label)) : tr('Hierhin', 'Here')], `${this.lesson?.kind === 'do' && !a.icon ? (this.wanted.has(a.id) ? 'gold' : 'muted') : a.tone || (a.icon ? 'paper' : 'blue')}${a.selected ? ' on' : ''}${this.tipCard === a.id ? ' on' : ''}${this.lesson && this.wanted.has(a.id) ? ' want' : ''}${a.quiet && !side && !edge ? ' q' : ''}${a.big ? ' huge' : ''}`, a.selected !== undefined ? { 'aria-pressed': String(!!a.selected) } : {}));
       }
       if (edge?.children.length) top.push(edge);
       top.push(box);
@@ -223,6 +224,12 @@ export class TableView {
     fill(this.dock, v.result ? (guided && !this.aside() ? [this.teachEl] : []) : top);
     // Wer mit der Tastatur spielt, behält den Fokus auf dem nächsten sinnvollen Element
     if (hadFocus && this.myTurn) this.later(() => { if (document.activeElement !== document.body) return; (this.dock.querySelector('.acts:not(.side) .btn') || [...this.cards.values()].filter((c) => c.el.tabIndex === 0).sort((a, b) => a.x - b.x)[0]?.el || this.dock.querySelector('.btn'))?.focus({ preventScroll: true }); }, 60);
+  }
+
+  /** Knopf für eine Aktion. In Echtzeit zählt schon das Aufsetzen des Fingers: Der Tisch zeichnet ständig neu, ein Klick ginge dabei verloren. */
+  actBtn(a, label, cls, props) {
+    if (!this.view.live) return btn(label, (e) => this.push(a, e), cls, props);
+    return btn(label, (e) => { if (!e.detail) this.push(a, e); }, cls, { ...props, onpointerdown: (e) => { if (e.button > 0) return; e.preventDefault(); this.push(a, e); } });
   }
 
   /** Einsatz, der vor einem Sitz liegt, und der Topf in der Mitte: ein paar Münzen und die Summe. */
@@ -248,7 +255,7 @@ export class TableView {
   /** Ohne Spielhilfe verrät der Satz unten nicht, was erlaubt ist: „Du bist dran: Herz bedienen“ wird zu „Du bist dran“. */
   promptText() { const v = this.view; const text = this.text(this.plain && v.plain ? v.plain : v.prompt); if (!this.plain || !this.myTurn || v.plain) return text; return v.phase === 'play' && v.zones.some((z) => z.kind === 'trick') ? tr('Du bist dran', 'Your turn') : text.replace(/^(Du bist dran|Your turn):.*$/, '$1'); }
   /** Etwas Unerlaubtes versuchen: gezählt und je nach Stufe bestraft wird im Tisch. */
-  attempt(id) { if (this.pending) return; this.pending = true; this.selected = null; this.session.attempt(id); this.later(() => { if (this.pending) { this.pending = false; this.remark(); } }, 2500); }
+  attempt(id) { if (this.view.live) { this.session.attempt(id); return; } if (this.pending) return; this.pending = true; this.selected = null; this.session.attempt(id); this.later(() => { if (this.pending) { this.pending = false; this.remark(); } }, 2500); }
   /** Fehlgriff: mit Ton, bei „Foul“ für alle sichtbar. */
   failed(e) {
     const open = e.type === 'foul'; const mine = e.seat === this.me; play(open ? 'foul' : 'fail'); if (mine) buzz(60); const why = e.text ? this.text(e.text) : this.view.board ? tr('Diese Karte passt da nicht', 'That card does not fit there') : tr('Das geht nicht', 'That is not allowed'); const cry = `${tr('Gefailt!', 'Foul!')}${e.points ? ` −${e.points}` : ''}`;
@@ -259,6 +266,7 @@ export class TableView {
   coins(n) { const c = packs.coinsFor(n)[0] || packs.coinsFor(1)[0]; return h('span.tag.coin', h('img', { src: c.url, alt: '' }), num(n)); }
 
   tick() {
+    if (this.session.can.halt && this.view?.live) { const on = document.hidden || !!document.querySelector('.sheet-back, .reader'); if (on !== !!this.halted) { this.halted = on; this.session.halt(on); } }
     if (!this.deadline) return;
     const left = clamp(0, (this.deadline - Date.now()) / 45000, 1);
     for (const c of this.felt.querySelectorAll('.clock')) c.style.width = `${left * 100}%`;
@@ -270,7 +278,7 @@ export class TableView {
   layout(deal) {
     const v = this.view; if (!v) return;
     const W = this.felt.clientWidth; const H = this.felt.clientHeight; if (W < 40 || H < 40) return;
-    if (v.board) { layoutTableau(this, deal); return; }
+    this.felt.classList.toggle('live', !!v.live); if (v.board) { layoutTableau(this, deal); return; }
     const ratio = packs.cardRatio(); const wide = W / H > 1.05; const n = v.table.players;
     const rel = (s) => (s - this.me + n) % n;
     const myGrid = v.zones.find((z) => z.kind === 'grid' && z.owner === this.me);
@@ -580,9 +588,11 @@ export class TableView {
    * zurücknehmen. Wer nach dem Zurücknehmen dieselbe Karte noch einmal antippt, bekommt das nächste Ziel.
    */
   tapBoard(k, at) {
+    if (this.view.live) { this.tapLive(k, at); return; }
     if (this.pending || this.calm(at)) return; const all = this.byCard.get(k.id) || [];
     if (this.plain && !this.view.board.pair && this.tapPlain(k, all)) return;
     if (this.view.board.pair && this.tapPair(k, all)) return;
+    if (!this.plain && this.tapChoose(k, all)) return;
     const tip = all.find((a) => a.id === this.tipCard || (this.lesson && this.wanted.has(a.id))); const acts = all.filter((a) => !a.drag); const old = this.tried;
     if (!acts.length && !tip) {
       const stock = k.zone === this.view.board.source; if (k.face == null && !stock) return; if (this.plain && this.trials.has(k.id)) { this.attempt(this.trials.get(k.id).id); k.el.classList.remove('nope'); void k.el.offsetWidth; k.el.classList.add('nope'); return; }
@@ -609,11 +619,27 @@ export class TableView {
     if (this.selected) { if (!this.plain) showAims(this, k); play('tap'); }
     return !!this.selected || from === k.id;
   }
+  /** Aktionen mit choose: Antippen wählt die Karte nur aus und zeigt ihre Ziele. Ein Tipp auf ein Ziel legt sie dorthin, ein zweiter auf dieselbe Karte an das erste. */
+  tapChoose(k, all) {
+    const from = this.selected; const hit = from && from !== k.id && (this.byCard.get(from) || []).find((a) => a.zone === k.zone);
+    if (hit) { this.selected = null; hideAims(this); this.act(hit); return true; }
+    const acts = all.filter((a) => !a.drag); if (!acts.length || !acts[0].choose) { if (from) { this.selected = null; hideAims(this); this.remark(); this.targets(); } return false; }
+    if (from === k.id || acts.some((a) => a.id === this.tipCard) || (this.lesson && acts.some((a) => this.wanted.has(a.id)))) { this.selected = null; hideAims(this); this.act(acts.find((a) => a.id === this.tipCard || (this.lesson && this.wanted.has(a.id))) || acts[0]); return true; }
+    this.selected = k.id; this.remark(); showAims(this, k); this.targets(); play('tap'); return true;
+  }
+  /** Echtzeit: Ein Tipp legt sofort. Gemeint ist die Karte: Passt sie erst einen Augenblick später, geht sie dann. */
+  tapLive(k, at) {
+    const acts = this.byCard.get(k.id); if (acts) { this.wish = null; const tip = acts.find((a) => this.lesson && this.wanted.has(a.id)); this.act(tip || acts[0]); return; }
+    if (k.face == null || (k.owner != null && k.owner !== this.me)) return;
+    if (this.plain) { if (this.trials.has(k.id)) this.attempt(this.trials.get(k.id).id); } else if (k.owner === this.me) { this.wish = { id: k.id, at: Date.now() }; const why = this.view.board?.why?.[k.id] || this.view.why?.[k.id]; if (why && at) this.drawDock(this.text(why)); }
+    if (this.view.board || k.owner === this.me) { k.el.classList.remove('nope'); void k.el.offsetWidth; k.el.classList.add('nope'); play('error'); }
+  }
   /** Der zweite Klick eines Doppelklicks trifft sonst die gerade aufgedeckte Karte darunter. */
   calm(at) { const l = this.tapped; return Date.now() < (this.dealing || 0) || !!(at && l && Date.now() - l.t < 350 && Math.hypot(at.x - l.x, at.y - l.y) < 24); }
   shakePrompt() { this.promptEl?.classList.remove('shake'); void this.promptEl?.offsetWidth; this.promptEl?.classList.add('shake'); }
   tap(k, slid, at) {
     if (this.view.board) { this.tapBoard(k, at); return; }
+    if (this.view.live && !(this.byCard.get(k.id)?.length > 1) && !slid) { this.tapLive(k, at); return; }
     const acts = this.byCard.get(k.id); const trial = !acts && this.plain && this.trials.get(k.id);
     if (trial && !this.pending) {
       if ((settings.tap === 'two' || slid) && this.selected !== k.id && !this.legal.some((a) => a.selected !== undefined)) { this.selected = k.id; play('tap'); this.remark(); this.drawDock(`${packs.cardLabel(k.id)}: ${tr('noch einmal tippen zum Spielen', 'tap again to play')}`); return; }
@@ -636,8 +662,9 @@ export class TableView {
     this.pushed = at; if (a.local) a.local(); else this.act(a);
   }
   async act(a) {
-    if (this.pending) return; if (a.id[0] === '!' && this.view.tries?.some((x) => x.id === a.id)) { this.attempt(a.id); return; }
+    if (this.pending && !this.view.live) return; if (a.id[0] === '!' && this.view.tries?.some((x) => x.id === a.id)) { this.attempt(a.id); return; }
     if (a.confirm && !await confirmSheet(this.text(a.label || a.title || a.confirm), this.text(a.confirm), a.label ? this.text(a.label) : tr('Ja', 'Yes'))) return;
+    if (this.view.live) { if (this.legal.some((x) => x.id === a.id)) { this.tipCard = this.tipNote = null; if (a.card) play('card'); this.acted = !!a.card; this.session.act(a.id); } return; }   // Echtzeit: Nichts wartet auf eine Antwort
     if (this.pending || !this.legal.some((x) => x.id === a.id)) return;
     this.pending = true; this.tipCard = this.tipNote = null; if (a.card) play('card'); this.acted = !!a.card; this.session.act(a.id); this.later(() => { if (this.pending) { this.pending = false; this.remark(); } }, 2500);
   }
@@ -646,6 +673,7 @@ export class TableView {
     if (document.querySelector('.sheet-back, .reader') || e.target.matches?.('input, textarea')) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { const a = this.legal.find((x) => x.undo); if (a) { e.preventDefault(); this.act(a); } return; }
     const el = document.activeElement; const k = [...this.cards.values()].find((c) => c.el === el);
+    if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { const code = e.key.toLowerCase(); const a = this.legal.find((x) => x.key === code); if (a && !(code === ' ' && (k || el?.matches?.('button')))) { e.preventDefault(); this.act(a); return; } }
     if ((e.key === 'Enter' || e.key === ' ') && k) { e.preventDefault(); const acts = this.byCard.get(k.id); if (acts?.length === 1 && !(this.plain && this.view.board)) this.act(acts[0]); else this.tap(k); return; }
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const list = [...this.cards.values()].filter((c) => c.el.tabIndex === 0 && this.byCard.has(c.id)).sort((a, b) => a.y > b.y + this.ch * 0.6 ? 1 : b.y > a.y + this.ch * 0.6 ? -1 : a.x - b.x); if (!list.length) return; const i = list.indexOf(k); list[(i + (e.key === 'ArrowRight' ? 1 : -1) + list.length) % list.length].el.focus(); e.preventDefault(); }
     if (e.key === 'Escape') this.menu();

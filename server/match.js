@@ -7,7 +7,7 @@
  * lässt Fehler eines Spielpakets durchschlagen. Auf dem Server darf ein
  * defektes Paket nur seine eigene Partie beenden.
  */
-import { Table, RuleError, paceFactor } from '../core/runtime.js';
+import { Table, RuleError, paceFactor, LiveClock, livePace } from '../core/runtime.js';
 import { fail, ProtocolError } from './errors.js';
 import { placements } from './rating.js';
 import { randomInt } from './zufall.js';
@@ -20,6 +20,7 @@ export const TIMES = {
   offline: 60000,       // dann übernimmt die KI
   abandoned: 15 * 60000, // niemand mehr verbunden: Partie gilt als verlassen
   aiDelay: 750,         // Bedenkzeit einer KI fürs Auge
+  even: 250,            // Echtzeit: so viel Verzögerung einer langsamen Leitung wird höchstens ausgeglichen
 };
 
 /* ------------------------------------------------------------- Zufall */
@@ -80,7 +81,10 @@ export class Match {
       away: false,   // KI spielt, bis der Mensch zurückkommt
       pilot: false,  // KI spielt nur diesen einen Zug zu Ende
       missed: 0, ready: false, own: 0, ai: 0, moved: false, present: 0, offlineTimer: null,
+      lag: 0,        // Hin- und Rückweg der Leitung in ms, gemessen nur in Echtzeit
     }));
+    this.live = new LiveClock();   // Echtzeit: Wecker der KIs
+    this.sent = new Map();         // Echtzeit: wann welcher Stand hinausging, für seen()
     this.config = { game: cfg.pack.game, manifest: cfg.pack.manifest, players: cfg.seats.length, options: cfg.options, rounds: cfg.rounds, seed: 0, dealer: randomInt(cfg.seats.length) };
     this.help = cfg.seats.map(() => 'aktiv');   // Spielhilfe je Sitz
     this.table = null;
@@ -105,8 +109,25 @@ export class Match {
     });
   }
 
-  /** Zug eines Menschen. */
+  /**
+   * Zug eines Menschen. In Echtzeit wartet der Zug über die schnellere Leitung so lange, wie die langsamste am
+   * Tisch mehr braucht: Alle sehen den Tisch dann gleich spät, und es gewinnt, wer schneller war.
+   */
   act(seat, seq, actionId) {
+    const wait = this._isLive() ? this._lag() - Math.min(this.times.even, this.seats[seat].lag) : 0; if (wait < 8) { this._act(seat, seq, actionId); return; }
+    this.clock.setTimeout(() => {
+      if (this.over) return;
+      try { this._act(seat, seq, actionId); } catch (error) { if (!(error instanceof ProtocolError)) throw error; if (!this.over) this._guard(() => this.on.send(seat, this.message(seat))); }   // jemand war schneller
+    }, wait);
+  }
+
+  _isLive() { return !this.over && !!this.table && !!this._guard(() => this.table.live()); }
+  /** Die langsamste Leitung am Tisch, höchstens times.even. */
+  _lag() { return Math.min(this.times.even, Math.max(0, ...this.seats.filter((s) => s.playerId && !s.left && s.online && !s.away).map((s) => s.lag))); }
+  /** Dieser Stand ist beim Spieler angekommen. Daraus ergibt sich, wie lange seine Leitung braucht. */
+  seen(seat, seq) { const at = this.sent.get(seq); const s = this.seats[seat]; if (at === undefined || !s) return; const ms = Math.min(1000, this.clock.now() - at); s.lag = Math.round(s.lag ? s.lag * 0.7 + ms * 0.3 : ms); }
+
+  _act(seat, seq, actionId) {
     const { table } = this;
     const open = !this.over && this._guard(() => !table.roundOver && !table.auto());
     if (!open || !(this._guard(() => table.legal(seat)) || []).some((a) => a.id === actionId)) {
@@ -116,10 +137,10 @@ export class Match {
     const s = this.seats[seat];
     const wasAway = s.away;
     if (wasAway) this._takeBack(seat);
-    s.missed = 0; s.moved = true; s.own += 1;
+    s.missed = 0; s.moved = true; s.own += 1; if (this._isLive()) s.pilot = false;
     this._guard(() => {
       let events;
-      try { events = table.act(seat, actionId); } catch (error) { if (error instanceof RuleError) fail('stale'); throw error; }
+      try { events = table.act(seat, actionId, this._time()); } catch (error) { if (error instanceof RuleError) fail('stale'); throw error; }
       this._changed(events, seat);
     });
     if (wasAway) this.on.seats();
@@ -263,7 +284,10 @@ export class Match {
     });
   }
 
+  _time() { return { now: this.clock.now(), lag: this._lag() }; }
+
   _sendAll(events, except) {
+    if (this._isLive()) { this.sent.set(this.seq, this.clock.now()); this.sent.delete(this.seq - 60); }
     this.seats.forEach((s, seat) => { if (s.playerId && !s.left && s.online && seat !== except) this.on.send(seat, this.message(seat, events)); });
   }
 
@@ -295,7 +319,7 @@ export class Match {
       if (!timed || this._byAi(seat)) { turns.delete(seat); continue; }
       const entry = turns.get(seat);
       if (!entry) turns.set(seat, { since: now, deadline: now + this.times.turn });
-      else if (seat === actor) entry.deadline = Math.min(now + this.times.turn, entry.since + this.times.turnTotal);
+      else if (seat === actor) { if (table.live()) entry.since = now; entry.deadline = Math.min(now + this.times.turn, entry.since + this.times.turnTotal); }   // in Echtzeit ist man immer am Zug
     }
   }
 
@@ -322,17 +346,25 @@ export class Match {
       return;
     }
     const auto = table.auto();
-    if (auto) { this._later('step', (auto.delay ?? 700) * this.pace, () => this._changed(table.runAuto())); return; }
+    if (auto) { this._later('step', (auto.delay ?? 700) * this.pace, () => this._changed(table.runAuto(this._time()))); return; }
 
     if (this.turns.size) this._later('deadline', this._deadline(-1) + this.times.grace - clock.now(), () => this._expired());
+    if (table.live() && table.turns().length) { this._liveStep(); return; }
     const seat = table.turns().find((s) => this._byAi(s));
     if (seat !== undefined) this._thinkFor(seat);
     else if (!table.turns().length) throw new Error(`Niemand ist am Zug, aber die Runde läuft noch (Phase ${table.view(-1).phase}).`);
   }
 
+  /** Echtzeit: Es zieht die KI, deren Wecker zuerst klingelt. Sie wartet so viel länger, wie die Menschen den Tisch später sehen. */
+  _liveStep() {
+    const { token } = this; const level = (seat) => (!this._byAi(seat) ? null : (this.seats[seat].playerId ? this.spare : this.seats[seat]).level || 2);
+    const next = this.live.next(this.table, level, this.clock.now(), livePace(this.pace)); if (!next) return;
+    this._later('step', Math.max(0, next.at + this._lag() - this.clock.now()), () => { if (token === this.token) this._thinkFor(next.seat, true); });
+  }
+
   _nextRound() { this._changed(this.table.nextRound()); }
 
-  _thinkFor(seat) {
+  _thinkFor(seat, live = false) {
     const { token } = this;
     const started = this.clock.now();
     const s = this.seats[seat];
@@ -343,14 +375,15 @@ export class Match {
       : Promise.resolve().then(() => this.think({ gameFile: this.pack.gameFile, brainFile: mind.brainFile, manifest: this.pack.manifest, snapshot: this.table.snapshot(), seat, level: mind.level }));
     answer.catch(() => null).then((actionId) => {
       if (token !== this.token || this.over || this.paused) return;
-      const wait = this.times.aiDelay * paceFactor(this.table, seat, this.lastSeat, actionId) * this.pace - (this.clock.now() - started);
+      const wait = live ? 0 : this.times.aiDelay * paceFactor(this.table, seat, this.lastSeat, actionId) * this.pace - (this.clock.now() - started);
       this.lastSeat = seat;
       this._later('step', Math.max(0, wait), () => {
         if (token !== this.token) return;
         // Ersatzzug, wenn die KI zu lange gerechnet oder Unsinn geliefert hat
         const id = legal.some((a) => a.id === actionId) ? actionId : legal[randomInt(legal.length)].id;
         if (s.playerId && !s.left) s.ai += 1;
-        this._changed(this.table.act(seat, id));
+        this.live.done(seat);
+        this._changed(this.table.act(seat, id, this._time()));
       });
     });
   }

@@ -69,6 +69,11 @@
 .acts { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; max-width: 620px; } .acts { align-items: center; } .acts .set { display: contents; } .acts .group { flex-basis: 100%; text-align: center; font-size: calc(18px * var(--z)); color: #fff; } .acts .group span { display: inline-block; padding: 2px 10px 4px; background: rgba(22, 14, 32, .82); }
 .coach { display: flex; align-items: center; gap: 6px; max-width: 560px; padding: 4px 4px 5px 12px; background: rgba(36, 89, 138, .94); color: #fff; font-size: calc(17px * var(--z)); line-height: 1.2; } .coach button { flex: none; width: 34px; height: 34px; color: #cfe6ff; }
 .acts .btn { min-height: 46px; min-width: 54px; padding-inline: 13px; font-size: calc(21px * var(--z)); } :is(.acts.side .btn, .acts .btn.q) { min-width: 0; min-height: 40px; font-size: calc(18px * var(--z)); padding-inline: 11px; } .acts.side .group { font-size: calc(16px * var(--z)); }
+/* Echtzeit: ein großer Knopf, den man blind trifft. Er leuchtet auf, sobald seine Farbe wechselt. */
+.table .dock .acts .btn.huge { min-height: 76px; min-width: min(330px, 86vw); font-size: calc(28px * var(--z2)); touch-action: none; } .live .acts .btn { touch-action: none; }
+@media (max-width: 420px) and (max-height: 700px) { .table .dock .acts .btn.huge { min-height: 64px; } }
+@media (max-height: 479px) { .table .dock .acts .btn.huge { min-height: 64px; min-width: 190px; font-size: calc(23px * var(--z2)); } }
+.live .card { transition-duration: calc(.18s * min(1.4, var(--pace, 1))), .12s; }
 .shake { animation: shake .28s; } @keyframes shake { 20% { transform: translate(5px, -3px); } 45% { transform: translate(-5px, 2px); } 70% { transform: translate(3px, 2px); } }
 
 .verdict { position: absolute; inset: 0; z-index: 50; display: grid; place-items: center; padding: 10px; background: rgba(16, 8, 26, .6); overflow: auto; }

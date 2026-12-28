@@ -22,7 +22,7 @@ export class LocalSession extends Emitter {
     this.at = at; this.lesson = lesson || null;                                // Lernpartie: { id, name, steps … } aus dem Paket
     this.seed = seed; this.daily = daily || null;                              // Tagesaufgabe: feste Karten, eigener Spielstand { key, kind, late, nr }
     this.slot = daily ? slotOf(daily.key, daily.kind) : gameId;
-    this.can = { hint: true, chat: false, pause: true };
+    this.can = { hint: true, chat: false, pause: true, halt: true };
     this.last = null;
   }
 
@@ -133,5 +133,7 @@ export class LocalSession extends Emitter {
   next() { this.post({ t: 'next' }); }
   hint() { this.post({ t: 'hint' }); }
   setPace(pace) { this.post?.({ t: 'pace', pace }); }
+  /** Echtzeit: Solange das Menü offen ist oder das Handy schläft, spielt auch die KI nicht weiter. */
+  halt(on) { this.post?.({ t: 'halt', on }); }
   leave() { clearTimeout(this.guard); this.stop?.(); this.clear(); }
 }
