@@ -529,7 +529,7 @@ export default (kit) => {
    * share: Anteil der Zeit für die Verteilungen · wide: Neugier im Baum · tail: ab so vielen offenen Karten wird jede gedachte Runde genau zu Ende gerechnet ·
    * cut, least: ab so vielen Durchgängen scheidet aus, wer so viele Standardfehler zurückliegt · most, rounds: so viele Verteilungen und Durchgänge höchstens (für Tests, sonst entscheidet die Uhr)
    */
-  const PROFI = { heat: 0.2, soft: 0.17, trust: 0.8, doubt: 0.1, share: 0.3, wide: 0.35, tail: 8, cut: 2.6, least: 24, table: 1, wise: 1, most: 1600, rounds: 1e7 }; const START = { ...PROFI };
+  const PROFI = { heat: 0.45, soft: 0.17, trust: 0.4, doubt: 0.1, share: 0.3, wide: 0.35, tail: 8, cut: 2.6, least: 24, table: 1, wise: 1, most: 1600, rounds: 1e7 }; const START = { ...PROFI };
   /*
    * Eine Karte bekommt die Summe weniger Zahlen aus einer Tabelle, je Blickwinkel eine Zeile. Die Tabelle stammt aus einigen Tausend Runden der Suche
    * gegen sich selbst: Wie viel war welche Karte besser als die anderen? Damit spielen alle in den gedachten Runden, und damit prüft Stufe 4,

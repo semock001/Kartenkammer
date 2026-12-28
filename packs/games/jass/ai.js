@@ -280,11 +280,11 @@ export default (kit) => {
 
   /* ---------------------------------------------------------------- Profi: gelernte Spielweise */
   /**
-   * heat: wie entschieden in gedachten Runden gespielt wird (je Punkt Unterschied) · trust, doubt: wie viel eine gespielte Karte über das Blatt verrät und wie oft jemand ganz anders denkt ·
+   * heat, soft: wie entschieden in gedachten Runden gespielt wird (je Punkt Unterschied), mit der Tabelle und nach Faustregel · trust, doubt: wie viel eine gespielte Karte über das Blatt verrät und wie oft jemand ganz anders denkt ·
    * share: Anteil der Zeit für die Verteilungen · wide: Neugier im Baum · cut, least: ab so vielen Durchgängen scheidet aus, wer so viele Standardfehler zurückliegt ·
    * flat: Um so viele Punkte gehen Spiele ohne Trumpf besser aus als vorhergesagt · most, rounds: so viele Verteilungen und Durchgänge höchstens (für Tests, sonst entscheidet die Uhr)
    */
-  const PROFI = { heat: 0.12, trust: 0.8, doubt: 0.1, share: 0.25, wide: 0.35, cut: 2.6, least: 24, table: 1, flat: 15, wise: 1, most: 4000, rounds: 1e7 }; const START = { ...PROFI };
+  const PROFI = { heat: 0.4, soft: 0.12, trust: 0.45, doubt: 0.1, share: 0.25, wide: 0.35, cut: 2.6, least: 24, table: 1, flat: 15, wise: 1, most: 4000, rounds: 1e7 }; const START = { ...PROFI };
   /*
    * Eine Karte bekommt die Summe weniger Zahlen aus einer Tabelle, je Blickwinkel eine Zeile. Die Tabelle stammt aus einigen Tausend Runden der Suche
    * gegen sich selbst: Um wie viele Punkte war welche Karte besser als die anderen? Damit spielen alle in den gedachten Runden, und damit prüft Stufe 4,
@@ -325,9 +325,10 @@ export default (kit) => {
   }
   /** Kleiner schneller Zufall mit festem Anfang, damit jede Karte dieselbe Runde sieht. */
   const dice = (seed) => { let x = seed | 0; return () => { x = (x + 0x6D2B79F5) | 0; let t = Math.imul(x ^ (x >>> 15), 1 | x); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const warm = () => (TAB && PROFI.table && KIND !== 'allein' ? PROFI.heat : PROFI.soft);
   /** Würfelt eine Karte nach diesen Werten, die besseren viel häufiger. */
   function wise(g, r) {
-    moves(g); const n = gauge(g); if (n < 2) return CC[0]; let top = CV[0]; for (let i = 1; i < n; i++) if (CV[i] > top) top = CV[i]; let sum = 0; for (let i = 0; i < n; i++) sum += CV[i] = Math.exp(PROFI.heat * (CV[i] - top));
+    moves(g); const n = gauge(g); if (n < 2) return CC[0]; const heat = warm(); let top = CV[0]; for (let i = 1; i < n; i++) if (CV[i] > top) top = CV[i]; let sum = 0; for (let i = 0; i < n; i++) sum += CV[i] = Math.exp(heat * (CV[i] - top));
     let x = r() * sum; for (let i = 0; i < n; i++) { x -= CV[i]; if (x < 0) return CC[i]; } return CC[n - 1];
   }
   function finishWise(g, r) { while (!g.done) { const c = wise(g, r); play(g, (c / 9) | 0, c % 9); } }
@@ -338,7 +339,7 @@ export default (kit) => {
     for (let s = 0; s < 4; s++) { for (let p = 0; p < 4; p++) { const h = cur[p * 4 + s] | was[p * 4 + s]; full[p * 4 + s] = s === T ? CONV[h] : h; } g.all[s] = 511; }
     g.hand.set(full); g.none.fill(0); g.got.fill(0); g.won.fill(0); g.step = step; g.turn = first; g.led = -1; g.best = -1; g.suit = -1; g.holder = -1; g.top = -1; g.sum = 0; g.played = 0; g.count = 0; g.done = false; let sum = 0;
     if (KIND === 'allein') for (let p = 0; p < 4; p++) if (p !== me) { for (let s = 0; s < 4; s++) whole[s] = cur[p * 4 + s] | was[p * 4 + s]; g.guess[p] = know.state.opt.offen ? know.state.guess[p] : alone(whole, 0); }
-    const heat = PROFI.heat * PROFI.trust;
+    const heat = warm() * PROFI.trust;
     for (const c of moved) {
       if (g.turn !== me) { moves(g); const n = gauge(g); if (n > 1) { let top = CV[0]; let own = -1e9; for (let i = 0; i < n; i++) { if (CV[i] > top) top = CV[i]; if (CC[i] === c) own = CV[i]; } let all = 0; for (let i = 0; i < n; i++) all += Math.exp(heat * (CV[i] - top)); sum += Math.log((1 - PROFI.doubt) * Math.exp(heat * (own - top)) / all + PROFI.doubt / n); } }
       play(g, (c / 9) | 0, c % 9);
@@ -365,7 +366,7 @@ export default (kit) => {
    */
   function deep(worlds, board, rng, stop) {
     paid.fill(0, 0, used * 4); reset(); const g = fresh(); cur.set(worlds[0]); copy(board, g); lay(g, rng); moves(g); const k0 = gauge(g); const me = g.turn; let arms = []; let top = -1e9; for (let i = 0; i < k0; i++) top = Math.max(top, CV[i]);
-    let all = 0; for (let i = 0; i < k0; i++) { const p = Math.exp(PROFI.heat * (CV[i] - top)); all += p; arms.push({ c: CC[i], kid: used++, p, got: [], sum: 0 }); } for (const a of arms) a.p /= all; const every = arms.slice(); const path = []; let n = 0; const { wide, cut, heat } = PROFI;
+    const heat = warm(); const { wide, cut } = PROFI; let all = 0; for (let i = 0; i < k0; i++) { const p = Math.exp(heat * (CV[i] - top)); all += p; arms.push({ c: CC[i], kid: used++, p, got: [], sum: 0 }); } for (const a of arms) a.p /= all; const every = arms.slice(); const path = []; let n = 0; 
     for (; n < PROFI.rounds && arms.length > 1; n++) {
       if ((n & 1) && n > 5 && performance.now() > stop) break; const seed = rng.int(2 ** 31); const h = worlds[n % worlds.length];
       for (const arm of arms) {
