@@ -13,7 +13,7 @@
  */
 export default (kit, tune) => {
   const { SUITS } = kit;
-  let PROFI = { most: 4000, least: 24, wide: 7, cut: 2.6, margin: 0.8, ...tune };   // Verteilungen höchstens und mindestens, Züge zur Auswahl, ab wann einer ausscheidet und wie deutlich er besser sein muss
+  let PROFI = { most: 4000, least: 24, wide: 7, old: 1, cut: 2.6, margin: 0.8, ...tune };   // Verteilungen höchstens und mindestens, Züge zur Auswahl, ab wann einer ausscheidet und wie deutlich er besser sein muss
   /* ---------------------------------------------------------------- */
   /* Profi: eine eigene schnelle Welt                                   */
   /* ---------------------------------------------------------------- */
@@ -181,9 +181,9 @@ export default (kit, tune) => {
       set(o) { if (o.seed !== undefined) seed = o.seed | 0 || 1; if (o.stockN !== undefined) stockN = o.stockN; if (o.pileN !== undefined) pileN = o.pileN; if (o.melds) melds = o.melds; if (o.turn !== undefined) turn = o.turn; if (o.count !== undefined) count = o.count; if (o.phase !== undefined) phase = o.phase; if (o.mixes !== undefined) mixes = o.mixes; if (o.must !== undefined) must = o.must; over = false; winner = -1; grand = false; },
     };
   }
-  const TWO = {set: 1.6, run: 1.6, more: 1.2, cost: 0.4, fear: 3, costLate: 0.3, fearLate: 2, costEarly: 0.1, age: 0.02, gift: 7, giftNear: 2, take: 99, takeCost: 0.3, points: 0, twin: 2, mid: 0, w0: 1.2, w1: 0, w2: 0, w3: 0.5, w4: 3, swapLow: 1, jokerLow: 2};
-  const THREE = {set: 1.6, run: 1.6, more: 1.2, cost: 0.4, fear: 3, costLate: 0.3, fearLate: 2, costEarly: 0.1, age: 0.02, gift: 7, giftNear: 2, take: 99, takeCost: 0.3, points: 0, twin: 2, mid: 0, w0: 1.2, w1: 0, w2: 0, w3: 0.5, w4: 3, swapLow: 1, jokerLow: 2};
-  const FOUR = {set: 1.6, run: 1.6, more: 1.2, cost: 0.4, fear: 3, costLate: 0.3, fearLate: 2, costEarly: 0.1, age: 0.02, gift: 7, giftNear: 2, take: 99, takeCost: 0.3, points: 0, twin: 2, mid: 0, w0: 1.2, w1: 0, w2: 0, w3: 0.5, w4: 3, swapLow: 1, jokerLow: 2};
+  const TWO = {set: 1.6, run: 1.6, more: 1.2, cost: 0.184, fear: 2.46, costLate: 0.3, fearLate: 2, costEarly: 0.1, age: 0.02, gift: 7, giftNear: 2, take: 99, takeCost: 0.3, points: 0, twin: 2, mid: 0, w0: 1.2, w1: 0, w2: 0, w3: 0.5, w4: 3, swapLow: 0.7, jokerLow: 1.64};
+  const THREE = {set: 1.6, run: 1.6, more: 1.2, cost: 0.184, fear: 2.46, costLate: 0.3, fearLate: 2, costEarly: 0.1, age: 0.02, gift: 7, giftNear: 2, take: 99, takeCost: 0.3, points: 0, twin: 2, mid: 0, w0: 1.2, w1: 0, w2: 0, w3: 0.5, w4: 3, swapLow: 0.7, jokerLow: 1.64};
+  const FOUR = {set: 1.6, run: 1.6, more: 1.2, cost: 0.184, fear: 2.46, costLate: 0.3, fearLate: 2, costEarly: 0.1, age: 0.02, gift: 7, giftNear: 2, take: 99, takeCost: 0.3, points: 0, twin: 2, mid: 0, w0: 1.2, w1: 0, w2: 0, w3: 0.5, w4: 3, swapLow: 0.7, jokerLow: 1.64};
   /* ---------------------------------------------------------------- */
   /* Profi: Züge in vielen gedachten Verteilungen vergleichen           */
   /* ---------------------------------------------------------------- */
@@ -255,7 +255,7 @@ export default (kit, tune) => {
     const away = [...new Map(free.filter((c) => !T.isWild(c)).map((c) => [codeOf(c), c])).entries()].map(([k, c]) => ({ k, c, v: w.hold(seat, k, near) + (loose[k] ? 0 : 60) })).sort((a, b) => a.v - b.v);
     if (!away.length) return goal; const drop = (k) => () => { w.toss(seat, k); if (!w.size[seat]) w.finish(seat, false); else w.next(); };
     if (first) { const lay = () => { w.step(false); }; const wait = () => { w.step(true); }; if (duel(s, [lay, wait], ms / 2, rng) === 0) return goal; ms /= 2; }
-    const list = away.slice(0, PROFI.wide); if (!first && goal.act === 'abwerfen') { const k = codeOf(goal.cards[0]); if (!list.some((x) => x.k === k)) { const x = away.find((y) => y.k === k); if (x) list.push(x); } }
+    const list = away.slice(0, PROFI.wide); if (!first && goal.act === 'abwerfen') { const k = codeOf(goal.cards[0]); const i = list.findIndex((x) => x.k === k); const x = i < 0 ? away.find((y) => y.k === k) : list.splice(i, 1)[0]; if (x) { if (PROFI.old) list.unshift(x); else list.push(x); } }
     const c = list[duel(s, list.map((x) => drop(x.k)), ms, rng)].c; return { cards: [c], act: 'abwerfen' };
   }
   const BASIS = PROFI; function PROBE(o, level) { const p = o?.probe; PROFI = p ? { ...BASIS, ...(level > 4 ? p.b : p.a) } : BASIS; }
