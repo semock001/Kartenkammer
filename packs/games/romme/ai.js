@@ -275,7 +275,7 @@ export default (kit, tune) => {
   return {
     top: 4,
     choose({ legal, seat, level, game, sample, rng, ms = 400 }) {
-      const state = sample(); const T = game.tools.by(state.rules);
+      const start = performance.now(); const state = sample(); const T = game.tools.by(state.rules);
       const can = new Set(legal.map((a) => a.id)); const pro = level > 3 && able(state.rules); level = Math.min(level, 3);
       if (pro && state.phase === 'draw') { const id = profiDraw(T, state, seat, legal, ms / 2, rng); if (id) return id; }
       if (state.phase === 'draw') {
@@ -286,7 +286,7 @@ export default (kit, tune) => {
 
       const debts = T.debts(state).map((x) => x.joker);
       const key = JSON.stringify([seat, level, pro, state.turns, state.must, debts, state.hands[seat], state.melds, state.pile.length, state.known, state.rules]);
-      if (key !== last.key) { last = { key, goal: plan(T, state, seat, level) }; if (pro) last.goal = profiPlay(T, state, seat, last.goal, ms, rng); }
+      if (key !== last.key) { last = { key, goal: plan(T, state, seat, level) }; if (pro) last.goal = profiPlay(T, state, seat, last.goal, Math.max(ms * 0.2, ms - performance.now() + start), rng); }
       return step(T, state, seat, last.goal, can, game);
     },
   };

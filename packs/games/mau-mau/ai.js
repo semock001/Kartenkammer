@@ -112,10 +112,10 @@ export default (kit, tune) => {
    * Gemischt wird er immer noch einmal: sample() verteilt zuerst, was jemand nicht haben kann, und das läge sonst obenauf.
    */
   function profi({ ids, seat, rng, game, base, r, sample, ms }) {
-    const until = performance.now() + ms; const first = habit(game, game.copy(base), rng, r, PRO); let arms = ids.map((id) => ({ id, got: [] })); let n = 0; let check = 40; const own = arms.find((a) => a.id === first) || arms[0]; const quick = known(r, base) && quickly(base, seat, r, rng);
+    const until = performance.now() + ms; const first = habit(game, game.copy(base), rng, r, PRO); let arms = ids.map((id) => ({ id, got: [] })); let n = 0; let check = 24; const own = arms.find((a) => a.id === first) || arms[0]; const quick = known(r, base) && quickly(base, seat, r, rng);
     const gap = (a, b) => { let m = 0; let q = 0; for (let k = 0; k < n; k++) { const d = a.got[k] - b.got[k]; m += d; q += d * d; } m /= n; return { m, se: Math.sqrt(Math.max(1e-9, q / n - m * m) / n) }; }; const best = () => arms.reduce((a, b) => (gap(b, a).m > 0 ? b : a));
-    while (n < PRO.most * (quick ? 6 : 1) && arms.length > 1 && (n < PRO.least || performance.now() < until)) {
-      const world = n ? sample() : game.copy(base); world.stock = kit.shuffle(world.stock, rng); if (quick) n += quick(world, arms); else { const seed = Math.floor(rng() * 2 ** 31); for (const a of arms) { const s = game.copy(world); const dice = kit.makeRng(seed); const ctx = { rng: dice, emit: quiet, options: {} }; game.apply(s, seat, a.id, ctx); a.got.push(playOn(game, s, seat, dice, r, ctx, PRO)); } n += 1; }
+    while (n < PRO.most && arms.length > 1 && (n < PRO.least || performance.now() < until)) {
+      const world = n ? sample() : game.copy(base); world.stock = kit.shuffle(world.stock, rng); if (quick) quick(world, arms); else { const seed = Math.floor(rng() * 2 ** 31); for (const a of arms) { const s = game.copy(world); const dice = kit.makeRng(seed); const ctx = { rng: dice, emit: quiet, options: {} }; game.apply(s, seat, a.id, ctx); a.got.push(playOn(game, s, seat, dice, r, ctx, PRO)); } } n += 1;
       if (n >= check) { check = n * 1.3; const top = best(); arms = arms.filter((a) => { if (a === top) return true; const g = gap(top, a); return g.m < PRO.cut * g.se; }); }
     }
     const top = arms.length > 1 ? best() : arms[0]; if (top === own || !arms.includes(own)) return top.id; const g = gap(top, own); return g.m > PRO.margin * g.se ? top.id : own.id;
@@ -125,13 +125,13 @@ export default (kit, tune) => {
     const n = base.hands.length; const w = makeWorld(n, r, [FAST]); const at = SUITS.indexOf(base.suit); const last = bitOf(base.pile.at(-1)); const top = LOW.indexOf(base.pile.at(-1)[1]); let under = 0; for (const c of base.pile.slice(0, -1)) under |= bitOf(c);
     return (world, arms) => {
       const hands = world.hands.map((h) => h.reduce((m, c) => m | bitOf(c), 0)); const deck = world.stock.map(bitOf);
-      for (let k = 0; k < 6; k++) {
+      const sum = arms.map(() => 0); for (let k = 0; k < 6; k++) {
         const seed = 1 + Math.floor(rng() * 2 ** 31); for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
-        for (const a of arms) {
+        arms.forEach((a, i) => {
           for (let p = 0; p < n; p++) { w.hand[p] = hands[p]; w.size[p] = world.hands[p].length; } w.stock.set(deck); w.set({ deep: deck.length, under, suit: at, top, last, draw: world.draw, turn: seat, seed });
-          const [verb, arg] = a.id.split(':'); if (verb === 'play') w.put(seat, bitOf(arg)); else if (verb === 'wish') { w.suit = SUITS.indexOf(arg); w.next(seat); } else if (verb === 'pass') w.next(seat); else w.fetch(seat); w.run(); a.got.push(w.value(seat));
-        }
-      } return 6;
+          const [verb, arg] = a.id.split(':'); if (verb === 'play') w.put(seat, bitOf(arg)); else if (verb === 'wish') { w.suit = SUITS.indexOf(arg); w.next(seat); } else if (verb === 'pass') w.next(seat); else w.fetch(seat); w.run(); sum[i] += w.value(seat) / 6;
+        });
+      } arms.forEach((a, i) => a.got.push(sum[i]));      // eine Zahl je Verteilung, sonst sähen sechs ähnliche Ergebnisse nach sechs Beweisen aus
     };
   }
 

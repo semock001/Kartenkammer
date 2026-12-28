@@ -105,14 +105,15 @@ export default (kit, tune) => {
     const gap = (a, b) => { let m = 0; let q = 0; for (let k = 0; k < count; k++) { const d = a.got[k] - b.got[k]; m += d; q += d * d; } m /= count; return { m, se: Math.sqrt(Math.max(1e-9, q / count - m * m) / count) }; }; const best = () => arms.reduce((a, b) => (gap(b, a).m > 0 ? b : a));
     while (count < W.most && arms.length > 1 && (count < W.least || performance.now() < until)) {
       const x = likely(sample, none, dice); const hands = x.hands.map((h) => h.map((c) => R.indexOf(rank(c)))); const deck = x.stock.map((c) => R.indexOf(rank(c)));
-      for (let twice = 0; twice < W.twice; twice++) {
+      for (const a of arms) a.sum = 0; for (let twice = 0; twice < W.twice; twice++) {
         const seed = 1 + Math.floor(dice() * 2 ** 31); for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(dice() * (i + 1)); const t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
         for (const a of arms) {
           w.cnt.fill(0); w.score.fill(0); hands.forEach((h, p) => { w.size[p] = h.length; for (const r of h) w.cnt[p * 13 + r] += 1; }); w.least.set(know); w.open.set(may); w.gone.set(gone); w.pond.set(deck); w.set({ seed, deep: deck.length, turn: seat, asks: state.fragen });
-          if (w.ask(seat, a.to, a.k) === false) w.set({ turn: (seat + 1) % n }); w.run(); a.got.push(w.value(seat));
-        } count += 1;
+          if (w.ask(seat, a.to, a.k) === false) w.set({ turn: (seat + 1) % n }); w.run(); a.sum += w.value(seat) / W.twice;
+        }
       }
-      if (count >= 40 && count % 20 < W.twice) { const top = best(); arms = arms.filter((a) => { if (a === top) return true; const g = gap(top, a); return g.m < W.cut * g.se; }); }
+      for (const a of arms) a.got.push(a.sum); count += 1;
+      if (count >= 30 && count % 15 === 0) { const top = best(); arms = arms.filter((a) => { if (a === top) return true; const g = gap(top, a); return g.m < W.cut * g.se; }); }
     }
     return arms.length > 1 ? best() : arms[0];
   }
