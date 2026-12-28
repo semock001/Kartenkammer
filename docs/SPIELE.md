@@ -17,7 +17,7 @@ Die Tage sind Schätzungen in Personentagen für jemanden, der das Paketformat u
 | L | 7 bis 12 |
 | XL | ab 13 |
 
-Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 25 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 25 sind zusammen auf 155 Personentage geschätzt.
+Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 27 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 23 sind zusammen auf 133 Personentage geschätzt.
 
 ## Übersicht
 
@@ -37,7 +37,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 12 | [Bauernskat](#offiziersskat) ★ | 32 | 2 | 2 | M | 5 |
 | 13 | [Schwarzer Peter](#schwarzer-peter) ★ | 32 | 2–6 | 1 | S | 2 |
 | 14 | [Spider](#spider) ★ | 104 | 1 | 3 | S | 3 |
-| 15 | [Bridge](#bridge) | 52 | 4 | 5 | XL | 20 |
+| 15 | [Bridge](#bridge) ★ | 52 | 4 | 5 | XL | 20 |
 | 16 | [Jass (Schieber)](#jass) | 36 | 4 | 4 | L | 9 |
 | 17 | [Quartett](#quartett) ★ | 32 | 2–5 | 1 | S | 3 |
 | 18 | [Schnapsen](#schnapsen) ★ | 20 | 2 | 3 | M | 5 |
@@ -52,7 +52,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 27 | [Binokel](#binokel) | 40 | 3 oder 4 | 4 | L | 10 |
 | 28 | [Tarock (Königrufen)](#tarock) | 54 | 4 | 5 | XL | 20 |
 | 29 | [Siebzehn und Vier](#siebzehn-und-vier) ★ | 32 | 2–7 | 1 | S | 2 |
-| 30 | [Go Fish](#go-fish) | 52 | 2–6 | 1 | S | 2 |
+| 30 | [Go Fish](#go-fish) ★ | 52 | 2–6 | 1 | S | 2 |
 | 31 | [Spades](#spades) | 52 | 4 | 3 | M | 5 |
 | 32 | [Paare finden](#paare-finden) | 52 | 2–6 | 1 | S | 2 |
 | 33 | [Belote](#belote) | 32 | 4 | 3 | M | 6 |
@@ -318,6 +318,7 @@ Zehn Reihen, 104 Karten und ein Netz, das du selbst entwirren musst.
 
 Erst mit dem Partner eine Sprache finden, dann jeden Stich verdienen.
 
+- **Stand:** spielbar
 - **Art:** Stichspiel
 - **Englisch:** Contract Bridge
 - **Auch bekannt als oder nah verwandt:** Kontrakt-Bridge
@@ -568,6 +569,7 @@ Die deutsche Kneipenschwester von Blackjack, mit 32 Karten und strenger Bank.
 
 Hast du Siebenen? Nein? Dann geh fischen.
 
+- **Stand:** spielbar
 - **Art:** Familienspiel
 - **Auch bekannt als oder nah verwandt:** Fish
 - **Karten:** 52
