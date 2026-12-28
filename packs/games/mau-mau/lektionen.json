@@ -59,6 +59,38 @@
         {"say": {"de": "Gewonnen! {s1} sitzt auf sieben Karten, und jede davon bringt dir Punkte.", "en": "You win! {s1} is stuck with seven cards, and every one of them scores for you."}, "mark": ["sitz1"]},
         {"end": {"de": "Merk dir: hohe Karten früh weg, eine Sieben für den Nachbarn aufheben und den Buben für den Schluss.", "en": "Remember: get rid of high cards early, save a seven for your neighbour and a jack for the end."}}
       ]
+    },
+    {
+      "id": "rufen",
+      "name": {"de": "Hausregeln: Mau rufen und reinwerfen", "en": "House rules: calling Mau and throwing in"},
+      "summary": {"de": "Selbst „Mau“ rufen, andere erwischen und dieselbe Karte dazwischenwerfen.", "en": "Call “Mau” yourself, catch the others and throw in the very same card."},
+      "minutes": 3,
+      "players": 3,
+      "dealer": 2,
+      "options": {"mau": true, "reinwerfen": true},
+      "hands": [["HK", "S9", "C9", "CQ", "SQ"], ["HA", "SQ.1", "S8", "S7", "HT"], ["CA", "C9.1", "DQ", "H8", "DK"]],
+      "stock": ["H9", "D7", "HJ", "C8", "D9", "SK", "CT", "HQ"],
+      "steps": [
+        {"say": {"de": "Zwei beliebte Hausregeln: Man ruft „Mau“ selbst, und man darf Karten reinwerfen. Gespielt wird mit 64 Karten, also gibt es jede zweimal.", "en": "Two popular house rules: you call “Mau” yourself, and you may throw cards in. The game uses 64 cards, so there are two of each."}},
+        {"do": "play:HK.0", "say": {"de": "Der Anfang ist wie immer. Leg den Herz-König.", "en": "The start is as usual. Play the king of hearts."}, "no": {"any": {"de": "Leg Herz auf Herz: den König.", "en": "Play hearts on hearts: the king."}}},
+        {"then": ["play:HA.0", "play:CA.0"]},
+        {"do": "play:C9.0", "say": {"de": "Jetzt gilt Kreuz. Leg die Kreuz-Neun.", "en": "Clubs count now. Play the nine of clubs."}, "no": {"any": {"de": "Nimm die Kreuz-Neun, die Dame brauchst du am Schluss.", "en": "Take the nine of clubs, you need the queen for the end."}}},
+        {"then": ["2|rein:C9.1"], "say": {"de": "Reingeworfen! {s2} hat genau dieselbe Karte und war gar nicht dran. Ab {s2} geht es weiter, also bist du an der Reihe.", "en": "Thrown in! {s2} holds the very same card and was not even on turn. Play goes on from {s2}, so it is your turn."}, "mark": ["pile", "sitz2"]},
+        {"do": "play:S9.0", "say": {"de": "Neun auf Neun geht immer. Leg die Pik-Neun.", "en": "A nine always fits on a nine. Play the nine of spades."}, "no": {"any": {"de": "Leg die Pik-Neun, dann wird es spannend.", "en": "Play the nine of spades, then it gets exciting."}}},
+        {"then": ["play:SQ.1"]},
+        {"do": "rein:SQ.0", "say": {"de": "Eine Pik-Dame! Du hast auch eine. {s2} wäre dran, aber du darfst dazwischen: Wirf sie rein!", "en": "A queen of spades! You have one too. It is {s2}'s turn, but you may cut in: throw it in!"}, "mark": ["pile"]},
+        {"do": "mau", "say": {"de": "Nur noch eine Karte! Tipp schnell auf „Mau!“, bevor es jemand merkt.", "en": "Just one card left! Quickly tap “Mau!” before anyone notices."}},
+        {"then": ["play:S8.0"], "say": {"de": "Gerade noch rechtzeitig. {s1} legt eine Acht, {s2} setzt aus, und du bist dran.", "en": "Just in time. {s1} plays an eight, {s2} misses a turn, and you are next."}},
+        {"do": "draw", "say": {"de": "Deine Kreuz-Dame passt nicht auf die Pik-Acht. Zieh eine Karte.", "en": "Your queen of clubs does not fit on the eight of spades. Draw a card."}, "mark": ["stock"]},
+        {"then": ["play:S7.0"]},
+        {"do": "erwischt", "say": {"de": "{s1} hat nur noch eine Karte und sagt nichts! Bis {s2} etwas tut, darf jeder das melden. Tipp auf „Mau vergessen!“", "en": "{s1} is down to one card and says nothing! Until {s2} does something, anyone may report it. Tap “Forgot Mau!”"}, "mark": ["sitz1"]},
+        {"then": ["take"], "say": {"de": "Zwei Strafkarten für {s1}. {s2} zieht wegen der Sieben auch zwei.", "en": "Two penalty cards for {s1}. {s2} draws two as well, because of the seven."}, "mark": ["sitz1"]},
+        {"do": "play:D7.0", "say": {"de": "Sieben auf Sieben, die passt.", "en": "Seven on seven, that fits."}, "no": {"any": {"de": "Leg die Karo-Sieben.", "en": "Play the seven of diamonds."}}},
+        {"do": "mau", "say": {"de": "Wieder eine einzige Karte, also musst du wieder rufen.", "en": "One single card again, so you have to call again."}},
+        {"then": ["take", "play:DQ.0"]},
+        {"do": "play:CQ.0", "say": {"de": "Dame auf Dame. Mach Schluss!", "en": "Queen on queen. Finish it!"}, "no": {"any": {"de": "Leg die Kreuz-Dame, dann hast du gewonnen.", "en": "Play the queen of clubs and you win."}}},
+        {"end": {"de": "Beide Regeln schaltest du vor dem Spiel bei den Hausregeln ein. Wie schnell die Gegner sind, stellst du dort auch ein.", "en": "You switch on both rules among the house rules before a game. How fast your opponents are is set there too."}}
+      ]
     }
   ]
 }

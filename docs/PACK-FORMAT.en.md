@@ -274,8 +274,10 @@ live(state, seat, level) {
 ```
 
 - `key`: what this AI is currently busy with. While it stays the same, its clock keeps running no matter what the others do. When it changes, the clock is set again.
-- `wait`: how many milliseconds that takes on average. The times vary by themselves, as they do with people.
+- `wait`: how many milliseconds that takes on average. The times vary by themselves, as they do with people. `null` means it has nothing in mind, for example because it failed to notice something.
 - `react`: reaction time. The last change of its legal actions must be at least this long ago.
+
+If one player at a time is on turn and the others may only cut in now and then (throwing in a card, catching a mistake), `turn` keeps naming just that player, and `aside(state)` returns the other seats that can do something right now. Their actions are listed in `legal`. The table does not highlight them, since that would give their cards away. Example: `packs/games/mau-mau`.
 
 When the clock rings, `choose()` is asked about the table as it is then. A slow game speed slows the AI down a little, a fast one never makes it faster than the game wants, so offer “speed of opponents” as a house rule. A tap on a card counts at once and means the card, not the state: build the action id from the card and look for the target in `apply`. `auto` steps stop everyone, so use them only when nobody can act. Online the server evens out differences between connections up to 250 ms; beyond that the line has a say, and your rules should admit it. Actions may carry `big: true` (large button) and `key: ' '` (shortcut on a computer). `ctx.now` and `ctx.lag` in `apply` are meant for showing reaction times.
 
