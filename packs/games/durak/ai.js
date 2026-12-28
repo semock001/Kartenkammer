@@ -3,6 +3,8 @@
  * nach Faustregeln: niedrig angreifen, billig schlagen, gute Karten sparen, solange der Stapel reicht. Stufe 3 merkt sich
  * über sample() alle gefallenen und aufgenommenen Karten und spielt jede Möglichkeit in vielen denkbaren Verteilungen bis
  * zum Schluss durch. Sind bei leerem Stapel nur noch zwei dabei, kennt sie jede Karte und rechnet das Ende genau aus.
+ * Stufe 4 baut ab drei Spielern aus den gedachten Verteilungen einen Suchbaum: Jeder Sitz sucht darin, was für ihn gut ist, und am Rand
+ * spielen alle nach Gewichten weiter, die aus Selbstspiel gelernt sind (style()). Zu zweit rechnet sie wie Stufe 3, nur länger.
  *
  * Karten sind hier Zahlen: Farbe * 13 + Rang (0 bis 12), Joker 52 und 53. Ein Spielstand w ist ein flaches Objekt:
  * H Hände, S Stapel, a und d Angriffs- und Abwehrkarten, k bis zu dieser Stelle ist alles geschlagen, ph 0 Angriff,
@@ -235,11 +237,6 @@ export default (kit, tune) => {
     else if (kind === AB) { drop(w, s, c); w.d[k] = c; settle(w); } else if (kind === SCHIEB) { const t = passTo(w, 1); put(w, s, c); pass(w, t); settle(w); } else if (kind === ZEIG) { w.seen |= bit(c); pass(w, foe(w, w.opf)); settle(w); }
     else if (kind === NIMM) { w.nimmt = true; w.no.fill(0); settle(w); if (w.ph !== 4 && (!w.x.o.zugabe || w.x.o.nachlegen === 'keiner')) wrap(w); } else if (kind === DAZU) { put(w, s, c); w.more = true; settle(w); } else w.no[s] |= w.rk;
   }
-  /** Der Zug nach Faustregeln. */
-  function usualOf(w, s) {
-    if (w.ph === 0) return code(AN, lead(w, s, null), 1); if (w.ph === 1) { const v = copy(w); if (!defend(v, s, null)) return code(NIMM); if (v.a.length > w.a.length) return code(SCHIEB, v.a.at(-1)); if (v.opf !== w.opf) return code(ZEIG, w.x.ts * 13 + w.a[0] % 13); const i = v.d.findIndex((c, k) => c >= 0 && w.d[k] < 0); return code(AB, v.d[i], i); }
-    const c = more(w, s, w.ph === 3, null); return c >= 0 ? code(DAZU, c) : code(FERTIG);
-  }
   /* --------------------------------------------- Gelernte Spielweise */
   /*
    * So ziehen in Stufe 4 alle in den gedachten Partien. Jeder Zug bekommt eine Note aus wenigen Merkmalen, der mit der besten wird gespielt (mit etwas Zufall).
@@ -276,7 +273,7 @@ export default (kit, tune) => {
   }
   /**
    * Suchbaum nach Informationsmengen: Jeder Durchgang nimmt eine neue gedachte Verteilung und geht im selben Baum ein Stück tiefer. Jeder Sitz sucht darin,
-   * was für ihn gut ist, am Rand geht es mit den Faustregeln weiter. first: die Züge, die an der Wurzel erlaubt sind.
+   * was für ihn gut ist, am Rand geht es mit der gelernten Spielweise weiter. first: die Züge, die an der Wurzel erlaubt sind.
    */
   function tree(draw, seat, first, rng, ms, most) {
     const root = { n: 0, sum: 0, kids: new Map(), usual: undefined }; const until = performance.now() + ms; const LIST = Array.from({ length: 80 }, () => new Int32Array(120)); let rounds = 0; const dice = kit.makeRng(Math.floor(rng() * 2 ** 31));
@@ -285,17 +282,17 @@ export default (kit, tune) => {
       const w = draw(); let node = root; const path = []; rounds += 1;
       for (let depth = 0; depth < 80 && w.ph !== 4; depth++) {
         const who = depth ? actor(w) : seat; if (who < 0) break; const list = depth ? LIST[depth] : first; const n = depth ? moves(w, who, list) : first.length; if (n === 1) { act(w, who, list[0]); continue; }
-        if (node.usual === undefined) node.usual = T4.wise ? style(w, who, null) : usualOf(w, who); const reach = depth ? T4.reach : T4.root; let best = null; let top = -1e9; let move = -1; const mean = node.n ? node.sum / node.n : 0.6; const log = Math.log(node.n + 1);
+        if (node.usual === undefined) node.usual = style(w, who, null); const reach = depth ? T4.reach : T4.root; let best = null; let top = -1e9; let move = -1; const mean = node.n ? node.sum / node.n : 0.6; const log = Math.log(node.n + 1);
         for (let k = 0; k < n; k++) { const m = list[k]; const kid = node.kids.get(m); const v = !kid ? mean + (m === node.usual ? 0.3 : -T4.shy) + reach * Math.sqrt(log / 2) + dice() * 1e-3 : kid.w / kid.v + reach * Math.sqrt(log / kid.v); if (v > top) { top = v; best = kid; move = m; } }
         const fresh = !best; if (fresh) { best = { n: 0, sum: 0, v: 0, w: 0, kids: new Map(), usual: undefined }; node.kids.set(move, best); } path.push([node, best, who]); act(w, who, move); node = best; if (fresh) break;
       }
-      if (T4.wise) playWise(w, dice); else playout(w, dice); const scale = w.x.o.wertung === 'platz' && !w.x.teams ? w.H.length : 1; for (const [up, kid, who] of path) { const v = Math.max(0, 1 + worth(w, who) / scale); up.n += 1; up.sum += v; kid.v += 1; kid.w += v; }
+      playWise(w, dice); const scale = w.x.o.wertung === 'platz' && !w.x.teams ? w.H.length : 1; for (const [up, kid, who] of path) { const v = Math.max(0, 1 + worth(w, who) / scale); up.n += 1; up.sum += v; kid.v += 1; kid.w += v; }
     }
     const list = [...root.kids].map(([m, k]) => ({ m, v: k.v, mean: k.w / k.v })).sort((a, b) => b.v - a.v); const most4 = list[0].v; const got = list.filter((x) => x.v >= T4.share * most4).sort((a, b) => b.mean - a.mean);
     const plain = got.find((x) => x.m === root.usual);              // kein sichtbarer Unterschied: dann der gewöhnliche Zug
     return plain && plain.v > 60 && plain.mean > got[0].mean - T4.lean * Math.sqrt(0.25 / plain.v) ? [plain, ...got] : got;
   }
-  const BASE = { reach: 0.3, shy: 0.05, wise: 1, lean: 0.5, root: 0.8, share: 0.3, fix: 0, ...tune }; const T4 = { ...BASE };   // Neugier, Abzug für nie Probiertes, gelernte Spielweise statt Faustregeln, Neigung zum gewöhnlichen Zug in Standardfehlern, Neugier an der Wurzel, ab diesem Anteil der Besuche des Ersten zählt der Schnitt, feste Zahl von Durchgängen statt der Uhr (Tests)
+  const T4 = { reach: 0.3, root: 0.8, shy: 0.05, lean: 0.5, share: 0.3, fix: 0, ...tune };   // Neugier im Baum und an der Wurzel, Abzug für nie Probiertes, Neigung zum gewöhnlichen Zug in Standardfehlern, ab diesem Anteil der Besuche des Ersten zählt der Schnitt, feste Zahl von Durchgängen statt der Uhr (Tests)
   /** Gedachte Verteilungen in einem Rutsch: Welche Karten offen sind, bleibt gleich, nur der Rest wird neu gemischt. */
   function dealerOf(state, seat, x, rng) {
     const base = world(state, x); const spots = []; state.hands.forEach((h, s) => { if (s !== seat) h.forEach((c, i) => { if (state.known[c] !== s) spots.push([base.H[s], s, i]); }); }); const tail = state.offen ? 1 : 0; for (let i = 0; i < base.S.length - tail; i++) spots.push([base.S, -1, i]);
@@ -346,7 +343,6 @@ export default (kit, tune) => {
         if (late) { const alive = pool.filter((m) => !rated.some(([r, v]) => r === m && v < 0)); if (alive.length) pool = alive; }   // Zeit um: Wenigstens fallen die sicher verlorenen Züge weg
         else { pool = rated.filter(([, v]) => v === best).map(([m]) => m); if (best === 1 || pool.length === 1) return pool[0].id; if (pool.some((m) => m.id === usual)) return usual; }
       }
-      const pr = options?.probe?.[level] || {}; Object.assign(T4, BASE, pr); if (level > 3) ms = pr.ms || ms;
       if (level > 3 && w.H.length > 2) { if (pool.length === 1) return pool[0].id; const by = new Map(pool.map((m) => [codeOf(m.id), m.id])); const got = tree(dealerOf(state, seat, x, rng), seat, [...by.keys()], rng, Math.max(10, begun + ms - performance.now()), 60000); return by.get(got[0].m); }
       const end = begun + (level > 3 ? ms : 125); let rounds = 0;   // zu zweit auch in Stufe 4: Die gelernten Gewichte stammen aus Partien zu viert und bringen dort nichts
       const most = level > 3 ? 20000 : 900;
