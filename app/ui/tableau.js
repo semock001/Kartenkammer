@@ -40,7 +40,7 @@ export function layoutTableau(t, deal) {
   t.labels?.forEach((l) => l.remove()); t.labels = []; t.zoneBox = new Map(); const want = new Map();
   for (const z of v.zones) {
     const [zx, zy, dir] = at(z); const s = size(z); const cw = t.cw * s; const ch = t.ch * s; const x = px(zx + (s - 1) / 2); const y = pad + t.ch * (zy * GAP + s / 2); const n = z.cards.length;
-    const put = (c, i, cx, cy, extra) => want.set(c.id, { c: { slot: `${z.id}.${i}`, ...c }, x: cx, y: cy, r: 0, s, z: 3 + i + (z.level || 0), corner: s < 0.7 && !big ? 'strip' : cw < BIG && !big && !own ? 'corner' : null, ...extra });
+    const put = (c, i, cx, cy, extra) => want.set(c.id, { c: { slot: `${z.id}.${i}`, ...c }, x: cx, y: cy, r: 0, s, z: 3 + i + (z.level || 0), corner: z.glance && cw < 34 ? 'full' : s < 0.7 && !big ? 'strip' : cw < BIG && !big && !own ? 'corner' : null, ...extra });
     let end = { x, y };
     if (z.kind === 'column' || (z.kind === 'row' && dir === 'down')) {
       const steps = z.cards.slice(0, -1).map((c) => (c.face == null ? HIDDEN : z.kind === 'row' ? 0.28 : open) * ch);
@@ -53,7 +53,7 @@ export function layoutTableau(t, deal) {
       let cy = y; z.cards.forEach((c, i) => { put(c, i, x, cy, i < n - 1 && (big || cw < BIG || steps[i] < ch * 0.29) ? { corner: 'strip' } : null); if (i < n - 1) cy += steps[i]; });
       end = { x, y: cy };
     } else if (z.kind === 'row') {
-      const step = cw * 0.34; z.cards.forEach((c, i) => put(c, i, dir === 'right' ? x + i * step : x - (n - 1 - i) * step, y));
+      const step = cw * (z.step || 0.34); z.cards.forEach((c, i) => put(c, i, dir === 'right' ? x + i * step : x - (n - 1 - i) * step, y));
     } else z.cards.forEach((c, i) => put(c, i, x, y, i === n - 1 && z.count > n ? { cnt: z.badge || z.count } : null));
     t.zoneBox.set(z.id, { x, y: (y + end.y) / 2, w: cw, h: ch + end.y - y, end });
     if (z.empty !== undefined) {

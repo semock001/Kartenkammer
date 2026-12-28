@@ -138,7 +138,7 @@ Der **Zustand** ist ein gewöhnliches Objekt, das sich als JSON speichern lässt
 | `turn(state)` | Sitz am Zug, eine Liste von Sitzen (alle dürfen gleichzeitig, z. B. beim Tauschen) oder `null`, wenn gerade nur ein `auto`-Schritt läuft. |
 | `auto(state)` | `null` oder `{ id, delay }`: ein Schritt, den der Tisch nach `delay` Millisekunden selbst ausführt (Stich einsammeln, Karten aufdecken). Das Tempo aus den Einstellungen wird darauf angerechnet. Solange einer ansteht, kann niemand ziehen. |
 | `legal(state, seat)` | **Alle** erlaubten Aktionen dieses Sitzes. Darf auch außerhalb des eigenen Zugs etwas liefern (z. B. Ansagen). |
-| `apply(state, seat, actionId, ctx)` | Führt eine Aktion aus und ändert `state` direkt. Bei `auto`-Schritten ist `seat` gleich `null`. Nur Aktionen aus `legal` kommen hier an. `ctx` enthält hier nur `rng`, `emit`, `options`, `manifest` und für die Anzeige von Reaktionszeiten `now` (Uhrzeit in ms) und `lag` (so viel davon hat online die Leitung gebraucht). Was du sonst aus `setup` brauchst (Spielerzahl, Geber), legst du im Zustand ab. |
+| `apply(state, seat, actionId, ctx)` | Führt eine Aktion aus und ändert `state` direkt. Bei `auto`-Schritten ist `seat` gleich `null`. Nur Aktionen aus `legal` kommen hier an. `ctx` enthält hier nur `rng`, `emit`, `options`, `manifest` `time` (so lange läuft die Runde schon, in ms und ohne Pausen) und für die Anzeige von Reaktionszeiten `now` (Uhrzeit in ms) und `lag` (so viel davon hat online die Leitung gebraucht). Was du sonst aus `setup` brauchst (Spielerzahl, Geber), legst du im Zustand ab. |
 | `view(state, seat)` | Was der Sitz sieht. `-1` ist ein Zuschauer. **Hier entscheidet sich, was geheim bleibt.** |
 | `result(state)` | `null`, solange die Runde läuft, sonst das Ergebnis. |
 | `determinize(state, seat, rng)` | Kopie des Zustands, in der alles, was `seat` nicht wissen kann, neu gemischt ist. Optional, aber nötig für starke KI. Die Prüfung kontrolliert: `view(determinize(s, seat), seat)` ist gleich `view(s, seat)`. |
@@ -212,6 +212,8 @@ Mehrere Karten auswählen löst man mit einzelnen Aktionen, die an- und abwähle
 `pot: 120` zeigt einen Topf mit Münzen in der Mitte, `seats[i].bet: 20` Münzen vor einem Sitz (Einsatz in dieser Runde).
 
 In `seats` gibt es außerdem `coins: 12`: zeigt Einsatz oder Guthaben des Sitzes mit einer Münze aus dem gewählten Münzset. Ein Abzeichen in `badges` darf neben `text` und `tone` ein `icon` haben (`C S H D G N`).
+
+**Uhr:** Ein Eintrag in `facts` mit `clock: true` statt `value` zeigt, wie lange die Runde schon dauert, und läuft von selbst weiter: `{ label: { de: 'Zeit', en: 'Time' }, clock: true }`. Beim Rechnen nimmst du `ctx.time` aus `apply` (Millisekunden) und merkst es dir im Zustand. Gegen die KI und allein steht die Uhr, solange das Menü offen ist oder das Handy schläft. Online läuft sie weiter. In Tutorials vergeht keine Zeit. Vorlage: `packs/games/solitaer`.
 
 In `lastTrick` darf `label` stehen (Text über den Karten) und an jeder Karte `note` (Text darunter, z. B. der verglichene Wert). Mit `quiet: true` fliegen die Karten nur zu `winner`, der Knopf „Stich“ fehlt. `big: true` an der eigenen Handzone zeigt ein oder zwei Karten groß.
 
@@ -324,6 +326,7 @@ zones: [
 - `size: 0.6` (`wideSize`): kleinere Karten in dieser Zone, z. B. für die Stapel des Gegners. `at` bleibt die linke obere Ecke.
 - `deep: 1.6` (`wideDeep`): So hoch darf eine `column` höchstens werden, in Kartenhöhen. Nötig, wenn darunter noch etwas liegt.
 - `fixed: true`: Diese Karten kann niemand bewegen. Ohne Spielhilfe zählt ein Tipp darauf nicht als Fehlversuch.
+- `step: 1.07` an einer `row`: Abstand der Karten in Kartenbreiten, sonst 0,34. `glance: true`: Werden die Karten sehr klein, zeigen sie nur noch Wert und Farbe, dafür groß. Vorlage: der offene Stapel in `packs/games/solitaer`.
 - `board.plates: [null, { at: [0, 0], width: 2, wide: [0, 0], wideWidth: 2 }]`: Bretter für mehrere Spieler. Je Sitz steht dort, wo sein Schild liegt und wie viele Kartenbreiten es hat, der eigene Eintrag ist `null`. Zonen mit `owner` gehören dann diesem Sitz. Vorlagen: `packs/games/katz-und-maus` und `packs/games/speed`.
 - `level: 3`: Ebene der Zone. Höhere liegen über niedrigeren, z. B. die Reihen einer Pyramide.
 - `board.pair: true`: Paare suchen. Antippen wählt eine Karte und zeigt ihre Partner, der zweite Tipp nimmt beide. Je Paar gibt es zwei Aktionen, eine von jeder Karte zur Zone der anderen. Eine Karte mit einer Aktion ohne `zone` geht sofort weg. Vorlage: `packs/games/pyramide`.
@@ -378,6 +381,7 @@ Anhören kannst du alle in den Einstellungen unter „Töne anhören“. Unbekan
   nextDealer: 1,                      // optional: sonst wandert der Geber weiter
   matchOver: false,                   // optional: true beendet die Partie vorzeitig, false lässt sie trotz erreichtem Punktziel weitergehen
   reset: false,                       // optional, mit matchOver: false: Nur ein Satz ist zu Ende, in der nächsten Runde beginnen alle wieder bei null
+  unit: { de: 'Münzen', en: 'coins' },   // optional: was gezählt wird, wenn es von den Hausregeln abhängt, sonst gilt unit aus dem Manifest
   pay: 25,                            // optional: Taler für die Partie, sonst zählt der Abstand zu den Mitspielern. Auch eine Liste je Sitz
 }
 ```

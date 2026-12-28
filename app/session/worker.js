@@ -49,7 +49,8 @@ const handlers = {
   try(m) { try { runner.attempt(me, m.id); } catch (e) { if (e instanceof rt.RuleError) send({ t: 'reject', reason: e.message }); else throw e; } },
   help(m) { if (!runner) return; runner.table.setHelp(me, m.mode); update({ events: [] }); },
   next() { try { runner.nextRound(); } catch { /* schon weiter */ } },
-  halt(m) { runner?.halt(m.on); },
+  /** Angehalten: Der Stand wird mit der Zeit bis hierhin gesichert, falls jemand jetzt geht. In Echtzeit ist das nicht nötig. */
+  halt(m) { runner?.halt(m.on); if (m.on && runner && !runner.table.live()) update({ events: [] }); },
   pace(m) { (tutor || runner)?.setPace(m.pace); },
   hint() {
     const { table } = tutor || runner; const legal = table.auto() ? [] : table.legal(me);

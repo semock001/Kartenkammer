@@ -68,47 +68,47 @@
     { "id": "flink", "name": { "de": "Hundert Züge", "en": "A hundred moves" }, "text": { "de": "Gewinne in höchstens 100 Zügen.", "en": "Win in no more than 100 moves." } }
   ],
   "options": [
-    {
-      "id": "ziehen",
-      "type": "choice",
-      "default": 1,
-      "label": {
-        "de": "Vom Stapel aufdecken",
-        "en": "Turn up from the stock"
-      },
-      "help": {
-        "de": "Mit drei Karten auf einmal ist es deutlich schwerer. Dafür zählen alle Punkte anderthalbfach.",
-        "en": "Turning three at once is much harder. In return, all points count one and a half times."
-      },
-      "choices": [
-        {
-          "value": 1,
-          "label": {
-            "de": "eine Karte",
-            "en": "one card"
-          }
-        },
-        {
-          "value": 3,
-          "label": {
-            "de": "drei Karten",
-            "en": "three cards"
-          }
-        }
-      ]
-    },
-    {
-      "id": "loesbar",
-      "type": "toggle",
-      "default": true,
-      "label": {
-        "de": "Nur lösbare Spiele",
-        "en": "Only solvable deals"
-      },
-      "help": {
-        "de": "Vor dem Geben wird geprüft, ob es einen Weg zum Gewinn gibt.",
-        "en": "Before dealing, the game checks that there is a way to win."
-      }
-    }
+    {"id": "art", "type": "choice", "main": true, "default": "klassisch", "label": {"de": "Spielweise", "en": "Layout"}, "help": {"de": "Mit neun Reihen liegen fast alle Karten schon auf dem Tisch, im Stapel sind nur sieben. Zwei Kartenspiele kommen auf neun Reihen und acht Ablagen und dauern doppelt so lange.", "en": "With nine columns almost every card is on the table and the stock holds just seven. Two decks use nine columns and eight piles and take twice as long."}, "choices": [
+      {"value": "klassisch", "label": {"de": "Klassisch", "en": "Classic"}},
+      {"value": "neun", "label": {"de": "Neun Reihen", "en": "Nine columns"}},
+      {"value": "doppelt", "label": {"de": "Zwei Kartenspiele", "en": "Two decks"}}
+    ]},
+    {"id": "ziehen", "type": "choice", "default": 1, "group": {"de": "Stapel", "en": "Stock"}, "label": {"de": "Vom Stapel aufdecken", "en": "Turn up from the stock"}, "help": {"de": "Mit drei Karten auf einmal ist es deutlich schwerer. Dafür zählen alle Punkte anderthalbfach. Erst drei, dann zwei, dann eine heißt: In jedem Durchgang wird es eine weniger.", "en": "Turning three at once is much harder. In return, all points count one and a half times. Three, then two, then one means one card fewer on every pass."}, "choices": [
+      {"value": 1, "label": {"de": "eine Karte", "en": "one card"}},
+      {"value": 3, "label": {"de": "drei Karten", "en": "three cards"}},
+      {"value": 321, "label": {"de": "erst drei, dann zwei, dann eine", "en": "three, then two, then one"}}
+    ]},
+    {"id": "durchgaenge", "type": "choice", "default": 0, "group": {"de": "Stapel", "en": "Stock"}, "label": {"de": "Durch den Stapel", "en": "Through the stock"}, "help": {"de": "So oft darfst du den Stapel durchgehen. Im Casino gilt: einmal, wenn du eine Karte aufdeckst, und dreimal bei drei Karten.", "en": "How often you may go through the stock. In a casino it is once when turning one card and three times when turning three."}, "choices": [
+      {"value": 0, "label": {"de": "beliebig oft", "en": "as often as you like"}},
+      {"value": 3, "label": {"de": "dreimal", "en": "three times"}},
+      {"value": 2, "label": {"de": "zweimal", "en": "twice"}},
+      {"value": 1, "label": {"de": "einmal", "en": "once"}}
+    ]},
+    {"id": "loesbar", "type": "toggle", "default": true, "group": {"de": "Stapel", "en": "Stock"}, "label": {"de": "Nur lösbare Spiele", "en": "Only solvable deals"}, "help": {"de": "Vor dem Geben wird geprüft, ob es einen Weg zum Gewinn gibt. Sind drei Karten und nur ein Durchgang oder zwei Kartenspiele mit wenigen Durchgängen gewählt, findet sich nicht immer einer. Dann steht es am Anfang da.", "en": "Before dealing, the game checks that there is a way to win. With three cards and a single pass, or two decks and few passes, it may not find one. You are told at the start if so."}},
+    {"id": "anlegen", "type": "choice", "default": "wechsel", "group": {"de": "Reihen und Ablagen", "en": "Columns and piles"}, "label": {"de": "In den Reihen anlegen", "en": "Building the columns"}, "help": {"de": "Immer absteigend. Gleiche Farbe heißt Rot auf Rot und Schwarz auf Schwarz. Nur dasselbe Farbzeichen ist sehr schwer, dafür zählt alles anderthalbfach.", "en": "Always downwards. Same colour means red on red and black on black. Same suit only is very hard, but everything counts one and a half times."}, "choices": [
+      {"value": "wechsel", "label": {"de": "Rot und Schwarz im Wechsel", "en": "alternating colours"}},
+      {"value": "farbe", "label": {"de": "gleiche Farbe", "en": "same colour"}},
+      {"value": "andere", "label": {"de": "jedes andere Farbzeichen", "en": "any other suit"}},
+      {"value": "zeichen", "label": {"de": "dasselbe Farbzeichen", "en": "same suit"}}
+    ]},
+    {"id": "leer", "type": "toggle", "default": false, "group": {"de": "Reihen und Ablagen", "en": "Columns and piles"}, "label": {"de": "Leere Reihe für jede Karte", "en": "Any card in an empty column"}, "help": {"de": "Nicht nur Könige dürfen in eine leere Reihe. Das macht es leichter.", "en": "Not only kings may fill an empty column. That makes it easier."}},
+    {"id": "ganz", "type": "toggle", "default": false, "group": {"de": "Reihen und Ablagen", "en": "Columns and piles"}, "label": {"de": "Nur ganze Folgen bewegen", "en": "Move whole sequences only"}, "help": {"de": "Von einer offenen Folge darfst du keinen Teil abtrennen. So steht es in alten Patiencebüchern.", "en": "You may not split off part of a face-up sequence. That is how old patience books have it."}},
+    {"id": "fest", "type": "toggle", "default": false, "group": {"de": "Reihen und Ablagen", "en": "Columns and piles"}, "label": {"de": "Nichts zurückholen", "en": "No cards back from the piles"}, "help": {"de": "Was auf einer Ablage liegt, bleibt dort. Zurücknehmen kannst du den Zug trotzdem.", "en": "Whatever is on a pile stays there. You can still undo the move."}},
+    {"id": "offen", "type": "choice", "default": "zu", "group": {"de": "Reihen und Ablagen", "en": "Columns and piles"}, "label": {"de": "Karten offen", "en": "Cards face up"}, "help": {"de": "Mit offenen Reihen kannst du viel weiter planen. Liegt auch der Stapel offen, siehst du klein darüber, in welcher Reihenfolge er kommt.", "en": "With the columns face up you can plan much further ahead. If the stock is open too, small cards show the order it comes in."}, "choices": [
+      {"value": "zu", "label": {"de": "nur die vorderen", "en": "only the front ones"}},
+      {"value": "reihen", "label": {"de": "alle Reihen", "en": "all columns"}},
+      {"value": "alles", "label": {"de": "Reihen und Stapel", "en": "columns and stock"}}
+    ]},
+    {"id": "wertung", "type": "choice", "default": "punkte", "group": {"de": "Wertung", "en": "Scoring"}, "label": {"de": "Gezählt wird", "en": "Scoring"}, "help": {"de": "Vegas: Das Spiel kostet 52 Spielmünzen, jede abgelegte Karte bringt fünf. Ab elf Karten bist du im Plus. Zwei Kartenspiele kosten 104.", "en": "Vegas: the deal costs 52 play coins and every card on the piles earns five. From eleven cards you are ahead. Two decks cost 104."}, "choices": [
+      {"value": "punkte", "label": {"de": "in Punkten", "en": "in points"}},
+      {"value": "vegas", "label": {"de": "wie in Vegas", "en": "Vegas style"}}
+    ]},
+    {"id": "spiele", "type": "choice", "default": 3, "group": {"de": "Wertung", "en": "Scoring"}, "needs": {"wertung": "vegas"}, "label": {"de": "Spiele hintereinander", "en": "Deals in a row"}, "help": {"de": "Der Münzstand läuft über alle Spiele weiter.", "en": "Your coins carry over from deal to deal."}, "choices": [
+      {"value": 1, "label": {"de": "1", "en": "1"}},
+      {"value": 3, "label": {"de": "3", "en": "3"}},
+      {"value": 5, "label": {"de": "5", "en": "5"}},
+      {"value": 10, "label": {"de": "10", "en": "10"}}
+    ]},
+    {"id": "zeit", "type": "toggle", "default": false, "group": {"de": "Wertung", "en": "Scoring"}, "needs": {"wertung": "punkte"}, "label": {"de": "Auf Zeit", "en": "Against the clock"}, "help": {"de": "Beim Gewinn bringt jede Sekunde unter zehn Minuten einen Punkt, mit zwei Kartenspielen unter zwanzig. Im Menü steht die Uhr still, in gewerteten Partien läuft sie weiter.", "en": "A win earns one point for every second under ten minutes, or under twenty with two decks. The clock stops while the menu is open, but not in rated games."}}
   ]
 }
