@@ -239,7 +239,8 @@ export default (kit) => {
     if (level === 1) { if (rng() < 0.12) return rng.pick(cards.map(id)); return id(best.map(([x, v]) => [x, v + rng() * 0.7]).sort((a, b) => b[1] - a[1])[0][0]); }
     if (best.length === 1) return id(best[0][0]);
     const left = 13 - ((state.log.length / 4) | 0); const goal = game.goalOf(c) - game.tricksOf(state, c.seat % 2); const sign = p % 2 ? -1 : 1; const start = performance.now(); const ms = level > 2 ? 120 : 45; const most = level > 2 ? 60 : 5; const sum = best.map(() => 0); let tries = 0; let done = 0;
-    const opening = !w.log.length; const field = opening ? best.map((b, i) => [b[1], i]).sort((a, b) => b[0] - a[0]).slice(0, 4).map((x) => x[1]) : best.map((_, i) => i); let aim = goal > 0 && goal <= left ? goal : null; let guess = goal <= 0 ? Math.ceil(left / 2) : Math.floor(left / 2);
+    // Früh im Spiel nur die besten Einfälle prüfen, die dafür öfter. Bei wenigen Verteilungen wird der Rechnung unten nur halb geglaubt (done + 3).
+    const opening = !w.log.length; const wide = opening ? 4 : left > 11 ? 5 : left > 10 ? 7 : 13; const field = best.map((b, i) => [b[1], i]).sort((a, b) => b[0] - a[0]).slice(0, wide).map((x) => x[1]); let aim = goal > 0 && goal <= left ? goal : null; let guess = goal <= 0 ? Math.ceil(left / 2) : Math.floor(left / 2);
     stir(w, rng, level > 2 ? 500 : 0); const seen = field.map(() => []);
     while (done < most && tries < 200) {
       const now = performance.now() - start; if (tries && (now > ms || (done > 9 && done % 4 === 0 && clear(seen)))) break; tries++; if (tries > 1) stir(w, rng, level > 2 ? 90 : 40);
@@ -249,7 +250,7 @@ export default (kit) => {
         field.forEach((i, k) => { const v = sign * ((got[k] ? aim === null ? 1 : 10 : 0) + (extra?.[k] ? 1 : 0)); sum[i] += v; seen[k].push(v); }); done++; if (aim === null) guess += all && extra?.includes(true) ? 1 : !any ? -1 : 0;
       } catch (e) { if (e !== STOP) throw e; }
     }
-    let at = field[0]; let top = -1e9; for (const i of field) { const v = (done ? sum[i] / done : 0) + best[i][1] * (opening ? 1.6 : done < 8 ? 0.9 : 0.35); if (v > top) { top = v; at = i; } } stats.tries += tries; stats.done += done; stats.calls++; return id(best[at][0]);
+    let at = field[0]; let top = -1e9; for (const i of field) { const v = sum[i] / (done + 3) + best[i][1] * (opening ? 1.6 : done < 8 ? 0.7 : 0.35); if (v > top) { top = v; at = i; } } stats.tries += tries; stats.done += done; stats.calls++; return id(best[at][0]);
   }
   /** Ist die Wahl schon entschieden? Entweder sieht die Rechnung nirgends einen Unterschied, oder eine Karte liegt klar vorn. */
   function clear(seen) {
