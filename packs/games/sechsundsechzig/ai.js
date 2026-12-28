@@ -12,6 +12,9 @@
  * Für Bauernschnapsen, Talonschnapsen und Kreuz-Sechsundsechzig gibt es unten einen eigenen Teil (tisch).
  */
 export default (kit) => {
+  /** Uhr für alle Zeitgrenzen. Mit der Stellschraube fix steht sie still: Dann zählen feste Stückzahlen, und gleiche Lagen ergeben gleiche Züge (Tests, Messungen). */
+  let frozen = false; const clock = () => (frozen ? 0 : performance.now());
+  function freeze(rng, what) { frozen = true; let h = 2166136261; const text = JSON.stringify(what); for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); rng.state = h; }
   const SUITS = 'CHSD'; const RANKS = '9JQKTA'; const EYES = [0, 2, 3, 4, 10, 11]; const GOAL = 66; const SHUT = 24; const DRAW = 25; const WIDE = 26;
   const num = (id) => SUITS.indexOf(id[0]) * 6 + RANKS.indexOf(id[1]);
   const VAL = Array.from({ length: 24 }, (_, c) => EYES[c % 6]); const SUIT = Array.from({ length: 24 }, (_, c) => (c / 6) | 0);
@@ -200,9 +203,9 @@ export default (kit) => {
   function reset(room = SIZE) { if (!kids || seen.length < room) { kids = new Int32Array(room * WIDE); used = 1;  seen = new Int32Array(room); won = new Float64Array(room); could = new Int32Array(room); } kids.fill(0, 0, used * WIDE); seen.fill(0, 0, used); won.fill(0, 0, used); could.fill(0, 0, used); used = 1; }
 
   function search(w, rng, { rounds, ms, exact = 4, room = SIZE, curious = 1.5, closed = 0 }) {
-    reset(room); const g = fresh(w); const path = []; const stop = performance.now() + ms; let n = 0;
+    reset(room); const g = fresh(w); const path = []; const stop = clock() + ms; let n = 0;
     for (; n < rounds; n++) {
-      if ((n & 63) === 63 && performance.now() > stop) break;
+      if ((n & 63) === 63 && clock() > stop) break;
       if (w.read) dealRead(w, rng, g); else deal(w, rng, g); path.length = 0; let node = 0; let grown = false;
       while (!g.done) {
         if (g.pause && !ripe(g)) { play(g, DRAW); continue; }
@@ -240,7 +243,7 @@ export default (kit) => {
     const POW = '789JQKTA'; const WORTH = Array.from({ length: 32 }, (_, c) => [0, 0, 0, 2, 3, 4, 10, 11][c & 7]); const CODE = {}; const CARD = [];
     for (let c = 0; c < 32; c++) { CARD[c] = `${SUITS[c >> 3]}${POW[c & 7]}.0`; CODE[CARD[c]] = c; }
     const GROUP = [0xff, 0xff00, 0xff0000, 0xff000000 | 0]; const OVER = Int32Array.from({ length: 32 }, (_, i) => GROUP[i >> 3] & (i === 31 ? 0 : -1 << (i + 1)));
-    const maskOf = (list) => { let x = 0; for (const c of list) x |= 1 << CODE[c]; return x; }; const top = (x) => 31 - Math.clz32(x); const low = (x) => top(x & -x); const now = () => performance.now();
+    const maskOf = (list) => { let x = 0; for (const c of list) x |= 1 << CODE[c]; return x; }; const top = (x) => 31 - Math.clz32(x); const low = (x) => top(x & -x); const now = () => clock();
 
     /* ---------------------------------------------------------- Laufende Welt */
     const PLAIN = 0; const THREE = 1; const ALL = 2; const NONE = 3; const KIND = { schnapser: THREE, kontraschnapser: THREE, land: ALL, bauernschnapser: ALL, kontrabauer: ALL, bettler: NONE };
@@ -454,8 +457,8 @@ export default (kit) => {
       if (has('tauschen') && (level > 1 || rng() < 0.7)) return 'tauschen';
       if (state.phase === 'vorher' && (level === 1 || !ripe({ ...world(state, seat), turn: seat }))) return 'nachziehen';
       const plays = legal.filter((a) => a.card); if (plays.length === 1 && !has('zu')) return plays[0].id;
-      const P = level > 3 ? { ...PRO, ms: at.ms ?? 400, ...at.options?.probe?.[level] } : null;
-      const w = world(state, seat); const past = P?.read ? story(state, w, at.seat) : null; const idOf = (c) => (c === SHUT ? 'zu' : `play:${SUITS[(c / 6) | 0]}${RANKS[c % 6]}.0`);
+      const P = level > 3 ? { ...PRO, ms: at.ms ?? 400, ...at.options?.probe?.[level] } : null; frozen = false; if (P?.fix) { P.rounds = P.fix; freeze(rng, [seat, legal.map((a) => a.id), state.hands[seat], state.trick, state.eyes, state.last]); }
+      const w = world(state, seat); if (frozen) w.hidden.sort((a, b) => a - b); const past = P?.read ? story(state, w, at.seat) : null; const idOf = (c) => (c === SHUT ? 'zu' : `play:${SUITS[(c / 6) | 0]}${RANKS[c % 6]}.0`);
       if (level === 1) {
         const g = fresh(w); deal(w, rng, g); if (rng() < 0.2) return rng.pick(plays).id;
         const id = idOf(habit(g, rng)); return has(id) ? id : plays[0].id;

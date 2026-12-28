@@ -19,6 +19,9 @@
  * Alles Wissen stammt aus sample(). Dort ist Verborgenes neu gemischt.
  */
 export default (kit) => {
+  /** Uhr für alle Zeitgrenzen. Mit der Stellschraube fix steht sie still: Dann zählen feste Stückzahlen, und gleiche Lagen ergeben gleiche Züge (Tests, Messungen). */
+  let frozen = false; const clock = () => (frozen ? 0 : performance.now());
+  function freeze(rng, what) { frozen = true; let h = 2166136261; const text = JSON.stringify(what); for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); rng.state = h; }
   /* ---------------------------------------------------------------- */
   /* Karten als Bits                                                    */
   /* ---------------------------------------------------------------- */
@@ -772,7 +775,7 @@ export default (kit) => {
   const pool = Array.from({ length: MOST }, slotOf);
   const laufendeOf = new Uint8Array(MOST);
   const heavy = new Float64Array(MOST);
-  const now = () => performance.now();
+  const now = clock;
   /** Zieht mögliche Verteilungen und behält sie danach, wie gut sie zum Verlauf passen. Rückgabe: Nummern in pool. */
   function imagine(sample, me, tries, keep, rng, until) {
     const fits = [];
@@ -946,7 +949,7 @@ export default (kit) => {
     }
     plant(); let rounds = 0;
     for (;; rounds++) {
-      if ((rounds & 15) === 15 && now() > until) break; const w = worlds[rounds % worlds.length]; load(pool[w]); laufende = laufendeOf[w]; assignRules();
+      if (P.fix ? rounds >= P.fix : (rounds & 15) === 15 && now() > until) break; const w = worlds[rounds % worlds.length]; load(pool[w]); laufende = laufendeOf[w]; assignRules();
       let node = 0; let depth = 0; let fresh = false; let first = -1;
       while (!over && !fresh) {
         const p = (leader + tn) % N; const k = weighAll(p); let pick_ = 0;
@@ -971,7 +974,7 @@ export default (kit) => {
     globalThis.PROBE?.(all.length, rounds);
     return all.filter((o) => o.w > 0).sort((a, b) => b.w - a.w || b.hint - a.hint);
   }
-  const PRO = { tree: true, c: 1, heat: 5, fresh: 0.2, habit: 1 };
+  const PRO = { tree: true, c: 1, heat: 5, fresh: 0.2, habit: 1, race: true };
 
   /* ---------------------------------------------------------------- */
   /* Ansagen                                                            */
@@ -1050,21 +1053,22 @@ export default (kit) => {
   function bestGame(state, sample, me, skill, rng) {
     const { list, least } = games(state, me);
     prepare(state, me);
-    const deals = [];
+    const deals = []; const race = skill.race; const until = race ? now() + skill.ms * 0.35 : Infinity;
     startDeal(state);
-    for (let k = 0; k < skill.deals; k++) {
+    for (let k = 0; k < (race ? (skill.fix ? 400 : 1500) : skill.deals); k++) {
       if (k % 40 === 39) startDeal(sample());
       shuffleDeal(k % 40 ? 12 : 40, rng);
-      deals.push(Int32Array.from(cur));
+      deals.push(Int32Array.from(cur)); if (k > 100 && (k & 31) === 0 && now() > until) break;
     }
     let open_ = list;
     // Viele Spielarten: erst grob schätzen, dann nur die besten genauer
-    if (list.length > 9 && deals.length > 60) { const some = deals.slice(0, 40); const first = list.map((id) => forecast(some, me, id, state)); open_ = first.sort((a, b) => b.mean - a.mean).slice(0, 5).map((f) => f.id); }
-    const rated = [];
+    if (race ? list.length > 3 : list.length > 9 && deals.length > 60) { const some = deals.slice(0, race ? 80 : 40); const first = list.map((id) => forecast(some, me, id, state)); open_ = first.sort((a, b) => b.mean - a.mean).slice(0, race ? 3 : 5).map((f) => f.id); }
+    const rated = []; const end = race ? now() + skill.ms * 0.55 : Infinity;
     for (const id of open_) {
-      const f = forecast(deals, me, id, state);
+      const all = race && rated.length ? deals.slice(0, Math.max(100, Math.floor(deals.length * Math.min(1, Math.max(0.1, (end - now()) / (skill.ms * 0.55)))))) : deals;
+      const f = forecast(all, me, id, state);
       if (state.muss !== null || height(id) >= least) rated.push(f);
-      if (state.muss === null && !id.startsWith('ruf') && !id.endsWith('bettel') && f.all > 0.8 && height(`${id}+`) >= least) rated.push(forecast(deals, me, `${id}+`, state));
+      if (state.muss === null && !id.startsWith('ruf') && !id.endsWith('bettel') && f.all > 0.8 && height(`${id}+`) >= least) rated.push(forecast(all, me, `${id}+`, state));
     }
     return rated.sort((a, b) => b.mean - a.mean);
   }
@@ -1247,6 +1251,7 @@ export default (kit) => {
     top: 4,
     choose({ view, legal, seat: me, level: asked, rng, sample, ms = 400, options: rules }) {
       const level = Math.min(3, asked); const pro = asked > 3 ? { ...PRO, ...rules?.probe?.[asked] } : null; const skill = pro ? { ...SKILL[3], ms, ...pro } : SKILL[level] || SKILL[2]; firm = skill.firm || 1;
+      frozen = false; if (pro?.fix) { const one = sample(); freeze(rng, [me, legal.map((a) => a.id), one.hands[me], one.log, one.bids, one.stoss]); }
       const until = now() + skill.ms;
       const can = (id) => legal.some((a) => a.id === id);
 

@@ -19,6 +19,9 @@
  * andere in einer Stichprobe ist ausgewürfelt.
  */
 export default (kit) => {
+  /** Uhr für alle Zeitgrenzen. Mit der Stellschraube fix steht sie still: Dann zählen feste Stückzahlen, und gleiche Lagen ergeben gleiche Züge (Tests, Messungen). */
+  let frozen = false; const clock = () => (frozen ? 0 : performance.now());
+  function freeze(rng, what) { frozen = true; let h = 2166136261; const text = JSON.stringify(what); for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); rng.state = h; }
   const SUITS = ['C', 'S', 'H', 'D'];
   const BASE = { C: 12, S: 11, H: 10, D: 9, G: 24 };
   // Die Hausregeln des Tisches, an dem gerade gedacht wird. choose() setzt sie vor jedem Zug, BASE.G gleich mit.
@@ -98,7 +101,7 @@ export default (kit) => {
   }
   const maskOf = (list) => { let m = 0; for (const c of list) m |= 1 << bit[c[0] + c[1]]; return m; };
 
-  const tick = () => { if ((++nodes & 1023) === 0 && Date.now() > deadline) throw STOP; };
+  const tick = () => { if ((++nodes & 1023) === 0 && clock() > deadline) throw STOP; };
 
   function slotOf(p, h0, h1, h2) {
     let h = Math.imul(h0, 0x9e3779b1) ^ Math.imul(h1, 0x85ebca77) ^ Math.imul(h2, 0xc2b2ae3d);
@@ -515,11 +518,11 @@ export default (kit) => {
     return remember(`scout|${tries}|${first}|${ten.join()}`, () => {
       const rest = kit.shuffle(DECK.filter((c) => !ten.includes(c)), rng);
       const out = [];
-      const until = Date.now() + 250; // Notbremse für langsame Geräte
+      const until = clock() + 250; // Notbremse für langsame Geräte
       // Paare gleichmäßig streuen, damit jede Karte etwa gleich oft vorkommt
       for (let gap = 1; gap < rest.length && out.length < tries; gap++) {
         for (let i = 0; i < rest.length && out.length < tries; i++) {
-          if (out.length >= 12 && Date.now() > until) return out;
+          if (out.length >= 12 && clock() > until) return out;
           const twelve = ten.concat(rest[i], rest[(i + gap) % rest.length]);
           const list = [];
           for (const game of GAMES) { const x = bestDiscard(twelve, game, first); if (x) list.push(x); }
@@ -734,7 +737,7 @@ export default (kit) => {
     const trick = s0.trick.map((x) => ({ p: x.seat, b: bit[x.card[0] + x.card[1]] }));
     const bits = cards.map((c) => bit[c[0] + c[1]]);
     const made = cards.map(() => 0);
-    deadline = Date.now() + 110;
+    deadline = clock() + 110;
     let n = 0;
     try {
       for (; n < 40; n++) {
@@ -743,7 +746,7 @@ export default (kit) => {
         const rest = eyesOf(s.hands.flat()) + eyesOf(s.trick.map((x) => x.card)) + ((RULES.skatTo || 'letzter') === 'letzter' ? eyesOf(s.skat) : 0);
         const row = bits.map((b) => (valueOf(seat, b, trick, rest, rest - 1, rest, left) >= rest ? 1 : 0));
         row.forEach((v, i) => { made[i] += v; });
-        if (Date.now() > deadline) { n++; break; }
+        if (clock() > deadline) { n++; break; }
       }
     } catch (e) { if (e !== STOP) throw e; }
     if (n < 4) return cards;
@@ -772,7 +775,7 @@ export default (kit) => {
     const sums = new Float64Array(cards.length);
     const bits = cards.map((c) => bit[c[0] + c[1]]);
     const row = new Float64Array(cards.length);
-    deadline = Date.now() + Math.max(40, set.time - spent);   // Was das Schenken gekostet hat, geht hier ab
+    deadline = clock() + Math.max(40, set.time - spent);   // Was das Schenken gekostet hat, geht hier ab
     let done = 0;
     try {
       for (let n = 0; n < set.samples; n++) {
@@ -805,7 +808,7 @@ export default (kit) => {
         }
         for (let i = 0; i < cards.length; i++) sums[i] += row[i];
         done++;
-        if (Date.now() > deadline) break;
+        if (clock() > deadline) break;
       }
     } catch (e) { if (e !== STOP) throw e; }
     if (!done) return simpleCard(s0, seat, cards);
@@ -980,7 +983,7 @@ export default (kit) => {
     const { game, declarer: d } = s0; const nul = game === 'N'; const past = s0.played.map(maskOf); const found = new Map(); let high = -1e9;
     const known = [0, 1, 2].map((p) => p === seat); const plain = game === 'R' || d === null;
     for (let i = 0; i < count; i++) {
-      if ((i & 15) === 15 && performance.now() > until) break;
+      if ((i & 15) === 15 && clock() > until) break;
       const s = sample(); if (!plain && seat !== d && !s.hand && !s.ann.ouvert) relay(s, d, game, rng);
       const h = [maskOf(s.hands[0]), maskOf(s.hands[1]), maskOf(s.hands[2])]; const key = `${h[0]},${h[1]},${h[2]}`; const old = found.get(key); if (old) { old.n++; continue; }
       let w = 0;
@@ -1072,11 +1075,11 @@ export default (kit) => {
   const PRO = { look: 1, courage: -24, alone: 0, tries: 90, shy: 0.16, foe: 0.25, plans: 9, prior: 8, bids: true };
   let P = PRO;
   function proCard({ seat, cards: all, sample, rng, ms }) {
-    const from = performance.now(); const until = from + ms; const s0 = sample(); const cards = spitzeCards(s0, seat, all); if (cards.length === 1) return cards[0];
+    const from = clock(); const until = from + ms; const s0 = sample(); const cards = spitzeCards(s0, seat, all); if (cards.length === 1) return cards[0];
     const { game, declarer: d } = s0; const nul = game === 'N'; const left = s0.hands[seat].length; prepare(game, d, false, left <= 6);
     const known = !!s0.swap && seat !== d; const bits = cards.map((c) => bit[c[0] + c[1]]); const trick = s0.trick.map((x) => ({ p: x.seat, b: bit[x.card[0] + x.card[1]] }));
-    const tries = known ? 1 : left >= 9 ? 240 : left >= 7 ? 500 : 900; let worlds;
-    if (P.plain) { worlds = []; for (let i = 0; i < 160; i++) { const s = likely(sample, seat, rng, 5); worlds.push({ h: s.hands.map(maskOf), s, w: 1 }); if (performance.now() > from + ms * 0.3) break; } } else worlds = imagine(sample, seat, s0, storyOf(s0), tries, rng, from + ms * 0.35);
+    const tries = known ? 1 : Math.ceil((left >= 9 ? 240 : left >= 7 ? 500 : 900) * (P.fix || 1)); let worlds;
+    if (P.plain) { worlds = []; for (let i = 0; i < 160; i++) { const s = likely(sample, seat, rng, 5); worlds.push({ h: s.hands.map(maskOf), s, w: 1 }); if (clock() > from + ms * 0.3) break; } } else worlds = imagine(sample, seat, s0, storyOf(s0), tries, rng, from + ms * 0.35);
     const lots = worlds.map((x) => {
       const { s } = x; const rest = eyesOf(s.hands[0]) + eyesOf(s.hands[1]) + eyesOf(s.hands[2]) + eyesOf(s.trick.map((y) => y.card)); let target = 0;
       if (!nul) {
@@ -1086,14 +1089,14 @@ export default (kit) => {
       }
       return stage(x.h, trick, seat, 0, rest, left, target, x.w, '');
     });
-    slack = 12; deadline = Date.now() + Math.max(20, until - performance.now()); const n = cards.length; const total = new Float64Array(n); let weight = 0; const look = left <= 8 ? P.look : 0;
+    slack = 12; deadline = clock() + Math.max(20, until - clock()); const n = cards.length; const total = new Float64Array(n); let weight = 0; const look = left <= 8 ? P.look : 0;
     // In Portionen: Jede ist eine gewichtete Auswahl, damit jederzeit Schluss sein darf.
     const part = left >= 9 ? 8 : left >= 7 ? 40 : 120; const parts = Math.max(1, Math.ceil(lots.length / part)); let live = bits.map((_, i) => i); let done = 0; const rows = [];
     try {
       for (let k = 0; k < parts; k++) {
         const some = lots.filter((_, i) => i % parts === k); if (!some.length) break; const row = new Float64Array(live.length); blind(some, seat, live.map((i) => bits[i]), look, nul, d, row);
         let w = 0; for (const x of some) w += x.w; live.forEach((i, j) => { total[i] += row[j]; }); weight += w; done++; rows.push([w, live.slice(), row]);
-        if (performance.now() > until) break;
+        if (clock() > until) break;
         if (done >= 3 && live.length > 1) {
           const lead = live.reduce((a, b) => (total[b] > total[a] ? b : a));
           live = live.filter((i) => { if (i === lead) return true; let m = 0; const ds = rows.filter((r) => r[1].includes(i)).map((r) => (r[2][r[1].indexOf(lead)] - r[2][r[1].indexOf(i)]) / r[0]); for (const x of ds) m += x; m /= ds.length; let v = 0; for (const x of ds) v += (x - m) ** 2; return m < 0.02 || m < 2.5 * Math.sqrt(v / (ds.length - 1) / ds.length); });
@@ -1102,7 +1105,7 @@ export default (kit) => {
       }
     } catch (e) { if (e !== STOP) throw e; }
     if (!done) return playCard({ seat, cards, sample, rng, level: 3, spent: 300 });
-    globalThis.PROBE?.(left, seat === d, done * part, performance.now() - from);
+    globalThis.PROBE?.(left, seat === d, done * part, clock() - from);
     const mine = seat === d;
     if (trick.length === 2 && !nul) for (let i = 0; i < n; i++) { let { p, b } = trick[0]; for (const x of [trick[1], { p: seat, b: bits[i] }]) if (GR[x.b] === GR[b] ? x.b > b : GR[x.b] === 0) { p = x.p; b = x.b; } total[i] += weight * SURE * EY[bits[i]] * (mine === (p === d) ? 1 : -1); }
     if (s0.ann.spitze && !mine) for (let i = 0; i < n; i++) if (GR[bits[i]] === 0) total[i] -= weight * 0.06;
@@ -1134,7 +1137,7 @@ export default (kit) => {
   function planWell(s, seat, rng, ms) {
     const twelve = s.hands[seat].concat(s.skat).sort();
     return remember(`profi|${s.bid.value}|${twelve.join()}`, () => {
-      const first = isFirst(s, seat); const x = mood(s, seat); const lead = (s.dealer + 1) % 3; const [a, b] = [(seat + 1) % 3, (seat + 2) % 3]; const until = Date.now() + ms;
+      const first = isFirst(s, seat); const x = mood(s, seat); const lead = (s.dealer + 1) % 3; const [a, b] = [(seat + 1) % 3, (seat + 2) % 3]; const until = clock() + ms;
       let list = plans(twelve, s.bid.value, first, s.seeger, P.plans).map((o) => ({ ...o, p: nudge(o.p, x), wins: 0, n: 0, open: o.game === 'N' && o.value >= NV[2] })); const byGame = () => list.sort((o, q) => (o.game < q.game ? -1 : o.game > q.game ? 1 : 0));
       const rate = (o) => {
         // Mit offenen Karten gewinnt der Alleinspieler seltener als am Tisch, je Spielart verschieden (CAL)
@@ -1142,13 +1145,13 @@ export default (kit) => {
         o.real = (before * w + (o.lost || o.open ? raw : real) * o.n) / (w + o.n); o.ev = expected(o.real, o.value, s.seeger, o.game); return o;
       };
       let n = 0; byGame();
-      outer: for (; n < 400; n++) {
+      outer: for (; n < (P.fix ? 16 : 400); n++) {
         const [ha, hb] = dealLikely(s, seat, twelve, [], rng).map((h) => h);
         for (const o of list) {
           prepare(o.game, seat); H[seat] = maskOf(twelve.filter((c) => !o.laid.includes(c))); H[a] = maskOf(ha); H[b] = maskOf(hb); const laid = eyesOf(o.laid); const goal = (o.lost ? 90 : 61) - laid; deadline = until;
           try { if (o.game === 'N' ? !nullLead(lead, 10, 0) : leadCard(lead, 120 - laid, goal - 1, goal, 10, 0) >= goal) o.wins++; } catch (e) { if (e !== STOP) throw e; break outer; } o.n++;
         }
-        if (Date.now() > until) break;
+        if (clock() > until) break;
         if (n === 3 || n === 7 || n === 15 || n === 31) { list.forEach(rate); list.sort((o, q) => q.ev - o.ev); list = list.slice(0, Math.max(n < 8 ? 4 : 2, Math.ceil(list.length / 2))).filter((o) => o.ev > list[0].ev - 45); if (list.length < 2) break; byGame(); }
       }
       list.forEach(rate); globalThis.PROBE?.('plan', n); let top_ = list.reduce((o, q) => (q.ev > o.ev ? q : o));
@@ -1217,7 +1220,7 @@ export default (kit) => {
     const lead = (s.dealer + 1) % 3;
     const [a, b] = [(seat + 1) % 3, (seat + 2) % 3];
     const wins = list.map(() => 0);
-    const until = Date.now() + time;
+    const until = clock() + time;
     const open = list.map((x) => x.game === 'N' && x.value >= NV[2]);
     let n = 0;
     outer: for (; n < 60; n++) {
@@ -1234,7 +1237,7 @@ export default (kit) => {
         try { row.push(x.game === 'N' ? (nullLead(lead, 10, 0) ? 0 : 1) : leadCard(lead, 120 - laid, goal - 1, goal, 10, 0) >= goal ? 1 : 0); } catch (e) { if (e !== STOP) throw e; break outer; }
       }
       row.forEach((v, i) => { wins[i] += v; });
-      if (Date.now() > until) { n++; break; }
+      if (clock() > until) { n++; break; }
     }
     let best = list[0];
     let bestEv = -1e9;
@@ -1271,12 +1274,12 @@ export default (kit) => {
       if (hand.revolution) return hand.ev < skat ? null : { game: 'N', ouvert: true, revolution: true };
       // Nachrechnen: Wie oft reicht es, wie oft sogar bis Schneider?
       const lead = (s.dealer + 1) % 3;
-      const until = Date.now() + (level === 3 ? 300 : 100);
+      const until = clock() + (level === 3 ? 300 : 100);
       let n = 0; let won = 0; let schneider = 0;
       prepare(hand.game, seat);
       deadline = until;
       try {
-        for (; n < 50; n++) {
+        for (; n < (frozen ? 14 : 50); n++) {
           const [x, y, sk] = dealTwo(ten, [], rng);
           H[seat] = maskOf(ten); H[(seat + 1) % 3] = maskOf(x); H[(seat + 2) % 3] = maskOf(y);
           const laid = eyesOf(sk);
@@ -1307,7 +1310,7 @@ export default (kit) => {
       const lead = (s.dealer + 1) % 3;
       let n = 0; let won = 0; let schneider = 0;
       prepare('G', seat);
-      deadline = Date.now() + (level === 3 ? 260 : 100);
+      deadline = clock() + (level === 3 ? 260 : 100);
       try {
         for (; n < 50; n++) {
           const [x, y, sk] = dealTwo(ten, [], rng);
@@ -1368,7 +1371,7 @@ export default (kit) => {
     const lead = (s.dealer + 1) % 3;
     let n = 0; let made = 0;
     prepare(game, seat);
-    deadline = Date.now() + 160;
+    deadline = clock() + 160;
     try {
       for (; n < 40; n++) {
         const [x, y, z] = dealTwo(ten, s.hand ? [] : s.skat, rng);
@@ -1439,14 +1442,14 @@ export default (kit) => {
    * Schieben sieht in Probepartien etwas besser aus, als es gegen gute Spieler ist.
    */
   function pushChoice({ sample, seat, rng, level, game }, ids, start, handicap = 0) {
-    const until = Date.now() + (level === 3 ? 240 : 80);
+    const until = clock() + (level === 3 ? 240 : 80);
     const sums = ids.map(() => 0);
     let n = 0;
     for (; n < (level === 3 ? 120 : 14); n++) {
       const seed = rng.int(1e9);
       const s = sample();
       ids.forEach((id, i) => { const copy = kit.clone(s); start(copy, id); sums[i] += ramschTrial(game, copy, seat, kit.makeRng(seed)); });
-      if (Date.now() > until) break;
+      if (clock() > until) break;
     }
     sums[1] -= handicap * (n + 1);
     return ids[sums.indexOf(Math.max(...sums))];
@@ -1487,7 +1490,7 @@ export default (kit) => {
       const lead = (s.dealer + 1) % 3;
       const works = (x, y) => { H[d] = maskOf(s.hands[d]); H[a] = maskOf(x); H[b] = maskOf(y); return nullLead(lead, 10, 0); };
       prepare('N', d);
-      deadline = Date.now() + ms;
+      deadline = clock() + ms;
       try {
         if (sure && works(s.hands[a], s.hands[b])) return null;               // passt schon
         const m = nullMasks(s.hands[d]);
@@ -1543,7 +1546,7 @@ export default (kit) => {
     const s0 = sample();
     const { game, declarer: d } = s0;
     prepare(game, d);
-    deadline = Date.now() + ms;
+    deadline = clock() + ms;
     const trick = s0.trick.map((x) => ({ p: x.seat, b: bit[x.card[0] + x.card[1]] }));
     const lead = s0.trick.length ? groupOf(s0.trick[0].card, game) : null;
     let n = 0;
@@ -1596,7 +1599,7 @@ export default (kit) => {
   /** Muss der Alleinspieler schon ohne Tausch einen Stich nehmen? */
   function beaten(s) {
     prepare('N', s.declarer);
-    deadline = Date.now() + 60;
+    deadline = clock() + 60;
     for (let p = 0; p < 3; p++) H[p] = maskOf(s.hands[p]);
     try { return nullLead((s.dealer + 1) % 3, 10, 0); } catch (e) { if (e !== STOP) throw e; return false; }
   }
@@ -1606,7 +1609,7 @@ export default (kit) => {
     const s0 = sample();
     if (s0.ann.revolution && seat !== s0.declarer) return revolutionHolds({ sample, level });
     prepare(s0.game, s0.declarer);
-    deadline = Date.now() + (level === 3 ? 340 : 120);
+    deadline = clock() + (level === 3 ? 340 : 120);
     let n = 0;
     let won = 0;
     try {
@@ -1635,7 +1638,7 @@ export default (kit) => {
   function choose(input) {
     const { legal, seat, rng, sample } = input;
     const level = input.level === 1 || input.level > 2 ? Math.min(3, input.level) : 2; const pro = input.level > 3; if (pro) P = { ...PRO, ms: input.ms ?? 400, ...input.options?.probe?.[input.level] };
-    const s = sample();
+    let s = sample(); frozen = false; if (pro && P.fix) { freeze(rng, [seat, legal.map((a) => a.id), s.hands[seat], s.trick, s.played[seat], s.eyes, s.bid, s.pick]); s = sample(); }
     useRules(s);
     const has = (id) => legal.some((a) => a.id === id);
     const verb = (a) => a.id.split(':')[0];
@@ -1696,12 +1699,12 @@ export default (kit) => {
       }
       default: {
         const cards = legal.filter((a) => a.id.startsWith('play:')).map((a) => a.card);
-        const start = Date.now();
+        const start = clock();
         if (has('kontra') && (level === 1 ? rng() < 0.05 : chanceNow({ ...input, level }, s) < (level === 3 ? 0.42 : 0.33))) return 'kontra';
         if (has('schenken') && wantsToGive({ ...input, level }, s)) return 'schenken';
         if (cards.length === 1) return `play:${cards[0]}`;
         if (pro && s.game !== 'R') return `play:${proCard({ seat, cards, sample, rng, ms: input.ms ?? 400 })}`;
-        if (level > 1) return `play:${playCard({ seat, cards, sample, rng, level, spent: Date.now() - start })}`;
+        if (level > 1) return `play:${playCard({ seat, cards, sample, rng, level, spent: clock() - start })}`;
         const mine = spitzeCards(s, seat, cards);
         if (rng() < 0.18) return `play:${rng.pick(mine)}`;
         return `play:${simpleCard(s, seat, mine)}`;

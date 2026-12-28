@@ -23,6 +23,9 @@
  * Alles Wissen stammt aus sample(). Dort ist Verborgenes neu gemischt.
  */
 export default (kit) => {
+  /** Uhr für alle Zeitgrenzen. Mit der Stellschraube fix steht sie still: Dann zählen feste Stückzahlen, und gleiche Lagen ergeben gleiche Züge (Tests, Messungen). */
+  let frozen = false; const clock = () => (frozen ? 0 : performance.now());
+  function freeze(rng, what) { frozen = true; let h = 2166136261; const text = JSON.stringify(what); for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); rng.state = h; }
   /* ---------------------------------------------------------------- */
   /* Karten als Zahlen                                                  */
   /* ---------------------------------------------------------------- */
@@ -673,7 +676,7 @@ export default (kit) => {
       }
       states.push(i); fits.push(fit);
       if (fit > top) top = fit;
-      if (i >= 20 && Date.now() > until) break;
+      if (i >= 20 && clock() > until) break;
     }
     if (tries <= keep) { heavy.fill(1, 0, states.length); return states; }
     // Ziehen mit Gewicht, gleichmäßig gestaffelt; Mehrfachtreffer werden zu einem höheren Gewicht
@@ -837,7 +840,7 @@ export default (kit) => {
         const lead = list[0].sum / list[0].w;
         list = list.filter((o, k) => k < 3 || lead - o.sum / o.w < 0.5 * cut / (i + 1) * 2);
       }
-      if ((i & 7) === 7 && Date.now() > until) break;
+      if ((i & 7) === 7 && clock() > until) break;
     }
     // Bei fast gleichem Ergebnis entscheidet die Faustregel, nicht der Zufall der Stichprobe
     const score = (o) => o.sum / o.w + BELIEF.prior * o.hint - (risky && o.t === DA ? BELIEF.fox : 0);
@@ -873,7 +876,7 @@ export default (kit) => {
     for (const o of calm) { open_[o.t] = 1; o.bias = BELIEF.prior * (o.hint - high) - (risky && o.t === DA ? BELIEF.fox : 0); }
     plant(); let rounds = 0;
     for (;; rounds++) {
-      if ((rounds & 15) === 15 && now() > until) break; const w = worlds[rounds % worlds.length]; load(pool[w]);
+      if (P.fix ? rounds >= P.fix : (rounds & 15) === 15 && now() > until) break; const w = worlds[rounds % worlds.length]; load(pool[w]);
       let node = 0; let depth = 0; let fresh = false; let first = -1;
       while (nr < size && !fresh && depth < 60 && !(nil && tricksRe)) {
         const p = (leader + tn) & 3; const k = weighAll(p, brain[p]); let pick_ = 0;
@@ -902,7 +905,7 @@ export default (kit) => {
   }
   /** Schreibt das Ende einer gedachten Partie zu der Karte, mit der sie anfing. */
   function note(o, me, re, ko, w) { o.sum += (mine(me, re, ko) + (nil ? 0 : party[me] * (eyesRe - 120) * BELIEF.eye)) * w; o.w += w; o.ends.push([w, eyesRe, eyesKo, tricksRe, tricksKo, bonus, solo, party[me], force]); }
-  const now = () => performance.now();
+  const now = clock;
   const nr_ = (state) => state.log.length;
   const PRO = { tree: true, c: 3, heat: 5, fresh: 0.5, tail: 0, race: true };
 
@@ -985,7 +988,7 @@ export default (kit) => {
     if (pro?.race) {
       // Erst alle Soli grob, dann nur die zwei besten an viel mehr Verteilungen
       const rough = states.slice(0, 60); some = all.map((m) => ({ m, mean: forecast(rough, seat, { type: 'solo', solo: m, seat, lead }).mean })).sort((a, b) => b.mean - a.mean).slice(0, 2).map((x) => x.m);
-      const until = performance.now() + pro.ms * 0.5; while (states.length < 700 && ((states.length & 15) || performance.now() < until)) states.push(sample()); more = states;
+      const until = clock() + pro.ms * 0.5; while (states.length < 700 && ((states.length & 15) || clock() < until)) states.push(sample()); more = states;
     }
     for (const m of some) {
       const f = forecast(more, seat, { type: 'solo', solo: m, seat, lead });
@@ -1071,9 +1074,9 @@ export default (kit) => {
       const own_ = first.hands[seat].map(code).filter((t) => !isFehl(t));
       if (level === 1) return own_.length >= 7 && own_.filter((t) => pow[t] >= 70).length >= 3 ? 'nehmen' : 'ablehnen';
       let sum = 0;
-      const until = Date.now() + skill.ms * 0.8;
+      const until = clock() + skill.ms * 0.8;
       let n = 0;
-      while (n < skill.bid && (n < 12 || Date.now() < until)) {
+      while (n < skill.bid && (n < 12 || clock() < until)) {
         const state = n ? sample() : first;
         const { cards } = state.armut;
         const hand = state.hands[seat].concat(cards);
@@ -1135,7 +1138,8 @@ export default (kit) => {
 
   function choose({ view, legal, seat, level: asked, rng, options: rules, sample, game: rulebook, ms = 400 }) {
     const level = Math.min(3, asked); const pro = asked > 3 ? { ...PRO, ...rules?.probe?.[asked] } : null; const skill = pro ? { ...SKILL[3], ms, tries: 900, keep: 450, ...pro } : SKILL[level] || SKILL[2];
-    const until = Date.now() + skill.ms;
+    frozen = false; if (pro?.fix) { const one = sample(); freeze(rng, [seat, legal.map((a) => a.id), one.hands[seat], one.log, one.said, one.calls]); }
+    const until = clock() + skill.ms;
     const can = (id) => legal.some((a) => a.id === id);
 
     if (view.phase === 'vorbehalt') return bid({ can, legal, seat, level, sample, skill, rules, pro: pro && { ...pro, ms } });
@@ -1167,7 +1171,7 @@ export default (kit) => {
 
     const worlds = imagine(sample, seat, skill.tries, skill.keep, rng, until - skill.ms * 0.6);
     if (asking) return `partner:${swapValues(seat, worlds.slice(0, 200), state.calls).mate}`;
-    const found = pro?.tree && !(size * 4 - nr_(state) <= EXACT) ? tree(seat, worlds, state.calls, performance.now() + Math.max(20, until - Date.now()), pro) : explore(seat, worlds, state.calls, until);
+    const found = pro?.tree && !(size * 4 - nr_(state) <= EXACT) ? tree(seat, worlds, state.calls, clock() + Math.max(20, until - clock()), pro) : explore(seat, worlds, state.calls, until);
     if (can('genscher')) {
       const swap = swapValues(seat, worlds.slice(0, 100), state.calls);
       if (swap.mean > found[0].sum / found[0].w + (level === 3 ? 0.3 : 0.8)) return 'genscher';
