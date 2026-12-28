@@ -139,24 +139,24 @@ export default (kit) => {
   }
 
   /* ---------------------------------------------------------- Baumsuche */
-  const SIZE = 60000; let kids; let seen; let won; let could; let used = 1;
-  function reset() { if (!kids) { kids = new Int32Array(SIZE * WIDE); seen = new Int32Array(SIZE); won = new Float64Array(SIZE); could = new Int32Array(SIZE); } kids.fill(0, 0, used * WIDE); seen.fill(0, 0, used); won.fill(0, 0, used); could.fill(0, 0, used); used = 1; }
+  const SIZE = 60000; const LARGE = 240000; let kids; let seen; let won; let could; let used = 1;
+  function reset(room = SIZE) { if (!kids || seen.length < room) { kids = new Int32Array(room * WIDE); used = 1;  seen = new Int32Array(room); won = new Float64Array(room); could = new Int32Array(room); } kids.fill(0, 0, used * WIDE); seen.fill(0, 0, used); won.fill(0, 0, used); could.fill(0, 0, used); used = 1; }
 
-  function search(w, rng, { rounds, ms, exact = 4 }) {
-    reset(); const g = fresh(w); const path = []; const stop = performance.now() + ms; let n = 0;
+  function search(w, rng, { rounds, ms, exact = 4, room = SIZE, curious = 1.5, closed = 0 }) {
+    reset(room); const g = fresh(w); const path = []; const stop = performance.now() + ms; let n = 0;
     for (; n < rounds; n++) {
       if ((n & 63) === 63 && performance.now() > stop) break;
       deal(w, rng, g); path.length = 0; let node = 0; let grown = false;
       while (!g.done) {
         if (g.pause && !ripe(g)) { play(g, DRAW); continue; }
         swap(g); const legal = g.pause ? 1 << DRAW : moves(g); const shut = mayShut(g);
-        if (g.shut < 0 && !g.stock.length && g.lead < 0 && count(g.hand[0]) <= exact) { g.value = solve(g, -9, 9); g.done = true; break; }
-        if (grown || used >= SIZE - 2) { play(g, habit(g, rng)); continue; }
+        if (g.lead < 0 && (g.shut < 0 ? !g.stock.length && count(g.hand[0]) <= exact : closed && count(g.hand[0]) <= closed)) { g.value = solve(g, -9, 9); g.done = true; break; }
+        if (grown || used >= room - 2) { play(g, habit(g, rng)); continue; }
         // Auswahl: unbekannte Züge zuerst, sonst der beste Mix aus Ergebnis und Neugier
         let best = -1; let score = -1e9; let kid = 0; const sign = g.turn === 0 ? 1 : -1;
         for (let x = legal | (shut ? 1 << SHUT : 0); x; x &= x - 1) {
           const c = lowest(x); const k = kids[node * WIDE + c]; let v;
-          if (!k) v = 50 + rng() - (c === SHUT ? 5 : 0); else { could[k] += 1; v = sign * won[k] / seen[k] + 1.5 * Math.sqrt(Math.log(could[k] + 1) / seen[k]); }
+          if (!k) v = 50 + rng() - (c === SHUT ? 5 : 0); else { could[k] += 1; v = sign * won[k] / seen[k] + curious * Math.sqrt(Math.log(could[k] + 1) / seen[k]); }
           if (v > score) { score = v; best = c; kid = k; }
         }
         if (!kid) { kid = used++; kids[node * WIDE + best] = kid; could[kid] = 1; grown = true; }
@@ -164,6 +164,7 @@ export default (kit) => {
       }
       for (const k of path) { seen[k] += 1; won[k] += g.value; }
     }
+    globalThis.PROBE?.(w.stock.length + w.hidden.length, n);
     return n;
   }
 
@@ -381,10 +382,12 @@ export default (kit) => {
     return { choose };
   })();
 
+  const PRO = { 4: (ms) => ({ rounds: 1e6, ms, room: LARGE }), 5: (ms) => ({ rounds: 1e6, ms, room: LARGE, closed: 4 }), 6: (ms) => ({ rounds: 1e6, ms, room: LARGE, curious: 0.8 }), 7: (ms) => ({ rounds: 9000, ms: 260 }) };
   return {
+    top: 4,
     choose(at) {
       const { level = 2, rng, legal, sample, game } = at; const has = (id) => legal.some((a) => a.id === id); const state = sample();
-      if (state.art && state.art !== 'klassisch') return tisch.choose(at, state);
+      if (state.art && state.art !== 'klassisch') return tisch.choose({ ...at, level: Math.min(3, level) }, state);
       if (state.phase === 'nachtausch') return level > 1 || rng() < 0.8 ? 'tauschen' : 'weiter';
       const seat = state.who ? state.who.indexOf(at.seat) : at.seat;
       if (has('melden') && game.points(state, at.seat) >= GOAL) return 'melden';
@@ -404,7 +407,7 @@ export default (kit) => {
         for (const a of plays) { const n = copy(g); play(n, num(a.card)); const v = (seat === 0 ? 1 : -1) * solve(n, -9, 9) - VAL[num(a.card)] * 0.001; if (v > top) { top = v; best = a.id; } }
         return best;
       }
-      search(w, rng, level === 2 ? { rounds: 130, ms: 110 } : { rounds: 9000, ms: 260 });
+      search(w, rng, level === 2 ? { rounds: 130, ms: 110 } : level === 3 ? { rounds: 9000, ms: 260 } : PRO[level](at.ms ?? 400));
       let best = null; let most = -1;
       for (const a of legal) { const c = a.id === 'zu' ? SHUT : a.id === 'nachziehen' ? DRAW : a.card ? num(a.card) : -1; if (c < 0) continue; const k = kids[c]; if (k && seen[k] > most) { most = seen[k]; best = a.id; } }
       return best || (plays[0] || legal[0]).id;
