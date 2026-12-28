@@ -16,11 +16,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadPacks } from './packs.js';
+import { actAsOwner } from './rechte.js';
 import { SqliteStore } from './store.js';
 import { checkPlans, edition, nextDates, placeTime } from './turnierplan.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const dataDir = path.resolve(process.env.KK_DATA || path.join(HERE, 'data'));
+actAsOwner(dataDir);
 const plansFile = path.resolve(process.env.KK_TURNIERE || path.join(dataDir, 'turniere.json'));
 const [command, id, ...rest] = process.argv.slice(2);
 const STATES = { planned: 'geplant', open: 'Anmeldung offen', closed: 'Anmeldung zu', checkin: 'Einlass', running: 'läuft', done: 'beendet', cancelled: 'abgesagt' };

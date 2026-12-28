@@ -16,9 +16,11 @@
 import { copyFileSync, existsSync, renameSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { actAsOwner } from './rechte.js';
 import { SqliteStore } from './store.js';
 
 const dataDir = path.resolve(process.env.KK_DATA || path.join(path.dirname(fileURLToPath(import.meta.url)), 'data'));
+actAsOwner(dataDir);
 const file = path.join(dataDir, 'kartenkammer.db');
 const [command, arg] = process.argv.slice(2);
 const when = (ms) => new Date(ms).toISOString().slice(0, 16).replace('T', ' ');

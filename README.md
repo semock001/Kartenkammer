@@ -14,7 +14,13 @@ Ohne Installation, gegen Computergegner: **https://semock001.github.io/Kartenkam
 
 **Am selben Ort, ohne Internet:** Eine Android-App (Testversion) verbindet Handys über Bluetooth zu einem Tisch. **[APK herunterladen](https://github.com/semock001/Kartenkammer/releases/tag/android-test)**, mehr dazu: [android/README.md](android/README.md).
 
-Mit eigenem Server, auch für Online-Partien:
+Mit eigenem Server, auch für Online-Partien, am einfachsten mit Docker:
+
+```
+docker run -d --name kartenkammer --restart unless-stopped -p 8787:8787 -v kartenkammer:/data ghcr.io/semock001/kartenkammer
+```
+
+Für Proxmox, Compose, HTTPS und Turniere: [docs/SERVER.md](docs/SERVER.md). Ohne Docker:
 
 ```
 git clone https://github.com/semock001/Kartenkammer

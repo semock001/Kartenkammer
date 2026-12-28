@@ -5,7 +5,8 @@ Ein einziges Programm liefert die App aus **und** führt die Online-Tische: Lobb
 | Was du willst | Weg | Aufwand |
 |---|---|---|
 | Ausprobieren, im Heimnetz spielen | [1. Direkt mit Node](#1-direkt-mit-node) | 5 Minuten |
-| Dauerbetrieb auf NAS, Mini-PC oder Mietserver | [2. Docker Compose](#2-docker-compose) | 10 Minuten |
+| Dauerbetrieb auf NAS, Mini-PC oder Mietserver | [2. Docker](#2-docker) | 5 Minuten |
+| Dauerbetrieb auf Proxmox | [2. Docker, Abschnitt Proxmox](#proxmox) | 5 bis 15 Minuten |
 | Freunde von überall | zusätzlich [3. Aus dem Internet](#3-aus-dem-internet) | 30 bis 60 Minuten |
 | App auf GitHub Pages, Tische auf deinem Server | zusätzlich [4. GitHub Pages](#4-app-auf-github-pages-tische-auf-deinem-server) | 10 Minuten |
 | Turniere zu festen Zeiten | zusätzlich [6. Turniere](#6-turniere) | 10 Minuten |
@@ -56,20 +57,31 @@ Alles läuft über Umgebungsvariablen. Keine davon ist Pflicht.
 
 ---
 
-## 2. Docker Compose
+## 2. Docker
 
-Du brauchst Docker mit Compose. Im Projektordner:
+Der Server ist fertig verpackt, für PC und ARM (Raspberry Pi ab 64 Bit): `ghcr.io/semock001/kartenkammer`. Ein Befehl genügt:
 
 ```
+docker run -d --name kartenkammer --restart unless-stopped -p 8787:8787 -v kartenkammer:/data ghcr.io/semock001/kartenkammer
+```
+
+Danach `http://<dein-rechner>:8787` öffnen. Nach einem Neustart des Rechners läuft er von selbst wieder an. Alles, was bleiben soll, liegt im Ordner `/data`.
+
+### Mit Docker Compose
+
+Bequemer, wenn du etwas einstellen oder den Server ins Internet stellen willst. Du brauchst nur eine Datei, nicht das ganze Projekt:
+
+```
+mkdir kartenkammer && cd kartenkammer
+curl -O https://raw.githubusercontent.com/semock001/Kartenkammer/main/docker-compose.yml
 docker compose up -d
 ```
-
-Das baut das Image, startet den Server und lässt ihn nach einem Neustart des Rechners von selbst wieder anlaufen. Adresse: `http://<dein-rechner>:8787`.
 
 | Befehl | Wirkung |
 |---|---|
 | `docker compose ps` | läuft er? `healthy` heißt gesund |
 | `docker compose logs -f` | Meldungen mitlesen, Ende mit `Strg+C` |
+| `docker compose pull && docker compose up -d` | neue Fassung holen |
 | `docker compose down` | anhalten, die Daten bleiben |
 | `docker compose down -v` | anhalten und **alle Daten löschen** |
 
@@ -83,6 +95,48 @@ KK_PORT=8787
 Nach einer Änderung noch einmal `docker compose up -d`.
 
 **Eigene Pakete:** Ordner `pakete/` neben `docker-compose.yml` anlegen, Paketordner hineinlegen, `KK_PACKS=/pakete` in die `.env` schreiben, `docker compose up -d` und danach bei jeder Änderung `docker compose restart`.
+
+**Selbst bauen:** Projekt mit `git clone` holen, in `docker-compose.yml` das `#` vor `build: .` entfernen, `docker compose up -d --build`.
+
+### Proxmox
+
+Zwei Wege. Beide brauchen nur 1 Kern und 512 MB, für viele Tische mit starken KI-Gegnern lieber 2 Kerne.
+
+| | A: Image direkt | B: Docker in einer kleinen VM |
+|---|---|---|
+| Proxmox | ab 9.1 | jede |
+| Aufwand | am kleinsten, kein Docker nötig | eine VM mehr |
+| Reife | Proxmox nennt das noch eine Vorschau (Stand Ende 2026) | bewährt, so empfiehlt es Proxmox für Docker |
+| HTTPS für draußen | eigener Container oder vorhandener Proxy | mit dabei (Abschnitt 3) |
+
+**A: Image direkt**
+
+1. Links einen Speicher wählen, der Vorlagen aufnimmt (meist `local`), dann **CT Templates** → **Pull from OCI Registry**. Als Adresse `ghcr.io/semock001/kartenkammer` eintragen, Fassung `latest`, herunterladen.
+2. **Create CT**: Name `kartenkammer`, unprivilegiert lassen, als Vorlage das geladene Image.
+3. Bei **Disks** neben der Hauptplatte (2 GB) mit **Add** einen zweiten Platz anlegen: Pfad `/data`, 1 GB, Haken bei **Backup**. Dort liegt die Datenbank. Ohne ihn ist beim nächsten Update alles weg.
+4. 1 bis 2 Kerne, 512 MB Speicher, Netzwerk wie bei deinen anderen Containern (DHCP oder feste Adresse).
+5. Starten und `http://<adresse-des-containers>:8787` öffnen. In den Optionen „Start at boot“ einschalten.
+
+Dasselbe auf der Kommandozeile (Nummer, Speicher und Knoten anpassen):
+
+```
+pvesh create /nodes/$(hostname)/storage/local/oci-registry-pull --reference ghcr.io/semock001/kartenkammer:latest
+pct create 120 local:vztmpl/kartenkammer_latest.tar --hostname kartenkammer --unprivileged 1 --cores 2 --memory 512 \
+  --rootfs local-lvm:2 --mp0 local-lvm:1,mp=/data,backup=1 --net0 name=eth0,bridge=vmbr0,ip=dhcp --onboot 1
+pct start 120
+```
+
+Einstellungen wie `KK_NAME` stehen im Container unter **Options → Environment**. Turniere einrichten: `pct exec 120 -- cp /data/turniere.beispiel.json /data/turniere.json`, zum Bearbeiten mit `pct pull 120 /data/turniere.json turniere.json` holen und mit `pct push 120 turniere.json /data/turniere.json` zurücklegen (Abschnitt 6).
+
+Neue Fassung: Image noch einmal laden, einen neuen Container daraus anlegen und die Platte mit `/data` vom alten auf den neuen umhängen (beim alten Container **Resources → Mount Point → Volume Action → Reassign Owner**). Vorher sichern.
+
+**B: Docker in einer kleinen VM**
+
+1. VM mit Debian anlegen: 1 bis 2 Kerne, 1 GB Speicher, 10 GB Platte, bei der Installation nur „SSH-Server“ und „Standard-Systemwerkzeuge“.
+2. Darin Docker einrichten: `curl -fsSL https://get.docker.com | sh`
+3. Die drei Zeilen aus „Mit Docker Compose“ oben ausführen. Fertig.
+
+Ein Debian-Container (LXC) statt der VM geht auch und spart Speicher. Dafür in seinen Optionen unter **Features** „Nesting“ und „keyctl“ einschalten.
 
 ---
 
@@ -197,7 +251,7 @@ Erst sichern, dann:
 ```
 git pull
 npm install && npm start            # ohne Docker
-docker compose up -d --build        # mit Docker, bei Abschnitt 3 mit --profile
+docker compose pull && docker compose up -d   # mit Docker, bei Abschnitt 3 mit --profile
 ```
 
 Ein Neustart beendet laufende Partien, sie werden nicht gewertet. Die App verbindet sich danach von selbst neu. Ein laufendes Turnier geht nach dem Neustart weiter: Fertige Begegnungen zählen, angefangene beginnen von vorn. War der Server länger als zwei Stunden weg, wird es abgesagt.
@@ -271,9 +325,10 @@ Du schreibst in eine Datei, wann welches Turnier stattfindet. Den Rest macht der
    Entweder steht dort „Alles in Ordnung“ mit den nächsten fünf Terminen je Turnier, oder in ganzen Sätzen, was nicht stimmt. Meistens ist es ein vergessenes Komma.
 4. **Fertig.** Der Server schaut jede Minute nach und übernimmt die Datei ohne Neustart. In der App stehen die Turniere danach in der Turnierliste.
 
-**Mit Docker** bearbeitest du eine Datei `turniere.json` neben `docker-compose.yml` und kopierst sie nach jeder Änderung hinein:
+**Mit Docker** holst du dir die Vorlage aus dem Container, bearbeitest sie und kopierst sie nach jeder Änderung hinein:
 
 ```
+docker compose cp kartenkammer:/data/turniere.beispiel.json turniere.json
 docker compose cp turniere.json kartenkammer:/data/turniere.json
 docker compose exec kartenkammer node server/turniere.mjs pruefen
 ```

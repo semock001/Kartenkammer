@@ -17,4 +17,6 @@ docker rm $name >/dev/null; start
 node tools/image-spielen.mjs ws://127.0.0.1:$port/ws "$ordner/token" alt
 [ "$(curl -fsS $url/api/turniere | node -e 'let s="";process.stdin.on("data",(d)=>s+=d).on("end",()=>console.log(JSON.parse(s).list.length>0))')" = true ] && echo "ok  Turniere sind ausgeschrieben"
 docker rm -f $name >/dev/null; start --user 1000:1000 && echo "ok  startet auch gleich als gewöhnlicher Benutzer"
+docker rm -f $name >/dev/null; start --workdir / && echo "ok  startet auch ohne Arbeitsverzeichnis (Proxmox)"
+docker exec $name node /srv/kartenkammer/server/verwalten.mjs sichern /data/probe.db >/dev/null; [ "$(docker exec $name stat -c %U /data/probe.db)" = node ] && echo "ok  Werkzeuge schreiben mit den Rechten des Servers"
 docker logs $name | tail -n 4
