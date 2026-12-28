@@ -12,10 +12,11 @@
  *   KK_NAME         Name des Servers in der App
  *   KK_ORIGINS      erlaubte Seiten für /ws, durch Komma getrennt, Standard alle
  *   KK_TRUST_PROXY  1, wenn ein Reverse Proxy (Caddy, Cloudflare) davorsteht
+ *   KK_CERT, KK_KEY Zertifikat und Schlüssel für HTTPS auf demselben Port, Standard tls/fullchain.pem und tls/privkey.pem
+ *                   im Ordner der Datenbank. Fehlen sie, läuft der Server ohne HTTPS
  *   KK_TURNIERE     Datei mit den Zeitplänen der Turniere, Standard turniere.json im Ordner der Datenbank
  */
 import { existsSync } from 'node:fs';
-import { createServer } from 'node:http';
 import { createHmac, randomBytes } from 'node:crypto';
 import { readFile, stat } from 'node:fs/promises';
 import { isIPv6 } from 'node:net';
@@ -30,6 +31,7 @@ import { DEFAULT_LIMITS } from './limits.js';
 import { loadPacks, loadPhrases, mergedIndex } from './packs.js';
 import { SqliteStore } from './store.js';
 import { ThinkPool } from './think-pool.js';
+import { createDoor } from './tls.js';
 import { Circles } from './tischrunden.js';
 import { Tournaments } from './turniere.js';
 
@@ -49,7 +51,8 @@ export const readPlans = (file) => async () => {
 /** Startet alles und liefert { port, hub, pool, store, tournaments, circles, close() }. */
 export async function startServer({
   port = 8787, host, root = ROOT, dataDir = path.join(ROOT, 'server', 'data'), packsDir, name = 'Kartenkammer',
-  origins = null, trustProxy = 0, plansFile = path.join(dataDir, 'turniere.json'), store, limits, times, pace, log = (text) => console.log(`${new Date().toISOString()}  ${text}`),
+  origins = null, trustProxy = 0, plansFile = path.join(dataDir, 'turniere.json'),
+  certFile = path.join(dataDir, 'tls', 'fullchain.pem'), keyFile = path.join(dataDir, 'tls', 'privkey.pem'), lookForCert, store, limits, times, pace, log = (text) => console.log(`${new Date().toISOString()}  ${text}`),
 } = {}) {
   const { version } = JSON.parse(await readFile(path.join(ROOT, 'package.json'), 'utf8'));
   const packs = await loadPacks({ dir: path.join(root, 'packs'), extra: packsDir, log });
@@ -83,21 +86,22 @@ export async function startServer({
 
   const serveApi = createApi({ tournaments, circles, origins, allow: (req) => hub.allow('api', ipKey(req)) });
   const oops = (req, res, error) => { log(`Fehler bei ${req.method}: ${error.message}`); if (!res.headersSent) res.writeHead(500); res.end(); };
-  const server = createServer((req, res) => {
+  const isHealth = (req) => req.url.split('?')[0] === '/health';
+  const handler = (req, res) => {
     if (req.url.startsWith('/api/')) { serveApi(req, res).catch((error) => oops(req, res, error)); return; }
-    if (req.url.split('?')[0] === '/health') {
-      const body = JSON.stringify({ ok: true, version, ...hub.info() });
+    if (isHealth(req)) {
+      const body = JSON.stringify({ ok: true, version, https: server.secure, ...hub.info() });
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' }).end(req.method === 'HEAD' ? undefined : body);
       return;
     }
     serveFile(req, res).catch((error) => oops(req, res, error));
-  });
+  };
 
   const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_MESSAGE });
   const perIp = new Map();
   const refuse = (socket, status) => { socket.end(`HTTP/1.1 ${status}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`); };
 
-  server.on('upgrade', (req, socket, head) => {
+  const upgrade = (req, socket, head) => {
     socket.on('error', () => socket.destroy());
     if (req.url.split('?')[0] !== '/ws') { refuse(socket, '404 Not Found'); return; }
     if (origins && !origins.includes(req.headers.origin)) { refuse(socket, '403 Forbidden'); return; }
@@ -123,7 +127,11 @@ export async function startServer({
         link.closed();
       });
     });
-  });
+  };
+
+  // Ein Proxy davor spricht innen unverschlüsselt, die Lebenszeichen des Containers auch.
+  const server = createDoor({ certFile, keyFile, handler, upgrade, allowPlain: (req) => trustProxy > 0 || isHealth(req), log, look: lookForCert });
+  await server.check();
 
   // Tote Verbindungen (Funkloch, zugeklappter Rechner) erkennt nur ein Lebenszeichen.
   const heartbeat = setInterval(() => {
@@ -136,8 +144,8 @@ export async function startServer({
   heartbeat.unref();
 
   await new Promise((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(port, host, resolve);
+    server.door.once('error', reject);
+    server.door.listen(port, host, resolve);
   });
 
   let closing;
@@ -155,7 +163,7 @@ export async function startServer({
     })();
     return closing;
   };
-  return { port: server.address().port, hub, pool, store, packs, version, tournaments, circles, close };
+  return { port: server.door.address().port, server, hub, pool, store, packs, version, tournaments, circles, close };
 }
 
 /** Bei IPv6 hat ein Anschluss meist ein ganzes /64-Netz. Es zählt als eine Adresse. */
@@ -183,12 +191,16 @@ async function main() {
     name: env.KK_NAME || undefined,
     plansFile: env.KK_TURNIERE ? path.resolve(env.KK_TURNIERE) : undefined,
     origins: env.KK_ORIGINS && env.KK_ORIGINS.trim() !== '*' ? env.KK_ORIGINS.split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean) : null,
+    certFile: env.KK_CERT ? path.resolve(env.KK_CERT) : undefined,
+    keyFile: env.KK_KEY ? path.resolve(env.KK_KEY) : undefined,
     trustProxy: /^\d+$/.test(env.KK_TRUST_PROXY || '') ? Number(env.KK_TRUST_PROXY) : env.KK_TRUST_PROXY ? 1 : 0,
     log,
   });
   log(`Kartenkammer ${app.version} läuft. Spiele: ${[...app.packs.games.keys()].join(', ') || 'keine'}`);
-  log(`Im Browser öffnen: http://localhost:${app.port}`);
-  if (!env.HOST && !existsSync('/.dockerenv')) for (const list of Object.values(networkInterfaces())) for (const a of list) if (a.family === 'IPv4' && !a.internal) log(`Im selben Netz:    http://${a.address}:${app.port}`);
+  if (!!env.KK_CERT !== !!env.KK_KEY) log('Achtung: Für HTTPS braucht es beides, KK_CERT und KK_KEY.');
+  const scheme = app.server.secure ? 'https' : 'http';
+  log(`Im Browser öffnen: ${scheme}://${app.server.names.find((n) => !n.startsWith('*')) || 'localhost'}:${app.port}`);
+  if (!env.HOST && !existsSync('/.dockerenv')) for (const list of Object.values(networkInterfaces())) for (const a of list) if (a.family === 'IPv4' && !a.internal) log(`Im selben Netz:    ${scheme}://${a.address}:${app.port}`);
 
   const stop = async (reason, code) => {
     log(`${reason}. Server fährt herunter.`);
