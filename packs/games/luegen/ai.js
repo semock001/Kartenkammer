@@ -1,10 +1,14 @@
 /*
- * KI für Lügen. Drei Stufen:
+ * KI für Lügen. Vier Stufen:
  *   1  lügt ungeschickt und zweifelt nach Laune
  *   2  zählt die eigenen Karten: Wer selbst drei Könige hat, glaubt keine zwei
  *   3  schätzt für jede Ansage, wie wahrscheinlich sie gelogen ist: aus der eigenen Hand, aus allem,
  *      was seit dem Geben passiert ist, und daraus, wie oft jemand schon erwischt wurde. Sie wägt
  *      Gewinn und Verlust ab, mischt echte und falsche Karten und passt auf, wer bald fertig ist.
+ *   4  probiert jeden Plan in Hunderten gedachten Runden bis zum Ende aus. Die Verteilungen dafür passen zu allem, was sie weiß, und
+ *      erklären die Ansagen im Stapel so gut wie möglich: Wer zwei Damen ansagt, hat sie meistens auch. Fast gleich gute Pläne wechseln
+ *      sich ab, damit man nicht berechenbar wird. Mit Hausregeln, die das schnelle Durchspielen nicht kennt (Joker, Passen, Asse,
+ *      heimlich mehr, nur eine Karte prüfen, bis zum Letzten), spielt sie wie Stufe 3.
  * Die Hausregeln (Reihenfolge der Ansagen, Joker, zwei Kartenspiele, Passen …) stehen in state.regeln.
  *
  * Die KI liest nur ihr eigenes Blatt und Öffentliches: sample() würfelt alles andere neu aus, und
@@ -331,7 +335,7 @@ export default (kit, tune) => {
     if (!ask) { const all = plans(state, seat, dice, game).sort((a, b) => b.value - a.value); const kinds = new Set(); for (const x of all) { const key = `${x.rank}|${x.cards.map(rank).sort().join('')}`; if (kinds.has(key) || list.length > 13) continue; kinds.add(key); list.push({ ...x, put: x.cards.map((c) => at[rank(c)]), r: at[x.rank] }); } }
     if (state.claim) list.push({ doubt: true }); if (ask) list.push({ trust: true }); if (list.length === 1) return list[0];
     const next = dreamer(f, state, seat, dice); let live = list.map((x) => ({ ...x, sum: 0, sq: 0, n: 0 })); let rounds = 0; let cut = 60;
-    while (rounds < T4.most && (rounds < 40 || performance.now() < until)) {
+    while (T4.fix ? rounds < T4.fix : rounds < T4.most && (rounds < 40 || performance.now() < until)) {
       const base = next(); const salt = Math.floor(dice() * 2 ** 31); rounds += 1;
       for (const x of live) {
         const w = copy(base); const luck = kit.makeRng(salt); if (x.doubt) call(f, w, seat); else if (x.trust) { for (let k = 0; k < f.N; k++) if (k === seat || !state.wait.includes(k)) w.skip |= 1 << k; if (!w.final) w.skip &= ~(1 << w.turn); } else put(f, w, seat, x.put, x.r);
@@ -341,7 +345,7 @@ export default (kit, tune) => {
     }
     const top = Math.max(...live.map((x) => x.sum / x.n)); const close = live.filter((x) => x.sum / x.n > top - 3 * T4.heat); return soft(close.map((x) => ({ ...x, value: x.sum / x.n })), dice, T4.heat);
   }
-  const T4 = { most: 12000, heat: 0.02 };
+  const T4 = { most: 12000, heat: 0.02, fix: 0, ...tune?.pro };   // höchstens so viele gedachte Runden, wie oft auch der zweitbeste Plan drankommt, feste Zahl von Runden statt der Uhr (Tests)
 
   /* ---------------------------------------------------------------- */
   /* Stufe 1 und 2                                                     */

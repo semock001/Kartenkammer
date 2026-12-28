@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { kit, Table, Runner, RuleError, think, makeRng, clone, seatNames, validateManifest } from '../core/runtime.js';
+import { kit, Table, Runner, RuleError, think, makeRng, clone, seatNames, validateManifest, cleanOptions } from '../core/runtime.js';
 import { checkGame } from '../tools/pruefen.mjs';
 import makeGame from '../packs/games/luegen/game.js';
 import makeBrain from '../packs/games/luegen/ai.js';
@@ -419,6 +419,22 @@ test('Stufe 3 hält sichere Lügen für sicher und schätzt sonst zwischen 0 und
   assert.ok(brain.doubtful(t.state, 1) > 0.99);
   const p = brain.doubtful(t.state, 2);
   assert.ok(p > 0 && p < 1);
+});
+
+test('Profi: zweifelt an den letzten Karten, wenn der andere sonst sicher gewinnt', () => {
+  const pro = makeBrain(kit, { pro: { fix: 400 } }); const move = (t) => think(t, t.turns()[0], pro, 4, makeRng(5), { ms: 1 });
+  const all = deal(['CK', 'C9 S9 H9 CJ SJ C8', 'H8 S7 D7 CQ SQ HQ D8 S8']); lay(all, 0, 'CK', 'Q'); assert.equal(move(all), 'zweifel', 'Glauben hieße, dass er gewinnt');
+  const four = deal(['C2 S2', 'HK SK DK S4', 'S3 H3']); lay(four, 0, 'C2 S2', 'K'); assert.equal(move(four), 'zweifel', 'drei Könige auf der eigenen Hand');
+});
+
+test('Profi: in allen Spielarten erlaubt und in der Zeit', () => {
+  const rng = makeRng(31); const { warn } = console; const bad = []; console.warn = (...a) => bad.push(a.join(' ')); let slow = 0;
+  try {
+    for (let n = 0; n < 12; n++) {
+      const options = n < 3 ? {} : Object.fromEntries(manifest.options.map((o) => [o.id, o.type === 'toggle' ? rng() < 0.4 : rng.pick(o.choices).value])); const t = new Table({ game, manifest, players: 3 + (n % 4), options: cleanOptions(manifest, options), seed: 900 + n, rounds: 1, single: true });
+      for (let k = 0; k < 3000 && !t.over; k++) { if (t.auto()) { t.runAuto(); continue; } const [s] = t.turns(); const at = performance.now(); const id = think(t, s, brain, 4, rng, { ms: 8 }); slow = Math.max(slow, performance.now() - at); t.act(s, id); } assert.ok(t.over);
+    }
+  } finally { console.warn = warn; } assert.deepEqual(bad, []); assert.ok(slow < 600, `${slow.toFixed(0)} ms`);
 });
 
 test('Stufe 3 spielt gemischt: mal ehrlich, mal gelogen, beim Eröffnen wie beim Nachlegen', () => {
