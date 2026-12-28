@@ -140,3 +140,5 @@ button.fact.rules { border: 0; font: inherit; cursor: pointer; background: var(-
 @media (min-aspect-ratio: 5/4) and (max-height: 479px) { .verdict .body:not(:has(> .v-sub)) > .v-lines { grid-row: 2 / span 9; } .coach { max-width: 100%; } .large-text .dock:has(.acts) .prompt { max-width: calc(100% - 340px); } }
 /* Auf kleinen Bildschirmen wächst die Schrift am Tisch nur bis 115 Prozent, sonst bleibt kein Platz für die Karten. */
 @media (max-width: 374px), (max-height: 660px) { main.table { --z: min(var(--zoom), 1.15); } }
+/* Flaches Querformat: Eine lange Reihe kurzer Knöpfe (Ansage von 0 bis 13) rückt zusammen und bricht um, statt über den Rand zu laufen */
+@media (min-aspect-ratio: 5/4) and (max-height: 479px) { .acts:not(.side) .set:has(.btn:nth-of-type(11)) { flex-wrap: wrap; gap: 5px; } .acts:not(.side) .set:has(.btn:nth-of-type(11)) .btn { min-width: 38px; padding-inline: 7px; } }
