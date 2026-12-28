@@ -61,6 +61,7 @@ test('Antäuschen: Schild „Ohr“, wer darauf drückt, hat einen Fehlalarm', (
   t.act(0, 'zeichen'); assert.equal(t.state.fehler[0], 1); assert.equal(t.state.gefoppt[2], 1); assert.equal(t.view(0).seats[2].badges.length, 0);
   t.act(2, 'finte'); t.act(2, 'gib:DK.0'); assert.equal(t.state.finte, null, 'mit der nächsten Karte ist die Finte vorbei');
   assert.ok(!newTable().legal(0).some((a) => a.id === 'finte'));
+  const r = setup(LAGE, { taeuschen: true }); r.act(2, 'finte'); r.act(0, 'zeichen'); assert.deepEqual(r.result.points, [-1, 0, 0]); assert.deepEqual(r.result.feats, [[], [], ['finte']], 'Erfolg „Reingelegt“');
 });
 
 test('Mit Ziehstapel: Karten fließen, ohne dass jemand auf alle wartet', () => {

@@ -252,7 +252,7 @@ export default (kit) => {
       let ends = {}; if (state.ziel) { const left = all.filter((s) => !isOut(state, s)); ends = { matchOver: state.scheidet ? left.length < 2 : all.some((s) => strikes(state, s) >= state.ziel) }; }
       const feats = state.hands.map((_, s) => { const k = state.oben.indexOf(s); const ms = state.zeit[k] - state.zeit[0] - state.lag; return [...(k === 0 ? ['vierling'] : []), ...(k > 0 && ms > 0 && ms <= 500 ? ['flink'] : []), ...(state.gefoppt[s] ? ['finte'] : [])]; });
       return {
-        points: points.map((p) => p || 0), winners: lost.length ? all.filter((s) => !lost.includes(s)) : all, aside: state.raus.slice(), title, lines, feats, ...(notes.length ? { notes } : {}), ...ends,
+        points: points.map((p) => p || 0), winners: lost.length ? all.filter((s) => !lost.includes(s)) : all, aside: state.raus.slice(), title, lines, ...(feats.some((f) => f.length) ? { feats } : {}), ...(notes.length ? { notes } : {}), ...ends,
         heads: state.hands.map((_, s) => (!inGame(state, s) ? { de: 'Du siehst zu', en: 'You are watching' } : !lost.length ? { de: 'Niemand verliert', en: 'Nobody loses' } : lost.includes(s) ? (state.grund === 'fehler' ? { de: 'Fehlalarm!', en: 'False alarm!' } : { de: 'Du bist die Schlafmütze', en: 'You are the sleepyhead' }) : state.oben[0] === s ? { de: 'Du warst zuerst da!', en: 'You were first!' } : state.grund === 'fehler' ? { de: 'Glück gehabt', en: 'Lucky you' } : { de: 'Rechtzeitig aufgewacht', en: 'Awake in time' })),
       };
     },
