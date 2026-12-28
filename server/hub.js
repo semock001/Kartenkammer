@@ -250,7 +250,7 @@ export class Hub {
       t: 'welcome', rid, you: this._you(player), token,
       server: { name: this.name, version: this.version, runtime: RUNTIME_VERSION, online: this._online() },
       ...this.welcomeInfo,
-      ...Object.assign({}, ...this.modules.map((m) => m.welcome?.(player))),
+      ...this._extras(player),
       resume: lobby ? lobby.id : null,
     });
     if (!lobby) return;
@@ -260,6 +260,13 @@ export class Hub {
     this._lobbyChanged(lobby);
     if (lobby.match) link.send(lobby.match.message(seat));
     if (lobby.lastMatch) link.send(lobby.lastMatch);
+  }
+
+  /** Was die Module dem Willkommen beisteuern. Ohne sie nichts. */
+  _extras(player) {
+    const out = {};
+    for (const m of this.modules) try { Object.assign(out, m.welcome?.(player)); } catch (error) { this.log(`Fehler: ${error.stack}`); }
+    return out;
   }
 
   _you(p) { return { id: p.id, name: p.name, country: p.country, avatar: p.avatar }; }

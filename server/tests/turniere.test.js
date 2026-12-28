@@ -644,6 +644,32 @@ test('Die Datei ändert sich im Betrieb: Fehler lassen den alten Stand, Ausgesch
   assert.equal(w.logs.filter((l) => l.includes('kein gültiges JSON')).length, 1, 'derselbe Fehler steht nur einmal im Log');
 });
 
+test('Aufträge des Betreibers mitten im Turnier: streichen, absagen, auch einen Termin weit in der Zukunft', async () => {
+  const weekly = { ...PLAN, id: 'woche', zeit: { zone: 'Europe/Berlin', tage: ['mi'], uhr: '19:00' }, anmeldung: { auf: '7 Tage' } };
+  const w = await world({ plans: [PLAN, weekly] });
+  const people = await w.people(4);
+  for (const c of people) c.idle = true;
+  await w.enter(people);
+  await w.until(START + 15 * SEC);
+  const { nr } = w.t().mine.get(people[0].id);
+  await w.store.addOrder({ at: w.clock.now(), tournament: w.id, action: 'strike', detail: String(nr) });
+  await w.store.addOrder({ at: w.clock.now(), tournament: 'woche-20260311-1900', action: 'cancel' });
+  await w.store.addOrder({ at: w.clock.now(), tournament: 'woche-20260312-1900', action: 'cancel' });
+  await w.clock.advance(MIN);
+  assert.equal(w.t().byNr.get(nr).state, 'out');
+  assert.equal(people[0].last('lobby.left').reason, 'left');
+  assert.equal((await w.store.tournament('woche-20260311-1900')).state, 'cancelled');
+  assert.equal(w.logs.filter((l) => l.includes('Auftrag nicht ausgeführt')).length, 1, 'der 12. März ist kein Mittwoch');
+
+  await w.store.addOrder({ at: w.clock.now(), tournament: w.id, action: 'cancel', detail: 'Stromausfall' });
+  await w.clock.advance(MIN);
+  assert.deepEqual([w.t().state, w.t().reasonText, w.tours.tables.size], ['cancelled', 'Stromausfall', 0]);
+  assert.ok(![...w.hub.lobbies.values()].some((l) => l.managed));
+  assert.deepEqual([people[1].last('lobby.left').reason, people[1].last('tournament.note').reasonText], ['closed', 'Stromausfall']);
+  const v = await w.tours.publicView(w.id);
+  assert.ok(v.winner === null && v.entries.every((e) => e.place === null));
+});
+
 test('Werkzeug: prüfen, auflisten, absagen und streichen, während der Server läuft', async () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'kk-tur-'));
   const run = async (...args) => {
