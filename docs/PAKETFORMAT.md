@@ -55,6 +55,7 @@ Eine Karte ist ein kurzer Text: `Blatt.Exemplar`.
 
 - Blatt = Farbe + Rang. Farben: `C` Kreuz, `S` Pik, `H` Herz, `D` Karo. Ränge: `2 3 4 5 6 7 8 9 T J Q K A` (`T` ist die Zehn).
 - Joker heißen `X1`, `X2`.
+- **Tarockblatt:** Mit `"tarock": true` im `deck` kommen die Trümpfe `T1` bis `T21` und der Sküs (Excuse) `T0` dazu, der Reiter hat den Rang `N`. `kit.tarock(id)` nennt die Nummer. Dazu gehört ein Kartenset, das diese Blätter hat (`"only": "tarockblatt"`).
 - Exemplar zählt gleiche Karten durch: Im Doppelkopf gibt es `CQ.0` und `CQ.1`.
 
 Kartensets liefern Bilder je **Blatt**. Ein deutsches Blatt benutzt dieselben Kürzel: `C` Eichel, `S` Grün, `H` Rot, `D` Schellen, `Q` Ober, `J` Unter.
@@ -107,7 +108,7 @@ Kartensets liefern Bilder je **Blatt**. Ein deutsches Blatt benutzt dieselben K�
 - `penalty`: `true` heißt Strafpunkte, also gewinnt, wer am wenigsten hat. Gib `points` dann negativ an (−13 statt 13). Der Tisch zeigt sie ohne Minus, und mit `goal` ist Schluss, sobald jemand so viele Strafpunkte hat. Vorlage: `packs/games/hearts`.
 - `unit`: was gezählt wird (Punkte, Münzen, Leben). Steht in der Abrechnung über dem Gesamtstand.
 - `cards`: Kartenbild, das zu diesem Spiel gehört, z. B. `{ "prefer": "deutsches-blatt", "names": { "S": { "de": "Gras", "en": "Leaves" } } }`. Gilt, solange der Spieler selbst kein Kartenset gewählt hat. `names` ersetzt einzelne Namen, wenn ein deutsches Blatt auf dem Tisch liegt.
-  Hat das Spiel ein ganz eigenes Blatt (Quartett), nenne es mit `"only": "paket-id"`. Dann gilt immer dieses Kartenset. Das Set selbst bekommt `"for": "spiel-id"`, damit es nicht in der Auswahl steht, und mit `titles` eigene Kartennamen: `{ "C7": { "de": "Kellergeist", "en": "Cellar ghost" } }`.
+  Hat das Spiel ein ganz eigenes Blatt (Quartett), nenne es mit `"only": "paket-id"`. Dann gilt immer dieses Kartenset. Das Set selbst bekommt `"for": "spiel-id"` (oder eine Liste), damit es nicht in der Auswahl steht, und mit `titles` eigene Kartennamen: `{ "C7": { "de": "Kellergeist", "en": "Cellar ghost" } }`.
 - `phrases`: zusätzliche fertige Sätze für den Chat (optional).
 - `ai`: eigener KI-Kopf für dieses Spiel (optional, siehe Abschnitt 4). Ohne ihn spielt die allgemeine KI, wenn dein Spiel `determinize` anbietet.
 
@@ -145,7 +146,7 @@ Optional ist außerdem `explain(state, seat, actionId)`: ein halber Satz, der de
 
 Zufall kommt immer aus `ctx.rng` (nie `Math.random`): `rng()` 0 bis 1, `rng.int(n)`, `rng.pick(liste)`.
 
-**`kit`:** `buildDeck(deck)`, `shuffle(karten, rng)`, `face(id)`, `suit(id)`, `rank(id)`, `eyes(id)` (Augen nach deutscher Zählung), `cardName(id)`, `show(id, extra)`, `hide(anzahl, prefix)`, `trickWinner(karten, stärke, späterGewinnt)`, `clone(x)`, `sum(liste, fn)`, `SUITS`, `RANKS`, `SUIT_NAMES`, `RANK_NAMES`, `makeRng(seed)`, `t(text, sprache)`.
+**`kit`:** `buildDeck(deck)`, `shuffle(karten, rng)`, `face(id)`, `suit(id)`, `rank(id)`, `eyes(id)` (Augen nach deutscher Zählung), `tarock(id)`, `cardName(id)`, `show(id, extra)`, `hide(anzahl, prefix)`, `trickWinner(karten, stärke, späterGewinnt)`, `clone(x)`, `sum(liste, fn)`, `SUITS`, `RANKS`, `SUIT_NAMES`, `RANK_NAMES`, `makeRng(seed)`, `t(text, sprache)`.
 
 ### 3.3 Aktionen
 

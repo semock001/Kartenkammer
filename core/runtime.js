@@ -37,7 +37,7 @@ function hashSeed(text) {
 /* Karten                                                              */
 /* ------------------------------------------------------------------ */
 // Karten-ID: "<Blatt>.<Exemplar>", z. B. "CQ.0" und "CQ.1" im Doppelkopf.
-// Blatt:     Farbe + Rang. Farben C S H D, Joker "X1", "X2".
+// Blatt:     Farbe + Rang. Farben C S H D, Joker "X1", "X2". Tarockblatt: Trümpfe "T1" bis "T21", der Sküs oder Excuse "T0", Reiter mit Rang N.
 export const SUITS = ['C', 'S', 'H', 'D'];
 export const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', 'T', 'J', 'Q', 'K', 'A'];
 
@@ -51,7 +51,7 @@ export const RANK_NAMES = {
   2: { de: '2', en: '2' }, 3: { de: '3', en: '3' }, 4: { de: '4', en: '4' }, 5: { de: '5', en: '5' },
   6: { de: '6', en: '6' }, 7: { de: '7', en: '7' }, 8: { de: '8', en: '8' }, 9: { de: '9', en: '9' },
   T: { de: '10', en: '10' }, J: { de: 'Bube', en: 'Jack' }, Q: { de: 'Dame', en: 'Queen' },
-  K: { de: 'König', en: 'King' }, A: { de: 'Ass', en: 'Ace' },
+  K: { de: 'König', en: 'King' }, A: { de: 'Ass', en: 'Ace' }, N: { de: 'Reiter', en: 'Knight' },
 };
 
 /** In Texten eines Spiels steht {s2} für den Namen auf Sitz 2. Die Oberfläche setzt ihn ein. */
@@ -59,7 +59,9 @@ export const seatNames = (text, name) => String(text).replace(/\{s(\d)\}/g, (_, 
 
 export const face = (id) => { const p = id.indexOf('.'); return p < 0 ? id : id.slice(0, p); };
 export const suit = (id) => id[0];
-export const rank = (id) => id[1];
+export const rank = (id) => (id[0] === 'T' ? face(id).slice(1) : id[1]);
+/** Nummer eines Tarocks: 1 bis 21, der Sküs (Excuse) ist 0. Für andere Karten -1. */
+export const tarock = (id) => (id[0] === 'T' ? Number(face(id).slice(1)) : -1);
 export const EYES = { A: 11, T: 10, K: 4, Q: 3, J: 2 };
 /** Augen einer Karte nach deutscher Zählung (Ass 11, Zehn 10, König 4, Dame 3, Bube 2). */
 export const eyes = (id) => EYES[id[1]] || 0;
@@ -67,6 +69,7 @@ export const eyes = (id) => EYES[id[1]] || 0;
 export function cardName(id) {
   const f = face(id);
   if (f[0] === 'X') return { de: 'Joker', en: 'Joker' };
+  if (f[0] === 'T') return f === 'T0' ? { de: 'Sküs', en: 'Fool' } : { de: `Tarock ${f.slice(1)}`, en: `Trump ${f.slice(1)}` };
   return {
     de: `${SUIT_NAMES[f[0]].de}-${RANK_NAMES[f[1]].de}`,
     en: `${RANK_NAMES[f[1]].en} of ${SUIT_NAMES[f[0]].en}`,
@@ -80,6 +83,7 @@ export function buildDeck(def) {
   for (let c = 0; c < copies; c++) {
     for (const s of def.suits || SUITS) for (const r of def.ranks || RANKS) cards.push(`${s}${r}.${c}`);
     for (let j = 1; j <= (def.jokers || 0); j++) cards.push(`X${j}.${c}`);
+    if (def.tarock) for (let n = 0; n <= 21; n++) cards.push(`T${n}.${c}`);
   }
   return cards;
 }
@@ -139,7 +143,7 @@ export function t(text, lang = 'de') {
 export const kit = Object.freeze({
   version: RUNTIME_VERSION,
   SUITS, RANKS, SUIT_NAMES, RANK_NAMES,
-  makeRng, buildDeck, shuffle, face, suit, rank, eyes, cardName, show, hide, trickWinner, clone, sum, t,
+  makeRng, buildDeck, shuffle, face, suit, rank, eyes, tarock, cardName, show, hide, trickWinner, clone, sum, t,
 });
 
 /* ------------------------------------------------------------------ */
@@ -730,7 +734,7 @@ export function validateManifest(m, lang = 'de') {
     need(Array.isArray(p) ? p.length > 0 && p.every((n) => isInt(n, 1, 8)) : p && isInt(p.min, 1, 8) && isInt(p.max, p.min, 8), '"players": { "min": 2, "max": 4 } oder eine Liste wie [3, 4], höchstens 8.', '"players": { "min": 2, "max": 4 } or a list such as [3, 4], 8 at most.');
     const d = m.deck;
     if (need(d && typeof d === 'object' && !Array.isArray(d), '"deck" fehlt.', '"deck" is missing.')) {
-      need((d.suits === undefined || isList(d.suits, (x) => SUITS.includes(x))) && (d.ranks === undefined || isList(d.ranks, (x) => RANKS.includes(x))), '"deck": Farben sind C S H D, Ränge 2–9 T J Q K A.', '"deck": suits are C S H D, ranks 2–9 T J Q K A.');
+      need((d.suits === undefined || isList(d.suits, (x) => SUITS.includes(x))) && (d.ranks === undefined || isList(d.ranks, (x) => x === 'N' || RANKS.includes(x))), '"deck": Farben sind C S H D, Ränge 2–9 T J N Q K A.', '"deck": suits are C S H D, ranks 2–9 T J N Q K A.');
       need((d.copies === undefined || isInt(d.copies, 1, 8)) && (d.jokers === undefined || isInt(d.jokers, 0, 8)), '"deck": copies 1 bis 8, jokers 0 bis 8.', '"deck": copies 1 to 8, jokers 0 to 8.');
     }
     need(isInt(m.difficulty, 1, 5), '"difficulty": ganze Zahl von 1 bis 5.', '"difficulty": whole number from 1 to 5.');
@@ -775,7 +779,7 @@ export function validateManifest(m, lang = 'de') {
     const sheetOk = m.sheet && isImage(m.sheet.image) && isInt(m.sheet.columns, 1, 200) && isList(m.sheet.order, (x) => typeof x === 'string') && m.sheet.order.length > 0;
     const facesOk = m.faces && typeof m.faces === 'object' && Object.keys(m.faces).length > 0 && Object.values(m.faces).every(isImage);
     need(m.titles === undefined || (m.titles && typeof m.titles === 'object' && Object.values(m.titles).every(isText)), '"titles": eigener Name je Blatt, z. B. { "C7": { "de": "…", "en": "…" } }.', '"titles": own name per face, e.g. { "C7": { "de": "…", "en": "…" } }.');
-    need(m.for === undefined || typeof m.for === 'string', '"for": id des Spiels, zu dem dieses Blatt gehört.', '"for": id of the game this deck belongs to.');
+    need(m.for === undefined || typeof m.for === 'string' || isList(m.for, (x) => typeof x === 'string'), '"for": id des Spiels, zu dem dieses Blatt gehört, oder eine Liste.', '"for": id of the game this deck belongs to, or a list.');
     need(sheetOk || facesOk, 'Entweder "sheet" (image, columns, order) oder "faces" (Blatt zu Bilddatei) angeben. Bilder als PNG, JPG, WebP oder GIF.', 'Give either "sheet" (image, columns, order) or "faces" (face to image file). Images as PNG, JPG, WebP or GIF.');
   }
   if (m.kind === 'coins') {
