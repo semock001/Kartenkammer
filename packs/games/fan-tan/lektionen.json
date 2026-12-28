@@ -1,0 +1,30 @@
+{
+  "lessons": [
+    {
+      "id": "reihen",
+      "name": {"de": "Reihen legen", "en": "Building the rows"},
+      "summary": {"de": "Anlegen, passen und Karten zurückhalten, auf die andere warten.", "en": "Adding cards, passing, and holding back the cards others are waiting for."},
+      "minutes": 4,
+      "players": 4,
+      "dealer": 3,
+      "hands": [["D7", "D9", "DJ", "DK", "C8", "CQ", "CA", "H8", "H3", "S7", "S5", "S2", "SK"], ["D8", "DT", "DQ", "D6", "S8", "S9", "C2", "H2", "HK", "SA", "C9", "HT", "C3"], ["H7", "C6", "S3", "S4", "S6", "ST", "SJ", "C4", "CT", "H9", "HQ", "DA", "D3"], ["C7", "H6", "H5", "C5", "SQ", "HA", "H4", "HJ", "CJ", "CK", "D2", "D4", "D5"]],
+      "steps": [
+        {"say": {"de": "Alle 52 Karten sind verteilt. Wer zuerst keine mehr hat, gewinnt. Den anderen zählt jede übrige Karte einen Minuspunkt.", "en": "All 52 cards are dealt. The first to run out wins. Everyone else gets one minus point for each card left."}},
+        {"do": "leg:D7.0", "say": {"de": "In der Mitte wachsen vier Reihen, eine je Farbe. Jede beginnt mit der Sieben. Die Karo-7 macht den Anfang, und die hast du.", "en": "Four rows grow in the middle, one for each suit. Each starts with the seven. The 7 of diamonds goes first, and you have it."}},
+        {"then": ["leg:D8.0", "leg:H7.0", "leg:C7.0"], "say": {"de": "An eine Reihe passt immer nur die nächste Karte derselben Farbe. Karo wächst mit der 8. Oder jemand eröffnet mit einer Sieben eine neue Reihe.", "en": "Only the next card of the same suit fits a row. Diamonds grow with the 8. Or somebody opens a new row with a seven."}},
+        {"say": {"de": "Nach oben geht es bis zum König, nach unten bis zum Ass. Bei Karo passen jetzt also die 9 und die 6.", "en": "Rows go up to the king and down to the ace. So in diamonds the 9 and the 6 fit now."}, "mark": ["reiheD"]},
+        {"do": "leg:D9.0", "say": {"de": "Vier deiner Karten passen. Hinter Karo-9 warten noch Bube und König bei dir. Öffne den Weg für sie!", "en": "Four of your cards fit. Behind the 9 of diamonds you still hold the jack and the king. Clear the way for them!"}, "no": {"leg:H8.0": {"de": "Vorsicht: Über der Herz-8 hast du keine Karte mehr. Du würdest nur den anderen helfen.", "en": "Careful: you hold no hearts above the 8. You would only be helping the others."}, "leg:S7.0": {"de": "Die Sieben ist Macht: Ohne sie kommt niemand an Pik. Spiel erst Karo.", "en": "The seven is power: without it nobody gets to play spades. Play diamonds first."}, "any": {"de": "Bei Karo hast du mehr zu gewinnen. Nimm die 9.", "en": "There is more to gain in diamonds. Take the 9."}}, "mark": ["D9", "DJ", "DK"]},
+        {"then": ["leg:DT.0", "leg:C6.0", "leg:H6.0"]},
+        {"do": "leg:DJ.0", "say": {"de": "{s1} hat Karo-10 gelegt. Jetzt passt dein Bube.", "en": "{s1} played the 10 of diamonds. Now your jack fits."}, "no": {"any": {"de": "Erst der Karo-Bube, dann ist der Weg zum König fast frei.", "en": "First the jack of diamonds, then the way to the king is almost clear."}}},
+        {"then": ["leg:DQ.0"]},
+        {"say": {"de": "{s2} ist dran und kann nichts legen. Daran bist du mit schuld: Du hältst Karo-König, Kreuz-8, Herz-8 und Pik-7 fest. Wer nicht kann, passt.", "en": "{s2} has nothing that fits. That is partly your doing: you hold the king of diamonds, 8 of clubs, 8 of hearts and 7 of spades. Whoever cannot play passes."}, "mark": ["DK", "C8", "H8", "S7"], "hold": true},
+        {"then": ["leg:H5.0"]},
+        {"ask": {"de": "Wer legen kann, muss legen. Welche Karte hilft den anderen am wenigsten?", "en": "If you can play, you must. Which card helps the others the least?"}, "answers": [{"text": {"de": "Pik-7", "en": "7 of spades"}, "say": {"de": "Damit öffnest du eine ganze Farbe. Zwei Karten passen danach zusätzlich.", "en": "That opens a whole suit. Two more cards would fit afterwards."}}, {"text": {"de": "Karo-König", "en": "King of diamonds"}, "right": true, "say": {"de": "Richtig. Hinter dem König kommt nichts mehr. So eine Karte kostet dich nichts.", "en": "Right. Nothing comes after the king. A card like that costs you nothing."}}, {"text": {"de": "Herz-8", "en": "8 of hearts"}, "say": {"de": "Dann könnte jemand die 9 legen, und du hast nichts davon.", "en": "Then somebody could play the 9, and you gain nothing from it."}}]},
+        {"do": "leg:DK.0", "say": {"de": "Also leg den König. Alles andere hältst du noch zurück.", "en": "So play the king. You keep holding back the rest."}, "no": {"any": {"de": "Der Karo-König öffnet niemandem etwas. Leg ihn zuerst.", "en": "The king of diamonds opens nothing for anybody. Play it first."}}},
+        {"then": ["leg:D6.0", "leg:C5.0"], "say": {"de": "Und wieder muss {s2} passen. Zurückhalten wirkt!", "en": "And {s2} has to pass again. Holding back works!"}},
+        {"free": {"de": "Den Rest spielst du allein. Öffne zuerst Reihen, in denen du selbst noch weit außen Karten hast, zum Beispiel Kreuz oder Pik.", "en": "Play the rest by yourself. First open rows in which you hold cards far out yourself, such as clubs or spades."}},
+        {"end": {"de": "Du kennst jetzt alles Wichtige. Unter den Hausregeln findest du Joker, einen Topf mit Münzen und vieles mehr.", "en": "Now you know all that matters. Among the house rules you will find jokers, a pot of coins and much more."}}
+      ]
+    }
+  ]
+}

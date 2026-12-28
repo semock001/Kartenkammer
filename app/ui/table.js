@@ -501,7 +501,7 @@ export class TableView {
     for (const line of lines) {
       y += crown(line); let x = (W - line.reduce((n, z) => n + width(z, s), 0)) / 2;
       if (beside && line === lines[0]) { pot.style.left = `${Math.max(pot.offsetWidth / 2 + 4, x - pot.offsetWidth / 2 - 6)}px`; pot.style.top = `${y - 17}px`; }
-      for (const z of line) { const w = width(z, s); if (z.kind === 'row') { const from = x + (w - cw * s * (1 + Math.max(0, z.cards.length - 1) * gap(z))) / 2; z.cards.forEach((c, i) => put(c, from + cw * s * (0.5 + i * gap(z)), y, 0, s, 5 + i)); } else this.placeZone(z, put, x + w / 2, y, s, room); this.zoneBox.set(z.id, { x: x + w / 2, y, w: w - 4, h: ch * s + 8 }); if (s > 0.5) label(z.label, x + w / 2, y + ch * s * 0.5 + 3); x += w; }
+      for (const z of line) { const w = width(z, s); if (z.kind === 'row') { const fix = z.cards.some((c) => c.slot != null); const from = x + (w - cw * s * (1 + Math.max(0, (fix ? many(z) : z.cards.length) - 1) * gap(z))) / 2; z.cards.forEach((c, i) => put(c, from + cw * s * (0.5 + (c.slot ?? i) * gap(z)), y, 0, s, 5 + (c.slot ?? i))); } else this.placeZone(z, put, x + w / 2, y, s, room); this.zoneBox.set(z.id, { x: x + w / 2, y, w: w - 4, h: ch * s + 8 }); if (s > 0.5) label(z.label, x + w / 2, y + ch * s * 0.5 + 3); x += w; }
       y += ch * s + (s > 0.5 ? 26 : 9);
     }
   }
