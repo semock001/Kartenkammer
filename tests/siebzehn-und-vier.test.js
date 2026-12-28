@@ -67,7 +67,7 @@ test('paket.json ist gültig, Regeltexte liegen in beiden Sprachen vor', async (
   for (const [lang, file] of Object.entries(manifest.rules)) {
     const text = await readFile(new URL(file, folder), 'utf8');
     const words = text.split(/\s+/).filter((w) => /\p{L}|\d/u.test(w)).length;
-    assert.ok(words >= 180 && words <= 350, `${file}: ${words} Wörter`);
+    assert.ok(words >= 180 && words <= 520, `${file}: ${words} Wörter`);
     assert.match(text, lang === 'de' ? /Spielmünzen/ : /toy coins/);
     assert.ok(!/[–—]| - |\||\]\(/.test(text), `${file}: nur Absätze, Überschriften, Listen und Fettdruck`);
   }

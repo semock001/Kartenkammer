@@ -40,6 +40,19 @@ Jeder startet mit drei Leben. Sind alle weg, **schwimmst** du und darfst weiters
 
 Eine Runde dauert, bis nur noch einer im Spiel ist. Für jeden Gegner, den du überlebst, bekommst du einen Punkt.
 
+## Hausregeln
+
+Alles lässt sich vor dem Start einstellen und mischen.
+
+- **Bis 41:** Jeder hat vier Karten, vier liegen auf dem Tisch. Ziel sind 41 Punkte, vier Gleiche zählen 40½, Feuer sind vier Asse.
+- **Striche oder Punkte statt Leben:** Niemand scheidet aus, und jeder gibt gleich oft. Es zählt, wer am wenigsten Striche oder am meisten Punkte gesammelt hat.
+- **Karten:** 52 Karten oder alles doppelt. Kleine Karten zählen ihre Zahl, eine Farbe nie mehr als 31. Auch ohne 30½ kannst du spielen.
+- **Tauschen:** Alle drei nehmen heißt zugleich klopfen oder ist verboten. Auf Wunsch gehen auch zwei Karten.
+- **Schieben:** Schieben alle, wird aufgedeckt. Oder Schieben ist verboten.
+- **Klopfen:** erst ab dem zweiten Umlauf, gleich nach dem Tauschen oder mit sofortigem Aufdecken.
+- **Wer verliert:** Bei Gleichstand entscheidet die Farbe, Kreuz vor Pik, Herz und Karo. Falsch geklopft kostet doppelt. 31 trifft alle anderen oder beendet das Blatt nicht. Feuer kostet zwei Leben oder gilt gar nicht.
+- **Ohne Schwimmen:** Wer sein letztes Leben verliert, ist raus. Auch wer gibt, könnt ihr wählen.
+
 ## Tipps
 
 - 27 und mehr sind bei vielen Mitspielern oft genug zum Klopfen. Zu zweit reicht weniger.
