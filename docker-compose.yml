@@ -21,6 +21,7 @@ services:
       KK_ORIGINS: ${KK_ORIGINS:-}
       KK_TRUST_PROXY: ${KK_TRUST_PROXY:-}
       KK_PACKS: ${KK_PACKS:-}
+      KK_TURNIERE: ${KK_TURNIERE:-}  # leer heißt /data/turniere.json, siehe docs/SERVER.md Abschnitt 6
     volumes:
       - daten:/data
       - ./pakete:/pakete:ro          # eigene Pakete, aktiv mit KK_PACKS=/pakete
