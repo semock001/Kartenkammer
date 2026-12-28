@@ -377,8 +377,8 @@ export function cleanOptions(manifest, given = {}) {
   return out;
 }
 
-/** Punktziel einer Partie: der Wert der Option, die im Manifest unter "goal" steht. null heißt feste Rundenzahl (auch der Wert 0, oder wenn die Option in dieser Spielart nicht gilt). */
-export const goalOf = (manifest, options = {}) => { const all = { ...defaultOptions(manifest), ...options }; const o = (manifest.options || []).find((x) => x.id === manifest.goal); return !o || !optionOpen(o, all) ? null : all[o.id] || null; };
+/** Punktziel einer Partie: der Wert der Option, die im Manifest unter "goal" steht, bei einer Liste der ersten, die gerade gilt. null heißt feste Rundenzahl (auch der Wert 0, oder wenn die Option in dieser Spielart nicht gilt). */
+export const goalOf = (manifest, options = {}) => { const all = { ...defaultOptions(manifest), ...options }; const o = [manifest.goal].flat().map((id) => (manifest.options || []).find((x) => x.id === id)).find((x) => x && optionOpen(x, all)); return o ? all[o.id] || null : null; };
 /** Spielhilfe: aktiv (nur Erlaubtes geht), aus (Fehler werden geblockt und gezählt), faul (Foul: Fehler haben Folgen). */
 export const HELP = ['aktiv', 'aus', 'faul'];
 export const cleanHelp = (mode) => (HELP.includes(mode) ? mode : 'aktiv');
@@ -409,15 +409,16 @@ export function roundChoices(manifest, players) {
   return { default: first * by, choices: (r.choices || [first]).map((n) => n * by) };
 }
 
-export function playerCounts(manifest) {
-  const p = manifest.players;
-  if (Array.isArray(p)) return p.slice();
-  const out = [];
-  for (let n = p.min; n <= p.max; n++) out.push(n);
+/** Mögliche Spielerzahlen. Mit options zählt auch, was eine gewählte Spielart verlangt: "choices": [{ "value": "deutsch", "players": [2] }]. */
+export function playerCounts(manifest, options) {
+  const p = manifest.players; let out = [];
+  if (Array.isArray(p)) out = p.slice(); else for (let n = p.min; n <= p.max; n++) out.push(n);
+  if (!options) return out; const values = { ...defaultOptions(manifest), ...options };
+  for (const o of manifest.options || []) { const only = optionOpen(o, values) && o.choices?.find((c) => c.value === values[o.id])?.players; if (only) out = out.filter((n) => only.includes(n)); }
   return out;
 }
 /** Übliche Spielerzahl: "usual" im Manifest (in players oder daneben), sonst vier oder drei, wo es geht. */
-export function usualPlayers(manifest) { const counts = playerCounts(manifest).filter((n) => n > 1 || playerCounts(manifest).length === 1); const own = manifest.players?.usual ?? manifest.usual; return counts.includes(own) ? own : counts.includes(4) && !counts.includes(3) ? 4 : counts.length > 2 && counts.includes(3) ? 3 : counts[0]; }
+export function usualPlayers(manifest, options) { const counts = playerCounts(manifest, options).filter((n) => n > 1 || playerCounts(manifest).length === 1); const own = manifest.players?.usual ?? manifest.usual; return counts.includes(own) ? own : counts.includes(4) && !counts.includes(3) ? 4 : counts.length > 2 && counts.includes(3) ? 3 : counts[0]; }
 
 /* ------------------------------------------------------------------ */
 /* KI                                                                   */
@@ -817,7 +818,7 @@ export function validateManifest(m, lang = 'de') {
     need(m.feats === undefined || (isList(m.feats, (x) => x && typeof x.id === 'string' && /^[a-z0-9-]+$/.test(x.id) && isText(x.name) && isText(x.text)) && new Set(m.feats.map((x) => x.id)).size === m.feats.length), '"feats": Liste besonderer Erfolge aus { "id", "name", "text" }, jede id nur einmal, aus kleinen Buchstaben, Ziffern und Strichen.', '"feats": list of special achievements { "id", "name", "text" }, each id once, made of lower-case letters, digits and hyphens.');
     need(m.foul === undefined || (m.foul && isText(m.foul.text) && (m.foul.points === undefined || isInt(m.foul.points, 1, 1e6))), '"foul": { "text": {…}, "points": 25 }.', '"foul": { "text": {…}, "points": 25 }.');
     need(m.penalty === undefined || typeof m.penalty === 'boolean', '"penalty" ist true oder false.', '"penalty" is true or false.');
-    need(m.goal === undefined || (Array.isArray(m.options) && m.options.some((o) => o?.id === m.goal && o.type === 'choice' && isList(o.choices, (c) => isInt(c?.value, 0, 1e6)))), '"goal": id einer choice-Option, deren Werte ganze Zahlen sind.', '"goal": id of a choice option whose values are whole numbers.');
+    need(m.goal === undefined || ([m.goal].flat().length > 0 && Array.isArray(m.options) && [m.goal].flat().every((id) => m.options.some((o) => o?.id === id && o.type === 'choice' && isList(o.choices, (c) => isInt(c?.value, 0, 1e6))))), '"goal": id einer choice-Option, deren Werte ganze Zahlen sind, oder eine Liste davon.', '"goal": id of a choice option whose values are whole numbers, or a list of them.');
     if (need(m.options === undefined || Array.isArray(m.options), '"options" muss eine Liste sein.', '"options" must be a list.')) {
       for (const o of m.options || []) {
         if (!need(o && typeof o.id === 'string' && isText(o.label), 'Jede Option braucht "id" und "label".', 'Every option needs "id" and "label".')) continue;
@@ -826,6 +827,7 @@ export function validateManifest(m, lang = 'de') {
         need(o.type === 'toggle' || choices || number, `Option "${o.id}": type toggle, choice mit mindestens zwei choices (value, label) oder number mit min, max und default (0 heißt leer).`, `Option "${o.id}": type toggle, choice with at least two choices (value, label), or number with min, max and default (0 means empty).`);
         need(o.group === undefined || isText(o.group), `Option "${o.id}": "group" ist ein Text.`, `Option "${o.id}": "group" is a text.`);
         need(o.needs === undefined || (o.needs && typeof o.needs === 'object' && [o.needs].flat().length > 0 && [o.needs].flat().every((all) => all && typeof all === 'object' && Object.keys(all).every((id) => m.options.some((x) => x?.id === id && x.id !== o.id)))), `Option "${o.id}": "needs" nennt eine Option, die es nicht gibt.`, `Option "${o.id}": "needs" names an option that does not exist.`);
+        if (choices) need(o.choices.every((c) => c.players === undefined || (isList(c.players, (n) => playerCounts(m).includes(n)) && c.players.length > 0)), `Option "${o.id}": "players" nennt Spielerzahlen, die das Spiel hat, z. B. [2].`, `Option "${o.id}": "players" lists player counts the game has, e.g. [2].`);
         if (choices) need(o.choices.some((c) => c.value === o.default), `Option "${o.id}": default kommt in choices nicht vor.`, `Option "${o.id}": default is not among the choices.`);
       }
     }
