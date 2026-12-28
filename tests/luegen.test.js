@@ -67,7 +67,7 @@ test('paket.json ist gültig, Klappentexte haben die richtige Länge', async () 
   for (const file of Object.values(manifest.rules)) {
     const text = await readFile(new URL(`../packs/games/luegen/${file}`, import.meta.url), 'utf8');
     const words = text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
-    assert.ok(words >= 180 && words <= 350, `${file}: ${words} Wörter`);
+    assert.ok(words >= 180 && words <= 560, `${file}: ${words} Wörter`);
     assert.doesNotMatch(text, /[–—]/, `${file} enthält einen Gedankenstrich`);
   }
 });
@@ -429,7 +429,7 @@ test('Stufe 3 spielt gemischt: mal ehrlich, mal gelogen, beim Eröffnen wie beim
       watch(t, seat) {
         const { pick, claim } = t.state;
         if (!pick.length) return;
-        const id = brain.choose({ legal: t.legal(seat), seat, level: 3, rng: makeRng(1), sample: () => t.sample(seat, makeRng(1)) });
+        const id = brain.choose({ legal: t.legal(seat), seat, level: 3, rng: makeRng(1), game, sample: () => t.sample(seat, makeRng(1)) });
         if (!id.startsWith('leg')) return;
         const r = id.split(':')[1] || claim.rank;
         seen[claim ? 'follow' : 'open'][pick.some((c) => kit.rank(c) !== r) ? 1 : 0] += 1;

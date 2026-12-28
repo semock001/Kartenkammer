@@ -300,6 +300,9 @@ export class Table {
     return this.game.legal(this.state, seat) || [];
   }
 
+  /** Sitze, die nebenher etwas tun können, ohne am Zug zu sein (aside im Spiel). Für die KI in Echtzeit. Der Tisch zeigt sie nicht, sonst verriete er etwas. */
+  asides() { return this.roundOver || !this.game.aside ? [] : this.game.aside(this.state) || []; }
+
   /** Echtzeit: { key, wait, react } für eine KI auf diesem Platz (siehe LiveClock), null im gewöhnlichen Ablauf. */
   live(seat = 0, level = 2) { return this.roundOver || !this.game.live ? null : this.game.live(this.state, Math.max(0, seat), level) || null; }
 
@@ -452,7 +455,7 @@ export function think(table, seat, brain, level = 2, rng = makeRng(Math.floor(Ma
  * Uhr für Spiele in Echtzeit: Jede KI hat ihren eigenen Wecker, und der läuft weiter, egal was die anderen tun.
  * Das Spiel nennt dafür mit live(state, seat, level) drei Dinge:
  *   key    die Aufgabe dieser KI. Solange der Text gleich bleibt, läuft der Wecker weiter, sonst wird er neu gestellt
- *   wait   so viele Millisekunden braucht sie dafür im Mittel
+ *   wait   so viele Millisekunden braucht sie dafür im Mittel. null heißt: Sie hat gerade nichts vor
  *   react  Reaktionszeit: So lange muss die letzte Änderung dessen, was sie tun darf, mindestens her sein
  * Die Zeiten streuen wie bei Menschen: meist etwas kürzer, manchmal deutlich länger. Der Zug selbst wird erst
  * überlegt, wenn der Wecker klingelt, also mit dem Stand, der dann gilt.
@@ -465,9 +468,9 @@ export class LiveClock {
   }
   /** Wer kommt als Nächster? { seat, at } oder null. levelOf(seat) nennt die Stärke, null heißt Mensch. */
   next(table, levelOf, now, pace = 1) {
-    const turns = table.turns(); let first = null; for (const seat of [...this.seats.keys()]) if (!turns.includes(seat)) this.seats.delete(seat);
+    const turns = [...new Set([...table.turns(), ...table.asides()])]; let first = null; for (const seat of [...this.seats.keys()]) if (!turns.includes(seat)) this.seats.delete(seat);
     for (const seat of turns) {
-      const level = levelOf(seat); const task = level ? table.live(seat, level) : null; if (!task) { this.seats.delete(seat); continue; }
+      const level = levelOf(seat); const task = level ? table.live(seat, level) : null; if (!task || task.wait === null) { this.seats.delete(seat); continue; }
       const may = table.legal(seat).map((a) => a.id).join(); let e = this.seats.get(seat);
       if (e?.key !== task.key) { e = { key: task.key, may, at: now + this.scatter(task.wait, 8000) * pace }; this.seats.set(seat, e); } else if (e.may !== may) { e.may = may; e.at = Math.max(e.at, now + this.scatter(task.react || 0, 4000) * pace); }
       if (!first || e.at < first.at) first = { seat, at: e.at };

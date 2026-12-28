@@ -10,10 +10,11 @@
   "author": "semock001",
   "license": "CC0-1.0",
   "entry": "game.js",
+  "ai": "ai.js",
   "lessons": "lektionen.json",
   "players": {
     "min": 2,
-    "max": 5
+    "max": 8
   },
   "deck": {
     "suits": [
@@ -55,16 +56,437 @@
       10
     ]
   },
+  "goal": "ziel",
   "unit": {
     "de": "Punkte",
     "en": "points"
   },
-  "foul": { "text": { "de": "Wer eine falsche Karte legt, zieht eine Strafkarte.", "en": "Playing a wrong card means drawing a penalty card." } },
+  "foul": {
+    "text": {
+      "de": "Wer eine falsche Karte legt, zieht eine Strafkarte.",
+      "en": "Playing a wrong card means drawing a penalty card."
+    }
+  },
   "feats": [
-    { "id": "berg", "name": { "de": "Kartenberg", "en": "Mountain of cards" }, "text": { "de": "Gewinne eine Runde, während ein Gegner zehn oder mehr Karten hat.", "en": "Win a round while an opponent holds ten or more cards." } },
-    { "id": "ohne", "name": { "de": "Nichts gezogen", "en": "Nothing drawn" }, "text": { "de": "Gewinne eine Runde, ohne eine einzige Karte zu ziehen.", "en": "Win a round without drawing a single card." } }
+    {
+      "id": "berg",
+      "name": {
+        "de": "Kartenberg",
+        "en": "Mountain of cards"
+      },
+      "text": {
+        "de": "Gewinne eine Runde, während ein Gegner zehn oder mehr Karten hat.",
+        "en": "Win a round while an opponent holds ten or more cards."
+      }
+    },
+    {
+      "id": "ohne",
+      "name": {
+        "de": "Nichts gezogen",
+        "en": "Nothing drawn"
+      },
+      "text": {
+        "de": "Gewinne eine Runde, ohne eine einzige Karte zu ziehen.",
+        "en": "Win a round without drawing a single card."
+      }
+    }
   ],
   "options": [
+    {
+      "id": "art",
+      "type": "choice",
+      "default": "klassisch",
+      "main": true,
+      "label": {
+        "de": "Spielweise",
+        "en": "Way to play"
+      },
+      "help": {
+        "de": "Klassisch gewinnt, wer zuerst keine Karten mehr hat. „Bis zum Letzten“ läuft weiter, bis nur noch einer Karten hat, Punkte gibt es nach Platz. „Rückwärts“ dreht alles um: Wer zuerst fertig ist, verliert, und wer legen kann, muss legen.",
+        "en": "In the classic game the first to run out of cards wins. “To the last” goes on until only one player holds cards, and points depend on the place. “Backwards” turns it all around: whoever runs out first loses, and if you can play, you must."
+      },
+      "choices": [
+        {
+          "value": "klassisch",
+          "label": {
+            "de": "Klassisch",
+            "en": "Classic"
+          }
+        },
+        {
+          "value": "letzter",
+          "label": {
+            "de": "Bis zum Letzten",
+            "en": "To the last"
+          }
+        },
+        {
+          "value": "rueckwaerts",
+          "label": {
+            "de": "Rückwärts",
+            "en": "Backwards"
+          }
+        }
+      ]
+    },
+    {
+      "id": "karten",
+      "type": "choice",
+      "default": "auto",
+      "label": {
+        "de": "Kartenspiel",
+        "en": "Deck"
+      },
+      "help": {
+        "de": "Üblich sind 32 Karten, ab sechs Leuten 64. Reichen die Karten nicht für alle, kommt von selbst ein Spiel dazu.",
+        "en": "Usually 32 cards, or 64 for six players and more. If there are not enough cards for everyone, another deck is added."
+      },
+      "group": {
+        "de": "Karten",
+        "en": "Cards"
+      },
+      "choices": [
+        {
+          "value": "auto",
+          "label": {
+            "de": "Passend",
+            "en": "Automatic"
+          }
+        },
+        {
+          "value": "52",
+          "label": "52"
+        },
+        {
+          "value": "64",
+          "label": "2 × 32"
+        },
+        {
+          "value": "104",
+          "label": "2 × 52"
+        }
+      ]
+    },
+    {
+      "id": "handkarten",
+      "type": "choice",
+      "default": 5,
+      "label": {
+        "de": "Karten zu Beginn",
+        "en": "Cards dealt"
+      },
+      "group": {
+        "de": "Karten",
+        "en": "Cards"
+      },
+      "choices": [
+        {
+          "value": 5,
+          "label": "5"
+        },
+        {
+          "value": 6,
+          "label": "6"
+        },
+        {
+          "value": 7,
+          "label": "7"
+        },
+        {
+          "value": 8,
+          "label": "8"
+        }
+      ]
+    },
+    {
+      "id": "joker",
+      "type": "choice",
+      "default": "ohne",
+      "label": {
+        "de": "Joker",
+        "en": "Jokers"
+      },
+      "help": {
+        "de": "Zwei Joker je Kartenspiel. Sie passen auf alles, und du wünschst dir eine Farbe. In der scharfen Fassung zieht der Nächste dazu vier Karten.",
+        "en": "Two jokers per deck. They fit on anything and you choose a suit. In the sharp version the next player also draws four cards."
+      },
+      "group": {
+        "de": "Karten",
+        "en": "Cards"
+      },
+      "choices": [
+        {
+          "value": "ohne",
+          "label": {
+            "de": "Ohne",
+            "en": "None"
+          }
+        },
+        {
+          "value": "wunsch",
+          "label": {
+            "de": "Farbe wünschen",
+            "en": "Choose a suit"
+          }
+        },
+        {
+          "value": "vier",
+          "label": {
+            "de": "Wünschen und vier ziehen",
+            "en": "Choose a suit, draw four"
+          }
+        }
+      ]
+    },
+    {
+      "id": "erstekarte",
+      "type": "toggle",
+      "default": false,
+      "label": {
+        "de": "Die erste Karte wirkt",
+        "en": "The first card counts"
+      },
+      "help": {
+        "de": "Liegt zu Beginn eine besondere Karte offen, trifft sie den ersten Spieler: Bei einer Sieben zieht er, bei einer Acht setzt er aus, bei einem Buben wünscht er sich eine Farbe.",
+        "en": "If the card turned up at the start is special, it hits the first player: a seven makes them draw, an eight skips them, with a jack they choose a suit."
+      },
+      "group": {
+        "de": "Karten",
+        "en": "Cards"
+      }
+    },
+    {
+      "id": "ziehen",
+      "type": "choice",
+      "default": "1",
+      "label": {
+        "de": "Wer nicht legen kann, zieht …",
+        "en": "If you cannot play, you draw …"
+      },
+      "help": {
+        "de": "Gezogen wird immer nur, bis eine Karte passt.",
+        "en": "You always stop drawing as soon as a card fits."
+      },
+      "group": {
+        "de": "Ziehen und Ablegen",
+        "en": "Drawing and playing"
+      },
+      "choices": [
+        {
+          "value": "1",
+          "label": {
+            "de": "eine Karte",
+            "en": "one card"
+          }
+        },
+        {
+          "value": "2",
+          "label": {
+            "de": "bis zu zwei",
+            "en": "up to two"
+          }
+        },
+        {
+          "value": "3",
+          "label": {
+            "de": "bis zu drei",
+            "en": "up to three"
+          }
+        },
+        {
+          "value": "passt",
+          "label": {
+            "de": "bis es passt",
+            "en": "until one fits"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ziehschluss",
+      "type": "toggle",
+      "default": false,
+      "label": {
+        "de": "Nach dem Ziehen ist Schluss",
+        "en": "Drawing ends your turn"
+      },
+      "help": {
+        "de": "Die gezogene Karte darf erst im nächsten Zug fallen, auch wenn sie passt.",
+        "en": "A card you have just drawn has to wait for your next turn, even if it fits."
+      },
+      "group": {
+        "de": "Ziehen und Ablegen",
+        "en": "Drawing and playing"
+      }
+    },
+    {
+      "id": "legezwang",
+      "type": "toggle",
+      "default": false,
+      "label": {
+        "de": "Wer kann, muss legen",
+        "en": "If you can play, you must"
+      },
+      "help": {
+        "de": "Ziehen darfst du nur, wenn keine deiner Karten passt.",
+        "en": "You may only draw if none of your cards fits."
+      },
+      "group": {
+        "de": "Ziehen und Ablegen",
+        "en": "Drawing and playing"
+      },
+      "needs": {
+        "art": [
+          "klassisch",
+          "letzter"
+        ]
+      }
+    },
+    {
+      "id": "mehrere",
+      "type": "toggle",
+      "default": false,
+      "label": {
+        "de": "Mehrere gleiche auf einmal",
+        "en": "Several of a kind at once"
+      },
+      "help": {
+        "de": "Karten mit gleichem Wert dürfen zusammen fallen. Eine davon muss passen, die oberste bestimmt die Farbe. Zwei Siebenen heißen vier ziehen, zwei Achten lassen zwei Leute aussetzen.",
+        "en": "Cards of the same rank may be played together. One of them has to fit, the top one sets the suit. Two sevens mean draw four, two eights skip two players."
+      },
+      "group": {
+        "de": "Ziehen und Ablegen",
+        "en": "Drawing and playing"
+      }
+    },
+    {
+      "id": "reinwerfen",
+      "type": "toggle",
+      "default": false,
+      "label": {
+        "de": "Reinwerfen",
+        "en": "Throwing in"
+      },
+      "help": {
+        "de": "Wer genau dieselbe Karte hat wie die oberste, wirft sie sofort dazu, auch außer der Reihe. Danach geht es bei ihm weiter. Gespielt wird mit zwei Kartenspielen und in Echtzeit: Wer zuerst kommt, wirft zuerst.",
+        "en": "Whoever holds the very same card as the top one throws it in at once, even out of turn. Play goes on from there. This uses two decks and runs in real time: first come, first served."
+      },
+      "group": {
+        "de": "Ziehen und Ablegen",
+        "en": "Drawing and playing"
+      }
+    },
+    {
+      "id": "mau",
+      "type": "toggle",
+      "default": false,
+      "label": {
+        "de": "„Mau“ selbst rufen",
+        "en": "Call “Mau” yourself"
+      },
+      "help": {
+        "de": "Hast du nur noch eine Karte, musst du auf „Mau!“ tippen. Vergisst du es, darf dich jeder erwischen, bis der Nächste gezogen oder gelegt hat. Deine Gegner vergessen es auch manchmal.",
+        "en": "When you are down to one card, you have to tap “Mau!”. If you forget, anyone may catch you until the next player has drawn or played. Your opponents forget it now and then, too."
+      },
+      "group": {
+        "de": "Mau rufen",
+        "en": "Calling Mau"
+      }
+    },
+    {
+      "id": "maustrafe",
+      "type": "choice",
+      "default": 2,
+      "label": {
+        "de": "Strafe fürs Vergessen",
+        "en": "Penalty for forgetting"
+      },
+      "group": {
+        "de": "Mau rufen",
+        "en": "Calling Mau"
+      },
+      "needs": {
+        "mau": true
+      },
+      "choices": [
+        {
+          "value": 1,
+          "label": {
+            "de": "1 Karte",
+            "en": "1 card"
+          }
+        },
+        {
+          "value": 2,
+          "label": {
+            "de": "2 Karten",
+            "en": "2 cards"
+          }
+        },
+        {
+          "value": 3,
+          "label": {
+            "de": "3 Karten",
+            "en": "3 cards"
+          }
+        },
+        {
+          "value": 5,
+          "label": {
+            "de": "5 Karten",
+            "en": "5 cards"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tempo",
+      "type": "choice",
+      "default": "normal",
+      "label": {
+        "de": "Tempo der Gegner",
+        "en": "Speed of your opponents"
+      },
+      "help": {
+        "de": "Wie schnell die anderen rufen, erwischen und reinwerfen.",
+        "en": "How fast the others call, catch and throw in."
+      },
+      "group": {
+        "de": "Mau rufen",
+        "en": "Calling Mau"
+      },
+      "needs": [
+        {
+          "mau": true
+        },
+        {
+          "reinwerfen": true
+        }
+      ],
+      "choices": [
+        {
+          "value": "ruhig",
+          "label": {
+            "de": "Gemütlich",
+            "en": "Relaxed"
+          }
+        },
+        {
+          "value": "normal",
+          "label": {
+            "de": "Normal",
+            "en": "Normal"
+          }
+        },
+        {
+          "value": "flott",
+          "label": {
+            "de": "Flott",
+            "en": "Brisk"
+          }
+        }
+      ]
+    },
     {
       "id": "siebenerkette",
       "type": "toggle",
@@ -76,24 +498,548 @@
       "help": {
         "de": "Eine Sieben darf man mit einer Sieben weitergeben. Der Nächste zieht dann vier, sechs oder acht Karten.",
         "en": "You may pass on a seven with another seven. The next player then draws four, six or eight cards."
+      },
+      "group": {
+        "de": "Sieben und Strafen",
+        "en": "Sevens and penalties"
       }
     },
     {
-      "id": "handkarten",
+      "id": "abwehr",
       "type": "choice",
-      "default": 5,
+      "default": "nein",
       "label": {
-        "de": "Karten zu Beginn",
-        "en": "Cards dealt"
+        "de": "Strafe weiterschieben",
+        "en": "Passing penalties on"
+      },
+      "help": {
+        "de": "Außer mit einer Sieben kannst du eine offene Strafe dann auch mit einem Buben oder einer passenden Acht an den Nächsten weiterschieben. Sie wächst dabei nicht.",
+        "en": "Besides a seven, a jack or a matching eight may then push an open penalty on to the next player. It does not grow."
+      },
+      "group": {
+        "de": "Sieben und Strafen",
+        "en": "Sevens and penalties"
+      },
+      "needs": {
+        "siebenerkette": true
       },
       "choices": [
         {
-          "value": 5,
-          "label": "5"
+          "value": "nein",
+          "label": {
+            "de": "nur mit einer Sieben",
+            "en": "only with a seven"
+          }
         },
         {
-          "value": 6,
-          "label": "6"
+          "value": "bube",
+          "label": {
+            "de": "auch mit Bube",
+            "en": "jacks as well"
+          }
+        },
+        {
+          "value": "acht",
+          "label": {
+            "de": "auch mit Acht",
+            "en": "eights as well"
+          }
+        },
+        {
+          "value": "beide",
+          "label": {
+            "de": "Bube und Acht",
+            "en": "jacks and eights"
+          }
+        }
+      ]
+    },
+    {
+      "id": "strafelegen",
+      "type": "toggle",
+      "default": false,
+      "label": {
+        "de": "Nach der Strafe legen",
+        "en": "Play after a penalty"
+      },
+      "help": {
+        "de": "Wer Strafkarten gezogen hat, darf danach noch eine passende Karte legen.",
+        "en": "After drawing penalty cards you may still play a card that fits."
+      },
+      "group": {
+        "de": "Sieben und Strafen",
+        "en": "Sevens and penalties"
+      }
+    },
+    {
+      "id": "strafkoenig",
+      "type": "choice",
+      "default": "keiner",
+      "label": {
+        "de": "Strafkönig",
+        "en": "Penalty king"
+      },
+      "help": {
+        "de": "Dieser König lässt den Nächsten Karten ziehen. Weitergeben kann man ihn nur mit einem zweiten Strafkönig.",
+        "en": "This king makes the next player draw cards. Only a second penalty king passes it on."
+      },
+      "group": {
+        "de": "Sieben und Strafen",
+        "en": "Sevens and penalties"
+      },
+      "choices": [
+        {
+          "value": "keiner",
+          "label": {
+            "de": "Keiner",
+            "en": "None"
+          }
+        },
+        {
+          "value": "H",
+          "label": {
+            "de": "Herz-König",
+            "en": "King of hearts"
+          }
+        },
+        {
+          "value": "S",
+          "label": {
+            "de": "Pik-König",
+            "en": "King of spades"
+          }
+        },
+        {
+          "value": "jeder",
+          "label": {
+            "de": "Jeder König",
+            "en": "Every king"
+          }
+        }
+      ]
+    },
+    {
+      "id": "koenigkarten",
+      "type": "choice",
+      "default": 4,
+      "label": {
+        "de": "Karten beim Strafkönig",
+        "en": "Cards for the penalty king"
+      },
+      "group": {
+        "de": "Sieben und Strafen",
+        "en": "Sevens and penalties"
+      },
+      "needs": {
+        "strafkoenig": [
+          "H",
+          "S",
+          "jeder"
+        ]
+      },
+      "choices": [
+        {
+          "value": 3,
+          "label": "3"
+        },
+        {
+          "value": 4,
+          "label": "4"
+        },
+        {
+          "value": 5,
+          "label": "5"
+        }
+      ]
+    },
+    {
+      "id": "bube",
+      "type": "choice",
+      "default": "nichtbube",
+      "label": {
+        "de": "Der Bube passt …",
+        "en": "A jack fits …"
+      },
+      "help": {
+        "de": "Üblich ist: auf alles, nur nicht auf einen anderen Buben.",
+        "en": "The usual rule: on anything except another jack."
+      },
+      "group": {
+        "de": "Besondere Karten",
+        "en": "Special cards"
+      },
+      "choices": [
+        {
+          "value": "nichtbube",
+          "label": {
+            "de": "auf alles außer Buben",
+            "en": "on anything but jacks"
+          }
+        },
+        {
+          "value": "immer",
+          "label": {
+            "de": "auch auf Buben",
+            "en": "on jacks as well"
+          }
+        },
+        {
+          "value": "passend",
+          "label": {
+            "de": "nur bei gleicher Farbe oder Bube",
+            "en": "only on its suit or a jack"
+          }
+        }
+      ]
+    },
+    {
+      "id": "achterkette",
+      "type": "toggle",
+      "default": false,
+      "label": {
+        "de": "Aussetzen weitergeben",
+        "en": "Passing a skip on"
+      },
+      "help": {
+        "de": "Wer aussetzen soll und selbst eine Acht hat, darf sie legen. Dann trifft es den Nächsten.",
+        "en": "If you are to miss a turn and hold an eight, you may play it. Then the next player is hit."
+      },
+      "group": {
+        "de": "Besondere Karten",
+        "en": "Special cards"
+      }
+    },
+    {
+      "id": "ass",
+      "type": "choice",
+      "default": "normal",
+      "label": {
+        "de": "Ass",
+        "en": "Ace"
+      },
+      "group": {
+        "de": "Besondere Karten",
+        "en": "Special cards"
+      },
+      "choices": [
+        {
+          "value": "normal",
+          "label": {
+            "de": "Nichts Besonderes",
+            "en": "Nothing special"
+          }
+        },
+        {
+          "value": "nochmal",
+          "label": {
+            "de": "Du bist noch einmal dran",
+            "en": "You go again"
+          }
+        },
+        {
+          "value": "aussetzen",
+          "label": {
+            "de": "Aussetzen wie bei der Acht",
+            "en": "Skips, like the eight"
+          }
+        },
+        {
+          "value": "stattacht",
+          "label": {
+            "de": "Aussetzen statt der Acht",
+            "en": "Skips instead of the eight"
+          }
+        }
+      ]
+    },
+    {
+      "id": "richtung",
+      "type": "choice",
+      "default": "nie",
+      "label": {
+        "de": "Richtungswechsel",
+        "en": "Change of direction"
+      },
+      "help": {
+        "de": "Nach dieser Karte geht es andersherum weiter. Zu zweit ändert das nichts.",
+        "en": "After this card, play goes the other way round. With two players this changes nothing."
+      },
+      "group": {
+        "de": "Besondere Karten",
+        "en": "Special cards"
+      },
+      "choices": [
+        {
+          "value": "nie",
+          "label": {
+            "de": "Keiner",
+            "en": "None"
+          }
+        },
+        {
+          "value": "9",
+          "label": {
+            "de": "Neun",
+            "en": "Nine"
+          }
+        },
+        {
+          "value": "T",
+          "label": {
+            "de": "Zehn",
+            "en": "Ten"
+          }
+        },
+        {
+          "value": "Q",
+          "label": {
+            "de": "Dame",
+            "en": "Queen"
+          }
+        },
+        {
+          "value": "K",
+          "label": {
+            "de": "König",
+            "en": "King"
+          }
+        },
+        {
+          "value": "A",
+          "label": {
+            "de": "Ass",
+            "en": "Ace"
+          }
+        }
+      ]
+    },
+    {
+      "id": "neunpasst",
+      "type": "toggle",
+      "default": false,
+      "label": {
+        "de": "Neun passt immer",
+        "en": "Nines always fit"
+      },
+      "help": {
+        "de": "Eine Neun darf auf jede Karte, nur nicht auf eine offene Strafe. Danach gilt ihre Farbe.",
+        "en": "A nine may go on any card, except on an open penalty. After that its suit counts."
+      },
+      "group": {
+        "de": "Besondere Karten",
+        "en": "Special cards"
+      }
+    },
+    {
+      "id": "zehn",
+      "type": "choice",
+      "default": "normal",
+      "label": {
+        "de": "Zehn",
+        "en": "Ten"
+      },
+      "group": {
+        "de": "Besondere Karten",
+        "en": "Special cards"
+      },
+      "choices": [
+        {
+          "value": "normal",
+          "label": {
+            "de": "Nichts Besonderes",
+            "en": "Nothing special"
+          }
+        },
+        {
+          "value": "alle",
+          "label": {
+            "de": "Alle anderen ziehen eine",
+            "en": "Everyone else draws one"
+          }
+        },
+        {
+          "value": "wandern",
+          "label": {
+            "de": "Alle geben ihr Blatt weiter",
+            "en": "All hands move on"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ende",
+      "type": "choice",
+      "default": "alles",
+      "label": {
+        "de": "Letzte Karte",
+        "en": "Last card"
+      },
+      "help": {
+        "de": "Womit darf man nicht fertig werden? Besonders ist jede Karte, die etwas bewirkt.",
+        "en": "Which cards may not be your last? Any card that does something is special."
+      },
+      "group": {
+        "de": "Besondere Karten",
+        "en": "Special cards"
+      },
+      "choices": [
+        {
+          "value": "alles",
+          "label": {
+            "de": "Jede erlaubt",
+            "en": "Any card"
+          }
+        },
+        {
+          "value": "bube",
+          "label": {
+            "de": "Kein Bube und kein Joker",
+            "en": "No jack or joker"
+          }
+        },
+        {
+          "value": "sonder",
+          "label": {
+            "de": "Keine besondere Karte",
+            "en": "No special card"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wertung",
+      "type": "choice",
+      "default": "augen",
+      "label": {
+        "de": "Abrechnung",
+        "en": "Scoring"
+      },
+      "help": {
+        "de": "Üblich bekommt der Sieger, was die anderen noch auf der Hand haben. Sonst schreibt sich jeder die eigenen Karten als Minuspunkte auf, oder es zählt nur der Sieg.",
+        "en": "Usually the winner scores what the others still hold. Otherwise everyone writes down their own cards as minus points, or only the win counts."
+      },
+      "group": {
+        "de": "Wertung",
+        "en": "Scoring"
+      },
+      "needs": {
+        "art": "klassisch"
+      },
+      "choices": [
+        {
+          "value": "augen",
+          "label": {
+            "de": "Sieger bekommt alles",
+            "en": "Winner takes all"
+          }
+        },
+        {
+          "value": "strafe",
+          "label": {
+            "de": "Minuspunkte für jeden",
+            "en": "Minus points for each"
+          }
+        },
+        {
+          "value": "sieg",
+          "label": {
+            "de": "Ein Punkt je Sieg",
+            "en": "One point per win"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bubedoppelt",
+      "type": "toggle",
+      "default": false,
+      "label": {
+        "de": "Mau-Mau mit Bube zählt doppelt",
+        "en": "Finishing with a jack counts double"
+      },
+      "help": {
+        "de": "Ist die letzte Karte ein Bube, zählt die ganze Runde doppelt.",
+        "en": "If the last card is a jack, the whole round counts double."
+      },
+      "group": {
+        "de": "Wertung",
+        "en": "Scoring"
+      },
+      "needs": {
+        "art": "klassisch"
+      }
+    },
+    {
+      "id": "mischendoppelt",
+      "type": "toggle",
+      "default": false,
+      "label": {
+        "de": "Neu mischen verdoppelt",
+        "en": "Reshuffling doubles"
+      },
+      "help": {
+        "de": "Jedes Mal, wenn der Ziehstapel leer ist und neu gemischt wird, zählt die Runde doppelt so viel, höchstens achtfach.",
+        "en": "Each time the draw pile runs out and is reshuffled, the round counts twice as much, up to eight times."
+      },
+      "group": {
+        "de": "Wertung",
+        "en": "Scoring"
+      },
+      "needs": {
+        "art": "klassisch"
+      }
+    },
+    {
+      "id": "ziel",
+      "type": "choice",
+      "default": 0,
+      "label": {
+        "de": "Gespielt wird bis",
+        "en": "Play to"
+      },
+      "help": {
+        "de": "Die Partie endet, sobald jemand so viele Punkte hat, bei Minuspunkten entsprechend im Minus.",
+        "en": "The match ends as soon as someone has that many points, or that many below zero with minus points."
+      },
+      "group": {
+        "de": "Wertung",
+        "en": "Scoring"
+      },
+      "needs": {
+        "art": "klassisch",
+        "wertung": [
+          "augen",
+          "strafe"
+        ]
+      },
+      "choices": [
+        {
+          "value": 0,
+          "label": {
+            "de": "zur letzten Runde",
+            "en": "the last round"
+          }
+        },
+        {
+          "value": 100,
+          "label": {
+            "de": "100 Punkten",
+            "en": "100 points"
+          }
+        },
+        {
+          "value": 200,
+          "label": {
+            "de": "200 Punkten",
+            "en": "200 points"
+          }
+        },
+        {
+          "value": 500,
+          "label": {
+            "de": "500 Punkten",
+            "en": "500 points"
+          }
         }
       ]
     }

@@ -14,7 +14,7 @@ Be the first to get rid of all your cards.
 
 ## Four of a kind
 
-If you hold all four cards of a rank on your turn, you may take them out of the game, face up. Then your turn goes on.
+If you hold four cards of a rank on your turn, you may take them out of the game, face up. Then your turn goes on.
 
 ## The end
 
@@ -27,7 +27,19 @@ When you play your last cards, they can still be doubted. If you are believed, o
 
 ## House rules
 
-Normally only the next player may doubt. If you like, everyone may, and then the fastest doubt counts.
+Before a match you set up the rules you know:
+
+- **What is claimed?** Instead of the same rank every time, each player claims the next higher one, the next lower one or a neighbour. After the ace, it goes on with the lowest card. “The same rank” is the usual rule.
+- **Cards:** 32, 52 or two decks, plus two or four jokers. A joker is always true.
+- **Who may doubt?** Only the next player, or everyone. Then the fastest doubt counts.
+- **What is turned up?** All cards played last, or just one that the doubter picks.
+- **Who leads afterwards?** Whoever was right, or whoever takes the pile.
+- **Cards at once:** up to four, up to three or always just one.
+- **Sneaking in an extra card:** you play one card more than you say. A doubt gives you away.
+- **Passing:** when nobody wants to go on, the pile leaves the game face down, and whoever played last leads again.
+- **Aces are taboo:** nobody may claim them. You have to smuggle them in as something else.
+- **Last cards must be true:** nobody may lie at the very end.
+- **To the last:** play goes on until only one player holds cards. Points depend on your place.
 
 ## Tips
 

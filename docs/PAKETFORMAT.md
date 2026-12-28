@@ -146,7 +146,7 @@ Der **Zustand** ist ein gewöhnliches Objekt, das sich als JSON speichern lässt
 | `result(state)` | `null`, solange die Runde läuft, sonst das Ergebnis. |
 | `determinize(state, seat, rng)` | Kopie des Zustands, in der alles, was `seat` nicht wissen kann, neu gemischt ist. Optional, aber nötig für starke KI. Die Prüfung kontrolliert: `view(determinize(s, seat), seat)` ist gleich `view(s, seat)`. |
 
-Optional ist `live(state, seat, level)` für Spiele, in denen alle gleichzeitig handeln, siehe 3.11.
+Optional ist `live(state, seat, level)` für Spiele, in denen alle gleichzeitig handeln, dazu `aside(state)` für Zwischenrufe, siehe 3.11.
 
 Hängt die Zahl der Runden von Hausregeln oder der Spielerzahl ab, nennt sie `rounds({ players, options })`. Sie geht vor die Angabe im Manifest, dort steht dann `"rounds": { "default": 99 }`. Der Tisch zeigt „Runde 3 von 13“ und beendet die Partie von selbst. Vorlage: `packs/games/oh-hell`.
 
@@ -462,8 +462,10 @@ live(state, seat, level) {
 ```
 
 - `key`: die Aufgabe dieser KI als Text. Solange er gleich bleibt, läuft ihr Wecker weiter, egal was die anderen tun. Ändert er sich, wird der Wecker neu gestellt.
-- `wait`: so viele Millisekunden braucht sie dafür im Mittel. Die Zeiten streuen von selbst wie bei Menschen.
+- `wait`: so viele Millisekunden braucht sie dafür im Mittel. Die Zeiten streuen von selbst wie bei Menschen. `null` heißt: Sie hat gerade nichts vor, z. B. weil sie etwas nicht bemerkt hat.
 - `react`: Reaktionszeit. So lange muss die letzte Änderung ihrer erlaubten Aktionen mindestens her sein.
+
+**Der Reihe nach, aber mit Zwischenrufen:** Ist eigentlich immer nur einer dran, und die anderen dürfen nur manchmal dazwischengehen (eine Karte reinwerfen, einen Fehler melden), nennt `turn` weiter nur den einen, und `aside(state)` liefert die übrigen Sitze, die gerade etwas tun können. Ihre Aktionen stehen in `legal`. Der Tisch hebt sie nicht hervor, denn das verriete ihre Karten, aber die KI bekommt auch auf diesen Plätzen einen Wecker. Vorlage: `packs/games/mau-mau`.
 
 Klingelt der Wecker, wird `choose()` mit dem Stand gefragt, der dann gilt. Ein langsames Spieltempo bremst die KI etwas, ein schnelles macht sie nicht schneller als vom Spiel gewollt. Biete deshalb ein „Tempo der Gegner“ als Hausregel an.
 
