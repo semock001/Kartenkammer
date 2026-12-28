@@ -288,7 +288,7 @@ export default (kit) => {
    * Was der Kontrakt am Ende bringt, sagt eine Schätzung der Stiche aus allen vier Blättern (traits). Ihre Gewichte stammen aus einigen Tausend vom Löser ausgerechneten Blättern,
    * sie liegt im Schnitt weniger als einen Stich daneben und ist zehntausendmal schneller. Vom System weicht er nur ab, wenn es sich sichtlich lohnt, denn der Partner liest jeden Ruf nach dem System.
    */
-  const NF = 53; const GEWICHT = { suit: [1.72, 1.33, 0.84, 0.33, 0.22, 0.11, 0.15, 0.02, -0.01, -0.38, -0.13, 0.01, 0.02, 0, 0, 0, 0, 0, 0, 0, 0, 1.85, 1.39, 0.9, 0.42, 0.16, -0.39, 0.28, -0.49, 0.03, -0.14, 0.21, 0.2, -0.32, 0.23, -0.33, 0, 0, 0, 0, -0.74, -0.88, -0.42, 0.35, 0.88, 1.09, 1.09, 0.36, 0.26, -0.05, -0.01, -0.02, 0.07], nt: [-1.04, 1.12, 1.43, 0.83, 0.41, 0.02, 0.12, -0.07, 0.2, -0.2, -0.23, 0.14, -0.21, 0, 1.12, -0.28, 0.06, -0.01, -0.07, 0.12, -0.21, 0, 0, 0, 0, 0, 0, 0.12, -0.55, -0.2, 0, 0, 0, 0, 0, 0, -0.04, 0.03, -0.16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }; const TR = new Float64Array(64); const SPREAD = [0.85, 1.1];
+  const NF = 53; const GEWICHT = { suit: [2.1, 1.58, 0.82, 0.27, 0.28, 0.07, 0.05, -0.13, 0.12, -0.16, -0.15, -0.02, -0.09, 0, 0, 0, 0, 0, 0, 0, 0, 2.06, 1.51, 0.94, 0.5, 0.24, -0.38, 0.2, -0.51, -0.03, -0.05, 0.17, 0.12, -0.4, -0.12, -0.43, 0, 0, 0, 0, -1.09, -1.03, -0.45, 0.45, 0.95, 1.25, 1.21, 0.8, 0.23, -0.01, -0.01, 0.02, 0.03], nt: [-3.06, 1.22, 1.56, 0.95, 0.46, 0.17, 0.08, -0.18, 0.3, -0.15, -0.04, 0.21, -0.13, -0.09, 1.22, -0.26, 0.01, -0.09, 0.02, -0.06, 0.11, 0, 0, 0, 0, 0, 0, 0.38, -0.3, -0.09, 0.04, 0, 0, 0, 0, 0, 0.04, -0.02, -0.21, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }; const TR = new Float64Array(64); const SPREAD = [0.85, 1.1];
   /** Merkmale von vier offenen Blättern. h: Alleinspieler auf Platz 0, t: Trumpf oder 4. */
   function traits(h, t, f) {
     f.fill(0); f[0] = 1; const min = Math.min; const max = Math.max; let k = 1; let on = 0; let off = 0; let kOn = 0; let kOff = 0; let quick = 0; let slow = 0; let run = 0; let theirs = 0; let stops = 0; const nt = t === 4; let lead = 0;
@@ -318,11 +318,16 @@ export default (kit) => {
   const tables = new Map();
   function worthOf(game, c, vul, mean) {
     const key = `${c.level}${c.strain}${c.x}${vul ? 'g' : ''}`; let t = tables.get(key); if (!t) {
-      const at = Array.from({ length: 14 }, (_, k) => { const r = game.count(c, k, vul); if (r.won) return r.points; const down = game.goalOf(c) - k; return -(c.x || down < 3 ? r.points : (r.points + game.count({ ...c, x: 1 }, k, vul).points) / 2); });
+      const at = Array.from({ length: 14 }, (_, k) => { const r = game.count(c, k, vul); if (r.won) return r.points; const down = game.goalOf(c) - k; return -(c.x || down < 2 ? r.points : (r.points + game.count({ ...c, x: 1 }, k, vul).points) / 2); });
       const sd = SPREAD[c.strain === 4 ? 1 : 0]; t = Array.from({ length: 131 }, (_, i) => { const m = i / 10; let v = 0; let last = 0; for (let k = 0; k < 14; k++) { const p = k === 13 ? 1 : bell((k + 0.5 - m) / sd); v += (p - last) * at[k]; last = p; } return v; }); tables.set(key, t);
     } const i = Math.min(129, Math.floor(mean * 10)); const f = mean * 10 - i; return t[i] * (1 - f) + t[i + 1] * f;
   }
-  const BID = { edge: 15, tell: 35, sure: 2.2, trust: 0.25, least: 20 };
+  const BID = { edge: 15, tell: 18, sure: 2.2, trust: 0.25, least: 20 };
+  /** So viele Punkte muss ein Ruf besser sein als der nach System. Wer dem Partner damit etwas Falsches erzählt, braucht umso mehr, am wenigsten noch bei Geboten, nach denen meist Schluss ist. */
+  function strictness(game, reading, look, c) {
+    if (c === 'P') return BID.edge; const m = game.meaning(reading.rules, c, reading.x); let lie = over(look.hcp, m.lo - 1, m.hi + 1) + (m.bal && !look.bal ? 1.5 : 0); for (let s = 0; s < 4; s++) lie += 1.5 * over(look.len[s], m.min[s], m.max[s]);
+    const last = c === '3N' || (c[0] > '3' && c[0] < '8'); return BID.edge + lie * (last ? 4 : BID.tell) + (c === 'XX' ? 45 : c[0] < '8' ? [0, 0, 0, 0, 0, 20, 60, 200][+c[0]] : 0);
+  }
   /** So hoch reizt in Gedanken niemand ins Blaue: Das System hat dort oben keine sinnvollen Regeln, und auf fremde Fehler setzt Stufe 4 nicht. */
   const calm = (c, list, foe) => (c[0] >= (foe ? '5' : '7') && c[0] < '8' && !list.some((x) => x === '4N') ? 'P' : c);
   function auction(state, seat, game, rng, legal, ms) {
@@ -336,14 +341,19 @@ export default (kit) => {
     let n = 0; for (; n < 3000 && arms.length > 1; n++) {
       if (n > 7 && performance.now() > stop) break; let hands;
       for (let k = 0; k < 5; k++) { stir(w, rng, 60); hands = [0, 1, 2, 3].map((p) => (p === seat ? state.hands[seat] : names(p))); let odd = 0; for (const x of past) if (game.pick(x.r, hands[x.p]) !== x.c) odd++; if (!odd || rng() < BID.trust ** odd) break; }   // Hätte er mit diesem Blatt wirklich so gerufen?
-      const done = new Map();
+      const done = new Map(); const score = (c, x = c.x) => { const key = `${c.level}${c.strain}${c.seat}${x}`; let v = done.get(key); if (v === undefined) { v = worthOf(game, x === c.x ? c : { ...c, x }, state.vul[c.seat & 1], foretell(w.hands, c.seat, c.strain)) * ((c.seat & 1) === (seat & 1) ? 1 : -1); done.set(key, v); } return v; };
+      /* Was bringt der Kontrakt am Ende? Haben die Gegner uns überboten, hätten sie auch passen oder kontrieren können. Darum zählt halb, was unser letztes Gebot gebracht hätte: Bluffs, die nur gegen fremde Fehler gewinnen, lohnen sich so nicht. */
+      const settle = (list) => {
+        const c = game.settled(list, dealer); if (!c) return 0; const v = score(c); if ((c.seat & 1) === (seat & 1)) return v; let at = -1; for (let i = list.length - 1; i >= calls.length; i--) if (game.isBid(list[i]) && ((dealer + i - seat) & 1) === 0) { at = i; break; } if (at < 0) return v;
+        const ours = game.settled([...list.slice(0, at + 1), 'P', 'P', 'P'], dealer); const w2 = opt.kontra ? Math.min(score(ours), score(ours, 1)) : score(ours); return v > w2 ? (v + w2) / 2 : v;
+      };
       for (const a of arms) {
         const list = [...calls, a.c]; while (list.length < 40 && (list.length < 4 || list.at(-1) !== 'P' || list.at(-2) !== 'P' || list.at(-3) !== 'P')) list.push(calm(game.pick(read(list), hands[(dealer + list.length) & 3]), list, (list.length + dealer - seat) & 1));
-        const c = game.settled(list, dealer); let v = 0; if (c) { const key = `${c.level}${c.strain}${c.seat}${c.x}`; v = done.get(key); if (v === undefined) { v = worthOf(game, c, state.vul[c.seat & 1], foretell(w.hands, c.seat, c.strain)) * ((c.seat & 1) === (seat & 1) ? 1 : -1); done.set(key, v); } } a.sum += v; a.got.push(v);
+        const v = settle(list); a.sum += v; a.got.push(v);
       }
       if ((n & 7) === 7 && n > 14) { const lead = arms.reduce((a, b) => (b.sum > a.sum ? b : a)); arms = arms.filter((a) => a === lead || a === mine || gap(lead, a) < 2.5); if (arms.length === 2 && arms[1 - arms.indexOf(lead)] === mine && gap(lead, mine) > 4 && n > 60) { n++; break; } }
     }
-    const lead = arms.reduce((a, b) => (b.sum > a.sum ? b : a)); const m = (lead.sum - mine.sum) / Math.max(1, n); void every; bids.n = n; bids.list = every.map((a) => [a.c, a.got.length, Math.round(a.sum / Math.max(1, a.got.length))]); const high = lead.c[0] < '8' ? [0, 0, 0, 0, 0, 20, 80, 200][+lead.c[0]] || 0 : 0; return lead !== mine && n >= BID.least && m > (/^[PX]/.test(lead.c) || lead.c === '3N' || (lead.c[0] > '3' && !(base && base.level > 3)) ? BID.edge : BID.tell) + high && gap(lead, mine) > BID.sure ? lead.c : calm(own, calls, false);
+    const lead = arms.reduce((a, b) => (b.sum > a.sum ? b : a)); const m = (lead.sum - mine.sum) / Math.max(1, n); void every; bids.n = n; bids.list = every.map((a) => [a.c, a.got.length, Math.round(a.sum / Math.max(1, a.got.length))]); return lead !== mine && n >= BID.least && m > strictness(game, now0, look, lead.c) && gap(lead, mine) > BID.sure ? lead.c : calm(own, calls, false);
   }
   /** Abstand zweier Möglichkeiten in Standardfehlern, in denselben Verteilungen gemessen. */
   function gap(a, b) { const n = Math.min(a.got.length, b.got.length); let m = 0; for (let i = 0; i < n; i++) m += a.got[i] - b.got[i]; m /= n; let v = 0; for (let i = 0; i < n; i++) v += (a.got[i] - b.got[i] - m) ** 2; return v ? m / Math.sqrt(v / (n - 1) / n) : m ? 99 : 0; }
@@ -356,7 +366,7 @@ export default (kit) => {
     top: 4,
     choose({ seat, level = 2, rng, legal, sample, game, ms = 1200 }) {
       if (legal.length === 1) return legal[0].id; const state = sample(); if (!state) return legal[0].id;
-      if (state.phase === 'ansage') { if (level > 3 && level !== 6) { const c = `ruf:${auction(state, seat, game, rng, legal, ms * 0.85)}`; if (legal.some((a) => a.id === c)) return c; } return call(state, seat, game, level, rng, legal); } if (state.phase === 'kontrakt') return choose(state, seat, game, level, rng, legal);
+      if (state.phase === 'ansage') { if (level > 3 && level !== 6 && level !== 5) { const c = `ruf:${auction(state, seat, game, rng, legal, ms * 0.85)}`; if (legal.some((a) => a.id === c)) return c; } return call(state, seat, game, level, rng, legal); } if (state.phase === 'kontrakt') return choose(state, seat, game, level, rng, legal);
       if (state.frage) return 'ja'; const own = legal.filter((a) => a.card); if (!own.length) return legal[0].id; if (own.length === 1) return own[0].id; return playCard(state, seat, game, level, rng, own, ms);
     },
   };
