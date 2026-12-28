@@ -36,11 +36,28 @@ The round ends after 25 tricks or when somebody has all the cards.
 
 ## House rules
 
-- **Cards in play:** 24 cards make for a shorter game.
-- **Collecting:** ask for whole groups instead of single cards, play without asking again, use a stock, or let the player on the left ask after every no.
-- **Announce your quartets:** if you forget before your next question, your turn is over. The quartet still counts.
-- **Ties in Top Values:** everyone plays for the pile, only those tied play off, or the caller wins.
-- **Also:** number of tricks, the winner names the next value, stink like any other value, never the same value twice in a row.
+**Everywhere:** 24 cards make for a shorter game.
+
+**Drawing** is the game for the youngest. Nobody asks: in turn, everyone draws an unseen card from somebody else. After 40 to 60 turns it ends, and open groups go to whoever holds most of their cards.
+
+**When collecting**
+
+- **Whole groups:** You ask for A to H and get everything from it. Or just one card, picked by the player you asked.
+- **Ask for any group,** even if you hold none of it. With **bluffing** you may even ask for a card of your own.
+- **Please and thank you:** Forget the magic word and you get nothing. Without a thank you the card goes back.
+- **Announce your quartets:** If you forget before your next question, your turn is over. The quartet still counts.
+- **Lucky draw:** If you draw exactly what you asked for from the stock, you ask again.
+- **Also:** no second question after a hit, a stock to draw from, the player on the left always asks next after a no, ending with the first empty hand.
+
+**In Top Values**
+
+- **Three cards to choose from:** The caller picks a card and a value. The others put one of their three cards against it.
+- **Cards aside:** Cards you win are out of play.
+- **Two values at once:** Only a player who leads in both gets the trick. Otherwise the cards stay on the table.
+- **One monster beats them all:** Leselotte (C3) always wins, except against cards with number 1. If there is one, the best of those wins.
+- **Ties:** Everyone plays for the pile, only those tied play off, or the caller wins.
+- **The next value** is named by everyone in turn, by the winner, or by whoever had the worst one.
+- **Also:** the number of tricks or until somebody has everything, stink like any other value, never the same value twice.
 
 ## Tips
 

@@ -36,11 +36,28 @@ Schluss ist nach 25 Stichen oder wenn jemand alle Karten hat.
 
 ## Hausregeln
 
-- **Karten im Spiel:** Mit 24 Karten geht es schneller.
-- **Sammeln:** Fragt nach ganzen Gruppen statt nach einzelnen Karten, spielt ohne Weiterfragen, mit Nachziehstapel oder lasst nach einem Nein immer den Nächsten links fragen.
+**Überall:** Mit 24 Karten geht es schneller.
+
+**Quartette ziehen** ist das Spiel für die Kleinsten. Niemand fragt: Reihum zieht jeder bei jemandem eine verdeckte Karte. Nach 40 bis 60 Zügen ist Schluss, dann bekommt offene Gruppen, wer die meisten Karten davon hat.
+
+**Beim Sammeln**
+
+- **Ganze Gruppen:** Du fragst nach A bis H und bekommst alles davon. Oder nur eine Karte, die sich die gefragte Person aussucht.
+- **Nach jeder Gruppe fragen:** auch nach solchen, von denen du nichts hast. Mit **Bluffen** sogar nach einer eigenen Karte.
+- **Bitte und danke:** Wer das Zauberwort vergisst, bekommt nichts. Ohne Danke geht die Karte zurück.
 - **Quartette selbst ansagen:** Wer es vor der nächsten Frage vergisst, ist seinen Zug los. Das Quartett zählt trotzdem.
-- **Gleichstand beim Trumpf-Quartett:** Alle spielen um den Haufen, nur die Gleichen stechen, oder es gewinnt, wer angesagt hat.
-- **Außerdem:** Zahl der Stiche, der Sieger nennt den nächsten Wert, Mief wie jeder andere Wert, nie zweimal derselbe Wert hintereinander.
+- **Glück beim Ziehen:** Ziehst du vom Stapel genau das, wonach du gefragt hast, fragst du weiter.
+- **Außerdem:** ohne Weiterfragen, mit Nachziehstapel, nach einem Nein fragt immer der Nächste links, Schluss mit der ersten leeren Hand.
+
+**Beim Trumpf-Quartett**
+
+- **Drei Karten zur Auswahl:** Der Ansager wählt Karte und Wert. Die anderen legen eine ihrer drei Karten dagegen.
+- **Karten zur Seite:** Gewonnene Karten spielen nicht mehr mit.
+- **Zwei Werte auf einmal:** Nur wer in beiden vorn liegt, bekommt den Stich. Sonst bleiben die Karten liegen.
+- **Ein Monster schlägt alle:** Leselotte (C3) gewinnt immer, nur nicht gegen Karten mit der Nummer 1. Liegt so eine dabei, gewinnt die beste davon.
+- **Gleichstand:** Alle spielen um den Haufen, nur die Gleichen stechen, oder es gewinnt, wer angesagt hat.
+- **Den nächsten Wert** nennt der Reihe nach jeder, der Sieger oder wer den schlechtesten hatte.
+- **Außerdem:** Zahl der Stiche oder bis einer alles hat, Mief wie jeder andere Wert, nie zweimal derselbe Wert.
 
 ## Tipps
 

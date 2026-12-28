@@ -7,6 +7,7 @@
  *   3  merkt sich alles. Sie denkt sich viele Verteilungen aus, die zu allen Fragen und Antworten passen, und zählt,
  *      wie oft eine Karte bei wem steckt. Sie wägt ab, wer nach einem Nein dran wäre und was die Person dann holen
  *      könnte, und verrät möglichst spät, welche Gruppen sie sammelt.
+ * Quartette ziehen: Stufe 3 zieht dort, wo nach allem Gesehenen am ehesten liegt, was ihr fehlt, Stufe 1 irgendwo.
  * Trumpf-Quartett
  *   1  nennt meistens die größte Zahl oder irgendetwas und liegt nur manchmal richtig
  *   2  weiß, wie die Werte über alle Monster verteilt sind
@@ -35,7 +36,7 @@ export default (kit, tune) => {
   function table(state, seat, game) {
     const n = state.hands.length; const hand = state.hands[seat].slice().sort(); const own = Array(8).fill(0); for (const c of hand) own[game.groupOf(c)]++;
     const gone = state.laid.flat(); const people = state.hands.map((_, i) => i).filter((i) => i !== seat && state.hands[i].length);
-    const mine = own.map((k, g) => g).filter((g) => own[g] > 0 && own[g] < 4 && !gone.includes(g));
+    const mine = own.map((k, g) => g).filter((g) => (own[g] > 0 || state.regeln.jede) && own[g] < 4 && !gone.includes(g) && state.platz[g * 4] >= 0);
     return { n, hand, own, people, mine, sizes: [...state.hands.map((h) => h.length), state.stock.length], exact: state.regeln.genau, mask: game.denken(state, seat), index: (c) => state.cards.indexOf(c), left: (seat + 1) % n };
   }
 
@@ -68,18 +69,18 @@ export default (kit, tune) => {
     const n = state.hands.length; const { platz, regeln } = state; const where = where0.slice(); const wer = state.wer.slice(); const all = bit(n); const room = Array(n + 1).fill(0); const own = Array(n * 8).fill(0); const min = state.min.flat(); const score = Array(n).fill(0);
     let stock = 0; let left = 0; for (let g = 0; g < 8; g++) for (let k = 0; k < 4; k++) { const i = platz[g * 4 + k]; if (i < 0 || !wer[i]) continue; if (!k) left++; room[where[i]]++; if (where[i] < n) own[where[i] * 8 + g]++; else stock++; }
     const move = (i, g, to) => { room[where[i]]--; if (where[i] < n) own[where[i] * 8 + g]--; where[i] = to; room[to]++; own[to * 8 + g]++; };
-    const lay = (p, g) => { score[p]++; left--; room[p] -= 4; own[p * 8 + g] = 0; for (let k = 0; k < 4; k++) wer[platz[g * 4 + k]] = 0; for (let q = 0; q < n; q++) min[q * 8 + g] = 0; };
+    const empty = () => regeln.ende === 'leer' && !stock && room.some((r, p) => p < n && !r); const lay = (p, g) => { score[p]++; left--; room[p] -= 4; own[p * 8 + g] = 0; for (let k = 0; k < 4; k++) wer[platz[g * 4 + k]] = 0; for (let q = 0; q < n; q++) min[q * 8 + g] = 0; };
     const draw = (p) => {
-      let x = dice.int(stock); for (let at = 0; at < 32; at++) { const i = platz[at]; if (i < 0 || !wer[i] || where[i] !== n || x--) continue; const g = at >> 2; stock--; for (let j = 0; j < wer.length; j++) if (wer[j] & all) wer[j] = (wer[j] | bit(p)) & (stock ? ~0 : ~all); move(i, g, p); if (own[p * 8 + g] === 4) lay(p, g); return; }
+      let x = dice.int(stock); for (let at = 0; at < 32; at++) { const i = platz[at]; if (i < 0 || !wer[i] || where[i] !== n || x--) continue; const g = at >> 2; stock--; for (let j = 0; j < wer.length; j++) if (wer[j] & all) wer[j] = (wer[j] | bit(p)) & (stock ? ~0 : ~all); move(i, g, p); if (own[p * 8 + g] === 4) lay(p, g); return i; }
     };
     let turn = seat; let ask = first;
     for (let q = state.fragen; q < state.grenze && left; q++) {
       while (stock && room.some((r, p) => p < n && !r)) draw(room.findIndex((r, p) => p < n && !r));
-      if (!left) break; if (!room[turn]) { do turn = (turn + 1) % n; while (!room[turn]); }
+      if (!left || empty()) break; if (!room[turn]) { do turn = (turn + 1) % n; while (!room[turn]); }
       if (!ask) {
         let best = -1; let bi = 0; let bg = 0; let bp = 0; let people = 0; for (let p = 0; p < n; p++) if (p !== turn && room[p]) people |= bit(p); if (!people) break;
         for (let g = 0; g < 8; g++) {
-          const have = own[turn * 8 + g]; if (!have) continue;
+          const have = own[turn * 8 + g]; if (have ? have > 3 : !regeln.jede || platz[g * 4] < 0 || !wer[platz[g * 4]]) continue;
           for (let k = 0; k < 4; k++) {
             const i = platz[g * 4 + k]; if (where[i] === turn) continue; const m = wer[i] & people; if (!m) continue; const sure = (wer[i] & ~bit(turn)) === m && !(m & (m - 1)); let sum = 0; for (let p = 0; p < n; p++) if (m & bit(p)) sum += room[p];
             for (let p = 0; p < n; p++) if (m & bit(p)) { const v = (sure ? 1.5 : room[p] / sum + (min[p * 8 + g] ? 0.2 : 0)) + W.step[have + 1] * 0.5 + dice() * 0.1; if (v > best) { best = v; bi = i; bg = g; bp = p; } }
@@ -88,14 +89,14 @@ export default (kit, tune) => {
         if (best < 0) { const g = own.findIndex((x, at) => x && Math.floor(at / 8) === turn) % 8; bg = g; bi = platz[g * 4 + [0, 1, 2, 3].find((k) => where[platz[g * 4 + k]] !== turn)]; bp = 0; while (!(people & bit(bp))) bp++; }
         ask = { i: bi, g: bg, p: bp };
       }
-      const { i, g, p } = ask; ask = null; const cards = regeln.genau ? [i] : [0, 1, 2, 3].map((k) => platz[g * 4 + k]); let hit = 0; min[turn * 8 + g] = Math.max(1, min[turn * 8 + g]);
-      for (const c of cards) if (where[c] === p) { move(c, g, turn); wer[c] = bit(turn); hit++; } else { wer[c] &= ~bit(p); if (regeln.genau) wer[c] &= ~bit(turn); }
+      const { i, g, p } = ask; ask = null; const cards = regeln.genau ? [i] : [0, 1, 2, 3].map((k) => platz[g * 4 + k]); let hit = 0; if (!regeln.jede) min[turn * 8 + g] = Math.max(1, min[turn * 8 + g]);
+      for (const c of cards) if (where[c] === p) { if (hit && regeln.eine) continue; move(c, g, turn); wer[c] = bit(turn); hit++; } else { wer[c] &= ~bit(p); if (regeln.genau && !regeln.bluff) wer[c] &= ~bit(turn); }
       min[turn * 8 + g] = Math.min(4, min[turn * 8 + g] + hit); min[p * 8 + g] = regeln.genau ? Math.max(0, min[p * 8 + g] - hit) : 0;
-      if (!hit && stock) draw(turn); if (own[turn * 8 + g] === 4) lay(turn, g);
+      if (!hit && stock) { const got = draw(turn); if (regeln.glueck && cards.includes(got)) hit = 1; } if (own[turn * 8 + g] === 4) lay(turn, g);
       if (!hit) turn = regeln.danach === 'gefragt' ? p : (turn + 1) % n; else if (!regeln.weiter) turn = (turn + 1) % n;
     }
     // Notbremse: Offene Gruppen bekommt, wer die meisten Karten davon hat
-    if (left) for (let g = 0; g < 8; g++) { let best = 0; let who = -1; for (let p = 0; p < n; p++) { const k = own[p * 8 + g]; if (k > best) { best = k; who = p; } else if (k === best) who = -1; } if (who >= 0) score[who]++; }
+    if (left && !empty()) for (let g = 0; g < 8; g++) { let best = 0; let who = -1; for (let p = 0; p < n; p++) { const k = own[p * 8 + g]; if (k > best) { best = k; who = p; } else if (k === best) who = -1; } if (who >= 0) score[who]++; }
     return score[seat] - (kit.sum(score) - score[seat]) / (n - 1);
   }
 
@@ -127,15 +128,34 @@ export default (kit, tune) => {
     return list.reduce((a, b) => (b.value > a.value ? b : a));
   }
 
+  /** „Nur eine Karte je Gruppe“: am liebsten eine hergeben, von der ohnehin schon alle wissen. */
+  function give(legal, state, level, dice) {
+    const open = legal.filter((a) => bits(state.wer[state.cards.indexOf(a.card)]) === 1); return (level > 1 && open[0] ? open[0] : dice.pick(legal)).id;
+  }
+  /** Quartette ziehen: Bei wem steckt am ehesten, was fehlt? Welche verdeckte Karte es dann wird, ist Glück. */
+  function reach(legal, seat, state, t, level, dice, game) {
+    if (state.opfer !== null || level === 1 || (level === 2 && dice() < 0.4)) return dice.pick(legal).id;
+    const deals = Array.from({ length: 60 }, () => deal(state, t, seat, dice, game)); let best = null;
+    for (const p of t.people) {
+      let sum = 0; for (const w of deals) for (const g of t.mine) for (let k = 0; k < 4; k++) if (w[state.platz[g * 4 + k]] === p) sum += W.step[t.own[g] + 1] - W.step[t.own[g]];
+      const value = sum / t.sizes[p]; if (!best || value > best.value) best = { p, value };
+    }
+    return `bei:${best.p}`;
+  }
+
   let last = { key: '', plan: null };      // der Plan für die drei Schritte einer Frage, nur um nicht dreimal dasselbe zu rechnen
   function ask({ legal, seat, level, state, game }) {
-    const has = (id) => legal.some((a) => a.id === id); const t = table(state, seat, game); const key = [t.hand.join(''), seat, level, state.fragen, state.laid.flat().length, state.wer.join()].join('|');
+    const has = (id) => legal.some((a) => a.id === id); const t = table(state, seat, game); const key = [t.hand.join(''), seat, level, state.fragen, state.laid.flat().length, state.wer.join(), state.danke ? 1 : 0].join('|');
     const dice = kit.makeRng(key); const mood = dice();
-    const done = legal.find((a) => a.id.startsWith('quartett:')); if (done && (level > 1 || mood < 0.75 || legal.length === 1)) return done.id;      // Stufe 1 vergisst das Ansagen manchmal
-    if (!t.mine.length) return legal[0].id;
+    if (state.phase === 'geben') return give(legal, state, level, dice);
+    if (state.phase === 'ziehen') return reach(legal, seat, state, t, level, dice, game);
+    if (has('danke') && mood > [0.2, 0.04, 0][level - 1]) return 'danke';                    // Stufe 1 vergisst gern einmal das Danke, seltener das Bitte
+    const done = legal.find((a) => a.id.startsWith('quartett:')); if (done && (level > 1 || mood < 0.75 || !t.mine.length)) return done.id;      // Stufe 1 vergisst das Ansagen manchmal
+    if (!t.mine.length) return legal.find((a) => a.id !== 'bitte').id;      // „Bitte“ allein führt nirgendwohin
     if (last.key !== key) last = { key, plan: level === 3 ? plan3(state, seat, t, dice, game) : plan12(state, seat, t, dice, game, level) }; const { plan } = last;
     // Schritt für Schritt: Gruppe, Karte, Person
-    if (state.wahl !== plan.g) return `wahl:${t.hand.find((c) => game.groupOf(c) === plan.g)}`;
+    if (state.wahl !== plan.g) { const own = t.hand.find((c) => game.groupOf(c) === plan.g); if (own) return `wahl:${own}`; if (has(`gruppe:${plan.g}`)) return `gruppe:${plan.g}`; const now = t.hand.find((c) => game.groupOf(c) === state.wahl); return now ? `wahl:${now}` : `gruppe:${state.wahl}`; }      // erst die jetzige Gruppe abwählen
+    if (has('bitte') && !state.bitte && dice() > [0.12, 0.02, 0][level - 1]) return 'bitte';
     if (plan.card && state.karte !== plan.card) return `karte:${plan.card}`;
     return has(`frag:${plan.to}`) ? `frag:${plan.to}` : legal[0].id;
   }
@@ -143,29 +163,53 @@ export default (kit, tune) => {
   /* ---------------------------------------------------------------- */
   /* Trumpf-Quartett                                                   */
   /* ---------------------------------------------------------------- */
-  function name({ legal, seat, level, state, game }) {
-    const card = state.hands[seat][0]; const keys = legal.map((a) => Number(a.id.split(':')[1])); const val = (c, k) => game.value(c, k);
-    const dice = kit.makeRng([card, seat, level, state.stiche].join('|'));
-    if (level === 1 && dice() < 0.65) { const top = keys.reduce((a, b) => (val(card, b) > val(card, a) ? b : a)); return `wert:${dice() < 0.5 ? top : dice.pick(keys)}`; }      // sonst liegt auch Stufe 1 mal richtig
-    const rivals = (state.duell || state.hands.map((_, i) => i)).filter((i) => i !== seat && state.hands[i].length);
+  /**
+   * Wie gut stehen die eigenen Karten gegen einen Mitspieler? Liefert zu jeder Karte und jedem Wert (oder Wertepaar) die Aussicht zu
+   * gewinnen und die, dass der Stich liegen bleibt. Ein Mitspieler mit drei Karten auf der Hand legt vermutlich seine beste.
+   */
+  function outlook({ seat, level, state, game }, mine, calls) {
+    const { regeln } = state; const top = regeln.auswahl || 1; const rivals = (state.duell || state.hands.map((_, i) => i)).filter((i) => i !== seat && state.hands[i].length);
     // Ungesehen ist alles, was nicht seit dem Geben schon einmal offen lag. Stufe 2 zählt nicht mit.
-    const seen = new Set(level === 3 ? [card, ...state.hands.flatMap((h, i) => h.slice(state.alt[i])), ...state.haufen.slice(state.blind)] : [card]); const pool = state.cards.filter((c) => !seen.has(c));
-    let best = null;
-    for (const k of keys) {
-      let win = 1; let tie = 0;
-      for (const i of rivals) {
-        const known = level === 3 && state.alt[i] === 0 ? [state.hands[i][0]] : pool; let w = 0; let e = 0; for (const c of known) { if (game.better(state, k, val(card, k), val(c, k))) w++; else if (val(c, k) === val(card, k)) e++; }
-        const p = known.length ? w / known.length : 1; const q = known.length ? e / known.length : 0; tie = tie * (p + q) + win * q; win *= p;
-      }
-      const value = win + tie * (state.regeln.gleich === 'ansager' ? 1 : 0.4) + dice() * 1e-3; if (!best || value > best.value) best = { k, value };
+    const own = state.hands[seat].slice(0, top); const seen = new Set(level === 3 ? [...own, ...state.hands.flatMap((h, i) => h.slice(state.alt[i])), ...state.haufen.slice(state.blind), ...(state.beute || []).flat()] : own); const pool = state.cards.filter((c) => !seen.has(c));
+    const front = rivals.map((i) => (level === 3 ? { known: state.hands[i].slice(0, top).filter((_, k) => k >= state.alt[i]), fresh: Math.min(top, state.alt[i]) } : { known: [], fresh: Math.min(top, state.hands[i].length) }));
+    return mine.flatMap((card) => {
+      // Wie viel ist die Karte sonst noch wert? Nur wichtig, wenn man sie auch behalten könnte.
+      const keep = top > 1 ? Math.max(...game.VALUES.map((_, k) => 1 - game.beatenBy(state, card, k) / (state.cards.length - 1))) : 0;
+      return calls.map((ks) => {
+        const against = (x) => { const r = game.judge(state, [card, x], ks); return r.clear && r.best.length === 1 ? (r.best[0] === card ? 1 : -1) : 0; };
+        let worse = 0; let even = 0; for (const x of pool) { const a = against(x); if (a > 0) worse++; else if (!a) even++; } const n = Math.max(1, pool.length); let win = 1; let calm = 1;
+        for (const { known, fresh } of front) { const list = known.map(against); win *= (list.every((a) => a > 0) ? 1 : 0) * (worse / n) ** fresh; calm *= (list.every((a) => a >= 0) ? 1 : 0) * ((worse + even) / n) ** fresh; }
+        return { card, ks, win, tie: Math.max(0, calm - win), keep };
+      });
+    });
+  }
+
+  function name(job) {
+    const { legal, seat, level, state, game } = job; const { regeln } = state; const top = regeln.auswahl || 1; const hand = state.hands[seat].slice(0, top); const val = (c, k) => game.value(c, k);
+    const keys = legal.filter((a) => a.id.startsWith('wert:')).map((a) => Number(a.id.split(':')[1])); const dice = kit.makeRng([hand.join(), seat, level, state.stiche].join('|'));
+    const calls = regeln.zwei ? keys.flatMap((a, i) => keys.slice(i + 1).map((b) => [a, b])) : keys.map((k) => [k]); let best;
+    if (level === 1 && dice() < 0.65) {                                                       // sonst liegt auch Stufe 1 mal richtig
+      const card = dice.pick(hand); const big = keys.reduce((a, b) => (val(card, b) > val(card, a) ? b : a)); const ks = regeln.zwei ? dice.pick(calls) : [dice() < 0.5 ? big : dice.pick(keys)]; best = { card, ks };
+    } else for (const x of outlook(job, hand, calls)) { const v = x.win + x.tie * (regeln.gleich === 'ansager' ? 1 : 0.4) - x.keep * 0.15 + dice() * 1e-3; if (!best || v > best.v) best = { ...x, v }; }
+    if (hand.indexOf(best.card) !== (state.gewaehlt || 0)) return `nimm:${best.card}`;
+    const next = best.ks.find((k) => k !== state.vor); return `wert:${next}`;
+  }
+
+  /** Drei Karten zur Auswahl: Der Wert ist genannt, jetzt eine passende dagegenlegen. */
+  function answer(job) {
+    const { legal, seat, level, state, game, rng } = job; if (level === 1 && rng() < 0.5) return rng.pick(legal).id;
+    const ks = [state.wert, state.wert2].filter((k) => k != null); const called = state.hands[state.turn][state.gewaehlt || 0]; let best = null;
+    for (const x of outlook(job, legal.map((a) => a.card), [ks])) {
+      const r = game.judge(state, [called, x.card], ks); const good = r.clear && r.best.length === 1 && r.best[0] === x.card; const even = r.best.length > 1;
+      const v = (good ? 0.5 + x.win * 0.5 : even ? 0.3 : 0) - x.keep * (good ? 0.15 : 0.3); if (!best || v > best.v) best = { card: x.card, v };
     }
-    return `wert:${best.k}`;
+    return `leg:${best.card}`;
   }
 
   return {
-    choose({ legal, seat, level, game, sample }) {
-      const state = sample(); const job = { legal, seat, level, state, game };
-      return state.phase === 'wahl' ? name(job) : ask(job);
+    choose({ legal, seat, level, game, sample, rng }) {
+      const state = sample(); const job = { legal, seat, level, state, game, rng };
+      return state.phase === 'wahl' ? name(job) : state.phase === 'legen' ? answer(job) : ask(job);
     },
   };
 };

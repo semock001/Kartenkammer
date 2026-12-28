@@ -50,7 +50,7 @@ test('Ansicht verrät die Stufen des Ansagers nicht vorab', () => {
   }
 });
 test('Optionen werden bereinigt', () => {
-  assert.deepEqual(cleanOptions(bauern.manifest, { kontra: 0, wertung: 'quatsch', fremd: 1 }), { kontra: false, wertung: 'skat' });
+  const clean = cleanOptions(bauern.manifest, { kontra: 0, wertung: 'quatsch', fremd: 1 }); assert.deepEqual([clean.kontra, clean.wertung, 'fremd' in clean], [false, 'skat', false]);
 });
 test('Manifest-Prüfung nennt Fehler und erkennt gute Pakete', async () => {
   assert.ok(validateManifest({}).length > 3);

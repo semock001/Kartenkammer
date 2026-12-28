@@ -32,8 +32,8 @@
     {
       "id": "art", "type": "choice", "default": "sammeln", "main": true, "group": { "de": "Spielart", "en": "Game" },
       "label": { "de": "Was wird gespielt?", "en": "Which game?" },
-      "help": { "de": "Beim Sammeln fragt ihr einander nach Karten. Beim Trumpf-Quartett vergleicht ihr die Werte der obersten Karte.", "en": "When collecting you ask each other for cards. In Top Values you compare the values of your top cards." },
-      "choices": [ { "value": "sammeln", "label": { "de": "Quartette sammeln", "en": "Collecting" } }, { "value": "trumpf", "label": { "de": "Trumpf-Quartett", "en": "Top Values" } } ]
+      "help": { "de": "Beim Sammeln fragt ihr einander nach Karten. Beim Ziehen zieht ihr reihum blind, das geht schon mit kleinen Kindern. Beim Trumpf-Quartett vergleicht ihr die Werte der obersten Karte.", "en": "When collecting you ask each other for cards. When drawing you take unseen cards in turn, which works with small children too. In Top Values you compare the values of your top cards." },
+      "choices": [ { "value": "sammeln", "label": { "de": "Quartette sammeln", "en": "Collecting" } }, { "value": "ziehen", "label": { "de": "Quartette ziehen", "en": "Drawing" } }, { "value": "trumpf", "label": { "de": "Trumpf-Quartett", "en": "Top Values" } } ]
     },
     {
       "id": "karten", "type": "choice", "default": 32, "group": { "de": "Spielart", "en": "Game" },
@@ -42,59 +42,108 @@
       "choices": [ { "value": 32, "label": { "de": "32 (A bis H)", "en": "32 (A to H)" } }, { "value": 24, "label": { "de": "24 (A bis F)", "en": "24 (A to F)" } } ]
     },
     {
-      "id": "frage", "type": "choice", "default": "karte", "needs": { "art": "sammeln" }, "group": { "de": "Quartette sammeln", "en": "Collecting" },
+      "id": "frage", "type": "choice", "default": "karte", "needs": { "art": "sammeln" }, "group": { "de": "Sammeln: Fragen", "en": "Collecting: questions" },
       "label": { "de": "Gefragt wird nach", "en": "You ask for" },
-      "help": { "de": "Bei einer ganzen Gruppe bekommst du alle Karten, die die andere Person davon hat. Das ist leichter.", "en": "If you ask for a whole group you get every card of it that the other player holds. That is easier." },
-      "choices": [ { "value": "karte", "label": { "de": "einer bestimmten Karte", "en": "one particular card" } }, { "value": "gruppe", "label": { "de": "einer ganzen Gruppe", "en": "a whole group" } } ]
+      "help": { "de": "Bei einer ganzen Gruppe bekommst du alle Karten, die die andere Person davon hat. Gibt es nur eine, sucht die gefragte Person sie aus.", "en": "If you ask for a whole group you get every card of it that the other player holds. If you get only one, the other player picks it." },
+      "choices": [ { "value": "karte", "label": { "de": "einer bestimmten Karte", "en": "one particular card" } }, { "value": "gruppe", "label": { "de": "einer ganzen Gruppe", "en": "a whole group" } }, { "value": "eine", "label": { "de": "einer Gruppe, es gibt nur eine Karte", "en": "a group, but you get only one card" } } ]
     },
     {
-      "id": "weiter", "type": "toggle", "default": true, "needs": { "art": "sammeln" }, "group": { "de": "Quartette sammeln", "en": "Collecting" },
+      "id": "jede", "type": "toggle", "default": false, "needs": { "art": "sammeln" }, "group": { "de": "Sammeln: Fragen", "en": "Collecting: questions" },
+      "label": { "de": "Nach jeder Gruppe fragen", "en": "Ask for any group" },
+      "help": { "de": "Du darfst auch nach Gruppen fragen, von denen du selbst nichts hast. Eine Frage verrät dann viel weniger.", "en": "You may also ask for groups of which you hold nothing. A question then gives away much less." }
+    },
+    {
+      "id": "bluff", "type": "toggle", "default": false, "needs": { "art": "sammeln", "frage": "karte" }, "group": { "de": "Sammeln: Fragen", "en": "Collecting: questions" },
+      "label": { "de": "Bluffen ist erlaubt", "en": "Bluffing is allowed" },
+      "help": { "de": "Du darfst nach einer Karte fragen, die du selbst hast. Das führt die anderen in die Irre, kostet aber den Zug.", "en": "You may ask for a card you hold yourself. That misleads the others, but it costs you the turn." }
+    },
+    {
+      "id": "weiter", "type": "toggle", "default": true, "needs": { "art": "sammeln" }, "group": { "de": "Sammeln: Fragen", "en": "Collecting: questions" },
       "label": { "de": "Nach einem Treffer weiterfragen", "en": "Ask again after a hit" },
       "help": { "de": "Sonst ist nach jeder Frage jemand anderes dran.", "en": "Otherwise somebody else is up after every question." }
     },
     {
-      "id": "danach", "type": "choice", "default": "gefragt", "needs": { "art": "sammeln" }, "group": { "de": "Quartette sammeln", "en": "Collecting" },
+      "id": "danach", "type": "choice", "default": "gefragt", "needs": { "art": "sammeln" }, "group": { "de": "Sammeln: Fragen", "en": "Collecting: questions" },
       "label": { "de": "Nach einem Nein fragt", "en": "After a no, the next to ask is" },
       "help": { "de": "Ist die gefragte Person dran, musst du dir gut überlegen, wen du fragst.", "en": "If it is the player you asked, choose carefully who that is." },
       "choices": [ { "value": "gefragt", "label": { "de": "wer gefragt wurde", "en": "the player you asked" } }, { "value": "reihum", "label": { "de": "wer links sitzt", "en": "the player on the left" } } ]
     },
     {
-      "id": "ansagen", "type": "toggle", "default": false, "needs": { "art": "sammeln" }, "group": { "de": "Quartette sammeln", "en": "Collecting" },
+      "id": "zauber", "type": "choice", "default": "aus", "needs": { "art": "sammeln" }, "group": { "de": "Sammeln: Fragen", "en": "Collecting: questions" },
+      "label": { "de": "Bitte und danke", "en": "Please and thank you" },
+      "help": { "de": "Tippst du vor der Frage nicht auf „Bitte“, bekommst du nichts. Ohne „Danke“ vor der nächsten Frage wandert die Karte zurück.", "en": "If you do not tap “Please” before the question, you get nothing. Without “Thank you” before your next question the card goes back." },
+      "choices": [ { "value": "aus", "label": { "de": "muss nicht sein", "en": "not needed" } }, { "value": "bitte", "label": { "de": "Bitte ist Pflicht", "en": "please is a must" } }, { "value": "beides", "label": { "de": "Bitte und Danke sind Pflicht", "en": "both are a must" } } ]
+    },
+    {
+      "id": "ansagen", "type": "toggle", "default": false, "needs": { "art": "sammeln" }, "group": { "de": "Sammeln: Ablauf", "en": "Collecting: the game" },
       "label": { "de": "Quartette selbst ansagen", "en": "Announce your quartets" },
       "help": { "de": "Hast du vier Karten zusammen, musst du es sagen, bevor du weiterfragst. Vergisst du es, ist dein Zug vorbei.", "en": "Once you hold all four cards you must say so before you ask again. If you forget, your turn is over." }
     },
     {
-      "id": "stapel", "type": "toggle", "default": false, "needs": { "art": "sammeln" }, "group": { "de": "Quartette sammeln", "en": "Collecting" },
+      "id": "stapel", "type": "toggle", "default": false, "needs": { "art": "sammeln" }, "group": { "de": "Sammeln: Ablauf", "en": "Collecting: the game" },
       "label": { "de": "Mit Nachziehstapel", "en": "With a stock" },
       "help": { "de": "Ein Teil der Karten bleibt verdeckt liegen. Wer ein Nein hört, zieht eine davon. Zu zweit ist das immer so.", "en": "Some cards stay face down. Whoever hears a no draws one of them. With two players this always applies." }
     },
     {
-      "id": "gleich", "type": "choice", "default": "haufen", "needs": { "art": "trumpf" }, "group": { "de": "Trumpf-Quartett", "en": "Top Values" },
+      "id": "glueck", "type": "toggle", "default": false, "needs": { "art": "sammeln" }, "group": { "de": "Sammeln: Ablauf", "en": "Collecting: the game" },
+      "label": { "de": "Glück beim Ziehen", "en": "Lucky draw" },
+      "help": { "de": "Ziehst du nach einem Nein genau das vom Stapel, wonach du gefragt hast, zeigst du es und fragst weiter. Einen Stapel gibt es zu zweit immer, sonst mit der Regel darüber.", "en": "If you draw exactly what you asked for after a no, you show it and ask again. With two players there is always a stock, otherwise only with the rule above." }
+    },
+    {
+      "id": "ende", "type": "choice", "default": "alle", "needs": { "art": ["sammeln", "ziehen"]}, "group": { "de": "Sammeln: Ablauf", "en": "Collecting: the game" },
+      "label": { "de": "Schluss ist", "en": "The round ends" },
+      "help": { "de": "Hat jemand keine Karten mehr, zählen offene Gruppen für niemanden.", "en": "Once somebody has run out of cards, open groups count for nobody." },
+      "choices": [ { "value": "alle", "label": { "de": "wenn alle Quartette liegen", "en": "when all quartets are down" } }, { "value": "leer", "label": { "de": "wenn jemand keine Karten mehr hat", "en": "when somebody runs out of cards" } } ]
+    },
+    {
+      "id": "auswahl", "type": "choice", "default": 1, "needs": { "art": "trumpf" }, "group": { "de": "Trumpf: Karten", "en": "Top Values: cards" },
+      "label": { "de": "Auf der Hand hat jeder", "en": "Everyone holds" },
+      "help": { "de": "Mit drei Karten sucht der Ansager Karte und Wert aus. Danach legt jeder andere eine seiner drei Karten verdeckt dagegen.", "en": "With three cards the caller picks a card and a value. Then everyone else puts one of their three cards against it, face down." },
+      "choices": [ { "value": 1, "label": { "de": "nur die oberste Karte", "en": "just the top card" } }, { "value": 3, "label": { "de": "drei Karten zur Auswahl", "en": "three cards to choose from" } } ]
+    },
+    {
+      "id": "gewinn", "type": "choice", "default": "stapel", "needs": { "art": "trumpf" }, "group": { "de": "Trumpf: Karten", "en": "Top Values: cards" },
+      "label": { "de": "Gewonnene Karten kommen", "en": "Cards you win go" },
+      "help": { "de": "Zur Seite heißt: Jede Karte spielt nur einmal mit, und nach einem Durchgang ist Schluss.", "en": "Aside means every card is played only once, and the round ends when the stacks are used up." },
+      "choices": [ { "value": "stapel", "label": { "de": "unter den eigenen Stapel", "en": "under your own stack" } }, { "value": "beiseite", "label": { "de": "zur Seite", "en": "aside" } } ]
+    },
+    {
+      "id": "schluss", "type": "choice", "default": 25, "needs": { "art": "trumpf" }, "group": { "de": "Trumpf: Karten", "en": "Top Values: cards" },
+      "label": { "de": "Schluss nach", "en": "The round ends after" },
+      "help": { "de": "Dann gewinnt, wer die meisten Karten hat. Hat jemand vorher alle, ist gleich Schluss. Ohne Obergrenze kann es sehr lange dauern. Erst nach 300 Stichen ist Schluss, mit drei Karten zur Auswahl nach 150.", "en": "Whoever has the most cards then wins. If somebody gets them all, it ends at once. Without a limit it can take very long. It only stops after 300 tricks, or 150 with three cards to choose from." },
+      "choices": [ { "value": 15, "label": { "de": "15 Stichen", "en": "15 tricks" } }, { "value": 25, "label": { "de": "25 Stichen", "en": "25 tricks" } }, { "value": 50, "label": { "de": "50 Stichen", "en": "50 tricks" } }, { "value": 0, "label": { "de": "wenn einer alle Karten hat", "en": "when somebody has every card" } } ]
+    },
+    {
+      "id": "ansage", "type": "choice", "default": "reihum", "needs": { "art": "trumpf" }, "group": { "de": "Trumpf: Ansagen", "en": "Top Values: naming" },
+      "label": { "de": "Den nächsten Wert nennt", "en": "The next value is named by" },
+      "help": { "de": "Nennt ihn immer der Sieger, kann es passieren, dass jemand die ganze Runde nie dran ist.", "en": "If the winner always names it, somebody may never get to choose all round." },
+      "choices": [ { "value": "reihum", "label": { "de": "einer nach dem anderen", "en": "everyone in turn" } }, { "value": "gewinner", "label": { "de": "wer den Stich gewinnt", "en": "whoever wins the trick" } }, { "value": "verlierer", "label": { "de": "wer den schlechtesten Wert hatte", "en": "whoever had the worst value" } } ]
+    },
+    {
+      "id": "zwei", "type": "toggle", "default": false, "needs": { "art": "trumpf" }, "group": { "de": "Trumpf: Ansagen", "en": "Top Values: naming" },
+      "label": { "de": "Zwei Werte auf einmal", "en": "Two values at once" },
+      "help": { "de": "Du nennst zwei Werte. Den Stich bekommt nur, wer in beiden vorn liegt. Schafft das niemand, bleiben die Karten liegen.", "en": "You name two values. Only a player who leads in both wins the trick. If nobody does, the cards stay on the table." }
+    },
+    {
+      "id": "wechsel", "type": "toggle", "default": false, "needs": { "art": "trumpf" }, "group": { "de": "Trumpf: Ansagen", "en": "Top Values: naming" },
+      "label": { "de": "Nie zweimal derselbe Wert", "en": "Never the same value twice" },
+      "help": { "de": "Der Wert vom letzten Stich ist für die nächste Ansage gesperrt.", "en": "The value used in the last trick is blocked for the next one." }
+    },
+    {
+      "id": "gleich", "type": "choice", "default": "haufen", "needs": { "art": "trumpf" }, "group": { "de": "Trumpf: Wer gewinnt", "en": "Top Values: who wins" },
       "label": { "de": "Bei Gleichstand", "en": "If there is a tie" },
       "help": { "de": "Die Karten bleiben als Haufen liegen. Um ihn spielen im nächsten Stich alle oder nur die Beteiligten.", "en": "The cards stay on the table as a pile. Either everyone plays for it in the next trick, or only those who tied." },
       "choices": [ { "value": "haufen", "label": { "de": "spielen alle weiter", "en": "everyone plays on" } }, { "value": "stechen", "label": { "de": "stechen nur die Gleichen", "en": "only those tied play off" } }, { "value": "ansager", "label": { "de": "gewinnt, wer angesagt hat", "en": "the caller wins" } } ]
     },
     {
-      "id": "schluss", "type": "choice", "default": 25, "needs": { "art": "trumpf" }, "group": { "de": "Trumpf-Quartett", "en": "Top Values" },
-      "label": { "de": "Schluss nach", "en": "The round ends after" },
-      "help": { "de": "Dann gewinnt, wer die meisten Karten hat. Hat jemand vorher alle, ist gleich Schluss.", "en": "Whoever has the most cards then wins. If somebody gets them all, it ends at once." },
-      "choices": [ { "value": 15, "label": { "de": "15 Stichen", "en": "15 tricks" } }, { "value": 25, "label": { "de": "25 Stichen", "en": "25 tricks" } }, { "value": 50, "label": { "de": "50 Stichen", "en": "50 tricks" } } ]
-    },
-    {
-      "id": "ansage", "type": "choice", "default": "reihum", "needs": { "art": "trumpf" }, "group": { "de": "Trumpf-Quartett", "en": "Top Values" },
-      "label": { "de": "Den nächsten Wert nennt", "en": "The next value is named by" },
-      "help": { "de": "Nennt ihn immer der Sieger, kann es passieren, dass jemand die ganze Runde nie dran ist.", "en": "If the winner always names it, somebody may never get to choose all round." },
-      "choices": [ { "value": "reihum", "label": { "de": "einer nach dem anderen", "en": "everyone in turn" } }, { "value": "gewinner", "label": { "de": "wer den Stich gewinnt", "en": "whoever wins the trick" } } ]
-    },
-    {
-      "id": "mief", "type": "toggle", "default": true, "needs": { "art": "trumpf" }, "group": { "de": "Trumpf-Quartett", "en": "Top Values" },
+      "id": "mief", "type": "toggle", "default": true, "needs": { "art": "trumpf" }, "group": { "de": "Trumpf: Wer gewinnt", "en": "Top Values: who wins" },
       "label": { "de": "Beim Mief gewinnt der kleinste Wert", "en": "For stink the lowest value wins" },
       "help": { "de": "Sonst gewinnt überall der höchste Wert, auch beim Mief.", "en": "Otherwise the highest value always wins, even for stink." }
     },
     {
-      "id": "wechsel", "type": "toggle", "default": false, "needs": { "art": "trumpf" }, "group": { "de": "Trumpf-Quartett", "en": "Top Values" },
-      "label": { "de": "Nie zweimal derselbe Wert", "en": "Never the same value twice" },
-      "help": { "de": "Der Wert vom letzten Stich ist für die nächste Ansage gesperrt.", "en": "The value used in the last trick is blocked for the next one." }
+      "id": "monster", "type": "toggle", "default": false, "needs": { "art": "trumpf" }, "group": { "de": "Trumpf: Wer gewinnt", "en": "Top Values: who wins" },
+      "label": { "de": "Ein Monster schlägt alle", "en": "One monster beats them all" },
+      "help": { "de": "Leselotte (C3) gewinnt jeden Stich, egal welcher Wert gefragt ist. Nur die Karten mit der Nummer 1 sind stärker als sie.", "en": "Leselotte (C3) wins every trick, whatever value is named. Only the cards with number 1 are stronger." }
     }
   ],
   "phrases": [
