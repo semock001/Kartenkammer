@@ -394,12 +394,22 @@ export class TableView {
   bands(zones, put, label, W, top, bottom, wide) {
     const { cw, ch } = this; const groups = new Map(); for (const z of zones) if (z.band) { if (!groups.has(z.band.id)) groups.set(z.band.id, { ...z.band, zones: [] }); groups.get(z.band.id).zones.push(z); }
     const mid = zones.filter((z) => !z.band); const all = [...groups.values()]; const mine = all.filter((g) => g.mine); const theirs = all.filter((g) => !g.mine);
-    const H = Math.max(120, bottom - top); const slip = 0.21; const cap = 17; const deep = (z) => (z.kind === 'stack' ? 1 : z.cards.length);
+    const H = Math.max(mid.length ? 120 : 70, bottom - top); const slip = 0.21; const cap = 17; const deep = (z) => (z.kind === 'stack' ? 1 : z.cards.length);
     const draw = (list, x, y, w, h, most) => {
       // so groß wie möglich: Spalten nebeneinander, bei Bedarf in mehreren Zeilen
       if (!list.length) return; const each = w / list.length;
       list.forEach((g, i) => {
         const x0 = x + i * each; const room = each - 8; let s = most; let lines;
+        if (g.fan) {   // kleine Fächer nebeneinander, unter jedem sein Name (Meldungen beim Binokel)
+          let line = 15 * Math.max(1, textScale()); let named = true; const broad = (z) => Math.max(cw * s * (1 + (z.cards.length - 1) * 0.42), named && z.label ? this.text(z.label).length * 7.4 * textScale() : 0) + 8;
+          for (;; s -= 0.02) {
+            if (s < 0.26) { if (!named) break; named = false; line = 0; s = most; }   // zu eng: Dann genügen die Karten und die Summe darüber
+            lines = [[]]; let at = 0; for (const z of g.zones) { const b = broad(z); if (at + b > room && lines.at(-1).length) { lines.push([]); at = 0; } lines.at(-1).push(z); at += b; } if (cap + lines.length * (ch * s + line + 4) <= h && g.zones.every((z) => broad(z) <= room + 8)) break;
+          }
+          label(g.label, x0 + each / 2, y - 1); let yy = y + cap + 2;
+          for (const l of lines) { let xx = x0 + each / 2 - l.reduce((n, z) => n + broad(z), 0) / 2; for (const z of l) { const b = broad(z); const from = xx + (b - cw * s * (1 + (z.cards.length - 1) * 0.42)) / 2; z.cards.forEach((c, j) => put(c, from + cw * s * (0.5 + j * 0.42), yy + ch * s * 0.5, 0, s, 5 + j)); if (named) label(z.label, xx + b / 2, yy + ch * s - 1); this.zoneBox.set(z.id, { x: xx + b / 2, y: yy + ch * s / 2, w: b - 2, h: ch * s + 4 }); xx += b; } yy += ch * s + line + 4; }
+          return;
+        }
         for (; s > 0.2; s -= 0.02) { const per = Math.max(1, Math.floor(room / (cw * s * 1.1))); lines = []; for (let k = 0; k < g.zones.length; k += per) lines.push(g.zones.slice(k, k + per)); if (lines.reduce((n, l) => n + ch * s * (1 + (Math.max(...l.map(deep)) - 1) * slip) + 5, cap) <= h) break; }
         label(g.label, x0 + each / 2, y - 1); let yy = y + cap;
         for (const l of lines) {
@@ -410,9 +420,12 @@ export class TableView {
       });
     };
     const pile = (x, y, s, down) => mid.forEach((z, i) => { const k = i - (mid.length - 1) / 2; const px = x + (down ? 0 : k * cw * s * 1.6); const py = y + (down ? k * (ch * s + 24) : 0); this.placeZone(z, put, px, py, s, W); label(z.label, px, py + ch * s * 0.5 + 3); });
-    if (wide) {
+    if (wide && !mid.length) draw([...theirs, ...mine], 0, top, W - (this.felt.clientHeight < 430 ? 116 : 0), H, 0.72);   // nur Auslagen: alle nebeneinander
+    else if (wide) {
       const s = Math.min(0.8, (H - 24) / ch); const m = cw * s * 3.5; const edge = this.felt.clientHeight < 430 ? 146 : 0;   // flach: rechts stehen die Knöpfe
       const side = (W - m - edge) / 2; draw(theirs, 6, top, side - 6, H, 0.62); draw(mine, side + m, top, side - 6, H, 0.62); pile(side + m / 2, top + H * 0.42, s);
+    } else if (!mid.length) {   // nur Auslagen: Jede Seite bekommt den Platz, den sie braucht
+      const cut = !mine.length ? 1 : !theirs.length ? 0 : H * 0.5 > 120 ? 0.5 : 0.48; draw(theirs, 0, top, W, H * cut, 0.6); draw(mine, 0, top + H * cut, W, H * (1 - cut), 0.6);
     } else if (H < 270 || this.felt.clientHeight < 620) {
       const flat = mid.some((z) => z.cards.some((c) => c.turned)); const s = clamp(0.3, (H / 2 - 24) / ch, 0.6); const m = cw * s * (flat ? 2.6 : 1.9); draw(theirs, 0, top, W - m, H * 0.48, 0.5); draw(mine, 0, top + H * 0.5, W - m, H * 0.5, 0.5); pile(W - (flat ? ch * s * 0.96 : m * 0.55), top + H / 2 - 8, s, true);   // kleines Handy: Stapel an die Seite
     } else {

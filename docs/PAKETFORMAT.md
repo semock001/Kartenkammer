@@ -161,7 +161,7 @@ Zufall kommt immer aus `ctx.rng` (nie `Math.random`): `rng()` 0 bis 1, `rng.int(
 - `id`: eindeutig, frei wählbar, höchstens 60 Zeichen.
 - `card`: Die Karte wird anklickbar.
 - `label`: Beschriftung. Aktionen ohne `card` erscheinen als Knopf.
-- `icon`: Farbsymbol `C S H D`, `G` (Grand) oder `N` (Null).
+- `icon`: Farbsymbol `C S H D`, `G` (Grand) oder `N` (Null). Beim deutschen Blatt wird der Farbname im `label` mit übersetzt. Eine Zahl dahinter („Herz 140“) bleibt stehen.
 - `tone`: `gold` (Hauptaktion), `red`, `blue`, `green`, `muted` (Passen, Weiter).
 - `group`: Überschrift über zusammengehörigen Knöpfen.
 - `selected`: `true` oder `false` macht aus der Aktion einen Schalter (Knopf an/aus, Karte gewählt/nicht gewählt). Er reagiert auf den ersten Tipp.
@@ -251,7 +251,7 @@ Pflicht sind `phase`, `prompt`, `seats` und `zones`. Der Rest ist optional. Dein
 - `owner`: Sitz, dem die Zone gehört. Ohne `owner` liegt sie in der Mitte.
 - `label`: kurzer Name.
 - `open: true` an der Hand eines Mitspielers: Sie liegt offen für alle da, etwa der Dummy beim Bridge. Der Tisch zeigt sie so breit wie möglich, und jeder Sitz darf Aktionen mit `card` auf diese Karten haben.
-- `band: { id: 't0', mine: true, label: {…} }`: Auslagen je Team. Zonen mit derselben `id` stehen zusammen als Spalten, in denen die Karten nach unten überlappen, die eigenen unten, die der Gegner oben (im Breitformat links und rechts). Zonen ohne `band` (Stapel, Ablage) liegen dazwischen. Vorlage: `packs/games/canasta`.
+- `band: { id: 't0', mine: true, label: {…} }`: Auslagen je Team. Zonen mit derselben `id` stehen zusammen als Spalten, in denen die Karten nach unten überlappen, die eigenen unten, die der Gegner oben (im Breitformat links und rechts). Zonen ohne `band` (Stapel, Ablage) liegen dazwischen. Vorlage: `packs/games/canasta`. Mit `fan: true` in `band` liegt jede Zone als kleiner Fächer da, ihr `label` steht darunter, z. B. „Familie 150“. Wird es sehr eng, fallen diese Namen weg. Vorlage: `packs/games/binokel`.
 - Viele Zonen in der Mitte (ausgelegte Reihen) ordnet die App selbst zeilenweise an und verkleinert sie, bis alles passt.
 - In der Phase `play` rücken Zonen ohne `owner` an den Rand, wenn es auch eine Stich-Zone gibt.
 - Ein `grid` ohne `owner` legt seine Karten in die Mitte, so groß wie möglich (Paare suchen, verdeckte Karten eines Mitspielers). `slots` nennt die Zahl der Plätze, damit sich nichts verschiebt, wenn Karten verschwinden. Die Spalten wählt der Tisch, außer `cols` steht dabei. `lift: true` lässt oben Platz für Karten mit `up`. Andere Zonen stehen darüber. Hat der Spieler keine eigene Handzone, reicht das Gitter bis unten. Vorlage: `packs/games/schwarzer-peter`.
