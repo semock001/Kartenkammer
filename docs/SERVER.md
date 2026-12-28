@@ -51,6 +51,7 @@ Alles läuft über Umgebungsvariablen. Keine davon ist Pflicht.
 | `KK_NAME` | Name des Servers in der App | `Kartenkammer` |
 | `KK_ORIGINS` | Webseiten, die sich verbinden dürfen, durch Komma getrennt | alle |
 | `KK_TRUST_PROXY` | `1`, wenn genau ein Reverse Proxy davorsteht (Abschnitt 3) | aus |
+| `KK_CERT`, `KK_KEY` | Zertifikat und Schlüssel für HTTPS auf demselben Port (Abschnitt 3 A) | `tls/fullchain.pem` und `tls/privkey.pem` im Datenordner |
 | `KK_TURNIERE` | Datei mit den Zeitplänen der Turniere (Abschnitt 6) | `turniere.json` im Ordner der Datenbank |
 
 **Eigene Pakete:** Lege den Paketordner in einen Sammelordner und zeige mit `KK_PACKS` darauf. Die Pakete erscheinen nach einem Neustart bei allen, die deinen Server benutzen. Der Code eines Spielpakets läuft auf deinem Server **mit vollen Rechten**, anders als beim Import in der App. Installiere nur Pakete, deren Code du kennst.
@@ -98,15 +99,14 @@ Nach einer Änderung noch einmal `docker compose up -d`.
 
 **Selbst bauen:** Projekt mit `git clone` holen, in `docker-compose.yml` das `#` vor `build: .` entfernen, `docker compose up -d --build`.
 
-### Welche Ports?
+### Welcher Port?
 
-| Einsatz | Port | Wo freigeben |
-|---|---|---|
-| nur im Heimnetz | 8787/TCP | Firewall des Rechners, Containers oder der VM, eingehend aus dem LAN |
-| übers Internet mit eigenem HTTPS (Abschnitt 3) | 443/TCP und 80/TCP, dazu wer will 443/UDP für HTTP/3 | am Router auf den Proxy weiterleiten und in dessen Firewall öffnen |
-| übers Internet mit Cloudflare-Tunnel | keiner | der Tunnel verbindet sich selbst nach außen |
+Genau einer: **8787/TCP**. App, Partien, Chat, Turniere und Bestenliste laufen alle darüber, mit und ohne HTTPS. Der Server braucht weder 80 noch 443, ein Webserver auf demselben Rechner stört also nicht.
 
-App, Partien, Chat, Turniere und Bestenliste laufen alle über denselben Port. Gib 8787 nicht direkt ins Internet frei, dort ist nichts verschlüsselt. Nach außen baut der Server keine Verbindungen auf.
+- **Anderer Port:** in `.env` `KK_PORT=9000`, bei `docker run` statt `-p 8787:8787` die linke Zahl ändern: `-p 9000:8787`.
+- **Nur im Heimnetz:** 8787 in der Firewall des Rechners für das LAN erlauben, am Router nichts tun.
+- **Aus dem Internet:** 8787 am Router oder in der Firewall auf den Rechner weiterleiten und HTTPS einschalten (Abschnitt 3).
+- **Nach außen** baut der Server keine Verbindungen auf.
 
 ### Proxmox
 
@@ -117,7 +117,7 @@ Zwei Wege. Beide brauchen nur 1 Kern und 512 MB, für viele Tische mit starken K
 | Proxmox | ab 9.1 | jede |
 | Aufwand | am kleinsten, kein Docker nötig | eine VM mehr |
 | Reife | Proxmox nennt das noch eine Vorschau (Stand Ende 2026) | bewährt, so empfiehlt es Proxmox für Docker |
-| HTTPS für draußen | eigener Container oder vorhandener Proxy | mit dabei (Abschnitt 3) |
+| HTTPS für draußen | Zertifikat nach `/data/tls` legen (Abschnitt 3 A) | ebenso, oder Ordner vom Rechner einbinden |
 
 **A: Image direkt**
 
@@ -152,18 +152,89 @@ Ein Debian-Container (LXC) statt der VM geht auch und spart Speicher. Dafür in 
 
 ## 3. Aus dem Internet
 
-Zwei Wege. Beide liefern HTTPS, das du auf jeden Fall willst: Ohne HTTPS warnt der Browser, die App lässt sich nicht installieren, und Abschnitt 4 funktioniert gar nicht.
+Ohne weiteres Zutun läuft das Spiel unter `http://<öffentliche-adresse>:8787`, sobald der Port weitergeleitet ist. Zum Ausprobieren reicht das. Unverschlüsselt kann aber unterwegs jeder mitlesen, die App lässt sich nicht installieren, und die App auf GitHub Pages sowie die Android-App können sich nicht verbinden. Dafür brauchst du HTTPS:
 
-| | A: Caddy | B: Cloudflare Tunnel |
-|---|---|---|
-| Portfreigabe am Router | ja, 80 und 443 | nein |
-| Eigene Domain | ja | ja, sie muss bei Cloudflare verwaltet werden |
-| Eigene öffentliche Adresse nötig | ja | nein, geht auch bei DS-Lite und Mobilfunk |
-| Wer sieht den Datenverkehr | nur du | auch Cloudflare |
+| | A: Zertifikat im Spielserver | B: vorhandener Webserver | C: Caddy | D: Cloudflare Tunnel |
+|---|---|---|---|---|
+| Passt, wenn | du schon ein Zertifikat hast oder den Spielserver getrennt halten willst | du den Webserver selbst einstellst und eine Adresse ohne Portnummer willst | sonst nichts auf 80 und 443 läuft | du keinen Port öffnen kannst oder willst |
+| Offene Ports | 8787 (frei wählbar) | keine neuen | 80 und 443 | keine |
+| Adresse | `https://example.de:8787` | `https://karten.example.de` | `https://karten.example.de` | `https://karten.example.de` |
+| Wer sieht den Datenverkehr | nur du | nur du | nur du | auch Cloudflare |
 
-### A: Caddy als Reverse Proxy
+Ein Zertifikat gilt für einen Namen. Du brauchst also in jedem Fall eine Domain, die auf deine öffentliche Adresse zeigt.
 
-Caddy nimmt die Verbindungen von außen an, holt sich selbst ein Zertifikat und reicht alles an die Kartenkammer weiter.
+### A: Zertifikat im Spielserver
+
+Der Server spricht auf seinem einen Port HTTPS, sobald er ein Zertifikat findet. Du brauchst zwei Dateien: das Zertifikat mit der ganzen Kette (`fullchain.pem`) und den Schlüssel (`privkey.pem`). Es darf dasselbe sein, das dein Webserver für seine Domain benutzt: Die Portnummer spielt für ein Zertifikat keine Rolle.
+
+**Liegt das Zertifikat auf demselben Rechner** (bei certbot unter `/etc/letsencrypt`), gibst du es dem Container nur zum Lesen:
+
+```
+docker run -d --name kartenkammer --restart unless-stopped -p 8787:8787 -v kartenkammer:/data \
+  -v /etc/letsencrypt:/etc/letsencrypt:ro \
+  -e KK_CERT=/etc/letsencrypt/live/example.de/fullchain.pem \
+  -e KK_KEY=/etc/letsencrypt/live/example.de/privkey.pem \
+  ghcr.io/semock001/kartenkammer
+```
+
+Mit Compose stattdessen in `.env`:
+
+```
+KK_CERT_ORDNER=/etc/letsencrypt
+KK_CERT=/etc/letsencrypt/live/example.de/fullchain.pem
+KK_KEY=/etc/letsencrypt/live/example.de/privkey.pem
+```
+
+**Liegt es woanders** (Webserver in einer anderen VM, Proxmox-Container ohne Docker), leg die beiden Dateien in den Datenordner: `/data/tls/fullchain.pem` und `/data/tls/privkey.pem`. Mehr ist nicht einzustellen.
+
+- Mit Docker: `docker exec kartenkammer mkdir -p /data/tls`, dann `docker cp fullchain.pem kartenkammer:/data/tls/` und `docker cp privkey.pem kartenkammer:/data/tls/`.
+- Auf Proxmox: `pct exec 120 -- mkdir -p /data/tls`, dann `pct push 120 fullchain.pem /data/tls/fullchain.pem` und `pct push 120 privkey.pem /data/tls/privkey.pem`.
+
+Ein Neustart ist nicht nötig: Der Server sieht jede Minute nach und schreibt dann „HTTPS ist an für example.de, gültig bis …“ ins Protokoll (`docker logs kartenkammer`). Ein erneuertes Zertifikat übernimmt er genauso. Kopierst du es von Hand, denk an die Erneuerung, bei Let's Encrypt alle paar Wochen, am besten als Befehl, den certbot danach selbst ausführt (`--deploy-hook`).
+
+**Prüfen:** `https://example.de:8787/health` zeigt `"https":true`. Wer noch `http://` aufruft, wird umgeleitet.
+
+**Noch kein Zertifikat?** Ohne freien Port 80 oder 443 geht es über einen Eintrag im DNS („DNS-01“): certbot, acme.sh und das ACME-Paket von pfSense können das mit vielen Anbietern selbst.
+
+### B: Hinter dem vorhandenen Webserver
+
+Dein Webserver behält 80 und 443 und reicht einen eigenen Namen, z. B. `karten.example.de`, an den Spielserver weiter. Das Zertifikat für diesen Namen holst du dort wie für deine anderen Seiten. Wichtig ist, dass er auch WebSocket weiterreicht. Setz beim Spielserver `KK_TRUST_PROXY=1` und gib 8787 nur noch für den Webserver frei, nicht mehr fürs Internet.
+
+nginx:
+
+```
+server {
+  listen 443 ssl;
+  server_name karten.example.de;
+  ssl_certificate     /etc/letsencrypt/live/karten.example.de/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/karten.example.de/privkey.pem;
+  location / {
+    proxy_pass http://10.0.0.20:8787;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_read_timeout 1h;
+  }
+}
+```
+
+Apache (Module `proxy`, `proxy_http`, `proxy_wstunnel`, `rewrite`), im VirtualHost für `karten.example.de`:
+
+```
+RewriteEngine On
+RewriteCond %{HTTP:Upgrade} websocket [NC]
+RewriteRule ^/ws$ ws://10.0.0.20:8787/ws [P,L]
+ProxyPass        / http://10.0.0.20:8787/
+ProxyPassReverse / http://10.0.0.20:8787/
+```
+
+Statt `10.0.0.20` die Adresse des Spielservers, auf demselben Rechner `127.0.0.1`.
+
+### C: Caddy, wenn 80 und 443 frei sind
+
+Nur sinnvoll, wenn auf dem Rechner kein anderer Webserver läuft. Caddy nimmt die Verbindungen auf 80 und 443 an, holt sich selbst ein Zertifikat und reicht alles an die Kartenkammer weiter.
 
 1. **Domain:** Lege beim Anbieter deiner Domain einen Eintrag an, der auf deine öffentliche Adresse zeigt, z. B. `karten.example.de` als `A` (IPv4) und/oder `AAAA` (IPv6). Wechselt deine Adresse zu Hause täglich, nimm einen DynDNS-Dienst, die meisten Router können das.
 2. **Router:** Leite Port 80 und 443 auf den Rechner mit Docker weiter.
@@ -181,17 +252,7 @@ Klappt das Zertifikat nicht, steht der Grund in `docker compose logs caddy`. Mei
 
 Ohne Docker geht dasselbe mit einem installierten Caddy: `caddy reverse-proxy --from karten.example.de --to localhost:8787` und dazu `KK_TRUST_PROXY=1 HOST=127.0.0.1 npm start`.
 
-#### Beispiel: gemieteter Server mit Proxmox und pfSense
-
-Ausgangslage: Der Spielserver läuft mit Docker in einer VM, davor steht pfSense mit der öffentlichen Adresse. Zum Ausprobieren genügt eine Weiterleitung von Port 8787, dann läuft das Spiel unter `http://<öffentliche-adresse>:8787`, aber unverschlüsselt. Die App auf GitHub Pages und die Android-App können sich damit nicht verbinden, sie verlangen HTTPS. So kommst du dorthin:
-
-1. **Domain:** A-Eintrag `karten.example.de` auf die öffentliche Adresse.
-2. **Erst prüfen:** Ist die Oberfläche von pfSense selbst von außen über 443 erreichbar? Dann unter **System → Advanced → Admin Access** einen anderen Port einstellen und freigeben, sonst sperrst du dich im nächsten Schritt aus.
-3. **Weiterleiten:** **Firewall → NAT → Port Forward → Add**: Interface WAN, Protokoll TCP, Ziel „WAN address“, Port 443, Redirect target IP = interne Adresse der VM, Port 443. Dasselbe mit Port 80, den braucht Caddy für das Zertifikat. Die Firewall-Regel dazu legt pfSense selbst an.
-4. **In der VM:** `docker-compose.yml` holen (Abschnitt 2), `.env` wie oben anlegen, `docker compose --profile https up -d`. Lief vorher ein einzelner Container aus `docker run`, entfernst du ihn zuerst mit `docker rm -f kartenkammer`. Er benutzt einen anderen Datenordner, Namen und Wertungen fangen also neu an.
-5. **Prüfen:** `https://karten.example.de/health`. Danach die Weiterleitung von 8787 löschen.
-
-### B: Cloudflare Tunnel
+### D: Cloudflare Tunnel
 
 Ein kleines Programm baut von innen eine Verbindung zu Cloudflare auf. Dein Router bleibt zu.
 
@@ -216,10 +277,10 @@ Das Token ist ein Geheimnis: Die Datei `.env` gehört **nicht** ins Git-Reposito
 
 GitHub Pages kann nur Dateien ausliefern, keine Tische führen. Die App von dort kann sich aber mit deinem Server verbinden.
 
-1. Dein Server ist per HTTPS erreichbar (Abschnitt 3).
+1. Dein Server ist per HTTPS erreichbar (Abschnitt 3), z. B. unter `https://example.de:8787`.
 2. In `app/config.js`:
    ```js
-   server: 'wss://karten.example.de/ws',
+   server: 'wss://example.de:8787/ws',     // ohne Portnummer, wenn ein Webserver davorsteht
    ```
 3. Änderung veröffentlichen, Seite neu laden.
 4. Wenn nur deine Seiten sich verbinden dürfen, in der `.env`: `KK_ORIGINS=https://semock001.github.io,https://karten.example.de`. Gemeint ist die Adresse ohne Pfad. Vergiss die Adresse des Servers selbst nicht, sonst funktioniert die dort ausgelieferte App nicht mehr.

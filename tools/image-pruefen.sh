@@ -16,6 +16,12 @@ docker stop -t 10 $name >/dev/null; [ "$(docker inspect -f '{{.State.ExitCode}}'
 docker rm $name >/dev/null; start
 node tools/image-spielen.mjs ws://127.0.0.1:$port/ws "$ordner/token" alt
 [ "$(curl -fsS $url/api/turniere | node -e 'let s="";process.stdin.on("data",(d)=>s+=d).on("end",()=>console.log(JSON.parse(s).list.length>0))')" = true ] && echo "ok  Turniere sind ausgeschrieben"
+zert=$(mktemp -d); openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 90 -subj /CN=karten.example -addext subjectAltName=DNS:karten.example -keyout "$zert/privkey.pem" -out "$zert/fullchain.pem" 2>/dev/null
+sudo chown -R root:root "$zert"; sudo chmod 600 "$zert/privkey.pem"          # so liegt der Schlüssel bei certbot
+docker rm -f $name >/dev/null; start -v "$zert:/tls:ro" -e KK_CERT=/tls/fullchain.pem -e KK_KEY=/tls/privkey.pem
+curl -fsS --cacert "$zert/fullchain.pem" --resolve karten.example:$port:127.0.0.1 https://karten.example:$port/health | grep -q '"https":true' && echo "ok  HTTPS auf demselben Port, obwohl nur Root den Schlüssel lesen darf"
+[ "$(curl -s -o /dev/null -w '%{http_code}' $url/)" = 308 ] && echo "ok  unverschlüsselte Aufrufe werden umgeleitet"
+docker inspect -f '{{.State.Health.Status}}' $name | grep -qE 'starting|healthy' && echo "ok  Lebenszeichen"
 docker rm -f $name >/dev/null; start --user 1000:1000 && echo "ok  startet auch gleich als gewöhnlicher Benutzer"
 docker rm -f $name >/dev/null; start --workdir / && echo "ok  startet auch ohne Arbeitsverzeichnis (Proxmox)"
 docker exec $name node /srv/kartenkammer/server/verwalten.mjs sichern /data/probe.db >/dev/null; [ "$(docker exec $name stat -c %U /data/probe.db)" = node ] && echo "ok  Werkzeuge schreiben mit den Rechten des Servers"
