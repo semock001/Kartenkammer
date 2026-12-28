@@ -9,7 +9,7 @@
  * offenen Karten als Anzahl je Wert, Z die verdeckten und S der Stapel als Listen, P der Ablagestapel, k die Kartenzahl je Sitz.
  */
 export default (kit, tune) => {
-  const V = { welten: 12000, zeit: 330, tausch: 420, ...tune };
+  const V = { welten: 12000, zeit: 330, tausch: 420, vorrang: 0.012, ...tune };
   const RANKS = '23456789TJQKAX'; const wert = (c) => (c[0] === 'X' ? 13 : RANKS.indexOf(c[1]));
 
   let kept = null;
@@ -176,7 +176,10 @@ export default (kit, tune) => {
   let plan = null;                                                                // was beim Tauschen offen liegen soll, einmal gerechnet und dann Schritt für Schritt ausgeführt
 
   function master(job, state, moves, x) {
-    const { seat, rng, ms } = job; const base = stage4(state, seat, x, rng); const { phase } = state; const i = contest(base, moves.length, (w, k) => step4(w, seat, moves[k].id, phase, state.next), seat, rng, performance.now() + Math.min(V.zeit, ms * 0.85), V.welten); return moves[i].id;
+    const { seat, rng, ms } = job; const base = stage4(state, seat, x, rng); const { phase } = state;
+    // Der Zug nach Faustregel steht vorn und gilt, solange kein anderer klar besser ist: In verlorenen Lagen wäre sonst jeder gleich gut
+    let usual = moves[0]; if (phase === 'spiel' && moves.some((a) => a.id.startsWith('leg'))) { base.deal(); const m = rule4(base, seat, K, null); usual = moves.find((a) => a.id.startsWith('leg') && wert(a.card) === m >> 4 && +a.id.split(':')[2] === (m & 15)) || usual; }
+    const list = [usual, ...moves.filter((a) => a !== usual)]; const i = contest(base, list.length, (w, k) => step4(w, seat, list[k].id, phase, state.next), seat, rng, performance.now() + Math.min(V.zeit, ms * 0.85), V.welten, V.vorrang); return list[i].id;
   }
   function trade(job, state, x) {
     const { seat, legal } = job; const has = (id) => legal.some((a) => a.id === id); const cards = [...state.hands[seat], ...state.offen[seat]].sort().join(); if (plan?.cards !== cards || plan.seat !== seat) plan = { cards, seat, want: swap4(job, state, x).map(wert).sort((a, b) => a - b) };

@@ -120,7 +120,7 @@ export default (kit, tune) => {
       return at(v, now[seat] - mid);
     };
   }
-  const table = (state, seat, frame) => { const total = frame?.totals || []; return state.coins.map((c, s) => (total[s] || 0) + c - state.debt[s] - state.base[s] + (s === state.bank ? state.pot : 0) + (state.put?.[s] && ['wahlP', 'wahlB'].includes(state.phase) ? state.put[s] : 0)); };
+  const table = (state, seat, frame) => { const total = frame?.totals || []; return state.coins.map((c, s) => (total[s] || 0) + c - state.debt[s] - state.base[s] + (s === state.bank ? state.pot : 0) + (state.put?.[s] && ['wahlP', 'wahlB'].includes(state.phase) ? state.put[s] : 0) + (state.phase === 'setzen' && !state.wait.includes(s) ? kit.sum(Object.values(state.bets[s])) : 0)); };
   const coupsLeft = (state, frame) => Math.min(P.weit, state.coups - state.coup + Math.max(0, (frame?.rounds || 1) - (frame?.round || 1)) * state.coups);
   const sizes = (most) => [...new Set([20, 40, 60, 100, 140, 200, 300, 500].filter((n) => n <= most))];
 
