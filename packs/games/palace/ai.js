@@ -122,10 +122,37 @@ export default (kit, tune) => {
     }
     if (best >= 0 && hand && w.nh[s] === from[at + best] && all4(w, s) === w.nh[s]) many = from[at + best]; return best < 0 ? -1 : best * 16 + many;
   }
+  /**
+   * Dasselbe für die üblichen Regeln, gelernt aus einer halben Million Partien gegen sich selbst. Je größer die Zahl, desto lieber.
+   * wert: je Kartenwert von 2 bis Ass, erst mit Stapel, dann ohne. Steht etwas doppelt da, gilt es ebenso. nach: Der Nächste spielt
+   * von der Hand, von seinen offenen Karten oder blind. Dass er nicht schlagen kann, was ich lege, sieht jeder, der aufpasst.
+   */
+  const G = {
+    wert: [[-6.33, 2, 1.23, 0.94, 0.33, -0.56, -1.4, -2.59, -22.43, -4.77, -6.27, -9.82, -11.02], [-9.49, 0.49, 1.24, 1.77, 1.8, 1.6, 0.79, -0.6, -25.66, -2.66, -5.1, -11.54, -20.04]],
+    mehr: [3.02, 0.63], rest: [-2.67, -4.08], brand: [-5.46, -8.16], vier: [7.26, 8.95], quartett: [4.74, 5.17],
+    nach: [-7.32, -7.58, 5.68], sonder: [-7.87, -3.53, -8.16], hoch: -3.06, stapelSonder: -3.68, vorHand: -2.15, eigene: -1.48, eigeneSonder: 1.86,
+    ende: 3.98, leer: 5.14, zweit: 2.11, zweitSonder: -0.87, beginn: -5.89, zwei: -1.25,
+    sperrt: [6.08, 13.09], sperrtStapel: [2.89, 9.59], zwingt: 3.18, streu: 1,
+  };
+  function rule5(w, s, rng) {
+    const { x, H, O, P, pn, fit } = w; const hand = w.nh[s] > 0; const from = hand ? H : O; const at = s * 14; const row = (need4(w) + 1) * 14; const top = pn ? P[pn - 1] : -1; const same = pn ? run4(w) : 0; const l = w.sp >= w.sl ? 1 : 0; const nx = next4(w, s); const st = w.nh[nx] ? 0 : w.no[nx] ? 1 : 2; const deep = Math.min(4, pn / 5); const mine = Math.min(4, w.nh[s] / 5); const his = Math.min(3, w.nh[nx] / 5); const total = all4(w, s); const two = w.n === 2; const g = G; let best = -1; let top5 = -1e9;
+    for (let r = 0; r < 13; r++) {
+      const c = from[at + r]; if (!c || !fit[row + r]) continue; const h = r / 10; let z = g.wert[l][r];
+      if (x.sp[r]) {
+        z += g.rest[l] * (c - 1) + g.sonder[st] + g.stapelSonder * deep + g.eigeneSonder * mine + (two ? g.zweitSonder : 0) + (r ? g.brand[l] * deep : g.zwei * deep) + (r === top && same >= 3 ? g.vier[l] : 0) + (total === 1 ? g.ende : l && hand && w.nh[s] === 1 ? g.leer : 0) + rng() * g.streu; if (z > top5) { top5 = z; best = r * 16 + (total === c ? c : 1); } continue;
+      }
+      z += h * (g.nach[st] + g.hoch * deep + g.vorHand * his + g.eigene * mine + (two ? g.zweit : 0) + (pn ? 0 : g.beginn)); let cannot = false; let must = false;
+      if (st === 1 || (st === 0 && l)) { const nf = w.nh[nx] ? H : O; const q = (r + 1) * 14; const a = nx * 14; cannot = true; for (let y = 1; y < 13 && cannot; y++) if (y !== 8 && nf[a + y] && fit[q + y]) cannot = false; if (cannot && (nf[a] || nf[a + 8])) { cannot = false; must = true; } }
+      for (let m = c; ; m = 1) {
+        const four = r === top && same + m >= 4; let v = z + g.mehr[l] * (m - 1) + g.rest[l] * (c - m) + (four ? g.vier[l] : cannot ? g.sperrt[st] + g.sperrtStapel[st] * Math.min(3, (pn + m) / 5) : must ? g.zwingt : 0) + (m >= 4 ? g.quartett[l] : 0) + (total === m ? g.ende : l && hand && w.nh[s] === m ? g.leer : 0) + rng() * g.streu; if (v > top5) { top5 = v; best = r * 16 + m; } if (m === 1) break;
+      }
+    }
+    return best;
+  }
   function play4(w, rng, faust = null, most = 700) {
     for (let g = 0; g < most && w.last < 0; g++) {
       const s = w.turn; const k = faust ? faust[s] : K; if (w.nh[s] + w.no[s] === 0) { const r = w.Z[s * 6 + --w.nz[s]]; if (w.fit[(need4(w) + 1) * 14 + r] && !barred4(w, s, r, 0)) put4(w, s, r, 1, 2); else take4(w, s, r); continue; }
-      const m = rule4(w, s, k, rng); if (m >= 0) { put4(w, s, m >> 4, m & 15, w.nh[s] > 0 ? 0 : 1); continue; }
+      const m = faust || !w.x.plain ? rule4(w, s, k, rng) : rule5(w, s, rng); if (m >= 0) { put4(w, s, m >> 4, m & 15, w.nh[s] > 0 ? 0 : 1); continue; }
       if (w.x.o.probieren && w.sp < w.sl) { const r = w.S[w.sp++]; if (w.fit[(need4(w) + 1) * 14 + r]) put4(w, s, r, 1, 2); else take4(w, s, r); continue; }
       let extra = -1; if (w.x.o.offenmit && !w.nh[s]) { for (let r = 0; r < 14; r++) if (w.O[s * 14 + r] && (extra < 0 || w.x.cost[r] < w.x.cost[extra])) extra = r; w.O[s * 14 + extra] -= 1; w.no[s] -= 1; } take4(w, s, extra);
     }
@@ -136,8 +163,8 @@ export default (kit, tune) => {
    * Bilder, ist dran, muss gleich aufnehmen (wie viel), ist als Nächster dran, leere Hand. Erste Zeile mit Stapel, zweite ohne.
    */
   const SORGE = [
-    [0.09, 0, 0, -0.26, -0.06, -0.16, -0.13, -0.11, 0.11, 0.06, -0.31, -0.3, -0.18, -0.02, 0.07, -0, 0],
-    [0.22, 0.29, 0.58, -0.56, 0, -0.22, -0.17, -0.13, 0.41, 0.01, -0.39, -0.31, -0.2, -0.15, 0.42, -0.02, -0.52],
+    [0.1, 0, 0, -0.3, -0.05, -0.16, -0.15, -0.13, 0.06, 0.13, -0.42, -0.4, -0.26, -0.03, 0.07, -0.01, 0],
+    [0.26, 0.42, 0.6, -0.58, 0.04, -0.29, -0.21, -0.13, 0.44, 0.04, -0.54, -0.49, -0.29, -0.14, 0.42, 0.01, -0.53],
   ];
   const sorge = new Float64Array(8);
   function guess4(w, seat) {
@@ -198,7 +225,7 @@ export default (kit, tune) => {
   function master(job, state, moves, x) {
     const { seat, rng, ms } = job; const base = stage4(state, seat, x, rng); const { phase } = state;
     // Der Zug nach Faustregel steht vorn und gilt, solange kein anderer klar besser ist: In verlorenen Lagen wäre sonst jeder gleich gut
-    let usual = moves[0]; if (phase === 'spiel' && moves.some((a) => a.id.startsWith('leg'))) { base.deal(); const m = rule4(base, seat, K, null); usual = moves.find((a) => a.id.startsWith('leg') && wert(a.card) === m >> 4 && +a.id.split(':')[2] === (m & 15)) || usual; }
+    let usual = moves[0]; if (phase === 'spiel' && moves.some((a) => a.id.startsWith('leg'))) { base.deal(); const m = x.plain ? rule5(base, seat, () => 0) : rule4(base, seat, K, null); usual = moves.find((a) => a.id.startsWith('leg') && wert(a.card) === m >> 4 && +a.id.split(':')[2] === (m & 15)) || usual; }
     const list = [usual, ...moves.filter((a) => a !== usual)]; const i = contest(base, list.length, (w, k) => step4(w, seat, list[k].id, phase, state.next), seat, rng, performance.now() + Math.min(V.zeit, ms * 0.85), V.welten, V.vorrang, V.weit); return list[i].id;
   }
   function trade(job, state, x) {
@@ -208,7 +235,7 @@ export default (kit, tune) => {
   }
 
   return {
-    top: 4, arena: { rulesOf, stage4, play4, clone4, arena, step4, value4, guess4, K },            // für Tests und zum Einstellen der Faustregel
+    top: 4, arena: { rulesOf, stage4, play4, clone4, arena, step4, value4, guess4, put4, take4, need4, run4, next4, rule4, rule5, K },            // für Tests und zum Einstellen der Faustregel
     choose(job) {
       const { seat, level = 2, rng, legal, game, sample } = job; if (level === 4) job = { ms: 1200, ...job };
       const state = sample(); const { phase } = state; const has = (id) => legal.some((a) => a.id === id);
