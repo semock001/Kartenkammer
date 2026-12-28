@@ -8,7 +8,7 @@
  *  - Stufe 4 (Profi) rechnet dasselbe mit Bits statt Karten und schafft damit Tausende Verteilungen je Zug. Wer passen musste,
  *    bekommt darin nichts, was gepasst hätte, und getauschte Joker bleiben, wo sie sind.
  */
-export default (kit, tune) => {
+const bau = (kit, tune) => {
   const P = { zeit: 330, welten: 2500, lern: true, ...tune };
   const { suit, rank } = kit;
   const LIMIT = 90;                                    // Rechenzeit je Zug in ms
@@ -186,3 +186,4 @@ export default (kit, tune) => {
     },
   };
 };
+/*PROBE*/ export default (kit) => { const V = {"5": {"lern": false}}; const b = bau(kit); const alt = Object.fromEntries(Object.entries(V).map(([k, t]) => [k, bau(kit, t)])); return { ...b, choose: (x) => (alt[x.level] ? alt[x.level].choose({ ...x, level: 4 }) : b.choose(x)) }; };
