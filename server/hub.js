@@ -352,7 +352,7 @@ export class Hub {
   }
 
   /** Freien Text gibt es nur unter Leuten, die sich verabredet haben. An einem Turniertisch sitzen Fremde. */
-  _freeText(lobby) { return !lobby.managed && (!!lobby.secret || !lobby.listed); }
+  _freeText(lobby) { return !lobby.managed && !lobby.stranger && (!!lobby.secret || !lobby.listed); }
 
   _lobbyView(lobby) {
     return {
@@ -457,6 +457,7 @@ export class Hub {
    *   admit       (player) => bool: wer sich setzen darf, auch mit Einladungscode
    *   tournament | circle   Vermerk für die App
    *   managed     ohne Gastgeber: kein Rauswurf, keine Revanche, und der leere Tisch bleibt stehen
+   *   stranger    auch Fremde können dazukommen: im Chat nur fertige Sätze
    *   single      genau so viele Runden wie angegeben, auch wenn das Spiel sonst bis zu einem Punktziel geht
    */
   openTable(host, cfg) { return this._open(host, { listed: false, ...cfg }); }

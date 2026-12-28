@@ -345,3 +345,13 @@ test('Über HTTP: Öffentliches ja, Privates nie; erlaubte Seiten wie bei /ws', 
     assert.deepEqual((await fetchJson('/api/turniere')).body, { list: [] });
   } finally { await app.close(); rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('Freier Text nur in Runden, in die man eingeladen wird', async () => {
+  const w = await world(); const anna = await w.join('Anna');
+  for (const [entry, free] of [['open', false], ['invite', true]]) {
+    const { circle } = await anna.ask('circle.create', { ...RING, name: `Runde ${entry}`, results: 'public', entry });
+    const { lobby } = await anna.ask('circle.table', { id: circle.id });
+    assert.equal(lobby.freeText, free); assert.equal((await anna.ask('chat', { text: 'Hallo' })).t, free ? 'chat' : 'error');
+    await anna.ask('lobby.leave');
+  }
+});

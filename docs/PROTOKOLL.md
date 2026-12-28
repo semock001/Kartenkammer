@@ -162,7 +162,7 @@ Eine feste Runde von Leuten, die immer wieder zusammen spielt. Der Server führt
 - `circle.create` `{ name, game, players, options, rounds, help, results:'public'|'private', entry:'invite'|'open' }` → `circle`. `results:'private'` geht nur mit `entry:'invite'`. Ohne Angabe gilt `private` und `invite`.
 - `circle.join` `{ code }` (acht Zeichen) oder bei `entry:'open'` `{ id }` → `circle`
 - `circle.get` `{ id, watch?, before? }` → `circle`, mit `watch:true` danach bei jeder Änderung, bis `circle.unwatch`. `before` (Zeitstempel) blättert in den Partien zurück.
-- `circle.table` `{ id }` → `lobby`: setzt dich an einen offenen Tisch der Runde oder eröffnet einen. Die Regeln stehen fest (`lobby.config` geht nicht), nur Mitglieder kommen hinein, freier Text ist erlaubt.
+- `circle.table` `{ id }` → `lobby`: setzt dich an einen offenen Tisch der Runde oder eröffnet einen. Die Regeln stehen fest (`lobby.config` geht nicht), nur Mitglieder kommen hinein. Freier Text ist erlaubt, wenn man nur mit Einladung Mitglied wird, in Runden für alle gibt es fertige Sätze.
 - `circle.leave` `{ id }` → `{ t:'circle.left', id, reason:'left' }`. Geht der Gründer, übernimmt das älteste Mitglied.
 - Nur für den Gründer: `circle.config` `{ id, name?, results?, entry?, newCode?:true }`, `circle.remove` `{ id, nr }`, `circle.close` `{ id }` → `circle`, und `circle.delete` `{ id }` → `{ t:'circle.left', id, reason:'deleted' }`
 - `circles.list` `{ game?, mine? }` → `{ t:'circles', list:[CInfo…] }`: alle öffentlichen, mit `mine:true` die eigenen, auch private und abgeschlossene

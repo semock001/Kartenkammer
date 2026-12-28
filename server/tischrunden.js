@@ -348,7 +348,7 @@ export class Circles {
       if (player.lobby) hub._leave(player, null);
       const lobby = hub.openTable(player, {
         module: this, pack, name: c.name, players: c.data.players, options: hub._options(pack, c.data.options), rounds: c.data.rounds, help: c.data.help,
-        circle: { id, name: c.name }, left: new Map(), admit: (p) => !!this.live.get(id)?.in.has(p.id),
+        circle: { id, name: c.name }, stranger: c.data.entry === 'open', left: new Map(), admit: (p) => !!this.live.get(id)?.in.has(p.id),
       });
       if (!this.live.has(id)) this.live.set(id, { tables: new Set(), in: new Set(inside(c).map((p) => p.playerId)), nrs: new Map(c.people.filter((p) => p.playerId).map((p) => [p.playerId, p.nr])) });
       this.live.get(id).tables.add(lobby);
