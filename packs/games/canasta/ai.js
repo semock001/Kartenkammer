@@ -268,7 +268,7 @@ export default (kit, tune) => {
       const seed = Math.floor(rng() * 2 ** 31); for (const i of live) { const dice = kit.makeRng(seed); const g = deal(w, dice); options[i](g, dice); got[i].push(play(g, dice, limit)); } n += 1;
       if (n >= 40 && n % 20 === 0) { let top = live[0]; for (const i of live) if (i !== top && gap(i, top).m > 0) top = i; live = live.filter((i) => { if (i === top) return true; const g = gap(top, i); return g.m < PRO.cut * g.se; }); }
     }
-    let best = live.includes(fav) ? fav : live[0]; for (const i of live) if (i !== best) { const g = gap(i, best); if (g.m > (best === fav ? PRO.margin : 0) * g.se) best = i; } return best;
+    let best = live.includes(fav) ? fav : live[0]; for (const i of live) if (i !== best) { const g = gap(i, best); if (g.m > (best === fav ? PRO.margin + 5 / Math.sqrt(n) : 0) * g.se) best = i; } return best;
   }
 
   /* ---------------------------------------------------------- Vom Vorhaben zum Tipp */

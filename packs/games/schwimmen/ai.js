@@ -106,7 +106,7 @@ export default (kit, tune) => {
       const at = deal(); const seed = 1 + Math.floor(rng() * 2 ** 31); for (const a of arms) { for (const i of seats) w.hands[i].set(hold[i]); w.table.set(open); for (let k = at; k < total; k++) w.deck[k - at] = pool[k]; now = { ...start, deckN: total - at, seed }; w.set(now); a.act(); w.run(); a.got.push(judge()); } count += 1;
       if (count >= 60 && count % 30 === 0) { const top = best(); arms = arms.filter((a) => { if (a === top) return true; const g = gap(top, a); return g.m < PROFI.cut * g.se; }); }
     }
-    const top = arms.length > 1 ? best() : arms[0]; if (top !== base && arms.includes(base)) { const g = gap(top, base); if (g.m <= PROFI.margin * g.se) return base.what; } return top.what;
+    const top = arms.length > 1 ? best() : arms[0]; if (top !== base && arms.includes(base)) { const g = gap(top, base); if (g.m <= (PROFI.margin + 5 / Math.sqrt(count)) * g.se) return base.what; } return top.what;
   }
 
   let last = { key: '', what: null };
