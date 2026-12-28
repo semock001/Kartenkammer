@@ -154,7 +154,7 @@ export default (kit) => {
    * c: Neugier · tau, floor: wie sehr die Faustregel lenkt · first: Abschlag für noch nie Geprüftes · noise: Streuung in den gedachten Runden (alles in Punkten) ·
    * fear: wie sehr die Faustregel eine Scopa des Nächsten fürchtet · sure: so viele Standardfehler werden vom Mittel abgezogen, bevor der beste Zug gewinnt
    */
-  const PROFI = { c: 0.5, tau: 0.35, floor: 0.04, first: 0.05, noise: 0.25, fear: 1, sure: 1 }; const START = { ...PROFI };
+  const PROFI = { c: 0.5, tau: 0.35, floor: 0.04, first: 0.05, noise: 0.25, fear: 1, sure: 1, rounds: 1e7 }; const START = { ...PROFI };
   const NODES = 60000; const seen = new Int32Array(NODES); const won = new Float64Array(NODES); let used = 1; const kids = new Map(); const keyOf = (node, c, m) => (node * 0x80000 + (m & 0x7ffff)) * 64 + c;
   // Die gedachte Runde: Tisch, Hände, Stapel, Beute je Seite, noch nicht gespielte Karten je Wert
   const T = new Int8Array(44); let tn = 0; const HA = Array.from({ length: 6 }, () => new Int8Array(14)); const HN = new Int32Array(6); const deck = new Int8Array(40); let dn = 0; let at = 0; const A = new Int32Array(6 * W); let holder = -1; let who = 0; const free = new Float64Array(10); let open = 0;
@@ -197,7 +197,7 @@ export default (kit) => {
     seen.fill(0, 0, used); won.fill(0, 0, used); kids.clear(); used = 1; const stop = performance.now() + ms; const { c, tau, floor, first, noise, sure } = PROFI; const val = worth(w.R);
     let mean = 0; let square = 0; const tries = 32; for (let i = 0; i < tries; i++) { lay(w, rng); finish(w, val, rng, noise * 2); const v = share(w, w.team[w.me]); mean += v / tries; square += v * v / tries; } const unit = 0.4 / Math.max(0.4, Math.sqrt(Math.max(0, square - mean * mean)));
     const path = []; const actor = []; let runs = 0; const from = [];
-    for (; runs < 1e7; runs++) {
+    for (; runs < PROFI.rounds; runs++) {
       if ((runs & 7) === 7 && performance.now() > stop) break; lay(w, rng); path.length = 0; actor.length = 0; let node = 0; let grown = false;
       while (HN[who] && !grown && used < NODES - 2) {
         const p = who; const k = weigh(w, val); if (!runs && !node) for (let i = 0; i < k; i++) from.push({ c: optC[i], m: optM[i] }); if (k === 1) { put(w, optC[0], optM[0]); continue; }

@@ -160,7 +160,7 @@ export default (kit) => {
    * c: Neugier · tau, floor: wie sehr die Faustregel lenkt · first: Abschlag für noch nie Geprüftes · noise: Streuung in den gedachten Runden ·
    * tail: ab so vielen Karten (Hände und Stapel) wird jede gedachte Runde genau zu Ende gerechnet · sure: so viele Standardfehler werden vom Mittel abgezogen
    */
-  const PROFI = { c: 0.5, tau: 5, floor: 0.05, first: 0.05, noise: 3, tail: 6, sure: 1 }; const START = { ...PROFI };
+  const PROFI = { c: 0.5, tau: 5, floor: 0.05, first: 0.05, noise: 3, tail: 6, sure: 1, rounds: 1e7 }; const START = { ...PROFI };
   const NODES = 60000; let kids = null; let seen = null; let won = null; let used = 1; const prior = new Float64Array(40); const val = new Float64Array(5); const unit = new Float64Array(5);
   /** Zu Ende spielen und das Ergebnis je Sitz in val schreiben. */
   function runOut(noise, rng, tail) {
@@ -179,7 +179,7 @@ export default (kit) => {
     // Wie weit streut das Ergebnis? Daran misst sich, was ein großer Unterschied ist.
     const mean = [0, 0, 0, 0, 0]; const square = [0, 0, 0, 0, 0]; const tries = 24; for (let i = 0; i < tries; i++) { mix(); runOut(noise * 2, rng, tail); for (let q = 0; q < n; q++) { mean[q] += val[q] / tries; square[q] += val[q] * val[q] / tries; } } for (let q = 0; q < n; q++) unit[q] = 0.4 / Math.max(0.15, Math.sqrt(Math.max(0, square[q] - mean[q] * mean[q])));
     const path = []; const actor = []; let runs = 0;
-    for (; runs < 1e7; runs++) {
+    for (; runs < PROFI.rounds; runs++) {
       if ((runs & 7) === 7 && now() > until) break; mix(); path.length = 0; actor.length = 0; let node = 0; let grown = false;
       while (!over() && !grown && used < NODES - 2) {
         const p = (leader + tn) % n; const k = weighAll(p); if (k === 1) { play(p, cards[0]); continue; }

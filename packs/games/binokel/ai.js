@@ -365,7 +365,7 @@ export default (kit) => {
    * share: Anteil der Zeit für die Verteilungen · c: Neugier · tau, floor: wie sehr die Faustregel lenkt · first: Abschlag für noch nie Geprüftes ·
    * noise: Streuung in den gedachten Runden · sure: so viele Standardfehler werden vom Mittel abgezogen, bevor der beste Zug gewinnt
    */
-  const PROFI = { heat: 10, doubt: 0.12, share: 0.3, most: 3000, c: 0.5, tau: 10, floor: 0.03, first: 0.05, noise: 8, sure: 1 }; const START = { ...PROFI };
+  const PROFI = { heat: 10, doubt: 0.12, share: 0.3, most: 3000, c: 0.5, tau: 10, floor: 0.03, first: 0.05, noise: 8, sure: 1, rounds: 1e7 }; const START = { ...PROFI };
   const was = new Int32Array(16);
   /** Logarithmus der Chance, dass die anderen mit diesen Blättern so gespielt hätten. */
   function playFits(h, state, me) {
@@ -381,7 +381,7 @@ export default (kit) => {
   function crowd(state, me, rng, skill, until) {
     const worlds = Worlds(state, me, skill.soft); const mineWeg = me === state.boss && state.art === 'trumpf' ? kit.sum(state.weg, (c) => eyesOf[(codeOf(c) % 12) >> 1]) : 0;
     was.fill(0); for (const { seat, card } of state.log) { const c = codeOf(card); was[seat * 4 + (c / 12 | 0)] |= 1 << c % 12; } const judging = PROFI.heat > 0 && state.log.some((x) => x.seat !== me); const list = []; let high = -1e9; worlds.stir(rng, 150);
-    for (let k = 0; k < (judging ? PROFI.most : 600); k++) {
+    for (let k = 0; k < (judging ? PROFI.most : Math.min(PROFI.most, 600)); k++) {
       if (k > 15 && (k & 7) === 7 && now() > until) break; worlds.stir(rng, 25); const w = { h: Int32Array.from(start), weg: 0, w: 0 }; w.weg = worlds.write(w.h) || mineWeg; if (judging) { w.w = playFits(w.h, state, me); if (w.w > high) high = w.w; } list.push(w);
     }
     if (!judging) return list; let all = 0; for (const x of list) all += x.w = Math.exp(x.w - high);
@@ -406,7 +406,7 @@ export default (kit) => {
     // Wie weit streut das Ergebnis? Daran misst sich, was ein großer Unterschied ist.
     const mean = [0, 0, 0, 0]; const square = [0, 0, 0, 0]; const tries = 24; for (let i = 0; i < tries; i++) { load(bag[i % bag.length]); runOut(noise * 2, rng); reward(state); for (const x of state.seats) { mean[x] += val[x] / tries; square[x] += val[x] * val[x] / tries; } } for (const x of state.seats) unit[x] = 0.4 / Math.max(15, Math.sqrt(Math.max(0, square[x] - mean[x] * mean[x])));
     const path = []; const actor = []; let runs = 0;
-    for (; runs < 1e7; runs++) {
+    for (; runs < PROFI.rounds; runs++) {
       if ((runs & 7) === 7 && now() > until) break; load(bag[runs % bag.length]); path.length = 0; actor.length = 0; let node = 0; let grown = false;
       while (left && !broken && !grown && used < NODES - 2) {
         const p = who; const k = weigh(p); if (k === 1) { play(p, optX[0], optB[0]); continue; }
@@ -471,7 +471,8 @@ export default (kit) => {
   return {
     top: 4,
     choose({ legal: list, seat: me, level, rng, sample, game, ms = 1200, options: ask }) {
-      const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.9, worlds: 20000, deals: 20000, ideas: 8 } : SKILL[level] || SKILL[2]; const until = now() + skill.ms; const can = (id) => list.some((a) => a.id === id); const state = sample(); state._limits = game.limits(state); sums = state.sum; goal = state.goal;
+      const probe = ask?.probe?.[level]; if (level > 3) Object.assign(PROFI, START, probe);
+      const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.9, worlds: PROFI.most * 4, deals: PROFI.most * 4, ideas: 8 } : SKILL[level] || SKILL[2]; const until = now() + skill.ms; const can = (id) => list.some((a) => a.id === id); const state = sample(); state._limits = game.limits(state); sums = state.sum; goal = state.goal;
       const { phase } = state;
       if (phase === 'melden') return 'melden';
       if (phase === 'zeigen' && !can('spielen')) return 'weiter';
@@ -515,7 +516,7 @@ export default (kit) => {
         if (rng() < 0.15) return rng.pick(cards).id; const w = { h: start, weg: 0 }; load(w); const k = weigh(me); let b = 0; let hi = -1e9; for (let i = 0; i < k; i++) { const v = mark[i] + (rng() + rng() - 1) * 14; if (v > hi) { hi = v; b = i; } }
         return pick({ x: optX[b], b: optB[b] });
       }
-      const probe = ask?.probe?.[level]; if (level > 3 && !probe?.old && cards.length > 1) { Object.assign(PROFI, START, probe); return pick(ponder(state, me, rng, skill, until)); }
+      if (level > 3 && !probe?.old && cards.length > 1) { return pick(ponder(state, me, rng, skill, until)); }
       return pick(explore(state, me, rng, skill, until)[0]);
     },
     /** Nur für Tests und zum Einstellen der Gewichte. */

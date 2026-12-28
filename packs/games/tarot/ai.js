@@ -356,7 +356,7 @@ export default (kit) => {
    * share: Anteil der Zeit für die Verteilungen · c: Neugier · tau, floor: wie sehr die Faustregel lenkt · first: Abschlag für noch nie Geprüftes ·
    * noise: Streuung in den gedachten Runden · sure: so viele Standardfehler muss ein Zug wert sein, um zu gewinnen
    */
-  const PROFI = { share: 0.35, c: 0.5, tau: 10, floor: 0.02, first: 0.05, noise: 8, sure: 1 }; const START4 = { ...PROFI };
+  const PROFI = { share: 0.35, c: 0.5, tau: 10, floor: 0.02, first: 0.05, noise: 8, sure: 1, most: 900, rounds: 1e7 }; const START4 = { ...PROFI };
   const NODES = 40000; const WIDE = 78; const spot = (c) => (c >> 5 === T ? 56 + (c & 31) : (c >> 5) * 14 + (c & 31)); const cardAt = (i) => (i > 55 ? 128 + i - 56 : ((i / 14) | 0) * 32 + i % 14);
   let kids = null; let seen = null; let won = null; let used = 1; const prior = new Float64Array(40);
   function runOut(noise, rng) { while (nr < SIZE) { const p = (leader + tn) % N; const n = weigh(p); let b = 0; let hi = -1e9; if (n > 1) for (let k = 0; k < n; k++) { const v = marks[k] + (rng() + rng() - 1) * noise; if (v > hi) { hi = v; b = k; } } play(p, cands[b]); } return value(c0.ownAside); }
@@ -377,7 +377,7 @@ export default (kit) => {
     // Wie weit streut das Ergebnis? Daran misst sich, was ein großer Unterschied ist.
     let mean = 0; let square = 0; const tries = 24; for (let i = 0; i < tries; i++) { load(pool[bag[i % bag.length]]); const v = runOut(noise * 2, rng); mean += v / tries; square += v * v / tries; } const unit = 0.4 / Math.max(4 * rules.f, Math.sqrt(Math.max(0, square - mean * mean)));
     const path = []; const actor = []; let runs = 0;
-    for (; runs < 1e7; runs++) {
+    for (; runs < PROFI.rounds; runs++) {
       if ((runs & 7) === 7 && now() > until) break; load(pool[bag[runs % bag.length]]); path.length = 0; actor.length = 0; let node = 0; let grown = false;
       while (nr < SIZE && !grown && used < NODES - 2) {
         const p = (leader + tn) % N; const n = node ? weigh(p) : wide(p); if (n === 1) { play(p, cands[0]); continue; }
@@ -464,7 +464,8 @@ export default (kit) => {
   return {
     top: 4,
     choose({ legal, seat, level, rng, sample, game, ms = 1200, options: ask }) {
-      const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.88, tries: 900, keep: 450, sims: Math.round(ms * 3) } : SKILL[level] || SKILL[2]; const until = now() + skill.ms; const can = (id) => legal.some((a) => a.id === id); const st = sample();
+      const probe = ask?.probe?.[level]; if (level > 3) Object.assign(PROFI, START4, probe);
+      const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.88, tries: 900, keep: 450, sims: Math.min(PROFI.most * 3, Math.round(ms * 3)) } : SKILL[level] || SKILL[2]; const until = now() + skill.ms; const can = (id) => legal.some((a) => a.id === id); const st = sample();
       if (st.phase === 'sec') return 'neugeben';
       if (st.phase === 'bieten') { const b = bestBid(st, seat, game, sample, skill, rng, until, (x) => can(`biete:${x}`)); if (b && can(`biete:${b}`)) return `biete:${b}`; return can('pass') ? 'pass' : legal[0].id; }
       if (st.phase === 'ruf') return planCall(st, seat, game, sample, skill, rng, until, legal.map((a) => a.id));
@@ -479,8 +480,8 @@ export default (kit) => {
       if (level === 1) {
         startDeal(st); replay(false); if (rng() < 0.1) return rng.pick(cards).id; const n = weigh(c0.me); let b = 0; let hi = -1e9; for (let k = 0; k < n; k++) { const v = (n > 1 ? marks[k] : 0) + (rng() + rng() - 1) * 16; if (v > hi) { hi = v; b = k; } } return chosen(cands[b]);
       }
-      const show = extra.filter((a) => a.id.startsWith('poignee')).at(-1); const probe = ask?.probe?.[level]; const deep = level > 3 && !probe?.old && !show; if (deep) Object.assign(PROFI, START4, probe);
-      const worlds = imagine(sample, skill.tries, skill.keep, rng, until - skill.ms * (deep ? 1 - PROFI.share : 0.55)); if (deep) return chosen(ponder(worlds, until, rng));
+      const show = extra.filter((a) => a.id.startsWith('poignee')).at(-1); const deep = level > 3 && !probe?.old && !show;
+      const worlds = imagine(sample, deep ? Math.min(PROFI.most, skill.tries) : skill.tries, deep ? Math.min(PROFI.most, skill.keep) : skill.keep, rng, until - skill.ms * (deep ? 1 - PROFI.share : 0.55)); if (deep) return chosen(ponder(worlds, until, rng));
       const found = explore(worlds, until);
       if (show && found[0].wins / found[0].w >= skill.show) return show.id; return chosen(found[0].c);
     },

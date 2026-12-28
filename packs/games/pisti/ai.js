@@ -97,7 +97,7 @@ export default (kit) => {
    * c: Neugier · tau, floor: wie sehr die Faustregel lenkt · first: Abschlag für noch nie Geprüftes · noise: Streuung in den gedachten Runden ·
    * sure: so viele Standardfehler werden vom Mittel abgezogen, bevor der beste Zug gewinnt
    */
-  const PROFI = { c: 0.5, tau: 1.2, floor: 0.06, first: 0.05, noise: 0.8, sure: 1 }; const START = { ...PROFI };
+  const PROFI = { c: 0.5, tau: 1.2, floor: 0.06, first: 0.05, noise: 0.8, sure: 1, rounds: 1e7 }; const START = { ...PROFI };
   const NODES = 60000; const WIDE = 26; let kids = null; let seen = null; let won = null; let used = 1;
   // Die gedachte Runde: Hände, Rest des Stapels, der Haufen in drei Zahlen, Karten und Punkte je Seite, noch nicht gespielte Karten je Wert
   const HA = Array.from({ length: 4 }, () => new Int8Array(4)); const HN = new Int32Array(4); const deck = new Int8Array(52); let dn = 0; let at = 0; let pn = 0; let pv = 0; let top = -1; let holder = -1; let who = 0; const cs = new Int32Array(4); const ps = new Int32Array(4); const free = new Float64Array(13); const un = new Float64Array(13); let open = 0;
@@ -134,7 +134,7 @@ export default (kit) => {
     if (!kids) { kids = new Int32Array(NODES * WIDE); seen = new Int32Array(NODES); won = new Float64Array(NODES); } kids.fill(0, 0, used * WIDE); seen.fill(0, 0, used); won.fill(0, 0, used); used = 1; const stop = performance.now() + ms; const { c, tau, floor, first, noise, sure } = PROFI;
     let mean = 0; let square = 0; const tries = 32; for (let i = 0; i < tries; i++) { lay(w, rng); finish(w, rng, noise * 2); const v = worthOf(w, w.team[w.me]); mean += v / tries; square += v * v / tries; } const unit = 0.4 / Math.max(1, Math.sqrt(Math.max(0, square - mean * mean)));
     const path = []; const actor = []; let runs = 0;
-    for (; runs < 1e7; runs++) {
+    for (; runs < PROFI.rounds; runs++) {
       if ((runs & 7) === 7) { if (performance.now() > stop) break; w = next(); } lay(w, rng); path.length = 0; actor.length = 0; let node = 0; let grown = false;
       while (HN[who] && !grown && used < NODES - 2) {
         const p = who; const k = weigh(w); if (k === 1) { put(w, optC[0]); continue; }

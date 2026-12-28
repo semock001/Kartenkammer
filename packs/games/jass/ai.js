@@ -281,9 +281,10 @@ export default (kit) => {
   /**
    * heat, doubt: Wie streng gespielte Karten auf das Blatt schließen lassen (in Punkten) und wie oft jemand ganz anders denkt ·
    * share: Anteil der Zeit für die Verteilungen · c: Neugier · tau, floor: wie sehr die Faustregel die Suche lenkt · noise: Streuung in den gedachten Runden ·
-   * first: Abschlag für noch nie Geprüftes · sure: so viele Standardfehler werden vom Mittel abgezogen, bevor der beste Zug gewinnt
+   * first: Abschlag für noch nie Geprüftes · sure: so viele Standardfehler werden vom Mittel abgezogen, bevor der beste Zug gewinnt ·
+   * most, rounds: so viele Verteilungen und gedachte Runden höchstens (für Tests, sonst entscheidet die Uhr)
    */
-  const PROFI = { heat: 9, doubt: 0.12, share: 0.3, most: 4000, c: 0.5, tau: 9, floor: 0.04, noise: 6, first: 0.05, sure: 1 };
+  const PROFI = { heat: 9, doubt: 0.12, share: 0.3, most: 4000, c: 0.5, tau: 9, floor: 0.04, noise: 6, first: 0.05, sure: 1, rounds: 1e7 };
   const START = { ...PROFI }; const full = new Int32Array(16);
   /** Logarithmus der Chance, dass die anderen mit diesen Blättern (in cur) so gespielt hätten. */
   function playFits(g, moved, me, first, step) {
@@ -303,7 +304,7 @@ export default (kit) => {
   /** Zieht mögliche Verteilungen, wägt sie nach dem Verlauf und liefert eine Auswahl, in der wahrscheinliche öfter vorkommen. */
   function crowd(sample, state, me, rng, until) {
     const moved = state.log.map((x) => num(x.card)); const g = fresh(); const need = [NEED[0], NEED[1]]; NEED[0] = NEED[1] = 1e9; const judging = PROFI.heat && state.log.some((x, i) => x.seat !== me && i < 32);
-    const list = []; let high = -1e9; const most = judging ? PROFI.most : 600;
+    const list = []; let high = -1e9; const most = judging ? PROFI.most : Math.min(PROFI.most, 600);
     for (let k = 0; k < most; k++) {
       if ((k & 7) === 7 && k > 15 && performance.now() > until) break; if (k % 100 === 0) { restart(k ? sample() : state); mix(40, rng); } else mix(8, rng);
       const w = judging ? playFits(g, moved, me, state.log[0].seat, state.step) : 0; if (w > high) high = w; list.push({ h: Int32Array.from(cur), w });
@@ -316,7 +317,7 @@ export default (kit) => {
   function ponder(sample, state, me, rng, ms) {
     const start = performance.now(); const stop = start + ms; const worlds = crowd(sample, state, me, rng, start + ms * PROFI.share);
     reset(); const base = table(state); const g = fresh(); const path = []; const actor = []; let n = 0; const { c: curious, tau, floor, noise } = PROFI;
-    for (; n < 1e7; n++) {
+    for (; n < PROFI.rounds; n++) {
       if ((n & 15) === 15 && performance.now() > stop) break;
       cur.set(worlds[n % worlds.length]); copy(base, g); lay(g, rng); path.length = 0; actor.length = 0; let node = 0; let grown = false;
       while (!g.done) {
@@ -362,7 +363,7 @@ export default (kit) => {
     if (level < 3) return push && quick[0].v < (state.sheet ? 25 : PUSH) * (level === 1 ? 0.75 : 1) ? 'schieben' : idOf(quick[0].type);
     // Die eigenen Weise zählen mit dem Faktor mit
     const bonus = state.opt.weisen !== 'ohne' && !state.opt.weiseinfach ? rules.melds(state.hands[me], state.opt).reduce((n, w) => n + w.points, 0) : 0; const extra = (type) => (bonus ? rules.factorOf(state, type) * bonus * (bonus > 20 ? 0.8 : 0.35) : 0);
-    const start = performance.now(); const more = level > 3 ? ms * 0.85 / 130 : 1; const worlds = worldsFor(sample, state, Math.round(260 * more), rng); const few = quick.slice(0, 4); const slot = 110 * more / (few.length + 1); const list = few.map((q, i) => { const f = forecast(state, me, q.type, me, worlds, rng, start + 20 * more + slot * (i + 1)); return { id: idOf(q.type), v: gain(state, rules, q.type, f.lead, left) + extra(q.type) }; });
+    const start = performance.now(); const more = level > 3 ? ms * 0.85 / 130 : 1; const worlds = worldsFor(sample, state, Math.min(PROFI.most, Math.round(260 * more)), rng); const few = quick.slice(0, 4); const slot = 110 * more / (few.length + 1); const list = few.map((q, i) => { const f = forecast(state, me, q.type, me, worlds, rng, start + 20 * more + slot * (i + 1)); return { id: idOf(q.type), v: gain(state, rules, q.type, f.lead, left) + extra(q.type) }; });
     if (push) {
       // Schieben: In jeder gedachten Verteilung wählt der Partner nach seinem Blattwert.
       const mate = (me + 2) % 4; const by = {}; for (const w of worlds) { let best = types[0]; let most = -1e9; for (const type of types) { const v = gain(state, rules, type, rate(w, mate * 4, type), left); if (v > most) { most = v; best = type; } } (by[best] ||= []).push(w); }
@@ -381,7 +382,7 @@ export default (kit) => {
       const { type, v } = quick[0]; const most = steps.filter((n) => n <= Math.min(150, 78 + v / 2 - (level === 1 ? 0 : 8))).at(-1);
       if (most && v > 25 && !(friend && v < 60)) plan = { type, points: Math.max(steps[0], most - 20) };
     } else {
-      const start = performance.now(); const more = level > 3 ? ms * 0.85 / 150 : 1; const worlds = worldsFor(sample, state, Math.round(220 * more), rng); const share = (f, n, own) => f.own.filter((x) => (own ? x >= n : 157 - Math.min(157, x) >= n)).length / f.own.length;
+      const start = performance.now(); const more = level > 3 ? ms * 0.85 / 150 : 1; const worlds = worldsFor(sample, state, Math.min(PROFI.most, Math.round(220 * more)), rng); const share = (f, n, own) => f.own.filter((x) => (own ? x >= n : 157 - Math.min(157, x) >= n)).length / f.own.length;
       const value = (f, n, own) => f.lead + (own ? n : -n) * (2 * share(f, n, own) - 1);
       let most = 12 + (state.bid ? value(forecast(state, me, state.bid.type, state.bid.seat, worlds, rng, start + 45 * more), now, friend) : -6);
       for (const [i, { type }] of quick.slice(0, 3).entries()) {
@@ -405,7 +406,7 @@ export default (kit) => {
   function chooseGuess({ seat: me, level, rng, sample, game: rules, ms }) {
     const state = sample(); prepare(state, me, rules, false); contract(state, state.game, rules); mine.fill(0); put(mine, 0, state.hands[me]); const rough = alone(mine, 0); const clip = (n) => Math.max(0, Math.min(157, Math.round(n)));
     if (level < 3) return `ansage:${clip(rough + (rng() + rng() - 1) * (level === 1 ? 35 : 10))}`;
-    const g = fresh(); let best = rough; let least = 1e9; const span = level > 3 ? ms * 0.85 : 130; const stop = performance.now() + span; const worlds = worldsFor(sample, state, Math.round(150 * span / 130), rng); contract(state, state.game, rules); const base = table(state); base.turn = state.first;
+    const g = fresh(); let best = rough; let least = 1e9; const span = level > 3 ? ms * 0.85 : 130; const stop = performance.now() + span; const worlds = worldsFor(sample, state, Math.min(PROFI.most, Math.round(150 * span / 130)), rng); contract(state, state.game, rules); const base = table(state); base.turn = state.first;
     for (let d = -24; d <= 24; d += 6) {
       const n = clip(rough + d); let off = 0; let k = 0; const until = stop - span * (24 - d) / 60; for (const w of worlds) { if (k >= 30 && performance.now() > until) break; k++; cur.set(w); copy(base, g); lay(g, rng); g.guess[me] = n; finishGame(g, rng, 4); off += Math.abs(g.got[me] - n); }
       off /= k; if (off < least) { least = off; best = n; }
@@ -416,7 +417,7 @@ export default (kit) => {
   return {
     top: 4,
     choose(ask) {
-      const { view, legal, seat: me, level = 2, rng, sample, game: rules, ms = 1200 } = ask; const can = (id) => legal.some((a) => a.id === id);
+      const { view, legal, seat: me, level = 2, rng, sample, game: rules, ms = 1200 } = ask; const probe = ask.options?.probe?.[level]; if (level > 3) Object.assign(PROFI, START, probe); const can = (id) => legal.some((a) => a.id === id);
       if (view.phase === 'ansage') return chooseTrump(ask);
       if (view.phase === 'steigern') return chooseBid(ask);
       if (view.phase === 'schaetzen') return chooseGuess(ask);
@@ -433,7 +434,7 @@ export default (kit) => {
       const f = rules.factor(state); targets(state, f, [0, 1].map((t) => rules.worth(state, t) - (state.pts[t] + state.pts[t + 2]) * f));
       const id = (c) => `karte:${cardOf(c)}`;
       if (level === 1) { if (rng() < skill.slip) return rng.pick(cards).id; restart(state); const g = table(state); lay(g, rng); return id(habit(g, rng, skill.noise)); }
-      const probe = ask.options?.probe?.[level]; if (level > 3 && !probe?.old) { Object.assign(PROFI, START, probe); return id(ponder(sample, state, me, rng, ms * 0.9).card); }
+      if (level > 3 && !probe?.old) { return id(ponder(sample, state, me, rng, ms * 0.9).card); }
       const { card } = search(sample, state, rng, skill); return id(card);
     },
     /** Nur für Tests und Messungen */

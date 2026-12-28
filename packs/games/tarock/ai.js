@@ -527,7 +527,7 @@ export default (kit) => {
    * share: Anteil der Zeit für die Verteilungen · c: Neugier · tau, floor: wie sehr die Faustregel lenkt · first: Abschlag für noch nie Geprüftes ·
    * noise: Streuung in den gedachten Runden · tail: ab so vielen offenen Karten wird jede gedachte Runde genau zu Ende gerechnet · sure: so viele Standardfehler werden vom Mittel abgezogen, bevor der beste Zug gewinnt
    */
-  const PROFI = { share: 0.35, c: 0.5, tau: 6, floor: 0.03, first: 0.05, noise: 4, tail: 8, sure: 1 }; const START = { ...PROFI };
+  const PROFI = { share: 0.35, c: 0.5, tau: 6, floor: 0.03, first: 0.05, noise: 4, tail: 8, sure: 1, most: 1600, rounds: 1e7 }; const START = { ...PROFI };
   const NODES = 50000; const WIDE = 54; const spot = (c) => (c >= PAGAT ? c - 96 : (c >> 5) * 8 + (c & 31)); const cardAt = (i) => (i < 32 ? (i >> 3) * 32 + (i & 7) : i + 96);
   let kids = null; let seen = null; let won = null; let used = 1; const prior = new Float64Array(32); const val = new Float64Array(4); const unit = new Float64Array(4);
   /** Ergebnis der fertig gedachten Runde für jeden Sitz. exact: Wert aus solve() oder null. */
@@ -551,7 +551,7 @@ export default (kit) => {
     const mean = [0, 0, 0, 0]; const square = [0, 0, 0, 0]; const tries = 24; for (let i = 0; i < tries; i++) { S.set(slots[bag[i % bag.length]]); assign(); reward(runOut(tail, noise * 2, rng)); for (let p = 0; p < 4; p++) { mean[p] += val[p] / tries; square[p] += val[p] * val[p] / tries; } }
     for (let p = 0; p < 4; p++) unit[p] = 0.4 / Math.max(0.3 * G.value, Math.sqrt(Math.max(0, square[p] - mean[p] * mean[p])));
     const path = []; const actor = []; let runs = 0;
-    for (; runs < 1e7; runs++) {
+    for (; runs < PROFI.rounds; runs++) {
       if ((runs & 7) === 7 && now() > until) break; S.set(slots[bag[runs % bag.length]]); assign(); path.length = 0; actor.length = 0; let node = 0; let grown = false;
       while (!S[OVER] && !grown && used < NODES - 2) {
         const p = seatAt(S[TN]); const n = weighAll(p); if (n === 1) { play(p, opts[0]); continue; }
@@ -681,7 +681,8 @@ export default (kit) => {
   return {
     top: 4,
     choose({ view, legal: list, seat: me, level, rng, sample, game, ms = 1200, options: ask }) {
-      KINDS = game.KINDS; const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.88, tries: 1600, keep: 700, deals: Math.round(ms * 1.6) } : SKILL[level] || SKILL[2]; const begun = now(); const until = begun + skill.ms; const can = (id) => list.some((a) => a.id === id); const state = sample(); const { phase } = view; belief = !!skill.belief || phase === 'ansagen'; prepare(state, me, game);
+      const probe = ask?.probe?.[level]; if (level > 3) Object.assign(PROFI, START, probe);
+      KINDS = game.KINDS; const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.88, tries: 1600, keep: 700, deals: Math.min(PROFI.most, Math.round(ms * 1.6)) } : SKILL[level] || SKILL[2]; const begun = now(); const until = begun + skill.ms; const can = (id) => list.some((a) => a.id === id); const state = sample(); const { phase } = view; belief = !!skill.belief || phase === 'ansagen'; prepare(state, me, game);
       if (phase === 'lizit' || phase === 'wahl') {
         const r = auction(state, sample, me, skill, rng, until, game); const good = r.list.filter((x) => phase === 'wahl' || state.choosing || x.v > r.pass + skill.bid);
         // Erst die Art wählen, dann das Spiel
@@ -722,7 +723,7 @@ export default (kit) => {
         startDeal(state); replay(false, rng); assign(); if (rng() < 0.12) return rng.pick(list).id; const n = weighAll(me); let b = 0; let high = -1e9;
         for (let k = 0; k < n; k++) { const v = marks[k] + (rng() + rng() - 1) * skill.noise; if (v > high) { high = v; b = k; } } return byCode(opts[b]);
       }
-      const probe = ask?.probe?.[level]; if (level > 3 && !probe?.old) { Object.assign(PROFI, START, probe); if (list.length === 1) return list[0].id; const worlds = imagine(sample, skill.tries, skill.keep, rng, begun + skill.ms * PROFI.share); return byCode(ponder(me, worlds, until, rng)); }
+      if (level > 3 && !probe?.old) { if (list.length === 1) return list[0].id; const worlds = imagine(sample, Math.min(PROFI.most, skill.tries), Math.min(PROFI.most, skill.keep), rng, begun + skill.ms * PROFI.share); return byCode(ponder(me, worlds, until, rng)); }
       const worlds = imagine(sample, skill.tries, skill.keep, rng, begun + skill.ms * 0.4); const found = explore(me, worlds, until, skill.prior, skill.exact || 0, skill.tail || 0); return byCode(found[0].c);
     },
     _lab: LAB,

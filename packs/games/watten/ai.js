@@ -227,7 +227,7 @@ const folds = (q, nth) => { const [floor, at, steep] = HABIT.fold[Math.min(1, nt
    * tree: Anteil der Zeit für die Baumsuche · c: Neugier · sure: so viele Standardfehler werden vom Mittel abgezogen, bevor die beste Karte gewinnt ·
    * high, freq, edge: Erhöhen ab dieser Aussicht, so oft, bei so viel erwartetem Vorteil · bluff, trick: Was ein Bluff im Schnitt kosten darf, wie oft er gemacht wird
    */
-  const PROFI = { tree: 0.5, c: 0.5, sure: 1, high: 0.79, freq: 0.65, edge: 0.18, bluff: -0.12, trick: 0.25, fold: 0.17, stay: 0.12, back: 0.6 }; const START = { ...PROFI };
+  const PROFI = { tree: 0.5, c: 0.5, sure: 1, high: 0.79, freq: 0.65, edge: 0.18, bluff: -0.12, trick: 0.25, fold: 0.17, stay: 0.12, back: 0.6, rounds: 1e7 }; const START = { ...PROFI };
   const NODES = 40000; const kids = new Int32Array(NODES * 33); const visits = new Int32Array(NODES); const gains = new Float64Array(NODES); const could = new Int32Array(NODES); let used = 1;
   /**
    * Wer am Zug ist, entscheidet nach dem, was offen liegt, und nicht nach den Karten der anderen: Alle Verteilungen teilen sich einen Baum.
@@ -235,7 +235,7 @@ const folds = (q, nth) => { const [floor, at, steep] = HABIT.fold[Math.min(1, nt
    */
   function ponder(st, worlds, me, cards, end) {
     kids.fill(0, 0, used * 33); visits.fill(0, 0, used); gains.fill(0, 0, used); could.fill(0, 0, used); used = 1; setSides(st, me); const path = []; const actor = []; let runs = 0; const { c, sure } = PROFI; const from = st.won.length;
-    for (; runs < 1e6; runs++) {
+    for (; runs < PROFI.rounds; runs++) {
       if ((runs & 7) === 7 && performance.now() > end) break; const w = worlds[runs % worlds.length]; load(w.t, w.hands); let [a, b] = count(st, me); done = from; let { best, power, lead, laid } = tableNow(st, w.t); let p = me; path.length = 0; actor.length = 0; let node = 0; let v = -1;
       while (v < 0) {
         const m = legalMask(p, lead); const h = held[p]; let kid = 0; let at = -1; let score = -1e9;
