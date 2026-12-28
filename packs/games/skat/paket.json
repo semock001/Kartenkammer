@@ -26,7 +26,9 @@
   "feats": [
     { "id": "grand", "name": { "de": "Grand", "en": "Grand" }, "text": { "de": "Gewinne einen Grand als Alleinspieler.", "en": "Win a Grand as declarer." } },
     { "id": "ouvert", "name": { "de": "Null ouvert", "en": "Null Ouvert" }, "text": { "de": "Gewinne einen Null ouvert.", "en": "Win a Null Ouvert." } },
-    { "id": "schwarz", "name": { "de": "Schwarz", "en": "Schwarz" }, "text": { "de": "Hol als Alleinspieler alle zehn Stiche.", "en": "Win all ten tricks as declarer." } }
+    { "id": "schwarz", "name": { "de": "Schwarz", "en": "Schwarz" }, "text": { "de": "Hol als Alleinspieler alle zehn Stiche.", "en": "Win all ten tricks as declarer." } },
+    { "id": "schneider", "name": { "de": "Schneider", "en": "Schneider" }, "text": { "de": "Gewinne als Alleinspieler mit mindestens 90 Augen.", "en": "Win as declarer with at least 90 card points." } },
+    { "id": "hand", "name": { "de": "Aus der Hand", "en": "Straight from hand" }, "text": { "de": "Gewinne ein Handspiel, also ohne den Skat aufzunehmen.", "en": "Win a hand game, without picking up the skat." } }
   ],
   "options": [
     {

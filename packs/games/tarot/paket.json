@@ -36,7 +36,9 @@
   "feats": [
     { "id": "spieler", "name": { "de": "Einer gegen alle", "en": "One against all" }, "text": { "de": "Gewinne ein Spiel als Spieler.", "en": "Win a deal as the declarer." } },
     { "id": "petit", "name": { "de": "Petit au bout", "en": "Petit au bout" }, "text": { "de": "Bring deine Trumpf-1 im letzten Stich nach Hause.", "en": "Bring your trump 1 home in the very last trick." } },
-    { "id": "ohnehund", "name": { "de": "Ohne Hund", "en": "Without the dog" }, "text": { "de": "Gewinne eine Garde sans oder eine Garde contre als Spieler.", "en": "Win a garde sans or a garde contre as the declarer." } }
+    { "id": "ohnehund", "name": { "de": "Ohne Hund", "en": "Without the dog" }, "text": { "de": "Gewinne eine Garde sans oder eine Garde contre als Spieler.", "en": "Win a garde sans or a garde contre as the declarer." } },
+    { "id": "gefangen", "name": { "de": "Kleine Beute", "en": "Small catch" }, "text": { "de": "Fang die Trumpf-1 der anderen Seite.", "en": "Capture the other side’s trump 1." } },
+    { "id": "oudlers", "name": { "de": "Alle drei", "en": "All three" }, "text": { "de": "Gewinne ein Spiel als Spieler mit allen drei Oudlers in deinen Karten.", "en": "Win as the taker with all three oudlers among your cards." } }
   ],
   "options": [
     {

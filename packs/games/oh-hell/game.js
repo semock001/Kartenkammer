@@ -234,7 +234,7 @@ export default (kit) => {
         return { points: pts, winners: bids.map((_, i) => i).filter((i) => i !== foul), carry: { serie: state.serie.map((x, i) => (i === foul ? 0 : x)) }, title: both(`Foul: ${s(foul)}`, `Foul: ${s(foul)}`), lines: pts.map((v, i) => ({ label: i === foul ? both(`${s(i)}: falsche Karte gespielt`, `${s(i)}: played a wrong card`) : both(`${s(i)}: ${bids[i]} angesagt, gilt als getroffen`, `${s(i)}: bid ${bids[i]}, counts as right`), value: plus(v) })), heads: pts.map((_, i) => (i === foul ? both('Foul! Die Runde ist weg', 'Foul! The round is gone') : both('Glück gehabt!', 'Lucky you!'))) };
       }
       const hit = bids.map((b, i) => b === tricks[i]); const pts = bids.map((b, i) => points(rules, b, tricks[i], k)); const n = hit.filter(Boolean).length; const serie = hit.map((x, i) => (x ? state.serie[i] + 1 : 0));
-      const feats = hit.map((x, i) => [x && serie[i] >= 3 && 'dreimal', x && bids[i] >= 5 && 'fuenf', x && state.nr === state.von && state.von >= 7 && serie[i] >= state.von && 'makellos'].filter(Boolean));
+      const feats = hit.map((x, i) => [x && serie[i] >= 3 && 'dreimal', x && bids[i] >= 5 && 'fuenf', x && state.nr === state.von && state.von >= 7 && serie[i] >= state.von && 'makellos', x && !bids[i] && k >= 5 && 'null', x && n === 1 && 'einzig'].filter(Boolean));
       return {
         points: pts, winners: hit.map((_, i) => i).filter((i) => hit[i]), ...(feats.some((f) => f.length) ? { feats } : {}), carry: { serie },
         title: n === 0 ? both('Niemand hat getroffen', 'Nobody was right') : n === 1 ? both(`Nur ${s(hit.indexOf(true))} hat getroffen`, `Only ${s(hit.indexOf(true))} was right`) : both(`${n} von ${hit.length} haben getroffen`, `${n} out of ${hit.length} were right`),

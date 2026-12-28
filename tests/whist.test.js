@@ -43,7 +43,7 @@ test('Bedienen, trumpfen, abwerfen, der höchste Trumpf gewinnt', () => {
 test('Abrechnung klassisch: ein Punkt je Stich über sechs, Ende beim Punktziel', () => {
   assert.deepEqual(ende([5, 2, 4, 2]).points, [3, 0, 3, 0]); assert.deepEqual(ende([1, 6, 2, 4]).points, [0, 4, 0, 4]); assert.deepEqual(ende([7, 0, 6, 0]).points, [7, 0, 7, 0]);
   for (const ziel of [5, 7, 9, 10]) { const t = table({ ziel }); assert.equal(t.goal, ziel); t.totals = [ziel - 1, 0, ziel - 1, 0]; Object.assign(t.state, { phase: 'ende', tricks: [7, 0, 0, 6] }); assert.equal(game.result(t.state).points[0], 1); }
-  const r = ende([7, 0, 6, 0]); assert.deepEqual(r.feats[0], ['neun', 'schlem']); assert.deepEqual(ende([5, 2, 4, 2]).feats, [['neun'], [], ['neun'], []]); assert.equal(ende([5, 3, 3, 2]).feats, undefined);
+  const r = ende([7, 0, 6, 0]); assert.deepEqual(r.feats[0], ['neun', 'schlem', 'elf', 'selbst']); assert.deepEqual(r.feats[2], ['neun', 'schlem', 'elf', 'selbst']); assert.deepEqual(ende([5, 2, 4, 2]).feats, [['neun'], [], ['neun'], []]); assert.equal(ende([5, 3, 3, 2]).feats, undefined);
 });
 
 test('Honneurs: drei bringen zwei Punkte, vier bringen vier, nach alter Regel nicht kurz vor dem Ziel', () => {
@@ -96,7 +96,7 @@ test('Reihenfolge: Joker, tief mit gutem und schlechtem Ass, wertlose Joker ohne
 test('Abrechnung Bid Whist: geschafft, verfehlt, ohne Trumpf doppelt, alle Stiche, Ende', () => {
   const run = (tricks, level, kind, o = {}, more = {}) => ende(tricks, { art: 'bid', ...o }, { bid: { level, kind, seat: 0 }, vor: 0, ...more }); assert.deepEqual(run([5, 1, 4, 2], 4, 'h').points, [4, 0, 4, 0]); assert.deepEqual(run([5, 2, 3, 2], 4, 'h').points, [-4, 0, -4, 0]); assert.deepEqual(run([5, 2, 3, 2], 4, 'h').winners, [1, 3]);
   assert.deepEqual(run([5, 1, 4, 2], 4, 'n').points, [8, 0, 8, 0]); assert.deepEqual(run([5, 1, 4, 2], 4, 'n', { ohnewert: 'einfach' }).points, [4, 0, 4, 0]); assert.deepEqual(run([4, 2, 3, 3], 3, 'n').points, [-6, 0, -6, 0]);
-  const all = [7, 0, 5, 0]; assert.deepEqual(run(all, 5, 'h').points, [7, 0, 7, 0]); assert.deepEqual(run(all, 5, 'h', { alle: 'doppelt' }).points, [14, 0, 14, 0]); let r = run(all, 5, 'h', { alle: 'sieg', zielbid: 21 }, { sum: [2, 11, 2, 11] }); assert.equal(r.points[0], 19, 'die Partie ist gewonnen'); assert.equal(r.matchOver, true); assert.deepEqual(r.feats[0], ['neun', 'schlem']);
+  const all = [7, 0, 5, 0]; assert.deepEqual(run(all, 5, 'h').points, [7, 0, 7, 0]); assert.deepEqual(run(all, 5, 'h', { alle: 'doppelt' }).points, [14, 0, 14, 0]); let r = run(all, 5, 'h', { alle: 'sieg', zielbid: 21 }, { sum: [2, 11, 2, 11] }); assert.equal(r.points[0], 19, 'die Partie ist gewonnen'); assert.equal(r.matchOver, true); assert.deepEqual(r.feats[0], ['neun', 'schlem', 'elf', 'selbst']); assert.deepEqual(r.feats[2], ['neun', 'schlem', 'elf']);
   assert.equal(run([5, 1, 4, 2], 4, 'h', { zielbid: 5 }, { sum: [1, 0, 1, 0] }).matchOver, true); assert.equal(run([5, 1, 4, 2], 4, 'h', {}, { sum: [1, 0, 1, 0] }).matchOver, false); r = run([5, 2, 3, 2], 4, 'h', {}, { sum: [-3, 0, -3, 0] }); assert.equal(r.matchOver, true, 'minus sieben ist verloren'); assert.equal(run([5, 2, 3, 2], 4, 'h', { minusende: false }, { sum: [-3, 0, -3, 0] }).matchOver, false);
 });
 

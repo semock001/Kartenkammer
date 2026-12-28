@@ -354,7 +354,7 @@ export default (kit) => {
 
     result(state) {
       if (!state.over) return null;
-      const feats = state.won ? [state.back === 0 && 'glatt', state.size < 4 && 'drei', state.size < 3 && 'zwei'].filter(Boolean) : [];   // besondere Erfolge (paket.json, feats)
+      const feats = state.won ? [state.back === 0 && 'glatt', state.size < 4 && 'drei', state.size < 3 && 'zwei', state.moves <= 60 && 'flink', state.art && 'fremd'].filter(Boolean) : [];   // besondere Erfolge (paket.json, feats)
       const s = score(state); const laid = laidCount(state); const pay = { 6: 20, 5: 25, 3: 40, 2: 50, 1: 60 }[plan(state).cells ? 4 : state.size] || (state.art === 'doppelt' ? 50 : 30);
       return {
         points: [s.total], winners: state.won ? [0] : [], pay: state.won ? pay + (state.art === 'baker' ? 10 : 0) : 0,

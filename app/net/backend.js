@@ -4,6 +4,27 @@
  * und Ereignissen schreiben und unten in createBackend() eintragen.
  *
  * Ereignisse: status, lobbies, lobby, lobbyLeft, game, match, chat, error
+ *   Turniere     tournaments, tournament, tournamentCall (dein Tisch steht bereit), tournamentNote
+ *   Tischrunden  circles, circle, circleLeft
+ *
+ * Turniere (Rückgabe jeweils als Promise, Fehler tragen code und text):
+ *   tournaments({ game?, past? })                  → { list: [Info] }
+ *   watchTournaments(game?) / unwatchTournaments()   Ereignis tournaments { list }
+ *   tournament(id)                                 → { tournament }
+ *   watchTournament(id) / unwatchTournament()      → { tournament }, danach Ereignis tournament { tournament }
+ *   joinTournament(id), leaveTournament(id), checkinTournament(id) → { tournament }
+ *   joinLobby({ id: lobbyId })                       zum zugelosten Tisch
+ *   myTournaments                                    [Info] der eigenen, die noch kommen oder laufen
+ * Tischrunden:
+ *   circles({ game?, mine? })                      → { list: [CInfo] }
+ *   circle(id, { before? })                        → { circle }
+ *   watchCircle(id) / unwatchCircle()              → { circle }, danach Ereignis circle { circle }
+ *   createCircle({ name, game, players, options, rounds, help, results, entry }) → { circle }
+ *   joinCircle({ id } | { code }), configCircle(id, { name?, results?, entry?, newCode? }),
+ *   removeFromCircle(id, nr), closeCircle(id)      → { circle }
+ *   leaveCircle(id), deleteCircle(id)              → { id, reason }
+ *   circleTable(id)                                → { lobby }
+ * Felder: docs/PROTOKOLL.md
  */
 import { SelfhostBackend } from './selfhost.js';
 import { config } from '../config.js';

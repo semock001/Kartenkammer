@@ -73,7 +73,7 @@ test('Endspurt: Bei wenigen Karten bleibt die gezogene erst verdeckt', () => {
 });
 
 test('Ende: Nur der Schwarze Peter ist übrig, alle anderen bekommen einen Punkt', () => {
-  const t = exact(['H8', 'D8 SJ', 'HA'], NO); t.state.hands[2] = []; t.state.fertig = [2]; assert.equal(t.state.opfer, 2); t.state.opfer = 1; pull(t, 0); const r = t.result; assert.deepEqual(r.points, [1, 0, 1]); assert.deepEqual(r.winners, [0, 2]); assert.equal(r.title.de, '{s1} hat den Schwarzen Peter'); assert.deepEqual(t.state.fertig, [2, 0]); assert.deepEqual(r.feats, [[], [], ['flink']]);
+  const t = exact(['H8', 'D8 SJ', 'HA'], NO); t.state.hands[2] = []; t.state.fertig = [2]; assert.equal(t.state.opfer, 2); t.state.opfer = 1; pull(t, 0); const r = t.result; assert.deepEqual(r.points, [1, 0, 1]); assert.deepEqual(r.winners, [0, 2]); assert.equal(r.title.de, '{s1} hat den Schwarzen Peter'); assert.deepEqual(t.state.fertig, [2, 0]); assert.deepEqual(r.feats, [['nerven'], [], ['flink']]);
 });
 
 test('Wertung nach Reihenfolge und für Paare', () => {
@@ -95,7 +95,7 @@ test('Es beginnt, wer die meisten Karten hat', () => { const t = exact(['H8 S9',
 
 test('Siegel: als Erster fertig, jemanden hereingelegt, dreimal losgeworden', () => {
   const t = exact(['H8 S9', 'D8 C9 SJ'], {}); t.act(1, 'hoch:SJ.0'); pull(t, 2); assert.ok(t.state.hands[0].includes('SJ.0')); pull(t, 0); pull(t, 0); assert.equal(t.roundOver, true); assert.deepEqual(t.result.feats, [[], ['flink', 'lockvogel']]);
-  const u = exact(['H8 S9', 'D8 C9 SJ'], NO); for (let i = 0; i < 5; i++) pull(u, u.state.hands[u.state.opfer].indexOf('SJ.0')); assert.deepEqual(u.state.los, [2, 3]); pull(u, 0); pull(u, 0); assert.deepEqual(u.result.feats, [[], ['flink', 'heiss']]);
+  const u = exact(['H8 S9', 'D8 C9 SJ'], NO); for (let i = 0; i < 5; i++) pull(u, u.state.hands[u.state.opfer].indexOf('SJ.0')); assert.deepEqual(u.state.los, [2, 3]); pull(u, 0); pull(u, 0); assert.deepEqual(u.result.feats, [[], ['flink', 'heiss', 'los']]);
 });
 
 test('Zwei Joker: Beide bleiben übrig, beide Besitzer verlieren', () => {

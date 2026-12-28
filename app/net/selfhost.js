@@ -8,11 +8,19 @@
 import { Emitter } from '../dom.js';
 import { read, write, settings } from '../store.js';
 
+/** Nachricht des Servers → Ereignis für die Oberfläche */
+const EVENTS = {
+  lobbies: 'lobbies', lobby: 'lobby', game: 'game', match: 'match', chat: 'chat',
+  tournaments: 'tournaments', tournament: 'tournament', 'tournament.call': 'tournamentCall', 'tournament.note': 'tournamentNote',
+  circles: 'circles', circle: 'circle', 'circle.left': 'circleLeft',
+};
+
 export class SelfhostBackend extends Emitter {
   constructor(resolve, { dial = (url) => new WebSocket(url), nearby = false, wait = 9000 } = {}) {
     super();
     this.resolve = resolve; this.dial = dial; this.nearby = nearby; this.patience = wait; this.tokens = {};
     this.state = 'off'; this.you = null; this.server = null; this.lobby = null; this.rid = 0; this.waiting = new Map(); this.wanted = false; this.tries = 0; this.url = null;
+    this.myTournaments = []; this.wishes = new Map();   // wishes: was gerade beobachtet wird, damit es nach einem Funkloch von selbst weitergeht
     // Handy aufgewacht oder Netz zurück: sofort prüfen, statt auf den nächsten Versuch zu warten.
     this.watch = new AbortController(); const { signal } = this.watch;
     if (!nearby) {
@@ -62,7 +70,8 @@ export class SelfhostBackend extends Emitter {
       throw e;
     }
     this.#keepToken(url, w.token);
-    this.you = w.you; this.server = w.server; this.games = w.games || []; this.characters = w.characters || []; this.tries = 0;
+    this.you = w.you; this.server = w.server; this.games = w.games || []; this.characters = w.characters || []; this.myTournaments = w.tournaments || []; this.#remember(); this.tries = 0;
+    for (const [t, data] of this.wishes) this.send(t, data);
     if (!w.resume && this.lobby) { this.lobby = null; this.#keepSeat(undefined); this.#state('online'); this.emit('lobbyLeft', { reason: 'gone' }); return this.you; }
     this.#state('online');
     if (w.resume) await new Promise((ok) => { const off = this.on('lobby', () => { off(); ok(); }); setTimeout(() => { off(); ok(); }, 2000); if (this.lobby?.id === w.resume) { off(); ok(); } });
@@ -91,7 +100,9 @@ export class SelfhostBackend extends Emitter {
   }
   /** Dieses Objekt wird nicht mehr gebraucht. */
   dispose(hangUp = true) { this.watch.abort(); if (hangUp) this.close(); else { clearTimeout(this.timer); this.wanted = false; } this.clear(); }
-  close() { this.wanted = false; clearTimeout(this.timer); this.url = null; this.lobby = null; this.ws?.close(); this.ws = null; this.#state('off'); }
+  /** Merkt sich die Termine auf dem Gerät: So erinnert die Startseite daran, und kurz vor Beginn verbindet sich die App von selbst. */
+  #remember() { if (!this.nearby) write('turniere', this.myTournaments.map((t) => ({ id: t.id, name: t.name, checkinAt: t.checkinAt, startsAt: t.startsAt }))); }
+  close() { this.wanted = false; clearTimeout(this.timer); this.url = null; this.lobby = null; this.myTournaments = []; this.wishes.clear(); this.ws?.close(); this.ws = null; this.#state('off'); }
 
   send(t, data = {}) { if (this.ws?.readyState === 1) { this.ws.send(JSON.stringify({ t, ...data })); return true; } return false; }
   request(t, data = {}, limit = 9000) {
@@ -107,11 +118,19 @@ export class SelfhostBackend extends Emitter {
     if (m.t === 'game') this.lastGame = m;   // falls der Tisch noch lädt
     if (m.t === 'lobby.left') { this.lobby = null; this.#keepSeat(undefined); this.emit('lobbyLeft', m); }
     if (m.t === 'profile') this.you = m.you;
+    if (m.t === 'tournament') this.#keepMine(m.tournament);
     const w = m.rid != null && this.waiting.get(m.rid);
     if (w) { this.waiting.delete(m.rid); if (m.t === 'error') w.fail(Object.assign(new Error(m.code), m)); else w.ok(m); }
     if (m.t === 'error') { if (!w) this.emit('error', m); return; }
-    if (['lobbies', 'lobby', 'game', 'match', 'chat'].includes(m.t)) this.emit(m.t, m);
+    const event = EVENTS[m.t]; if (event) this.emit(event, m);
   }
+  /** Eigene Turniere, die noch kommen oder laufen. */
+  #keepMine({ entries, schedule, ...info }) {
+    const rest = this.myTournaments.filter((x) => x.id !== info.id); const over = info.state === 'done' || info.state === 'cancelled';
+    this.myTournaments = (info.me && !over ? [...rest, info] : rest).sort((a, b) => a.startsAt - b.startsAt); this.#remember();
+  }
+  /** Merkt sich den Wunsch, bis er abbestellt wird. Gibt es das Gesuchte nicht (mehr), ist er erledigt. */
+  #watch(t, data) { this.wishes.set(t, data); return this.request(t, data).catch((e) => { if (e.code === 'not-found' && this.wishes.get(t) === data) this.wishes.delete(t); throw e; }); }
 
   /* --- Vorgänge --- */
   setProfile(p) { return this.request('profile', p); }
@@ -137,4 +156,34 @@ export class SelfhostBackend extends Emitter {
   chat(data) { return this.request('chat', data); }
   report(chatId, reason) { this.send('report', { chatId, reason }); }
   board(data) { return this.request('board', data); }
+
+  /* --- Turniere --- */
+  tournaments({ game, past } = {}) { return this.request('tournaments.list', { ...(game ? { game } : {}), ...(past ? { past: true } : {}) }); }
+  /** Die Liste kommt sofort und bei jeder Änderung als Ereignis „tournaments“. */
+  watchTournaments(game) { const data = game ? { game } : {}; this.wishes.set('tournaments.watch', data); this.send('tournaments.watch', data); }
+  unwatchTournaments() { this.wishes.delete('tournaments.watch'); this.send('tournaments.unwatch'); }
+  tournament(id) { return this.request('tournament.get', { id }); }
+  /** Wie tournament(), danach kommt jeder neue Stand als Ereignis „tournament“. Es gilt immer nur das zuletzt beobachtete. */
+  watchTournament(id) { return this.#watch('tournament.get', { id, watch: true }); }
+  unwatchTournament() { this.wishes.delete('tournament.get'); this.send('tournament.unwatch'); }
+  joinTournament(id) { return this.request('tournament.join', { id }); }
+  leaveTournament(id) { return this.request('tournament.leave', { id }); }
+  checkinTournament(id) { return this.request('tournament.checkin', { id }); }
+
+  /* --- Tischrunden --- */
+  circles({ game, mine } = {}) { return this.request('circles.list', { ...(game ? { game } : {}), ...(mine ? { mine: true } : {}) }); }
+  /** before: Zeit der ältesten schon gezeigten Partie, dann kommen die davor. */
+  circle(id, { before } = {}) { return this.request('circle.get', { id, ...(before ? { before } : {}) }); }
+  watchCircle(id) { return this.#watch('circle.get', { id, watch: true }); }
+  unwatchCircle() { this.wishes.delete('circle.get'); this.send('circle.unwatch'); }
+  createCircle(data) { return this.request('circle.create', data); }
+  /** { id } bei offenen Runden, sonst { code } */
+  joinCircle(data) { return this.request('circle.join', data); }
+  leaveCircle(id) { return this.request('circle.leave', { id }); }
+  /** Setzt dich an einen offenen Tisch der Runde oder eröffnet einen. */
+  circleTable(id) { return this.request('circle.table', { id }); }
+  configCircle(id, data) { return this.request('circle.config', { ...data, id }); }
+  removeFromCircle(id, nr) { return this.request('circle.remove', { id, nr }); }
+  closeCircle(id) { return this.request('circle.close', { id }); }
+  deleteCircle(id) { return this.request('circle.delete', { id }); }
 }

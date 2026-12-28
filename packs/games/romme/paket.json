@@ -23,7 +23,9 @@
   "feats": [
     { "id": "hundert", "name": { "de": "Volle Hände", "en": "Hands full" }, "text": { "de": "Mach Schluss, wenn die anderen zusammen noch 100 Punkte oder mehr auf der Hand haben.", "en": "Go out while the others still hold 100 points or more between them." } },
     { "id": "zuerst", "name": { "de": "Schneller als alle", "en": "Faster than all" }, "text": { "de": "Mach Schluss, bevor ein anderer etwas ausgelegt hat.", "en": "Go out before anyone else has melded." } },
-    { "id": "hand", "name": { "de": "Hand-Rommé", "en": "Hand rummy" }, "text": { "de": "Leg alle Karten in einem einzigen Zug aus.", "en": "Lay down all your cards in a single turn." } }
+    { "id": "hand", "name": { "de": "Hand-Rommé", "en": "Hand rummy" }, "text": { "de": "Leg alle Karten in einem einzigen Zug aus.", "en": "Lay down all your cards in a single turn." } },
+    { "id": "joker", "name": { "de": "Jokerjagd", "en": "Joker hunt" }, "text": { "de": "Hol dir einen Joker vom Tisch, indem du die passende Karte dafür hinlegst.", "en": "Take a joker from the table by putting the matching card in its place." } },
+    { "id": "kalt", "name": { "de": "Kalt erwischt", "en": "Caught cold" }, "text": { "de": "Mach Schluss, während ein anderer noch mindestens zehn Karten hat.", "en": "Go out while somebody else still holds at least ten cards." } }
   ],
   "options": [
     { "id": "erst", "type": "choice", "default": 40, "group": { "de": "Auslegen", "en": "Laying down" }, "label": { "de": "Erste Auslage", "en": "First meld" },

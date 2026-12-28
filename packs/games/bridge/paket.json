@@ -26,7 +26,9 @@
   "feats": [
     { "id": "vollspiel", "name": { "de": "Volles Haus", "en": "Game on" }, "text": { "de": "Erfülle als Alleinspieler ein gereiztes Vollspiel.", "en": "Make a game contract as the declarer, reached by bidding." } },
     { "id": "kontra", "name": { "de": "Kontra sitzt", "en": "Double trouble" }, "text": { "de": "Bring mit deinem Partner einen kontrierten Kontrakt zu Fall.", "en": "Defeat a doubled contract together with your partner." } },
-    { "id": "schlemm", "name": { "de": "Schlemm!", "en": "Slam!" }, "text": { "de": "Reizt und erfüllt zusammen einen Schlemm.", "en": "Bid and make a slam with your partner." } }
+    { "id": "schlemm", "name": { "de": "Schlemm!", "en": "Slam!" }, "text": { "de": "Reizt und erfüllt zusammen einen Schlemm.", "en": "Bid and make a slam with your partner." } },
+    { "id": "genau", "name": { "de": "Auf den Punkt", "en": "On the nose" }, "text": { "de": "Erfüll als Alleinspieler einen Kontrakt mit genau so vielen Stichen wie angesagt.", "en": "Make a contract as declarer with exactly the number of tricks you bid." } },
+    { "id": "abwehr", "name": { "de": "Starke Abwehr", "en": "Strong defence" }, "text": { "de": "Bring mit deinem Partner einen Kontrakt der Gegner um mindestens zwei Stiche zu Fall.", "en": "Defeat a contract with your partner by at least two tricks." } }
   ],
   "options": [
     {

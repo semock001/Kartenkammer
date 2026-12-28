@@ -91,3 +91,28 @@ test('Ganze Partien bis zum Punktziel, KI greift bei Gin zu', () => {
   for (const ziel of [50, 100]) { const t = newTable({ ziel, oklahoma: ziel === 50 }, ziel); const rng = makeRng(2); for (let n = 0; n < 8000 && !t.over; n++) { if (t.roundOver) t.nextRound(); else if (t.auto()) t.runAuto(); else { const s = t.turns()[0]; t.act(s, think(t, s, brain, 1 + s, rng)); } } assert.ok(t.over); assert.ok(Math.max(...t.totals) >= ziel); }
   const g = setup({ haende: ['C3 C4 C5 S8 H8 D8 HQ DQ SQ C6 HK', 'C7 C8 CQ H9 DK D4 D2 H2 HA SA'], phase: 'abwerfen' }); for (const level of [2, 3]) assert.equal(think(g, 0, brain, level, makeRng(1)), 'klopfen');
 });
+
+/* ------------------------------------------------------------ Profi (Stufe 4) */
+/** Fragt Profi direkt, mit fester Zahl gedachter Verteilungen statt Uhr. Fehler im Gehirn fallen so auf. */
+const fixed = (most) => makeBrain(kit, { most, least: most });
+const ask = (t, mind, seed = 1, ms = 20) => { const seat = t.turns()[0]; const legal = t.legal(seat); const rng = makeRng(seed); const id = legal.length < 2 ? legal[0].id : mind.choose({ legal, seat, level: 4, rng, ms, view: t.view(seat), game, options: t.options, sample: () => t.sample(seat, rng) }); assert.ok(legal.some((a) => a.id === id), `${id} ist nicht erlaubt`); return id; };
+/** Lage kurz vor dem Ablegen: rest füllt das fremde Blatt und den Stapel. known hat der Gegner offen genommen. */
+function spot(hand, { known = '', stock = 14, draws = 8 } = {}) {
+  const mine = ids(hand); const seen = ids(known); const rest = kit.shuffle(kit.buildDeck(manifest.deck).filter((c) => !mine.includes(c) && !seen.includes(c) && c !== 'HK.0'), makeRng(5)); const t = setup({ haende: [hand, ''], ablage: 'HK', phase: 'abwerfen', draws });
+  t.state.hands[1] = [...seen, ...rest.splice(0, 10 - seen.length)]; t.state.stock = rest.splice(0, stock); t.state.known[1] = seen; return t;
+}
+test('Profi: spielt mit allen Hausregeln nur Erlaubtes, auch zu dritt und zu viert', () => {
+  const mind = fixed(6); let n = 0;
+  for (const more of [{}, { art: 'hollywood', boxen: 25 }, { oklahoma: true }, { klopfen: 0 }, { start: 'elf', ass: 'rund', asswert: 15 }, { start: 'frei', ass: 'oben', gross: 0 }, { klopfen: 5, unter: 10 }]) for (const players of [2, 3, 4]) {
+    const t = new Table({ game, manifest, players, options: { ...defaultOptions(manifest), ...more }, seed: 40 + n, dealer: n % players }); n += 1; for (let k = 0; !t.roundOver && k < 900; k++) if (t.auto()) t.runAuto(); else t.act(t.turns()[0], ask(t, mind, k)); assert.ok(t.roundOver, JSON.stringify(more));
+  }
+});
+test('Profi: gibt dem Gegner nicht, was er sammelt, und klopft nicht ins offene Messer', () => {
+  const mind = fixed(400); for (const seed of [1, 2, 3]) {
+    assert.ok(!['ab:H9.0', 'ab:H6.0'].includes(ask(spot('C3 C4 C5 S9 S5 DJ HQ DQ D2 H6 H9', { known: 'H7 H8' }), mind, seed)), 'Herz 7 und 8 hat er offen genommen');
+    assert.notEqual(ask(spot('C3 C4 C5 S8 H8 D8 HQ DQ SQ D9 SK', { known: 'H4 H5 H6 CT DT ST D2', draws: 12 }), mind, seed), 'klopfen', 'neun übrig, und er hat zwei fertige Kombinationen und eine Zwei');
+    assert.equal(ask(spot('C3 C4 C5 S8 H8 D8 HQ DQ SQ D2 SK', { stock: 4, draws: 16 }), mind, seed), 'klopfen', 'der Stapel ist gleich leer: Zwei übrig genügt');
+    assert.equal(ask(spot('C3 C4 C5 S8 H8 D8 C8 HQ DQ SQ SK'), mind, seed), 'klopfen', 'Gin');
+  }
+});
+test('Profi: hält sich an die Uhr', () => { const t = newTable(); const start = performance.now(); ask(t, makeBrain(kit), 1, 40); assert.ok(performance.now() - start < 1500); });

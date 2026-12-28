@@ -562,7 +562,7 @@ export default (kit) => {
   /** Besondere Erfolge (paket.json, feats) aus einem gewonnenen Blatt. */
   function honour(state, s) {
     state.feats ||= state.coins.map(() => []);
-    for (const [id, ok] of [['siebenzwei', isPrize(state.hands[s])], ['vierling', !state.quiet && judge(state).low !== 'nur' && kind(peak(state, s)) >= QUADS]]) if (ok && !state.feats[s].includes(id)) state.feats[s].push(id);
+    for (const [id, ok] of [['siebenzwei', isPrize(state.hands[s])], ['vierling', !state.quiet && judge(state).low !== 'nur' && kind(peak(state, s)) >= QUADS], ['strasse', !state.quiet && judge(state).low !== 'nur' && kind(peak(state, s)) >= STRAIGHT], ['allin', !state.quiet && state.coins[s] === state.won[s]]]) if (ok && !state.feats[s].includes(id)) state.feats[s].push(id);
   }
   /** Kopfgeld: Es geht an die Gewinner des letzten Topfs, um den der Verlierer noch gespielt hat. Steigt es, wandert die Hälfte auf ihren eigenen Kopf. */
   function reward(state, loser, ctx) {

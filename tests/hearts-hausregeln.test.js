@@ -72,7 +72,7 @@ test('Partnerschaft: Strafpunkte beider zählen zusammen, Durchmarsch allein ode
   assert.deepEqual(teamsOf(manifest, 4, { partner: 'allein' }), [0, 1, 0, 1]); assert.equal(teamsOf(manifest, 4, {}), null); assert.equal(teamsOf(manifest, 5, { partner: 'allein' }), null); assert.deepEqual(teamsOf(manifest, 6, { partner: 'gemeinsam' }), [0, 1, 2, 0, 1, 2]);
   const lage = (partner, won, more = {}) => go(setup(['HK C3', 'H2 C4', 'C7 C5', 'SQ C6'], { options: { partner, ...more }, won }), 'HK H2 C7 SQ');
   assert.deepEqual(points(lage('allein', ['', 'H3 H4', REST.slice(6), ''])), [24, 2, 24, 2]); const split = ['', '', REST, ''];
-  assert.deepEqual(points(lage('allein', split)), [26, 0, 26, 0], 'keiner hat allein alles'); const g = lage('gemeinsam', split); assert.deepEqual(points(g), [0, 26, 0, 26]); assert.deepEqual(g.result.winners, [0, 2]); assert.equal(g.result.title.de, 'Durchmarsch: {s0} und {s2}'); assert.equal(g.result.feats, undefined, 'das Siegel gibt es nur allein');
+  assert.deepEqual(points(lage('allein', split)), [26, 0, 26, 0], 'keiner hat allein alles'); const g = lage('gemeinsam', split); assert.deepEqual(points(g), [0, 26, 0, 26]); assert.deepEqual(g.result.winners, [0, 2]); assert.equal(g.result.title.de, 'Durchmarsch: {s0} und {s2}'); assert.ok(!g.result.feats.flat().includes('mond'), 'das Siegel gibt es nur allein');
   assert.deepEqual(points(lage('gemeinsam', split, { durchmarsch: 'selbst' })), [-26, 0, -26, 0]); assert.deepEqual(points(lage('allein', [REST, '', '', ''])), [0, 26, 0, 26]); assert.deepEqual(lage('allein', [REST, '', '', '']).result.feats[0], ['mond']);
 });
 

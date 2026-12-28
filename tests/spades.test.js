@@ -163,6 +163,7 @@ test('Foul: Die eigene Ansage gilt als verfehlt, die der anderen als geschafft',
 
 test('Erfolge: genau getroffen, Nil, blindes Nil', () => {
   assert.deepEqual(ende([3, 4, 2, 3], [3, 4, 2, 4]).feats, [['genau'], [], ['genau'], []]); assert.deepEqual(ende([0, 4, 4, 3], [0, 4, 5, 4], {}, { blind: [true, false, false, false] }).feats[0], ['nil', 'blind']); assert.equal(ende([0, 4, 4, 3], [1, 4, 4, 4]).feats, undefined);
+  let f = ende([5, 4, 1, 4], [5, 3, 2, 3]).feats; assert.deepEqual(f[0], ['viel', 'gesetzt']); assert.deepEqual(f[2], ['gesetzt']); assert.deepEqual(f[1], []); f = ende([5, 4, 1, 3], [4, 4, 1, 4]).feats; assert.deepEqual(f, [[], ['gesetzt'], [], ['gesetzt']], 'fünf angesagt, aber nur vier geholt');
 });
 
 test('Gedachte Verteilungen passen zu allem, was der Sitz weiß, auch mit Hausregeln', () => {

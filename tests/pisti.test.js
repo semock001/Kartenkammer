@@ -78,7 +78,8 @@ test('Partie: bis 151 Punkte, 51 oder feste Runden', () => { assert.equal(newTab
 
 test('Siegel: zwei Pişti, Bube auf Bube, alle Asse und Buben', () => {
   const feats = (t) => t.result.feats?.[0] || []; assert.deepEqual(feats(act(setup({ hands: ['C7 C8', 'H8 H3'], pile: 'D7' }), 'leg:C7.0', 'leg:H8.0', 'leg:C8.0', 'leg:H3.0')), ['zwei']); assert.deepEqual(feats(act(setup({ hands: ['C7', 'H3'], pile: 'D7' }), 'leg:C7.0', 'leg:H3.0')), []);
-  assert.deepEqual(feats(act(setup({ hands: ['CJ', 'H3'], pile: 'DJ' }), 'leg:CJ.0', 'leg:H3.0')), ['bube']); assert.deepEqual(feats(act(setup({ hands: ['CJ', 'H3'], pile: 'D7', piles: ['CA SA HA DA SJ HJ DJ', ''] }), 'leg:CJ.0', 'leg:H3.0')), ['alle']);
+  assert.deepEqual(feats(act(setup({ hands: ['CJ', 'H3'], pile: 'DJ' }), 'leg:CJ.0', 'leg:H3.0')), ['bube']); assert.deepEqual(feats(act(setup({ hands: ['CJ', 'H3'], pile: 'D7', piles: ['CA SA HA DA SJ HJ DJ', ''] }), 'leg:CJ.0', 'leg:H3.0')), ['alle']); assert.deepEqual(feats(act(setup({ hands: ['C7', 'H3'], pile: 'H9 D7', piles: ['DT C2', ''] }), 'leg:C7.0', 'leg:H3.0')), ['schatz']); assert.deepEqual(feats(act(setup({ hands: ['C7', 'H3'], pile: 'H9 D7', piles: ['DT', 'C2'] }), 'leg:C7.0', 'leg:H3.0')), []);
+  assert.deepEqual(feats(act(setup({ hands: ['C7 C8 C9', 'H8 H9 H3'], pile: 'D7' }), 'leg:C7.0', 'leg:H8.0', 'leg:C8.0', 'leg:H9.0', 'leg:C9.0', 'leg:H3.0')), ['zwei', 'drei']);
 });
 
 test('Zufallspartien mit allen Hausregeln: 52 Karten bleiben 52, nichts wird verraten, die KI zählt genauso', () => {

@@ -121,10 +121,10 @@ test('Sichere Stiche werden abgekürzt', () => {
 });
 test('Siegel: Vollspiel als Alleinspieler, gereizter Schlemm, geschlagener Kontrakt im Kontra', () => {
   const end = (hands, calls, options) => finish(bidAll(deal(hands, options), calls)).result.feats || [[], [], [], []];
-  const spades = ['AKQJT98765432...', null, null, null]; assert.deepEqual(end(spades, '7S P P P'), [['vollspiel', 'schlemm'], [], ['schlemm'], []], 'ein Schlemm ist auch ein Vollspiel, der Partner hat mitgereizt');
+  const spades = ['AKQJT98765432...', null, null, null]; assert.deepEqual(end(spades, '7S P P P'), [['vollspiel', 'schlemm', 'genau'], [], ['schlemm'], []], 'ein Schlemm ist auch ein Vollspiel, der Partner hat mitgereizt');
   assert.deepEqual(end(spades, '4S P P P'), [['vollspiel'], [], [], []], 'nicht gereizt ist kein Schlemm'); assert.deepEqual(end(spades, '2S P P P'), [[], [], [], []]);
-  const down = [null, 'AKQJT98765432...', null, null]; assert.deepEqual(end(down, '7N X P P P'), [[], ['kontra'], [], ['kontra']]); assert.deepEqual(end(down, '7N P P P'), [[], [], [], []], 'ohne Kontra kein Siegel');
-  assert.deepEqual(manifest.feats.map((f) => f.id).sort(), ['kontra', 'schlemm', 'vollspiel']);
+  const down = [null, 'AKQJT98765432...', null, null]; assert.deepEqual(end(down, '7N X P P P'), [[], ['kontra', 'abwehr'], [], ['kontra', 'abwehr']]); assert.deepEqual(end(down, '7N P P P'), [[], ['abwehr'], [], ['abwehr']], 'ohne Kontra ein Siegel weniger');
+  assert.deepEqual(manifest.feats.map((f) => f.id).sort(), ['abwehr', 'genau', 'kontra', 'schlemm', 'vollspiel']);
 });
 test('Zahl der Austeilungen beendet die Partie, der Geber wandert', () => {
   const t = newTable({ austeilungen: 4, durch: 'null' }, 1, 2); const dealers = []; for (let i = 0; i < 4; i++) { dealers.push(t.state.dealer); assert.equal(t.view(0).round.de, `Austeilung ${i + 1} von 4`); bidAll(t, 'P P P P'); assert.equal(t.over, i === 3); if (i < 3) t.nextRound(); } assert.deepEqual(dealers, [2, 3, 0, 1]);

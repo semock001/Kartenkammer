@@ -89,7 +89,10 @@
         "de": "Gewinne eine Runde, ohne eine einzige Karte zu ziehen.",
         "en": "Win a round without drawing a single card."
       }
-    }
+    },
+    { "id": "bube", "name": { "de": "Bube zum Schluss", "en": "Jack to finish" }, "text": { "de": "Gewinne eine Runde mit einem Buben als letzter Karte.", "en": "Win a round with a jack as your last card." } },
+    { "id": "weit", "name": { "de": "Weit voraus", "en": "Far ahead" }, "text": { "de": "Gewinne gegen mindestens zwei Gegner, die alle noch vier oder mehr Karten haben.", "en": "Win against two or more opponents who all still hold at least four cards." } },
+    { "id": "ladung", "name": { "de": "Volle Ladung", "en": "Full load" }, "text": { "de": "Lass jemanden mit einer Kette aus Siebenen sechs oder mehr Karten ziehen.", "en": "Make somebody draw six or more cards with a chain of sevens." } }
   ],
   "options": [
     {

@@ -253,7 +253,7 @@ export default (kit) => {
         lines.push({ label: { de: `{s${s}}: ${what.de}${extra.de}${more.de}`, en: `{s${s}}: ${what.en}${extra.en}${more.en}` }, value: p[s] > 0 ? `+${p[s]}` : String(p[s]).replace('-', '−') });
       });
       const notes = []; if (opt.score === 'topf') notes.push({ de: `Im Topf waren die Einsätze, jedes Passen und eine Münze für jede übrige Karte. Alles geht an den Sieger.`, en: 'The pot held the antes, every pass and one coin for each card left over. The winner takes it all.' });
-      const rest = state.hands.map((_, s) => s).filter((s) => s !== w); const feats = state.hands.map((_, s) => [state.shut[s] > 0 && 'voll', s === w && state.out[0] === w && !state.passes[s] && 'glatt', s === w && state.out[0] === w && opt.score !== 'platz' && rest.every((x) => left(state, x).length >= 4) && 'weit'].filter(Boolean));
+      const rest = state.hands.map((_, s) => s).filter((s) => s !== w); const feats = state.hands.map((_, s) => [state.shut[s] > 0 && 'voll', state.shut[s] > 1 && 'zwei', s === w && state.out[0] === w && state.passes[s] > 1 && 'geduld', s === w && state.out[0] === w && !state.passes[s] && 'glatt', s === w && state.out[0] === w && opt.score !== 'platz' && rest.every((x) => left(state, x).length >= 4) && 'weit'].filter(Boolean));
       return { points: p, winners: [w], title: state.out.length ? { de: `Zuerst fertig: {s${w}}`, en: `Finished first: {s${w}}` } : { de: `Als Letzter übrig: {s${w}}`, en: `Last one standing: {s${w}}` }, lines, notes, ...(feats.some((f) => f.length) ? { feats } : {}) };
     },
 

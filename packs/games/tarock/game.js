@@ -388,12 +388,12 @@ export default (kit) => {
       lines.push({ label: { de: `${who}${name.de} ${won ? 'gewonnen' : 'verloren'}${levelText(level)}`, en: `${who}${name.en} ${won ? 'won' : 'lost'}${levelText(level, false)}` }, value: signed(v / two) });
     }
     if (doubled(state)) lines.push(radlLine); lines.push({ label: wins[0] ? { de: 'Drei Gegner zahlen', en: 'Three opponents pay' } : { de: 'An drei Gegner', en: 'To three opponents' }, value: '× 3' });
-    const { type, seat } = state.game; const n = state.tricks[seat]; const name = gameName(type); const many = list.length > 1;
+    const { type, seat } = state.game; const n = state.tricks[seat]; const name = gameName(type); const many = list.length > 1; const feats = SEATS.map((s) => (foul === null && list.some((x, i) => x.seat === s && wins[i]) ? ['wenig'] : []));
     const end = { de: `${n === 0 ? 'ohne Stich' : n === 1 ? 'mit einem Stich' : `mit ${n} Stichen`}`, en: `${n === 0 ? 'without a trick' : n === 1 ? 'with one trick' : `with ${n} tricks`}` };
     return {
       points, winners: many ? SEATS.filter((s) => points[s] > 0) : SEATS.filter((s) => (s === seat) === wins[0]),
       title: many ? { de: `${list.length} Spieler mit wenig Stichen`, en: `${list.length} players going low` } : { de: `${name.de} ${wins[0] ? 'gewonnen' : 'verloren'}${foul === null ? ` ${end.de}` : ''}`, en: `${name.en} ${wins[0] ? 'won' : 'lost'}${foul === null ? ` ${end.en}` : ''}` },
-      lines, total: many ? null : signed(points[seat]), ...(many ? {} : { totalSeat: seat }), carry: carryOf(state, kaiserRadl(state) || wonKontra(state, wins[0])),
+      lines, ...(feats.some((f) => f.length) ? { feats } : {}), total: many ? null : signed(points[seat]), ...(many ? {} : { totalSeat: seat }), carry: carryOf(state, kaiserRadl(state) || wonKontra(state, wins[0])),
     };
   }
   const wonKontra = (state, won) => state.opt.rkontra && !won && state.calls.spiel?.level > 0;
@@ -417,7 +417,7 @@ export default (kit) => {
     const out = { points, winners: SEATS.filter((s) => mine[s] === up), title, lines, notes, total: signed(alone ? 3 * total : total), carry: carryOf(state, big || !!valat || kaiserRadl(state) || (!state.gave && wonKontra(state, r.won))) };
     if (alone) out.totalSeat = g.seat;
     if (foul === null && !state.gave) {   // besondere Erfolge (paket.json, feats)
-      const last = r.out.pagat && state.winners[11]; const feats = SEATS.map((s) => [r.won && kind.mate && mine[s] && 'rufer', r.out.pagat && last === s && state.log.find((x) => x.card === PAGAT).seat === s && 'pagat', r.won && !kind.mate && !kind.talon && s === g.seat && 'solo'].filter(Boolean));
+      const last = r.out.pagat && state.winners[11]; const feats = SEATS.map((s) => [r.won && kind.mate && mine[s] && 'rufer', r.out.pagat && last === s && state.log.find((x) => x.card === PAGAT).seat === s && 'pagat', r.won && !kind.mate && !kind.talon && s === g.seat && 'solo', r.out.trull === (mine[s] ? 1 : -1) && 'trull'].filter(Boolean));
       if (feats.some((f) => f.length)) out.feats = feats;
     }
     return out;
