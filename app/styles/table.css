@@ -147,6 +147,8 @@ button.fact.rules { border: 0; font: inherit; cursor: pointer; background: var(-
 @media (min-aspect-ratio: 5/4) and (max-height: 479px) { .verdict .body:not(:has(> .v-sub)) > .v-lines { grid-row: 2 / span 9; } .coach { max-width: 100%; } .large-text .dock:has(.acts) .prompt { max-width: calc(100% - 340px); } }
 /* Auf kleinen Bildschirmen wächst die Schrift am Tisch nur bis 115 Prozent, sonst bleibt kein Platz für die Karten. */
 @media (max-width: 374px), (max-height: 660px) { main.table { --z: min(var(--zoom), 1.15); } }
+/* Flaches Querformat: Eine lange Reihe kurzer Knöpfe (Ansage von 0 bis 13) rückt zusammen und bricht um, statt über den Rand zu laufen */
+@media (min-aspect-ratio: 5/4) and (max-height: 479px) { .acts:not(.side) .set:has(.btn:nth-of-type(11)) { flex-wrap: wrap; gap: 5px; } .acts:not(.side) .set:has(.btn:nth-of-type(11)) .btn { min-width: 38px; padding-inline: 7px; } }
 
 /* Bietkasten (Raster aus Aktionen) und Verlauf */
 .bidbox { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 3px; width: min(400px, 100%); padding: 5px; background: rgba(22, 14, 32, .82); } .bidbox.words { grid-template-columns: auto repeat(var(--cols), minmax(0, 1fr)); width: min(460px, 100%); align-items: center; } .bidbox .rowname { padding: 0 8px 0 4px; color: #fff; font-size: calc(18px * var(--z)); white-space: nowrap; }
