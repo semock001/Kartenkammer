@@ -225,7 +225,7 @@ const folds = (q, nth) => { const [floor, at, steep] = HABIT.fold[Math.min(1, nt
    * high, freq, edge: Erhöhen ab dieser Aussicht, so oft, bei so viel erwartetem Vorteil · bluff, trick, fold: Was ein Bluff im Schnitt kosten darf, wie oft er gemacht wird, wie oft die anderen dafür aufgeben müssen ·
    * stay: Zuschlag fürs Mitgehen · back: ab dieser Aussicht selbst noch einmal erhöhen · most: so viele gemischte Verteilungen, davon wird jede vierte durchgerechnet
    */
-  const PROFI = { high: 0.86, freq: 0.65, edge: 0.18, bluff: -0.12, trick: 0.25, fold: 0.17, stay: -0.15, back: 0.6, most: 1200 }; const START = { ...PROFI };
+  const PROFI = { high: 0.86, freq: 0.65, edge: 0.18, bluff: -0.12, trick: 0.25, fold: 0.17, stay: -0.25, back: 0.6, most: 1200 }; const START = { ...PROFI };
 
   /** Mit offenen Karten gerechnet wirkt alles etwas eindeutiger, als es ist. */
   const calm = (p) => 0.5 + (p - 0.5) * 0.92;
