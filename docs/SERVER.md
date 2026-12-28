@@ -98,6 +98,16 @@ Nach einer Änderung noch einmal `docker compose up -d`.
 
 **Selbst bauen:** Projekt mit `git clone` holen, in `docker-compose.yml` das `#` vor `build: .` entfernen, `docker compose up -d --build`.
 
+### Welche Ports?
+
+| Einsatz | Port | Wo freigeben |
+|---|---|---|
+| nur im Heimnetz | 8787/TCP | Firewall des Rechners, Containers oder der VM, eingehend aus dem LAN |
+| übers Internet mit eigenem HTTPS (Abschnitt 3) | 443/TCP und 80/TCP, dazu wer will 443/UDP für HTTP/3 | am Router auf den Proxy weiterleiten und in dessen Firewall öffnen |
+| übers Internet mit Cloudflare-Tunnel | keiner | der Tunnel verbindet sich selbst nach außen |
+
+App, Partien, Chat, Turniere und Bestenliste laufen alle über denselben Port. Gib 8787 nicht direkt ins Internet frei, dort ist nichts verschlüsselt. Nach außen baut der Server keine Verbindungen auf.
+
 ### Proxmox
 
 Zwei Wege. Beide brauchen nur 1 Kern und 512 MB, für viele Tische mit starken KI-Gegnern lieber 2 Kerne.
