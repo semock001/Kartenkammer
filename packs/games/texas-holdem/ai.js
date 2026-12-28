@@ -25,6 +25,7 @@ export default (kit, tune) => {
     push: 0.06, seat: 0.01,           // was starke Blätter in späteren Runden dazugewinnen, was der letzte Platz wert ist
     heat: 0.025,                      // wie oft sie auch den zweitbesten Zug nimmt, in Topfgrößen
     ip: 0.03, oop: 0.06,              // so viel mehr als die Topfchance muss es vor dem Flop sein
+    heat4: 0.012,                     // dasselbe für Stufe 4
     set: 0.04, wide: 1, loose: 2,                  // Zugabe für Paare, die ein Drilling werden können; wie breit sie eröffnet, und wie viel breiter, wenn die anderen zu viel mitgehen
     ...tune,
   };
@@ -238,6 +239,7 @@ export default (kit, tune) => {
       behind: foes.filter((i) => state.acted[i] === null && state.coins[i] > 0).length,       // wie viele nach mir noch gar nichts gesagt haben
       last: foes.every((i) => after(i) < after(seat) || !state.coins[i]),
       depth: Math.min(state.coins[seat] + state.bet[seat], Math.max(0, ...foes.map((i) => state.coins[i] + state.bet[i]))),
+      bold: styleOf(state.book[seat]).bold,                    // so oft setze ich selbst: Das sehen auch die anderen
       dice: kit.makeRng(hash([state.blatt, seat, plain ? pairOf(...hand) : hash(hand), state.log.length, state.street, ...board, ...state.coins])),
     };
     look.field = plain ? plainField(look, poker.rate) : wideField(look); return look;
@@ -246,7 +248,7 @@ export default (kit, tune) => {
   function plainField(look, rate) {
     const { state, hand, board } = look; return {
       q: state.street ? strength(rate, board)[hand] : PRE[hand], twin: FIRST[hand] % 13 === SECOND[hand] % 13, trials: T.trials,
-      foes: (seats) => foesOf(look, rate, seats), any: (seats) => seats.map((s) => ({ seat: s, w: flat(), all: N })), sim: (list, trials, dice) => simulate(rate, hand, board, list, trials, dice),
+      foes: (seats, pro) => foesOf(look, rate, seats, pro), any: (seats) => seats.map((s) => ({ seat: s, w: flat(), all: N })), sim: (list, trials, dice) => simulate(rate, hand, board, list, trials, dice),
     };
   }
   /** Erhöhen auf ungefähr to. Bliebe danach kaum etwas übrig, dann gleich alles. */
@@ -308,12 +310,12 @@ export default (kit, tune) => {
   /* Stufe 3                                                            */
   /* ---------------------------------------------------------------- */
   /** Alles, was schon gesehen wurde, und für jeden Gegner die passenden Blätter. */
-  function foesOf(look, rate, seats) {
+  function foesOf(look, rate, seats, pro = false) {
     const { state, board, seat } = look; let lo = LO[look.hand]; let hi = HI[look.hand];
     for (const c of board) { lo |= CLO[c]; hi |= CHI[c]; }
     state.hands.forEach((h, i) => { if (i !== seat && state.open[i]) for (const c of h.map(index)) { lo |= CLO[c]; hi |= CHI[c]; } });
     const levels = [PRE]; for (let r = 1; r <= state.street; r++) levels.push(strength(rate, board.slice(0, r + 2)));
-    return seats.map((s) => ({ ...rangeOf(state, s, levels, lo, hi), now: levels[state.street] }));
+    return seats.map((s) => ({ ...(pro ? rangeOf4(state, s, levels, lo, hi, look.bold) : rangeOf(state, s, levels, lo, hi)), now: levels[state.street] }));
   }
 
   // Wie viele Blätter eröffnen, je nachdem, wie viele nach mir noch kommen
@@ -377,6 +379,149 @@ export default (kit, tune) => {
   }
 
   /* ---------------------------------------------------------------- */
+  /* Stufe 4: rechnet bis zum River voraus                              */
+  /* ---------------------------------------------------------------- */
+  /* So spielen vernünftige Gegner: angepasst an 180 000 Entscheidungen aus Partien der Stufe 3 (logistische Kurven über der Stärke des Blatts). */
+  const M = {
+    usual: { give: 0.457, bold: 0.418, wild: 0.11, lift: 0.2, play: 0.36 }, size: 0.7,
+    bet: [-2.56, 4.216, 5.829, 15.119, 3.127], betMore: [-0.827, 0.462, 0.843, 0.657, 0.553, 0.403, 1.824, -0.934],   // Grundwert, Turn, River, war Angreifer, ist Letzter, beides mal Stärke, je Angriff von mir
+    fold: [-5.789, -1.933, 0.023, -12.803, -7.13], foldMore: [-1.616, 19.034, -3.763, -8.367, 0.151, 0.5, 1.324, 0.071, -0.991, 1.592, -5.213],   // Grundwert, Preis, Preis mal Stärke, Preis², Turn, River, je Angriff von mir, von ihm, ist Letzter, ist schon erhöht worden, wie oft ich setze
+    lift: [-1.008, 0.845, 4.745, 26.942, 11.615], liftMore: [-2.017, -9.212, 4.607, 7.113, 0.706, 1.596, -0.864, 0.431, 1.203, -1.563, 3.141],
+    open: [0.7, 0.7, 0.4, 0.29, 0.21, 0.18, 0.16, 0.15],         // so viele Blätter eröffnen, je nachdem, wie viele noch kommen
+  };
+  const CELLS = 64; const STEPS = 24;                              // Stärke und Einsatzhöhe in Stufen: So genügt ein Blick in die Tabelle statt einer e-Funktion
+  const cell = (q) => (q >= 1 ? CELLS - 1 : Math.floor(q * CELLS)); const grade = (s) => Math.min(STEPS - 1, Math.floor(s * STEPS));
+  /** Wie jemand mit dieser Stärke spielt. Die Zahlen stammen aus einigen zehntausend beobachteten Entscheidungen vernünftiger Spieler, was in dieser Partie zu sehen war, verschiebt sie. */
+  function habits(st, last, bold) {
+    const bets = new Map(); const replies = new Map(); const bend = (q, c) => c[0] * q + c[1] * Math.max(0, q - 0.35) + c[2] * Math.max(0, q - 0.6) + c[3] * Math.max(0, q - 0.8) + c[4] * Math.max(0, q - 0.92);
+    return {
+      /** So oft setzt er, wenn noch niemand gesetzt hat: je Stufe der Stärke. ini: Er war der letzte Angreifer, mine: so oft habe ich schon angegriffen. */
+      bet(r, ini, mine) {
+        const key = r * 8 + (ini ? 4 : 0) + Math.min(3, mine); let t = bets.get(key); if (t) return t; const c = M.betMore; const base = c[0] + (r === 2 ? c[1] : r === 3 ? c[2] : 0) + (ini ? c[3] : 0) + (last ? c[4] : 0) + c[7] * Math.min(3, mine) + (st.bold - M.usual.bold) * 5; const tilt = (ini ? c[5] : 0) + (last ? c[6] : 0);
+        t = Float64Array.from({ length: CELLS }, (_, i) => { const q = (i + 0.5) / CELLS; return clamp(0.01, curve(bend(q, M.bet) + base + tilt * q), 0.99); }); bets.set(key, t); return t;
+      },
+      /** Aussteigen (out) und Erhöhen (up) auf einen Einsatz. s: was er zahlen muss, geteilt durch den Topf mit dem Einsatz. mine, his: so oft haben beide nach dem Flop schon angegriffen. re: In dieser Runde wurde schon erhöht. */
+      reply(r, s, mine, his, re) {
+        const g = grade(s); const key = (((r * 4 + Math.min(3, mine)) * 4 + Math.min(3, his)) * 2 + (re ? 1 : 0)) * STEPS + g; let t = replies.get(key); if (t) return t; const x = (g + 0.5) / STEPS; t = { out: new Float64Array(CELLS), up: new Float64Array(CELLS) };
+        const side = (c) => c[0] + c[1] * x + c[3] * x * x + (r === 2 ? c[4] : r === 3 ? c[5] : 0) + c[6] * Math.min(3, mine) + c[7] * Math.min(3, his) + (last ? c[8] : 0) + (re ? c[9] : 0) + c[10] * (bold - 0.36); const f = side(M.foldMore) + (st.give - M.usual.give) * 5; const u = side(M.liftMore) + (st.wild - M.usual.wild) * 8;
+        for (let i = 0; i < CELLS; i++) { const q = (i + 0.5) / CELLS; t.out[i] = clamp(0.002, curve(bend(q, M.fold) + M.foldMore[2] * x * q + f), 0.995); t.up[i] = (1 - t.out[i]) * clamp(0.004, curve(bend(q, M.lift) + M.liftMore[2] * x * q + u), 0.96); } replies.set(key, t); return t;
+      },
+    };
+  }
+
+  /**
+   * Rechnet gegen einen Gegner alle Setzfolgen bis zum River durch. Der Gegner spielt nach habits(), jede seiner Entscheidungen
+   * verschiebt, was er haben kann, und darauf antworte ich jedes Mal mit dem Besten. hands: seine Blätter als Stichprobe, alle gleich wahrscheinlich.
+   */
+  function forecast(rate, look, foe, ways, dice, size) {
+    const { state, hand, board, seat } = look; const { street } = state; const H = size.hands; const last = look.last; const plan = habits(foe.st, !last, look.bold);
+    // Seine Blätter: der Stärke nach geordnet und in gleichen Abständen gezogen, damit jede Stichprobe die ganze Breite trifft
+    const ids = new Int16Array(H); { const { w, all } = foe; const by = foe.order; const step = all / H; let x = dice() * step; let sum = 0; let k = 0; for (let i = 0; i < by.length && k < H; i++) { const id = by[i]; sum += w[id] - (id ? w[id - 1] : 0); while (x < sum && k < H) { ids[k++] = id; x += step; } } while (k < H) ids[k++] = by[by.length - 1]; }
+    const used = new Uint8Array(52); for (const c of board) used[c] = 1; used[FIRST[hand]] = 1; used[SECOND[hand]] = 1; let bl = 0; let bh = 0; for (const c of board) { bl |= CLO[c]; bh |= CHI[c]; }
+    const deck = []; for (let c = 0; c < 52; c++) if (!used[c]) deck.push(c); const some = []; while (some.length < size.refs) { const id = Math.floor(dice() * N); if (!(LO[id] & bl) && !(HI[id] & bh)) some.push(id); }
+
+    /** Eine Karte weiter: Stärken, Gewinner und alles, was danach noch kommt. */
+    const vals = new Int32Array(H); const refs = new Int32Array(some.length);
+    function river(l, h) {
+      const T = { r: 3, q: new Uint8Array(H), win: new Float64Array(H), fit: new Float64Array(H), kids: null, mean: null, refMean: null }; const mine = rate(l | LO[hand], h | HI[hand]); let n = 0;
+      for (const id of some) if (!(LO[id] & l) && !(HI[id] & h)) refs[n++] = rate(l | LO[id], h | HI[id]); const line = refs.subarray(0, n).sort();
+      for (let i = 0; i < H; i++) { const id = ids[i]; if (LO[id] & l || HI[id] & h) continue; const v = rate(l | LO[id], h | HI[id]); T.fit[i] = 1; T.win[i] = v < mine ? 1 : v === mine ? 0.5 : 0; vals[i] = v; const q = rankIn(line, v, n); T.q[i] = cell(q); }
+      T.line = Int32Array.from(line); return T;
+    }
+    function rankIn(line, v, n) { let a = 0; let b = n; while (a < b) { const m = (a + b) >> 1; if (line[m] < v) a = m + 1; else b = m; } let e = a; b = n; while (e < b) { const m = (e + b) >> 1; if (line[m] <= v) e = m + 1; else b = m; } return (a + e) / 2 / (n || 1); }
+    /** Turn: Stärke ist der mittlere Rang über die River-Karten, wieder als Rang gegen beliebige Blätter. */
+    function turn(l, h, taken, kids) {
+      const T = { r: 2, q: new Uint8Array(H), win: new Float64Array(H), fit: new Float64Array(H), kids: [] }; const list = picks(taken, kids); const sum = new Float64Array(H); const cnt = new Uint8Array(H); const rs = new Float64Array(some.length); const rn = new Uint8Array(some.length);
+      for (const c of list) { const l2 = l | CLO[c]; const h2 = h | CHI[c]; const R = river(l2, h2); T.kids.push(R); for (let i = 0; i < H; i++) if (R.fit[i]) { sum[i] += (R.q[i] + 0.5) / CELLS; T.win[i] += R.win[i]; cnt[i] += 1; } for (let j = 0; j < some.length; j++) { const id = some[j]; if (LO[id] & l2 || HI[id] & h2) continue; rs[j] += rankIn(R.line, rate(l2 | LO[id], h2 | HI[id]), R.line.length); rn[j] += 1; } }
+      const line = new Float64Array(some.length); let n = 0; for (let j = 0; j < some.length; j++) if (rn[j]) line[n++] = rs[j] / rn[j]; const sorted = line.subarray(0, n).sort();
+      for (let i = 0; i < H; i++) { const id = ids[i]; if (LO[id] & l || HI[id] & h) continue; T.fit[i] = 1; if (!cnt[i]) { T.q[i] = CELLS >> 1; T.win[i] = 0.5; continue; } T.win[i] /= cnt[i]; T.q[i] = cell(rankIn(sorted, sum[i] / cnt[i], n)); }
+      share(T); return T;
+    }
+    /** Verteilt das Gewicht eines Blatts auf die Karten, die noch kommen können, ohne die eigenen des Gegners. */
+    function share(T) { for (let i = 0; i < H; i++) { let n = 0; for (const k of T.kids) if (k.fit[i]) n += 1; for (const k of T.kids) if (k.fit[i]) k.fit[i] = 1 / n; } }
+    function picks(taken, n) { const pool = deck.filter((c) => c !== taken); if (n >= pool.length) return pool; for (let i = 0; i < n; i++) { const k = i + Math.floor(dice() * (pool.length - i)); const c = pool[i]; pool[i] = pool[k]; pool[k] = c; } return pool.slice(0, n); }
+    let root;
+    if (street === 3) root = river(bl, bh); else if (street === 2) root = turn(bl, bh, -1, size.rivers);
+    else { root = { r: 1, q: new Uint8Array(H), win: new Float64Array(H), fit: new Float64Array(H).fill(1), kids: picks(-1, size.turns).map((c) => turn(bl | CLO[c], bh | CHI[c], c, size.rivers)) }; share(root); for (let i = 0; i < H; i++) { root.q[i] = cell(foe.now[ids[i]]); for (const k of root.kids) root.win[i] += k.fit[i] * k.win[i]; } }
+    if (street === 2) for (let i = 0; i < H; i++) root.q[i] = cell(foe.now[ids[i]]);
+
+    /* Der Baum. w: Gewicht jedes Blatts an dieser Stelle. Alle Werte zählen ab jetzt: Was ich noch zahle, geht ab, der Topf kommt dazu. */
+    const stack = []; let depth = 0; const grab = () => (stack[depth++] ||= new Float64Array(H)); const total = (w) => { let s = 0; for (let i = 0; i < H; i++) s += w[i]; return s; };
+    const shove = (T, w, pot) => { let s = 0; const { win } = T; for (let i = 0; i < H; i++) s += w[i] * win[i]; return s * pot; };
+    const cut = size.cut;                                          // so viele Einsatzhöhen je Straße
+    /** Die Setzrunde ist vorbei: aufdecken oder die nächste Karte. */
+    function on(T, w, pot, me, op, a, b, ini) {
+      if (T.r === 3 || me <= 0 || op <= 0) return shove(T, w, pot); let v = 0; const x = grab();
+      for (const k of T.kids) { const { fit } = k; for (let i = 0; i < H; i++) x[i] = w[i] * fit[i]; v += last ? theirs(k, x, pot, me, op, false, a, b, ini) : mine(k, x, pot, 0, me, op, 0, false, a, b, ini); } depth -= 1; return v;
+    }
+    /** Ich bin dran. owed: was es kostet. closing: Schiebe ich, ist die Runde vorbei. a, b: Angriffe von mir und von ihm nach dem Flop. ini: der letzte Angreifer war ich (1) oder er (0). */
+    function mine(T, w, pot, owed, me, op, raises, closing, a, b, ini) {
+      const W = total(w); if (W < 1e-7) return 0; let best;
+      if (owed) { best = 0; const v = on(T, w, pot + owed, me - owed, op, a, b, ini) - W * owed; if (v > best) best = v; } else best = closing ? on(T, w, pot, me, op, a, b, ini) : theirs(T, w, pot, me, op, true, a, b, ini);
+      if (me > owed && op > 0 && raises < 3) {
+        const list = cut[T.r]; const all = Math.min(me - owed, op); let done = -1;
+        for (const f of list) { let y = f * (pot + owed); if (y > all * 0.6 || f > 9) y = all; if (y === done || y < look.unit) continue; done = y; const v = answer(T, w, pot + owed + y, y, me - owed - y, op, raises + 1, a + 1, b) - W * (owed + y); if (v > best) best = v; if (owed) break; }
+      }
+      return best;
+    }
+    /** Er steht vor einem Einsatz von y. */
+    function answer(T, w, pot, y, me, op, raises, a, b) {
+      const { out, up } = plan.reply(T.r, y / pot, a, b, raises > 1); const { q } = T; const go = grab(); const re = grab(); let v = 0; const may = op > y && me > 0 && raises < 4; let lifted = 0;
+      for (let i = 0; i < H; i++) { const g = w[i]; if (!g) { go[i] = 0; re[i] = 0; continue; } const f = out[q[i]]; const u = may ? up[q[i]] : 0; v += g * f * pot; go[i] = g * (1 - f - u); re[i] = g * u; lifted += re[i]; }
+      v += on(T, go, pot + y, me, op - y, a, b, 1);
+      if (lifted > 1e-6) { let z = Math.min(op - y, me, 0.85 * (pot + y)); if (z > 0.6 * Math.min(op - y, me)) z = Math.min(op - y, me); v += mine(T, re, pot + y + z, z, me, op - y - z, raises + 1, false, a, b + 1, 0); }
+      depth -= 2; return v;
+    }
+    /** Er ist dran, noch hat niemand gesetzt. */
+    function theirs(T, w, pot, me, op, closing, a, b, ini) {
+      const p = plan.bet(T.r, ini === 0, a); const { q } = T; const no = grab(); const yes = grab(); for (let i = 0; i < H; i++) { const x = w[i] * p[q[i]]; yes[i] = x; no[i] = w[i] - x; }
+      let y = Math.min(M.size * pot, op, me); if (y > 0.65 * Math.min(op, me)) y = Math.min(op, me);
+      const v = (closing ? on(T, no, pot, me, op, a, b, ini) : mine(T, no, pot, 0, me, op, 0, true, a, b, ini)) + mine(T, yes, pot + y, y, me, op - y, 1, false, a, b + 1, 0); depth -= 2; return v;
+    }
+
+    const w = new Float64Array(H).fill(1 / H); const { pot, owed, me, op, a, b, ini, raises } = look.spot;
+    return ways.map((x) => (x.id === 'raus' ? 0 : x.add === undefined ? (owed ? on(root, w, pot + owed, me - owed, op, a, b, ini) - owed : last || look.spot.shut ? on(root, w, pot, me, op, a, b, ini) : theirs(root, w, pot, me, op, true, a, b, ini)) : answer(root, w, pot + owed + x.add, x.add, me - owed - x.add, op, raises + 1, a + 1, b) - owed - x.add));
+  }
+
+  /** Wie gut passt ein Zug nach dem Flop zu einem Blatt der Stärke q? Wie fits(), aber geeicht und mit dem, was vorher war. */
+  function likely(state, at, st, bold, levels) {
+    const e = state.log[at]; let mine = 0; let his = 0; let ini = -1; for (let k = 0; k < at; k++) { const x = state.log[k]; if (x.a !== 'rauf') continue; ini = x.s === e.s ? 1 : 0; if (x.r) { if (x.s === e.s) his += 1; else mine += 1; } }
+    const q = levels[e.r]; const n = state.coins.length; const after = (i) => (i - state.dealer - 1 + n) % n; const last = state.in.every((x, i) => !x || i === e.s || after(i) < after(e.s) || state.log.some((y, k) => k < at && y.s === i && y.a === 'raus'));
+    const plan = habits(st, last, bold); if (!e.owed) { const t = plan.bet(e.r, ini === 1, mine); return e.a === 'rauf' ? (id) => t[cell(q[id])] : (id) => 1 - t[cell(q[id])]; }
+    let re = 0; for (let k = 0; k < at; k++) if (state.log[k].a === 'rauf' && state.log[k].r === e.r) re += 1; const t = plan.reply(e.r, e.owed / e.pot, mine, his, re > 1); return e.a === 'rauf' ? (id) => t.up[cell(q[id])] : (id) => 1 - t.out[cell(q[id])] - t.up[cell(q[id])];
+  }
+  /** Dasselbe vor dem Flop: Wer eröffnet, tut es je nach Platz mit mehr oder weniger Blättern, und wer gegen eine Erhöhung dabeibleibt, braucht je nach Preis etwas Besseres. */
+  function early(state, at, st) {
+    const e = state.log[at]; let raises = 0; let limps = 0; let from = null; for (let k = 0; k < at; k++) { const x = state.log[k]; if (x.a === 'rauf') { raises += 1; from = x.s; } else if (x.a === 'mit' && !raises) limps += 1; }
+    if (!raises) { if (e.a !== 'rauf') return fits(e, st, 1); const wide = clamp(0.05, M.open[Math.min(7, Math.max(1, e.live - 1 - limps))] * (limps ? 0.6 : 1) * st.lift / M.usual.lift, 0.95); return (q) => 0.01 + curve((q - 1 + wide) / 0.03); }
+    const price = e.owed / (e.pot + e.owed); const more = raises > 1; const last = state.bb === e.s || state.dealer === e.s; const base = -2.36 - 20.8 * price - (more ? 4.6 : 0) + (e.live === 2 ? 3.5 : 0) + (last ? 1.1 : 0) + 7.6 * (styleOf(state.book[from]).lift - M.usual.lift) + 8 * (st.play - M.usual.play);
+    const stay = (q) => curve(base + (11.26 - 3.1 * price) * q + 11.5 * Math.max(0, q - 0.7) + 11.1 * Math.max(0, q - 0.85)); const lift = more ? (q) => 0.02 + 0.9 * curve((q - 0.985) / 0.006) : (q) => 0.04 + 0.9 * curve((q - 0.955 + 0.3 * (st.wild - M.usual.wild)) / 0.01);
+    return e.a === 'rauf' ? (q) => stay(q) * lift(q) : (q) => stay(q) * (1 - lift(q));
+  }
+  /** Was seat haben kann, für Stufe 4. */
+  function rangeOf4(state, seat, levels, lo, hi, bold) {
+    const w = new Float64Array(N); for (let id = 0; id < N; id++) w[id] = LO[id] & lo || HI[id] & hi ? 0 : 1; const st = styleOf(state.book[seat]);
+    state.log.forEach((e, at) => { if (e.s !== seat) return; const fit = e.r ? likely(state, at, st, bold, levels) : null; const old = e.r ? null : early(state, at, st); for (let id = 0; id < N; id++) if (w[id]) w[id] *= 0.01 + (fit ? fit(id) : old(PRE[id])); });
+    let all = 0; for (let id = 0; id < N; id++) { all += w[id]; w[id] = all; } return { seat, st, w, all };
+  }
+
+  function proPlay(look, ms) {
+    const { state, seat, foes, owed, dice } = look; if (foes.length > 1 || !look.judge.plain) return hardPlay(look);
+    const until = performance.now() + ms; const [rival] = foes; const [foe] = look.field.foes(foes, true); const at = foe.now; const order = []; for (let id = 0; id < N; id++) if (foe.w[id] > (id ? foe.w[id - 1] : 0)) order.push(id); order.sort((x, y) => at[x] - at[y]); foe.order = order; if (!order.length) return hardPlay(look);
+    let a = 0; let b = 0; let ini = -1; for (const e of state.log) if (e.a === 'rauf') { ini = e.s === seat ? 1 : 0; if (e.r) { if (e.s === seat) a += 1; else b += 1; } }
+    look.spot = { pot: look.pot, owed, me: state.coins[seat], op: state.coins[rival], a, b, ini, raises: state.raises };
+    const ways = owed ? [{ id: 'raus' }, { id: 'mit' }] : [{ id: 'schieben' }]; const pot = look.pot + owed; const picked = new Set();
+    for (const f of owed ? [0.6, 1, 99] : [0.33, 0.6, 0.9, 1.4, 99]) { if (!look.raises.length) break; const top = look.raises.at(-1); let goal = state.level + f * pot; if (goal > top.to * 0.7) goal = top.to; const r = look.raises.reduce((x, y) => (Math.abs(y.to - goal) < Math.abs(x.to - goal) ? y : x)); if (!picked.has(r.id)) { picked.add(r.id); ways.push({ id: r.id, add: r.to - state.level }); } }
+    const size = [null, { hands: 150, refs: 110, turns: 10, rivers: 5, cut: [0, [0.6], [0.65, 99], [0.65, 99]], most: 14 }, { hands: 220, refs: 150, turns: 0, rivers: 16, cut: [0, [], [0.6, 99], [0.5, 1, 99]], most: 10 }, { hands: 700, refs: 700, turns: 0, rivers: 0, cut: [0, [], [], [0.5, 1, 99]], most: 2 }][state.street];
+    const sum = ways.map(() => 0); const sq = ways.map(() => 0); let n = 0; const rate = look.poker.rate;
+    do {
+      const v = forecast(rate, look, foe, ways, dice, size); v.forEach((x, i) => { sum[i] += x; sq[i] += x * x; }); n += 1; if (n < 3) continue;
+      const best = sum.indexOf(Math.max(...sum)); const clear = ways.every((_, i) => { if (i === best) return true; const gap = (sum[best] - sum[i]) / n; const err = Math.sqrt(Math.max(0, sq[i] / n - (sum[i] / n) ** 2 + sq[best] / n - (sum[best] / n) ** 2) / (n - 1)); return gap > 3 * err && gap > 0.05 * pot; }); if (clear) break;
+    } while (n < size.most && performance.now() < until);
+    look.plans = ways.map((x, i) => ({ id: x.id, v: sum[i] / n })); look.rounds = n; return soft(look.plans, dice, T.heat4 * pot);
+  }
+
+  /* ---------------------------------------------------------------- */
   /* Karten weglegen und tauschen                                       */
   /* ---------------------------------------------------------------- */
   let memo = null;                                                // die einmal gewählten Karten, bis getauscht ist: Jeder Tipp wird neu gefragt
@@ -401,18 +546,19 @@ export default (kit, tune) => {
   }
 
   return {
-    choose({ legal, seat, level, game, rng, sample }) {
+    top: 4,
+    choose({ legal, seat, level, game, rng, sample, ms = 400 }) {
       const first = legal[0].id.split(':')[0];
       if (first === 'art') { const state = sample(); return kit.makeRng(hash([state.blatt, seat, ...state.coins])).pick(legal).id; }
       if (first === 'ja') return 'ja';                            // am Durchschnitt ändert es nichts, und so bleibt es spannend
-      if (first === 'blind') { const state = sample(); return kit.makeRng(hash([state.blatt, seat, state.level, ...state.coins]))() < [0, 0.3, 0.06, 0][level] ? 'blind:ja' : 'blind:nein'; }   // auf Dauer kostet es Münzen
+      if (first === 'blind') { const state = sample(); return kit.makeRng(hash([state.blatt, seat, state.level, ...state.coins]))() < [0, 0.3, 0.06, 0, 0][level] ? 'blind:ja' : 'blind:nein'; }   // auf Dauer kostet es Münzen
       if (legal.some((a) => a.id === 'kaufen')) return 'kaufen';
       if (legal.some((a) => a.id === 'zeigen')) {                 // Nach einem geglückten Bluff zeigen ihn manche gern her
         const state = sample(); const bluff = game.poker.judge(state).plain && state.board.length > 2 && strength(game.poker.rate, state.board.map(index))[pairOf(...state.hands[seat].map(index))] < 0.35;
-        return bluff && kit.makeRng(hash([state.blatt, seat, ...state.hands[seat].map(index)]))() < [0, 0.3, 0.15, 0.1][level] ? 'zeigen' : 'weiter';
+        return bluff && kit.makeRng(hash([state.blatt, seat, ...state.hands[seat].map(index)]))() < [0, 0.3, 0.15, 0.1, 0.1][level] ? 'zeigen' : 'weiter';
       }
       const look = read({ legal, seat, sample, game }); if (first === 'weg') return drop(look, level); if (look.state.phase === 'tausch') return swap(look, level, legal);
-      const id = level === 1 ? easy(look) : level === 2 ? medium(look) : look.state.street ? hardPlay(look) : hardStart(look);
+      const id = level === 1 ? easy(look) : level === 2 ? medium(look) : !look.state.street ? hardStart(look) : level > 3 ? proPlay(look, ms) : hardPlay(look);
       if (legal.some((a) => a.id === id)) return id;
       return legal.some((a) => a.id === 'schieben') ? 'schieben' : id === 'raus' ? 'raus' : legal[rng.int(Math.min(2, legal.length))].id;
     },
