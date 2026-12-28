@@ -316,8 +316,8 @@ export class TableView {
     }
     const own = v.zones.find((z) => z.kind === 'hand' && z.owner === this.me)?.cards.length || 0; const two = own > Math.floor((Math.min(W, 900) - 14 - cw) / 21) + 1;
     const mine = v.zones.find((z) => z.kind === 'hand' && z.owner === this.me); const big = mine?.big ? clamp(1, H * (wide ? 0.3 : 0.27) / ch, 1.9) : 1;   // eine einzelne Karte, auf die es ankommt, darf größer sein
-    const net = v.zones.find((z) => z.kind === 'grid' && z.owner == null); const bare = !!net && !mine;   // Gitter in der Mitte, vielleicht ganz ohne eigene Hand
-    const handH = bare ? 6 : myGrid ? gridRows * ch * 1.07 + 10 : ch * (two ? 1.38 : 0.92 * big) + 8;
+    const net = v.zones.find((z) => z.kind === 'grid' && z.owner == null); const alone = !!net && !mine;   // Gitter in der Mitte, vielleicht ganz ohne eigene Hand
+    const handH = alone ? 6 : myGrid ? gridRows * ch * 1.07 + 10 : ch * (two ? 1.38 : 0.92 * big) + 8;
     const fans = v.zones.some((z) => z.owner != null && z.owner !== this.me && z.cards.some((c) => c.face));   // offene Blätter bei den Gegnern
     const low = wide && H < 430; let ts = myGrid ? 1.04 : low ? 0.8 : 1;   // Stichkarten im flachen Querformat kleiner
     const laid = !wide && !tight && v.zones.some((z) => z.owner != null && z.owner !== this.me && z.kind !== 'hand' && z.kind !== 'grid' && z.cards.length);   // Auslage eines Gegners unter seinem Fächer
@@ -327,7 +327,7 @@ export class TableView {
     const over = !wide && !this.lesson && v.zones.some((z) => z.kind === 'trick' && z.cards.length) ? [...this.dock.children].filter((x) => x.classList.contains('acts')).reduce((n, x) => n + x.offsetHeight + 7, 0) + Math.max(0, tail - dockH) : 0;
     const taught = !!this.lesson && !wide && !myGrid; const bottom = H - handH - dockH - 6 - over - (taught ? ch * 0.2 : 0); if (over) ts = clamp(0.7, (bottom - top) / (ch * 1.45), ts); else if (taught) ts = clamp(0.6, (bottom - top) / (ch * 1.64), ts);   // im Tutorial braucht die Tafel Platz
     const cx = W / 2; const cy = Math.max(top + ch * 0.5, (top + bottom) / 2); this.center = { x: cx, y: cy }; this.handTop = H - handH;
-    this.dock.style.bottom = `${handH + ch * (bare ? 0 : myGrid ? 0.02 : 0.2)}px`;
+    this.dock.style.bottom = `${handH + ch * (alone ? 0 : myGrid ? 0.02 : 0.2)}px`;
     // Flaches Querformat: Reichen die Knöpfe am Rand bis zu den Gegnern hinauf, rutschen sie neben die Hand, wenn dort Platz ist
     const edge = low && this.dock.querySelector('.acts.side'); if (edge) {
       const short = top + 2 - (H - handH - ch * 0.2 - edge.offsetHeight); const reach = W / 2 + (cw + Math.max(0, own - 1) * cw * 0.8) / 2;
@@ -344,7 +344,7 @@ export class TableView {
       // Leere Zonen brauchen keinen Platz, außer man kann gerade etwas hineinlegen
       const aims = new Set((this.legal || []).map((a) => a.zone).filter(Boolean));
       const flank = low ? (this.dock.querySelector('.acts.side')?.offsetWidth || 0) + 10 : 0;
-      if (net) this.net(net, loose.filter((z) => z !== net && (z.cards.length || aims.has(z.id))), put, label, W, top, H - handH - this.dock.offsetHeight - (bare ? 6 : ch * 0.2), wide, flank); else if (loose.some((z) => z.band)) this.bands(loose, put, label, W, top, H - handH - this.dock.offsetHeight - ch * 0.2, wide); else this.flow(loose.filter((z) => z.cards.length || z.keep || aims.has(z.id)), put, label, W, top, H - handH - this.dock.offsetHeight - ch * 0.2, wide, flank);
+      if (net) this.net(net, loose.filter((z) => z !== net && (z.cards.length || aims.has(z.id))), put, label, W, top, H - handH - this.dock.offsetHeight - (alone ? 6 : ch * 0.2), wide, flank); else if (loose.some((z) => z.band)) this.bands(loose, put, label, W, top, H - handH - this.dock.offsetHeight - ch * 0.2, wide); else this.flow(loose.filter((z) => z.cards.length || z.keep || aims.has(z.id)), put, label, W, top, H - handH - this.dock.offsetHeight - ch * 0.2, wide, flank);
     } else loose.forEach((z, i) => {
       const duel = n === 2 && !myGrid; const s = duel ? (low ? 0.66 : 0.76) : 0.5;   // zu zweit ist neben dem Stich Platz für einen großen Stapel
       const x = duel ? (wide ? cx - cw * 2.7 : cw * s * 0.5 + 12) : cx - W * 0.5 + 14 + cw * s * (0.7 + i * 1.3); const y = duel ? cy : wide ? bottom + dockH - ch * s * 0.75 : top + ch * s * 0.6;
@@ -419,8 +419,25 @@ export class TableView {
       const s = clamp(0.5, (H * 0.24) / ch, 0.72); const m = ch * s + 24; const rest = H - m; draw(theirs, 0, top, W, rest * 0.48, 0.52); pile(W / 2, top + rest * 0.48 + ch * s * 0.5 + 4, s); draw(mine, 0, top + rest * 0.48 + m, W, rest * 0.52, 0.56);
     }
   }
+  /**
+   * Paare in der Mitte (kind: 'pairs'), z. B. Angriff und Abwehr: Karten desselben Platzes liegen versetzt übereinander, beide Werte bleiben
+   * sichtbar. Die übrigen Zonen stehen links daneben. Gerechnet wird mit mindestens drei Plätzen, sonst ändert jede neue Karte die Größe.
+   */
+  pairs(z, rest, put, label, W, top, bottom, wide, edge) {
+    const { cw, ch } = this; const hint = bottom - top < ch * 1.25 && this.dock.querySelector('.coach'); if (hint) { bottom += this.dock.offsetHeight; hint.remove(); bottom -= this.dock.offsetHeight; }   // zu eng: Die Karten gehen vor der Einsteigerhilfe
+    const used = Math.max(0, ...z.cards.map((c) => c.slot + 1)); const n = Math.max(3, used); const H = Math.max(60, bottom - top - 4); const dx = 0.27; const dy = 0.31;
+    const t = clamp(0.36, (H - 26) / Math.max(1, rest.length) / (ch * 1.15), wide ? 0.72 : 0.54); const flat = rest.some((r) => r.cards.some((c) => c.turned)); const side = rest.length ? (flat ? cw * t * 0.5 + ch * t * 0.96 : cw * t) + 12 : 0;
+    const room = W - side - 10 - (wide ? Math.max(side, edge * 2) : 0); let best = null;
+    for (let cols = n; cols > 0; cols--) { const rows = Math.ceil(n / cols); const s = Math.min(wide ? 0.92 : 0.96, room / (cols * cw * (1 + dx + 0.09)), H / (rows * ch * (1 + dy + 0.05))); if (!best || s > best.s + 0.01) best = { s, cols, rows }; }
+    const { s, cols } = best; const rows = Math.max(1, Math.ceil(used / cols)); const w = cw * s * (1 + dx + 0.09); const hh = ch * s * (1 + dy + 0.05); const mid = wide ? W / 2 : side + (W - side) / 2; const y0 = top + H / 2 - (rows - 1) * hh / 2;
+    const spot = (slot) => { const row = Math.floor(slot / cols); const many = row === rows - 1 ? used - row * cols : cols; return { x: mid + (slot - row * cols - (many - 1) / 2) * w, y: y0 + row * hh }; };
+    for (let k = 0; k < used; k++) { const p = spot(k); this.zoneBox.set(`${z.id}.${k}`, { ...p, w: w - 4, h: hh - 4 }); z.cards.filter((c) => c.slot === k).forEach((c, i) => put(c, p.x + (i - 0.5) * dx * cw * s, p.y + (i - 0.5) * dy * ch * s, 0, s, 5 + k * 2 + i)); }
+    this.zoneBox.set(z.id, { x: mid, y: top + H / 2, w: cols * w, h: H });
+    rest.forEach((r, i) => { const x = (wide ? Math.max(6, mid - Math.min(cols, n) * w / 2 - side - 6) : 6) + cw * t * 0.5 + 4; const y = top + H / 2 + (i - (rest.length - 1) / 2) * (ch * t + 26) - (r.label ? 9 : 0); this.placeZone(r, put, x, y, t, W); label(r.label, flat ? x + ch * t * 0.2 : x, y + ch * t * 0.5 + 4); });
+  }
   /** Viele Zonen in der Mitte (Stapel, ausgelegte Reihen): so groß wie möglich, zeilenweise umbrochen. */
   flow(zones, put, label, W, top, bottom, wide, edge = 0) {
+    const duo = zones.find((z) => z.kind === 'pairs'); if (duo) { this.pairs(duo, zones.filter((z) => z !== duo), put, label, W, top, bottom, wide, edge); return; }
     const pot = this.view.pot != null ? h('span.pot', h('span.pile', this.pile(this.view.pot, 7)), h('b', num(this.view.pot))) : null; const beside = pot && this.felt.clientHeight < 430 && zones.some((z) => z.cards.length);   // flaches Querformat: Topf neben den Karten statt darüber
     if (pot) { pot.setAttribute('aria-label', tr(`Topf: ${this.view.pot}`, `Pot: ${this.view.pot}`)); this.labels.push(pot); this.layer.append(pot); pot.style.left = `${W / 2}px`; pot.style.top = `${zones.some((z) => z.cards.length) ? top : (top + bottom) / 2 - 18}px`; if (!beside) top += 38; }
     if (!zones.length) return;
@@ -501,7 +518,7 @@ export class TableView {
         }
       } else if (k.el.style.transitionDelay) k.el.style.transitionDelay = '';
       const moved = this.view.board && k.zone && k.zone !== z.id;
-      const news = !deal && !this.redeal && w.c.face != null && z.owner == null && z.kind === 'row' && !this.view.board && k.owner !== this.me && !this.view.result && (k.zone !== z.id || k.face == null) && this.view.table.moves > 0;
+      const news = !deal && !this.redeal && w.c.face != null && z.owner == null && (z.kind === 'row' || z.kind === 'pairs') && !this.view.board && k.owner !== this.me && !this.view.result && (k.zone !== z.id || k.face == null) && this.view.table.moves > 0;
       if (news) { k.el.classList.remove('news'); void k.el.offsetWidth; k.el.classList.add('news'); setTimeout(() => k.el.classList.remove('news'), 1500); }
       if (k.zone && k.zone !== z.id) { if (z.home) heard.home++; else if (z.kind === 'hand') heard.draw++; else if (z.kind === 'row' && !this.view.board) heard.meld++; else if (!this.acted) heard.card++; }
       k.id = id; k.zone = z.id; k.owner = z.owner; k.slot = w.c.slot;

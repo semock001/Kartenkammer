@@ -1,0 +1,214 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "durak",
+  "version": "1.0.0",
+  "name": { "de": "Durak", "en": "Durak" },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "lessons": "lektionen.json",
+  "players": { "min": 2, "max": 6, "usual": 4 },
+  "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["6", "7", "8", "9", "T", "J", "Q", "K", "A"], "copies": 1, "jokers": 0 },
+  "difficulty": 2,
+  "minutes": 15,
+  "category": "ablegen",
+  "summary": {
+    "de": "Es gibt keinen Gewinner, nur einen, der am Ende noch Karten hat.",
+    "en": "There is no winner, only someone who still holds cards at the end."
+  },
+  "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
+  "rounds": { "default": 3, "choices": [1, 3, 5, 10] },
+  "goal": "ziel",
+  "teams": [{ "needs": { "teams": "paare" }, "4": 2, "6": 3 }, { "needs": { "teams": "dreier" }, "4": 2, "6": 2 }],
+  "penalty": true,
+  "unit": { "de": "Striche", "en": "marks" },
+  "foul": { "text": { "de": "Falsche Karten bleiben auf der Hand, aber alle sehen den Fehler.", "en": "Wrong cards stay in your hand, but everybody sees the mistake." } },
+  "feats": [
+    { "id": "mauer", "name": { "de": "Standhaft", "en": "Standing firm" }, "text": { "de": "Schlag in einem Angriff mindestens drei Karten ab.", "en": "Beat at least three cards in a single attack." } },
+    { "id": "sauber", "name": { "de": "Saubere Hände", "en": "Clean hands" }, "text": { "de": "Werde deine Karten los, ohne ein einziges Mal aufzunehmen.", "en": "Get rid of your cards without ever picking up." } },
+    { "id": "festung", "name": { "de": "Die Festung", "en": "The fortress" }, "text": { "de": "Schlag in einem Angriff sechs Karten ab.", "en": "Beat six cards in a single attack." } }
+  ],
+  "options": [
+    {
+      "id": "schieben", "type": "choice", "default": "aus", "main": true,
+      "label": { "de": "Spielart", "en": "Version" },
+      "help": { "de": "Beim Schiebe-Durak darf der Verteidiger eine Karte vom selben Wert dazulegen, statt zu schlagen. Dann muss sich der Nächste wehren. Mit Zeigen genügt es auch, den Trumpf von diesem Wert vorzuzeigen, jeden nur einmal je Runde.", "en": "In transfer Durak the defender may add a card of the same rank instead of beating the attack. Then the next player has to defend. With showing, it is also enough to show the trump of that rank, each one only once per round." },
+      "choices": [
+        { "value": "aus", "label": { "de": "Nachwerfen (Podkidnoi)", "en": "Throw-in (Podkidnoy)" } },
+        { "value": "karte", "label": { "de": "Schieben (Perewodnoi)", "en": "Transfer (Perevodnoy)" } },
+        { "value": "zeigen", "label": { "de": "Schieben und Zeigen", "en": "Transfer and show" } }
+      ]
+    },
+    {
+      "id": "blatt", "type": "choice", "default": 36, "group": { "de": "Karten", "en": "Cards" },
+      "label": { "de": "Kartenblatt", "en": "Deck" },
+      "help": { "de": "24 Karten gehen von der Neun bis zum Ass, 32 ab der Sieben (Skatblatt), 36 ab der Sechs, 52 ab der Zwei. Reicht das Blatt nicht, bekommt jeder weniger Karten.", "en": "24 cards run from nine to ace, 32 start at seven, 36 at six and 52 at two. If there are not enough cards, everybody gets fewer." },
+      "choices": [
+        { "value": 24, "label": { "de": "24 Karten", "en": "24 cards" } },
+        { "value": 32, "label": { "de": "32 Karten", "en": "32 cards" } },
+        { "value": 36, "label": { "de": "36 Karten", "en": "36 cards" } },
+        { "value": 52, "label": { "de": "52 Karten", "en": "52 cards" } }
+      ]
+    },
+    {
+      "id": "hand", "type": "choice", "default": 6, "group": { "de": "Karten", "en": "Cards" },
+      "label": { "de": "Karten auf der Hand", "en": "Cards in hand" },
+      "help": { "de": "So viele bekommt jeder, und auf so viele wird nach jedem Angriff aufgefüllt.", "en": "Everybody is dealt this many and refills to this many after each attack." },
+      "choices": [
+        { "value": 5, "label": { "de": "fünf", "en": "five" } },
+        { "value": 6, "label": { "de": "sechs", "en": "six" } },
+        { "value": 7, "label": { "de": "sieben", "en": "seven" } },
+        { "value": 8, "label": { "de": "acht", "en": "eight" } }
+      ]
+    },
+    {
+      "id": "joker", "type": "choice", "default": "ohne", "group": { "de": "Karten", "en": "Cards" },
+      "label": { "de": "Zwei Joker", "en": "Two jokers" },
+      "help": { "de": "Als höchste Trümpfe schlagen sie alles, und der rote schlägt auch den schwarzen. In der zweiten Fassung schlägt der rote Joker nur Herz und Karo, der schwarze nur Kreuz und Pik. Nachlegen darf man Joker nicht.", "en": "As the highest trumps they beat everything, and the red one also beats the black one. In the second version the red joker only beats hearts and diamonds, the black one only clubs and spades. Jokers cannot be thrown in." },
+      "choices": [
+        { "value": "ohne", "label": { "de": "spielen nicht mit", "en": "not used" } },
+        { "value": "hoch", "label": { "de": "sind die höchsten Trümpfe", "en": "are the highest trumps" } },
+        { "value": "farbe", "label": { "de": "schlagen nur ihre Farbe", "en": "only beat their own color" } }
+      ]
+    },
+    {
+      "id": "trumpf", "type": "choice", "default": "karte", "group": { "de": "Trumpf", "en": "Trumps" },
+      "label": { "de": "Trumpf ist", "en": "Trumps are" },
+      "help": { "de": "Üblich ist die Farbe der aufgedeckten Karte. Beim japanischen Durak ist immer Karo Trumpf, und keine Karte wird aufgedeckt.", "en": "Usually the suit of the card turned up. In Japanese Durak diamonds are always trumps and no card is turned up." },
+      "choices": [
+        { "value": "karte", "label": { "de": "die aufgedeckte Farbe", "en": "the suit turned up" } },
+        { "value": "karo", "label": { "de": "immer Karo", "en": "always diamonds" } }
+      ]
+    },
+    {
+      "id": "pik", "type": "toggle", "default": false, "group": { "de": "Trumpf", "en": "Trumps" },
+      "label": { "de": "Pik nur mit Pik schlagen", "en": "Only spades beat spades" },
+      "help": { "de": "Gegen Pik hilft dann kein Trumpf, nur ein höheres Pik. Gehört auch zum japanischen Durak.", "en": "Trumps do not work against spades, only a higher spade does. This is also part of Japanese Durak." }
+    },
+    {
+      "id": "tausch", "type": "toggle", "default": false, "group": { "de": "Trumpf", "en": "Trumps" }, "needs": { "trumpf": "karte" },
+      "label": { "de": "Trumpf-Sechs tauschen", "en": "Swap the six of trumps" },
+      "help": { "de": "Wer den kleinsten Trumpf des Blatts hat, darf ihn gegen die offene Trumpfkarte tauschen, wenn er dran ist.", "en": "Whoever holds the lowest trump of the deck may swap it for the turned-up trump card on their turn." }
+    },
+    {
+      "id": "keinass", "type": "toggle", "default": false, "group": { "de": "Trumpf", "en": "Trumps" }, "needs": { "trumpf": "karte" },
+      "label": { "de": "Kein Ass als Trumpfkarte", "en": "No ace as the trump card" },
+      "help": { "de": "Wird ein Ass aufgedeckt, kommt es zurück in den Stapel, und eine andere Karte bestimmt den Trumpf.", "en": "If an ace is turned up, it goes back into the stock and another card sets trumps." }
+    },
+    {
+      "id": "nachlegen", "type": "choice", "default": "alle", "group": { "de": "Angriff und Abwehr", "en": "Attack and defense" },
+      "label": { "de": "Nachlegen dürfen", "en": "Who may throw in" },
+      "help": { "de": "Nachbarn sind die beiden, die links und rechts vom Verteidiger sitzen. Legt niemand nach, ist es der einfache Durak: ein Angriff, eine Abwehr.", "en": "The neighbors are the two players sitting left and right of the defender. With nobody it is simple Durak: one attack, one defense." },
+      "choices": [
+        { "value": "alle", "label": { "de": "alle", "en": "everybody" } },
+        { "value": "nachbarn", "label": { "de": "nur die Nachbarn", "en": "only the neighbors" } },
+        { "value": "angreifer", "label": { "de": "nur der Angreifer", "en": "only the attacker" } },
+        { "value": "keiner", "label": { "de": "niemand", "en": "nobody" } }
+      ]
+    },
+    {
+      "id": "vorrang", "type": "toggle", "default": true, "group": { "de": "Angriff und Abwehr", "en": "Attack and defense" }, "needs": { "nachlegen": ["alle", "nachbarn"] },
+      "label": { "de": "Der Angreifer legt zuerst nach", "en": "The attacker throws in first" },
+      "help": { "de": "Erst wenn er fertig ist, sind die anderen dran. Ausgeschaltet dürfen alle gleichzeitig, und der Schnellste ist zuerst.", "en": "The others get their chance once the attacker is done. Switched off, everybody may throw in at once and the fastest comes first." }
+    },
+    {
+      "id": "mehrfach", "type": "toggle", "default": false, "group": { "de": "Angriff und Abwehr", "en": "Attack and defense" },
+      "label": { "de": "Mit mehreren gleichen angreifen", "en": "Attack with several of a kind" },
+      "help": { "de": "Der Angreifer darf gleich zwei, drei oder vier Karten vom selben Wert legen.", "en": "The attacker may start with two, three or four cards of the same rank." }
+    },
+    {
+      "id": "zugabe", "type": "toggle", "default": true, "group": { "de": "Angriff und Abwehr", "en": "Attack and defense" }, "needs": { "nachlegen": ["alle", "nachbarn", "angreifer"] },
+      "label": { "de": "Beim Aufnehmen noch etwas mitgeben", "en": "Add cards when somebody picks up" },
+      "help": { "de": "Nimmt der Verteidiger auf, dürfen die anderen noch passende Karten dazulegen. Er bekommt sie alle.", "en": "When the defender picks up, the others may still add matching cards. The defender gets them all." }
+    },
+    {
+      "id": "grenze", "type": "choice", "default": "sechs", "group": { "de": "Angriff und Abwehr", "en": "Attack and defense" },
+      "label": { "de": "Höchstens so viele Angriffskarten", "en": "Most attacking cards" },
+      "help": { "de": "Mehr, als der Verteidiger zu Beginn auf der Hand hat, sind nie erlaubt.", "en": "There can never be more than the defender held at the start of the attack." },
+      "choices": [
+        { "value": "sechs", "label": { "de": "sechs", "en": "six" } },
+        { "value": "hand", "label": { "de": "so viele, wie der Verteidiger hat", "en": "as many as the defender holds" } }
+      ]
+    },
+    {
+      "id": "erste5", "type": "toggle", "default": false, "group": { "de": "Angriff und Abwehr", "en": "Attack and defense" },
+      "label": { "de": "Am Anfang höchstens fünf", "en": "Five at most to begin with" },
+      "help": { "de": "Bis zum ersten Mal ein Angriff ganz geschlagen wird, sind nur fünf Angriffskarten erlaubt.", "en": "Until an attack has been completely beaten for the first time, only five attacking cards are allowed." }
+    },
+    {
+      "id": "erstnicht", "type": "toggle", "default": false, "group": { "de": "Angriff und Abwehr", "en": "Attack and defense" }, "needs": { "schieben": ["karte", "zeigen"] },
+      "label": { "de": "Im ersten Angriff nicht schieben", "en": "No transfer in the first attack" },
+      "help": { "de": "Weiterschieben geht erst ab dem zweiten Angriff der Runde.", "en": "Transferring is only allowed from the second attack of the round." }
+    },
+    {
+      "id": "auffuellen", "type": "choice", "default": "reihum", "group": { "de": "Angriff und Abwehr", "en": "Attack and defense" },
+      "label": { "de": "Auffüllen", "en": "Refilling" },
+      "help": { "de": "Der Verteidiger zieht immer zuletzt. Die Reihenfolge ist wichtig, wenn der Stapel zu Ende geht.", "en": "The defender always draws last. The order matters when the stock is running out." },
+      "choices": [
+        { "value": "reihum", "label": { "de": "Angreifer, dann reihum", "en": "attacker, then clockwise" } },
+        { "value": "folge", "label": { "de": "in der Folge des Nachlegens", "en": "in the order of throwing in" } }
+      ]
+    },
+    {
+      "id": "schummeln", "type": "toggle", "default": false, "group": { "de": "Angriff und Abwehr", "en": "Attack and defense" },
+      "label": { "de": "Schummeln erlaubt", "en": "Cheating allowed" },
+      "help": { "de": "Du darfst falsche Karten legen, solange es niemand merkt. Wird der Verteidiger erwischt, nimmt er alles auf. Wer falsch nachgelegt hat, bekommt die Karte zurück. Ein falscher Alarm kostet auch etwas.", "en": "You may play wrong cards as long as nobody notices. A defender who is caught picks up everything. Whoever threw in a wrong card gets it back. A false alarm has its price too." }
+    },
+    {
+      "id": "teams", "type": "choice", "default": "aus", "group": { "de": "Teams", "en": "Teams" },
+      "label": { "de": "In Teams spielen", "en": "Play in teams" },
+      "help": { "de": "Zu viert spielt man mit dem Partner gegenüber. Zu sechst gibt es drei Paare oder zwei Dreierteams, die abwechselnd sitzen. Partner greifen sich nie an. Sonst spielt jeder für sich.", "en": "With four players your partner sits opposite. With six there are three pairs, or two teams of three sitting alternately. Partners never attack each other. With other numbers everybody plays alone." },
+      "choices": [
+        { "value": "aus", "label": { "de": "nein, jeder für sich", "en": "no, everybody alone" } },
+        { "value": "paare", "label": { "de": "Paare, die sich gegenübersitzen", "en": "pairs sitting opposite" } },
+        { "value": "dreier", "label": { "de": "zu sechst drei gegen drei", "en": "three against three with six" } }
+      ]
+    },
+    {
+      "id": "anfang", "type": "choice", "default": "trumpf", "group": { "de": "Runden und Zählen", "en": "Rounds and scoring" },
+      "label": { "de": "Wer greift zuerst an?", "en": "Who attacks first?" },
+      "help": { "de": "In der ersten Runde ist es immer, wer den kleinsten Trumpf hat. „Auf den Durak“ heißt: Er muss sich in der neuen Runde als Erster wehren.", "en": "In the first round it is always the holder of the lowest trump. “Attack the durak” means they have to defend first in the new round." },
+      "choices": [
+        { "value": "trumpf", "label": { "de": "wer den kleinsten Trumpf hat", "en": "holder of the lowest trump" } },
+        { "value": "auf", "label": { "de": "alles auf den Durak", "en": "attack the durak" } },
+        { "value": "nach", "label": { "de": "der Nächste nach dem Durak", "en": "the player after the durak" } }
+      ]
+    },
+    {
+      "id": "gleich", "type": "choice", "default": "remis", "group": { "de": "Runden und Zählen", "en": "Rounds and scoring" },
+      "label": { "de": "Letzte Karten im selben Angriff", "en": "Last cards in the same attack" },
+      "help": { "de": "Schlägt der Verteidiger mit seiner letzten Karte die letzte Karte des Angreifers, hat niemand mehr etwas auf der Hand.", "en": "If the defender's last card beats the attacker's last card, nobody has any cards left." },
+      "choices": [
+        { "value": "remis", "label": { "de": "Unentschieden, kein Durak", "en": "a draw, no durak" } },
+        { "value": "verteidiger", "label": { "de": "Der Verteidiger ist der Durak", "en": "the defender is the durak" } }
+      ]
+    },
+    {
+      "id": "klappen", "type": "toggle", "default": false, "group": { "de": "Runden und Zählen", "en": "Rounds and scoring" },
+      "label": { "de": "Sechsen als Schulterklappen", "en": "Sixes as epaulettes" },
+      "help": { "de": "Bekommt der Durak im letzten Angriff Sechsen, legt man sie ihm auf die Schultern. Jede zählt einen Strich extra. In anderen Blättern gilt das für den niedrigsten Wert.", "en": "If the durak is given sixes in the final attack, they go on their shoulders. Each one counts an extra mark. With other decks this applies to the lowest rank." }
+    },
+    {
+      "id": "wertung", "type": "choice", "default": "strich", "group": { "de": "Runden und Zählen", "en": "Rounds and scoring" }, "needs": { "teams": "aus" },
+      "label": { "de": "Gezählt wird", "en": "Scoring" },
+      "help": { "de": "Nach Plätzen bekommt der Erste keinen Strich, der Zweite einen, der Dritte zwei und so weiter.", "en": "By places, first gets no mark, second gets one, third gets two and so on." },
+      "choices": [
+        { "value": "strich", "label": { "de": "nur der Durak", "en": "only the durak" } },
+        { "value": "platz", "label": { "de": "nach Plätzen", "en": "by places" } }
+      ]
+    },
+    {
+      "id": "ziel", "type": "choice", "default": 0, "group": { "de": "Runden und Zählen", "en": "Rounds and scoring" },
+      "label": { "de": "Die Partie endet", "en": "The match ends" },
+      "help": { "de": "Entweder nach einer festen Zahl von Runden oder sobald jemand so viele Striche hat.", "en": "Either after a fixed number of rounds or as soon as somebody has this many marks." },
+      "choices": [
+        { "value": 0, "label": { "de": "nach festen Runden", "en": "after fixed rounds" } },
+        { "value": 3, "label": { "de": "bei 3 Strichen", "en": "at 3 marks" } },
+        { "value": 5, "label": { "de": "bei 5 Strichen", "en": "at 5 marks" } },
+        { "value": 10, "label": { "de": "bei 10 Strichen", "en": "at 10 marks" } }
+      ]
+    }
+  ]
+}
