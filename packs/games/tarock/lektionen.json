@@ -1,0 +1,1755 @@
+{
+ "lessons": [
+  {
+   "id": "karten",
+   "name": {
+    "de": "Karten und Stiche",
+    "en": "Cards and tricks"
+   },
+   "summary": {
+    "de": "Tarock und Farben kennenlernen, bedienen, stechen und Punkte zählen. Du bist der heimliche Partner.",
+    "en": "Meet tarocks and suits, follow, trump and count points. You are the secret partner."
+   },
+   "minutes": 5,
+   "players": 4,
+   "dealer": 2,
+   "hands": [
+    [
+     "T21",
+     "T14",
+     "T9",
+     "T4",
+     "HK",
+     "H3",
+     "SQ",
+     "S9",
+     "S7",
+     "DN",
+     "DA",
+     "D4"
+    ],
+    [
+     "T0",
+     "T20",
+     "T18",
+     "T17",
+     "T11",
+     "T7",
+     "DK",
+     "SK",
+     "S8",
+     "H4",
+     "CQ",
+     "C9"
+    ],
+    [
+     "T1",
+     "T6",
+     "T16",
+     "T19",
+     "HN",
+     "HQ",
+     "DQ",
+     "D2",
+     "ST",
+     "C8",
+     "C7",
+     "CJ"
+    ],
+    [
+     "T3",
+     "T5",
+     "T10",
+     "T13",
+     "HJ",
+     "HA",
+     "DJ",
+     "D3",
+     "SJ",
+     "SN",
+     "CK",
+     "CT"
+    ]
+   ],
+   "rest": [
+    "T15",
+    "CN",
+    "H2",
+    "T2",
+    "T8",
+    "T12"
+   ],
+   "steps": [
+    {
+     "say": {
+      "de": "Tarock spielt man mit 54 Karten. 22 davon heißen selbst Tarock. Sie tragen nur eine Zahl und sind immer Trumpf. Du hast vier.",
+      "en": "Tarock is played with 54 cards. 22 of them are called tarocks. They carry only a number and are always trumps. You hold four."
+     },
+     "mark": [
+      "T21",
+      "T14",
+      "T9",
+      "T4"
+     ]
+    },
+    {
+     "ask": {
+      "de": "Bei Tarock gewinnt die höhere Zahl. Nur eine Karte steht noch über der 21: der Sküs mit dem Fuchs. Was ist deine stärkste Karte?",
+      "en": "Among tarocks the higher number wins. Only one card ranks above 21: the Sküs with the fox. Which is your strongest card?"
+     },
+     "answers": [
+      {
+       "text": {
+        "de": "Der Herz-König",
+        "en": "The king of hearts"
+       },
+       "say": {
+        "de": "Er ist viel wert, aber jedes Tarock schlägt ihn.",
+        "en": "It is worth a lot, but any tarock beats it."
+       }
+      },
+      {
+       "text": {
+        "de": "Tarock 21, der Mond",
+        "en": "Tarock 21, the Mond"
+       },
+       "right": true,
+       "say": {
+        "de": "Genau. Höher ist nur der Sküs.",
+        "en": "Exactly. Only the Sküs is higher."
+       }
+      },
+      {
+       "text": {
+        "de": "Tarock 4",
+        "en": "Tarock 4"
+       },
+       "say": {
+        "de": "Die 4 ist ein kleines Tarock. Sie schlägt zwar jede Farbkarte, aber kaum ein anderes Tarock.",
+        "en": "The 4 is a small tarock. It beats every suit card, but hardly any other tarock."
+       }
+      }
+     ],
+     "mark": [
+      "hand0"
+     ]
+    },
+    {
+     "say": {
+      "de": "In den Farben gilt: König, Dame, Reiter, Bube, dann die Zahlen. Bei Rot sind sie verkehrt herum sortiert: Ass, 2, 3, und die 4 ist ganz unten.",
+      "en": "In the suits it goes king, queen, knight, jack, then the numbers. In red they run backwards: ace, 2, 3, and the 4 at the very bottom."
+     },
+     "mark": [
+      "HK",
+      "H3",
+      "DN",
+      "DA",
+      "D4"
+     ]
+    },
+    {
+     "then": [
+      "vorhand"
+     ],
+     "say": {
+      "de": "Zuerst wird geboten. {s1} ist Vorhand und wartet ab. Jetzt bist du dran.",
+      "en": "First comes the bidding. {s1} is forehand and waits. Now it is your turn."
+     }
+    },
+    {
+     "do": "weiter",
+     "say": {
+      "de": "Für ein eigenes Spiel ist dein Blatt zu schwach. Sag „Weiter“!",
+      "en": "Your hand is too weak for a contract of your own. Say “Pass”!"
+     },
+     "no": {
+      "any": {
+       "de": "Wie man selbst spielt, lernst du in der nächsten Lektion. Sag hier „Weiter“.",
+       "en": "You will learn to play a contract in the next lesson. Pass here."
+      }
+     }
+    },
+    {
+     "then": [
+      "weiter",
+      "weiter",
+      "spiel:rufer",
+      "ruf:HK.0"
+     ],
+     "say": {
+      "de": "Alle passen, also sucht {s1} ein Spiel aus: einen Rufer. Dazu ruft man einen König, hier den Herz-König.",
+      "en": "Everyone passes, so {s1} picks a contract: a Rufer. That means calling a king, here the king of hearts."
+     }
+    },
+    {
+     "ask": {
+      "de": "Wer den gerufenen König hat, ist Partner des Spielers. Und wer ist das?",
+      "en": "Whoever holds the called king is the declarer’s partner. Who is it?"
+     },
+     "answers": [
+      {
+       "text": {
+        "de": "Du selbst",
+        "en": "You yourself"
+       },
+       "right": true,
+       "say": {
+        "de": "Richtig! Aber nur du weißt es. Verrate dich erst, wenn es sich lohnt.",
+        "en": "Right! But only you know. Do not give yourself away before it pays."
+       }
+      },
+      {
+       "text": {
+        "de": "Das weiß noch keiner",
+        "en": "Nobody knows yet"
+       },
+       "say": {
+        "de": "Doch, du! Schau in dein Blatt.",
+        "en": "You do! Look at your hand."
+       }
+      }
+     ],
+     "mark": [
+      "hand0"
+     ]
+    },
+    {
+     "then": [
+      "haelfte:0",
+      "leg:CQ.0",
+      "leg:CN.0",
+      "leg:H2.0",
+      "ablegen",
+      "weiter"
+     ],
+     "say": {
+      "de": "{s1} nimmt drei Karten aus der Mitte, dem Talon, und legt dafür drei verdeckt ab. Danach dürfte man Prämien ansagen.",
+      "en": "{s1} takes three cards from the middle, the talon, and puts three away face down in return. After that you could announce bonuses."
+     }
+    },
+    {
+     "do": "weiter",
+     "say": {
+      "de": "Prämien kommen später dran. Hier genügt „Weiter“.",
+      "en": "Bonuses come later. Here “Carry on” is enough."
+     },
+     "no": {
+      "any": {
+       "de": "Das lernst du in der dritten Lektion. Sag hier „Weiter“.",
+       "en": "You will learn that in the third lesson. Just carry on here."
+      }
+     }
+    },
+    {
+     "then": [
+      "weiter",
+      "weiter",
+      "karte:T20.0"
+     ],
+     "say": {
+      "de": "Gespielt wird gegen den Uhrzeigersinn. {s1} beginnt mit Tarock 20 und will den Gegnern Trümpfe abnehmen.",
+      "en": "Play runs counter-clockwise. {s1} starts with tarock 20, to draw the opponents’ trumps."
+     },
+     "mark": [
+      "T20"
+     ]
+    },
+    {
+     "do": "karte:T4.0",
+     "say": {
+      "de": "Tarock liegt, also musst du Tarock spielen. Der Stich gehört schon deinem Partner. Spar dir den Mond und gib die 4.",
+      "en": "A tarock was led, so you must play one. Your partner already owns the trick. Save the Mond and give the 4."
+     },
+     "no": {
+      "karte:T21.0": {
+       "de": "Damit würdest du deinem eigenen Partner den Stich wegnehmen. Gib die 4.",
+       "en": "That would take the trick from your own partner. Give the 4."
+      },
+      "any": {
+       "de": "Die brauchst du noch. Gib dein kleinstes Tarock, die 4.",
+       "en": "You still need that one. Give your smallest tarock, the 4."
+      }
+     }
+    },
+    {
+     "then": [
+      "karte:T3.0",
+      "karte:T6.0"
+     ]
+    },
+    {
+     "then": [
+      "karte:H4.0"
+     ],
+     "say": {
+      "de": "Der Stich geht an {s1}. Nun kommt Herz, die gerufene Farbe. So sucht {s1} dich!",
+      "en": "{s1} wins the trick. Now hearts, the called suit. That is {s1} searching for you!"
+     },
+     "mark": [
+      "H4"
+     ]
+    },
+    {
+     "do": "karte:HK.0",
+     "say": {
+      "de": "Du musst Herz bedienen. Der König schlägt alle anderen Herz. Zeig dich!",
+      "en": "You must follow with a heart. The king beats all other hearts. Show yourself!"
+     },
+     "no": {
+      "karte:H3.0": {
+       "de": "Dann bekommen die Gegner den Stich, und {s1} tappt weiter im Dunkeln. Nimm den König.",
+       "en": "Then the opponents get the trick and {s1} is left in the dark. Play the king."
+      }
+     }
+    },
+    {
+     "then": [
+      "karte:HA.0",
+      "karte:HN.0"
+     ]
+    },
+    {
+     "say": {
+      "de": "Zählen in Tarock: König 5, Dame 4, Reiter 3, Bube 2, alles andere 1. Je drei Karten zieht man 2 ab. König, Reiter und Ass sind 9, also 7 Punkte.",
+      "en": "Counting in Tarock: king 5, queen 4, knight 3, jack 2, everything else 1. Take off 2 for every three cards. King, knight and ace make 9, so 7 points."
+     },
+     "mark": [
+      "stich"
+     ],
+     "hold": true
+    },
+    {
+     "say": {
+      "de": "Die vierte Karte bleibt übrig. So eine Karte heißt „Blatt“ und ist ein Drittelpunkt. Hier also: 7 und 1 Blatt. Der Tisch rechnet und rundet für dich.",
+      "en": "The fourth card is left over. It simply counts as one card, a third of a point. So this is 7 and 1 card. The table does the sums and rounds for you."
+     },
+     "mark": [
+      "H4"
+     ],
+     "hold": true
+    },
+    {
+     "do": "karte:D4.0",
+     "say": {
+      "de": "Jetzt weiß jeder, dass du zu {s1} gehörst. Du spielst aus. Versuch es klein in Karo, vielleicht hat dein Partner dort den König.",
+      "en": "Now everyone knows you belong to {s1}. You lead. Try a low diamond, your partner may hold the king there."
+     },
+     "no": {
+      "any": {
+       "de": "Auch möglich. Nimm für diese Übung Karo 4.",
+       "en": "That is possible too. For this exercise use the 4 of diamonds."
+      }
+     }
+    },
+    {
+     "then": [
+      "karte:D3.0",
+      "karte:DQ.0",
+      "karte:DK.0"
+     ]
+    },
+    {
+     "then": [
+      "karte:SK.0"
+     ],
+     "say": {
+      "de": "Volltreffer: {s1} hat den Karo-König und fängt sogar eine Dame. Gleich kommt der Pik-König hinterher.",
+      "en": "Bullseye: {s1} has the king of diamonds and even catches a queen. The king of spades follows right away."
+     },
+     "mark": [
+      "SK"
+     ]
+    },
+    {
+     "do": "karte:SQ.0",
+     "say": {
+      "de": "Der Pik-König ist die höchste Karte seiner Farbe. Leg deine Dame dazu, sie zählt 4! So bringst du Punkte in Sicherheit.",
+      "en": "The king of spades is the highest card of its suit. Add your queen, it counts 4! That brings your points home safely."
+     },
+     "no": {
+      "any": {
+       "de": "Die zählt nur 1. Auf einen Stich deines Partners gehört die Dame.",
+       "en": "That counts only 1. Your partner’s trick is the place for the queen."
+      }
+     }
+    },
+    {
+     "then": [
+      "karte:SJ.0",
+      "karte:ST.0"
+     ]
+    },
+    {
+     "then": [
+      "karte:S8.0"
+     ],
+     "say": {
+      "de": "Noch einmal Pik von {s1}, diesmal die 8.",
+      "en": "Another spade from {s1}, this time the 8."
+     }
+    },
+    {
+     "do": "karte:S7.0",
+     "say": {
+      "de": "Der Pik-Reiter ist noch im Spiel, gegen ihn hilft auch deine 9 nicht. Gib die 7.",
+      "en": "The knight of spades is still out, and your 9 does not beat it either. Give the 7."
+     },
+     "no": {
+      "any": {
+       "de": "Spar dir die 9 lieber auf. Gib die 7.",
+       "en": "Better save the 9. Give the 7."
+      }
+     }
+    },
+    {
+     "then": [
+      "karte:SN.0",
+      "karte:T16.0"
+     ]
+    },
+    {
+     "say": {
+      "de": "{s2} hat kein Pik mehr und muss deshalb Tarock spielen. Das ist Pflicht, auch wenn der Stich schon dem Partner {s3} gehört hätte.",
+      "en": "{s2} has no spades left and must play a tarock. That is compulsory, even though the trick already belonged to the partner, {s3}."
+     },
+     "mark": [
+      "T16"
+     ],
+     "hold": true
+    },
+    {
+     "then": [
+      "karte:C7.0",
+      "karte:C9.0"
+     ],
+     "say": {
+      "de": "{s2} spielt Kreuz aus. Davon hast du keine einzige Karte.",
+      "en": "{s2} leads clubs. You do not hold a single one."
+     }
+    },
+    {
+     "ask": {
+      "de": "Was darfst du jetzt spielen?",
+      "en": "What may you play now?"
+     },
+     "answers": [
+      {
+       "text": {
+        "de": "Irgendeine Karte",
+        "en": "Any card"
+       },
+       "say": {
+        "de": "Nur, wenn du auch kein Tarock mehr hättest.",
+        "en": "Only if you had no tarocks left either."
+       }
+      },
+      {
+       "text": {
+        "de": "Nur Tarock",
+        "en": "Only a tarock"
+       },
+       "right": true,
+       "say": {
+        "de": "Genau. Ohne die Farbe ist Tarock Pflicht.",
+        "en": "Exactly. Without the suit, a tarock is compulsory."
+       }
+      },
+      {
+       "text": {
+        "de": "Eine schwarze Karte",
+        "en": "A black card"
+       },
+       "say": {
+        "de": "Pik ist eine andere Farbe und hilft nicht. Es muss Tarock sein.",
+        "en": "Spades are a different suit and do not help. It has to be a tarock."
+       }
+      }
+     ],
+     "mark": [
+      "hand0"
+     ]
+    },
+    {
+     "do": "karte:T9.0",
+     "say": {
+      "de": "{s3} kommt noch nach dir. Hat {s3} Kreuz, gewinnt schon die 9. Nimm sie!",
+      "en": "{s3} plays after you. If {s3} holds clubs, even the 9 wins. Use it!"
+     },
+     "no": {
+      "any": {
+       "de": "Das wäre zu teuer. Die 9 genügt wahrscheinlich.",
+       "en": "That would be too expensive. The 9 is probably enough."
+      }
+     }
+    },
+    {
+     "then": [
+      "karte:CT.0"
+     ]
+    },
+    {
+     "say": {
+      "de": "Der Stich gehört dir. Ihr braucht zusammen 35 Punkte und 2 Blatt, das ist gut die Hälfte von 70. Der Balken oben zeigt, wie weit ihr seid.",
+      "en": "The trick is yours. Together you need 35 points and 2 cards, a little over half of 70. The bar at the top shows how far you are."
+     }
+    },
+    {
+     "free": {
+      "de": "Spiel den Rest allein. Gehört ein Stich {s1}, gib Punkte hinein. Sonst gib etwas Kleines.",
+      "en": "Play the rest on your own. If {s1} owns a trick, add points. Otherwise give something small."
+     }
+    },
+    {
+     "end": {
+      "de": "Bedienen, stechen, Punkte schenken: Das ist schon das halbe Spiel. In der nächsten Lektion rufst du selbst einen König.",
+      "en": "Follow, trump, add points: that is half the game. In the next lesson you call a king yourself."
+     }
+    }
+   ]
+  },
+  {
+   "id": "rufer",
+   "name": {
+    "de": "Der Rufer und der Talon",
+    "en": "The Rufer and the talon"
+   },
+   "summary": {
+    "de": "Als Vorhand ein Spiel aussuchen, einen König rufen, tauschen und ablegen.",
+    "en": "Pick a contract as forehand, call a king, swap with the talon."
+   },
+   "minutes": 5,
+   "players": 4,
+   "dealer": 1,
+   "hands": [
+    [
+     "T0",
+     "T19",
+     "T16",
+     "T12",
+     "T8",
+     "T3",
+     "DK",
+     "S9",
+     "S7",
+     "CT",
+     "C8",
+     "H2"
+    ],
+    [
+     "HN",
+     "HJ",
+     "T21",
+     "T9",
+     "T13",
+     "T1",
+     "T4",
+     "T18",
+     "T7",
+     "DJ",
+     "D2",
+     "SN"
+    ],
+    [
+     "HK",
+     "HQ",
+     "T20",
+     "T6",
+     "T11",
+     "T17",
+     "DN",
+     "DQ",
+     "SJ",
+     "CN",
+     "CK",
+     "C7"
+    ],
+    [
+     "HA",
+     "H4",
+     "T2",
+     "T5",
+     "T10",
+     "T15",
+     "DA",
+     "D4",
+     "SK",
+     "ST",
+     "CQ",
+     "C9"
+    ]
+   ],
+   "rest": [
+    "T14",
+    "SQ",
+    "D3",
+    "CJ",
+    "H3",
+    "S8"
+   ],
+   "steps": [
+    {
+     "say": {
+      "de": "Diesmal bist du Vorhand und zuerst dran. Sechs Tarock sind gut, im Schnitt hat man fünf. Und mit dem Sküs hast du die höchste Karte überhaupt.",
+      "en": "This time you are forehand and speak first. Six tarocks are good, the average is five. And with the Sküs you hold the highest card of all."
+     },
+     "mark": [
+      "T0",
+      "T19",
+      "T16",
+      "T12",
+      "T8",
+      "T3"
+     ]
+    },
+    {
+     "do": "vorhand",
+     "say": {
+      "de": "Die Vorhand hat ein Vorrecht: Passen alle anderen, darf sie das Spiel aussuchen. Warte also ab!",
+      "en": "Forehand has a privilege: if everyone else passes, forehand picks the contract. So wait!"
+     },
+     "no": {
+      "any": {
+       "de": "Das sind höhere Spiele, für noch bessere Blätter. Warte hier erst einmal ab.",
+       "en": "Those are higher contracts, for even better hands. Just wait here."
+      }
+     }
+    },
+    {
+     "then": [
+      "weiter",
+      "weiter",
+      "weiter"
+     ],
+     "say": {
+      "de": "Niemand will höher spielen. Du hast freie Wahl.",
+      "en": "Nobody wants to play higher. The choice is yours."
+     }
+    },
+    {
+     "do": "spiel:rufer",
+     "say": {
+      "de": "Der Rufer ist das Grundspiel: du und ein heimlicher Partner gegen die beiden anderen. Nimm ihn!",
+      "en": "The Rufer is the basic contract: you and a secret partner against the other two. Take it!"
+     },
+     "no": {
+      "spiel:trischaken": {
+       "de": "Trischaken ist etwas für schwache Blätter. Dafür ist deins viel zu gut.",
+       "en": "Trischaken is for weak hands. Yours is far too good."
+      },
+      "any": {
+       "de": "Das wäre zu gewagt. Fang mit dem Rufer an.",
+       "en": "That would be too bold. Start with the Rufer."
+      }
+     }
+    },
+    {
+     "do": "ruf:HK.0",
+     "say": {
+      "de": "Ruf einen König, den du nicht hast. Am besten in einer Farbe, von der du wenig hast. In Herz hast du nur die 2: Ruf den Herz-König!",
+      "en": "Call a king you do not hold, best in a suit where you have little. In hearts you only have the 2: call the king of hearts!"
+     },
+     "no": {
+      "any": {
+       "de": "Von dieser Farbe hast du zwei Karten. In Herz ist es nur eine, das ist besser.",
+       "en": "You hold two cards in that suit. In hearts it is only one, which is better."
+      }
+     }
+    },
+    {
+     "say": {
+      "de": "Jetzt liegt der Talon offen, in zwei Hälften. Eine nimmst du, die andere zählt am Ende für die Gegner. Läge der Herz-König darin, wärst du allein.",
+      "en": "Now the talon lies open, in two halves. You take one, the other counts for the opponents. If the king of hearts were in it, you would be alone."
+     },
+     "mark": [
+      "talon0",
+      "talon1"
+     ]
+    },
+    {
+     "do": "haelfte:0",
+     "say": {
+      "de": "Links liegen ein hohes Tarock und eine Dame, rechts nur kleine Karten und ein Bube. Nimm die linke Hälfte!",
+      "en": "On the left there are a high tarock and a queen, on the right only small cards and a jack. Take the left half!"
+     },
+     "no": {
+      "any": {
+       "de": "Tarock und Punkte sind mehr wert als kleine Farbkarten. Nimm links.",
+       "en": "Tarocks and points are worth more than small suit cards. Take the left half."
+      }
+     }
+    },
+    {
+     "all": [
+      "leg:SQ.0",
+      "leg:S9.0",
+      "leg:S7.0"
+     ],
+     "say": {
+      "de": "Leg drei Karten ab, sie zählen für dich. Nimm alle drei Pik: Die Dame ist dann sicher, und Pik kannst du später mit Tarock stechen.",
+      "en": "Put three cards away, they count for you. Take all three spades: the queen is safe then, and you can trump spades later."
+     },
+     "no": {
+      "any": {
+       "de": "Behalte die ruhig. Wenn du alle drei Pik ablegst, hast du diese Farbe gar nicht mehr.",
+       "en": "You can keep that. If you put all three spades away, you are rid of that suit completely."
+      }
+     }
+    },
+    {
+     "do": "ablegen",
+     "say": {
+      "de": "Könige und die Trull, also Sküs, Mond und Pagat, darf man nie ablegen. Deine drei Karten passen. Fertig!",
+      "en": "Kings and the Trull, that is Sküs, Mond and Pagat, may never be put away. Your three cards are fine. Done!"
+     },
+     "no": {
+      "any": {
+       "de": "Die drei Pik sind genau richtig. Bestätige mit „Ablegen“.",
+       "en": "The three spades are just right. Confirm with “Put away”."
+      }
+     }
+    },
+    {
+     "do": "weiter",
+     "say": {
+      "de": "Ansagen lassen wir hier weg. Sag „Weiter“.",
+      "en": "We skip announcements here. Say “Carry on”."
+     },
+     "no": {
+      "any": {
+       "de": "Das übst du in der nächsten Lektion. Sag hier „Weiter“.",
+       "en": "You will practise that in the next lesson. Just carry on here."
+      }
+     }
+    },
+    {
+     "then": [
+      "weiter",
+      "weiter",
+      "weiter"
+     ]
+    },
+    {
+     "do": "karte:H2.0",
+     "say": {
+      "de": "Wer hat den Herz-König? Finde es heraus: Spiel deine Herz 2 aus!",
+      "en": "Who holds the king of hearts? Find out: lead your 2 of hearts!"
+     },
+     "no": {
+      "any": {
+       "de": "Auch ein guter Anfang. Aber such hier zuerst deinen Partner.",
+       "en": "A good start too. But here, look for your partner first."
+      }
+     }
+    },
+    {
+     "then": [
+      "karte:HA.0",
+      "karte:HK.0",
+      "karte:HJ.0"
+     ]
+    },
+    {
+     "say": {
+      "de": "{s2} ist dein Partner! Der Stich gehört euch, und {s2} spielt als Nächstes aus. Ab jetzt zählen eure Punkte zusammen.",
+      "en": "{s2} is your partner! The trick is yours, and {s2} leads next. From now on your points count together."
+     },
+     "mark": [
+      "HK",
+      "sitz2"
+     ],
+     "hold": true
+    },
+    {
+     "then": [
+      "karte:T20.0",
+      "karte:T21.0"
+     ],
+     "say": {
+      "de": "{s2} hilft dir und zieht Tarock mit der 20. Doch {s1} legt den Mond darüber, Tarock 21. Er zählt 5 Punkte.",
+      "en": "{s2} helps you and draws tarocks with the 20. But {s1} beats it with the Mond, tarock 21. It counts 5 points."
+     },
+     "mark": [
+      "T21"
+     ]
+    },
+    {
+     "do": "karte:T0.0",
+     "say": {
+      "de": "Eine Karte ist noch höher als der Mond, und die hast du: der Sküs. Fang den Mond!",
+      "en": "One card is even higher than the Mond, and you hold it: the Sküs. Capture the Mond!"
+     },
+     "no": {
+      "any": {
+       "de": "Damit geht der Stich an {s1}. Nur der Sküs schlägt den Mond.",
+       "en": "That leaves the trick to {s1}. Only the Sküs beats the Mond."
+      }
+     }
+    },
+    {
+     "then": [
+      "karte:T2.0"
+     ]
+    },
+    {
+     "ask": {
+      "de": "Sküs, Mond und 20 sind gefallen. Welches Tarock ist jetzt das höchste im Spiel?",
+      "en": "Sküs, Mond and 20 are gone. Which tarock is the highest now?"
+     },
+     "answers": [
+      {
+       "text": {
+        "de": "Die 18",
+        "en": "The 18"
+       },
+       "say": {
+        "de": "Es gibt noch ein höheres, und es ist ganz nah.",
+        "en": "There is a higher one, and it is very close."
+       }
+      },
+      {
+       "text": {
+        "de": "Die 19, und du hast sie",
+        "en": "The 19, and you hold it"
+       },
+       "right": true,
+       "say": {
+        "de": "Genau. Mitzählen lohnt sich!",
+        "en": "Exactly. Keeping count pays off!"
+       }
+      }
+     ],
+     "mark": [
+      "hand0"
+     ]
+    },
+    {
+     "do": "karte:T19.0",
+     "say": {
+      "de": "Zieh damit Tarock. Jeder muss eins hergeben, auch die Gegner. Dann können sie deine Könige später weniger stechen.",
+      "en": "Draw tarocks with it. Everyone has to give one up, the opponents too. Then they can trump your kings less later on."
+     },
+     "no": {
+      "any": {
+       "de": "Erst die 19! Sie gewinnt sicher und holt drei Tarock heraus.",
+       "en": "The 19 first! It is sure to win and brings out three tarocks."
+      }
+     }
+    },
+    {
+     "then": [
+      "karte:T5.0",
+      "karte:T6.0",
+      "karte:T4.0"
+     ]
+    },
+    {
+     "do": "karte:DK.0",
+     "say": {
+      "de": "Karo wurde noch nicht gespielt, also hat fast jeder noch welches. Der beste Moment für deinen König!",
+      "en": "Diamonds have not been played yet, so nearly everyone still has some. The best moment for your king!"
+     },
+     "no": {
+      "any": {
+       "de": "Tarock hast du genug gezogen. Bring jetzt den Karo-König heim.",
+       "en": "You have drawn enough tarocks. Bring your king of diamonds home now."
+      }
+     }
+    },
+    {
+     "then": [
+      "karte:DA.0",
+      "karte:DQ.0",
+      "karte:D2.0"
+     ]
+    },
+    {
+     "say": {
+      "de": "{s2} schenkt dir sogar die Dame. Du siehst oben, wie weit ihr seid: Die Markierung steht bei 36, das ist gerundet, was ihr braucht.",
+      "en": "{s2} even gives you the queen. At the top you see how far you are: the mark stands at 36, which is what you need, rounded."
+     },
+     "mark": [
+      "DQ"
+     ],
+     "hold": true
+    },
+    {
+     "free": {
+      "de": "Spiel zu Ende. Nimm Stiche mit Königen und Damen, und stich Pik mit kleinen Tarock.",
+      "en": "Play it out. Take tricks with kings and queens, and trump spades with small tarocks."
+     }
+    },
+    {
+     "end": {
+      "de": "Rufen, tauschen, Partner finden: Das kannst du jetzt. Als Nächstes geht es um Pagat, Trull und Kontra.",
+      "en": "Calling, swapping, finding your partner: you can do it now. Next come Pagat, Trull and Kontra."
+     }
+    }
+   ]
+  },
+  {
+   "id": "praemien",
+   "name": {
+    "de": "Prämien und Ansagen",
+    "en": "Bonuses and announcements"
+   },
+   "summary": {
+    "de": "Der kleine Pagat im letzten Stich, die Trull, und was Kontra bedeutet.",
+    "en": "The little Pagat in the last trick, the Trull, and what Kontra means."
+   },
+   "minutes": 5,
+   "players": 4,
+   "dealer": 1,
+   "hands": [
+    [
+     "T0",
+     "T21",
+     "T18",
+     "T17",
+     "T15",
+     "T13",
+     "T10",
+     "T6",
+     "T1",
+     "HK",
+     "S8",
+     "C9"
+    ],
+    [
+     "T16",
+     "T8",
+     "T4",
+     "T2",
+     "CN",
+     "C8",
+     "HJ",
+     "H4",
+     "DK",
+     "SJ",
+     "ST",
+     "S7"
+    ],
+    [
+     "T19",
+     "T12",
+     "T7",
+     "T3",
+     "CJ",
+     "SK",
+     "SQ",
+     "HN",
+     "H2",
+     "DQ",
+     "DA",
+     "D4"
+    ],
+    [
+     "T20",
+     "T14",
+     "T9",
+     "T5",
+     "CK",
+     "CT",
+     "HQ",
+     "HA",
+     "DJ",
+     "D3",
+     "SN",
+     "S9"
+    ]
+   ],
+   "rest": [
+    "T11",
+    "DN",
+    "H3",
+    "CQ",
+    "C7",
+    "D2"
+   ],
+   "steps": [
+    {
+     "say": {
+      "de": "Neun Tarock! Dazu die ganze Trull: Sküs, Mond und Pagat. Mit so einem Blatt gibt es mehr zu holen als nur das Spiel.",
+      "en": "Nine tarocks! And the whole Trull: Sküs, Mond and Pagat. A hand like this can earn more than just the contract."
+     },
+     "mark": [
+      "T0",
+      "T21",
+      "T1"
+     ]
+    },
+    {
+     "say": {
+      "de": "Der Pagat ist das kleinste Tarock, Nummer 1. Gewinnt er den allerletzten Stich, gibt es dafür eine Prämie: Pagat ultimo.",
+      "en": "The Pagat is the smallest tarock, number 1. If it wins the very last trick, there is a bonus: Pagat ultimo."
+     },
+     "mark": [
+      "T1"
+     ]
+    },
+    {
+     "do": "vorhand",
+     "say": {
+      "de": "Du bist Vorhand. Warte ab, dann darfst du aussuchen.",
+      "en": "You are forehand. Wait, then you may choose."
+     },
+     "no": {
+      "any": {
+       "de": "Es geht hier mit dem Rufer. Warte erst einmal ab.",
+       "en": "This lesson uses the Rufer. Wait for now."
+      }
+     }
+    },
+    {
+     "then": [
+      "weiter",
+      "weiter",
+      "weiter"
+     ]
+    },
+    {
+     "do": "spiel:rufer",
+     "say": {
+      "de": "Du könntest auch den Pagatrufer nehmen, da ist der Pagat gleich mit angesagt. Hier machen wir es Schritt für Schritt: Nimm den Rufer.",
+      "en": "You could also take the Pagatrufer, which announces the Pagat at once. Here we go step by step: take the Rufer."
+     },
+     "no": {
+      "any": {
+       "de": "Für diese Übung nimm den Rufer.",
+       "en": "For this exercise take the Rufer."
+      }
+     }
+    },
+    {
+     "do": "ruf:SK.0",
+     "say": {
+      "de": "In Pik hast du nur die 8. Ruf den Pik-König.",
+      "en": "In spades you only hold the 8. Call the king of spades."
+     },
+     "no": {
+      "any": {
+       "de": "Auch möglich. Ruf für diese Übung den Pik-König.",
+       "en": "That is possible too. For this exercise call the king of spades."
+      }
+     }
+    },
+    {
+     "do": "haelfte:0",
+     "say": {
+      "de": "Links liegt noch ein Tarock. Je mehr du hast, desto länger hält der Pagat durch. Nimm links!",
+      "en": "There is another tarock on the left. The more you have, the longer the Pagat survives. Take the left half!"
+     },
+     "no": {
+      "any": {
+       "de": "Eine Dame ist schön, aber für den Pagat brauchst du Tarock. Nimm links.",
+       "en": "A queen is nice, but for the Pagat you need tarocks. Take the left half."
+      }
+     }
+    },
+    {
+     "all": [
+      "leg:DN.0",
+      "leg:H3.0",
+      "leg:C9.0"
+     ],
+     "say": {
+      "de": "Leg Karo-Reiter, Herz 3 und Kreuz 9 ab. Dann fehlen dir Karo und Kreuz ganz. Die Pik 8 behältst du, um deinen Partner zu finden.",
+      "en": "Put away the knight of diamonds, the 3 of hearts and the 9 of clubs. Then you have no diamonds or clubs. Keep the 8 of spades to find your partner."
+     },
+     "no": {
+      "leg:S8.0": {
+       "de": "Mit der 8 suchst du später deinen Partner. Behalte sie.",
+       "en": "You will use the 8 to find your partner. Keep it."
+      }
+     }
+    },
+    {
+     "do": "ablegen",
+     "say": {
+      "de": "Zehn Tarock, das ist gewaltig. Bestätige.",
+      "en": "Ten tarocks, that is huge. Confirm."
+     },
+     "no": {
+      "any": {
+       "de": "Die Auswahl passt. Bestätige mit „Ablegen“.",
+       "en": "The selection is fine. Confirm with “Put away”."
+      }
+     }
+    },
+    {
+     "do": "mehr",
+     "say": {
+      "de": "Prämien zählen auch ohne Ansage. Wer sie vorher ansagt, bekommt das Doppelte, zahlt aber auch doppelt, wenn es schiefgeht. Öffne die Ansagen!",
+      "en": "Bonuses also count unannounced. If you announce them you get double, but you pay double if it fails. Open the announcements!"
+     },
+     "no": {
+      "any": {
+       "de": "Mit diesem Blatt solltest du etwas ansagen.",
+       "en": "With this hand you should announce something."
+      }
+     }
+    },
+    {
+     "do": "ansage:pagat",
+     "say": {
+      "de": "Nur wer den Pagat hat, darf ihn ansagen. Mit zehn Tarock ist das eine gute Wette. Sag den Pagat an!",
+      "en": "Only the holder may announce the Pagat. With ten tarocks this is a good bet. Announce the Pagat!"
+     },
+     "no": {
+      "any": {
+       "de": "Fang mit dem Pagat an.",
+       "en": "Start with the Pagat."
+      }
+     }
+    },
+    {
+     "do": "mehr",
+     "say": {
+      "de": "Du darfst noch mehr ansagen. Öffne die Liste noch einmal.",
+      "en": "You may announce more. Open the list again."
+     },
+     "no": {
+      "any": {
+       "de": "Eine Ansage fehlt noch.",
+       "en": "One announcement is still missing."
+      }
+     }
+    },
+    {
+     "do": "ansage:trull",
+     "say": {
+      "de": "Trull heißt: Deine Seite hat am Ende Sküs, Mond und Pagat in ihren Stichen. Du hast alle drei auf der Hand. Sag sie an!",
+      "en": "Trull means your side ends up with Sküs, Mond and Pagat in its tricks. You hold all three. Announce it!"
+     },
+     "no": {
+      "any": {
+       "de": "Die Trull ist hier das Sicherste.",
+       "en": "The Trull is the safest one here."
+      }
+     }
+    },
+    {
+     "do": "weiter",
+     "say": {
+      "de": "Mehr wäre übertrieben: Valat hieße alle Stiche. Du bist fertig.",
+      "en": "More would be too much: Valat would mean every trick. You are done."
+     },
+     "no": {
+      "any": {
+       "de": "Zwei Ansagen genügen. Drück „Fertig“.",
+       "en": "Two announcements are enough. Press “Done”."
+      }
+     }
+    },
+    {
+     "then": [
+      "kontra:pagat",
+      "weiter",
+      "weiter",
+      "weiter"
+     ],
+     "say": {
+      "de": "{s3} glaubt nicht an deinen Pagat und sagt Kontra. Der zählt jetzt vierfach statt doppelt. Und {s3} ist damit als Gegner bekannt.",
+      "en": "{s3} does not believe in your Pagat and says Kontra. It now counts four times instead of twice. And it shows that {s3} is an opponent."
+     },
+     "mark": [
+      "sitz3"
+     ]
+    },
+    {
+     "do": "weiter",
+     "say": {
+      "de": "Du dürftest mit „Re“ noch einmal verdoppeln. Lass es hier gut sein.",
+      "en": "You could double once more with “Re”. Let it be here."
+     },
+     "no": {
+      "any": {
+       "de": "Mutig! Aber für diese Übung reicht es.",
+       "en": "Brave! But for this exercise it is enough."
+      }
+     }
+    },
+    {
+     "ask": {
+      "de": "Zwölf Tarock sind bei den anderen. Was muss passieren, damit der Pagat den letzten Stich gewinnt?",
+      "en": "The others hold twelve tarocks. What must happen for the Pagat to win the last trick?"
+     },
+     "answers": [
+      {
+       "text": {
+        "de": "Ich spiele ihn gleich aus",
+        "en": "I lead it right away"
+       },
+       "say": {
+        "de": "Dann fängt ihn sofort ein höheres Tarock.",
+        "en": "Then a higher tarock captures it at once."
+       }
+      },
+      {
+       "text": {
+        "de": "Alle Tarock der anderen müssen weg",
+        "en": "All their tarocks must be gone"
+       },
+       "right": true,
+       "say": {
+        "de": "Genau. Also zieh Tarock, bis keiner mehr eins hat.",
+        "en": "Exactly. So draw tarocks until nobody has any left."
+       }
+      }
+     ],
+     "mark": [
+      "T1"
+     ]
+    },
+    {
+     "do": "karte:T0.0",
+     "say": {
+      "de": "Fang mit dem Sküs an, dagegen kommt niemand an.",
+      "en": "Start with the Sküs, nobody can beat it."
+     },
+     "no": {
+      "any": {
+       "de": "Von oben ist es am sichersten: erst der Sküs.",
+       "en": "From the top is safest: the Sküs first."
+      }
+     }
+    },
+    {
+     "then": [
+      "karte:T5.0",
+      "karte:T3.0",
+      "karte:T2.0"
+     ]
+    },
+    {
+     "do": "karte:T21.0",
+     "say": {
+      "de": "Drei Tarock weniger. Jetzt der Mond, er ist nun das höchste.",
+      "en": "Three tarocks fewer. Now the Mond, it is the highest left."
+     },
+     "no": {
+      "any": {
+       "de": "Der Mond gewinnt jetzt sicher. Nimm ihn.",
+       "en": "The Mond is sure to win now. Use it."
+      }
+     }
+    },
+    {
+     "then": [
+      "karte:T9.0",
+      "karte:T7.0",
+      "karte:T4.0"
+     ]
+    },
+    {
+     "do": "karte:T18.0",
+     "say": {
+      "de": "Noch sechs sind draußen. Spiel die 18: Vielleicht kostet sie {s3} ein hohes Tarock.",
+      "en": "Six are still out. Lead the 18: perhaps it costs {s3} a high tarock."
+     },
+     "no": {
+      "any": {
+       "de": "Zieh weiter Tarock, mit deinem höchsten.",
+       "en": "Keep drawing tarocks, with your highest one."
+      }
+     }
+    },
+    {
+     "then": [
+      "karte:T20.0",
+      "karte:T12.0",
+      "karte:T8.0"
+     ]
+    },
+    {
+     "then": [
+      "karte:CK.0",
+      "karte:CJ.0",
+      "karte:C8.0"
+     ],
+     "say": {
+      "de": "Die 20 gewinnt, der Stich kostet dich fast nichts. Nun spielt {s3} den Kreuz-König aus.",
+      "en": "The 20 wins, but the trick costs you almost nothing. Now {s3} leads the king of clubs."
+     },
+     "mark": [
+      "CK"
+     ]
+    },
+    {
+     "do": "karte:T6.0",
+     "say": {
+      "de": "Kreuz hast du abgelegt, und du bist als Letzter dran. Die 6 genügt, um den König zu fangen.",
+      "en": "You put your clubs away, and you play last. The 6 is enough to capture the king."
+     },
+     "no": {
+      "any": {
+       "de": "Das wäre Verschwendung. Die 6 reicht.",
+       "en": "That would be a waste. The 6 will do."
+      }
+     }
+    },
+    {
+     "say": {
+      "de": "Der Pagat ließ sich nicht spielen: Was angesagt ist, bleibt bis zu seinem Stich auf der Hand, solange es geht.",
+      "en": "The Pagat could not be played: whatever is announced stays in your hand until its trick, for as long as possible."
+     },
+     "mark": [
+      "T1"
+     ]
+    },
+    {
+     "do": "karte:S8.0",
+     "say": {
+      "de": "Drei Tarock sind noch draußen. Such jetzt deinen Partner: Spiel die Pik 8.",
+      "en": "Three tarocks are still out. Look for your partner now: lead the 8 of spades."
+     },
+     "no": {
+      "any": {
+       "de": "Hol dir erst Hilfe: Spiel die Pik 8 und finde deinen Partner.",
+       "en": "Get some help first: lead the 8 of spades and find your partner."
+      }
+     }
+    },
+    {
+     "then": [
+      "karte:S9.0",
+      "karte:SK.0",
+      "karte:S7.0"
+     ]
+    },
+    {
+     "then": [
+      "karte:T19.0",
+      "karte:T16.0"
+     ],
+     "say": {
+      "de": "{s2} ist dein Partner und zieht gleich Tarock mit der 19.",
+      "en": "{s2} is your partner and draws tarocks with the 19 right away."
+     },
+     "mark": [
+      "T19",
+      "sitz2"
+     ]
+    },
+    {
+     "do": "karte:T10.0",
+     "say": {
+      "de": "Der Stich gehört euch. Gib dein kleinstes freies Tarock.",
+      "en": "The trick is yours. Give your smallest free tarock."
+     },
+     "no": {
+      "karte:T17.0": {
+       "de": "Damit kämst du nicht über die 19. Heb die 17 auf.",
+       "en": "That does not beat the 19. Save the 17."
+      },
+      "any": {
+       "de": "Die 10 ist kleiner. Die hohen brauchst du noch.",
+       "en": "The 10 is smaller. You still need the high ones."
+      }
+     }
+    },
+    {
+     "then": [
+      "karte:T14.0"
+     ]
+    },
+    {
+     "say": {
+      "de": "Zähl mit: Die letzten drei Tarock der anderen sind gefallen. Jetzt hast nur noch du welche. Der Pagat ist so gut wie zu Hause.",
+      "en": "Keep count: the last three tarocks of the others are gone. Only you have any now. The Pagat is as good as home."
+     },
+     "mark": [
+      "T1"
+     ]
+    },
+    {
+     "free": {
+      "de": "Spiel zu Ende. Deine Tarock gewinnen alles, und der Pagat kommt ganz zuletzt.",
+      "en": "Play it out. Your tarocks win everything, and the Pagat comes at the very end."
+     }
+    },
+    {
+     "end": {
+      "de": "Pagat und Trull, beides angesagt! Uhu und Kakadu gehen genauso: Tarock 2 im vorletzten und Tarock 3 im drittletzten Stich.",
+      "en": "Pagat and Trull, both announced! Uhu and Kakadu work the same way: tarock 2 in the second-last and tarock 3 in the third-last trick."
+     }
+    }
+   ]
+  },
+  {
+   "id": "trischaken",
+   "name": {
+    "de": "Trischaken und Solospiele",
+    "en": "Trischaken and solo contracts"
+   },
+   "summary": {
+    "de": "Was tun mit einem schwachen Blatt? Und wann spielt man allein gegen drei?",
+    "en": "What to do with a weak hand? And when do you play alone against three?"
+   },
+   "minutes": 5,
+   "players": 4,
+   "dealer": 1,
+   "hands": [
+    [
+     "T9",
+     "T4",
+     "T2",
+     "HQ",
+     "H3",
+     "DJ",
+     "D4",
+     "SN",
+     "S8",
+     "CQ",
+     "CT",
+     "C7"
+    ],
+    [
+     "CJ",
+     "H4",
+     "HA",
+     "T0",
+     "T10",
+     "T11",
+     "T13",
+     "T16",
+     "T18",
+     "D3",
+     "DN",
+     "S9"
+    ],
+    [
+     "C9",
+     "CK",
+     "HK",
+     "H2",
+     "T8",
+     "T14",
+     "T15",
+     "T19",
+     "T21",
+     "DK",
+     "SJ",
+     "S7"
+    ],
+    [
+     "C8",
+     "CN",
+     "HJ",
+     "HN",
+     "T6",
+     "T12",
+     "T17",
+     "T20",
+     "DQ",
+     "DA",
+     "SK",
+     "ST"
+    ]
+   ],
+   "rest": [
+    "T5",
+    "SQ",
+    "D2",
+    "T3",
+    "T7",
+    "T1"
+   ],
+   "steps": [
+    {
+     "say": {
+      "de": "Nur drei kleine Tarock und kein König. Für einen Rufer ist das zu wenig.",
+      "en": "Only three small tarocks and no king. That is not enough for a Rufer."
+     },
+     "mark": [
+      "T9",
+      "T4",
+      "T2"
+     ]
+    },
+    {
+     "do": "vorhand",
+     "say": {
+      "de": "Du bist wieder Vorhand. Warte ab, vielleicht will ja ein anderer spielen.",
+      "en": "You are forehand again. Wait, perhaps someone else wants to play."
+     },
+     "no": {
+      "any": {
+       "de": "Dafür ist das Blatt nicht gut genug. Warte ab.",
+       "en": "The hand is not good enough for that. Wait."
+      }
+     }
+    },
+    {
+     "then": [
+      "weiter",
+      "weiter",
+      "weiter"
+     ]
+    },
+    {
+     "do": "spiel:trischaken",
+     "say": {
+      "de": "Trischaken dreht alles um: Jeder spielt für sich, und wer am meisten Punkte bekommt, zahlt. Genau richtig für dein Blatt!",
+      "en": "Trischaken turns things around: all play for themselves, and whoever gets the most points pays. Just right for your hand!"
+     },
+     "no": {
+      "spiel:rufer": {
+       "de": "Mit drei Tarock verlierst du den Rufer meistens. Nimm Trischaken.",
+       "en": "With three tarocks you usually lose a Rufer. Take Trischaken."
+      },
+      "any": {
+       "de": "Allein gegen drei wird es noch schwerer. Nimm Trischaken.",
+       "en": "Alone against three it gets even harder. Take Trischaken."
+      }
+     }
+    },
+    {
+     "say": {
+      "de": "Verlierst ausgerechnet du, zahlst du doppelt, denn du hast das Spiel ausgesucht. Also: möglichst keine Stiche, und wenn, dann leere.",
+      "en": "If you of all people lose, you pay double, as you picked the contract. So: win no tricks if you can, or only empty ones."
+     }
+    },
+    {
+     "do": "karte:C7.0",
+     "say": {
+      "de": "Spiel klein aus. Die Kreuz 7 ist die niedrigste Karte ihrer Farbe.",
+      "en": "Lead low. The 7 of clubs is the lowest card of its suit."
+     },
+     "no": {
+      "any": {
+       "de": "Noch sicherer ist die Kreuz 7. Die kann jeder überbieten, der Kreuz hat.",
+       "en": "The 7 of clubs is even safer. Anyone with a club can beat it."
+      }
+     }
+    },
+    {
+     "then": [
+      "karte:C8.0",
+      "karte:C9.0",
+      "karte:CJ.0"
+     ]
+    },
+    {
+     "ask": {
+      "de": "Warum haben alle immer höher gespielt, obwohl keiner den Stich will?",
+      "en": "Why did everyone keep playing higher, although nobody wants the trick?"
+     },
+     "answers": [
+      {
+       "text": {
+        "de": "Aus Versehen",
+        "en": "By mistake"
+       },
+       "say": {
+        "de": "Nein, sie mussten!",
+        "en": "No, they had to!"
+       }
+      },
+      {
+       "text": {
+        "de": "Es gilt Stichzwang",
+        "en": "They had to beat the trick"
+       },
+       "right": true,
+       "say": {
+        "de": "Genau: Bei Spielen mit wenig Stichen musst du höher spielen, wenn du kannst.",
+        "en": "Exactly: in contracts with few tricks you must play higher if you can."
+       }
+      }
+     ],
+     "mark": [
+      "stich"
+     ],
+     "hold": true
+    },
+    {
+     "then": [
+      "karte:H4.0"
+     ],
+     "say": {
+      "de": "{s1} bekommt den Stich und dazu eine Karte vom Talon. So geht es bei den ersten sechs Stichen. Jetzt kommt Herz 4.",
+      "en": "{s1} gets the trick plus one card from the talon. That happens in the first six tricks. Now comes the 4 of hearts."
+     }
+    },
+    {
+     "do": "karte:H3.0",
+     "say": {
+      "de": "Herz 4 ist die kleinste, du musst also höher. Bei Rot steht die 3 über der 4. Nimm sie, die Dame wäre teuer.",
+      "en": "The 4 of hearts is the lowest, so you must go higher. In red the 3 ranks above the 4. Use it, the queen would be costly."
+     },
+     "no": {
+      "karte:HQ.0": {
+       "de": "Die Dame zählt 4 Punkte und könnte den Stich gewinnen. Nimm die 3.",
+       "en": "The queen counts 4 points and might win the trick. Use the 3."
+      }
+     }
+    },
+    {
+     "then": [
+      "karte:HJ.0",
+      "karte:HK.0"
+     ]
+    },
+    {
+     "then": [
+      "karte:H2.0",
+      "karte:HA.0"
+     ],
+     "say": {
+      "de": "{s2} musste den König legen, und der Talon legt noch die Pik-Dame drauf. {s2} spielt gleich wieder Herz.",
+      "en": "{s2} had to play the king, and the talon adds the queen of spades. {s2} leads hearts again."
+     }
+    },
+    {
+     "do": "karte:HQ.0",
+     "say": {
+      "de": "Dumm gelaufen: Du hast nur noch die Dame, und sie gewinnt sogar. Manchmal hilft alles nichts.",
+      "en": "Bad luck: you only have the queen left, and it even wins. Sometimes nothing helps."
+     }
+    },
+    {
+     "then": [
+      "karte:HN.0"
+     ]
+    },
+    {
+     "say": {
+      "de": "Dieser Stich gehört dir, das sind mit dem Talon 6 und 2 Blatt. Noch kein Drama: {s2} hat schon mehr.",
+      "en": "This trick is yours, 6 and 2 cards with the talon. No drama yet: {s2} already has more."
+     }
+    },
+    {
+     "do": "karte:T2.0",
+     "say": {
+      "de": "Du spielst aus. Gib den Stich schnell wieder ab, mit deinem kleinsten Tarock.",
+      "en": "You lead. Give the lead away quickly, with your smallest tarock."
+     },
+     "no": {
+      "any": {
+       "de": "Sicherer ist Tarock 2. Darüber kommt jeder, der noch Tarock hat.",
+       "en": "Tarock 2 is safer. Anyone with a tarock can beat it."
+      }
+     }
+    },
+    {
+     "then": [
+      "karte:T6.0",
+      "karte:T8.0",
+      "karte:T10.0"
+     ]
+    },
+    {
+     "then": [
+      "karte:D3.0"
+     ],
+     "say": {
+      "de": "{s1} spielt Karo 3 aus.",
+      "en": "{s1} leads the 3 of diamonds."
+     },
+     "mark": [
+      "D3"
+     ]
+    },
+    {
+     "do": "karte:DJ.0",
+     "say": {
+      "de": "Die 4 ist kleiner als die 3 und damit verboten, solange du höher kannst. Der Bube muss her. Zum Glück kommen noch zwei.",
+      "en": "The 4 is lower than the 3, so it is not allowed while you can go higher. It has to be the jack. Luckily two more play after you."
+     }
+    },
+    {
+     "then": [
+      "karte:DQ.0",
+      "karte:DK.0"
+     ]
+    },
+    {
+     "say": {
+      "de": "Bube, Dame und König für {s2}. Mit dem Talon sind das fast 10 Punkte. Und du bist eine gefährliche Karte los.",
+      "en": "Jack, queen and king for {s2}. With the talon that is almost 10 points. And you are rid of a dangerous card."
+     },
+     "mark": [
+      "stich"
+     ],
+     "hold": true
+    },
+    {
+     "ask": {
+      "de": "Noch strenger ist der Bettler: allein gegen drei und kein einziger Stich. Beim Piccolo ist es genau einer. Welches Blatt passt zum Bettler?",
+      "en": "The Bettler is stricter: alone against three without a single trick. In a Piccolo it is exactly one. Which hand suits a Bettler?"
+     },
+     "answers": [
+      {
+       "text": {
+        "de": "Viele hohe Tarock",
+        "en": "Many high tarocks"
+       },
+       "say": {
+        "de": "Die gewinnen Stiche, ob du willst oder nicht.",
+        "en": "They win tricks whether you like it or not."
+       }
+      },
+      {
+       "text": {
+        "de": "Wenige kleine Tarock, kleine Farben",
+        "en": "Few small tarocks, low suits"
+       },
+       "right": true,
+       "say": {
+        "de": "Genau. Und in jeder Farbe etwas ganz Kleines.",
+        "en": "Exactly. And something very small in every suit."
+       }
+      }
+     ]
+    },
+    {
+     "ask": {
+      "de": "Und mit einem sehr starken Blatt? Beim Dreier spielst du allein und nimmst eine Hälfte vom Talon, beim Solodreier ohne. Was zählt mehr?",
+      "en": "And with a very strong hand? In a Dreier you play alone with one half of the talon, in a Solodreier without it. Which counts more?"
+     },
+     "answers": [
+      {
+       "text": {
+        "de": "Der Solodreier",
+        "en": "The Solodreier"
+       },
+       "right": true,
+       "say": {
+        "de": "Ja, 6 statt 3 Punkte, und das von jedem der drei Gegner.",
+        "en": "Yes, 6 points instead of 3, and from each of the three opponents."
+       }
+      },
+      {
+       "text": {
+        "de": "Der Dreier",
+        "en": "The Dreier"
+       },
+       "say": {
+        "de": "Der Talon hilft dir. Deshalb zählt der Dreier weniger.",
+        "en": "The talon helps you. That is why the Dreier counts less."
+       }
+      }
+     ]
+    },
+    {
+     "say": {
+      "de": "Faustregel: ab fünf Tarock ein Rufer, ab etwa acht ein Dreier. Mit wenig Tarock und kleinen Karten Trischaken, Piccolo oder Bettler.",
+      "en": "Rule of thumb: a Rufer from five tarocks, a Dreier from about eight. With few tarocks and low cards Trischaken, Piccolo or Bettler."
+     }
+    },
+    {
+     "free": {
+      "de": "Spiel das Trischaken zu Ende. Wirf hohe Karten in Stiche, die ein anderer bekommt.",
+      "en": "Finish the Trischaken. Throw high cards into tricks that someone else wins."
+     }
+    },
+    {
+     "end": {
+      "de": "Damit kennst du alle wichtigen Spiele. An den Tisch, die Vorhand wartet!",
+      "en": "Now you know all the important contracts. To the table, forehand is waiting!"
+     }
+    }
+   ]
+  }
+ ]
+}

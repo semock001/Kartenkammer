@@ -1,0 +1,276 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "oh-hell",
+  "version": "1.0.0",
+  "name": { "de": "Oh Hell", "en": "Oh Hell" },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "lessons": "lektionen.json",
+  "players": { "min": 3, "max": 7, "usual": 4 },
+  "deck": {
+    "suits": ["C", "S", "H", "D"],
+    "ranks": ["2", "3", "4", "5", "6", "7", "8", "9", "T", "J", "Q", "K", "A"],
+    "copies": 1,
+    "jokers": 0
+  },
+  "difficulty": 2,
+  "minutes": 30,
+  "category": "stich",
+  "summary": { "de": "Sag genau, wie viele Stiche du machst. Einer zu viel ist auch daneben.", "en": "Say exactly how many tricks you will take. One too many is wrong as well." },
+  "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
+  "rounds": { "default": 99 },
+  "unit": { "de": "Punkte", "en": "points" },
+  "foul": {
+    "text": { "de": "Wer eine falsche Karte spielt, beendet die Runde und hat danebengelegen. Bei allen anderen gilt die Ansage als getroffen.", "en": "Playing a wrong card ends the round and makes your bid wrong. Everyone else’s bid counts as right." }
+  },
+  "feats": [
+    {
+      "id": "dreimal",
+      "name": { "de": "Hellseher", "en": "Clairvoyant" },
+      "text": { "de": "Triff deine Ansage dreimal nacheinander.", "en": "Get your bid right three times in a row." }
+    },
+    {
+      "id": "fuenf",
+      "name": { "de": "Große Worte", "en": "Big words" },
+      "text": { "de": "Sag fünf oder mehr Stiche an und hol genau so viele.", "en": "Bid five tricks or more and take exactly that many." }
+    },
+    {
+      "id": "makellos",
+      "name": { "de": "Makellos", "en": "Flawless" },
+      "text": { "de": "Triff in einer Partie mit mindestens sieben Runden jede Ansage.", "en": "Get every single bid right in a game of at least seven rounds." }
+    }
+  ],
+  "options": [
+    {
+      "id": "verlauf",
+      "type": "choice",
+      "main": true,
+      "default": "hochrunter",
+      "label": { "de": "Karten je Runde", "en": "Cards per round" },
+      "help": { "de": "Rauf und runter: erst eine Karte, dann jede Runde eine mehr und wieder zurück bis zu einer.", "en": "Up and down: one card first, then one more in every round, and back down to one." },
+      "choices": [
+        { "value": "hochrunter", "label": { "de": "rauf und runter", "en": "up and down" } },
+        { "value": "runterhoch", "label": { "de": "runter und rauf", "en": "down and up" } },
+        { "value": "hoch", "label": { "de": "nur rauf", "en": "up only" } },
+        { "value": "runter", "label": { "de": "nur runter", "en": "down only" } },
+        { "value": "gleich", "label": { "de": "immer gleich viele", "en": "always the same" } }
+      ]
+    },
+    {
+      "id": "meist",
+      "type": "choice",
+      "default": 7,
+      "label": { "de": "Höchstens so viele Karten", "en": "Most cards in a round" },
+      "help": { "de": "Bis zu sieben Karten dauert eine Partie eine halbe Stunde. Sind zu viele Leute am Tisch, sind es von selbst weniger.", "en": "With up to seven cards a game takes half an hour. If there are too many players, the number drops by itself." },
+      "group": { "de": "Partie", "en": "The game" },
+      "choices": [
+        { "value": 5, "label": { "de": "5", "en": "5" } },
+        { "value": 7, "label": { "de": "7", "en": "7" } },
+        { "value": 10, "label": { "de": "10", "en": "10" } },
+        { "value": 0, "label": { "de": "so viele wie möglich", "en": "as many as possible" } }
+      ]
+    },
+    {
+      "id": "wende",
+      "type": "choice",
+      "default": "einmal",
+      "label": { "de": "Runde am Wendepunkt", "en": "Turning point" },
+      "help": { "de": "Wie oft die Runde gespielt wird, nach der es wieder zurückgeht.", "en": "How often the round is played after which the numbers turn back." },
+      "group": { "de": "Partie", "en": "The game" },
+      "needs": { "verlauf": ["hochrunter", "runterhoch"] },
+      "choices": [
+        { "value": "einmal", "label": { "de": "einmal", "en": "once" } },
+        { "value": "zweimal", "label": { "de": "zweimal", "en": "twice" } },
+        { "value": "jeder", "label": { "de": "jeder gibt einmal", "en": "everyone deals once" } }
+      ]
+    },
+    {
+      "id": "sonder",
+      "type": "toggle",
+      "default": false,
+      "label": { "de": "Zwei Extrarunden am Schluss", "en": "Two extra rounds at the end" },
+      "help": { "de": "Mit den meisten Karten: erst eine Runde ohne Trumpf, dann eine, in der alle ansagen, bevor sie ihre Karten sehen.", "en": "With the most cards: first a round without trumps, then one in which everyone bids before seeing their cards." },
+      "group": { "de": "Partie", "en": "The game" }
+    },
+    {
+      "id": "blatt",
+      "type": "choice",
+      "default": 52,
+      "label": { "de": "Karten im Spiel", "en": "The pack" },
+      "help": { "de": "Mit 32 Karten, also ab der Sieben, sitzen die Trümpfe dichter. In Deutschland wird oft so gespielt.", "en": "With 32 cards, seven and up, trumps are closer together. This is common in Germany." },
+      "group": { "de": "Partie", "en": "The game" },
+      "choices": [
+        { "value": 52, "label": { "de": "52 Karten", "en": "52 cards" } },
+        { "value": 32, "label": { "de": "32 Karten", "en": "32 cards" } }
+      ]
+    },
+    {
+      "id": "trumpf",
+      "type": "choice",
+      "default": "aufdecken",
+      "label": { "de": "Trumpf bestimmen", "en": "Choosing trumps" },
+      "help": { "de": "Üblich: Nach dem Geben wird eine Karte aufgedeckt, ihre Farbe ist Trumpf. Sind alle Karten verteilt, gibt es keinen.", "en": "Usually a card is turned up after the deal and its suit is trumps. If every card has been dealt, there are none." },
+      "group": { "de": "Trumpf", "en": "Trumps" },
+      "choices": [
+        { "value": "aufdecken", "label": { "de": "Karte aufdecken", "en": "turn up a card" } },
+        {
+          "value": "reihum",
+          "label": { "de": "Kreuz, Karo, Herz, Pik reihum", "en": "clubs, diamonds, hearts, spades in turn" }
+        },
+        { "value": "reihumohne", "label": { "de": "reihum, dann ohne Trumpf", "en": "in turn, then none" } },
+        { "value": "ansage", "label": { "de": "höchste Ansage wählt", "en": "highest bidder chooses" } },
+        { "value": "ohne", "label": { "de": "nie Trumpf", "en": "never any trumps" } }
+      ]
+    },
+    {
+      "id": "ohnerunde",
+      "type": "choice",
+      "default": "nie",
+      "label": { "de": "Runden ohne Trumpf", "en": "Rounds without trumps" },
+      "help": { "de": "In diesen Runden gibt es keinen Trumpf, egal was sonst gilt.", "en": "These rounds have no trumps, whatever else applies." },
+      "group": { "de": "Trumpf", "en": "Trumps" },
+      "needs": { "trumpf": ["aufdecken", "reihum", "reihumohne", "ansage"] },
+      "choices": [
+        { "value": "nie", "label": { "de": "keine", "en": "none" } },
+        { "value": "eins", "label": { "de": "mit einer Karte", "en": "with one card" } },
+        { "value": "gross", "label": { "de": "mit den meisten Karten", "en": "with the most cards" } }
+      ]
+    },
+    {
+      "id": "gesperrt",
+      "type": "toggle",
+      "default": false,
+      "label": { "de": "Trumpf erst nach dem Stechen", "en": "Trumps must be broken" },
+      "help": { "de": "Mit Trumpf darf erst jemand ausspielen, wenn schon damit gestochen wurde oder er nichts anderes hat.", "en": "Nobody may lead a trump until one has been used to trump, unless they have nothing else." },
+      "group": { "de": "Trumpf", "en": "Trumps" }
+    },
+    {
+      "id": "zwang",
+      "type": "choice",
+      "default": "frei",
+      "label": { "de": "Wer nicht bedienen kann", "en": "If you cannot follow suit" },
+      "help": { "de": "Üblich darfst du dann legen, was du willst. Strenger: Du musst Trumpf legen, wenn du einen hast.", "en": "Usually you may then play anything. A stricter rule makes you play a trump if you have one." },
+      "group": { "de": "Trumpf", "en": "Trumps" },
+      "choices": [
+        { "value": "frei", "label": { "de": "darf alles legen", "en": "may play anything" } },
+        { "value": "stechen", "label": { "de": "muss Trumpf legen", "en": "must trump" } },
+        { "value": "ueber", "label": { "de": "muss höher trumpfen", "en": "must trump higher" } }
+      ]
+    },
+    {
+      "id": "joker",
+      "type": "toggle",
+      "default": false,
+      "label": { "de": "Mit zwei Jokern", "en": "With two jokers" },
+      "help": { "de": "Sie sind die höchsten Trümpfe, der rote ist der größere. Wird einer aufgedeckt, sind nur die Joker Trumpf.", "en": "They are the highest trumps, the red one being the bigger. If one is turned up, only the jokers are trumps." },
+      "group": { "de": "Trumpf", "en": "Trumps" }
+    },
+    {
+      "id": "haken",
+      "type": "choice",
+      "default": "immer",
+      "label": { "de": "Die Summe geht nie auf", "en": "The bids never add up" },
+      "help": { "de": "Wer zuletzt ansagt, darf die Summe nicht genau auf die Zahl der Stiche bringen. So liegt immer jemand daneben.", "en": "The last bidder may not bring the total to the exact number of tricks. That way somebody is always wrong." },
+      "group": { "de": "Ansagen", "en": "Bidding" },
+      "needs": { "ansage": "reihum" },
+      "choices": [
+        { "value": "immer", "label": { "de": "immer", "en": "always" } },
+        { "value": "mehr", "label": { "de": "erst ab zwei Karten", "en": "from two cards up" } },
+        { "value": "nie", "label": { "de": "gilt nicht", "en": "not used" } }
+      ]
+    },
+    {
+      "id": "ansage",
+      "type": "choice",
+      "default": "reihum",
+      "label": { "de": "Reihenfolge beim Ansagen", "en": "Order of bidding" },
+      "help": { "de": "Alle zugleich heißt: Jeder wählt verdeckt, dann werden alle Zahlen auf einmal gezeigt.", "en": "All at once means that everyone chooses in secret and then all numbers are shown together." },
+      "group": { "de": "Ansagen", "en": "Bidding" },
+      "choices": [
+        { "value": "reihum", "label": { "de": "reihum", "en": "in turn" } },
+        { "value": "gleich", "label": { "de": "alle zugleich", "en": "all at once" } }
+      ]
+    },
+    {
+      "id": "einzeln",
+      "type": "choice",
+      "default": "offen",
+      "label": { "de": "Runden mit einer Karte", "en": "Rounds with one card" },
+      "help": { "de": "An der Stirn: Jeder sieht nur die Karten der anderen, nicht die eigene. Blind: Jeder sagt an, bevor er seine Karte ansieht.", "en": "On the forehead: everyone sees the others’ cards but not their own. Blind: everyone bids before looking at their card." },
+      "group": { "de": "Ansagen", "en": "Bidding" },
+      "choices": [
+        { "value": "offen", "label": { "de": "ganz normal", "en": "as usual" } },
+        { "value": "stirn", "label": { "de": "Karte an die Stirn", "en": "on the forehead" } },
+        { "value": "blind", "label": { "de": "blind ansagen", "en": "bid blind" } }
+      ]
+    },
+    {
+      "id": "erster",
+      "type": "choice",
+      "default": "links",
+      "label": { "de": "Wer spielt zuerst aus?", "en": "Who leads first?" },
+      "help": { "de": "Danach spielt wie immer aus, wer den Stich gewonnen hat.", "en": "After that, as always, whoever won the trick leads." },
+      "group": { "de": "Ansagen", "en": "Bidding" },
+      "choices": [
+        { "value": "links", "label": { "de": "links vom Geber", "en": "left of the dealer" } },
+        { "value": "hoch", "label": { "de": "die höchste Ansage", "en": "the highest bidder" } },
+        { "value": "geber", "label": { "de": "der Geber", "en": "the dealer" } }
+      ]
+    },
+    {
+      "id": "wertung",
+      "type": "choice",
+      "default": "zehn",
+      "label": { "de": "Genau getroffen bringt", "en": "An exact bid earns" },
+      "help": { "de": "So viel gibt es, wenn deine Ansage stimmt.", "en": "What you get when your bid is right." },
+      "group": { "de": "Abrechnung", "en": "Scoring" },
+      "choices": [
+        { "value": "zehn", "label": { "de": "10 und 1 je Stich", "en": "10 plus 1 per trick" } },
+        { "value": "zwanzig", "label": { "de": "20 und 10 je Stich", "en": "20 plus 10 per trick" } },
+        { "value": "quadrat", "label": { "de": "10 und Stiche mal Stiche", "en": "10 plus tricks squared" } },
+        { "value": "mal", "label": { "de": "10 je Stich, null auch 10", "en": "10 per trick, 10 for zero" } },
+        { "value": "fuenf", "label": { "de": "5 und 1 je Stich", "en": "5 plus 1 per trick" } }
+      ]
+    },
+    {
+      "id": "strafe",
+      "type": "choice",
+      "default": "nichts",
+      "label": { "de": "Daneben kostet", "en": "A wrong bid costs" },
+      "help": { "de": "Was passiert, wenn du zu viele oder zu wenige Stiche hast.", "en": "What happens when you take too many tricks or too few." },
+      "group": { "de": "Abrechnung", "en": "Scoring" },
+      "choices": [
+        { "value": "nichts", "label": { "de": "nichts", "en": "nothing" } },
+        { "value": "stiche", "label": { "de": "nichts, Stiche zählen je 1", "en": "nothing, tricks count 1 each" } },
+        { "value": "je1", "label": { "de": "1 je Stich daneben", "en": "1 per trick off" } },
+        { "value": "zehn", "label": { "de": "immer 10", "en": "always 10" } },
+        { "value": "je10", "label": { "de": "10 je Stich daneben", "en": "10 per trick off" } },
+        { "value": "gleich", "label": { "de": "so viel, wie es gebracht hätte", "en": "as much as it would have earned" } }
+      ]
+    },
+    {
+      "id": "null",
+      "type": "choice",
+      "default": "gleich",
+      "label": { "de": "Null angesagt und geschafft", "en": "Zero bid and made" },
+      "help": { "de": "In großen Runden ist null schwer, in kleinen leicht. Manche bewerten es darum anders.", "en": "Zero is hard in big rounds and easy in small ones, so some score it differently." },
+      "group": { "de": "Abrechnung", "en": "Scoring" },
+      "choices": [
+        { "value": "gleich", "label": { "de": "wie jede Ansage", "en": "like any bid" } },
+        { "value": "fuenf", "label": { "de": "nur 5 Punkte", "en": "only 5 points" } },
+        { "value": "karten", "label": { "de": "5 und 1 je Karte", "en": "5 plus 1 per card" } }
+      ]
+    },
+    {
+      "id": "voll",
+      "type": "toggle",
+      "default": false,
+      "label": { "de": "Alle Stiche bringen 10 extra", "en": "Every trick earns 10 extra" },
+      "help": { "de": "Wer alle Stiche ansagt und sie holt, bekommt zehn Punkte dazu. Das gilt ab zwei Karten.", "en": "Bid every trick and take them all, and you get ten extra points. This applies from two cards up." },
+      "group": { "de": "Abrechnung", "en": "Scoring" }
+    }
+  ]
+}

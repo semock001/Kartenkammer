@@ -52,7 +52,7 @@ test('Glücksfang: Die gefragte Karte sehen alle, und man fragt noch einmal', ()
 
 test('Hausregeln beim Fragen: nur eine Karte, eine bestimmte Karte, ohne Weiterfragen', () => {
   const one = exact(['H7 HQ', 'S7 C7 C8', 'SQ C9'], { frage: 'eine' }, 'CK DK'); ask(one, 0, 1, '7'); assert.deepEqual(one.state.hands[1], cs('C7 C8')); assert.equal(one.state.turn, 0);
-  const card = exact(['H7 HQ', 'S7 C7 C8', 'SQ C9'], { frage: 'karte', ...SLOW }, 'CK DK'); card.act(0, 'wen:1'); card.act(0, 'wert:7'); assert.deepEqual(ids(card, 0).filter((x) => x.startsWith('farbe')), ['farbe:C', 'farbe:S'], 'Karo-Sieben ist nicht im Spiel'); card.act(0, 'farbe:S'); settle(card); assert.deepEqual(card.state.hands[0], cs('H7 HQ S7')); assert.equal(card.state.turn, 0); ask(card, 0, 2, '7', 'weiter'); assert.equal(card.view(1).prompt.de, '{s2} hat Kreuz-7 nicht', 'nur eine Karte fehlt noch, dann entfällt die Farbe');
+  const card = exact(['H7 HQ', 'S7 C7 C8', 'SQ C9'], { frage: 'karte', ...SLOW }, 'CK DK'); card.act(0, 'wen:1'); card.act(0, 'wert:7'); assert.deepEqual(ids(card, 0), ['farbe:C', 'farbe:S', 'zurueck'], 'Karo-Sieben ist nicht im Spiel'); card.act(0, 'zurueck'); assert.equal(card.state.wert, null); card.act(0, 'wen:1'); card.act(0, 'wert:7'); card.act(0, 'farbe:S'); settle(card); assert.deepEqual(card.state.hands[0], cs('H7 HQ S7')); assert.equal(card.state.turn, 0); ask(card, 0, 2, '7', 'weiter'); assert.equal(card.view(1).prompt.de, '{s2} hat Kreuz-7 nicht', 'nur eine Karte fehlt noch, dann entfällt die Farbe');
   const stop = exact(['H7 HQ', 'S7 C7 C8', 'SQ C9'], { weiter: false }, 'CK DK'); ask(stop, 0, 1, '7'); assert.equal(stop.state.turn, 1);
 });
 
@@ -73,6 +73,10 @@ test('Siegel: Glücksfang, fünf Treffer hintereinander, die Hälfte aller Vierl
   const t = exact(['H7 D7 C7', 'C8 S8', 'D8 H8'], SLOW, 'S7'); ask(t, 0, 1, '7'); assert.equal(t.roundOver, false); ask(t, t.state.turn, t.state.turn === 1 ? 2 : 1, '8'); assert.equal(t.roundOver, true); assert.deepEqual(t.result.feats[0], ['angler']);
   const u = exact(['H7 D7 C7 H8 D8 C8 H9 D9 C9 HT DT CT', 'S7 S8 S9 ST SJ', 'HJ DJ CJ'], { blatt: 32 }); for (const r of ['7', '8', '9', 'T']) ask(u, 0, 1, r); assert.equal(u.state.spuer[0], false); ask(u, u.state.turn, u.state.turn === 1 ? 2 : 1, 'J'); assert.equal(u.roundOver, true); assert.deepEqual(u.result.feats[0], ['fang']);
   const v = exact(['H7 H8 H9 HT HJ HQ', 'S7 S8 S9 ST SJ', 'SQ'], { sammeln: 'paar' }); for (const r of ['7', '8', '9', 'T', 'J']) ask(v, 0, 1, r); assert.equal(v.state.wen, 2, 'nur noch eine Person hat Karten'); ask(v, 0, 2, 'Q'); assert.deepEqual(v.result.feats[0], ['spuernase']);
+});
+
+test('Notbremse: Offenes bekommt, wer die meisten Karten davon hat', () => {
+  const t = exact(['H7 D7 HQ', 'S7 C8 S8', 'SQ C9'], SLOW, 'CK DK'); t.state.fragen = 149; ask(t, 0, 1, 'Q'); assert.equal(t.roundOver, true); assert.deepEqual(t.result.points, [2, 1, 1], 'Siebenen und der geangelte König, Achten, Neunen. Die Damen sind strittig'); assert.match(t.result.notes[1].de, /Nach 150 Fragen/);
 });
 
 test('Was man gehört hat: Merkzettel, Tipp und Masken', () => {

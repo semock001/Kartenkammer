@@ -261,7 +261,7 @@ export default (kit) => {
         lowball: o.lowball, nurAnlegen: o.nurAnlegen, linie: o.linie, skunk: o.skunk, satz: o.satz, verlierer: o.verlierer, letzte: o.letzte, farbe: o.farbe, nob: o.nob, heels: o.heels, paarweise: o.reihenfolge === 'paare',
         einmal: n === 2 && o.karten === 5 && o.einmal, selbst: o.zaehlen !== 'tisch' && !o.lowball && !o.nurAnlegen, muggins: o.zaehlen === 'muggins', strafe: o.zuviel === 'strafe', auktion: o.auktion && !o.lowball && !o.nurAnlegen,
       };
-      const cards = kit.shuffle(kit.buildDeck(ctx.manifest.deck).filter((c) => !joker(c) || Number(c[1]) <= o.joker), ctx.rng); const hands = side.map(() => []); const first = (ctx.dealer + 1) % n;
+      const cards = kit.shuffle(kit.buildDeck({ ...ctx.manifest.deck, jokers: o.joker }), ctx.rng); const hands = side.map(() => []); const first = (ctx.dealer + 1) % n;
       for (let i = 0; i < n * plan.n; i++) hands[(first + i) % n].push(cards.pop());
       const extra = n === 3 ? [cards.pop()] : []; const from = ctx.carry?.stand; const totals = ctx.totals || zero(); const stand = Array.from({ length: count_ }, (_, i) => (from ? from[i] : Math.abs(totals[i])));
       const state = {

@@ -1,0 +1,878 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "dou-dizhu",
+  "version": "1.0.0",
+  "name": {
+    "de": "Dou Dizhu",
+    "en": "Dou Dizhu"
+  },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "lessons": "lektionen.json",
+  "players": {
+    "min": 3,
+    "max": 4,
+    "usual": 3
+  },
+  "deck": {
+    "suits": [
+      "C",
+      "S",
+      "H",
+      "D"
+    ],
+    "ranks": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "T",
+      "J",
+      "Q",
+      "K",
+      "A"
+    ],
+    "copies": 1,
+    "jokers": 2
+  },
+  "difficulty": 3,
+  "minutes": 15,
+  "category": "ablegen",
+  "summary": {
+    "de": "Zwei gegen den Gutsherrn, mit Bomben, Raketen und langen Folgen.",
+    "en": "Two against the landlord, with bombs, rockets and long straights."
+  },
+  "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+  },
+  "rounds": {
+    "default": 6,
+    "choices": [
+      3,
+      6,
+      9,
+      12
+    ]
+  },
+  "goal": "ziel",
+  "unit": {
+    "de": "Punkte",
+    "en": "points"
+  },
+  "foul": {
+    "text": {
+      "de": "Wer etwas legt, das nicht geht, verliert am Ende der Runde einen Punkt.",
+      "en": "Trying to play something that is not allowed costs one point at the end of the round."
+    },
+    "points": 1
+  },
+  "feats": [
+    {
+      "id": "gutsherr",
+      "name": {
+        "de": "Gutsherr",
+        "en": "Landlord"
+      },
+      "text": {
+        "de": "Gewinne eine Runde als Gutsherr.",
+        "en": "Win a round as the landlord."
+      }
+    },
+    {
+      "id": "rakete",
+      "name": {
+        "de": "Rakete",
+        "en": "Rocket"
+      },
+      "text": {
+        "de": "Leg beide Joker als Rakete und gewinne die Runde.",
+        "en": "Play both jokers as a rocket and win the round."
+      }
+    },
+    {
+      "id": "fruehling",
+      "name": {
+        "de": "Frühling",
+        "en": "Spring"
+      },
+      "text": {
+        "de": "Gewinne mit Frühling oder Gegenfrühling.",
+        "en": "Win with spring or anti-spring."
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "bieten",
+      "type": "choice",
+      "default": "punkte",
+      "group": {
+        "de": "Bieten",
+        "en": "Bidding"
+      },
+      "label": {
+        "de": "Wer wird Gutsherr?",
+        "en": "Who becomes the landlord?"
+      },
+      "help": {
+        "de": "1, 2 oder 3: Reihum darf jeder einmal höher bieten, das höchste Gebot ist der Grundwert. Rufen und Rauben: Einer ruft, die anderen dürfen ihm den Platz rauben, und jeder Raub verdoppelt. Offene Karte: Niemand bietet. Wer die offen gegebene Karte bekommt, ist Gutsherr.",
+        "en": "1, 2 or 3: everyone gets one chance to bid higher, and the highest bid is the base value. Call and rob: one player calls, the others may rob the role, and each robbery doubles. Face-up card: nobody bids. Whoever is dealt the face-up card is the landlord."
+      },
+      "choices": [
+        {
+          "value": "punkte",
+          "label": {
+            "de": "1, 2 oder 3",
+            "en": "1, 2 or 3"
+          }
+        },
+        {
+          "value": "rauben",
+          "label": {
+            "de": "Rufen und Rauben",
+            "en": "Call and rob"
+          }
+        },
+        {
+          "value": "karte",
+          "label": {
+            "de": "Die offene Karte entscheidet",
+            "en": "The face-up card decides"
+          }
+        }
+      ]
+    },
+    {
+      "id": "anfang",
+      "type": "choice",
+      "default": "karte",
+      "group": {
+        "de": "Bieten",
+        "en": "Bidding"
+      },
+      "label": {
+        "de": "Wer bietet zuerst?",
+        "en": "Who bids first?"
+      },
+      "help": {
+        "de": "Offene Karte: Eine Karte wird offen gegeben, und wer sie bekommt, fängt an. Herz-Drei: Wer sie hat, zeigt sie und fängt an.",
+        "en": "Face-up card: one card is dealt face up, and whoever gets it starts. Three of hearts: whoever holds it shows it and starts."
+      },
+      "needs": {
+        "bieten": [
+          "punkte",
+          "rauben"
+        ]
+      },
+      "choices": [
+        {
+          "value": "karte",
+          "label": {
+            "de": "Wer die offene Karte bekommt",
+            "en": "Whoever gets the face-up card"
+          }
+        },
+        {
+          "value": "herzdrei",
+          "label": {
+            "de": "Wer die Herz-Drei hat",
+            "en": "Whoever has the three of hearts"
+          }
+        },
+        {
+          "value": "gewinner",
+          "label": {
+            "de": "Wer zuletzt gewonnen hat",
+            "en": "The last winner"
+          }
+        },
+        {
+          "value": "reihum",
+          "label": {
+            "de": "Links vom Geber",
+            "en": "Left of the dealer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "niemand",
+      "type": "choice",
+      "default": "neu",
+      "group": {
+        "de": "Bieten",
+        "en": "Bidding"
+      },
+      "label": {
+        "de": "Alle passen",
+        "en": "Everyone passes"
+      },
+      "help": {
+        "de": "Entweder wird neu gegeben, oder der Erste muss für 1 Gutsherr werden.",
+        "en": "Either the cards are dealt again, or the first bidder has to be the landlord for 1."
+      },
+      "needs": {
+        "bieten": [
+          "punkte",
+          "rauben"
+        ]
+      },
+      "choices": [
+        {
+          "value": "neu",
+          "label": {
+            "de": "Neu geben",
+            "en": "Deal again"
+          }
+        },
+        {
+          "value": "muss",
+          "label": {
+            "de": "Der Erste muss",
+            "en": "The first one must"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pflicht",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Bieten",
+        "en": "Bidding"
+      },
+      "label": {
+        "de": "Pflicht mit starkem Blatt",
+        "en": "Strong hands must bid"
+      },
+      "help": {
+        "de": "Wer beide Joker oder alle Zweien hat, darf nicht passen, solange noch niemand geboten hat.",
+        "en": "With both jokers or all the twos you may not pass while nobody has bid yet."
+      },
+      "needs": {
+        "bieten": [
+          "punkte",
+          "rauben"
+        ]
+      }
+    },
+    {
+      "id": "bomben",
+      "type": "choice",
+      "default": "doppelt",
+      "group": {
+        "de": "Verdoppeln",
+        "en": "Doubling"
+      },
+      "label": {
+        "de": "Bomben und Rakete",
+        "en": "Bombs and rocket"
+      },
+      "help": {
+        "de": "Was eine gelegte Bombe mit dem Wert der Runde macht. Bomben, die auf der Hand bleiben, zählen nie.",
+        "en": "What a bomb does to the value of the round when it is played. Bombs left in hand never count."
+      },
+      "choices": [
+        {
+          "value": "doppelt",
+          "label": {
+            "de": "Verdoppeln",
+            "en": "Double"
+          }
+        },
+        {
+          "value": "rakete4",
+          "label": {
+            "de": "Verdoppeln, die Rakete vervierfacht",
+            "en": "Double, the rocket quadruples"
+          }
+        },
+        {
+          "value": "plus",
+          "label": {
+            "de": "Zählen den Wert einmal dazu",
+            "en": "Add the value once more"
+          }
+        },
+        {
+          "value": "aus",
+          "label": {
+            "de": "Kein Einfluss",
+            "en": "No effect"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gross",
+      "type": "choice",
+      "default": 6,
+      "group": {
+        "de": "Verdoppeln",
+        "en": "Doubling"
+      },
+      "label": {
+        "de": "Zu viert: Bomben zählen ab",
+        "en": "Four players: bombs count from"
+      },
+      "help": {
+        "de": "Mit zwei Kartenspielen gibt es viele Bomben. Kleinere schlagen zwar alles andere, verdoppeln aber nicht. Die Rakete zählt immer.",
+        "en": "With two decks there are many bombs. Smaller ones still beat everything else but do not double. The rocket always counts."
+      },
+      "needs": {
+        "bomben": [
+          "doppelt",
+          "rakete4",
+          "plus"
+        ]
+      },
+      "choices": [
+        {
+          "value": 4,
+          "label": {
+            "de": "4 Karten",
+            "en": "4 cards"
+          }
+        },
+        {
+          "value": 5,
+          "label": {
+            "de": "5 Karten",
+            "en": "5 cards"
+          }
+        },
+        {
+          "value": 6,
+          "label": {
+            "de": "6 Karten",
+            "en": "6 cards"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fruehling",
+      "type": "choice",
+      "default": "beide",
+      "group": {
+        "de": "Verdoppeln",
+        "en": "Doubling"
+      },
+      "label": {
+        "de": "Frühling",
+        "en": "Spring"
+      },
+      "help": {
+        "de": "Frühling: Kein Bauer konnte auch nur eine Karte legen. Gegenfrühling: Der Gutsherr legte nur ein einziges Mal. Beides verdoppelt.",
+        "en": "Spring: no farmer could play a single card. Anti-spring: the landlord played only once. Both double the value."
+      },
+      "choices": [
+        {
+          "value": "beide",
+          "label": {
+            "de": "Frühling und Gegenfrühling",
+            "en": "Spring and anti-spring"
+          }
+        },
+        {
+          "value": "fruehling",
+          "label": {
+            "de": "Nur Frühling",
+            "en": "Spring only"
+          }
+        },
+        {
+          "value": "aus",
+          "label": {
+            "de": "Zählt nicht extra",
+            "en": "No extra"
+          }
+        }
+      ]
+    },
+    {
+      "id": "doppeln",
+      "type": "choice",
+      "default": "aus",
+      "group": {
+        "de": "Verdoppeln",
+        "en": "Doubling"
+      },
+      "label": {
+        "de": "Ansage „Verdoppeln“",
+        "en": "Announcing “double”"
+      },
+      "help": {
+        "de": "Bevor es losgeht. Erst die Bauern: Jeder darf für sich verdoppeln, und wer das tut, dem darf der Gutsherr dagegenhalten. Jeder einmal: Der Gutsherr verdoppelt gegen alle, ein Bauer nur für sich.",
+        "en": "Before play begins. Farmers first: each may double for themselves, and the landlord may redouble those who did. Everyone once: the landlord doubles against everybody, a farmer only for themselves."
+      },
+      "choices": [
+        {
+          "value": "aus",
+          "label": {
+            "de": "Keine Ansage",
+            "en": "No announcement"
+          }
+        },
+        {
+          "value": "kontra",
+          "label": {
+            "de": "Erst die Bauern, dann der Gutsherr",
+            "en": "Farmers first, then the landlord"
+          }
+        },
+        {
+          "value": "alle",
+          "label": {
+            "de": "Jeder einmal",
+            "en": "Everyone once"
+          }
+        },
+        {
+          "value": "super",
+          "label": {
+            "de": "Jeder, auch vierfach",
+            "en": "Everyone, up to four times"
+          }
+        }
+      ]
+    },
+    {
+      "id": "offen",
+      "type": "choice",
+      "default": "aus",
+      "group": {
+        "de": "Verdoppeln",
+        "en": "Doubling"
+      },
+      "label": {
+        "de": "Offenes Blatt",
+        "en": "Open hand"
+      },
+      "help": {
+        "de": "Mit offenen Karten spielen und dafür mehr gewinnen. Der Gutsherr darf nach den Zusatzkarten auflegen, das verdoppelt. Vor dem Bieten darf es jeder, das verdreifacht.",
+        "en": "Play with your cards face up and win more for it. The landlord may do so after taking the extra cards, which doubles. Before the bidding anyone may, which triples."
+      },
+      "choices": [
+        {
+          "value": "aus",
+          "label": {
+            "de": "Gibt es nicht",
+            "en": "Not allowed"
+          }
+        },
+        {
+          "value": "gutsherr",
+          "label": {
+            "de": "Der Gutsherr darf",
+            "en": "The landlord may"
+          }
+        },
+        {
+          "value": "frueh",
+          "label": {
+            "de": "Alle dürfen, schon vor dem Bieten",
+            "en": "Anyone may, even before bidding"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zusatz",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Verdoppeln",
+        "en": "Doubling"
+      },
+      "label": {
+        "de": "Glückliche Zusatzkarten",
+        "en": "Lucky extra cards"
+      },
+      "help": {
+        "de": "Nur zu dritt: Ein Paar oder ein Joker unter den drei Karten verdoppelt. Eine Folge oder eine Farbe verdreifacht. Drei Gleiche, beide Joker oder eine Folge in einer Farbe vervierfachen.",
+        "en": "Three players only: a pair or a joker among the three cards doubles. A straight or one suit triples. Three of a kind, both jokers or a straight in one suit quadruple."
+      }
+    },
+    {
+      "id": "grenze",
+      "type": "choice",
+      "default": 0,
+      "group": {
+        "de": "Verdoppeln",
+        "en": "Doubling"
+      },
+      "label": {
+        "de": "Obergrenze",
+        "en": "Upper limit"
+      },
+      "help": {
+        "de": "Mehr als so oft wird der Grundwert nie gezählt, egal wie viele Bomben fallen.",
+        "en": "The base value never counts more often than this, however many bombs are played."
+      },
+      "choices": [
+        {
+          "value": 0,
+          "label": {
+            "de": "Keine",
+            "en": "None"
+          }
+        },
+        {
+          "value": 4,
+          "label": {
+            "de": "Vierfach",
+            "en": "4 times"
+          }
+        },
+        {
+          "value": 8,
+          "label": {
+            "de": "Achtfach",
+            "en": "8 times"
+          }
+        },
+        {
+          "value": 16,
+          "label": {
+            "de": "16-fach",
+            "en": "16 times"
+          }
+        },
+        {
+          "value": 32,
+          "label": {
+            "de": "32-fach",
+            "en": "32 times"
+          }
+        },
+        {
+          "value": 64,
+          "label": {
+            "de": "64-fach",
+            "en": "64 times"
+          }
+        }
+      ]
+    },
+    {
+      "id": "drilling",
+      "type": "choice",
+      "default": "ueblich",
+      "group": {
+        "de": "Kombinationen",
+        "en": "Combinations"
+      },
+      "label": {
+        "de": "Zu einem Drilling darf",
+        "en": "A triplet may take"
+      },
+      "help": {
+        "de": "Gilt auch für Flugzeuge, je Drilling eine Beigabe. Üblich ist: zu dritt eine Karte oder ein Paar, zu viert nur ein Paar. Ohne Beigabe geht immer.",
+        "en": "Also applies to planes, one extra per triplet. The usual rule: one card or a pair with three players, only a pair with four. Playing it without extras is always fine."
+      },
+      "choices": [
+        {
+          "value": "ueblich",
+          "label": {
+            "de": "Wie üblich",
+            "en": "The usual"
+          }
+        },
+        {
+          "value": "beides",
+          "label": {
+            "de": "Eine Karte oder ein Paar",
+            "en": "One card or a pair"
+          }
+        },
+        {
+          "value": "karte",
+          "label": {
+            "de": "Nur eine Karte",
+            "en": "Only one card"
+          }
+        },
+        {
+          "value": "paar",
+          "label": {
+            "de": "Nur ein Paar",
+            "en": "Only a pair"
+          }
+        },
+        {
+          "value": "nichts",
+          "label": {
+            "de": "Nichts",
+            "en": "Nothing"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vierling",
+      "type": "choice",
+      "default": "ueblich",
+      "group": {
+        "de": "Kombinationen",
+        "en": "Combinations"
+      },
+      "label": {
+        "de": "Zu einem Vierling darf",
+        "en": "Four of a kind may take"
+      },
+      "help": {
+        "de": "Mit Beigaben ist ein Vierling keine Bombe mehr. Üblich ist: zu dritt zwei Karten oder zwei Paare, zu viert nichts.",
+        "en": "With extras, four of a kind is no longer a bomb. The usual rule: two cards or two pairs with three players, nothing with four."
+      },
+      "choices": [
+        {
+          "value": "ueblich",
+          "label": {
+            "de": "Wie üblich",
+            "en": "The usual"
+          }
+        },
+        {
+          "value": "beides",
+          "label": {
+            "de": "Zwei Karten oder zwei Paare",
+            "en": "Two cards or two pairs"
+          }
+        },
+        {
+          "value": "karten",
+          "label": {
+            "de": "Nur zwei Karten",
+            "en": "Only two cards"
+          }
+        },
+        {
+          "value": "paare",
+          "label": {
+            "de": "Nur zwei Paare",
+            "en": "Only two pairs"
+          }
+        },
+        {
+          "value": "nichts",
+          "label": {
+            "de": "Nichts",
+            "en": "Nothing"
+          }
+        }
+      ]
+    },
+    {
+      "id": "verschieden",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Kombinationen",
+        "en": "Combinations"
+      },
+      "label": {
+        "de": "Beigaben müssen verschieden sein",
+        "en": "Extras must all be different"
+      },
+      "help": {
+        "de": "Sonst darf ein Paar auch als zwei einzelne Beigaben mitgehen.",
+        "en": "Otherwise a pair may also go along as two single extras."
+      }
+    },
+    {
+      "id": "jokerpaar",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Kombinationen",
+        "en": "Combinations"
+      },
+      "label": {
+        "de": "Beide Joker als Beigabe",
+        "en": "Both jokers as extras"
+      },
+      "help": {
+        "de": "Sonst darf nur eine Sorte Joker als Beigabe mitgehen, der rote oder der schwarze.",
+        "en": "Otherwise only one colour of joker may go along as an extra, red or black."
+      }
+    },
+    {
+      "id": "kette",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Kombinationen",
+        "en": "Combinations"
+      },
+      "label": {
+        "de": "Bombenketten",
+        "en": "Bomb chains"
+      },
+      "help": {
+        "de": "Zwei oder mehr Bomben hintereinander, etwa vier Fünfen und vier Sechsen, gehen zusammen. Sie schlagen jede einzelne Bombe und verdoppeln für jede.",
+        "en": "Two or more bombs in sequence, such as four fives and four sixes, may be played together. They beat any single bomb and double once for each."
+      }
+    },
+    {
+      "id": "weich",
+      "type": "choice",
+      "default": "aus",
+      "group": {
+        "de": "Karten",
+        "en": "Cards"
+      },
+      "label": {
+        "de": "Weiche Karten (Laizi)",
+        "en": "Wild cards (laizi)"
+      },
+      "help": {
+        "de": "Ein ausgeloster Rang ersetzt jeden Wert von Drei bis Zwei. Eine Bombe mit weichen Karten ist schwächer als eine echte, lauter weiche Karten sind stärker. Mit zwei Rängen steht einer schon vor dem Bieten fest, und Bomben dürfen mehr als vier Karten haben.",
+        "en": "A rank drawn at random can stand for any rank from three to two. A bomb with wild cards is weaker than a natural one, a bomb of nothing but wild cards is stronger. With two ranks, one is known before the bidding, and bombs may have more than four cards."
+      },
+      "choices": [
+        {
+          "value": "aus",
+          "label": {
+            "de": "Keine",
+            "en": "None"
+          }
+        },
+        {
+          "value": "eins",
+          "label": {
+            "de": "Ein Rang",
+            "en": "One rank"
+          }
+        },
+        {
+          "value": "zwei",
+          "label": {
+            "de": "Zwei Ränge",
+            "en": "Two ranks"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mischen",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Karten",
+        "en": "Cards"
+      },
+      "label": {
+        "de": "Kaum gemischt",
+        "en": "Hardly shuffled"
+      },
+      "help": {
+        "de": "Gleiche Karten hängen noch zusammen, und gegeben wird in Packen. Das gibt viel mehr Bomben.",
+        "en": "Equal cards still stick together, and the cards are dealt in packets. This makes for many more bombs."
+      }
+    },
+    {
+      "id": "geheim",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Karten",
+        "en": "Cards"
+      },
+      "label": {
+        "de": "Zusatzkarten bleiben geheim",
+        "en": "Extra cards stay hidden"
+      },
+      "help": {
+        "de": "Nur der Gutsherr sieht, was er dazubekommt.",
+        "en": "Only the landlord sees which cards were added."
+      }
+    },
+    {
+      "id": "ziel",
+      "type": "choice",
+      "default": 0,
+      "group": {
+        "de": "Partie",
+        "en": "Match"
+      },
+      "label": {
+        "de": "Gespielt wird",
+        "en": "The match lasts"
+      },
+      "help": {
+        "de": "Feste Rundenzahl, oder bis jemand allein vorn liegt und so viele Punkte hat.",
+        "en": "A fixed number of rounds, or until someone leads alone with this many points."
+      },
+      "choices": [
+        {
+          "value": 0,
+          "label": {
+            "de": "Feste Rundenzahl",
+            "en": "A fixed number of rounds"
+          }
+        },
+        {
+          "value": 20,
+          "label": {
+            "de": "Bis 20 Punkte",
+            "en": "Until 20 points"
+          }
+        },
+        {
+          "value": 50,
+          "label": {
+            "de": "Bis 50 Punkte",
+            "en": "Until 50 points"
+          }
+        },
+        {
+          "value": 100,
+          "label": {
+            "de": "Bis 100 Punkte",
+            "en": "Until 100 points"
+          }
+        }
+      ]
+    }
+  ],
+  "phrases": [
+    {
+      "id": "rakete",
+      "text": {
+        "de": "Wer hat die Rakete?",
+        "en": "Who has the rocket?"
+      }
+    },
+    {
+      "id": "bauern",
+      "text": {
+        "de": "Bauern, zusammenhalten!",
+        "en": "Farmers, stick together!"
+      }
+    },
+    {
+      "id": "lass",
+      "text": {
+        "de": "Lass mich mal ran!",
+        "en": "Let me take this one!"
+      }
+    },
+    {
+      "id": "bombe",
+      "text": {
+        "de": "Da kommt noch eine Bombe.",
+        "en": "There is a bomb coming."
+      }
+    }
+  ]
+}

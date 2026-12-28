@@ -1,0 +1,154 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "piquet",
+  "version": "1.0.0",
+  "name": { "de": "Pikett", "en": "Piquet" },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "lessons": "lektionen.json",
+  
+  "players": [2],
+  "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["7", "8", "9", "T", "J", "Q", "K", "A"], "copies": 1, "jokers": 0 },
+  "difficulty": 4,
+  "minutes": 30,
+  "category": "stich",
+  "summary": {
+    "de": "Fünfhundert Jahre alt und noch immer eines der feinsten Duelle.",
+    "en": "Five hundred years old and still one of the finest duels."
+  },
+  "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
+  "rounds": { "default": 99 },
+  "unit": { "de": "Punkte", "en": "points" },
+  "foul": { "text": { "de": "Wer eine falsche Karte spielt, verliert die Runde. Seine Punkte verfallen, der andere bekommt 40 für alle Stiche dazu.", "en": "Playing a wrong card loses the deal. That player's points are void, and the other one gets 40 for all tricks on top." } },
+  "feats": [
+    { "id": "dreifach", "name": { "de": "Dreimal gut", "en": "Good, good, good" }, "text": { "de": "Zähl in einer Runde Punkt, Folge und Satz.", "en": "Score point, sequence and set in one deal." } },
+    { "id": "repique", "name": { "de": "Repique", "en": "Repique" }, "text": { "de": "Komm schon beim Ansagen auf 30, bevor dein Gegner etwas zählt.", "en": "Reach 30 by declarations alone before your opponent scores anything." } },
+    { "id": "rubikon", "name": { "de": "Diesseits des Rubikon", "en": "Short of the Rubicon" }, "text": { "de": "Gewinne eine Partie, in der dein Gegner unter der Rubikon-Grenze bleibt.", "en": "Win a match in which your opponent stays below the Rubicon line." } }
+  ],
+  "options": [
+    {
+      "id": "partie", "type": "choice", "default": "rubikon", "main": true,
+      "label": { "de": "Partie", "en": "Match" },
+      "help": { "de": "Beim Rubikon-Pikett spielt man sechs Runden. In der Club-Fassung sind es vier, und die erste und die letzte zählen doppelt. Beim alten Piquet au cent gewinnt, wer zuerst 100 hat.", "en": "Rubicon piquet lasts six deals. The club version has four, with the first and the last counting double. In the old piquet au cent the first to 100 wins." },
+      "choices": [
+        { "value": "rubikon", "label": { "de": "Rubikon-Pikett", "en": "Rubicon piquet" } },
+        { "value": "club", "label": { "de": "Club-Pikett", "en": "Club piquet" } },
+        { "value": "cent", "label": { "de": "Piquet au cent", "en": "Piquet au cent" } }
+      ]
+    },
+    {
+      "id": "grenze", "type": "choice", "default": 100, "group": { "de": "Partie", "en": "Match" }, "needs": { "partie": ["rubikon", "club"] },
+      "label": { "de": "Rubikon-Grenze", "en": "Rubicon line" },
+      "help": { "de": "Bleibt der Verlierer unter dieser Grenze, werden beide Summen zusammengezählt statt abgezogen. Dann kostet die Niederlage viel mehr.", "en": "If the loser stays below this line, both totals are added instead of subtracted. Losing then costs far more." },
+      "choices": [
+        { "value": 100, "label": { "de": "100 Punkte", "en": "100 points" } },
+        { "value": 50, "label": { "de": "50 Punkte", "en": "50 points" } },
+        { "value": 0, "label": { "de": "ohne Rubikon", "en": "no Rubicon" } }
+      ]
+    },
+    {
+      "id": "gleichstand", "type": "choice", "default": "zwei", "group": { "de": "Partie", "en": "Match" }, "needs": { "partie": ["rubikon", "club"] },
+      "label": { "de": "Gleichstand am Ende", "en": "Level at the end" },
+      "help": { "de": "Haben beide nach der letzten Runde gleich viele Punkte, gibt jeder noch einmal. Steht es danach wieder gleich, ist die Partie unentschieden.", "en": "If both have the same total after the last deal, each player deals once more. If it is still level, the match is drawn." },
+      "choices": [
+        { "value": "zwei", "label": { "de": "zwei weitere Runden", "en": "two more deals" } },
+        { "value": "teilen", "label": { "de": "unentschieden", "en": "a draw" } }
+      ]
+    },
+    {
+      "id": "ziel", "type": "choice", "default": 100, "group": { "de": "Partie", "en": "Match" }, "needs": { "partie": "cent" },
+      "label": { "de": "Gespielt wird bis", "en": "Play to" },
+      "help": { "de": "Wer das Ziel erreicht, gewinnt sofort, auch mitten in der Runde. Während der Ansagen gilt die Reihenfolge Carte blanche, Punkt, Folge, Satz.", "en": "Whoever reaches the target wins at once, even in the middle of a deal. Declarations count in the order carte blanche, point, sequence, set." },
+      "choices": [
+        { "value": 100, "label": { "de": "100 Punkte", "en": "100 points" } },
+        { "value": 150, "label": { "de": "150 Punkte", "en": "150 points" } }
+      ]
+    },
+    {
+      "id": "doppelt", "type": "toggle", "default": true, "group": { "de": "Partie", "en": "Match" }, "needs": { "partie": "cent" },
+      "label": { "de": "Unter 50 zählt die Niederlage doppelt", "en": "Losing with less than 50 counts double" },
+      "help": { "de": "Hat der Verlierer am Ende keine 50 Punkte, ist die Partie das Doppelte wert.", "en": "If the loser has not reached 50 at the end, the match is worth twice as much." }
+    },
+    {
+      "id": "geber", "type": "toggle", "default": true, "group": { "de": "Tauschen", "en": "Exchanging" },
+      "label": { "de": "Auch der Geber muss tauschen", "en": "The dealer has to exchange too" },
+      "help": { "de": "Der Geber tauscht mindestens eine Karte. Ohne diese Regel darf er alle behalten. Vorhand muss immer tauschen.", "en": "The dealer exchanges at least one card. Without this rule the dealer may keep all twelve. The non-dealer always has to exchange." }
+    },
+    {
+      "id": "vorhandsieht", "type": "toggle", "default": true, "group": { "de": "Tauschen", "en": "Exchanging" },
+      "label": { "de": "Vorhand sieht, was sie liegen lässt", "en": "The non-dealer sees cards left behind" },
+      "help": { "de": "Tauscht Vorhand weniger als fünf Karten, darf sie die übrigen ihrer fünf ansehen, bevor der Geber sie bekommt.", "en": "If the non-dealer exchanges fewer than five cards, that player may look at the rest of the five before the dealer gets them." }
+    },
+    {
+      "id": "liegen", "type": "choice", "default": "beide", "group": { "de": "Tauschen", "en": "Exchanging" },
+      "label": { "de": "Karten, die im Talon bleiben", "en": "Cards left in the talon" },
+      "help": { "de": "Lässt der Geber Karten liegen, darf er sie ansehen. Vorhand sieht sie dann auch, sobald sie ausgespielt hat.", "en": "If the dealer leaves cards behind, the dealer may look at them. The other player then sees them too, right after the first lead." },
+      "choices": [
+        { "value": "beide", "label": { "de": "sehen beide", "en": "are seen by both" } },
+        { "value": "geber", "label": { "de": "sieht nur der Geber", "en": "are seen by the dealer only" } },
+        { "value": "keiner", "label": { "de": "bleiben verdeckt", "en": "stay face down" } }
+      ]
+    },
+    {
+      "id": "punkt", "type": "choice", "default": "karten", "group": { "de": "Ansagen", "en": "Declaring" },
+      "label": { "de": "Der Punkt bringt", "en": "The point scores" },
+      "help": { "de": "Üblich ist ein Punkt je Karte der längsten Farbe. Früher teilte man die Augen durch zehn und rundete: 44 bringt 4, 45 bringt 5. Verglichen wird immer gleich.", "en": "Today it is one point per card of the longest suit. In the past the pips were divided by ten and rounded: 44 scores 4, 45 scores 5. The comparison is the same either way." },
+      "choices": [
+        { "value": "karten", "label": { "de": "einen Punkt je Karte", "en": "one point per card" } },
+        { "value": "augen", "label": { "de": "die Augen durch zehn", "en": "the pips divided by ten" } }
+      ]
+    },
+    {
+      "id": "verschweigen", "type": "toggle", "default": true, "group": { "de": "Ansagen", "en": "Declaring" },
+      "label": { "de": "Verschweigen ist erlaubt", "en": "Keeping quiet is allowed" },
+      "help": { "de": "Du darfst eine Ansage weglassen, um nichts zu verraten. Sie zählt dann auch später nicht. Ohne diese Regel sagt der Tisch für beide alles an.", "en": "You may leave out a declaration so as not to give anything away. It will not count later either. Without this rule the table declares everything for both of you." }
+    },
+    {
+      "id": "blanche", "type": "toggle", "default": true, "group": { "de": "Ansagen", "en": "Declaring" },
+      "label": { "de": "Carte blanche zählt 10", "en": "Carte blanche scores 10" },
+      "help": { "de": "Wer beim Geben keinen König, keine Dame und keinen Buben bekommt, darf das ansagen und bekommt zehn Punkte.", "en": "A player dealt no king, no queen and no jack may say so and scores ten points." }
+    },
+    {
+      "id": "rouge", "type": "toggle", "default": false, "group": { "de": "Ansagen", "en": "Declaring" },
+      "label": { "de": "Carte rouge zählt 20", "en": "Carte rouge scores 20" },
+      "help": { "de": "Steckt jede deiner zwölf Karten in einer Ansage, die zählt, gibt es zwanzig Punkte extra.", "en": "If every one of your twelve cards belongs to a declaration that counts, you get twenty points extra." }
+    },
+    {
+      "id": "boni", "type": "choice", "default": "beide", "group": { "de": "Große Boni", "en": "Big bonuses" },
+      "label": { "de": "Pique und Repique", "en": "Pique and repique" },
+      "help": { "de": "Repique: 30 Punkte nur mit Ansagen, bevor der andere etwas zählt, bringen 60 extra. Pique: 30 mit Ansagen und Ausspielen bringen 30 extra.", "en": "Repique: 30 points by declarations alone before the other player scores earn 60 extra. Pique: 30 by declarations and leads earn 30 extra." },
+      "choices": [
+        { "value": "beide", "label": { "de": "Pique 30, Repique 60", "en": "pique 30, repique 60" } },
+        { "value": "repique", "label": { "de": "nur Repique 60", "en": "repique 60 only" } },
+        { "value": "ohne", "label": { "de": "beides nicht", "en": "neither" } }
+      ]
+    },
+    {
+      "id": "ausspiel", "type": "choice", "default": "jede", "group": { "de": "Stiche", "en": "Tricks" },
+      "label": { "de": "Punkte beim Ausspielen und Stechen", "en": "Points for leading and winning" },
+      "help": { "de": "Üblich ist ein Punkt für jede ausgespielte Karte und für jeden Stich, den man dem anderen abnimmt. In der alten Fassung zählt beides nur mit einer Zehn oder höher.", "en": "Usually every card led scores a point, and so does every trick won from the other player's lead. In the old version both count only with a ten or higher." },
+      "choices": [
+        { "value": "jede", "label": { "de": "mit jeder Karte", "en": "with any card" } },
+        { "value": "zehn", "label": { "de": "nur ab der Zehn", "en": "only from the ten up" } }
+      ]
+    },
+    {
+      "id": "letzter", "type": "toggle", "default": true, "group": { "de": "Stiche", "en": "Tricks" },
+      "label": { "de": "Letzter Stich bringt einen Punkt extra", "en": "The last trick scores one extra" },
+      "help": { "de": "Wer den zwölften Stich gewinnt, bekommt einen Punkt mehr.", "en": "Whoever wins the twelfth trick gets one point more." }
+    },
+    {
+      "id": "trumpf", "type": "toggle", "default": false, "group": { "de": "Stiche", "en": "Tricks" },
+      "label": { "de": "Mit Trumpf spielen", "en": "Play with trumps" },
+      "help": { "de": "Die unterste Karte des Talons liegt offen, ihre Farbe ist Trumpf. Bedienen musst du weiterhin. Kannst du es nicht, darfst du mit Trumpf stechen.", "en": "The bottom card of the talon lies face up and its suit is trumps. You still have to follow suit. If you cannot, you may win the trick with a trump." }
+    }
+  ],
+  "phrases": [
+    { "id": "gut", "text": { "de": "Gut, gut, gut. Noch etwas?", "en": "Good, good, good. Anything else?" } },
+    { "id": "talon", "text": { "de": "Im Talon lag wieder nichts für mich.", "en": "Nothing for me in the talon again." } },
+    { "id": "rubikon", "text": { "de": "Ich will doch nur über den Rubikon!", "en": "I only want to cross the Rubicon!" } }
+  ]
+}

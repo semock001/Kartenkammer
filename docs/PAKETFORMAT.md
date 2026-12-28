@@ -56,6 +56,7 @@ Eine Karte ist ein kurzer Text: `Blatt.Exemplar`.
 - Blatt = Farbe + Rang. Farben: `C` Kreuz, `S` Pik, `H` Herz, `D` Karo. Ränge: `2 3 4 5 6 7 8 9 T J Q K A` (`T` ist die Zehn).
 - Joker heißen `X1`, `X2`.
 - **Tarockblatt:** Mit `"tarock": true` im `deck` kommen die Trümpfe `T1` bis `T21` und der Sküs (Excuse) `T0` dazu, der Reiter hat den Rang `N`. `kit.tarock(id)` nennt die Nummer. Dazu gehört ein Kartenset, das diese Blätter hat (`"only": "tarockblatt"`).
+- **Blätter einzeln:** Sind die Ränge je Farbe verschieden, nennt `faces` im `deck` jedes Blatt und ersetzt `suits` und `ranks`: `"deck": { "faces": ["C7", "C8", …, "HA"], "tarock": true, "copies": 1, "jokers": 0 }`. Vorlage: `packs/games/tarock`.
 - Exemplar zählt gleiche Karten durch: Im Doppelkopf gibt es `CQ.0` und `CQ.1`.
 
 Kartensets liefern Bilder je **Blatt**. Ein deutsches Blatt benutzt dieselben Kürzel: `C` Eichel, `S` Grün, `H` Rot, `D` Schellen, `Q` Ober, `J` Unter.
@@ -145,6 +146,8 @@ Der **Zustand** ist ein gewöhnliches Objekt, das sich als JSON speichern lässt
 
 Optional ist `live(state, seat, level)` für Spiele, in denen alle gleichzeitig handeln, siehe 3.11.
 
+Hängt die Zahl der Runden von Hausregeln oder der Spielerzahl ab, nennt sie `rounds({ players, options })`. Sie geht vor die Angabe im Manifest, dort steht dann `"rounds": { "default": 99 }`. Der Tisch zeigt „Runde 3 von 13“ und beendet die Partie von selbst. Vorlage: `packs/games/oh-hell`.
+
 Optional ist außerdem `explain(state, seat, actionId)`: ein halber Satz, der den Tipp-Knopf begründet, z. B. `{ de: 'damit holst du 21 Augen', en: 'this wins 21 card points' }`.
 
 Zufall kommt immer aus `ctx.rng` (nie `Math.random`): `rng()` 0 bis 1, `rng.int(n)`, `rng.pick(liste)`.
@@ -162,7 +165,7 @@ Zufall kommt immer aus `ctx.rng` (nie `Math.random`): `rng()` 0 bis 1, `rng.int(
 - `id`: eindeutig, frei wählbar, höchstens 60 Zeichen.
 - `card`: Die Karte wird anklickbar.
 - `label`: Beschriftung. Aktionen ohne `card` erscheinen als Knopf.
-- `icon`: Farbsymbol `C S H D`, `G` (Grand) oder `N` (Null).
+- `icon`: Farbsymbol `C S H D`, `G` (Grand) oder `N` (Null). Beim deutschen Blatt wird der Farbname im `label` mit übersetzt. Eine Zahl dahinter („Herz 140“) bleibt stehen.
 - `tone`: `gold` (Hauptaktion), `red`, `blue`, `green`, `muted` (Passen, Weiter).
 - `group`: Überschrift über zusammengehörigen Knöpfen.
 - `selected`: `true` oder `false` macht aus der Aktion einen Schalter (Knopf an/aus, Karte gewählt/nicht gewählt). Er reagiert auf den ersten Tipp.
@@ -175,7 +178,7 @@ Zufall kommt immer aus `ctx.rng` (nie `Math.random`): `rng()` 0 bis 1, `rng.int(
 - `cell: [zeile, spalte]`: Die Aktion ist ein Feld in einem Raster statt eines Knopfs, z. B. im Bietkasten beim Bridge. Dazu gehört `box` in der Ansicht (Abschnitt 3.4).
 - `info`: Text, der erklärt, was die Aktion bedeutet. Der erste Tipp zeigt ihn, erst der zweite führt sie aus. Felder in einem Raster brauchen immer zwei Tipps, auch ohne `info`.
 - `pace`: wie lange eine KI vor dieser Aktion zögert. 1 ist normal, 0.2 passt für ein bloßes „Weiter“, 2 für etwas, das alle lesen sollen. Für Menschen ändert sich nichts. Unsichtbare Zwischenschritte (Karten an- und abwählen) laufen von selbst schnell durch.
-- `big: true`: ein besonders großer Knopf, den man blind trifft. Vorlage: `packs/games/schlafmuetze`.
+- `big: true`: ein besonders großer Knopf, den man blind trifft. Vorlage: `packs/games/schlafmuetze`. An einer Aktion mit `zone` leuchtet dafür die Zone auf dem Brett.
 - `key: ' '`: Diese Taste löst die Aktion am Rechner aus, z. B. die Leertaste oder `'1'`.
 - `tap: 'one'`: Ein Tipp auf die Karte genügt, auch wenn am Handy „zweimal tippen“ eingestellt ist. Für große Karten, bei denen man sich nicht vertippt, z. B. zum Umdrehen.
 - `card` **und** `label` zusammen: Die Karte ist antippbar und es gibt einen Knopf (z. B. Ziehstapel: `card: '?stock0'`).
@@ -213,6 +216,8 @@ In `seats` gibt es außerdem `coins: 12`: zeigt Einsatz oder Guthaben des Sitzes
 
 In `lastTrick` darf `label` stehen (Text über den Karten) und an jeder Karte `note` (Text darunter, z. B. der verglichene Wert). Mit `quiet: true` fliegen die Karten nur zu `winner`, der Knopf „Stich“ fehlt. `big: true` an der eigenen Handzone zeigt ein oder zwei Karten groß.
 
+`sweep: true` an der eigenen Handzone: Wer mit dem Finger oder der Maus quer über mehrere Karten wischt, wählt sie alle auf einmal, und noch einmal gewischt wieder ab. Es gilt für Karten, deren Aktion `selected` hat. Dein Spiel merkt davon nichts, es bekommt jede Karte als gewöhnliches Antippen nacheinander. Vorlage: `packs/games/dou-dizhu`.
+
 `why: { 'HA.0': { de: 'Gerade genommen …', en: '…' } }` erklärt, warum eine Handkarte gerade nicht geht, sobald jemand sie antippt.
 
 **Raster:** `box` ordnet Aktionen mit `cell` in Zeilen und Spalten. Felder ohne Aktion bleiben lesbar, sind aber gesperrt. Zeilennamen bis zwei Zeichen stehen mit im Feld, längere links davor. Im flachen Querformat tauscht der Tisch Zeilen und Spalten. Falsche Felder für die Spielhilfe „Aus“ meldest du mit `tempting()`, ebenfalls mit `cell`. Vorlage: `packs/games/bridge`.
@@ -221,10 +226,28 @@ In `lastTrick` darf `label` stehen (Text über den Karten) und an jeder Karte `n
 box: { label: { de: 'Bietkasten', en: 'Bidding box' }, rows: [{ label: '1' }, { label: '2' }], cols: [{ label: { de: 'Treff', en: 'clubs' }, icon: 'C' }, { label: { de: 'Ohne Trumpf', en: 'no trump' }, short: { de: 'OT', en: 'NT' } }] }
 ```
 
+**Setzfelder:** `fields` legt feste Felder auf das Tuch, auf die man Münzen setzt. Eine Aktion mit `field: 'punto'` gehört zu dem Feld mit dieser `id`: Ein Tipp gilt sofort, auch mehrmals schnell hintereinander. Felder ohne Aktion bleiben lesbar, sind aber gesperrt. `stake` zeigt die eigenen Münzen darauf, `hit: true` hebt hervor, was gewonnen hat. Die erste Zeile ist groß, alle weiteren sind Nebenwetten. `coin: 20` an einer Aktion malt eine Münze auf den Knopf. Solche Knöpfe (Jetons wählen, mit `selected`) stehen über den Feldern, die übrigen darunter. Vorlage: `packs/games/baccarat`.
+
+```js
+fields: { label: { de: 'Setzfelder', en: 'Betting layout' }, rows: [[{ id: 'punto', label: 'Punto', note: '1:1', tone: 'blue', stake: 40, hit: true }, { id: 'banco', label: 'Banco', note: '1:1', tone: 'red' }], [{ id: 'ppaar', label: { de: 'Punto-Paar', en: 'Punto pair' }, note: '11:1' }]] }
+```
+
+**Letzte Ergebnisse:** `beads` zeigt sie als Reihe von Perlen, das neueste rechts. `row` ist ein Text mit einem Zeichen je Ergebnis, `kinds` erklärt jedes Zeichen. Ein Tipp öffnet alle mit Anzahl und dem Satz aus `note`.
+
+```js
+beads: { label: { de: 'Letzte Ergebnisse', en: 'Latest results' }, row: 'PBBG', kinds: { P: { text: 'P', tone: 'blue', name: 'Punto' }, B: { text: 'B', tone: 'red', name: 'Banco' }, G: { text: { de: 'G', en: 'T' }, tone: 'green', name: { de: 'Gleichstand', en: 'Tie' } } }, note: { de: '…', en: '…' } }
+```
+
 **Verlauf:** `log` zeigt, wer der Reihe nach was gesagt hat, eine Spalte je Sitz. Mit `live: true` liegt die Tafel auf dem Tisch. Ein Tipp öffnet die Liste mit allen Erklärungen (`info`). Später kommt man über einen Eintrag in `facts` mit `log: true` wieder hin.
 
 ```js
 log: { title: { de: 'Reizung', en: 'The bidding' }, first: 2, live: true, cells: [{ seat: 2, text: '1', icon: 'S', name: { de: '1 Pik', en: '1 spade' }, info: { de: '12 bis 21 Punkte …', en: '…' } }, { seat: 3, text: { de: 'Passe', en: 'Pass' }, short: 'P', tone: 'muted' }] }
+```
+
+**Übersicht statt Verlauf:** Ist nicht die Reihenfolge wichtig, sondern wer was hat, nenne zusätzlich `log.grid`. Dann liegt auf dem Tisch eine Tabelle mit einer Zeile je Sache und einer Spalte je Sitz, und was sonst in der Mitte liegt, rückt darunter. Der Verlauf aus `cells` steht weiter hinter dem Tipp. `cells` in einer Zeile gilt nach Sitznummern, `tone` ist `gold` (zählt), `blue`, `red` oder `muted`, ohne Angabe hell. Vorlage: `packs/games/piquet`.
+
+```js
+log: { …, grid: { rows: [{ label: { de: 'Punkt', en: 'Point' }, cells: [{ text: '5 (49)', icon: 'H', tone: 'gold' }, { text: { de: 'weniger', en: 'less' }, tone: 'muted' }] }] } }
 ```
 
 `round: { de: 'Austeilung 2 von 4', en: 'Deal 2 of 4' }` ersetzt die Angabe „Runde 2 von 99“ oben am Tisch, wenn dein Spiel die Länge der Partie selbst bestimmt.
@@ -263,14 +286,16 @@ Pflicht sind `phase`, `prompt`, `seats` und `zones`. Der Rest ist optional. Dein
 | `row` | Karten nebeneinander (ausgelegte Reihen, offener Skat) |
 | `stack` | Stapel; `cards` enthält nur die oberste Karte, `count` die Anzahl. Auf dem Patience-Brett ersetzt `badge: '5×'` die Zahl auf dem Schild |
 | `grid` | feste Plätze; jede Karte hat `slot`, `cols` legt die Spalten fest, `under: true` heißt: liegt unter der anderen Karte desselben Platzes. Ohne `owner` füllt das Gitter die Mitte, siehe unten |
+| `tray` | Auslage vor einem Sitz (`owner`): `slots` feste Plätze nebeneinander, jede Karte hat `slot`, `under: true` liegt darunter und schaut unten hervor. Beim Gegner klein unter Schild und Fächer (winzige Karten zeigen nur Wert und Farbe, groß), die eigene über der Hand. Ist die eigene Hand leer, rückt sie groß an deren Platz. Vorlage: `packs/games/palace` |
 | `pairs` | nur in der Mitte: Karten mit demselben `slot` liegen versetzt übereinander, die später genannte oben, z. B. Angriff und Abwehr. Die übrigen Zonen (Stapel) stehen links daneben. Mit `drop: { card, zone: 'zonen-id.2' }` an einer Aktion lässt sich die Karte genau auf Platz 2 ziehen. Vorlage: `packs/games/durak` |
 
 - `owner`: Sitz, dem die Zone gehört. Ohne `owner` liegt sie in der Mitte.
 - `label`: kurzer Name.
 - `step: 0.33` an der eigenen Hand: So viel muss von jeder Karte mindestens zu sehen sein, in Kartenbreiten. Passt das nicht, stehen die Karten in zwei oder drei Zeilen, umbrochen möglichst zwischen zwei Farben. Gut für sehr viele Handkarten und für Trümpfe mit zweistelligen Nummern. Ohne `step` gibt es ab etwa 14 Karten am Handy zwei gleich lange Zeilen. Vorlage: `packs/games/tarot`.
 - `open: true` an der Hand eines Mitspielers: Sie liegt offen für alle da, etwa der Dummy beim Bridge. Der Tisch zeigt sie so breit wie möglich, und jeder Sitz darf Aktionen mit `card` auf diese Karten haben.
-- `band: { id: 't0', mine: true, label: {…} }`: Auslagen je Team. Zonen mit derselben `id` stehen zusammen als Spalten, in denen die Karten nach unten überlappen, die eigenen unten, die der Gegner oben (im Breitformat links und rechts). Zonen ohne `band` (Stapel, Ablage) liegen dazwischen. Vorlage: `packs/games/canasta`.
-- Viele Zonen in der Mitte (ausgelegte Reihen) ordnet die App selbst zeilenweise an und verkleinert sie, bis alles passt. Drei Angaben an einer Zone helfen dabei, sie sind alle freiwillig: `line: 2` beginnt hochkant eine neue Zeile, wenn die Zone davor eine andere Zahl hat. `step: 0.6` ist der Abstand der Karten einer `row` in Kartenbreiten. `room: 4` hält Platz für vier Karten frei, damit beim Legen nichts springt.
+- `band: { id: 't0', mine: true, label: {…} }`: Auslagen je Team. Zonen mit derselben `id` stehen zusammen als Spalten, in denen die Karten nach unten überlappen, die eigenen unten, die der Gegner oben (im Breitformat links und rechts). Zonen ohne `band` (Stapel, Ablage) liegen dazwischen. Vorlage: `packs/games/canasta`. Mit `fan: true` in `band` liegt jede Zone als kleiner Fächer da, ihr `label` steht darunter, z. B. „Familie 150“. Wird es sehr eng, fallen diese Namen weg. Vorlage: `packs/games/binokel`.
+- Viele Zonen in der Mitte (ausgelegte Reihen) ordnet die App selbst zeilenweise an und verkleinert sie, bis alles passt. Drei Angaben an einer Zone helfen dabei, sie sind alle freiwillig: `line: 2` beginnt hochkant eine neue Zeile, wenn die Zone davor eine andere Zahl hat. `step: 0.6` ist der Abstand der Karten einer `row` in Kartenbreiten. `room: 4` hält Platz für vier Karten frei, damit beim Legen nichts springt. Hat jede Karte einer `row` einen `slot`, liegt sie auf diesem Platz der freigehaltenen Breite, und Lücken bleiben sichtbar (Vorlage: `packs/games/fan-tan`).
+- `big: true` an einer `row` ohne `owner`: Um diese Karten geht es. Sie werden so groß, wie Platz ist. Hat der Spieler keine eigene Handzone, reicht die Mitte dann bis unten. `keep: true` hält auch einer leeren Zone ihren Platz frei. Vorlage: `packs/games/baccarat`.
 - In der Phase `play` rücken Zonen ohne `owner` an den Rand, wenn es auch eine Stich-Zone gibt.
 - Ein `grid` ohne `owner` legt seine Karten in die Mitte, so groß wie möglich (Paare suchen, verdeckte Karten eines Mitspielers). `slots` nennt die Zahl der Plätze, damit sich nichts verschiebt, wenn Karten verschwinden. Die Spalten wählt der Tisch, außer `cols` steht dabei. `lift: true` lässt oben Platz für Karten mit `up`. Andere Zonen stehen darüber. Hat der Spieler keine eigene Handzone, reicht das Gitter bis unten. Gibt es viele gleiche Rückseiten anzutippen, nennt `title` an der Aktion den Platz zum Vorlesen. Vorlagen: `packs/games/schwarzer-peter`, `packs/games/paare-finden`.
 - Karten: `{ id, face, by, slot, under, dim, mark, tone, set, turned, up, from }`. `face: null` heißt verdeckt. `set: 1` (bis 4) zieht einen farbigen Strich über Karten, die zusammengehören, z. B. eine fertige Reihe in der Hand. `turned: true` legt eine Karte quer unter den Stapel, z. B. die offene Trumpfkarte. `from` nennt die Zone, aus der eine neue Karte kommt. `up: true` lässt die Karte ein Stück nach oben herausgucken. `dim` blendet ab, `mark` ist ein kurzer Hinweis (z. B. `'!'`). `tone` färbt das Schildchen (`blue`, `green`, `gold`, `muted`, sonst rot). Mit `mark: { rank: 'J' }` steht dort der Buchstabe, den das gewählte Kartenset für diesen Rang benutzt.

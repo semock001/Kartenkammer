@@ -81,7 +81,8 @@ export function buildDeck(def) {
   const cards = [];
   const copies = def.copies || 1;
   for (let c = 0; c < copies; c++) {
-    for (const s of def.suits || SUITS) for (const r of def.ranks || RANKS) cards.push(`${s}${r}.${c}`);
+    if (def.faces) for (const f of def.faces) cards.push(`${f}.${c}`);                       // Ränge je Farbe verschieden: Die Blätter stehen einzeln da
+    else for (const s of def.suits || SUITS) for (const r of def.ranks || RANKS) cards.push(`${s}${r}.${c}`);
     for (let j = 1; j <= (def.jokers || 0); j++) cards.push(`X${j}.${c}`);
     if (def.tarock) for (let n = 0; n <= 21; n++) cards.push(`T${n}.${c}`);
   }
@@ -166,7 +167,7 @@ export class Table {
     this.manifest = cfg.manifest;
     this.players = cfg.players;
     this.options = { ...defaultOptions(cfg.manifest), ...(cfg.options || {}) };
-    this.rounds = cfg.rounds || roundChoices(cfg.manifest, cfg.players).default;
+    this.rounds = (!cfg.single && cfg.game.rounds?.({ players: cfg.players, options: this.options })) || cfg.rounds || roundChoices(cfg.manifest, cfg.players).default;   // ein Spiel kann seine Länge selbst nennen
     this.goal = cfg.single ? null : goalOf(cfg.manifest, this.options);
     if (this.goal) this.rounds = Math.max(this.rounds, 99);      // gespielt wird bis zum Punktziel, nicht über feste Runden
     this.teams = teamsOf(cfg.manifest, cfg.players, this.options);
@@ -654,7 +655,7 @@ const longId = (card) => (/\.\d+$/.test(card) ? card : `${card}.0`);
  * stock: dasselbe vom Ende her, für Spiele, die mit pop() ziehen: erst die offene Karte, dann die erste gezogene …
  */
 export function stackFor({ game, manifest, players, options = {}, dealer = 0, hands = [], rest = [], stock = [], carry = null }) {
-  const all = { ...defaultOptions(manifest), ...options }; const deal = (rng) => game.setup({ players, options: all, dealer, round: 1, rounds: 1, goal: goalOf(manifest, all), teams: teamsOf(manifest, players, all), totals: new Array(players).fill(0), carry: carry && clone(carry), rng, manifest, emit() {} });
+  const all = { ...defaultOptions(manifest), ...options }; const rounds = game.rounds?.({ players, options: all }) || 1; const deal = (rng) => game.setup({ players, options: all, dealer, round: 1, rounds, goal: goalOf(manifest, all), teams: teamsOf(manifest, players, all), totals: new Array(players).fill(0), carry: carry && clone(carry), rng, manifest, emit() {} });
   let deck = null; const spy = makeRng(1); spy.look = (list) => { deck ||= list.slice(); }; deal(spy); if (!deck) throw new Error('setup() mischt nicht mit kit.shuffle(karten, ctx.rng)');
   const fixed = makeRng(1); fixed.stack = deck.slice(); const state = deal(fixed); const owner = new Map(); (state.hands || []).forEach((h, s) => [h].flat(3).forEach((c) => { if (typeof c === 'string') owner.set(c, s); }));
   const want = hands.map((h) => h.map(longId)); const loose = rest.map(longId); const tail = stock.map(longId); const named = [...want.flat(), ...loose, ...tail];
@@ -802,6 +803,7 @@ export function validateManifest(m, lang = 'de') {
     const d = m.deck;
     if (need(d && typeof d === 'object' && !Array.isArray(d), '"deck" fehlt.', '"deck" is missing.')) {
       need((d.suits === undefined || isList(d.suits, (x) => SUITS.includes(x))) && (d.ranks === undefined || isList(d.ranks, (x) => x === 'N' || RANKS.includes(x))), '"deck": Farben sind C S H D, Ränge 2–9 T J N Q K A.', '"deck": suits are C S H D, ranks 2–9 T J N Q K A.');
+      need(d.faces === undefined || (d.suits === undefined && d.ranks === undefined && isList(d.faces, (x) => typeof x === 'string' && x.length === 2 && SUITS.includes(x[0]) && (x[1] === 'N' || RANKS.includes(x[1]))) && d.faces.length > 0 && new Set(d.faces).size === d.faces.length), '"deck": "faces" nennt jedes Blatt einmal, z. B. ["C7", "HA"], und ersetzt "suits" und "ranks".', '"deck": "faces" lists each face once, e.g. ["C7", "HA"], and replaces "suits" and "ranks".');
       need((d.copies === undefined || isInt(d.copies, 1, 8)) && (d.jokers === undefined || isInt(d.jokers, 0, 8)), '"deck": copies 1 bis 8, jokers 0 bis 8.', '"deck": copies 1 to 8, jokers 0 to 8.');
     }
     need(isInt(m.difficulty, 1, 5), '"difficulty": ganze Zahl von 1 bis 5.', '"difficulty": whole number from 1 to 5.');
