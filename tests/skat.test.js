@@ -610,3 +610,26 @@ test('Zu viert spielt die KI eine ganze Partie, jeder gibt einmal', () => {
   }
   assert.deepEqual(dealers, [0, 1, 2, 3]);
 });
+
+/* ------------------------------------------------------------------ */
+/* Profi (Stufe 4)                                                      */
+/* ------------------------------------------------------------------ */
+/** Mit fix zählen feste Stichproben statt der Uhr: Gleiche Lagen ergeben gleiche Züge, egal wie schnell der Rechner ist. */
+const PROFI = { probe: { 4: { fix: 0.03, tries: 20, plans: 4 } } };
+test('Profi: gültige Züge in allen Spielarten, ohne Ersatzzug, auch zu viert', () => {
+  const warnings = []; const warn = console.warn; console.warn = (...args) => warnings.push(args.map((a) => a?.stack || a).join(' '));
+  try {
+    [[{}, 3], [{ kontra: true, kontrawann: 'karte', ramsch: true, schieben: true, grandhand: true, schenken: true }, 3], [{ wertung: 'isko', spitze: true, revolution: true, kontra: true }, 4]].forEach(([options, players], i) => {
+      const table = new Table({ game, manifest, players, options: { ...options, ...PROFI }, rounds: 1, seed: 70 + i }); const rng = makeRng(i); let steps = 0;
+      while (!table.over) { assert.ok(++steps < 900); if (table.roundOver) { table.nextRound(); continue; } if (table.auto()) { table.runAuto(); continue; } const seat = table.turns()[0]; const id = think(table, seat, brain, 4, rng, { ms: 40 }); assert.ok(table.legal(seat).some((a) => a.id === id)); table.act(seat, id); }
+    });
+  } finally { console.warn = warn; }
+  assert.deepEqual(warnings, []);
+});
+
+test('Profi: schmiert dem Partner, zieht den letzten Trumpf und hält sich an die Bedenkzeit', () => {
+  const table = started(['CT C8 C7 ST S9 S8 S7 HQ H7 DJ', 'CJ SJ HJ HA HT HK H9 CA DQ SK', 'DA DT DK D9 D8 CK CQ C9 SA SQ'], 'H');
+  table.options = { ...table.options, ...PROFI }; table.act(1, 'play:DQ.0'); table.act(2, 'play:DA.0');
+  for (let i = 0; i < 4; i++) assert.ok(['play:CT.0', 'play:ST.0'].includes(think(table, 0, brain, 4, makeRng(i))), 'eine Zehn in den Stich des Partners');
+  const from = performance.now(); table.options = {}; think(table, 0, brain, 4, makeRng(1), { ms: 60 }); assert.ok(performance.now() - from < 2500, 'die Uhr gilt');
+});

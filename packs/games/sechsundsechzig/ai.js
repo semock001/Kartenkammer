@@ -153,7 +153,7 @@ export default (kit) => {
   let memory = [];
   /** Trägt den letzten Stich nach. Liefert die Züge des anderen, der älteste zuerst, oder null, wenn etwas fehlt. */
   function story(state, w, seat) {
-    const n = state.tricks[0] + state.tricks[1]; const id = `${seat}|${state.trump}|${state.dealer}`; const cards = (n ? state.last.cards : []).map((x) => num(x.card)); let m = null;
+    const n = state.tricks[0] + state.tricks[1]; const id = `${seat}|${state.trump}|${state.dealer}`; if (n && !state.last) return null; const cards = (n ? state.last.cards : []).map((x) => num(x.card)); let m = null;
     if (!n) { m = { id, list: [], gone: 0 }; memory = [m, ...memory.slice(0, 39)]; } else {
       // Mehrere Tische können dieselbe KI fragen: Das richtige Gedächtnis ist das, in dem genau die gefallenen Karten stehen.
       let left = w.hand[w.me] | w.known; for (const c of w.hidden) left |= 1 << c; if (w.up >= 0) left |= 1 << w.up; if (w.lead >= 0) left |= 1 << w.lead;

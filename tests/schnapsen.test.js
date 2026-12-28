@@ -142,3 +142,21 @@ test('KI: nimmt sichere Siege mit und rechnet das Ende genau', () => {
   const last = setup({ haende: ['CQ SA', 'CA SJ'], trumpf: 'H', eyes: [53, 53], tricks: [4, 4] }); for (const level of [2, 3]) assert.equal(think(last, 0, brain, level, rng), 'play:SA.0', 'mit der Dame käme der Gegner zuerst auf 66');
   const self = setup({ options: { zaehlen: 'selbst' }, haende: ['CJ SJ', 'CA HJ'], talon: 'HT DJ DQ SA', eyes: [66, 40], tricks: [2, 2] }); for (const level of [1, 2, 3]) assert.equal(think(self, 0, brain, level, rng), 'melden');
 });
+
+test('Profi: gültige Züge in allen Spielarten, sichere Siege, Zudrehen zur richtigen Zeit, Bedenkzeit', () => {
+  // Mit fix zählen feste Stichproben statt der Uhr: Gleiche Lagen ergeben gleiche Züge, egal wie schnell der Rechner ist.
+  const probe = { 4: { fix: 400, worlds: 20 } }; const warnings = []; const warn = console.warn; console.warn = (...x) => warnings.push(x.map((a) => a?.stack || a).join(' '));
+  try {
+    for (const [id, options, players] of [['schnapsen', {}, 2], ['sechsundsechzig', {}, 2], ['schnapsen', { scharf: true, vorziehen: true, nachtausch: true, zaehlen: 'selbst' }, 2], ['schnapsen', { art: 'bauern' }, 4], ['schnapsen', { art: 'talon' }, 3], ['sechsundsechzig', { kreuzart: 'stopp' }, 4], ['sechsundsechzig', { spaet: true }, 3]]) {
+      const t = new Table({ game, manifest: manifests[id], players, options: { ...defaultOptions(manifests[id]), ...options, probe }, rounds: 2, seed: 9 }); const rng = makeRng(9); let n = 0;
+      while (!t.over && t.round < 3) { assert.ok(++n < 900); if (t.roundOver) t.nextRound(); else if (t.auto()) t.runAuto(); else { const s = t.turns()[0]; const x = think(t, s, brain, 4, rng, { ms: 30 }); assert.ok(t.legal(s).some((a) => a.id === x), x); t.act(s, x); } }
+    }
+  } finally { console.warn = warn; } assert.deepEqual(warnings, []);
+  const more = { options: { probe: { 4: { fix: 3000 } } } }; const ask = (t, i = 1) => think(t, 0, brain, 4, makeRng(i));
+  for (let i = 1; i < 4; i++) {
+    assert.equal(ask(setup({ ...more, haende: ['HA HT SA ST CA', 'SJ SQ CJ CQ DJ'], talon: 'HK DQ DK DT', eyes: [10, 0], tricks: [1, 0] }), i), 'zu', 'das schafft 66 allein');
+    assert.notEqual(ask(setup({ ...more, haende: ['HJ SJ CJ SQ DQ', 'HA HT CA SA DA'], talon: 'HK CQ CK CT', eyes: [0, 0] }), i), 'zu', 'damit nie');
+    assert.equal(ask(setup({ ...more, haende: ['CQ SA', 'CA SJ'], trumpf: 'H', eyes: [53, 53], tricks: [4, 4] }), i), 'play:SA.0', 'mit der Dame käme der Gegner zuerst auf 66');
+  }
+  const slow = newTable(); const from = performance.now(); think(slow, 0, brain, 4, makeRng(1), { ms: 60 }); assert.ok(performance.now() - from < 2500, 'die Uhr gilt');
+});

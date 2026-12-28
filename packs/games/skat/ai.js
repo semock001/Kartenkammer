@@ -1259,7 +1259,7 @@ export default (kit) => {
         o.real = (before * w + (o.lost || o.open ? raw : real) * o.n) / (w + o.n); o.ev = expected(o.real, o.value, s.seeger, o.game); return o;
       };
       let n = 0; byGame();
-      outer: for (; n < (P.fix ? 16 : 400); n++) {
+      outer: for (; n < (P.fix ? Math.ceil(P.fix * 160) : 400); n++) {
         const [ha, hb] = dealLikely(s, seat, twelve, [], rng).map((h) => h);
         for (const o of list) {
           prepare(o.game, seat); H[seat] = maskOf(twelve.filter((c) => !o.laid.includes(c))); H[a] = maskOf(ha); H[b] = maskOf(hb); const laid = eyesOf(o.laid); const goal = (o.lost ? 90 : 61) - laid; deadline = until;
@@ -1393,7 +1393,7 @@ export default (kit) => {
       prepare(hand.game, seat);
       deadline = until;
       try {
-        for (; n < (frozen ? 14 : 50); n++) {
+        for (; n < (frozen ? Math.ceil(P.fix * 140) : 50); n++) {
           const [x, y, sk] = dealTwo(ten, [], rng);
           H[seat] = maskOf(ten); H[(seat + 1) % 3] = maskOf(x); H[(seat + 2) % 3] = maskOf(y);
           const laid = eyesOf(sk);
