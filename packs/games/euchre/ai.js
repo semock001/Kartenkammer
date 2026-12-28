@@ -7,7 +7,8 @@
  *  verdeckten Karten hin und her, den Rest spielt sie nach Faustregeln (habit) zu Ende.
  *  Stufe 4 („Profi“) hat eine gelernte Spielweise (gauge): eine Tabelle, die jede Karte nach dem bewertet, was der Sitz sieht. Damit
  *  spielen alle in den gedachten Partien. Verteilungen wiegt sie danach, wie gut sie erklären, was jeder beim Trumpf gesagt (spoken) und
- *  bisher gelegt hat (guesses), und sucht weiter (deep): Jede erlaubte Karte bekommt dieselben Verteilungen.
+ *  bisher gelegt hat (guesses), und sucht weiter (deep): Jede erlaubte Karte bekommt dieselben Verteilungen. Zu dritt, jeder gegen
+ *  jeden, war das in der Messung nicht besser als Stufe 3, dort spielt Stufe 4 darum wie Stufe 3.
  *
  * Karten sind Zahlen: Gruppe × 12 + Höhe, Gruppen C S H D und X (der Benny ohne Trumpf). Welche Zahl eine Karte hat, hängt
  * vom Trumpf ab, denn die beiden Buben wandern (book). Eine Hand sind fünf Bitmuster.
@@ -273,7 +274,7 @@ export default (kit) => {
   return {
     top: 4,
     choose({ seat, level = 2, rng, legal, sample, game, ms = 1200 }) {
-      if (legal.length === 1) return legal[0].id; const state = sample(); const skill = level > 3 ? { ...SKILL[3], ms: (PROFI.ms || ms) * 0.85, bidMs: (PROFI.ms || ms) * 0.85, rounds: PROFI.ms ? 500 : 60000, bid: PROFI.bids, deals: PROFI.bids } : SKILL[level] || SKILL[2]; const can = (id) => legal.some((a) => a.id === id); const { phase, mode } = state;
+      if (legal.length === 1) return legal[0].id; const state = sample(); if (state.hands.length === 3) level = Math.min(level, 3); const skill = level > 3 ? { ...SKILL[3], ms: (PROFI.ms || ms) * 0.85, bidMs: (PROFI.ms || ms) * 0.85, rounds: PROFI.ms ? 500 : 60000, bid: PROFI.bids, deals: PROFI.bids } : SKILL[level] || SKILL[2]; const can = (id) => legal.some((a) => a.id === id); const { phase, mode } = state;
       const masks = (hand, m) => { const { num } = book(game, m); const x = new Int32Array(Q); for (const id of hand) x[G[num[id]]] |= 1 << H[num[id]]; return x; };
       if (phase === 'tausch') return can('neu') ? 'neu' : legal.find((a) => a.id.startsWith('unten')).id;
       if (phase === 'ablegen' || (phase === 'beste' && seat === state.maker)) { if (level === 1 && rng() < 0.3) return rng.pick(legal).id; const m = masks(state.hands[seat], mode); const c = drop(m, 0, trumpOf(mode)); const { num } = book(game, mode); return `leg:${state.hands[seat].find((id) => num[id] === c)}`; }
