@@ -138,8 +138,29 @@ test('KI: gewinnt, wenn sie kann, bremst den Nachbarn und verteilt nur Erlaubtes
   const rng = makeRng(4); const w = lage(['H9', 'S9 C8'], 'HK'); assert.equal(think(w, 0, brain, 2, rng), 'play:H9.0');
   const b = lage(['H7 HQ C9 CA', 'S9', 'CT SA DA DK'], 'HK'); for (const l of [2, 3]) assert.equal(think(b, 0, brain, l, rng), 'play:H7.0', `Stufe ${l}`); assert.match(game.explain(b.state, 0, 'play:H7.0').de, /fast fertig/);
   const wish = lage(['CJ S9 S8 HA', 'S7 CA CK'], 'DK'); assert.equal(think(wish, 0, brain, 2, rng), 'play:CJ.0'); wish.act(0, 'play:CJ.0'); assert.equal(think(wish, 0, brain, 2, rng), 'wish:S');
-  const d = lage(['CK', 'SQ S8 S7 SA', 'CT DA'], 'H9', {}, 'DT CQ D9 DQ DK DA C9 CT CA HA HT HQ HK HJ CJ DJ'); d.act(0, 'draw'); d.act(1, 'draw'); let red = 0; for (let i = 0; i < 60; i++) { const s = game.determinize(d.state, 0, rng); red += s.hands[1].filter((c) => c[0] === 'H' || c[1] === 'J').length; } assert.ok(red < 60, `wer ziehen musste, hat selten Herz oder Buben: ${red}`); });
+  const d = lage(['CK', 'SQ S8 S7 SA', 'CT DA'], 'H9', {}, 'DT CQ D9 DQ DK DA C9 CT CA HA HT HQ HK HJ CJ DJ'); d.act(0, 'draw'); d.act(1, 'draw'); let red = 0; const dice = makeRng(11); for (let i = 0; i < 60; i++) { const s = game.determinize(d.state, 0, dice);   /* eigener Zufall: die KI davor rechnet nach der Uhr */ red += s.hands[1].filter((c) => c[0] === 'H' || c[1] === 'J').length; } assert.ok(red < 60, `wer ziehen musste, hat selten Herz oder Buben: ${red}`); });
 
 test('Tipp-Begründungen und Einsteigerhilfen sind überall vollständig', () => {
   const rng = makeRng(8); for (let seed = 1; seed < 16; seed++) { const o = {}; for (const x of manifest.options) o[x.id] = x.type === 'toggle' ? rng() < 0.5 : rng.pick(x.choices).value; const t = newTable(2 + (seed % 5), cleanOptions(manifest, o), seed);
     for (let k = 0; k < 150 && !t.roundOver; k++) { const s = t.turns()[0]; const id = rng.pick(t.legal(s)).id; const w = game.explain(t.state, s, id); const v = t.view(s); for (const x of [w, v.prompt, v.tip, ...t.legal(s).map((a) => a.label)].filter(Boolean)) for (const lang of ['de', 'en']) { const text = kit.t(x, lang); assert.ok(text && !/undefined|null|NaN|[–—]/.test(text), text); } t.act(s, id); } } });
+
+/* ------------------------------------------------------------ Profi (Stufe 4) */
+/** Fragt Profi direkt, mit fester Zahl gedachter Verteilungen statt Uhr. Fehler im Gehirn fallen so auf. */
+const fixed = (most) => makeBrain(kit, { most, least: most });
+const ask4 = (t, mind, seed = 1, ms = 20, s = t.turns()[0]) => { const legal = t.legal(s); const rng = makeRng(seed); const id = legal.length < 2 ? legal[0].id : mind.choose({ legal, seat: s, level: 4, rng, ms, view: t.view(s), game, options: t.options, sample: () => t.sample(s, rng) }); assert.ok(legal.some((a) => a.id === id), `${id} ist nicht erlaubt`); return id; };
+test('Profi: spielt in allen Spielarten nur Erlaubtes und kommt zu Ende', () => {
+  const mind = fixed(5); let n = 0; for (const more of [{}, { art: 'letzter' }, { art: 'rueckwaerts' }, { mehrere: true, joker: 'vier', achterkette: true }, { abwehr: 'beide', strafkoenig: 'jeder', ass: 'nochmal', zehn: 'wandern' }, { ziehen: 'passt', richtung: '9', ende: 'sonder', karten: '52' }]) {
+    const t = newTable(2 + n % 4, more, 60 + n); n += 1; for (let k = 0; !t.roundOver && k < 600; k++) if (t.auto()) t.runAuto(); else t.act(t.turns()[0], ask4(t, mind, k)); assert.ok(t.roundOver, JSON.stringify(more));
+  }
+});
+test('Profi: macht Schluss, bremst den Nachbarn mit einer Karte und spart den Buben', () => {
+  const mind = fixed(300); for (const seed of [1, 2, 3]) {
+    assert.equal(ask4(lage(['H9', 'S9 C8', 'C7 SA'], 'HK'), mind, seed), 'play:H9.0'); assert.equal(ask4(lage(['H7 HQ C9 CA', 'S9', 'CT SA DA DK'], 'HK'), mind, seed), 'play:H7.0');
+    assert.notEqual(ask4(lage(['CJ HQ H9 CA S8', 'S9 DT D7 C8 DQ', 'CT SA DA DK SQ'], 'HK'), mind, seed), 'play:CJ.0', 'Herz geht auch so, der Bube passt später immer noch');
+  }
+});
+test('Profi: ruft Mau in Echtzeit etwa so schnell wie ein geübter Mensch, nicht schneller', () => {
+  assert.equal(game.VERGISST.length, 4); assert.equal(game.SCHLAEFT.length, 4); assert.ok(game.VERGISST[3] > 0 && game.SCHLAEFT[3] > 0, 'auch ihm entgeht manchmal etwas');
+  const t = lage(['H9', 'S9 C8', 'C7 SA'], 'HK', { mau: true }); t.state.offen = 0; t.state.impuls = [0.9, 0.9, 0.9]; const at = (s, level) => t.live(s, level).wait; for (const s of [0, 1]) { assert.ok(at(s, 4) < at(s, 3)); assert.ok(at(s, 4) >= 500, 'unter einer halben Sekunde schafft es niemand'); }
+});
+test('Profi: hält sich an die Uhr', () => { const t = newTable(3, {}, 5); const start = performance.now(); ask4(t, makeBrain(kit), 1, 40); assert.ok(performance.now() - start < 1500); });

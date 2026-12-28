@@ -104,7 +104,9 @@
         "de": "Werde fünfmal hintereinander Präsident.",
         "en": "Become President five times in a row."
       }
-    }
+    },
+    { "id": "vierling", "name": { "de": "Alle vier", "en": "All four" }, "text": { "de": "Leg vier Gleiche auf einmal.", "en": "Play four of a kind at once." } },
+    { "id": "vorsprung", "name": { "de": "Haushoch gewonnen", "en": "Landslide" }, "text": { "de": "Werde Präsident, während alle anderen noch mindestens fünf Karten haben.", "en": "Become President while everybody else still holds at least five cards." } }
   ],
   "options": [
     {

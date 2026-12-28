@@ -108,6 +108,28 @@
       "de": "Gewinne in sechs Coups hintereinander, in denen du setzt.",
       "en": "Win six coups in a row in which you place a stake."
      }
+    },
+    {
+     "id": "gleich",
+     "name": {
+      "de": "Unentschieden!",
+      "en": "Dead heat"
+     },
+     "text": {
+      "de": "Gewinne eine Wette auf Gleichstand.",
+      "en": "Win a bet on a tie."
+     }
+    },
+    {
+     "id": "plus",
+     "name": {
+      "de": "Volle Taschen",
+      "en": "Full pockets"
+     },
+     "text": {
+      "de": "Beende eine Runde mit einem Gewinn von mindestens einem Viertel deines Startguthabens.",
+      "en": "Finish a round with a profit of at least a quarter of your starting coins."
+     }
     }
    ],
    "options": [
@@ -838,7 +860,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 2
  },
  {
   "path": "packs/games/belote/",
@@ -948,6 +971,28 @@
      "text": {
       "de": "Hol mit deinem Partner alle acht Stiche.",
       "en": "Win all eight tricks together with your partner."
+     }
+    },
+    {
+     "id": "dedans",
+     "name": {
+      "de": "Dedans!",
+      "en": "Dedans!"
+     },
+     "text": {
+      "de": "Bring die Gegner um ihr Spiel: Sie holen zu wenig Punkte.",
+      "en": "Bring the opponents’ contract down: they take too few points."
+     }
+    },
+    {
+     "id": "klar",
+     "name": {
+      "de": "Klare Sache",
+      "en": "Clear-cut"
+     },
+     "text": {
+      "de": "Gewinne ein Blatt und hol dabei mindestens 140 der 162 Punkte in den Stichen.",
+      "en": "Win a deal while taking at least 140 of the 162 trick points."
      }
     }
    ],
@@ -1823,7 +1868,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/binokel/",
@@ -1950,6 +1996,28 @@
      "text": {
       "de": "Gewinne ein Durch oder ein Untendurch.",
       "en": "Win a Durch or an Untendurch."
+     }
+    },
+    {
+     "id": "hoch",
+     "name": {
+      "de": "Hoch gereizt",
+      "en": "High bidder"
+     },
+     "text": {
+      "de": "Schaff als Spieler ein Gebot von mindestens 300.",
+      "en": "Make a bid of at least 300 as the declarer."
+     }
+    },
+    {
+     "id": "gebremst",
+     "name": {
+      "de": "Ausgebremst",
+      "en": "Stopped short"
+     },
+     "text": {
+      "de": "Bring den Spieler in den Stichen um sein Gebot.",
+      "en": "Stop the declarer from making the bid in the tricks."
      }
     }
    ],
@@ -2801,7 +2869,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/blackjack/",
@@ -2910,6 +2979,28 @@
      "text": {
       "de": "Gewinne ein Blatt mit sechs oder mehr Karten.",
       "en": "Win a hand with six or more cards."
+     }
+    },
+    {
+     "id": "doppelt",
+     "name": {
+      "de": "Mut zahlt sich aus",
+      "en": "Courage pays off"
+     },
+     "text": {
+      "de": "Verdopple deinen Einsatz und gewinne das Blatt.",
+      "en": "Double your stake and win the hand."
+     }
+    },
+    {
+     "id": "ungeschlagen",
+     "name": {
+      "de": "Ungeschlagen",
+      "en": "Unbeaten"
+     },
+     "text": {
+      "de": "Gewinne in einer Runde mindestens drei Blätter und verlier keins.",
+      "en": "Win at least three hands in a round without losing any."
      }
     }
    ],
@@ -3551,7 +3642,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/bridge/",
@@ -3656,6 +3748,28 @@
      "text": {
       "de": "Reizt und erfüllt zusammen einen Schlemm.",
       "en": "Bid and make a slam with your partner."
+     }
+    },
+    {
+     "id": "genau",
+     "name": {
+      "de": "Auf den Punkt",
+      "en": "On the nose"
+     },
+     "text": {
+      "de": "Erfüll als Alleinspieler einen Kontrakt mit genau so vielen Stichen wie angesagt.",
+      "en": "Make a contract as declarer with exactly the number of tricks you bid."
+     }
+    },
+    {
+     "id": "abwehr",
+     "name": {
+      "de": "Starke Abwehr",
+      "en": "Strong defence"
+     },
+     "text": {
+      "de": "Bring mit deinem Partner einen Kontrakt der Gegner um mindestens zwei Stiche zu Fall.",
+      "en": "Defeat a contract with your partner by at least two tricks."
      }
     }
    ],
@@ -4269,7 +4383,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 4
  },
  {
   "path": "packs/games/briscola/",
@@ -4384,6 +4499,28 @@
      "text": {
       "de": "Gewinne zu fünft eine Runde als Rufer.",
       "en": "Win a round with five players as the caller."
+     }
+    },
+    {
+     "id": "klar",
+     "name": {
+      "de": "Klare Sache",
+      "en": "Clear-cut"
+     },
+     "text": {
+      "de": "Gewinne eine Runde mit mindestens 80 Augen, zu viert oder zu fünft mit deiner Partei.",
+      "en": "Win a round with at least 80 points, with your side when four or five play."
+     }
+    },
+    {
+     "id": "asse",
+     "name": {
+      "de": "Alle vier Asse",
+      "en": "All four aces"
+     },
+     "text": {
+      "de": "Hol in einer Runde alle vier Asse, zu viert oder zu fünft mit deiner Partei.",
+      "en": "Take all four aces in one round, with your side when four or five play."
      }
     }
    ],
@@ -4766,7 +4903,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 2
  },
  {
   "path": "packs/games/canasta/",
@@ -4892,6 +5030,28 @@
      "text": {
       "de": "Beende eine Runde mit sechs Canastas auf deiner Seite.",
       "en": "Finish a round with six canastas on your side."
+     }
+    },
+    {
+     "id": "schluss",
+     "name": {
+      "de": "Feierabend",
+      "en": "Closing time"
+     },
+     "text": {
+      "de": "Mach selbst Schluss.",
+      "en": "Go out yourself."
+     }
+    },
+    {
+     "id": "dreien",
+     "name": {
+      "de": "Vier rote Dreien",
+      "en": "Four red threes"
+     },
+     "text": {
+      "de": "Sammle in einer Runde vier rote Dreien auf deiner Seite.",
+      "en": "Collect four red threes on your side in one round."
      }
     }
    ],
@@ -5840,7 +6000,8 @@
      ]
     }
    ]
-  }
+  },
+  "lessons": 5
  },
  {
   "path": "packs/games/cribbage/",
@@ -5948,6 +6109,28 @@
      "text": {
       "de": "Zähl ein Blatt mit mindestens 20 Punkten.",
       "en": "Count a hand worth 20 points or more."
+     }
+    },
+    {
+     "id": "krippe",
+     "name": {
+      "de": "Volle Krippe",
+      "en": "Full crib"
+     },
+     "text": {
+      "de": "Zähl in deiner eigenen Krippe mindestens 10 Punkte.",
+      "en": "Score at least 10 points in your own crib."
+     }
+    },
+    {
+     "id": "anlegen",
+     "name": {
+      "de": "Zug um Zug",
+      "en": "Card by card"
+     },
+     "text": {
+      "de": "Hol in einem Blatt mindestens 8 Punkte beim Anlegen.",
+      "en": "Score at least 8 points in the play of one deal."
      }
     }
    ],
@@ -6561,7 +6744,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/doppelkopf/",
@@ -6664,6 +6848,28 @@
      "text": {
       "de": "Gewinne ein Solo.",
       "en": "Win a solo."
+     }
+    },
+    {
+     "id": "fuchs",
+     "name": {
+      "de": "Fuchsjagd",
+      "en": "Fox hunt"
+     },
+     "text": {
+      "de": "Fang einen Fuchs der Gegner.",
+      "en": "Capture a fox from the other side."
+     }
+    },
+    {
+     "id": "keine60",
+     "name": {
+      "de": "Keine 60",
+      "en": "No 60"
+     },
+     "text": {
+      "de": "Gewinne ein Spiel, in dem die Gegner unter 60 Augen bleiben.",
+      "en": "Win a game while the other side stays below 60 points."
      }
     }
    ],
@@ -7632,7 +7838,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 5
  },
  {
   "path": "packs/games/dou-dizhu/",
@@ -7744,6 +7951,28 @@
      "text": {
       "de": "Gewinne mit Frühling oder Gegenfrühling.",
       "en": "Win with spring or anti-spring."
+     }
+    },
+    {
+     "id": "bauer",
+     "name": {
+      "de": "Bauernaufstand",
+      "en": "Farmers’ revolt"
+     },
+     "text": {
+      "de": "Gewinne als Bauer und leg selbst die letzte Karte.",
+      "en": "Win as a farmer and play the last card yourself."
+     }
+    },
+    {
+     "id": "bombe",
+     "name": {
+      "de": "Volltreffer",
+      "en": "Direct hit"
+     },
+     "text": {
+      "de": "Leg eine Bombe und gewinne die Runde.",
+      "en": "Play a bomb and win the round."
      }
     }
    ],
@@ -8513,7 +8742,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/durak/",
@@ -8637,6 +8867,28 @@
      "text": {
       "de": "Schlag in einem Angriff sechs Karten ab.",
       "en": "Beat six cards in a single attack."
+     }
+    },
+    {
+     "id": "erster",
+     "name": {
+      "de": "Schnell raus",
+      "en": "Out in a flash"
+     },
+     "text": {
+      "de": "Werde als Erster alle Karten los.",
+      "en": "Be the first to get rid of all your cards."
+     }
+    },
+    {
+     "id": "haufen",
+     "name": {
+      "de": "Bitte sehr",
+      "en": "There you go"
+     },
+     "text": {
+      "de": "Rette dich, während der Durak am Ende noch mindestens zwölf Karten hat.",
+      "en": "Get away while the durak still holds at least twelve cards at the end."
      }
     }
    ],
@@ -9350,7 +9602,8 @@
      ]
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/euchre/",
@@ -9463,6 +9716,28 @@
      "text": {
       "de": "Spiel ohne deinen Partner und hol alle fünf Stiche.",
       "en": "Play without your partner and take all five tricks."
+     }
+    },
+    {
+     "id": "vier",
+     "name": {
+      "de": "Zugpferd",
+      "en": "Workhorse"
+     },
+     "text": {
+      "de": "Hol in einer Runde selbst mindestens vier Stiche.",
+      "en": "Take at least four tricks yourself in one round."
+     }
+    },
+    {
+     "id": "blamage",
+     "name": {
+      "de": "Auf ganzer Linie",
+      "en": "Down the drain"
+     },
+     "text": {
+      "de": "Lass der Seite, die Trumpf bestimmt hat, höchstens einen Stich.",
+      "en": "Leave the side that chose trumps with one trick at most."
      }
     }
    ],
@@ -9956,7 +10231,8 @@
      ]
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/fan-tan/",
@@ -10068,6 +10344,28 @@
      "text": {
       "de": "Werde fertig, während jeder andere noch mindestens vier Karten hat.",
       "en": "Finish while everyone else still holds at least four cards."
+     }
+    },
+    {
+     "id": "zwei",
+     "name": {
+      "de": "Doppelter Schluss",
+      "en": "Double finish"
+     },
+     "text": {
+      "de": "Leg in einer Runde die letzte Karte von zwei Farben.",
+      "en": "Play the last card of two suits in one round."
+     }
+    },
+    {
+     "id": "geduld",
+     "name": {
+      "de": "Langer Atem",
+      "en": "Staying power"
+     },
+     "text": {
+      "de": "Werde als Erster fertig, obwohl du mindestens zweimal passen musstest.",
+      "en": "Finish first even though you had to pass at least twice."
      }
     }
    ],
@@ -10767,7 +11065,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 1
  },
  {
   "path": "packs/games/freecell/",
@@ -10873,6 +11172,28 @@
      "text": {
       "de": "Gewinne mit nur zwei freien Zellen.",
       "en": "Win with only two free cells."
+     }
+    },
+    {
+     "id": "flink",
+     "name": {
+      "de": "Kurzer Weg",
+      "en": "Short cut"
+     },
+     "text": {
+      "de": "Gewinne in höchstens 60 Zügen.",
+      "en": "Win in 60 moves or fewer."
+     }
+    },
+    {
+     "id": "fremd",
+     "name": {
+      "de": "Über den Zaun",
+      "en": "Over the fence"
+     },
+     "text": {
+      "de": "Gewinne in einer anderen Spielart als FreeCell, zum Beispiel Eight Off.",
+      "en": "Win a different variant from FreeCell, such as Eight Off."
      }
     }
    ],
@@ -11111,7 +11432,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/gin-rummy/",
@@ -11220,6 +11542,28 @@
      "text": {
       "de": "Gewinne eine Partie bis mindestens 100, ohne dass dein Gegner einen Punkt bekommt.",
       "en": "Win a game to at least 100 without your opponent scoring a single point."
+     }
+    },
+    {
+     "id": "vierzig",
+     "name": {
+      "de": "Fette Runde",
+      "en": "Big haul"
+     },
+     "text": {
+      "de": "Gewinne eine Runde mit mindestens 40 Punkten.",
+      "en": "Win a round worth at least 40 points."
+     }
+    },
+    {
+     "id": "fast",
+     "name": {
+      "de": "Fast Gin",
+      "en": "Almost gin"
+     },
+     "text": {
+      "de": "Klopf mit nur noch einem oder zwei Punkten auf der Hand und gewinne die Runde.",
+      "en": "Knock with only one or two points left and win the round."
      }
     }
    ],
@@ -11802,7 +12146,8 @@
      ]
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/go-fish/",
@@ -11912,6 +12257,28 @@
      "text": {
       "de": "Sammle mit mindestens drei Spielern die Hälfte aller Vierlinge.",
       "en": "Collect half of all the books with at least three players."
+     }
+    },
+    {
+     "id": "brocken",
+     "name": {
+      "de": "Dicker Brocken",
+      "en": "A whopper"
+     },
+     "text": {
+      "de": "Bekomm auf eine einzige Frage drei Karten auf einmal.",
+      "en": "Get three cards at once for a single question."
+     }
+    },
+    {
+     "id": "netz",
+     "name": {
+      "de": "Volles Netz",
+      "en": "Full net"
+     },
+     "text": {
+      "de": "Leg in einem einzigen Zug drei Vierlinge ab.",
+      "en": "Lay down three books in a single turn."
      }
     }
    ],
@@ -12291,7 +12658,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 1
  },
  {
   "path": "packs/games/hearts/",
@@ -12410,6 +12778,28 @@
      "text": {
       "de": "Gewinne eine Partie bis 100 mit weniger als 20 Strafpunkten.",
       "en": "Win a game to 100 with fewer than 20 penalty points."
+     }
+    },
+    {
+     "id": "stichlos",
+     "name": {
+      "de": "Unsichtbar",
+      "en": "Invisible"
+     },
+     "text": {
+      "de": "Beende eine Runde ohne einen einzigen Stich.",
+      "en": "Finish a round without taking a single trick."
+     }
+    },
+    {
+     "id": "gruss",
+     "name": {
+      "de": "Mit besten Grüßen",
+      "en": "With compliments"
+     },
+     "text": {
+      "de": "Wirf die Pik-Dame in den Stich eines anderen.",
+      "en": "Drop the queen of spades on somebody else’s trick."
      }
     }
    ],
@@ -13194,7 +13584,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 4
  },
  {
   "path": "packs/games/jass/",
@@ -13306,6 +13697,28 @@
      "text": {
       "de": "Triff im Differenzler deine Ansage ganz genau.",
       "en": "Hit your prediction exactly in Differenzler."
+     }
+    },
+    {
+     "id": "stoeck",
+     "name": {
+      "de": "Stöck!",
+      "en": "Stöck!"
+     },
+     "text": {
+      "de": "Hab König und Dame in Trumpf und gewinn mit deinem Partner die Runde.",
+      "en": "Hold the king and queen of trumps and win the round with your partner."
+     }
+    },
+    {
+     "id": "satt",
+     "name": {
+      "de": "Klare Sache",
+      "en": "Clear-cut"
+     },
+     "text": {
+      "de": "Hol mit deinem Partner mindestens 135 Punkte in den Stichen einer Runde.",
+      "en": "Take at least 135 trick points in one round with your partner."
      }
     }
    ],
@@ -14501,7 +14914,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 4
  },
  {
   "path": "packs/games/katz-und-maus/",
@@ -14597,8 +15011,8 @@
       "en": "Up to the top"
      },
      "text": {
-      "de": "Mach einen Stapel in der Mitte voll.",
-      "en": "Complete a pile in the middle."
+      "de": "Mach in einer Runde vier Stapel in der Mitte voll.",
+      "en": "Complete four piles in the middle in one round."
      }
     },
     {
@@ -14621,6 +15035,28 @@
      "text": {
       "de": "Gewinne, während ein Gegner noch mehr als die Hälfte seines Vorrats hat.",
       "en": "Win while an opponent still has more than half of their pay-off pile."
+     }
+    },
+    {
+     "id": "handarbeit",
+     "name": {
+      "de": "Leere Hand",
+      "en": "Empty hand"
+     },
+     "text": {
+      "de": "Spiel in einem Zug alle Handkarten in die Mitte.",
+      "en": "Play your whole hand to the centre in one turn."
+     }
+    },
+    {
+     "id": "fuenf",
+     "name": {
+      "de": "Fünferkette",
+      "en": "Chain of five"
+     },
+     "text": {
+      "de": "Spiel in einem einzigen Zug fünf Karten vom Vorrat.",
+      "en": "Play five cards from your pay-off pile in a single turn."
      }
     }
    ],
@@ -15239,7 +15675,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 2
  },
  {
   "path": "packs/games/krieg/",
@@ -15346,6 +15783,28 @@
      "text": {
       "de": "Hol dir alle Karten.",
       "en": "Take every single card."
+     }
+    },
+    {
+     "id": "vier",
+     "name": {
+      "de": "Viermal gestochen",
+      "en": "Four wars won"
+     },
+     "text": {
+      "de": "Gewinne in einer Runde vier Stechen.",
+      "en": "Win four wars in one round."
+     }
+    },
+    {
+     "id": "wende",
+     "name": {
+      "de": "Das Blatt wendet sich",
+      "en": "Turning the tide"
+     },
+     "text": {
+      "de": "Gewinne, obwohl du zwischendurch höchstens noch ein Drittel aller Karten hattest.",
+      "en": "Win even though you were once down to a third of all the cards or less."
      }
     }
    ],
@@ -15803,7 +16262,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 2
  },
  {
   "path": "packs/games/luegen/",
@@ -15912,6 +16372,28 @@
      "text": {
       "de": "Nimm nie den Stapel und gewinne mit einer Lüge als letztem Zug.",
       "en": "Never take the pile and win with a lie as your last play."
+     }
+    },
+    {
+     "id": "ehrlich",
+     "name": {
+      "de": "Ehrlich währt länger",
+      "en": "Honesty wins"
+     },
+     "text": {
+      "de": "Gewinne eine Runde, ohne ein einziges Mal zu lügen.",
+      "en": "Win a round without telling a single lie."
+     }
+    },
+    {
+     "id": "spuernase",
+     "name": {
+      "de": "Lügendetektor",
+      "en": "Lie detector"
+     },
+     "text": {
+      "de": "Erwisch in einer Runde dreimal jemanden beim Lügen.",
+      "en": "Catch somebody lying three times in one round."
      }
     }
    ],
@@ -16315,7 +16797,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/mau-mau/",
@@ -16409,6 +16892,39 @@
      "text": {
       "de": "Gewinne eine Runde, ohne eine einzige Karte zu ziehen.",
       "en": "Win a round without drawing a single card."
+     }
+    },
+    {
+     "id": "bube",
+     "name": {
+      "de": "Bube zum Schluss",
+      "en": "Jack to finish"
+     },
+     "text": {
+      "de": "Gewinne eine Runde mit einem Buben als letzter Karte.",
+      "en": "Win a round with a jack as your last card."
+     }
+    },
+    {
+     "id": "weit",
+     "name": {
+      "de": "Weit voraus",
+      "en": "Far ahead"
+     },
+     "text": {
+      "de": "Gewinne gegen mindestens zwei Gegner, die alle noch vier oder mehr Karten haben.",
+      "en": "Win against two or more opponents who all still hold at least four cards."
+     }
+    },
+    {
+     "id": "ladung",
+     "name": {
+      "de": "Volle Ladung",
+      "en": "Full load"
+     },
+     "text": {
+      "de": "Lass jemanden mit einer Kette aus Siebenen sechs oder mehr Karten ziehen.",
+      "en": "Make somebody draw six or more cards with a chain of sevens."
      }
     }
    ],
@@ -17374,7 +17890,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/offiziersskat/",
@@ -17478,6 +17995,28 @@
      "text": {
       "de": "Gewinne ein Spiel mit mindestens 100 Augen.",
       "en": "Win a game with at least 100 card points."
+     }
+    },
+    {
+     "id": "grand",
+     "name": {
+      "de": "Nur die Buben",
+      "en": "Jacks only"
+     },
+     "text": {
+      "de": "Sag einen Grand an und gewinne ihn.",
+      "en": "Call a grand and win it."
+     }
+    },
+    {
+     "id": "knapp",
+     "name": {
+      "de": "Um ein Auge",
+      "en": "By one point"
+     },
+     "text": {
+      "de": "Gewinne ein Spiel mit genau 61 Augen.",
+      "en": "Win a game with exactly 61 card points."
      }
     }
    ],
@@ -17891,7 +18430,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 2
  },
  {
   "path": "packs/games/oh-hell/",
@@ -17995,6 +18535,28 @@
      "text": {
       "de": "Triff in einer Partie mit mindestens sieben Runden jede Ansage.",
       "en": "Get every single bid right in a game of at least seven rounds."
+     }
+    },
+    {
+     "id": "null",
+     "name": {
+      "de": "Nichts zu holen",
+      "en": "Nothing to see"
+     },
+     "text": {
+      "de": "Sag mit fünf oder mehr Karten auf der Hand null Stiche an und hol keinen.",
+      "en": "Bid zero tricks with five or more cards in hand and take none."
+     }
+    },
+    {
+     "id": "einzig",
+     "name": {
+      "de": "Als Einziger richtig",
+      "en": "The only one right"
+     },
+     "text": {
+      "de": "Triff deine Ansage, während alle anderen danebenliegen.",
+      "en": "Make your bid while everybody else misses theirs."
      }
     }
    ],
@@ -18698,7 +19260,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/paare-finden/",
@@ -18808,6 +19371,28 @@
      "text": {
       "de": "Spiel allein mit mindestens 32 Karten und brauch höchstens 1,6 Versuche je Paar.",
       "en": "Play alone with at least 32 cards and need no more than 1.6 tries per pair."
+     }
+    },
+    {
+     "id": "auge",
+     "name": {
+      "de": "Gutes Gedächtnis",
+      "en": "Good memory"
+     },
+     "text": {
+      "de": "Spiel allein mit mindestens 24 Karten und brauch höchstens zwei Versuche je Paar.",
+      "en": "Play alone with at least 24 cards and need no more than two tries per pair."
+     }
+    },
+    {
+     "id": "fuenfer",
+     "name": {
+      "de": "Nicht zu stoppen",
+      "en": "On fire"
+     },
+     "text": {
+      "de": "Finde gegen andere fünf Paare hintereinander.",
+      "en": "Find five pairs in a row against others."
      }
     }
    ],
@@ -19103,7 +19688,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 1
  },
  {
   "path": "packs/games/palace/",
@@ -19215,6 +19801,28 @@
      "text": {
       "de": "Werde fertig, ohne ein einziges Mal den Stapel zu nehmen.",
       "en": "Finish without ever taking the pile."
+     }
+    },
+    {
+     "id": "erster",
+     "name": {
+      "de": "Als Erster durch",
+      "en": "First one through"
+     },
+     "text": {
+      "de": "Werde als Erster alle Karten los.",
+      "en": "Be the first to get rid of all your cards."
+     }
+    },
+    {
+     "id": "turm",
+     "name": {
+      "de": "Der Turm fällt",
+      "en": "Timber!"
+     },
+     "text": {
+      "de": "Leg so, dass der Nächste 15 oder mehr Karten aufnehmen muss.",
+      "en": "Make the next player pick up 15 or more cards."
      }
     }
    ],
@@ -20049,7 +20657,8 @@
      ]
     }
    ]
-  }
+  },
+  "lessons": 2
  },
  {
   "path": "packs/games/piquet/",
@@ -20146,6 +20755,28 @@
      "text": {
       "de": "Gewinne eine Partie, in der dein Gegner unter der Rubikon-Grenze bleibt.",
       "en": "Win a match in which your opponent stays below the Rubicon line."
+     }
+    },
+    {
+     "id": "quinte",
+     "name": {
+      "de": "Fünf am Stück",
+      "en": "Five in a row"
+     },
+     "text": {
+      "de": "Zähl eine Folge von mindestens fünf Karten.",
+      "en": "Score a sequence of at least five cards."
+     }
+    },
+    {
+     "id": "kapott",
+     "name": {
+      "de": "Kapott",
+      "en": "Capot"
+     },
+     "text": {
+      "de": "Hol in einer Runde alle zwölf Stiche.",
+      "en": "Take all twelve tricks in one deal."
      }
     }
    ],
@@ -20617,7 +21248,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/pisti/",
@@ -20737,6 +21369,28 @@
      "text": {
       "de": "Hol in einer Runde alle vier Asse und alle vier Buben auf deine Seite.",
       "en": "Get all four aces and all four jacks onto your side in one round."
+     }
+    },
+    {
+     "id": "schatz",
+     "name": {
+      "de": "Volle Truhe",
+      "en": "Full chest"
+     },
+     "text": {
+      "de": "Hol in einer Runde die Karo-Zehn, die Kreuz-Zwei und die meisten Karten auf deine Seite.",
+      "en": "Take the ten of diamonds, the two of clubs and the most cards in one round."
+     }
+    },
+    {
+     "id": "drei",
+     "name": {
+      "de": "Dreimal heiß",
+      "en": "Three times hot"
+     },
+     "text": {
+      "de": "Mach in einer Runde drei Pişti.",
+      "en": "Make three Pişti in one round."
      }
     }
    ],
@@ -21077,7 +21731,8 @@
      ]
     }
    ]
-  }
+  },
+  "lessons": 2
  },
  {
   "path": "packs/games/praesident/",
@@ -21186,6 +21841,28 @@
      "text": {
       "de": "Werde fünfmal hintereinander Präsident.",
       "en": "Become President five times in a row."
+     }
+    },
+    {
+     "id": "vierling",
+     "name": {
+      "de": "Alle vier",
+      "en": "All four"
+     },
+     "text": {
+      "de": "Leg vier Gleiche auf einmal.",
+      "en": "Play four of a kind at once."
+     }
+    },
+    {
+     "id": "vorsprung",
+     "name": {
+      "de": "Haushoch gewonnen",
+      "en": "Landslide"
+     },
+     "text": {
+      "de": "Werde Präsident, während alle anderen noch mindestens fünf Karten haben.",
+      "en": "Become President while everybody else still holds at least five cards."
      }
     }
    ],
@@ -21796,7 +22473,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/pyramide/",
@@ -21902,6 +22580,28 @@
      "text": {
       "de": "Räum die Pyramide ab, ohne den Stapel umzudrehen und ohne einen Zug zurückzunehmen.",
       "en": "Clear the pyramid without turning the stock over and without undoing a move."
+     }
+    },
+    {
+     "id": "flink",
+     "name": {
+      "de": "Kurz und gut",
+      "en": "Short and sweet"
+     },
+     "text": {
+      "de": "Räum die große Pyramide in höchstens 60 Zügen ab.",
+      "en": "Clear the full pyramid in 60 moves or fewer."
+     }
+    },
+    {
+     "id": "giza",
+     "name": {
+      "de": "Reise nach Giza",
+      "en": "Trip to Giza"
+     },
+     "text": {
+      "de": "Räum die Spielart Giza ab.",
+      "en": "Clear the Giza variant."
      }
     }
    ],
@@ -22153,7 +22853,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 2
  },
  {
   "path": "packs/games/quartett/",
@@ -22261,6 +22962,28 @@
      "text": {
       "de": "Hol im Trumpf-Quartett mit mindestens drei Spielern drei Viertel aller Karten.",
       "en": "Win three quarters of all the cards in Top Values with at least three players."
+     }
+    },
+    {
+     "id": "riecher",
+     "name": {
+      "de": "Guter Riecher",
+      "en": "Good hunch"
+     },
+     "text": {
+      "de": "Frag fünfmal hintereinander richtig.",
+      "en": "Ask correctly five times in a row."
+     }
+    },
+    {
+     "id": "siegeszug",
+     "name": {
+      "de": "Siegeszug",
+      "en": "Winning run"
+     },
+     "text": {
+      "de": "Gewinne im Trumpf-Quartett mit mindestens drei Spielern vier Vergleiche hintereinander.",
+      "en": "Win four comparisons in a row in Top Values with at least three players."
      }
     }
    ],
@@ -22940,7 +23663,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/romme/",
@@ -23051,6 +23775,28 @@
      "text": {
       "de": "Leg alle Karten in einem einzigen Zug aus.",
       "en": "Lay down all your cards in a single turn."
+     }
+    },
+    {
+     "id": "joker",
+     "name": {
+      "de": "Jokerjagd",
+      "en": "Joker hunt"
+     },
+     "text": {
+      "de": "Hol dir einen Joker vom Tisch, indem du die passende Karte dafür hinlegst.",
+      "en": "Take a joker from the table by putting the matching card in its place."
+     }
+    },
+    {
+     "id": "kalt",
+     "name": {
+      "de": "Kalt erwischt",
+      "en": "Caught cold"
+     },
+     "text": {
+      "de": "Mach Schluss, während ein anderer noch mindestens zehn Karten hat.",
+      "en": "Go out while somebody else still holds at least ten cards."
      }
     }
    ],
@@ -23962,7 +24708,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/schafkopf/",
@@ -24081,6 +24828,28 @@
      "text": {
       "de": "Gewinne ein Einzelspiel mit allen Stichen.",
       "en": "Win a game on your own with every single trick."
+     }
+    },
+    {
+     "id": "ruf",
+     "name": {
+      "de": "Gut gerufen",
+      "en": "Well called"
+     },
+     "text": {
+      "de": "Gewinne als Spieler ein Spiel mit Partner.",
+      "en": "Win a game with a partner as the declarer."
+     }
+    },
+    {
+     "id": "schneider",
+     "name": {
+      "de": "Schneider",
+      "en": "Schneider"
+     },
+     "text": {
+      "de": "Gewinne als Spieler mit mindestens 91 Augen.",
+      "en": "Win as the declarer with at least 91 points."
      }
     }
    ],
@@ -24923,7 +25692,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 8
  },
  {
   "path": "packs/games/schlafmuetze/",
@@ -25035,6 +25805,28 @@
      "text": {
       "de": "Bring jemanden durch Antäuschen zu einem Fehlalarm.",
       "en": "Bluff someone into a false alarm."
+     }
+    },
+    {
+     "id": "zweimal",
+     "name": {
+      "de": "Doppelt schnell",
+      "en": "Twice as quick"
+     },
+     "text": {
+      "de": "Hab in zwei Runden hintereinander als Erster alles zusammen.",
+      "en": "Be the first to complete your set in two rounds in a row."
+     }
+    },
+    {
+     "id": "wach",
+     "name": {
+      "de": "Kein Auge zugetan",
+      "en": "Wide awake"
+     },
+     "text": {
+      "de": "Beende eine Partie mit mindestens fünf Runden, ohne einmal zu verlieren.",
+      "en": "Finish a game of at least five rounds without losing once."
      }
     }
    ],
@@ -25528,7 +26320,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/schnapsen/",
@@ -25632,6 +26425,28 @@
      "text": {
       "de": "Gewinne eine Partie bis mindestens 7, ohne dass dein Gegner einen Punkt bekommt.",
       "en": "Win a game to at least 7 without your opponent scoring a single point."
+     }
+    },
+    {
+     "id": "vierzig",
+     "name": {
+      "de": "Vierzig gesagt",
+      "en": "Forty called"
+     },
+     "text": {
+      "de": "Sag König und Dame in Trumpf an und gewinne das Spiel.",
+      "en": "Declare the king and queen of trumps and win the deal."
+     }
+    },
+    {
+     "id": "stichlos",
+     "name": {
+      "de": "Kein Stich für dich",
+      "en": "No trick for you"
+     },
+     "text": {
+      "de": "Gewinne ein Spiel, in dem die anderen keinen einzigen Stich machen.",
+      "en": "Win a deal in which the others do not take a single trick."
      }
     }
    ],
@@ -26227,7 +27042,8 @@
      ]
     }
    ]
-  }
+  },
+  "lessons": 5
  },
  {
   "path": "packs/games/schwarzer-peter/",
@@ -26332,6 +27148,28 @@
      "text": {
       "de": "Werde den Schwarzen Peter dreimal in einer Runde los.",
       "en": "Get rid of Black Peter three times in one round."
+     }
+    },
+    {
+     "id": "los",
+     "name": {
+      "de": "Nicht schon wieder!",
+      "en": "Not you again!"
+     },
+     "text": {
+      "de": "Werde den Schwarzen Peter in einer Runde zweimal los und bleib am Ende in Sicherheit.",
+      "en": "Pass Black Peter on twice in one round and end up safe."
+     }
+    },
+    {
+     "id": "nerven",
+     "name": {
+      "de": "Starke Nerven",
+      "en": "Nerves of steel"
+     },
+     "text": {
+      "de": "Gewinne das letzte Duell: Nur du und ein anderer sind noch dabei.",
+      "en": "Win the final duel, when only you and one other player are left."
      }
     }
    ],
@@ -26715,7 +27553,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 2
  },
  {
   "path": "packs/games/schwimmen/",
@@ -26818,6 +27657,28 @@
      "text": {
       "de": "Gewinne gegen mindestens zwei Gegner, ohne ein Leben zu verlieren.",
       "en": "Win against at least two opponents without losing a life."
+     }
+    },
+    {
+     "id": "voll",
+     "name": {
+      "de": "Einunddreißig",
+      "en": "Thirty-one"
+     },
+     "text": {
+      "de": "Bring genau 31 Punkte auf die Hand, bei der Spielart 41 genau 41.",
+      "en": "Get exactly 31 points in your hand, or exactly 41 in the 41 variant."
+     }
+    },
+    {
+     "id": "drilling",
+     "name": {
+      "de": "Dreimal dasselbe",
+      "en": "Three of a kind"
+     },
+     "text": {
+      "de": "Hab drei Gleiche auf der Hand, wenn aufgedeckt wird.",
+      "en": "Hold three of a kind when the hands are shown."
      }
     }
    ],
@@ -27398,7 +28259,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 4
  },
  {
   "path": "packs/games/scopa/",
@@ -27529,6 +28391,28 @@
      "text": {
       "de": "Mach in einer Runde selbst fünf Scope.",
       "en": "Score five scope of your own in one round."
+     }
+    },
+    {
+     "id": "drei",
+     "name": {
+      "de": "Dreimal gefegt",
+      "en": "Three sweeps"
+     },
+     "text": {
+      "de": "Mach in einer Runde selbst drei Scope.",
+      "en": "Make three scope yourself in one round."
+     }
+    },
+    {
+     "id": "karo",
+     "name": {
+      "de": "Goldrausch",
+      "en": "Gold rush"
+     },
+     "text": {
+      "de": "Hol in einer Runde mindestens acht der zehn Karo-Karten.",
+      "en": "Take at least eight of the ten diamonds in one round."
      }
     }
    ],
@@ -28027,7 +28911,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/sechsundsechzig/",
@@ -28129,6 +29014,28 @@
      "text": {
       "de": "Gewinne eine Partie bis mindestens 7, ohne dass dein Gegner einen Punkt bekommt.",
       "en": "Win a game to at least 7 without your opponent scoring a single point."
+     }
+    },
+    {
+     "id": "vierzig",
+     "name": {
+      "de": "Vierzig gesagt",
+      "en": "Forty called"
+     },
+     "text": {
+      "de": "Sag König und Dame in Trumpf an und gewinne das Spiel.",
+      "en": "Declare the king and queen of trumps and win the deal."
+     }
+    },
+    {
+     "id": "stichlos",
+     "name": {
+      "de": "Kein Stich für dich",
+      "en": "No trick for you"
+     },
+     "text": {
+      "de": "Gewinne ein Spiel, in dem die anderen keinen einzigen Stich machen.",
+      "en": "Win a deal in which the others do not take a single trick."
      }
     }
    ],
@@ -28620,7 +29527,8 @@
      ]
     }
    ]
-  }
+  },
+  "lessons": 4
  },
  {
   "path": "packs/games/siebzehn-und-vier/",
@@ -28724,6 +29632,28 @@
      "text": {
       "de": "Gewinne gegen die Bank mit fünf oder mehr Karten und genau 21.",
       "en": "Beat the bank with five or more cards and exactly 21."
+     }
+    },
+    {
+     "id": "treffer",
+     "name": {
+      "de": "Einundzwanzig",
+      "en": "Twenty-one"
+     },
+     "text": {
+      "de": "Gewinne gegen die Bank mit genau 21.",
+      "en": "Beat the bank with exactly 21."
+     }
+    },
+    {
+     "id": "bank",
+     "name": {
+      "de": "Die Bank räumt ab",
+      "en": "The bank cleans up"
+     },
+     "text": {
+      "de": "Gewinne als Bank mit genau 21 gegen mindestens zwei andere auf einmal.",
+      "en": "As the bank, beat at least two others at once with exactly 21."
      }
     }
    ],
@@ -29208,7 +30138,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 2
  },
  {
   "path": "packs/games/skat/",
@@ -29314,6 +30245,28 @@
      "text": {
       "de": "Hol als Alleinspieler alle zehn Stiche.",
       "en": "Win all ten tricks as declarer."
+     }
+    },
+    {
+     "id": "schneider",
+     "name": {
+      "de": "Schneider",
+      "en": "Schneider"
+     },
+     "text": {
+      "de": "Gewinne als Alleinspieler mit mindestens 90 Augen.",
+      "en": "Win as declarer with at least 90 card points."
+     }
+    },
+    {
+     "id": "hand",
+     "name": {
+      "de": "Aus der Hand",
+      "en": "Straight from hand"
+     },
+     "text": {
+      "de": "Gewinne ein Handspiel, also ohne den Skat aufzunehmen.",
+      "en": "Win a hand game, without picking up the skat."
      }
     }
    ],
@@ -30073,7 +31026,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 7
  },
  {
   "path": "packs/games/solitaer/",
@@ -30179,6 +31133,28 @@
      "text": {
       "de": "Gewinne in höchstens 100 Zügen.",
       "en": "Win in no more than 100 moves."
+     }
+    },
+    {
+     "id": "fremd",
+     "name": {
+      "de": "Neues Terrain",
+      "en": "New ground"
+     },
+     "text": {
+      "de": "Gewinne eine andere Spielart als das klassische Solitär.",
+      "en": "Win a different variant from classic solitaire."
+     }
+    },
+    {
+     "id": "sparsam",
+     "name": {
+      "de": "Sparsam geblättert",
+      "en": "Few flips"
+     },
+     "text": {
+      "de": "Gewinne klassisches Solitär und geh den Stapel dabei höchstens dreimal durch.",
+      "en": "Win classic solitaire while going through the stock three times at most."
      }
     }
    ],
@@ -30554,7 +31530,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 2
  },
  {
   "path": "packs/games/spades/",
@@ -30669,6 +31646,28 @@
      "text": {
       "de": "Schaff ein Nil, das du angesagt hast, bevor du deine Karten kanntest.",
       "en": "Make a nil that you bid before you had seen your cards."
+     }
+    },
+    {
+     "id": "gesetzt",
+     "name": {
+      "de": "Spielverderber",
+      "en": "Spoilsport"
+     },
+     "text": {
+      "de": "Schafft eure Ansage, während die Gegner ihre verfehlen.",
+      "en": "Make your bid while the opponents miss theirs."
+     }
+    },
+    {
+     "id": "viel",
+     "name": {
+      "de": "Viel versprochen",
+      "en": "Big promise"
+     },
+     "text": {
+      "de": "Sag selbst mindestens fünf Stiche an und hol sie auch.",
+      "en": "Bid five tricks or more yourself and take them."
      }
     }
    ],
@@ -32077,7 +33076,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 4
  },
  {
   "path": "packs/games/speed/",
@@ -32174,6 +33174,28 @@
      "text": {
       "de": "Gewinne, während der andere noch mindestens zehn Karten hat.",
       "en": "Win while the other player still has ten cards or more."
+     }
+    },
+    {
+     "id": "knapp",
+     "name": {
+      "de": "Fotofinish",
+      "en": "Photo finish"
+     },
+     "text": {
+      "de": "Gewinne, während der andere nur noch höchstens zwei Karten hat.",
+      "en": "Win while the other player has no more than two cards left."
+     }
+    },
+    {
+     "id": "acht",
+     "name": {
+      "de": "Nicht zu bremsen",
+      "en": "Unstoppable"
+     },
+     "text": {
+      "de": "Leg acht Karten, ohne dass der andere dazwischenkommt.",
+      "en": "Play eight cards without the other player getting a card in."
      }
     }
    ],
@@ -32672,7 +33694,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 2
  },
  {
   "path": "packs/games/spider/",
@@ -32778,6 +33801,28 @@
      "text": {
       "de": "Gewinne das große Spider mit allen vier Farben, ohne gemischte Folgen zu bewegen.",
       "en": "Win full Spider with all four suits, without moving mixed runs."
+     }
+    },
+    {
+     "id": "flink",
+     "name": {
+      "de": "Flott sortiert",
+      "en": "Quick work"
+     },
+     "text": {
+      "de": "Gewinne das große Spider in höchstens 125 Zügen.",
+      "en": "Win the full Spider in 125 moves or fewer."
+     }
+    },
+    {
+     "id": "skorpion",
+     "name": {
+      "de": "Skorpion gezähmt",
+      "en": "Scorpion tamed"
+     },
+     "text": {
+      "de": "Gewinne die Spielart Skorpion.",
+      "en": "Win the Scorpion variant."
      }
     }
    ],
@@ -33004,7 +34049,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/tarock/",
@@ -33130,6 +34176,28 @@
      "text": {
       "de": "Gewinne einen Solodreier oder ein Farbensolo: allein gegen drei und ohne Talon.",
       "en": "Win a Solodreier or a Farbensolo: alone against three and without the talon."
+     }
+    },
+    {
+     "id": "trull",
+     "name": {
+      "de": "Trull beisammen",
+      "en": "Trull complete"
+     },
+     "text": {
+      "de": "Hol mit deiner Seite Sküs, Mond und Pagat in einem Spiel.",
+      "en": "Take the Sküs, the Mond and the Pagat with your side in one game."
+     }
+    },
+    {
+     "id": "wenig",
+     "name": {
+      "de": "Weniger ist mehr",
+      "en": "Less is more"
+     },
+     "text": {
+      "de": "Gewinne einen Piccolo, einen Zwiccolo oder einen Bettler.",
+      "en": "Win a Piccolo, a Zwiccolo or a Bettler."
      }
     }
    ],
@@ -34199,7 +35267,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 4
  },
  {
   "path": "packs/games/tarot/",
@@ -34407,6 +35476,28 @@
      "text": {
       "de": "Gewinne eine Garde sans oder eine Garde contre als Spieler.",
       "en": "Win a garde sans or a garde contre as the declarer."
+     }
+    },
+    {
+     "id": "gefangen",
+     "name": {
+      "de": "Kleine Beute",
+      "en": "Small catch"
+     },
+     "text": {
+      "de": "Fang die Trumpf-1 der anderen Seite.",
+      "en": "Capture the other side’s trump 1."
+     }
+    },
+    {
+     "id": "oudlers",
+     "name": {
+      "de": "Alle drei",
+      "en": "All three"
+     },
+     "text": {
+      "de": "Gewinne ein Spiel als Spieler mit allen drei Oudlers in deinen Karten.",
+      "en": "Win as the taker with all three oudlers among your cards."
      }
     }
    ],
@@ -35077,7 +36168,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 4
  },
  {
   "path": "packs/games/texas-holdem/",
@@ -35178,6 +36270,28 @@
      "text": {
       "de": "Gewinne gegen mindestens zwei Gegner alle Münzen am Tisch.",
       "en": "Win every coin on the table against at least two opponents."
+     }
+    },
+    {
+     "id": "strasse",
+     "name": {
+      "de": "Straße oder besser",
+      "en": "Straight or better"
+     },
+     "text": {
+      "de": "Gewinne beim Aufdecken mit einer Straße oder besser.",
+      "en": "Win a showdown with a straight or better."
+     }
+    },
+    {
+     "id": "allin",
+     "name": {
+      "de": "Alles auf eine Karte",
+      "en": "All or nothing"
+     },
+     "text": {
+      "de": "Geh All-in und gewinne beim Aufdecken.",
+      "en": "Go all-in and win the showdown."
      }
     }
    ],
@@ -36164,7 +37278,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 6
  },
  {
   "path": "packs/games/watten/",
@@ -36280,6 +37395,28 @@
      "text": {
       "de": "Hab Maxi, Belli und Spitz zugleich in der Hand.",
       "en": "Hold Maxi, Belli and Spitz all at once."
+     }
+    },
+    {
+     "id": "nullzu",
+     "name": {
+      "de": "Drei zu null",
+      "en": "Three to nil"
+     },
+     "text": {
+      "de": "Gewinne eine Runde, ohne den Gegnern einen Stich zu lassen.",
+      "en": "Win a round without leaving the opponents a trick."
+     }
+    },
+    {
+     "id": "hoch",
+     "name": {
+      "de": "Hoher Einsatz",
+      "en": "High stakes"
+     },
+     "text": {
+      "de": "Gewinne eine Runde, in der es um vier oder mehr Punkte geht.",
+      "en": "Win a round that is worth four points or more."
      }
     }
    ],
@@ -36943,7 +38080,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/whist/",
@@ -37061,6 +38199,28 @@
      "text": {
       "de": "Hol mit deinem Partner alle 13 Stiche.",
       "en": "Take all 13 tricks with your partner."
+     }
+    },
+    {
+     "id": "selbst",
+     "name": {
+      "de": "Zugpferd",
+      "en": "Workhorse"
+     },
+     "text": {
+      "de": "Hol selbst mindestens sechs Stiche in einer Runde mit Partner.",
+      "en": "Take at least six tricks yourself in a round with a partner."
+     }
+    },
+    {
+     "id": "elf",
+     "name": {
+      "de": "Fast alles",
+      "en": "Nearly everything"
+     },
+     "text": {
+      "de": "Hol mit deinem Partner mindestens elf Stiche.",
+      "en": "Take at least eleven tricks with your partner."
      }
     }
    ],
@@ -37946,7 +39106,8 @@
      ]
     }
    ]
-  }
+  },
+  "lessons": 4
  },
  {
   "path": "packs/cards/deutsches-blatt/",

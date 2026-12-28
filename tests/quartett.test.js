@@ -286,3 +286,21 @@ test('Stärkere Stufen gewinnen öfter, in beiden Spielarten', () => {
 test('Läuft im Taktgeber von allein durch', async () => {
   const table = new Table({ game, manifest, players: 4, rounds: 1, seed: 12 }); await new Promise((done, fail) => { const timer = setTimeout(() => fail(new Error('hängt')), 20000); const runner = new Runner({ table, pace: 0, seats: Array.from({ length: 4 }, () => ({ kind: 'ai', level: 2, brain, delay: 0 })), onUpdate: () => { if (table.over) { clearTimeout(timer); runner.stop(); done(); } } }); runner.start(); }); assert.ok(table.over);
 });
+
+/* ------------------------------------------------------------ Profi (Stufe 4) */
+/** Fragt Profi direkt, mit fester Zahl gedachter Verteilungen statt Uhr. Fehler im Gehirn fallen so auf. */
+const fixed = (most) => makeBrain(kit, { most, least: most });
+const ask4 = (t, mind, seed = 1, ms = 20, s = t.turns()[0]) => { const legal = t.legal(s); const rng = makeRng(seed); const id = legal.length < 2 ? legal[0].id : mind.choose({ legal, seat: s, level: 4, rng, ms, view: t.view(s), game, options: t.options, sample: () => t.sample(s, rng) }); assert.ok(legal.some((a) => a.id === id), `${id} ist nicht erlaubt`); return id; };
+/** Die ganze Frage von Profi: { card, to }. */
+const question = (t, seed, most = 200) => { const mind = fixed(most); const s = t.turns()[0]; for (let i = 0; i < 8; i++) { const id = ask4(t, mind, seed); if (id.startsWith('frag:')) return { card: t.state.karte, to: Number(id.split(':')[1]) }; t.act(s, id); if (t.state.phase !== 'frage') return { card: t.state.frage.card, to: t.state.frage.to }; } return null; };
+test('Profi: spielt in allen Spielarten nur Erlaubtes und kommt zu Ende', () => {
+  const mind = fixed(4); const rng = makeRng(12); for (let n = 0; n < 14; n++) { const t = new Table({ game, manifest, players: 2 + n % 4, options: anyOptions(rng), rounds: 1, seed: 70 + n }); for (let k = 0; !t.over; k++) { assert.ok(k < 2500); if (t.auto()) t.runAuto(); else t.act(t.turns()[0], ask4(t, mind, k)); } }
+});
+test('Profi: holt Sicheres und merkt sich, wer eine sichere Karte liegen ließ', () => {
+  for (const seed of [1, 2, 3]) {
+    const t = exact(['A1 A2 A3 B1', 'A4 B2 B3', 'B4 C1 C2 C3 C4'], { ansagen: true }, [...'DEFGH']); t.state.wer[t.state.cards.indexOf(c('A4'))] = 1 << 1; t.state.wissen = t.state.wissen.map(() => t.state.wer.slice()); assert.deepEqual(question(t, seed), { card: c('A4'), to: 1 });
+    // Sitz 1 hat zuletzt nach C2 gefragt und ein Nein bekommen, obwohl alle wussten, dass B4 bei Sitz 2 liegt: Aus B hat er also nichts
+    const u = exact(['B1 D1 D2', 'C1 E1 E2 E3', 'B2 B3 B4 C2 C3 C4 D3 D4 E4'], {}, [...'AFGH']); const s = u.state; const i = (x) => s.cards.indexOf(c(x)); s.fragen = 9; s.wann[i('B4')] = 5; s.wer[i('B4')] = 1 << 2; s.min[2][g('B')] = 1; s.wann[i('C2')] = 9; s.wer[i('C2')] = 1 << 2; s.min[1][g('C')] = 1; s.wissen = s.wissen.map(() => s.wer.slice()); const q = question(u, seed); assert.equal(q.to, 2);
+  }
+});
+test('Profi: hält sich an die Uhr', () => { const t = deal(['', '', '']); const start = performance.now(); ask4(t, makeBrain(kit), 1, 40); assert.ok(performance.now() - start < 1500); });

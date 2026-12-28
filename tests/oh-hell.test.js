@@ -101,6 +101,11 @@ test('Erfolge: dreimal nacheinander, fünf angesagt, makellos', () => {
   assert.deepEqual(f(end([1, 5, 0, 0], [1, 5, 1, 0], { serie: [2, 0, 6, 1] }), 0), ['dreimal']); assert.deepEqual(f(end([1, 5, 0, 0], [1, 5, 1, 0], { serie: [2, 0, 6, 1] }), 1), ['fuenf']); assert.deepEqual(end([1, 5, 0, 0], [1, 5, 1, 0], { serie: [2, 0, 6, 1] }).carry.serie, [3, 1, 0, 2]); assert.deepEqual(f(end([1, 1, 0, 0], [1, 5, 1, 0], { serie: [6, 0, 0, 0], nr: 7, von: 7 }), 0), ['dreimal', 'makellos']); assert.deepEqual(f(end([1, 1, 0, 0], [1, 5, 1, 0], { serie: [5, 0, 0, 0], nr: 7, von: 7 }), 0), ['dreimal']);
 });
 
+test('Erfolge: null angesagt, als Einziger richtig', () => {
+  const end = (bids, tricks, k) => { const t = table({ verlauf: 'runter' }); Object.assign(t.state, { phase: 'ende', bids, tricks, k, hands: [[], [], [], []] }); return game.result(t.state).feats || [[], [], [], []]; };
+  assert.deepEqual(end([0, 1, 2, 1], [0, 1, 2, 2], 5), [['null'], [], [], []]); assert.deepEqual(end([0, 1, 1, 1], [0, 1, 1, 2], 4), [[], [], [], []], 'mit vier Karten zu leicht'); assert.deepEqual(end([1, 1, 2, 1], [1, 0, 1, 3], 5), [['einzig'], [], [], []]);
+});
+
 test('Gedachte Verteilungen passen zu allem, was der Sitz weiß', () => {
   const rng = makeRng(5);
   for (const [players, options, round] of [[4, { verlauf: 'runter' }, 1], [5, { zwang: 'ueber', joker: true, verlauf: 'runter' }, 1], [3, { einzeln: 'stirn' }, 1], [7, { ansage: 'gleich', gesperrt: true, verlauf: 'runter' }, 2], [4, { sonder: true, verlauf: 'hoch', meist: 5 }, 7]]) for (let seed = 1; seed < 6; seed++) {

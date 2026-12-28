@@ -264,7 +264,7 @@ export default (kit) => {
     result(state) {
       if (state.phase !== 'ende') return null; const x = score(state); const { art, team, foul } = state; const points = team.map((t) => x.pts[t]); const ko = art === 'knockout'; const duo = paired(state); const shown = x.show || x.pts; const top = Math.max(...shown);
       const winners = ko ? team.map((_, i) => i).filter((i) => (x.champion != null ? i === x.champion : state.lebt[i] && x.lebt[i] && !x.hund[i])) : art === 'bid' ? team.map((_, i) => i).filter((i) => (team[i] === team[state.bid.seat]) === x.made) : team.map((_, i) => i).filter((i) => shown[team[i]] === top && top > 0);
-      const feats = team.map((t, i) => (foul != null ? [] : duo && !state.tief ? [took(state, t) >= 9 && 'neun', took(state, t) === 13 && 'schlem'].filter(Boolean) : ko && x.champion === i && state.hands.length > 2 ? ['ko'] : []));
+      const feats = team.map((t, i) => (foul != null ? [] : duo && !state.tief ? [took(state, t) >= 9 && 'neun', took(state, t) === 13 && 'schlem', took(state, t) >= 11 && 'elf', state.tricks[i] > 5 && 'selbst'].filter(Boolean) : ko && x.champion === i && state.hands.length > 2 ? ['ko'] : []));
       const best = team.map((_, i) => i).find((i) => winners.includes(i)); const names2 = (and) => (duo ? names(state, team[best], and) : winners.map(s).join(', '));
       const carry = ko ? { lebt: x.lebt, hund: x.hund, gnade: x.gnade, waehler: state.nextW != null && x.lebt[state.nextW] ? state.nextW : x.lebt.findIndex((v, i) => v && !x.hund[i]), k: state.k - 1 } : state.rules.rubber && art === 'klassisch' ? { spiel: x.spiel, spiele: x.spiele } : null; let d = (state.dealer + 1) % team.length; if (ko) for (let k = 0; k < team.length && !x.lebt[d]; k++) d = (d + 1) % team.length;
       return {

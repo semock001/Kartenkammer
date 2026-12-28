@@ -339,7 +339,7 @@ export default (kit) => {
       if (why === 'gleich') notes.push({ de: 'Beide haben gleich viele Augen. Niemand bekommt einen Punkt, und es wird noch einmal gegeben.', en: 'Both have the same number of points. Nobody scores, and the cards are dealt again.' });
       if (set) notes.push(set.note); else if (nil) notes.push(rules.low === 'J' ? { de: `Schneiderbummerl, kein einziger Punkt: ${l}. Unter Schnapsern zählt das doppelt.`, en: `Schneiderbummerl, not a single point: ${l}. Among Schnapsen players that counts twice.` } : { de: 'Zu null gewonnen!', en: 'Won to nil!' });
       const own = state.said.filter((x) => x.seat === winner);   // besondere Erfolge (paket.json, feats)
-      const feats = winner === null || why === 'foul' ? [] : [closed?.seat === winner && pay === 3 && 'zu', own.length > 1 && own.some((x) => x.value === 40) && 'paare', nil && 'zunull'].filter(Boolean);
+      const feats = winner === null || why === 'foul' ? [] : [closed?.seat === winner && pay === 3 && 'zu', own.length > 1 && own.some((x) => x.value === 40) && 'paare', nil && 'zunull', own.some((x) => x.value === 40) && 'vierzig', why !== 'falsch' && !state.tricks[loser] && 'stichlos'].filter(Boolean);
       return {
         ...(feats.length ? { feats: p.map((_, s) => (s === W ? feats : [])) } : {}),
         points: p, winners: winner === null ? [] : [W], ...(winner === null ? { aside: p.map((_, i) => i) } : out !== null ? { aside: [out] } : {}), title, lines, notes, ...(set ? set.more : {}),
@@ -769,6 +769,7 @@ export default (kit) => {
         const sideFix = (i) => (team ? i % 2 : i); const set = side === null ? null : setEnd(state, p, sideFix, state.art === 'kreuz' ? 'Sätze' : 'Bummerl'); if (set) notes.push(set.note);
         const sum = state.sum.map((v, i) => v + p[i]); const feats = all.map((s) => (!winners.includes(s) || why === 'foul' ? [] : [
           state.said.filter((y) => y.seat === s).length > 1 && state.said.some((y) => y.seat === s && y.value === 40) && 'paare', state.goal >= 7 && sum[s] >= state.goal && losers.every((l) => sum[l] === 0) && 'zunull',
+          state.said.some((y) => y.seat === s && y.value === 40) && 'vierzig', plain && why !== 'falsch' && losers.every((l) => !state.tricks[l]) && 'stichlos',
         ].filter(Boolean)));
         return { ...(feats.some((f) => f.length) ? { feats } : {}), points: p, winners, ...(side === null ? { aside: all } : {}), title, lines, ...(side === null ? {} : { total: `+${pay}`, ...(winners.length === 1 ? { totalSeat: winners[0] } : {}) }), notes, ...(set ? set.more : {}) };
       },

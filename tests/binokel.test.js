@@ -156,7 +156,8 @@ test('Falsche Karte mit der Spielhilfe „Foul“ verliert das Spiel für die Se
 
 test('Besondere Erfolge: Familie in Trumpf, große Meldung', () => {
   const t = setup(['CA HA', 'CK HK', 'CQ HQ'], { bid: 150 }); t.state.melds[0] = game.findMelds(deal(['HA HT HK HQ HJ'])[0], 'H', t.state.opt); t.state.melds[1] = game.findMelds(deal(['SQ SQ DJ DJ'])[0], 'H', t.state.opt); go(t, 'CA CK CQ'); assert.deepEqual(t.result.feats, [['familie'], [], []], 'ohne Stich zählt der doppelte Binokel nicht');
-  const x = setup(['CK HA', 'CA HK', 'CQ HQ'], { bid: 150 }); x.state.melds[1] = game.findMelds(deal(['SQ SQ DJ DJ'])[0], 'H', x.state.opt); go(x, 'CK CA CQ'); assert.deepEqual(x.result.feats, [[], ['gross'], []]);
+  const x = setup(['CK HA', 'CA HK', 'CQ HQ'], { bid: 150 }); x.state.melds[1] = game.findMelds(deal(['SQ SQ DJ DJ'])[0], 'H', x.state.opt); go(x, 'CK CA CQ'); assert.deepEqual(x.result.feats, [[], ['gebremst', 'gross'], ['gebremst']]);
+  const h = (bid) => { const y = setup(['CA HA', 'CK HK', 'CQ HQ'], { bid }); y.state.melds[0] = { sum: 400, list: [] }; go(y, 'CA CK CQ'); return y.result.feats; }; assert.deepEqual(h(300), [['hoch'], [], []]); assert.equal(h(290), undefined);
 });
 
 test('Partie: Punktziel im Kreuz für beide Partner, feste Rundenzahl beim Wert 0', () => {

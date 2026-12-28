@@ -57,7 +57,7 @@ test('Fünf, sechs oder acht Reihen', () => {
 
 test('Giza: acht offene Dreierreihen statt eines Stapels', () => {
   const t = newTable({ art: 'giza' }); const s = t.state; assert.deepEqual(s.side.map((c) => c.length), Array(8).fill(3)); assert.equal(s.talon.length, 0); assert.ok(!actions(t).includes('geben')); assert.equal(new Set(cards(s)).size, 52); assert.ok(t.view(0).zones.filter((z) => z.id[0] === 'g').every((z) => z.cards.every((c) => c.face)));
-  setup(t, { 0: 'H8' }, 'C5 S2|HJ|CK'); const a = actions(t); assert.ok(a.includes('g0+g1') && a.includes('g2') && !a.includes('p0+g0')); t.act(0, 'g0+g1'); assert.ok(actions(t).includes('p0+g0')); t.act(0, 'zurueck'); assert.deepEqual(s.side.slice(0, 2), [ids('C5 S2'), ids('HJ')]); t.act(0, 'g0+g1'); t.act(0, 'p0+g0'); assert.ok(t.state.won, 'der König in der Reihe darf liegen bleiben'); assert.equal(t.result.pay, 30); assert.deepEqual(t.result.feats, undefined);
+  setup(t, { 0: 'H8' }, 'C5 S2|HJ|CK'); const a = actions(t); assert.ok(a.includes('g0+g1') && a.includes('g2') && !a.includes('p0+g0')); t.act(0, 'g0+g1'); assert.ok(actions(t).includes('p0+g0')); t.act(0, 'zurueck'); assert.deepEqual(s.side.slice(0, 2), [ids('C5 S2'), ids('HJ')]); t.act(0, 'g0+g1'); t.act(0, 'p0+g0'); assert.ok(t.state.won, 'der König in der Reihe darf liegen bleiben'); assert.equal(t.result.pay, 30); assert.deepEqual(t.result.feats, [['giza']]);
 });
 
 test('Lösbar gegeben heißt lösbar: Der Tipp gewinnt mit jeder Hausregel, ohne je zurückzugehen', () => {

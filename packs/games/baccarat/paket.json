@@ -22,7 +22,9 @@
   "feats": [
     {"id": "neun", "name": {"de": "Neun auf Anhieb", "en": "Nine straight away"}, "text": {"de": "Gewinne einen Einsatz mit einer Neun aus zwei Karten.", "en": "Win a stake with a nine from two cards."}},
     {"id": "banco", "name": {"de": "Banco!", "en": "Banco!"}, "text": {"de": "Rufe beim Chemin de Fer Banco und schlage die Bank allein.", "en": "Call banco in Chemin de Fer and beat the bank on your own."}},
-    {"id": "serie", "name": {"de": "Glückssträhne", "en": "Winning streak"}, "text": {"de": "Gewinne in sechs Coups hintereinander, in denen du setzt.", "en": "Win six coups in a row in which you place a stake."}}
+    {"id": "serie", "name": {"de": "Glückssträhne", "en": "Winning streak"}, "text": {"de": "Gewinne in sechs Coups hintereinander, in denen du setzt.", "en": "Win six coups in a row in which you place a stake."}},
+    { "id": "gleich", "name": { "de": "Unentschieden!", "en": "Dead heat" }, "text": { "de": "Gewinne eine Wette auf Gleichstand.", "en": "Win a bet on a tie." } },
+    { "id": "plus", "name": { "de": "Volle Taschen", "en": "Full pockets" }, "text": { "de": "Beende eine Runde mit einem Gewinn von mindestens einem Viertel deines Startguthabens.", "en": "Finish a round with a profit of at least a quarter of your starting coins." } }
   ],
   "options": [
     {"id": "art", "main": true, "type": "choice", "default": "punto", "label": {"de": "Spielart", "en": "Variant"}, "help": {"de": "Punto Banco: Setzen und zusehen. Mini-Baccarat: dasselbe, nur viel schneller. Chemin de Fer: Ihr spielt gegeneinander, die Bank wandert, und bei fünf entscheidest du selbst.", "en": "Punto Banco: place your stakes and watch. Mini Baccarat: the same, only much faster. Chemin de Fer: you play each other, the bank moves around, and on five you decide for yourself."}, "choices": [{"value": "punto", "label": "Punto Banco"}, {"value": "mini", "label": {"de": "Mini-Baccarat", "en": "Mini Baccarat"}}, {"value": "chemin", "label": "Chemin de Fer"}]},

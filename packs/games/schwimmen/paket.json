@@ -22,7 +22,9 @@
   "feats": [
     { "id": "rettung", "name": { "de": "Gerade noch", "en": "By a whisker" }, "text": { "de": "Gewinne mit mindestens zwei Gegnern, obwohl du schon schwimmst.", "en": "Win against at least two opponents while you are already swimming." } },
     { "id": "feuer", "name": { "de": "Feuer", "en": "Fire" }, "text": { "de": "Hab drei Asse auf der Hand.", "en": "Hold three aces." } },
-    { "id": "trocken", "name": { "de": "Trocken geblieben", "en": "Dry feet" }, "text": { "de": "Gewinne gegen mindestens zwei Gegner, ohne ein Leben zu verlieren.", "en": "Win against at least two opponents without losing a life." } }
+    { "id": "trocken", "name": { "de": "Trocken geblieben", "en": "Dry feet" }, "text": { "de": "Gewinne gegen mindestens zwei Gegner, ohne ein Leben zu verlieren.", "en": "Win against at least two opponents without losing a life." } },
+    { "id": "voll", "name": { "de": "Einunddreißig", "en": "Thirty-one" }, "text": { "de": "Bring genau 31 Punkte auf die Hand, bei der Spielart 41 genau 41.", "en": "Get exactly 31 points in your hand, or exactly 41 in the 41 variant." } },
+    { "id": "drilling", "name": { "de": "Dreimal dasselbe", "en": "Three of a kind" }, "text": { "de": "Hab drei Gleiche auf der Hand, wenn aufgedeckt wird.", "en": "Hold three of a kind when the hands are shown." } }
   ],
   "options": [
     { "id": "spielart", "type": "choice", "main": true, "default": 31, "label": { "de": "Spielart", "en": "Version" },

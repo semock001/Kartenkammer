@@ -97,7 +97,9 @@
         "de": "Gewinne eine Partie bis mindestens 7, ohne dass dein Gegner einen Punkt bekommt.",
         "en": "Win a game to at least 7 without your opponent scoring a single point."
       }
-    }
+    },
+    { "id": "vierzig", "name": { "de": "Vierzig gesagt", "en": "Forty called" }, "text": { "de": "Sag König und Dame in Trumpf an und gewinne das Spiel.", "en": "Declare the king and queen of trumps and win the deal." } },
+    { "id": "stichlos", "name": { "de": "Kein Stich für dich", "en": "No trick for you" }, "text": { "de": "Gewinne ein Spiel, in dem die anderen keinen einzigen Stich machen.", "en": "Win a deal in which the others do not take a single trick." } }
   ],
   "options": [
     {

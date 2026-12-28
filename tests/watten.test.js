@@ -105,12 +105,12 @@ test('Zugeben als Hausregel: erster Stich, jeder Trumpf, Farbzwang, nie', () => 
 const STRONG = ['HK D7 C7 S8 S9', 'H8 H9 HT HJ C8', 'C9 CT CJ SK SA', 'D8 D9 DT DJ DK'];
 test('Drei Stiche beenden die Runde und bringen beiden Partnern zwei Punkte, die Maschin wird gemerkt', () => {
   const s = playing(STRONG, 'Q', 'S'); go(s, 'HK H8 C9 D8 D7 H9 CT D9 C7 HT CJ DT'); const r = ends(s); assert.deepEqual(r.points, [2, 0, 2, 0]); assert.deepEqual(r.winners, [0, 2]); assert.equal(r.total, '2');
-  assert.ok(r.feats[0].includes('maschin')); assert.ok(!r.feats[2].includes('maschin')); assert.deepEqual(ids(s, 0), []);
+  assert.ok(r.feats[0].includes('maschin')); assert.ok(!r.feats[2].includes('maschin')); assert.ok(!r.feats[0].includes('hoch')); const zero = structuredClone(s); zero.tricks = [2, 0, 1, 0]; assert.ok(game.result(zero).feats[2].includes('nullzu')); zero.tricks = [2, 1, 1, 0]; assert.ok(!(game.result(zero).feats[2] || []).includes('nullzu')); assert.deepEqual(ids(s, 0), []);
 });
 test('Erhöhen und mitgehen: danach darf nur die andere Seite erhöhen', () => {
   const s = playing(STRONG, 'Q', 'S'); act(s, 'mehr'); assert.equal(s.phase, 'antwort'); assert.equal(game.turn(s), 1); act(s, 'eher'); assert.equal(game.turn(s), 3, 'erst der Partner entscheidet'); act(s, 'mit');
   assert.equal(s.value, 3); assert.equal(game.turn(s), 0); assert.ok(!ids(s, 0).includes('mehr')); go(s, 'HK'); assert.ok(ids(s, 1).includes('mehr')); act(s, 'mehr'); assert.equal(s.ask.value, 4); assert.equal(game.turn(s), 2); act(s, 'mit'); assert.equal(s.value, 4);
-  go(s, 'H8 C9 D8 D7 H9 CT D9 C7 HT CJ DT'); const r = ends(s); assert.deepEqual(r.points, [4, 0, 4, 0]); assert.equal(r.lines.length, 3); assert.ok(r.feats[0].includes('erhoeht')); assert.ok(!r.feats[2].includes('erhoeht'));
+  go(s, 'H8 C9 D8 D7 H9 CT D9 C7 HT CJ DT'); const r = ends(s); assert.deepEqual(r.points, [4, 0, 4, 0]); assert.equal(r.lines.length, 3); for (const seat of [0, 2]) assert.ok(r.feats[seat].includes('hoch') && r.feats[seat].includes('nullzu') === !(s.tricks[1] + s.tricks[3])); assert.ok(r.feats[0].includes('erhoeht')); assert.ok(!r.feats[2].includes('erhoeht'));
 });
 test('Gleich zurück erhöhen, dann aufgeben: Es zählt, was schon galt', () => {
   const s = playing(STRONG, 'Q', 'S'); act(s, 'mehr'); act(s, 'mehr', 1); assert.equal(s.value, 3); assert.equal(s.ask.value, 4); act(s, 'eher', 2); assert.ok(!ids(s, 0).includes('eher')); act(s, 'auf', 0);

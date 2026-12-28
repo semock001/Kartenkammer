@@ -105,7 +105,9 @@
         "de": "Sammle mit mindestens drei Spielern die Hälfte aller Vierlinge.",
         "en": "Collect half of all the books with at least three players."
       }
-    }
+    },
+    { "id": "brocken", "name": { "de": "Dicker Brocken", "en": "A whopper" }, "text": { "de": "Bekomm auf eine einzige Frage drei Karten auf einmal.", "en": "Get three cards at once for a single question." } },
+    { "id": "netz", "name": { "de": "Volles Netz", "en": "Full net" }, "text": { "de": "Leg in einem einzigen Zug drei Vierlinge ab.", "en": "Lay down three books in a single turn." } }
   ],
   "options": [
     {

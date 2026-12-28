@@ -109,7 +109,8 @@ test('Chiamata mit spätem Trumpf: der erste Stich läuft ohne', () => {
 });
 
 test('Erfolge: hundert Augen, ein Auge Vorsprung, gut gerufen', () => {
-  const ende = (eyes, options) => { const t = setup(['C5', 'C4'], { eyes, options }); play(t, 'C5 C4'); return t; }; assert.deepEqual(erfolge(ende([61, 59]), 0), ['knapp']); assert.deepEqual(erfolge(ende([100, 20]), 0), ['hundert']); assert.equal(ende([70, 50]).result.feats, undefined, 'leere Listen fehlen');
+  const ende = (eyes, options) => { const t = setup(['C5', 'C4'], { eyes, options }); play(t, 'C5 C4'); return t; }; assert.deepEqual(erfolge(ende([61, 59]), 0), ['knapp']); assert.deepEqual(erfolge(ende([100, 20]), 0), ['hundert', 'klar']); assert.deepEqual(erfolge(ende([80, 40]), 0), ['klar']); assert.deepEqual(erfolge(ende([79, 41]), 0), []); assert.equal(ende([70, 50]).result.feats, undefined, 'leere Listen fehlen');
+  const asse = (last) => { const t = setup(['C5', 'C4'], { eyes: [70, 50] }); Object.assign(t.state, { winners: [0, 0, 0], log: ['CA', 'SA', 'HA', 'H4', last, 'D4'].map((c, i) => ({ seat: i % 2, card: `${c}.0` })) }); play(t, 'C5 C4'); return erfolge(t, 0); }; assert.deepEqual(asse('DA'), ['asse']); assert.deepEqual(asse('D3'), []);
   const c = setup(['H4', 'HK', 'C2', 'D2', 'S2'], { caller: 0, called: 'HK', eyes: [50, 7, 20, 20, 19] }); play(c, 'H4 HK C2 D2 S2'); assert.deepEqual(erfolge(c, 0), ['gerufen']); assert.deepEqual(erfolge(c, 1), []);
 });
 

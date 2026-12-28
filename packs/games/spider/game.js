@@ -272,7 +272,7 @@ export default (kit) => {
     result(state) {
       if (!state.over) return null;
       const pure = state.won && !state.art && !R(state).mixed;
-      const feats = state.won ? [state.back === 0 && 'glatt', pure && state.suits > 1 && 'zwei', pure && state.suits > 2 && 'vier'].filter(Boolean) : [];   // besondere Erfolge (paket.json, feats)
+      const feats = state.won ? [state.back === 0 && 'glatt', pure && state.suits > 1 && 'zwei', pure && state.suits > 2 && 'vier', pure && state.moves <= 125 && 'flink', scorpion(state) && 'skorpion'].filter(Boolean) : [];   // besondere Erfolge (paket.json, feats)
       const s = score(state); const n = state.done.length; const pay = scorpion(state) ? 35 : Math.round({ 1: 20, 2: 45, 4: 90 }[state.suits] * (state.art ? 0.6 : 1) * (R(state).mixed ? 0.6 : 1));
       const why = scorpion(state) ? { de: 'Skorpion', en: 'Scorpion' } : { de: `${state.suits === 2 ? 'Zwei' : 'Vier'} Farben${R(state).mixed ? ', gelockert' : ''}`, en: `${state.suits === 2 ? 'Two' : 'Four'} suits${R(state).mixed ? ', relaxed' : ''}` };
       return {

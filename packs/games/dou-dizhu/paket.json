@@ -107,7 +107,9 @@
         "de": "Gewinne mit Frühling oder Gegenfrühling.",
         "en": "Win with spring or anti-spring."
       }
-    }
+    },
+    { "id": "bauer", "name": { "de": "Bauernaufstand", "en": "Farmers’ revolt" }, "text": { "de": "Gewinne als Bauer und leg selbst die letzte Karte.", "en": "Win as a farmer and play the last card yourself." } },
+    { "id": "bombe", "name": { "de": "Volltreffer", "en": "Direct hit" }, "text": { "de": "Leg eine Bombe und gewinne die Runde.", "en": "Play a bomb and win the round." } }
   ],
   "options": [
     {

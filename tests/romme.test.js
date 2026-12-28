@@ -557,3 +557,29 @@ test('KI: ein Zug braucht wenige Schritte, höhere Stufen gewinnen öfter', () =
   assert.ok(high.mean > 0, `Stufe 3 gegen 1: ${high.mean}`);
   assert.ok(low.steps < 6 && high.steps < 6);
 });
+
+/* ------------------------------------------------------------------ */
+/* Profi (Stufe 4)                                                      */
+/* ------------------------------------------------------------------ */
+/** Feste Zahl gedachter Verteilungen statt Uhr: So hängt kein Test am Rechner. */
+const fixed = (most) => makeBrain(kit, { most, least: most });
+/** Fragt Profi direkt. Fehler im Gehirn fallen auf, think() würde sie auffangen. */
+const ask = (t, mind, seed = 1, ms = 20) => { const seat = t.turns()[0]; const legal = t.legal(seat); const rng = makeRng(seed); const id = legal.length < 2 ? legal[0].id : mind.choose({ legal, seat, level: 4, rng, ms, view: t.view(seat), game, options: t.options, sample: () => t.sample(seat, rng) }); assert.ok(legal.some((a) => a.id === id), `${id} ist nicht erlaubt`); return id; };
+/** Spielt den Zug von Profi bis zum Abwurf und nennt die abgeworfene Karte. */
+const thrown = (t, seed) => { const mind = fixed(200); const seat = t.state.turn; for (let i = 0; i < 40; i++) { const id = ask(t, mind, seed); const card = t.state.pick[0]; t.act(seat, id); if (id === 'abwerfen') return kit.face(card); } return null; };
+
+test('Profi: spielt mit allen Hausregeln nur Erlaubtes und kommt zu Ende', () => {
+  const mind = fixed(6); let n = 0;
+  for (const more of [{}, { anlegen: 'naechste' }, { anlegen: 'eigene', schlussabwurf: true }, { anlegen: 'nie' }, { ecke: true, zweien: true }, { raeuber: true, tief: true }, { klopfen: true, ablage: true }, { joker: 2, decks: 3, asswert: 'eins' }, { runde2: true, vierzehn: true, jokerabwurf: 'verboten' }, { tausch: false, erst: 0, karten: 10, minus: true }]) {
+    const t = new Table({ game, manifest, players: 2 + n % 4, options: more, rounds: 1, seed: 300 + n }); n += 1; let steps = 0;
+    while (!t.roundOver) { t.act(t.turns()[0], ask(t, mind, steps)); steps += 1; assert.ok(steps < 2500, JSON.stringify(more)); } if (!more.decks) complete(t.state);
+  }
+});
+
+test('Profi: macht Schluss, wenn es geht, und gibt dem Nächsten nicht die Karte, auf die er wartet', () => {
+  const win = setup({ hands: ['D9 HK', 'C4 C5 S2', 'H2 H3 H9'], melds: ['D6 D7 D8', 'CQ SQ HQ'], out: [1, 1, 1], phase: 'play' }); assert.equal(thrown(win), 'HK'); assert.equal(win.state.winner, 0);
+  for (const seed of [1, 2, 3]) { const t = setup({ hands: ['S9 D3 H4 HJ', 'S7 S8', 'C2 C3 H9'], melds: ['CQ SQ HQ'], out: [1, 1, 1], phase: 'play' }); t.state.known[1] = t.state.hands[1].slice(); assert.notEqual(thrown(t, seed), 'S9', 'Pik 7 und 8 hat der Nächste offen aufgenommen'); }
+  for (const seed of [1, 2, 3]) { const t = setup({ hands: ['D3 H5 CK', 'S8', 'S3'], melds: ['CQ SQ HQ'], out: [1, 1, 1], phase: 'play' }); assert.equal(thrown(t, seed), 'CK', 'gleich ist jemand fertig: das Teuerste zuerst'); }
+});
+
+test('Profi: hält sich an die Uhr', () => { const t = new Table({ game, manifest, players: 3, rounds: 1, seed: 8, dealer: 2 }); t.act(0, 'stapel'); const start = performance.now(); ask(t, makeBrain(kit), 1, 40); assert.ok(performance.now() - start < 1500); });

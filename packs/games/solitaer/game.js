@@ -336,7 +336,7 @@ export default (kit) => {
 
     result(state) {
       if (!state.over) return null;
-      const feats = state.won ? [state.back === 0 && 'glatt', state.draw === 3 && !R(state).less && 'drei', state.moves <= 100 && 'flink'].filter(Boolean) : [];   // besondere Erfolge (paket.json, feats)
+      const feats = state.won ? [state.back === 0 && 'glatt', state.draw === 3 && !R(state).less && 'drei', state.moves <= 100 && 'flink', !state.art && state.passes < 3 && 'sparsam', state.art && 'fremd'].filter(Boolean) : [];   // besondere Erfolge (paket.json, feats)
       const s = score(state); const laid = homeCount(state); const turned = seenCount(state); const won = feats.length ? { feats: [feats] } : {};
       const title = state.won ? { de: `Alle Karten abgelegt in ${state.moves} Zügen`, en: `All cards placed in ${state.moves} moves` } : { de: 'Aufgegeben', en: 'Given up' };
       const notes = !state.won && state.sure ? [{ de: 'Dieses Spiel war lösbar. Beim nächsten Mal klappt es bestimmt.', en: 'This deal could be solved. You will get the next one.' }] : [];

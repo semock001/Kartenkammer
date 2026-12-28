@@ -5,4 +5,5 @@ server/data/
 __pycache__/
 .env
 /pakete/
+/turniere.json
 *.db

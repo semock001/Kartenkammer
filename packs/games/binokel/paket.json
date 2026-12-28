@@ -31,7 +31,9 @@
   "feats": [
     { "id": "familie", "name": { "de": "Trumpf-Familie", "en": "Trump family" }, "text": { "de": "Melde als Spieler die Familie in Trumpf und schaff dein Gebot.", "en": "As declarer, meld the family in trumps and make your bid." } },
     { "id": "gross", "name": { "de": "Große Meldung", "en": "Grand meld" }, "text": { "de": "Melde einen Rundgang, einen doppelten Binokel oder acht Gleiche und bekomm die Punkte dafür.", "en": "Meld a roundabout, a double Binokel or eight of a kind and score the points for it." } },
-    { "id": "durch", "name": { "de": "Alles oder nichts", "en": "All or nothing" }, "text": { "de": "Gewinne ein Durch oder ein Untendurch.", "en": "Win a Durch or an Untendurch." } }
+    { "id": "durch", "name": { "de": "Alles oder nichts", "en": "All or nothing" }, "text": { "de": "Gewinne ein Durch oder ein Untendurch.", "en": "Win a Durch or an Untendurch." } },
+    { "id": "hoch", "name": { "de": "Hoch gereizt", "en": "High bidder" }, "text": { "de": "Schaff als Spieler ein Gebot von mindestens 300.", "en": "Make a bid of at least 300 as the declarer." } },
+    { "id": "gebremst", "name": { "de": "Ausgebremst", "en": "Stopped short" }, "text": { "de": "Bring den Spieler in den Stichen um sein Gebot.", "en": "Stop the declarer from making the bid in the tricks." } }
   ],
   "options": [
     {

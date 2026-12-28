@@ -332,7 +332,7 @@ export default (kit) => {
         if (!won) lines.push(o.verloren === 'gegner' ? { label: { de: 'Verloren: Der andere bekommt die Punkte', en: 'Lost: the other player scores' }, value: '' } : lost === 2 ? { label: { de: 'Verloren zählt doppelt', en: 'Lost games count double' }, value: '× −2' } : { label: { de: 'Verloren', en: 'Lost' }, value: '× −1' });
       }
       const name = TRUMP_NAME[trump]; const score = nul ? { de: '', en: '' } : { de: `, ${own} zu ${state.eyes[other]} Augen`, en: `, ${own} to ${state.eyes[other]}` };
-      const feats = foul !== null || draw ? [] : [schneider && !over && 'schneider', best === other && kontra === 2 && 'kontra', !nul && state.eyes[best] >= 100 && 'hundert'].filter(Boolean);   // besondere Erfolge (paket.json, feats)
+      const feats = foul !== null || draw ? [] : [schneider && !over && 'schneider', best === other && kontra === 2 && 'kontra', !nul && state.eyes[best] >= 100 && 'hundert', trump === 'G' && won && 'grand', !nul && !over && state.eyes[best] === 61 && 'knapp'].filter(Boolean);   // besondere Erfolge (paket.json, feats)
       const next = draw ? null : { verlierer: 1 - best, gewinner: best }[o.geber] ?? null;
       return {
         points, ...(feats.length ? { feats: [0, 1].map((s) => (s === best ? feats : [])) } : {}),

@@ -14,6 +14,12 @@ export const DEFAULT_LIMITS = {
   secretIp: { size: 12, perMinute: 6 },       // je Adresse
   board: { size: 25, perMinute: 90 },         // je Verbindung
   report: { size: 5, perMinute: 0.5 },        // je Spieler
+  tournament: { size: 10, perMinute: 10 },    // je Spieler: an-, abmelden, einchecken
+  look: { size: 40, perMinute: 120 },         // je Verbindung: Turniere und Tischrunden ansehen
+  circle: { size: 20, perMinute: 20 },        // je Spieler: beitreten, gehen, einstellen
+  circleNew: { size: 3, perMinute: 0.2 },     // je Spieler: Tischrunde gründen
+  circleNewIp: { size: 10, perMinute: 1 },    // je Adresse
+  api: { size: 60, perMinute: 120 },          // je Adresse: /api/… ohne App
   connectionsPerIp: 40,
   connections: 3000,
   lobbies: 1000,

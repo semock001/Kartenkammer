@@ -95,6 +95,19 @@ function match(a, b, games) {
 }
 test('Wer sich mehr merkt, gewinnt öfter', () => { assert.ok(match(2, 1, 60) > 2.5); assert.ok(match(3, 2, 60) > 2.5); });
 
+/** n Paare zu je zwei Farben, von den ersten k Paaren weiß man, wo eine Karte liegt. Die bekannten liegen auf 0 bis k − 1, ihre Partner n Plätze weiter. */
+function known(n, k, options = {}) { const R = '789TJQK'; const t = exact([...R.slice(0, n)].map((r) => `H${r}`).concat([...R.slice(0, n)].map((r) => `D${r}`)).join(' '), 2, { paar: 'farbe', ...options }); const s = t.state; s.wann = s.karten.map((_, i) => (i < k ? i + 1 : -1)); s.mal = s.karten.map((_, i) => (i < k ? 1 : 0)); s.zug = 20; return t; }
+const spot = (t, seat = t.turns()[0], seed = 1) => Number(think(t, seat, brain, 4, makeRng(seed), { ms: 2000 }).split(':')[1]);
+test('Profi weiß, wann die zweite Karte eine neue und wann eine bekannte sein muss, und wann man gar nichts verrät', () => {
+  for (const [n, k, old] of [[3, 0, false], [3, 1, true], [3, 2, false], [4, 1, false], [4, 2, true], [6, 3, false], [7, 3, true], [7, 5, true]]) { const t = known(n, k); assert.ok(spot(t) >= k, `${n} Paare, ${k} bekannt: erst etwas Neues`); flip(t, k); assert.equal(spot(t) < k, old, `${n} Paare, ${k} bekannt`); }
+  const t = known(7, 6); assert.ok(spot(t) < 6, 'fast alles bekannt: Wer jetzt aufdeckt, schenkt dem Nächsten eine Serie'); flip(t, spot(t)); assert.ok(spot(t) < 6); go(t, spot(t)); assert.deepEqual(t.turns(), [1]); assert.ok(spot(t) >= 6, 'hat der Vorige gepasst, geht es weiter');
+  const u = known(3, 1); flip(u, 3); assert.notEqual(u.state.karten[3], null);
+});
+test('Profi liest nichts, was noch niemand gesehen hat, und spielt in allen Spielarten gültig', () => {
+  const t = known(6, 3); flip(t, 3); const before = [1, 2, 3, 4, 5].map((i) => spot(t, 0, i)); const s = t.state; const hidden = [4, 5, 6, 7, 8, 9, 10, 11]; const cards = hidden.map((k) => s.karten[k]).reverse(); hidden.forEach((k, i) => { s.karten[k] = cards[i]; }); assert.deepEqual([1, 2, 3, 4, 5].map((i) => spot(t, 0, i)), before);
+  let i = 0; for (const karten of [16, 32]) for (const paar of ['wert', 'farbe', 'zebra', 'gleich']) for (const more of [{}, { joker: true, dritte: true }, { weiter: false, tausch: true }]) { const x = new Table({ game, manifest, players: 1 + (i % 4), rounds: 1, seed: ++i, options: { karten, paar, ...more } }); const rng = makeRng(i); for (let n = 0; !x.roundOver && n < 900; n++) if (x.auto()) x.runAuto(); else x.act(x.turns()[0], think(x, x.turns()[0], brain, 4, rng, { ms: 60 })); assert.equal(x.state.grund, 'alle', `${karten} ${paar}`); }
+});
+
 test('Läuft im Taktgeber von allein durch', async () => {
   const table = new Table({ game, manifest, players: 4, rounds: 1, seed: 12 }); await new Promise((done, fail) => { const timer = setTimeout(() => fail(new Error('hängt')), 20000); const runner = new Runner({ table, pace: 0, seats: Array.from({ length: 4 }, () => ({ kind: 'ai', level: 2, brain, delay: 0 })), onUpdate: () => { if (table.over) { clearTimeout(timer); runner.stop(); done(); } } }); runner.start(); }); assert.ok(table.over);
 });

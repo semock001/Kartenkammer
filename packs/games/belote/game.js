@@ -623,7 +623,7 @@ export default (kit) => {
       if (opt.zehner) lines.push({ label: { de: 'Auf Zehner gerundet', en: 'Rounded to tens' }, value: duo(x.pts[0], x.pts[1]) });
       carry.pot = x.hold;
       const winners = ok === null ? [] : ok ? ours : foes; const tricks = all.map((i) => state.tricks[i] + (n === 4 ? state.tricks[(i + 2) % 4] : 0));
-      const feats = all.map((i) => (state.foul !== null || !winners.includes(i) ? [] : [state.bel[i] > 0 && 'belote', tricks[i] === state.winners.length && 'capot', !ok && state.kontra > 1 && 'kontra'].filter(Boolean)));   // besondere Erfolge (paket.json, feats)
+      const feats = all.map((i) => (state.foul !== null || !winners.includes(i) ? [] : [state.bel[i] > 0 && 'belote', tricks[i] === state.winners.length && 'capot', !ok && state.kontra > 1 && 'kontra', !ok && 'dedans', r.eyes[sideOf(state, i)] >= 140 && 'klar'].filter(Boolean)));   // besondere Erfolge (paket.json, feats)
       return {
         points, winners, ...(ok === null ? { aside: all } : {}), nextDealer, carry, lines, total: n === 3 ? all.map((i) => `${points[i]}`).join(' : ') : duo(x.pts[0], x.pts[1]), ...(feats.some((f) => f.length) ? { feats } : {}),
         title: state.foul !== null ? { de: `Foul: ${s(state.foul)}`, en: `Foul: ${s(state.foul)}` } : ok === null ? { de: `Litige: ${x.have} zu ${x.vs}`, en: `Litige: ${x.have} each` }

@@ -84,7 +84,7 @@ test('Sans atout und tout atout: ohne Trumpf frei, sonst in jeder Farbe steigen'
 
 test('Stiche: höchster Trumpf gewinnt, letzter Stich +10, alle Stiche heißen Capot', () => {
   const t = setup(['CA', 'C7', 'H7', 'CT']); play(t, 'CA C7 H7 CT'); assert.equal(t.state.eyes[2], 11 + 10 + 10); assert.ok(t.roundOver);
-  const c = setup(['HJ', 'C7', 'S7', 'D7'], { eyes: [100, 0, 32, 0], tricks: [5, 0, 2, 0], winners: [0, 0, 0, 0, 0, 2, 2] }); play(c, 'HJ C7 S7 D7'); assert.deepEqual(c.result.points, [252, 0, 252, 0]); assert.match(c.result.title.de, /allen Stichen/); assert.deepEqual(c.result.feats[2], ['capot']);
+  const c = setup(['HJ', 'C7', 'S7', 'D7'], { eyes: [100, 0, 32, 0], tricks: [5, 0, 2, 0], winners: [0, 0, 0, 0, 0, 2, 2] }); play(c, 'HJ C7 S7 D7'); assert.deepEqual(c.result.points, [252, 0, 252, 0]); assert.match(c.result.title.de, /allen Stichen/); assert.deepEqual(c.result.feats[2], ['capot', 'klar']);
 });
 
 test('Belote und Rebelote: 20 Punkte, nur im Trumpf, bei tout atout in jeder Farbe', () => {
@@ -179,10 +179,10 @@ test('Zu zweit: alles liegt offen, verdeckte Karten kommen nach dem Stich', () =
 
 test('Erfolge: Belote, Kontra, Capot', () => {
   const ids = (t, seat) => (t.result.feats?.[seat] || []).slice().sort(); const ende = (options) => ({ eyes: [100, 0, 32, 0], tricks: [5, 0, 1, 1], winners: [0, 0, 0, 0, 0, 2, 3], ...options });
-  const b = setup(['HJ', 'C7', 'S7', 'D7'], ende({ bel: [0, 0, 20, 0] })); play(b, 'HJ C7 S7 D7'); assert.deepEqual(ids(b, 2), ['belote']); assert.deepEqual(ids(b, 0), []);
-  const k = setup(['HJ', 'C7', 'S7', 'D7'], ende({ taker: 1, trump: 'S', value: 80, kontra: 2, options: { art: 'contree' } })); play(k, 'HJ C7 S7 D7'); assert.deepEqual(k.result.winners, [0, 2]); assert.deepEqual(ids(k, 0), ['kontra']); assert.deepEqual(ids(k, 1), []);
-  const c = setup(['HJ', 'C7', 'S7', 'D7'], ende({ tricks: [5, 0, 2, 0] })); play(c, 'HJ C7 S7 D7'); assert.deepEqual(ids(c, 0), ['capot']);
-  const lost = setup(['HJ', 'C7', 'S7', 'D7'], ende({ eyes: [0, 100, 0, 32], tricks: [0, 5, 0, 2], bel: [20, 0, 0, 0] })); play(lost, 'HJ C7 S7 D7'); assert.equal(lost.result.feats, undefined, 'nur die Gewinner, und leere Listen fehlen');
+  const b = setup(['HJ', 'C7', 'S7', 'D7'], ende({ bel: [0, 0, 20, 0] })); play(b, 'HJ C7 S7 D7'); assert.deepEqual(ids(b, 2), ['belote', 'klar']); assert.deepEqual(ids(b, 0), ['klar']);
+  const k = setup(['HJ', 'C7', 'S7', 'D7'], ende({ taker: 1, trump: 'S', value: 80, kontra: 2, options: { art: 'contree' } })); play(k, 'HJ C7 S7 D7'); assert.deepEqual(k.result.winners, [0, 2]); assert.deepEqual(ids(k, 0), ['dedans', 'klar', 'kontra']); assert.deepEqual(ids(k, 1), []);
+  const c = setup(['HJ', 'C7', 'S7', 'D7'], ende({ tricks: [5, 0, 2, 0] })); play(c, 'HJ C7 S7 D7'); assert.deepEqual(ids(c, 0), ['capot', 'klar']); const drei = (own) => { const t = setup(['HJ', 'C7', 'S7', 'D7'], ende({ eyes: [own - 30, 132 - own, 0, 30] })); play(t, 'HJ C7 S7 D7'); return ids(t, 0); }; assert.deepEqual(drei(140), ['klar']); assert.deepEqual(drei(139), []);
+  const lost = setup(['HJ', 'C7', 'S7', 'D7'], ende({ eyes: [0, 100, 0, 32], tricks: [0, 5, 0, 2], bel: [20, 0, 0, 0] })); play(lost, 'HJ C7 S7 D7'); assert.deepEqual(lost.result.feats, [[], ['dedans'], [], ['dedans']], 'nur die Gewinner');
 });
 
 test('Foul: Die Partei des Fehlers verliert das ganze Blatt', () => {
