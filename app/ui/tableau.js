@@ -87,9 +87,10 @@ function cornerZoom(face) {
 }
 
 /** Großer Eckwert über dem gedruckten: für kleine Karten und eng liegende Reihen. „strip“ füllt den ganzen sichtbaren Rand. */
+/** kind: 'corner' Ecke, 'strip' Randstreifen, 'full' die ganze Karte als großer Wert mit Farbe, für winzige Karten bei den Gegnern. */
 export function corner(k, face, kind) {
   k.corner = kind && face ? kind + face : null; k.el.querySelector('.corner')?.remove(); if (!k.corner || !'CSHD'.includes(face[0])) return;
-  const own = packs.currentCards().manifest.colors?.[face[0]]; const zoom = cornerZoom(face); if (zoom) { k.el.querySelector('.f.a').append(h('span.corner.strip.own', { 'aria-hidden': 'true' }, zoom)); return; }
+  const own = packs.currentCards().manifest.colors?.[face[0]]; const zoom = kind !== 'full' && cornerZoom(face); if (zoom) { k.el.querySelector('.f.a').append(h('span.corner.strip.own', { 'aria-hidden': 'true' }, zoom)); return; }
   const red = !own && 'HD'.includes(face[0]) && !packs.suitRename(); const rank = face[1] === 'T' ? '10' : /\d/.test(face[1]) ? face[1] : packs.rankLetter(face[1]);
   k.el.querySelector('.f.a').append(h(`span.corner.${kind}${red ? '.red' : ''}${packs.suitRename() ? '.de' : ''}${rank.length > 1 ? '.two' : ''}`, { 'aria-hidden': 'true', ...(own ? { style: { color: own } } : {}) }, h('b', rank), own ? h('i.suit.plain', { style: { maskImage: `url("assets/suits/${face[0]}-form.png")`, webkitMaskImage: `url("assets/suits/${face[0]}-form.png")` } }) : suitIcon(face[0])));
 }
