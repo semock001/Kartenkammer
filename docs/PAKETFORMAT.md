@@ -225,6 +225,18 @@ In `lastTrick` darf `label` stehen (Text über den Karten) und an jeder Karte `n
 box: { label: { de: 'Bietkasten', en: 'Bidding box' }, rows: [{ label: '1' }, { label: '2' }], cols: [{ label: { de: 'Treff', en: 'clubs' }, icon: 'C' }, { label: { de: 'Ohne Trumpf', en: 'no trump' }, short: { de: 'OT', en: 'NT' } }] }
 ```
 
+**Setzfelder:** `fields` legt feste Felder auf das Tuch, auf die man Münzen setzt. Eine Aktion mit `field: 'punto'` gehört zu dem Feld mit dieser `id`: Ein Tipp gilt sofort, auch mehrmals schnell hintereinander. Felder ohne Aktion bleiben lesbar, sind aber gesperrt. `stake` zeigt die eigenen Münzen darauf, `hit: true` hebt hervor, was gewonnen hat. Die erste Zeile ist groß, alle weiteren sind Nebenwetten. `coin: 20` an einer Aktion malt eine Münze auf den Knopf. Solche Knöpfe (Jetons wählen, mit `selected`) stehen über den Feldern, die übrigen darunter. Vorlage: `packs/games/baccarat`.
+
+```js
+fields: { label: { de: 'Setzfelder', en: 'Betting layout' }, rows: [[{ id: 'punto', label: 'Punto', note: '1:1', tone: 'blue', stake: 40, hit: true }, { id: 'banco', label: 'Banco', note: '1:1', tone: 'red' }], [{ id: 'ppaar', label: { de: 'Punto-Paar', en: 'Punto pair' }, note: '11:1' }]] }
+```
+
+**Letzte Ergebnisse:** `beads` zeigt sie als Reihe von Perlen, das neueste rechts. `row` ist ein Text mit einem Zeichen je Ergebnis, `kinds` erklärt jedes Zeichen. Ein Tipp öffnet alle mit Anzahl und dem Satz aus `note`.
+
+```js
+beads: { label: { de: 'Letzte Ergebnisse', en: 'Latest results' }, row: 'PBBG', kinds: { P: { text: 'P', tone: 'blue', name: 'Punto' }, B: { text: 'B', tone: 'red', name: 'Banco' }, G: { text: { de: 'G', en: 'T' }, tone: 'green', name: { de: 'Gleichstand', en: 'Tie' } } }, note: { de: '…', en: '…' } }
+```
+
 **Verlauf:** `log` zeigt, wer der Reihe nach was gesagt hat, eine Spalte je Sitz. Mit `live: true` liegt die Tafel auf dem Tisch. Ein Tipp öffnet die Liste mit allen Erklärungen (`info`). Später kommt man über einen Eintrag in `facts` mit `log: true` wieder hin.
 
 ```js
@@ -275,6 +287,7 @@ Pflicht sind `phase`, `prompt`, `seats` und `zones`. Der Rest ist optional. Dein
 - `open: true` an der Hand eines Mitspielers: Sie liegt offen für alle da, etwa der Dummy beim Bridge. Der Tisch zeigt sie so breit wie möglich, und jeder Sitz darf Aktionen mit `card` auf diese Karten haben.
 - `band: { id: 't0', mine: true, label: {…} }`: Auslagen je Team. Zonen mit derselben `id` stehen zusammen als Spalten, in denen die Karten nach unten überlappen, die eigenen unten, die der Gegner oben (im Breitformat links und rechts). Zonen ohne `band` (Stapel, Ablage) liegen dazwischen. Vorlage: `packs/games/canasta`. Mit `fan: true` in `band` liegt jede Zone als kleiner Fächer da, ihr `label` steht darunter, z. B. „Familie 150“. Wird es sehr eng, fallen diese Namen weg. Vorlage: `packs/games/binokel`.
 - Viele Zonen in der Mitte (ausgelegte Reihen) ordnet die App selbst zeilenweise an und verkleinert sie, bis alles passt. Drei Angaben an einer Zone helfen dabei, sie sind alle freiwillig: `line: 2` beginnt hochkant eine neue Zeile, wenn die Zone davor eine andere Zahl hat. `step: 0.6` ist der Abstand der Karten einer `row` in Kartenbreiten. `room: 4` hält Platz für vier Karten frei, damit beim Legen nichts springt. Hat jede Karte einer `row` einen `slot`, liegt sie auf diesem Platz der freigehaltenen Breite, und Lücken bleiben sichtbar (Vorlage: `packs/games/fan-tan`).
+- `big: true` an einer `row` ohne `owner`: Um diese Karten geht es. Sie werden so groß, wie Platz ist. Hat der Spieler keine eigene Handzone, reicht die Mitte dann bis unten. `keep: true` hält auch einer leeren Zone ihren Platz frei. Vorlage: `packs/games/baccarat`.
 - In der Phase `play` rücken Zonen ohne `owner` an den Rand, wenn es auch eine Stich-Zone gibt.
 - Ein `grid` ohne `owner` legt seine Karten in die Mitte, so groß wie möglich (Paare suchen, verdeckte Karten eines Mitspielers). `slots` nennt die Zahl der Plätze, damit sich nichts verschiebt, wenn Karten verschwinden. Die Spalten wählt der Tisch, außer `cols` steht dabei. `lift: true` lässt oben Platz für Karten mit `up`. Andere Zonen stehen darüber. Hat der Spieler keine eigene Handzone, reicht das Gitter bis unten. Gibt es viele gleiche Rückseiten anzutippen, nennt `title` an der Aktion den Platz zum Vorlesen. Vorlagen: `packs/games/schwarzer-peter`, `packs/games/paare-finden`.
 - Karten: `{ id, face, by, slot, under, dim, mark, tone, set, turned, up, from }`. `face: null` heißt verdeckt. `set: 1` (bis 4) zieht einen farbigen Strich über Karten, die zusammengehören, z. B. eine fertige Reihe in der Hand. `turned: true` legt eine Karte quer unter den Stapel, z. B. die offene Trumpfkarte. `from` nennt die Zone, aus der eine neue Karte kommt. `up: true` lässt die Karte ein Stück nach oben herausgucken. `dim` blendet ab, `mark` ist ein kurzer Hinweis (z. B. `'!'`). `tone` färbt das Schildchen (`blue`, `green`, `gold`, `muted`, sonst rot). Mit `mark: { rank: 'J' }` steht dort der Buchstabe, den das gewählte Kartenset für diesen Rang benutzt.
