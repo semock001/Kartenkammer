@@ -42,6 +42,16 @@ Base value times multiplier, as in Skat.
 
 The multiplier rises during play as more jacks turn up.
 
+## House rules
+
+- **Hand cards:** Each player holds eight cards in secret. The other eight lie on four spots. You play from both, and you must follow suit from your hand too.
+- **Choosing trumps:** after the first four cards, once everything is face up, by turning up a card (a jack means grand) or by bidding.
+- **Bidding:** The dealer names Skat values from 18 up, the other player holds or passes. If the dealer passes at once, the other player plays for 18. The winner chooses trumps. If the game turns out to be worth less than the bid, it is **overbid** and lost. The player who did not deal always leads.
+- **Null:** There are no trumps, and the order is ace, king, queen, jack, 10, 9, 8, 7. The declarer must not win a trick. Base value 23.
+- **Ordinary jacks:** They rank between queen and 9. The multiplier is then counted from the ace of trumps down, and a grand has no trumps and always counts times 2.
+- **Scoring:** Skat values, simple (1 point, Schneider 2, Schwarz or null 3), or everyone writes down their card points. In that case null and overbid games give all 120 to the winner.
+- **Also:** no grand, turning cards up at once, a draw at 60 each, lost games counting once or for the other player, a target score, and who deals next.
+
 ## First tips
 
 - Draw trumps early if you hold the high jacks.

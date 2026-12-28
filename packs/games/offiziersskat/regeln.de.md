@@ -42,6 +42,16 @@ Grundwert mal Stufen, wie beim Skat.
 
 Die Stufen steigen während des Spiels, sobald weitere Buben auftauchen.
 
+## Hausregeln
+
+- **Mit Handkarten:** Jeder hält acht Karten verdeckt auf der Hand. Die anderen acht liegen auf vier Plätzen. Gespielt wird aus beidem, und bedienen musst du auch aus der Hand.
+- **Trumpf bestimmen:** nach den ersten vier Karten, wenn alles offen liegt, durch eine umgedrehte Karte (ein Bube heißt Grand) oder durch Reizen.
+- **Reizen:** Der Geber bietet Skatwerte ab 18, der andere hält oder sagt „Weg“. Passt der Geber sofort, spielt der andere für 18. Wer gewinnt, wählt Trumpf. Ist sein Spiel am Ende weniger wert als geboten, hat er **überreizt** und verloren. Ausspielen darf immer, wer nicht gegeben hat.
+- **Null:** Es gibt keinen Trumpf, und die Reihenfolge ist Ass, König, Dame, Bube, 10, 9, 8, 7. Der Ansager darf keinen Stich machen. Grundwert 23.
+- **Buben als normale Karten:** Sie stehen zwischen Dame und 9. Die Stufen zählen dann vom Trumpf-Ass abwärts, und ein Grand hat keinen Trumpf und zählt 2 Stufen.
+- **Abrechnung:** Skatwerte, einfach (1 Punkt, Schneider 2, Schwarz oder Null 3) oder jeder schreibt seine Augen auf. Dort gehen bei Null und überreizten Spielen alle 120 Augen an den Sieger.
+- **Außerdem:** Grand verbieten, sofort aufdecken, 60 zu 60 als Unentschieden, verlorene Spiele einfach oder für den anderen zählen, ein Punktziel, und wer als Nächster gibt.
+
 ## Tipps für den Anfang
 
 - Zieh früh Trumpf, wenn du die hohen Buben hast.

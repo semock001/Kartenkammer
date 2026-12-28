@@ -365,6 +365,7 @@ export class TableView {
       if (z.kind === 'tray') { this.layTray(z, put, spots, W); continue; }
       if (z.kind === 'hand' && z.owner === this.me && this.tray?.shift) { const { shift } = this.tray; this.fan(z.cards, (c, x, ...rest) => put(c, x + shift * 2, ...rest), W - shift * 2, H, cw, ch); continue; }
       if (z.kind === 'trick') {
+        const by = this.tray && wide && n === 2; const cx = by ? W / 2 + this.tray.s * cw * 1.05 * this.tray.slots / 2 + cw * ts * 1.25 : W / 2; const cy = by ? Math.max(ch * ts * 0.6 + 4, this.tray.end * 0.6) : this.center.y;   // im Breitformat neben der Auslage des Gegners statt darauf
         z.cards.forEach((c, i) => { const r = c.by == null ? i : rel(c.by); const a = n === 2 ? [Math.PI / 2, -Math.PI / 2][r] : n === 3 ? [Math.PI / 2, Math.PI * 1.13, -Math.PI * 0.13][r] : Math.PI / 2 + (r / n) * Math.PI * 2; put(c, cx + Math.cos(a) * cw * ts * (n === 2 ? 0 : 0.72) + (n === 2 ? (r ? 0.36 : -0.36) * cw : 0), cy + Math.sin(a) * ch * ts * (n === 2 ? 0.1 : 0.34) * spread, [2, -6, -2, 6, 3, -3][r % 6], ts, 11 + i); });
         continue;
       }

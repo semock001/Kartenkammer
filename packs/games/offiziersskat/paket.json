@@ -20,6 +20,7 @@
   },
   "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
   "rounds": { "default": 2, "choices": [1, 2, 4, 8] },
+  "goal": "ziel",
   "unit": { "de": "Punkte", "en": "points" },
   "foul": { "text": { "de": "Wer eine falsche Karte spielt, hat das Spiel verloren.", "en": "Playing a wrong card loses the game." } },
   "feats": [
@@ -29,16 +30,104 @@
   ],
   "options": [
     {
-      "id": "kontra", "type": "toggle", "default": true,
-      "label": { "de": "Kontra und Re", "en": "Double and redouble" },
-      "help": { "de": "Der Geber darf den Spielwert verdoppeln, der Ansager darf zurück verdoppeln.", "en": "The dealer may double the stakes, the declarer may redouble." }
+      "id": "karten", "type": "choice", "default": "tisch", "main": true, "group": { "de": "Karten", "en": "Cards" },
+      "label": { "de": "Wo liegen die Karten?", "en": "Where are the cards?" },
+      "help": { "de": "Mit Handkarten hält jeder acht Karten auf der Hand, die der andere nicht sieht. Nur die anderen acht liegen auf vier Plätzen auf dem Tisch.", "en": "With hand cards each player holds eight cards that the other cannot see. Only the other eight lie on four spots on the table." },
+      "choices": [
+        { "value": "tisch", "label": { "de": "alles auf dem Tisch", "en": "all on the table" } },
+        { "value": "hand", "label": { "de": "mit Handkarten", "en": "with hand cards" } }
+      ]
     },
     {
-      "id": "wertung", "type": "choice", "default": "skat",
+      "id": "aufdecken", "type": "choice", "default": "stich", "group": { "de": "Karten", "en": "Cards" },
+      "label": { "de": "Die Karte darunter wird aufgedeckt", "en": "The card underneath is turned up" },
+      "help": { "de": "Sofort heißt: Der andere sieht sie schon, bevor er zugibt.", "en": "At once means the other player sees it before playing to the trick." },
+      "choices": [
+        { "value": "stich", "label": { "de": "nach dem Stich", "en": "after the trick" } },
+        { "value": "sofort", "label": { "de": "sofort", "en": "at once" } }
+      ]
+    },
+    {
+      "id": "trumpf", "type": "choice", "default": "vier", "group": { "de": "Ansage", "en": "Choosing trumps" },
+      "label": { "de": "Trumpf wird bestimmt", "en": "Trumps are chosen" },
+      "help": { "de": "Beim Reizen bietet der Geber Skatwerte ab 18, der andere hält oder gibt auf. Wer das letzte Wort hat, wählt Trumpf und muss den Wert erreichen.", "en": "When bidding, the dealer names Skat values from 18 up, and the other player holds or gives in. The last to speak chooses trumps and has to reach that value." },
+      "choices": [
+        { "value": "vier", "label": { "de": "nach den ersten vier Karten", "en": "after the first four cards" } },
+        { "value": "acht", "label": { "de": "wenn alles offen liegt", "en": "once everything is face up" } },
+        { "value": "karte", "label": { "de": "durch eine umgedrehte Karte", "en": "by turning up a card" } },
+        { "value": "reizen", "label": { "de": "durch Reizen", "en": "by bidding" } }
+      ]
+    },
+    {
+      "id": "grand", "type": "toggle", "default": true, "group": { "de": "Ansage", "en": "Choosing trumps" },
+      "label": { "de": "Grand ist erlaubt", "en": "Grand is allowed" },
+      "help": { "de": "Beim Grand sind nur die vier Buben Trumpf. Er zählt 24.", "en": "In a grand only the four jacks are trumps. It is worth 24." }
+    },
+    {
+      "id": "nullspiel", "type": "toggle", "default": false, "group": { "de": "Ansage", "en": "Choosing trumps" },
+      "label": { "de": "Null ist erlaubt", "en": "Null is allowed" },
+      "help": { "de": "Ohne Trumpf, die Zehn steht unter dem Buben. Wer Null ansagt, darf keinen einzigen Stich machen. Bei 16 Stichen gelingt das fast nie. Es zählt 23, einfach gerechnet 3.", "en": "No trumps, and the ten ranks below the jack. Whoever calls null must not win a single trick. With 16 tricks that hardly ever works. It is worth 23, or 3 in simple scoring." }
+    },
+    {
+      "id": "buben", "type": "choice", "default": "trumpf", "group": { "de": "Ansage", "en": "Choosing trumps" },
+      "label": { "de": "Die vier Buben", "en": "The four jacks" },
+      "help": { "de": "Als normale Karten stehen sie zwischen Dame und Neun ihrer Farbe. Ein Grand hat dann gar keinen Trumpf, und die Stufen zählen ab dem Trumpf-Ass.", "en": "As ordinary cards they rank between the queen and nine of their suit. A grand then has no trumps at all, and the multiplier is counted from the ace of trumps down." },
+      "choices": [
+        { "value": "trumpf", "label": { "de": "sind immer Trumpf", "en": "are always trumps" } },
+        { "value": "farbe", "label": { "de": "sind normale Karten", "en": "are ordinary cards" } }
+      ]
+    },
+    {
+      "id": "kontra", "type": "toggle", "default": true, "group": { "de": "Spielwert", "en": "Value of the game" },
+      "label": { "de": "Kontra und Re", "en": "Double and redouble" },
+      "help": { "de": "Der Gegner darf den Spielwert verdoppeln, der Ansager darf zurück verdoppeln.", "en": "The opponent may double the stakes, the declarer may redouble." }
+    },
+    {
+      "id": "wertung", "type": "choice", "default": "skat", "group": { "de": "Abrechnung", "en": "Scoring" },
       "label": { "de": "Abrechnung", "en": "Scoring" },
+      "help": { "de": "Skatwerte: Grundwert mal Stufen. Einfach: 1 Punkt, mit Schneider 2, mit Schwarz 3. Augen: Beide schreiben auf, was sie geholt haben.", "en": "Skat values: base value times multiplier. Simple: 1 point, 2 with Schneider, 3 with Schwarz. Card points: both write down what they won." },
       "choices": [
         { "value": "skat", "label": { "de": "Skatwerte", "en": "Skat values" } },
-        { "value": "einfach", "label": { "de": "Einfach (1, 2 oder 3)", "en": "Simple (1, 2 or 3)" } }
+        { "value": "einfach", "label": { "de": "Einfach (1, 2 oder 3)", "en": "Simple (1, 2 or 3)" } },
+        { "value": "augen", "label": { "de": "Augen als Punkte", "en": "Card points as points" } }
+      ]
+    },
+    {
+      "id": "verloren", "type": "choice", "default": "doppelt", "needs": {"wertung": "skat"}, "group": { "de": "Abrechnung", "en": "Scoring" },
+      "label": { "de": "Ein verlorenes Spiel", "en": "A lost game" },
+      "help": { "de": "Verliert der Ansager, bekommt er Minuspunkte oder der andere den Spielwert.", "en": "If the declarer loses, they lose points or the other player scores the value." },
+      "choices": [
+        { "value": "doppelt", "label": { "de": "kostet das Doppelte", "en": "costs twice its value" } },
+        { "value": "einfach", "label": { "de": "kostet den einfachen Wert", "en": "costs its value once" } },
+        { "value": "gegner", "label": { "de": "zählt für den anderen", "en": "scores for the other player" } }
+      ]
+    },
+    {
+      "id": "remis", "type": "toggle", "default": false, "group": { "de": "Abrechnung", "en": "Scoring" },
+      "label": { "de": "60 zu 60 ist unentschieden", "en": "60 to 60 is a draw" },
+      "help": { "de": "Sonst verliert der Ansager, weil er 61 Augen braucht.", "en": "Otherwise the declarer loses, because 61 are needed." }
+    },
+    {
+      "id": "ziel", "type": "choice", "default": 0, "group": { "de": "Abrechnung", "en": "Scoring" },
+      "label": { "de": "Gespielt wird bis", "en": "Play to" },
+      "help": { "de": "Zu 10 Punkten passt die einfache Abrechnung, zu 500 passen Skatwerte oder Augen.", "en": "10 points go well with simple scoring, 500 with Skat values or card points." },
+      "choices": [
+        { "value": 0, "label": { "de": "feste Rundenzahl", "en": "a fixed number of rounds" } },
+        { "value": 10, "label": { "de": "10 Punkte", "en": "10 points" } },
+        { "value": 100, "label": { "de": "100 Punkte", "en": "100 points" } },
+        { "value": 300, "label": { "de": "300 Punkte", "en": "300 points" } },
+        { "value": 500, "label": { "de": "500 Punkte", "en": "500 points" } },
+        { "value": 1000, "label": { "de": "1000 Punkte", "en": "1000 points" } }
+      ]
+    },
+    {
+      "id": "geber", "type": "choice", "default": "abwechselnd", "group": { "de": "Abrechnung", "en": "Scoring" },
+      "label": { "de": "Die nächste Runde gibt", "en": "The next dealer is" },
+      "help": { "de": "Wer nicht gibt, sagt Trumpf an. Beim Reizen darf er zuerst halten.", "en": "The player who does not deal chooses trumps, or gets to hold when bidding." },
+      "choices": [
+        { "value": "abwechselnd", "label": { "de": "immer der andere", "en": "always the other player" } },
+        { "value": "verlierer", "label": { "de": "wer verloren hat", "en": "whoever lost" } },
+        { "value": "gewinner", "label": { "de": "wer gewonnen hat", "en": "whoever won" } }
       ]
     }
   ],
