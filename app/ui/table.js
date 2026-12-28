@@ -115,13 +115,8 @@ export class TableView {
     const round = v.table.goal ? tr(`Runde ${v.table.round}, bis ${v.table.goal} Punkte`, `Round ${v.table.round}, to ${v.table.goal} points`) : v.table.rounds > 1 ? tr(`Runde ${v.table.round} von ${v.table.rounds}`, `Round ${v.table.round} of ${v.table.rounds}`) : '';
     const main = (this.manifest.options || []).filter((o) => o.main).map((o) => tx(o.choices.find((c) => c.value === v.table.options[o.id])?.label || ''));
     this.el.classList.toggle('learning', !!this.lesson && !v.board); if (this.lesson && this.savedAt !== `${this.lesson.at}${this.lesson.kind}`) { this.savedAt = `${this.lesson.at}${this.lesson.kind}`; leaveLesson(this); }   // jederzeit weg und später genau hier weiter
-<<<<<<< HEAD
     this.sub.textContent = this.lesson ? this.text(this.session.lesson.name) : [this.session.daily && tr('Tagesaufgabe', 'Daily challenge'), ...main, v.round ? this.text(v.round) : round].filter(Boolean).join(', ');
-    this.lastBtn.hidden = !v.lastTrick;
-=======
-    this.sub.textContent = this.lesson ? this.text(this.session.lesson.name) : [this.session.daily && tr('Tagesaufgabe', 'Daily challenge'), ...main, round].filter(Boolean).join(', ');
     this.lastBtn.hidden = !v.lastTrick || !!v.lastTrick.quiet;
->>>>>>> spiel/familie
     this.hintBtn.disabled = !this.myTurn; this.hintBtn.hidden = !this.session.can.hint || this.plain || (!!this.lesson && this.lesson.kind !== 'free');
     this.redeal = (m.events || []).some((e) => e.type === 'deal');
     this.drawInfo(before); this.drawPlates(); this.drawDock(this.tipNote); this.layout(newRound);

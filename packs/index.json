@@ -2203,6 +2203,727 @@
   }
  },
  {
+  "path": "packs/games/cribbage/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "cribbage",
+   "version": "1.0.0",
+   "name": {
+    "de": "Cribbage",
+    "en": "Cribbage"
+   },
+   "author": "semock001",
+   "license": "AGPL-3.0-only",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "lessons": "lektionen.json",
+   "players": {
+    "min": 2,
+    "max": 4,
+    "usual": 2
+   },
+   "teams": {
+    "4": 2
+   },
+   "deck": {
+    "suits": [
+     "C",
+     "S",
+     "H",
+     "D"
+    ],
+    "ranks": [
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "T",
+     "J",
+     "Q",
+     "K",
+     "A"
+    ],
+    "copies": 1,
+    "jokers": 2
+   },
+   "difficulty": 3,
+   "minutes": 25,
+   "category": "sammeln",
+   "summary": {
+    "de": "Fünfzehn für zwei: ein Wettlauf auf dem Holzbrett, seit Jahrhunderten.",
+    "en": "Fifteen for two: a race on a wooden board, going on for centuries."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "rounds": {
+    "default": 99
+   },
+   "goal": "ziel",
+   "unit": {
+    "de": "Punkte",
+    "en": "points"
+   },
+   "foul": {
+    "text": {
+     "de": "Eine Karte über 31 oder ein falsches Go bringt jedem Gegner zwei Punkte.",
+     "en": "A card beyond 31 or a wrong Go gives every opponent two points."
+    }
+   },
+   "feats": [
+    {
+     "id": "zwoelf",
+     "name": {
+      "de": "Volles Dutzend",
+      "en": "A full dozen"
+     },
+     "text": {
+      "de": "Zähl ein Blatt mit mindestens 12 Punkten.",
+      "en": "Count a hand worth 12 points or more."
+     }
+    },
+    {
+     "id": "skunk",
+     "name": {
+      "de": "Skunk",
+      "en": "Skunk"
+     },
+     "text": {
+      "de": "Gewinne mit mehr als 30 Punkten Vorsprung.",
+      "en": "Win by more than 30 points."
+     }
+    },
+    {
+     "id": "zwanzig",
+     "name": {
+      "de": "Traumblatt",
+      "en": "Dream hand"
+     },
+     "text": {
+      "de": "Zähl ein Blatt mit mindestens 20 Punkten.",
+      "en": "Count a hand worth 20 points or more."
+     }
+    }
+   ],
+   "options": [
+    {
+     "id": "karten",
+     "type": "choice",
+     "default": 6,
+     "main": true,
+     "label": {
+      "de": "Karten für jeden",
+      "en": "Cards for each player"
+     },
+     "help": {
+      "de": "Gilt zu zweit. Zu dritt und zu viert bekommt immer jeder fünf Karten und legt eine ab.",
+      "en": "For two players. With three or four, everybody always gets five cards and puts one away."
+     },
+     "choices": [
+      {
+       "value": 6,
+       "label": {
+        "de": "Sechs Karten",
+        "en": "Six cards"
+       }
+      },
+      {
+       "value": 5,
+       "label": {
+        "de": "Fünf Karten",
+        "en": "Five cards"
+       }
+      },
+      {
+       "value": 7,
+       "label": {
+        "de": "Sieben Karten",
+        "en": "Seven cards"
+       }
+      },
+      {
+       "value": 10,
+       "label": {
+        "de": "Zehn Karten, zwei Blätter",
+        "en": "Ten cards, two hands"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ziel",
+     "type": "choice",
+     "default": 121,
+     "group": {
+      "de": "Partie",
+      "en": "Match"
+     },
+     "label": {
+      "de": "Ein Spiel geht bis",
+      "en": "A game goes to"
+     },
+     "help": {
+      "de": "121 sind zwei Runden um das Brett, 61 eine. Lange Partien gehen bis 181.",
+      "en": "121 is twice around the board, 61 is once. Long games go to 181."
+     },
+     "choices": [
+      {
+       "value": 61,
+       "label": {
+        "de": "61 Punkte",
+        "en": "61 points"
+       }
+      },
+      {
+       "value": 121,
+       "label": {
+        "de": "121 Punkte",
+        "en": "121 points"
+       }
+      },
+      {
+       "value": 181,
+       "label": {
+        "de": "181 Punkte",
+        "en": "181 points"
+       }
+      }
+     ]
+    },
+    {
+     "id": "satz",
+     "type": "choice",
+     "default": 1,
+     "group": {
+      "de": "Partie",
+      "en": "Match"
+     },
+     "label": {
+      "de": "Die Partie gewinnt",
+      "en": "The match goes to"
+     },
+     "help": {
+      "de": "Bei mehreren Siegen beginnt nach jedem Spiel ein neues bei null.",
+      "en": "If several wins are needed, a new game starts at zero after each one."
+     },
+     "choices": [
+      {
+       "value": 1,
+       "label": {
+        "de": "der erste Sieg",
+        "en": "the first win"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "de": "wer zwei Siege hat",
+        "en": "the first to two wins"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "de": "wer drei Siege hat",
+        "en": "the first to three wins"
+       }
+      }
+     ]
+    },
+    {
+     "id": "skunk",
+     "type": "choice",
+     "default": "dreifach",
+     "group": {
+      "de": "Partie",
+      "en": "Match"
+     },
+     "label": {
+      "de": "Skunk",
+      "en": "Skunk"
+     },
+     "help": {
+      "de": "Fehlen dem Verlierer mehr als 30 Punkte zum Ziel, zählt der Sieg doppelt. Fehlen mehr als 60, zählt er noch mehr. Das gilt für die Taler und für die Siege.",
+      "en": "If the loser is more than 30 points short of the goal, the win counts twice. More than 60 short counts even more. This applies to the talers and to the wins."
+     },
+     "choices": [
+      {
+       "value": "aus",
+       "label": {
+        "de": "ohne",
+        "en": "none"
+       }
+      },
+      {
+       "value": "einfach",
+       "label": {
+        "de": "nur Skunk, doppelt",
+        "en": "skunk only, twice"
+       }
+      },
+      {
+       "value": "dreifach",
+       "label": {
+        "de": "Skunk doppelt, Double Skunk dreifach",
+        "en": "skunk twice, double skunk three times"
+       }
+      },
+      {
+       "value": "vierfach",
+       "label": {
+        "de": "Skunk doppelt, Double Skunk vierfach",
+        "en": "skunk twice, double skunk four times"
+       }
+      }
+     ]
+    },
+    {
+     "id": "verlierer",
+     "type": "toggle",
+     "default": true,
+     "group": {
+      "de": "Partie",
+      "en": "Match"
+     },
+     "needs": {
+      "satz": [
+       2,
+       3
+      ]
+     },
+     "label": {
+      "de": "Verlierer gibt zuerst",
+      "en": "Loser deals first"
+     },
+     "help": {
+      "de": "Wer ein Spiel verloren hat, gibt im nächsten zuerst und hat damit die erste Krippe. Sonst wandert der Geber einfach weiter.",
+      "en": "Whoever lost a game deals first in the next one and so gets the first crib. Otherwise the deal simply moves on."
+     }
+    },
+    {
+     "id": "linie",
+     "type": "choice",
+     "default": "normal",
+     "group": {
+      "de": "Partie",
+      "en": "Match"
+     },
+     "label": {
+      "de": "Der letzte Punkt",
+      "en": "The last point"
+     },
+     "help": {
+      "de": "Bei „nur beim Anlegen“ bleibt man beim Zählen der Blätter ein Loch vor dem Ziel stehen. Bei „nur genau“ verfallen Punkte, die über das Ziel hinausgehen.",
+      "en": "With “only in the play” you stop one hole short of the goal while counting hands. With “only exactly” points that would overshoot the goal are lost."
+     },
+     "choices": [
+      {
+       "value": "normal",
+       "label": {
+        "de": "egal woher",
+        "en": "from anywhere"
+       }
+      },
+      {
+       "value": "anlegen",
+       "label": {
+        "de": "nur beim Anlegen",
+        "en": "only in the play"
+       }
+      },
+      {
+       "value": "genau",
+       "label": {
+        "de": "nur genau",
+        "en": "only exactly"
+       }
+      }
+     ]
+    },
+    {
+     "id": "zaehlen",
+     "type": "choice",
+     "default": "tisch",
+     "group": {
+      "de": "Zählen",
+      "en": "Counting"
+     },
+     "needs": {
+      "lowball": false,
+      "nurAnlegen": false
+     },
+     "label": {
+      "de": "Wer zählt?",
+      "en": "Who counts?"
+     },
+     "help": {
+      "de": "Zählst du selbst, bekommst du nur, was du ansagst. Mit Muggins darf dein Gegner nehmen, was du übersiehst, und du seines.",
+      "en": "If you count yourself, you only get what you call. With muggins your opponent may take whatever you miss, and you theirs."
+     },
+     "choices": [
+      {
+       "value": "tisch",
+       "label": {
+        "de": "der Tisch",
+        "en": "the table"
+       }
+      },
+      {
+       "value": "selbst",
+       "label": {
+        "de": "jeder selbst",
+        "en": "each player"
+       }
+      },
+      {
+       "value": "muggins",
+       "label": {
+        "de": "jeder selbst, mit Muggins",
+        "en": "each player, with muggins"
+       }
+      }
+     ]
+    },
+    {
+     "id": "zuviel",
+     "type": "choice",
+     "default": "nichts",
+     "group": {
+      "de": "Zählen",
+      "en": "Counting"
+     },
+     "needs": {
+      "zaehlen": [
+       "selbst",
+       "muggins"
+      ]
+     },
+     "label": {
+      "de": "Wer zu viel ansagt",
+      "en": "Calling too much"
+     },
+     "help": {
+      "de": "Was passiert, wenn jemand mehr Punkte ansagt, als sein Blatt hat?",
+      "en": "What happens if somebody calls more points than the hand is worth?"
+     },
+     "choices": [
+      {
+       "value": "nichts",
+       "label": {
+        "de": "bekommt nur das Richtige",
+        "en": "only gets the right number"
+       }
+      },
+      {
+       "value": "strafe",
+       "label": {
+        "de": "schenkt den Rest jedem Gegner",
+        "en": "gives the excess to each opponent"
+       }
+      }
+     ]
+    },
+    {
+     "id": "farbe",
+     "type": "choice",
+     "default": "normal",
+     "group": {
+      "de": "Zählen",
+      "en": "Counting"
+     },
+     "needs": {
+      "nurAnlegen": false
+     },
+     "label": {
+      "de": "Flush: alle Karten eine Farbe",
+      "en": "Flush: all cards of one suit"
+     },
+     "help": {
+      "de": "Üblich ist: In der Hand genügen die eigenen Karten, in der Krippe muss auch der Starter passen.",
+      "en": "Usually your own cards are enough in a hand, while in the crib the starter has to match as well."
+     },
+     "choices": [
+      {
+       "value": "normal",
+       "label": {
+        "de": "in der Krippe nur mit Starter",
+        "en": "in the crib only with the starter"
+       }
+      },
+      {
+       "value": "krippe",
+       "label": {
+        "de": "in der Krippe auch ohne Starter",
+        "en": "in the crib without the starter too"
+       }
+      },
+      {
+       "value": "keine",
+       "label": {
+        "de": "zählt nie",
+        "en": "never counts"
+       }
+      }
+     ]
+    },
+    {
+     "id": "nob",
+     "type": "toggle",
+     "default": true,
+     "group": {
+      "de": "Zählen",
+      "en": "Counting"
+     },
+     "needs": {
+      "nurAnlegen": false
+     },
+     "label": {
+      "de": "Ein Punkt für den passenden Buben",
+      "en": "One point for the right jack"
+     },
+     "help": {
+      "de": "Ein Bube im Blatt mit der Farbe des Starters zählt einen Punkt, auf Englisch „his nobs“.",
+      "en": "A jack in your hand of the starter's suit scores one point, known as “his nobs”."
+     }
+    },
+    {
+     "id": "heels",
+     "type": "toggle",
+     "default": true,
+     "group": {
+      "de": "Zählen",
+      "en": "Counting"
+     },
+     "label": {
+      "de": "Zwei Punkte für einen Buben als Starter",
+      "en": "Two points for a jack as starter"
+     },
+     "help": {
+      "de": "Wird ein Bube als Starter aufgedeckt, bekommt der Geber zwei Punkte, auf Englisch „his heels“.",
+      "en": "If a jack is turned up as the starter, the dealer scores two points, known as “his heels”."
+     }
+    },
+    {
+     "id": "reihenfolge",
+     "type": "choice",
+     "default": "reihum",
+     "group": {
+      "de": "Zählen",
+      "en": "Counting"
+     },
+     "needs": {
+      "nurAnlegen": false
+     },
+     "label": {
+      "de": "Zu viert zählen",
+      "en": "Counting with four players"
+     },
+     "help": {
+      "de": "Kurz vor dem Ziel ist wichtig, wer zuerst zählt. Paarweise zählen erst beide Gegner des Gebers, dann er und sein Partner. Die Krippe kommt immer zuletzt.",
+      "en": "Close to the goal it matters who counts first. Pair by pair, both opponents of the dealer count before the dealer and partner do. The crib always comes last."
+     },
+     "choices": [
+      {
+       "value": "reihum",
+       "label": {
+        "de": "reihum",
+        "en": "around the table"
+       }
+      },
+      {
+       "value": "paare",
+       "label": {
+        "de": "ein Paar nach dem anderen",
+        "en": "one pair after the other"
+       }
+      }
+     ]
+    },
+    {
+     "id": "letzte",
+     "type": "toggle",
+     "default": true,
+     "group": {
+      "de": "Anlegen",
+      "en": "The play"
+     },
+     "label": {
+      "de": "Punkt für die letzte Karte",
+      "en": "Point for the last card"
+     },
+     "help": {
+      "de": "Wer die letzte Karte legt, bevor es bei null weitergeht, bekommt einen Punkt.",
+      "en": "Whoever plays the last card before the count starts again scores one point."
+     }
+    },
+    {
+     "id": "einmal",
+     "type": "toggle",
+     "default": true,
+     "group": {
+      "de": "Anlegen",
+      "en": "The play"
+     },
+     "needs": {
+      "karten": 5
+     },
+     "label": {
+      "de": "Fünf Karten: Nach dem ersten Go ist Schluss",
+      "en": "Five cards: the play ends after the first go"
+     },
+     "help": {
+      "de": "Beim alten Spiel mit fünf Karten wird nur einmal bis 31 angelegt. Übrige Karten bleiben auf der Hand.",
+      "en": "In the old five-card game you play up to 31 only once. Cards that are left stay in the hand."
+     }
+    },
+    {
+     "id": "drei",
+     "type": "toggle",
+     "default": true,
+     "group": {
+      "de": "Anlegen",
+      "en": "The play"
+     },
+     "needs": {
+      "karten": 5
+     },
+     "label": {
+      "de": "Fünf Karten: Drei Punkte zum Ausgleich",
+      "en": "Five cards: three points to make up"
+     },
+     "help": {
+      "de": "Wer in der ersten Runde nicht gibt, startet mit drei Punkten, weil ihm die erste Krippe fehlt.",
+      "en": "Whoever does not deal in the first round starts with three points to make up for the missing first crib."
+     }
+    },
+    {
+     "id": "nurAnlegen",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Andere Spielweisen",
+      "en": "Other ways to play"
+     },
+     "label": {
+      "de": "Nur das Anlegen zählt",
+      "en": "Only the play counts"
+     },
+     "help": {
+      "de": "Hände und Krippe werden nicht gezählt. Punkte gibt es nur beim Anlegen. Das dauert länger, nimm dafür 61 Punkte.",
+      "en": "Hands and crib are not counted. You only score in the play. This takes longer, so choose 61 points."
+     }
+    },
+    {
+     "id": "lowball",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Andere Spielweisen",
+      "en": "Other ways to play"
+     },
+     "label": {
+      "de": "Umgekehrt: Wer das Ziel erreicht, verliert",
+      "en": "Lowball: reaching the goal loses"
+     },
+     "help": {
+      "de": "Alle Punkte sind schlecht. Gezählt wird wie immer, aber es gewinnt, wer am Ende am wenigsten hat.",
+      "en": "All points are bad. You count as usual, but whoever has the fewest at the end wins."
+     }
+    },
+    {
+     "id": "auktion",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Andere Spielweisen",
+      "en": "Other ways to play"
+     },
+     "needs": {
+      "lowball": false,
+      "nurAnlegen": false
+     },
+     "label": {
+      "de": "Krippe ersteigern",
+      "en": "Bid for the crib"
+     },
+     "help": {
+      "de": "Vor dem Ablegen wird reihum geboten. Wer am meisten bietet, bekommt die Krippe, und jeder Gegner bekommt das Gebot als Punkte. Bietet niemand, behält sie der Geber.",
+      "en": "Before the discard everybody bids in turn. The highest bidder gets the crib, and each opponent scores the bid. If nobody bids, the dealer keeps it."
+     }
+    },
+    {
+     "id": "joker",
+     "type": "choice",
+     "default": 0,
+     "group": {
+      "de": "Andere Spielweisen",
+      "en": "Other ways to play"
+     },
+     "label": {
+      "de": "Joker",
+      "en": "Jokers"
+     },
+     "help": {
+      "de": "Beim Anlegen sagst du, für welche Karte der Joker steht. Beim Zählen wird er zu der Karte, die am meisten bringt. Ein Joker wird nie Starter.",
+      "en": "In the play you say which card the joker stands for. When counting it becomes the card that scores the most. A joker is never the starter."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "keine",
+        "en": "none"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "de": "einer",
+        "en": "one"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "de": "zwei",
+        "en": "two"
+       }
+      }
+     ]
+    }
+   ],
+   "phrases": [
+    {
+     "id": "fuenfzehn",
+     "text": {
+      "de": "Fünfzehn für zwei!",
+      "en": "Fifteen for two!"
+     }
+    },
+    {
+     "id": "krippe",
+     "text": {
+      "de": "Danke für die schöne Krippe!",
+      "en": "Thanks for the lovely crib!"
+     }
+    },
+    {
+     "id": "neunzehn",
+     "text": {
+      "de": "Bei mir sind es neunzehn, also gar nichts.",
+      "en": "I have nineteen, which means nothing at all."
+     }
+    }
+   ]
+  }
+ },
+ {
   "path": "packs/games/doppelkopf/",
   "manifest": {
    "format": "kartenkammer/paket@1",
@@ -6566,6 +7287,411 @@
      "text": {
       "de": "Und genau die lag drunter!",
       "en": "Of course that one was underneath!"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "path": "packs/games/paare-finden/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "paare-finden",
+   "version": "1.0.0",
+   "name": {
+    "de": "Paare finden",
+    "en": "Concentration"
+   },
+   "author": "semock001",
+   "license": "AGPL-3.0-only",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "lessons": "lektionen.json",
+   "players": {
+    "min": 1,
+    "max": 6,
+    "usual": 2
+   },
+   "deck": {
+    "suits": [
+     "C",
+     "S",
+     "H",
+     "D"
+    ],
+    "ranks": [
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "T",
+     "J",
+     "Q",
+     "K",
+     "A"
+    ],
+    "copies": 1,
+    "jokers": 0
+   },
+   "difficulty": 1,
+   "minutes": 10,
+   "category": "familie",
+   "summary": {
+    "de": "Zwei Karten umdrehen und sich merken, wo die anderen lagen.",
+    "en": "Turn over two cards and remember where the others were."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "foul": {
+    "text": {
+     "de": "Hier kannst du nichts falsch machen. Jede verdeckte Karte darf umgedreht werden.",
+     "en": "There is nothing you can get wrong here. You may turn over any hidden card."
+    }
+   },
+   "rounds": {
+    "default": 1,
+    "choices": [
+     1,
+     2,
+     3,
+     5
+    ]
+   },
+   "unit": {
+    "de": "Punkte",
+    "en": "points"
+   },
+   "feats": [
+    {
+     "id": "lauf",
+     "name": {
+      "de": "Lauf",
+      "en": "On a roll"
+     },
+     "text": {
+      "de": "Finde drei Paare hintereinander.",
+      "en": "Find three pairs in a row."
+     }
+    },
+    {
+     "id": "haelfte",
+     "name": {
+      "de": "Adlerauge",
+      "en": "Eagle eye"
+     },
+     "text": {
+      "de": "Finde mit mindestens drei Spielern mehr als die Hälfte aller Paare.",
+      "en": "Find more than half of all the pairs with at least three players."
+     }
+    },
+    {
+     "id": "elefant",
+     "name": {
+      "de": "Elefantengedächtnis",
+      "en": "Elephant memory"
+     },
+     "text": {
+      "de": "Spiel allein mit mindestens 32 Karten und brauch höchstens 1,6 Versuche je Paar.",
+      "en": "Play alone with at least 32 cards and need no more than 1.6 tries per pair."
+     }
+    }
+   ],
+   "options": [
+    {
+     "id": "karten",
+     "type": "choice",
+     "default": 32,
+     "main": true,
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Zahl der Karten",
+      "en": "Number of cards"
+     },
+     "help": {
+      "de": "Mit 16 ist es für kleine Kinder genau richtig. Mit 52 müssen sich auch Große anstrengen.",
+      "en": "Sixteen is just right for small children. With 52 even grown-ups have to work hard."
+     },
+     "choices": [
+      {
+       "value": 16,
+       "label": {
+        "de": "16 (8 Paare)",
+        "en": "16 (8 pairs)"
+       }
+      },
+      {
+       "value": 24,
+       "label": {
+        "de": "24 (12 Paare)",
+        "en": "24 (12 pairs)"
+       }
+      },
+      {
+       "value": 32,
+       "label": {
+        "de": "32 (16 Paare)",
+        "en": "32 (16 pairs)"
+       }
+      },
+      {
+       "value": 52,
+       "label": {
+        "de": "52 (26 Paare)",
+        "en": "52 (26 pairs)"
+       }
+      }
+     ]
+    },
+    {
+     "id": "paar",
+     "type": "choice",
+     "default": "wert",
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Ein Paar sind",
+      "en": "A pair is"
+     },
+     "help": {
+      "de": "Bei gleichem Wert passt jede Acht zu jeder anderen. Sonst hat jede Karte nur wenige oder genau einen Partner.",
+      "en": "With the same rank, any eight goes with any other. Otherwise a card has only a few partners, or exactly one."
+     },
+     "choices": [
+      {
+       "value": "wert",
+       "label": {
+        "de": "zwei mit gleichem Wert",
+        "en": "two of the same rank"
+       }
+      },
+      {
+       "value": "farbe",
+       "label": {
+        "de": "zwei rote oder zwei schwarze",
+        "en": "two reds or two blacks"
+       }
+      },
+      {
+       "value": "zebra",
+       "label": {
+        "de": "eine rote und eine schwarze",
+        "en": "one red and one black"
+       }
+      },
+      {
+       "value": "gleich",
+       "label": {
+        "de": "zwei genau gleiche Karten",
+        "en": "two identical cards"
+       }
+      }
+     ]
+    },
+    {
+     "id": "joker",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Mit zwei Jokern",
+      "en": "With two jokers"
+     },
+     "help": {
+      "de": "Die beiden Joker sind ein Paar und zählen doppelt.",
+      "en": "The two jokers make a pair and count double."
+     }
+    },
+    {
+     "id": "nachlegen",
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "karten": [
+       24,
+       32,
+       52
+      ]
+     },
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Lücken auffüllen",
+      "en": "Fill the gaps"
+     },
+     "help": {
+      "de": "Es liegen immer nur 16 Karten aus. Ist ein Paar weg, kommen zwei neue vom Stapel. So sind die Karten auch am Handy schön groß.",
+      "en": "Only 16 cards are on the table at a time. When a pair is gone, two new ones come from the stock. That keeps the cards nice and big on a phone."
+     }
+    },
+    {
+     "id": "weiter",
+     "type": "toggle",
+     "default": true,
+     "group": {
+      "de": "Aufdecken",
+      "en": "Turning over"
+     },
+     "label": {
+      "de": "Nach einem Paar noch einmal",
+      "en": "Go again after a pair"
+     },
+     "help": {
+      "de": "Sonst ist nach jedem Versuch jemand anderes dran. Das ist gerechter, wenn einer viel besser ist.",
+      "en": "Otherwise somebody else is up after every try. That is fairer if one player is much better."
+     }
+    },
+    {
+     "id": "dritte",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Aufdecken",
+      "en": "Turning over"
+     },
+     "label": {
+      "de": "Dritte Karte erlaubt",
+      "en": "A third card is allowed"
+     },
+     "help": {
+      "de": "Passen die ersten beiden nicht, darfst du noch eine umdrehen. Gehört sie zu einer der beiden, hast du ein Paar.",
+      "en": "If the first two do not match, you may turn over one more. If it goes with either of them, you have a pair."
+     }
+    },
+    {
+     "id": "tausch",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Aufdecken",
+      "en": "Turning over"
+     },
+     "label": {
+      "de": "Verrückt: Karten tauschen die Plätze",
+      "en": "Crazy: cards swap places"
+     },
+     "help": {
+      "de": "Passen zwei Karten nicht zusammen, wechseln sie die Plätze, bevor sie wieder verdeckt sind.",
+      "en": "If two cards do not match, they swap places before they are turned back."
+     }
+    },
+    {
+     "id": "zeit",
+     "type": "choice",
+     "default": "normal",
+     "group": {
+      "de": "Aufdecken",
+      "en": "Turning over"
+     },
+     "label": {
+      "de": "Zeit zum Merken",
+      "en": "Time to remember"
+     },
+     "help": {
+      "de": "So lange bleiben zwei Karten offen liegen, die nicht zusammenpassen.",
+      "en": "This is how long two cards stay open if they do not match."
+     },
+     "choices": [
+      {
+       "value": "kurz",
+       "label": {
+        "de": "kurz",
+        "en": "short"
+       }
+      },
+      {
+       "value": "normal",
+       "label": {
+        "de": "normal",
+        "en": "normal"
+       }
+      },
+      {
+       "value": "lang",
+       "label": {
+        "de": "lang",
+        "en": "long"
+       }
+      }
+     ]
+    },
+    {
+     "id": "wertung",
+     "type": "choice",
+     "default": "paar",
+     "group": {
+      "de": "Punkte",
+      "en": "Points"
+     },
+     "label": {
+      "de": "Punkte gibt es",
+      "en": "Points are given"
+     },
+     "help": {
+      "de": "Nach dem Wert zählt ein Ass 11, eine Bildkarte 10 und jede andere Karte ihre Zahl. Allein spielst du immer gegen die Zahl der Versuche.",
+      "en": "By rank, an ace counts 11, a picture card 10 and any other card its number. If you play alone, it is always about the number of tries."
+     },
+     "choices": [
+      {
+       "value": "paar",
+       "label": {
+        "de": "einen je Paar",
+        "en": "one per pair"
+       }
+      },
+      {
+       "value": "wert",
+       "label": {
+        "de": "nach dem Wert der Karten",
+        "en": "by the rank of the cards"
+       }
+      }
+     ]
+    }
+   ],
+   "phrases": [
+    {
+     "id": "hier",
+     "text": {
+      "de": "Die lag doch genau hier!",
+      "en": "It was right here!"
+     }
+    },
+    {
+     "id": "nochda",
+     "text": {
+      "de": "Wo war die noch mal?",
+      "en": "Where was that one again?"
+     }
+    },
+    {
+     "id": "gemerkt",
+     "text": {
+      "de": "Hab ich mir gemerkt!",
+      "en": "I remembered that!"
+     }
+    },
+    {
+     "id": "elefant",
+     "text": {
+      "de": "Kopf wie ein Elefant!",
+      "en": "A memory like an elephant!"
      }
     }
    ]

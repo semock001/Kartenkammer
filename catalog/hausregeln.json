@@ -458,6 +458,17 @@
       {"name": "Genau getroffen", "spread": 1, "option": "genau", "text": "Eine genau getroffene Ansage bringt zehn Punkte extra."},
       {"name": "Letzter Stich", "spread": 1, "option": "letzter", "text": "Der letzte Stich der Runde bringt zehn Punkte extra."}
     ],
+    "paare-finden": [
+      {"name": "Zahl der Karten", "spread": 3, "option": "karten", "text": "16, 24, 32 oder 52 Karten liegen aus."},
+      {"name": "Was ein Paar ist", "spread": 3, "option": "paar", "text": "Gleicher Wert, dazu gleiche Farbe, eine rote und eine schwarze, oder zwei genau gleiche Karten."},
+      {"name": "Mit zwei Jokern", "spread": 1, "option": "joker", "text": "Die Joker sind ein Paar und zählen doppelt."},
+      {"name": "Lücken auffüllen", "spread": 1, "option": "nachlegen", "text": "Es liegen immer 16 Karten aus, neue kommen vom Stapel."},
+      {"name": "Nach einem Paar noch einmal", "spread": 3, "option": "weiter", "text": "Wer ein Paar findet, ist gleich noch einmal dran."},
+      {"name": "Dritte Karte", "spread": 2, "option": "dritte", "text": "Passen die ersten beiden nicht, darf man noch eine umdrehen."},
+      {"name": "Verrückt", "spread": 1, "option": "tausch", "text": "Karten, die nicht zusammenpassen, tauschen die Plätze."},
+      {"name": "Zeit zum Merken", "spread": 2, "option": "zeit", "text": "Karten, die nicht passen, bleiben kurz, normal oder lang offen."},
+      {"name": "Punkte", "spread": 1, "option": "wertung", "text": "Ein Punkt je Paar oder nach dem Wert der Karten."}
+    ],
     "belote": [
       {"name": "Belote coinchée", "spread": 3, "option": "art", "text": "Ihr bietet Punkte von 80 bis Capot, auch mit sans atout und tout atout. Die Gegner dürfen Kontra sagen."},
       {"name": "Belote contrée", "spread": 3, "text": "Wie die Coinchée, aber nur mit Farben als Trumpf.", "builtin": "bei „Spielart“"},
@@ -511,6 +522,27 @@
       {"name": "Buchstaben sammeln", "spread": 3, "option": "ende", "text": "Jede verlorene Runde bringt einen Buchstaben, bis ein Wort wie Esel oder Schlafmütze voll ist, oder man scheidet sofort aus."},
       {"name": "Ausscheiden", "spread": 2, "option": "ausscheiden", "text": "Wer das Wort voll hat, scheidet aus, und die anderen spielen weiter."},
       {"name": "Zwei Verlierer", "spread": 1, "option": "verlierer", "text": "Es fehlen zwei Löffel, also verlieren die letzten beiden."}
+    ],
+    "cribbage": [
+      {"name": "Kartenzahl", "spread": 2, "option": "karten", "text": "Zu zweit mit fünf, sechs, sieben oder zehn Karten für jeden."},
+      {"name": "Punktziel", "spread": 3, "option": "ziel", "text": "Ein Spiel geht bis 61, 121 oder 181."},
+      {"name": "Mehrere Siege", "spread": 2, "option": "satz", "text": "Die Partie gewinnt erst, wer zwei oder drei Spiele gewonnen hat."},
+      {"name": "Skunk und Double Skunk", "spread": 3, "option": "skunk", "text": "Wer mit über 30 Punkten Vorsprung gewinnt, bekommt den doppelten Sieg, mit über 60 noch mehr."},
+      {"name": "Verlierer gibt", "spread": 3, "option": "verlierer", "text": "Wer das letzte Spiel verloren hat, gibt im nächsten zuerst und hat die erste Krippe."},
+      {"name": "Der letzte Punkt", "spread": 1, "option": "linie", "text": "Das Ziel erreicht man nur beim Anlegen, oder man muss es genau treffen."},
+      {"name": "Selbst zählen und Muggins", "spread": 3, "option": "zaehlen", "text": "Jeder zählt sein Blatt selbst, und Übersehenes darf der Gegner nehmen."},
+      {"name": "Zu viel gezählt", "spread": 2, "option": "zuviel", "text": "Wer zu viele Punkte ansagt, schenkt den Rest dem Gegner."},
+      {"name": "Flush in der Krippe", "spread": 2, "option": "farbe", "text": "Vier Karten einer Farbe zählen in der Krippe auch ohne Starter, oder ein Flush zählt nie."},
+      {"name": "Der passende Bube", "spread": 2, "option": "nob", "text": "Ein Bube in der Farbe des Starters zählt einen Punkt."},
+      {"name": "Bube als Starter", "spread": 2, "option": "heels", "text": "Wird ein Bube als Starter aufgedeckt, bekommt der Geber zwei Punkte."},
+      {"name": "Reihenfolge der Paare", "spread": 1, "option": "reihenfolge", "text": "Zu viert zählen erst beide Gegner des Gebers, dann der Geber und sein Partner."},
+      {"name": "Punkt für die letzte Karte", "spread": 2, "option": "letzte", "text": "Wer vor dem Neubeginn die letzte Karte legt, bekommt einen Punkt."},
+      {"name": "Nur einmal bis 31", "spread": 1, "option": "einmal", "text": "Mit fünf Karten endet das Anlegen nach dem ersten Go oder bei 31."},
+      {"name": "Drei Punkte zum Ausgleich", "spread": 2, "option": "drei", "text": "Mit fünf Karten startet mit drei Punkten, wer zuerst nicht gibt."},
+      {"name": "Nur das Anlegen zählt", "spread": 1, "option": "nurAnlegen", "text": "Hände und Krippe werden nicht gezählt."},
+      {"name": "Umgekehrtes Cribbage", "spread": 2, "option": "lowball", "text": "Wer das Ziel zuerst erreicht, verliert."},
+      {"name": "Krippe ersteigern", "spread": 1, "option": "auktion", "text": "Die Krippe bekommt, wer am meisten bietet, und jeder Gegner bekommt das Gebot als Punkte."},
+      {"name": "Joker", "spread": 1, "option": "joker", "text": "Ein oder zwei Joker stehen für jede Karte."}
     ],
     "scopa": [
       {"name": "Gespielt wird bis", "spread": 3, "option": "ziel", "text": "11, 16, 21, 31 oder 51 Punkte, oder eine feste Zahl von Runden."},

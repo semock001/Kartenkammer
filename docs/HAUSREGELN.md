@@ -2,7 +2,7 @@
 
 # Hausregeln
 
-Alle Hausregeln, die wir für unsere 32 Spiele kennen und die sich als Einstellung einbauen lassen. 342 von 489 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
+Alle Hausregeln, die wir für unsere 34 Spiele kennen und die sich als Einstellung einbauen lassen. 370 von 517 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
 
 Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die Nummern bleiben gleich, neue Regeln kommen immer unten dazu.
 
@@ -43,9 +43,11 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Siebzehn und Vier](#siebzehn-und-vier) | 4 | 8 | 6 |
 | [Go Fish](#go-fish) | 11 | 0 | 0 |
 | [Spades](#spades) | 38 | 0 | 0 |
+| [Paare finden](#paare-finden) | 9 | 0 | 0 |
 | [Belote](#belote) | 29 | 0 | 0 |
 | [Pyramide](#pyramide) | 2 | 4 | 0 |
 | [Schlafmütze](#schlafmuetze) | 13 | 0 | 0 |
+| [Cribbage](#cribbage) | 19 | 0 | 0 |
 | [Scopa](#scopa) | 20 | 0 | 0 |
 | [Katz und Maus](#katz-und-maus) | 18 | 0 | 0 |
 
@@ -629,6 +631,21 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 37 | Genau getroffen | Eine genau getroffene Ansage bringt zehn Punkte extra. | selten | ✔ einstellbar, Vorgabe: aus |
 | 38 | Letzter Stich | Der letzte Stich der Runde bringt zehn Punkte extra. | selten | ✔ einstellbar, Vorgabe: aus |
 
+<a id="paare-finden"></a>
+## Paare finden
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Zahl der Karten | 16, 24, 32 oder 52 Karten liegen aus. | häufig | ✔ einstellbar, Vorgabe: 32 (16 Paare) |
+| 2 | Was ein Paar ist | Gleicher Wert, dazu gleiche Farbe, eine rote und eine schwarze, oder zwei genau gleiche Karten. | häufig | ✔ einstellbar, Vorgabe: zwei mit gleichem Wert |
+| 3 | Mit zwei Jokern | Die Joker sind ein Paar und zählen doppelt. | selten | ✔ einstellbar, Vorgabe: aus |
+| 4 | Lücken auffüllen | Es liegen immer 16 Karten aus, neue kommen vom Stapel. | selten | ✔ einstellbar, Vorgabe: aus |
+| 5 | Nach einem Paar noch einmal | Wer ein Paar findet, ist gleich noch einmal dran. | häufig | ✔ einstellbar, Vorgabe: an |
+| 6 | Dritte Karte | Passen die ersten beiden nicht, darf man noch eine umdrehen. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 7 | Verrückt | Karten, die nicht zusammenpassen, tauschen die Plätze. | selten | ✔ einstellbar, Vorgabe: aus |
+| 8 | Zeit zum Merken | Karten, die nicht passen, bleiben kurz, normal oder lang offen. | öfter | ✔ einstellbar, Vorgabe: normal |
+| 9 | Punkte | Ein Punkt je Paar oder nach dem Wert der Karten. | selten | ✔ einstellbar, Vorgabe: einen je Paar |
+
 <a id="belote"></a>
 ## Belote
 
@@ -694,6 +711,31 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 11 | Buchstaben sammeln | Jede verlorene Runde bringt einen Buchstaben, bis ein Wort wie Esel oder Schlafmütze voll ist, oder man scheidet sofort aus. | häufig | ✔ einstellbar, Vorgabe: Feste Rundenzahl |
 | 12 | Ausscheiden | Wer das Wort voll hat, scheidet aus, und die anderen spielen weiter. | öfter | ✔ einstellbar, Vorgabe: an |
 | 13 | Zwei Verlierer | Es fehlen zwei Löffel, also verlieren die letzten beiden. | selten | ✔ einstellbar, Vorgabe: Nur der Letzte |
+
+<a id="cribbage"></a>
+## Cribbage
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Kartenzahl | Zu zweit mit fünf, sechs, sieben oder zehn Karten für jeden. | öfter | ✔ einstellbar, Vorgabe: Sechs Karten |
+| 2 | Punktziel | Ein Spiel geht bis 61, 121 oder 181. | häufig | ✔ einstellbar, Vorgabe: 121 Punkte |
+| 3 | Mehrere Siege | Die Partie gewinnt erst, wer zwei oder drei Spiele gewonnen hat. | öfter | ✔ einstellbar, Vorgabe: der erste Sieg |
+| 4 | Skunk und Double Skunk | Wer mit über 30 Punkten Vorsprung gewinnt, bekommt den doppelten Sieg, mit über 60 noch mehr. | häufig | ✔ einstellbar, Vorgabe: Skunk doppelt, Double Skunk dreifach |
+| 5 | Verlierer gibt | Wer das letzte Spiel verloren hat, gibt im nächsten zuerst und hat die erste Krippe. | häufig | ✔ einstellbar, Vorgabe: an |
+| 6 | Der letzte Punkt | Das Ziel erreicht man nur beim Anlegen, oder man muss es genau treffen. | selten | ✔ einstellbar, Vorgabe: egal woher |
+| 7 | Selbst zählen und Muggins | Jeder zählt sein Blatt selbst, und Übersehenes darf der Gegner nehmen. | häufig | ✔ einstellbar, Vorgabe: der Tisch |
+| 8 | Zu viel gezählt | Wer zu viele Punkte ansagt, schenkt den Rest dem Gegner. | öfter | ✔ einstellbar, Vorgabe: bekommt nur das Richtige |
+| 9 | Flush in der Krippe | Vier Karten einer Farbe zählen in der Krippe auch ohne Starter, oder ein Flush zählt nie. | öfter | ✔ einstellbar, Vorgabe: in der Krippe nur mit Starter |
+| 10 | Der passende Bube | Ein Bube in der Farbe des Starters zählt einen Punkt. | öfter | ✔ einstellbar, Vorgabe: an |
+| 11 | Bube als Starter | Wird ein Bube als Starter aufgedeckt, bekommt der Geber zwei Punkte. | öfter | ✔ einstellbar, Vorgabe: an |
+| 12 | Reihenfolge der Paare | Zu viert zählen erst beide Gegner des Gebers, dann der Geber und sein Partner. | selten | ✔ einstellbar, Vorgabe: reihum |
+| 13 | Punkt für die letzte Karte | Wer vor dem Neubeginn die letzte Karte legt, bekommt einen Punkt. | öfter | ✔ einstellbar, Vorgabe: an |
+| 14 | Nur einmal bis 31 | Mit fünf Karten endet das Anlegen nach dem ersten Go oder bei 31. | selten | ✔ einstellbar, Vorgabe: an |
+| 15 | Drei Punkte zum Ausgleich | Mit fünf Karten startet mit drei Punkten, wer zuerst nicht gibt. | öfter | ✔ einstellbar, Vorgabe: an |
+| 16 | Nur das Anlegen zählt | Hände und Krippe werden nicht gezählt. | selten | ✔ einstellbar, Vorgabe: aus |
+| 17 | Umgekehrtes Cribbage | Wer das Ziel zuerst erreicht, verliert. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 18 | Krippe ersteigern | Die Krippe bekommt, wer am meisten bietet, und jeder Gegner bekommt das Gebot als Punkte. | selten | ✔ einstellbar, Vorgabe: aus |
+| 19 | Joker | Ein oder zwei Joker stehen für jede Karte. | selten | ✔ einstellbar, Vorgabe: keine |
 
 <a id="scopa"></a>
 ## Scopa

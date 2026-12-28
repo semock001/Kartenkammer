@@ -17,7 +17,7 @@ Die Tage sind Schätzungen in Personentagen für jemanden, der das Paketformat u
 | L | 7 bis 12 |
 | XL | ab 13 |
 
-Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 32 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 18 sind zusammen auf 109 Personentage geschätzt.
+Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 34 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 16 sind zusammen auf 101 Personentage geschätzt.
 
 ## Übersicht
 
@@ -54,13 +54,13 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 29 | [Siebzehn und Vier](#siebzehn-und-vier) ★ | 32 | 2–7 | 1 | S | 2 |
 | 30 | [Go Fish](#go-fish) ★ | 52 | 2–6 | 1 | S | 2 |
 | 31 | [Spades](#spades) ★ | 54 | 2–4 | 3 | M | 5 |
-| 32 | [Paare finden](#paare-finden) | 52 | 2–6 | 1 | S | 2 |
+| 32 | [Paare finden](#paare-finden) ★ | 52 | 1–6 | 1 | S | 2 |
 | 33 | [Belote](#belote) ★ | 32 | 2–4 | 3 | M | 6 |
 | 34 | [Pyramide](#pyramide) ★ | 52 | 1 | 2 | S | 2 |
 | 35 | [Dou Dizhu](#dou-dizhu) | 54 | 3 | 3 | L | 8 |
 | 36 | [Schlafmütze](#schlafmuetze) ★ | 54 | 3–8 | 1 | M | 5 |
 | 37 | [Oh Hell](#oh-hell) | 52 | 3–7 | 2 | S | 3 |
-| 38 | [Cribbage](#cribbage) | 52 | 2–4 | 3 | M | 6 |
+| 38 | [Cribbage](#cribbage) ★ | 54 | 2–4 | 3 | M | 6 |
 | 39 | [Euchre](#euchre) | 24 | 4 | 3 | M | 4 |
 | 40 | [Scopa](#scopa) ★ | 40 | 2, 3, 4 oder 6 | 2 | S | 3 |
 | 41 | [Katz und Maus](#katz-und-maus) ★ | 108 | 2–4 | 2 | M | 5 |
@@ -602,12 +602,13 @@ Pik sticht immer. Sag vorher, wie viele Stiche ihr schafft.
 
 Zwei Karten umdrehen und sich merken, wo die anderen lagen.
 
+- **Stand:** spielbar
 - **Art:** Familienspiel
 - **Englisch:** Concentration
 - **Auch bekannt als oder nah verwandt:** Pairs, Pelmanism
 - **Karten:** 52
 - **Blatt:** 52 oder 32 Blatt
-- **Spieler:** 2–6, etwa 10 Minuten, Schwierigkeit 1 von 5
+- **Spieler:** 1–6, etwa 10 Minuten, Schwierigkeit 1 von 5
 - **Aufwand:** S, 2 Tage
   - Regeln: Winzig. Ein kurzer automatischer Schritt dreht falsche Karten wieder um.
   - KI: Einfach: ein Gedächtnis, das je nach Stufe mehr oder weniger vergisst.
@@ -701,9 +702,10 @@ Sag genau, wie viele Stiche du machst. Einer zu viel ist auch daneben.
 
 Fünfzehn für zwei: ein Wettlauf auf dem Holzbrett, seit Jahrhunderten.
 
+- **Stand:** spielbar
 - **Art:** Sammelspiel
 - **Auch bekannt als oder nah verwandt:** Crib
-- **Karten:** 52
+- **Karten:** 54
 - **Blatt:** 52 Blatt, französisch
 - **Spieler:** 2–4, etwa 25 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** England, 17. Jahrhundert
