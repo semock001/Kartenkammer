@@ -17,7 +17,7 @@ Die Tage sind Schätzungen in Personentagen für jemanden, der das Paketformat u
 | L | 7 bis 12 |
 | XL | ab 13 |
 
-Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 41 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 9 sind zusammen auf 71 Personentage geschätzt.
+Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 45 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 5 sind zusammen auf 27 Personentage geschätzt.
 
 ## Übersicht
 
@@ -49,18 +49,18 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 24 | [Hearts](#hearts) ★ | 52 | 3–5 | 3 | M | 5 |
 | 25 | [Krieg](#krieg) ★ | 52 | 2 | 1 | S | 1 |
 | 26 | [Durak](#durak) ★ | 36 | 2–6 | 2 | M | 5 |
-| 27 | [Binokel](#binokel) | 40 | 3 oder 4 | 4 | L | 10 |
-| 28 | [Tarock (Königrufen)](#tarock) | 54 | 4 | 5 | XL | 20 |
+| 27 | [Binokel](#binokel) ★ | 40 | 2–4 | 4 | L | 10 |
+| 28 | [Tarock (Königrufen)](#tarock) ★ | 54 | 4 | 5 | XL | 20 |
 | 29 | [Siebzehn und Vier](#siebzehn-und-vier) ★ | 32 | 2–7 | 1 | S | 2 |
 | 30 | [Go Fish](#go-fish) ★ | 52 | 2–6 | 1 | S | 2 |
 | 31 | [Spades](#spades) ★ | 52 | 2–4 | 3 | M | 5 |
 | 32 | [Paare finden](#paare-finden) ★ | 52 | 1–6 | 1 | S | 2 |
 | 33 | [Belote](#belote) ★ | 32 | 2–4 | 3 | M | 6 |
 | 34 | [Pyramide](#pyramide) ★ | 52 | 1 | 2 | S | 2 |
-| 35 | [Dou Dizhu](#dou-dizhu) | 54 | 3 | 3 | L | 8 |
+| 35 | [Dou Dizhu](#dou-dizhu) ★ | 54 | 3 oder 4 | 3 | L | 8 |
 | 36 | [Schlafmütze](#schlafmuetze) ★ | 54 | 3–8 | 1 | M | 5 |
 | 37 | [Oh Hell](#oh-hell) ★ | 52 | 3–7 | 2 | S | 3 |
-| 38 | [Cribbage](#cribbage) ★ | 54 | 2–4 | 3 | M | 6 |
+| 38 | [Cribbage](#cribbage) ★ | 52 | 2–4 | 3 | M | 6 |
 | 39 | [Euchre](#euchre) ★ | 24 | 2, 3, 4 oder 6 | 3 | M | 4 |
 | 40 | [Scopa](#scopa) ★ | 40 | 2, 3, 4 oder 6 | 2 | S | 3 |
 | 41 | [Katz und Maus](#katz-und-maus) ★ | 108 | 2–4 | 2 | M | 5 |
@@ -70,7 +70,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 45 | [Pişti](#pisti) ★ | 52 | 2–4 | 1 | S | 2 |
 | 46 | [Briscola](#briscola) ★ | 40 | 2–5 | 2 | S | 2 |
 | 47 | [Palace](#palace) ★ | 52 | 2–6 | 2 | M | 4 |
-| 48 | [Speed](#speed) | 52 | 2 | 2 | M | 6 |
+| 48 | [Speed](#speed) ★ | 56 | 2 | 2 | M | 6 |
 | 49 | [Fan Tan](#fan-tan) | 52 | 3–8 | 1 | S | 2 |
 | 50 | [Pikett](#piquet) | 32 | 2 | 4 | L | 7 |
 
@@ -524,10 +524,11 @@ Es gibt keinen Gewinner, nur einen, der am Ende noch Karten hat.
 
 Erst melden, dann stechen: Schwabens Kartenspiel mit doppeltem Blatt.
 
+- **Stand:** spielbar
 - **Art:** Stichspiel
 - **Karten:** 40
 - **Blatt:** 2 × 20 Blatt (Unter, Ober, König, Zehn, Ass), württembergisches Bild
-- **Spieler:** 3 oder 4, etwa 40 Minuten, Schwierigkeit 4 von 5
+- **Spieler:** 2–4, etwa 40 Minuten, Schwierigkeit 4 von 5
 - **Herkunft:** Württemberg, mit Bézique und Pinochle verwandt
 - **Aufwand:** L, 10 Tage
   - Regeln: Meldungen automatisch und eindeutig erkennen, Reizen, Drücken, Stichzwang. Regionale Unterschiede bei Kartenzahl und Punkten.
@@ -539,6 +540,7 @@ Erst melden, dann stechen: Schwabens Kartenspiel mit doppeltem Blatt.
 
 Ruf einen König und hoffe, dass er auf deiner Seite steht.
 
+- **Stand:** spielbar
 - **Art:** Stichspiel
 - **Auch bekannt als oder nah verwandt:** Königrufen, Österreichisches Tarock
 - **Karten:** 54
@@ -654,12 +656,13 @@ Immer zwei Karten, immer 13. Trag die Pyramide Stein für Stein ab.
 
 Zwei gegen den Gutsherrn, mit Bomben, Raketen und langen Straßen.
 
+- **Stand:** spielbar
 - **Art:** Ablegespiel
 - **Englisch:** Dou Dizhu (Fight the Landlord)
 - **Auch bekannt als oder nah verwandt:** Fight the Landlord, Kampf gegen den Gutsherrn
 - **Karten:** 54
 - **Blatt:** 52 Blatt und 2 Joker
-- **Spieler:** 3, etwa 15 Minuten, Schwierigkeit 3 von 5
+- **Spieler:** 3 oder 4, etwa 15 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** China
 - **Aufwand:** L, 8 Tage
   - Regeln: Viele Kombinationen, die erkannt und verglichen werden müssen. Der Rest ist kurz.
@@ -708,7 +711,7 @@ Fünfzehn für zwei: ein Wettlauf auf dem Holzbrett, seit Jahrhunderten.
 - **Stand:** spielbar
 - **Art:** Sammelspiel
 - **Auch bekannt als oder nah verwandt:** Crib
-- **Karten:** 54
+- **Karten:** 52
 - **Blatt:** 52 Blatt, französisch
 - **Spieler:** 2–4, etwa 25 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** England, 17. Jahrhundert
@@ -868,9 +871,10 @@ Erst die Hand, dann die offenen, dann die Karten, die niemand kennt.
 
 Kein Warten, kein Zug: Wer schneller ist, legt zuerst.
 
+- **Stand:** spielbar
 - **Art:** Ablegespiel
 - **Auch bekannt als oder nah verwandt:** Spit
-- **Karten:** 52
+- **Karten:** 56
 - **Blatt:** 52 Blatt, französisch
 - **Spieler:** 2, etwa 5 Minuten, Schwierigkeit 2 von 5
 - **Aufwand:** M, 6 Tage

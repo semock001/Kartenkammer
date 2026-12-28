@@ -54,7 +54,7 @@ Besides the common fields:
 | `entry` | file with the rules, e.g. `game.js` |
 | `ai` | own AI brain for this game (optional) |
 | `players` | `{ "min": 2, "max": 5 }` or a list such as `[3, 4]` |
-| `deck` | `{ "suits": ["C","S","H","D"], "ranks": ["7", …], "copies": 1, "jokers": 0 }` |
+| `deck` | `{ "suits": ["C","S","H","D"], "ranks": ["7", …], "copies": 1, "jokers": 0 }`. If the ranks differ by suit, `"faces": ["C7", …, "HA"]` lists every face and replaces `suits` and `ranks`. `"tarock": true` adds the trumps `T1` to `T21` and the Fool `T0`; the knight has rank `N` |
 | `difficulty` | 1 (play right away) to 5 (years of learning) |
 | `minutes` | rough length of a match |
 | `category` | `stich` tricks, `ablegen` shedding, `sammeln` melding, `casino`, `familie` family, `patience` solitaire |
@@ -63,7 +63,7 @@ Besides the common fields:
 | `rounds` | `{ "default": 3, "choices": [1, 3, 5] }`. If your match ends by its own rule (three lives, last one standing), allow plenty of rounds and end it with `matchOver: true` in the result. With `"perPlayer": true` the numbers count per seat: 1 means everyone deals once |
 | `goal` | play to a score instead of a fixed number of rounds: the `id` of a `choice` option whose values are the target scores, e.g. `"goal": "target"` with 50, 100 and 200. Set `rounds` to a high number such as `{ "default": 99 }` |
 | `options` | house rules: `{ id, type: "toggle", default, label, help }` or `{ id, type: "choice", default, label, choices: [{ value, label }] }` or `{ id, type: "number", min, max, default: 0, label }`, where 0 means empty. `group` (a text) puts a heading above rules that belong together. `needs: { klopfen: true }` hides a rule and keeps its default unless the other rule applies, a list of such objects means one of them is enough. With `main: true` it is not a house rule but the main choice (such as which variant to play): it sits at the top of the setup dialog, never counts as “changed” and shows below the title at the table. With `once: true` a setting holds for one match only and never in rated games |
-| `teams` | fixed teams per player count, e.g. `{ "4": 2 }`: seats 0 and 2 play against 1 and 3. `ctx.teams` names each seat's team, and partners score the same points |
+| `teams` | fixed teams per player count, e.g. `{ "4": 2 }`: seats 0 and 2 play against 1 and 3. `ctx.teams` names each seat's team, and partners score the same points. `"needs": { "option": "value" }` inside makes the teams depend on an option |
 | `foul` | what a wrong move costs with the game help “Foul”: `{ text, points }`. The table subtracts `points` at the end of the round. Or export `foul(state, seat, ctx)` from the game to change the state (round lost, penalty card). `tempting(state, seat)` lists buttons that are not legal right now, each with a `why`; without game help they are shown like legal ones (give every button of the group an `order` so the wrong one keeps its usual place). Wrong cards are detected by the table |
 | `lessons` | file with guided lessons, see 3.8 |
 | `feats` | special achievements that earn a seal, see 3.9 |
