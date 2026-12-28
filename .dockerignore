@@ -13,6 +13,7 @@ server/tests
 server/lasttest.mjs
 tests
 tools
+android
 pakete
 sicherungen
 Dockerfile

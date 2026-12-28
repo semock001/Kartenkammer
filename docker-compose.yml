@@ -4,14 +4,15 @@
 #   docker compose --profile https up -d       aus dem Internet, HTTPS über Caddy
 #   docker compose --profile tunnel up -d      aus dem Internet, Cloudflare Tunnel
 #
-# Eigene Werte gehören in eine Datei .env neben dieser Datei.
+# Diese Datei genügt, das Projekt brauchst du dafür nicht. Eigene Werte gehören in eine Datei .env daneben.
+# Neue Fassung holen: docker compose pull && docker compose up -d
 
 name: kartenkammer
 
 services:
   kartenkammer:
-    build: .
-    image: kartenkammer:lokal
+    image: ghcr.io/semock001/kartenkammer:${KK_FASSUNG:-latest}
+    # build: .                     # stattdessen selbst bauen, dafür das ganze Projekt holen
     restart: unless-stopped
     init: true
     ports:
@@ -40,8 +41,9 @@ services:
       - "443:443/udp"
     environment:
       KK_DOMAIN: ${KK_DOMAIN:-localhost}
+    configs:
+      - { source: caddyfile, target: /etc/caddy/Caddyfile }
     volumes:
-      - ./server/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-daten:/data            # Zertifikate, nicht löschen
       - caddy-konfig:/config
 
@@ -53,6 +55,15 @@ services:
     command: tunnel --no-autoupdate run
     environment:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+
+# Reverse Proxy mit automatischem HTTPS-Zertifikat. KK_DOMAIN kommt aus .env.
+configs:
+  caddyfile:
+    content: |
+      ${KK_DOMAIN:-localhost} {
+        encode zstd gzip
+        reverse_proxy kartenkammer:8787
+      }
 
 volumes:
   daten:
