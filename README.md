@@ -6,7 +6,7 @@ Klassische Kartenspiele im Bücherregal. Zieh ein Buch heraus, lies die Regeln u
 
 **Spielbar:** alle 50 Bücher im Regal. Skat, Mau-Mau, Rommé, Solitär, Doppelkopf, Poker, Schafkopf, Canasta, Schwimmen, Blackjack, Präsident, Bauernskat, Schwarzer Peter, Spider, Bridge, Jass (Schieber), Quartett, Schnapsen, Lügen, Sechsundsechzig, Watten, Gin Rommé, FreeCell, Hearts, Krieg, Durak, Binokel, Tarock (Königrufen), Siebzehn und Vier, Go Fish, Spades, Paare finden, Belote, Pyramide, Dou Dizhu, Schlafmütze, Oh Hell, Cribbage, Euchre, Scopa, Katz und Maus, Whist, Französisches Tarot, Baccarat, Pişti, Briscola, Palace, Speed, Fan Tan, Pikett.
 
-**Jeden Tag:** eine Patience und eine Partie mit denselben Karten für alle, mit Kalender, Serie und Ergebnis zum Teilen. **Zum Sammeln:** Erfolge geben Siegel, und Siegel schalten Regalstücke, Tischtücher, Kartenrücken und Avatare frei. **Gut lesbar:** Schrift in drei Größen, dazu ein glattes Kartenset und eines in Großdruck. **Zum Lernen:** Tutorials mit festen Karten für jedes Spiel, dazu ein Tipp-Knopf. **Zum Streiten:** über 650 einstellbare Hausregeln. **Für Könner:** Spielhilfe aus, oder „Foul“, dann haben falsche Karten Folgen.
+**Jeden Tag:** eine Patience und eine Partie mit denselben Karten für alle, mit Kalender, Serie und Ergebnis zum Teilen. **Zum Sammeln:** Erfolge geben Siegel, und Siegel schalten Regalstücke, Tischtücher, Kartenrücken und Avatare frei. **Gut lesbar:** Schrift in drei Größen, dazu ein glattes Kartenset und eines in Großdruck. **Zum Lernen:** Tutorials mit festen Karten für jedes Spiel, dazu ein Tipp-Knopf. **Zum Streiten:** über 950 einstellbare Hausregeln. **Für Könner:** Spielhilfe aus, oder „Foul“, dann haben falsche Karten Folgen.
 
 ## Ausprobieren
 
