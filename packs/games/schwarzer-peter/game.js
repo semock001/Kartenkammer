@@ -283,7 +283,7 @@ export default (kit) => {
       const { phase, turn, opfer, hoch } = state;
       if (phase === 'wen' && seat === turn) return active(state).filter((i) => i !== seat).map((i) => ({ id: `wen:${i}`, label: s(i), tone: 'blue' }));
       if (phase === 'halten' && seat === opfer) return [...(state.griff < GENUG ? [...state.hands[seat].map((c) => ({ id: `hoch:${c}`, card: c, selected: hoch === c, pace: 0.4 })), { id: 'mischen', label: T('Mischen', 'Shuffle'), tone: 'blue', pace: 0.4 }] : []), { id: 'hinhalten', label: T('Hinhalten', 'Hold out'), tone: 'gold', pace: 0.6 }];
-      if (phase === 'zieht' && seat === turn) return state.hands[opfer].map((_, k) => ({ id: `zieh:${k}`, card: `?h${opfer}-${k}`, pace: finale(state) ? 1.9 : 1.2 }));
+      if (phase === 'zieht' && seat === turn) return state.hands[opfer].map((_, k) => ({ id: `zieh:${k}`, card: `?h${opfer}-${k}`, title: T(`Karte ${k + 1} von links`, `Card ${k + 1} from the left`), tap: 'one', pace: finale(state) ? 1.9 : 1.2 }));
       return [];
     },
 
