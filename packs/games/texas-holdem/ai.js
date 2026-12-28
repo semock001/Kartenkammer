@@ -381,14 +381,14 @@ export default (kit, tune) => {
   /* ---------------------------------------------------------------- */
   let memo = null;                                                // die einmal gewählten Karten, bis getauscht ist: Jeder Tipp wird neu gefragt
   function swap(look, level, legal) {
-    const { state, seat, own, poker, judge } = look; const key = `${state.blatt}|${seat}|${level}|${state.street}|${state.drew[seat].length}|${state.log.length}|${state.hands[seat].join()}`;
+    const { state, seat, own, poker, judge } = look; const most = poker.limitOf(state); const key = `${judge.mode}${judge.low}${state.rules.joker}${most}|${state.blatt}|${seat}|${level}|${state.street}|${state.drew[seat].length}|${state.log.length}|${state.hands[seat].join()}`;
     if (memo?.key !== key) {
-      const most = poker.limitOf(state); const usual = poker.habit(judge, own, most); let out = usual;
+      const usual = poker.habit(judge, own, most); let out = usual;
       if (level === 1 && look.dice() < 0.3) out = own.filter((c) => !judge.W[c]).sort((a, b) => a % 13 - b % 13).slice(0, 1 + look.dice.int(3));   // wirft auch mal etwas Gutes weg
       else if (level > 1) {
         const plans = []; for (let set = 0; set < 32; set++) { const gone = own.filter((c, i) => set & (1 << i)); if (gone.some((c) => judge.W[c]) || gone.length > most + (most === 3 && own.some((c, i) => !(set & (1 << i)) && c % 13 === 12) ? 1 : 0)) continue; plans.push(gone); }
         const { field } = look; const sim = field.sim(level > 2 ? field.foes(look.foes) : field.any(look.foes), level > 2 ? 900 : 500, look.dice); let best = -1;
-        for (const gone of plans) { const v = sim.with(own.filter((c) => !gone.includes(c))) + (gone.length === usual.length && gone.every((c) => usual.includes(c)) ? 0.012 : 0); if (v > best) { best = v; out = gone; } }
+        for (const gone of plans) { const v = sim.with(own.filter((c) => !gone.includes(c))) + (gone.length === usual.length && gone.every((c) => usual.includes(c)) ? 0.02 : 0); if (v > best) { best = v; out = gone; } }
       }
       memo = { key, want: state.hands[seat].filter((c) => out.includes(poker.code(c))) };
     }

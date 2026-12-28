@@ -89,7 +89,7 @@ export default (kit) => {
 
   /**
    * Verteilt Karten zufällig auf Plätze: need[i] Karten für Platz i, may(i, karte) sagt, ob er sie haben kann.
-   * Die Karten mit den wenigsten Möglichkeiten kommen zuerst. Geht es nicht auf, wird getauscht.
+   * Die Karten mit den wenigsten Möglichkeiten kommen zuerst. Geht es nicht auf, geben andere der Reihe nach Karten weiter, bis es passt.
    */
   function spread(cards, need, may, rng) {
     const n = need.length; const left = need.slice(); const out = need.map(() => []);
@@ -97,9 +97,10 @@ export default (kit) => {
     for (const { c, who } of list) {
       let sum = 0; for (const i of who) sum += left[i];
       if (sum > 0) { let x = rng() * sum; let k = who[who.length - 1]; for (const i of who) { x -= left[i]; if (x < 0 && left[i]) { k = i; break; } } while (!left[k]) k = who[(who.indexOf(k) + 1) % who.length]; out[k].push(c); left[k] -= 1; continue; }
-      let done = false;                                              // alle, die sie haben dürften, sind voll: einer von ihnen gibt etwas ab
-      for (const i of who) for (let j = 0; j < n && !done; j++) if (left[j]) { const at = out[i].findIndex((x) => may(j, x)); if (at >= 0) { out[j].push(out[i][at]); out[i][at] = c; left[j] -= 1; done = true; } }
-      if (!done) { const j = left.findIndex((x) => x > 0); out[j].push(c); left[j] -= 1; }
+      const from = new Map(who.map((i) => [i, null])); let end = -1;    // alle, die sie haben dürften, sind voll: Gesucht ist die kürzeste Kette von Übergaben zu einem freien Platz
+      for (const i of from.keys()) { if (left[i]) { end = i; break; } for (let j = 0; j < n; j++) if (!from.has(j)) { const x = out[i].find((y) => may(j, y)); if (x) from.set(j, { i, x }); } }
+      if (end < 0) { const j = left.findIndex((x) => x > 0); out[j].push(c); left[j] -= 1; continue; }
+      left[end] -= 1; for (let j = end, step = from.get(j); ; j = step.i, step = from.get(j)) { if (!step) { out[j].push(c); break; } out[step.i].splice(out[step.i].indexOf(step.x), 1); out[j].push(step.x); }
     }
     return out;
   }
