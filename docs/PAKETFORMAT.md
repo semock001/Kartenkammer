@@ -169,6 +169,8 @@ Zufall kommt immer aus `ctx.rng` (nie `Math.random`): `rng()` 0 bis 1, `rng.int(
 - `scale: 'raise'` und `value: 40`: Viele Knöpfe derselben Art mit Zahlen (Erhöhen auf 20, 30, 40 …) werden zu einem Schieber mit − und +. Jede Stufe bleibt eine eigene Aktion mit eigenem `label`. `start: true` nennt die Stufe, auf der er anfängt, `mark: { de: 'Topf', en: 'Pot' }` gibt ihr einen Knopf zum Springen. Höchstens etwa 40 Stufen.
 - `assist: true`: Der Knopf nimmt dem Spieler Arbeit ab („Fertige wählen“). Ohne Spielhilfe fehlt er.
 - `plain: true`: das Gegenstück. Der Knopf steht nur ohne Spielhilfe da, z. B. damit bei einer Auswahl auch die erlaubten Antworten neben den falschen aus `tempting()` stehen.
+- `cell: [zeile, spalte]`: Die Aktion ist ein Feld in einem Raster statt eines Knopfs, z. B. im Bietkasten beim Bridge. Dazu gehört `box` in der Ansicht (Abschnitt 3.4).
+- `info`: Text, der erklärt, was die Aktion bedeutet. Der erste Tipp zeigt ihn, erst der zweite führt sie aus. Felder in einem Raster brauchen immer zwei Tipps, auch ohne `info`.
 - `pace`: wie lange eine KI vor dieser Aktion zögert. 1 ist normal, 0.2 passt für ein bloßes „Weiter“, 2 für etwas, das alle lesen sollen. Für Menschen ändert sich nichts. Unsichtbare Zwischenschritte (Karten an- und abwählen) laufen von selbst schnell durch.
 - `card` **und** `label` zusammen: Die Karte ist antippbar und es gibt einen Knopf (z. B. Ziehstapel: `card: '?stock0'`).
 
@@ -207,6 +209,22 @@ In `lastTrick` darf `label` stehen (Text über den Karten) und an jeder Karte `n
 
 `why: { 'HA.0': { de: 'Gerade genommen …', en: '…' } }` erklärt, warum eine Handkarte gerade nicht geht, sobald jemand sie antippt.
 
+**Raster:** `box` ordnet Aktionen mit `cell` in Zeilen und Spalten. Felder ohne Aktion bleiben lesbar, sind aber gesperrt. Zeilennamen bis zwei Zeichen stehen mit im Feld, längere links davor. Im flachen Querformat tauscht der Tisch Zeilen und Spalten. Falsche Felder für die Spielhilfe „Aus“ meldest du mit `tempting()`, ebenfalls mit `cell`. Vorlage: `packs/games/bridge`.
+
+```js
+box: { label: { de: 'Bietkasten', en: 'Bidding box' }, rows: [{ label: '1' }, { label: '2' }], cols: [{ label: { de: 'Treff', en: 'clubs' }, icon: 'C' }, { label: { de: 'Ohne Trumpf', en: 'no trump' }, short: { de: 'OT', en: 'NT' } }] }
+```
+
+**Verlauf:** `log` zeigt, wer der Reihe nach was gesagt hat, eine Spalte je Sitz. Mit `live: true` liegt die Tafel auf dem Tisch. Ein Tipp öffnet die Liste mit allen Erklärungen (`info`). Später kommt man über einen Eintrag in `facts` mit `log: true` wieder hin.
+
+```js
+log: { title: { de: 'Reizung', en: 'The bidding' }, first: 2, live: true, cells: [{ seat: 2, text: '1', icon: 'S', name: { de: '1 Pik', en: '1 spade' }, info: { de: '12 bis 21 Punkte …', en: '…' } }, { seat: 3, text: { de: 'Passe', en: 'Pass' }, short: 'P', tone: 'muted' }] }
+```
+
+`round: { de: 'Austeilung 2 von 4', en: 'Deal 2 of 4' }` ersetzt die Angabe „Runde 2 von 99“ oben am Tisch, wenn dein Spiel die Länge der Partie selbst bestimmt.
+
+`seats[i].on: true` hebt ein Schild hervor, obwohl ein anderer für diesen Sitz spielt (der Dummy beim Bridge).
+
 `counts: true` schreibt den Gegnern immer dazu, wie viele Karten sie noch haben. Sonst geschieht das nur an vollen Tischen.
 
 `idle: true` heißt: Dieser Sitz hat in der laufenden Runde nichts mehr zu tun (ausgeschieden, setzt aus). Gegen die KI bekommt er dann einen Knopf zum Vorspulen. `idle: 'turn'` ist die kleine Form davon: Gerade spielen nur andere. Vorgespult wird, bis man wieder dran ist oder `idle` verschwindet, z. B. weil man etwas gefragt wird. `idle: 'over'` heißt: für die ganze Partie fertig, dann gibt es zusätzlich „Zur Abrechnung“.
@@ -227,6 +245,7 @@ Pflicht sind `phase`, `prompt`, `seats` und `zones`. Der Rest ist optional. Dein
 
 - `owner`: Sitz, dem die Zone gehört. Ohne `owner` liegt sie in der Mitte.
 - `label`: kurzer Name.
+- `open: true` an der Hand eines Mitspielers: Sie liegt offen für alle da, etwa der Dummy beim Bridge. Der Tisch zeigt sie so breit wie möglich, und jeder Sitz darf Aktionen mit `card` auf diese Karten haben.
 - `band: { id: 't0', mine: true, label: {…} }`: Auslagen je Team. Zonen mit derselben `id` stehen zusammen als Spalten, in denen die Karten nach unten überlappen, die eigenen unten, die der Gegner oben (im Breitformat links und rechts). Zonen ohne `band` (Stapel, Ablage) liegen dazwischen. Vorlage: `packs/games/canasta`.
 - Viele Zonen in der Mitte (ausgelegte Reihen) ordnet die App selbst zeilenweise an und verkleinert sie, bis alles passt.
 - In der Phase `play` rücken Zonen ohne `owner` an den Rand, wenn es auch eine Stich-Zone gibt.
