@@ -310,7 +310,7 @@ export default (kit) => {
     top: 4,
 
     choose(given) {
-      const pro = given.level > 3 ? { ...PRO, ...given.options?.probe?.[given.level] } : null; const job = pro ? { ...given, level: 3, ms: given.ms ?? 400, see: pro.fore ? pro : null } : given; const { view, legal, seat, level, rng, sample, game } = job; frozen = false; if (pro?.fix) freeze(rng, [seat, legal.map((a) => a.id), view.zones, view.phase]);
+      const pro = given.level > 3 ? { ...PRO, ...given.options?.probe?.[given.level] } : null; const job = pro ? { ...given, level: 3, ms: pro.ms ?? given.ms ?? 400, see: pro.fore ? pro : null } : given; const { view, legal, seat, level, rng, sample, game } = job; frozen = false; if (pro?.fix) freeze(rng, [seat, legal.map((a) => a.id), view.zones, view.phase]);
       if (view.phase === 'reizen') return bidding(job);
       const state = sample(); const bid = state.bid?.value || 0;
       if (view.phase === 'trump') {

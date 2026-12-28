@@ -1703,7 +1703,7 @@ export default (kit) => {
         if (has('kontra') && (level === 1 ? rng() < 0.05 : chanceNow({ ...input, level }, s) < (level === 3 ? 0.42 : 0.33))) return 'kontra';
         if (has('schenken') && wantsToGive({ ...input, level }, s)) return 'schenken';
         if (cards.length === 1) return `play:${cards[0]}`;
-        if (pro && s.game !== 'R') return `play:${proCard({ seat, cards, sample, rng, ms: input.ms ?? 400 })}`;
+        if (pro && s.game !== 'R') return `play:${proCard({ seat, cards, sample, rng, ms: P.ms })}`;
         if (level > 1) return `play:${playCard({ seat, cards, sample, rng, level, spent: clock() - start })}`;
         const mine = spitzeCards(s, seat, cards);
         if (rng() < 0.18) return `play:${rng.pick(mine)}`;
