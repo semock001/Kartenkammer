@@ -25,7 +25,7 @@ export default (kit, tune) => {
     push: 0.06, seat: 0.01,           // was starke Blätter in späteren Runden dazugewinnen, was der letzte Platz wert ist
     heat: 0.025,                      // wie oft sie auch den zweitbesten Zug nimmt, in Topfgrößen
     ip: 0.03, oop: 0.06,              // so viel mehr als die Topfchance muss es vor dem Flop sein
-    heat4: 0.012,                     // dasselbe für Stufe 4
+    heat4: 0.012, most4: 2.3,         // dasselbe für Stufe 4, und mehr als so viele Töpfe schiebt sie nicht auf einmal hinein
     set: 0.04, wide: 1, loose: 2,                  // Zugabe für Paare, die ein Drilling werden können; wie breit sie eröffnet, und wie viel breiter, wenn die anderen zu viel mitgehen
     ...tune,
   };
@@ -204,7 +204,7 @@ export default (kit, tune) => {
     return {
       q, twin: false, trials: 800,
       any: (seats) => seats.map((i) => { const w = new Float64Array(many).fill(1); return { ...base(i), w, all: sumUp(w) }; }),
-      foes: (seats) => seats.map((i) => { const f = base(i); const w = new Float64Array(many).fill(1); let raises = 1; for (const e of state.log) { if (e.s === i) { const fit = fits(e, f.st, raises); const level = before(f.g, e.r); for (let p = 0; p < many; p++) w[p] *= fit(level[p]); } if (e.a === 'rauf') raises += 1; } return { ...f, w, all: sumUp(w) }; }),
+      foes: (seats, pro) => seats.map((i) => { const f = base(i); const w = new Float64Array(many).fill(1); let raises = 1; for (let at = 0; at < state.log.length; at++) { const e = state.log[at]; if (e.s === i) { const level = before(f.g, e.r); const fit = pro && e.r ? likely(state, at, f.st, look.me, { [e.r]: level }) : fits(e, f.st, raises); for (let p = 0; p < many; p++) w[p] *= pro && e.r ? 0.01 + fit(p) : fit(level[p]); } if (e.a === 'rauf') raises += 1; } return { ...f, w, all: sumUp(w) }; }),
       sim(list, trials, rng) {
         const m = list.length; const id = new Int16Array(trials * m); const luck = new Float32Array(trials * m * 2); const run = new Int16Array(trials);
         for (let t = 0; t < trials; t++) {
@@ -343,8 +343,8 @@ export default (kit, tune) => {
     return eq > need + extra ? 'mit' : 'raus';
   }
 
-  function hardPlay(look) {
-    const { state, seat, dice, owed, pot, foes } = look; const list = look.field.foes(foes); const sim = look.field.sim(list, look.field.trials, dice); const { m } = sim;
+  function hardPlay(look, pro = false) {
+    const { state, seat, dice, owed, pot, foes } = look; const list = look.field.foes(foes, pro); const sim = look.field.sim(list, look.field.trials, dice); const { m } = sim;
     const more = look.final - state.street; const fair = 1 / (m + 1); const { q } = look.field; const eq = equity(sim);
     // Was ein Anteil heute wert ist: Starke Blätter gewinnen später noch etwas dazu, schwache müssen oft vorher aufgeben.
     const ripe = (e, over) => (more && !over ? clamp(0, e + T.push * (e - fair) * (more > 1 ? 1.5 : 1) + (look.last ? T.seat : -T.seat) * (e > 0.95 ? 0 : 1), 1.15) : e);
@@ -355,14 +355,14 @@ export default (kit, tune) => {
     for (const f of [0, 0.35, 0.55, 0.8, 1.15, 1.8, 99]) { const goal = state.level + f * total; const r = look.raises.reduce((a, b) => (!a || Math.abs(b.to - goal) < Math.abs(a.to - goal) ? b : a), null); if (r && r.to - state.level <= T.most * total) sizes.set(r.id, r); }
     for (const { id, to } of sizes.values()) {
       const x = to - state.bet[seat]; let quiet = 0; let share = 0; let stake = 0; let met = 0;
-      const pay = list.map((f) => Math.min(Math.max(0, to - state.bet[f.seat]), state.coins[f.seat])); const size = pay.map((y) => y / (total - owed + x));
+      const pay = list.map((f) => Math.min(Math.max(0, to - state.bet[f.seat]), state.coins[f.seat])); const size = pay.map((y) => y / (total - owed + x)); const mood = pro ? list.map((f, k) => ({ ...temper(look, f), s: pay[k] / (total - owed + x) })) : null;
       for (let t = 0; t < sim.n; t++) {
         let mask = 0; let lost = false; let sum = 0;
         for (let k = 0; k < m; k++) {
           const at = t * m + k; const f = list[k]; const p = f.now[sim.id[at]];
-          if (pay[k] && sim.luck[at * 2] > stays(p, size[k], f.st)) continue;
+          const t4 = mood && pay[k] ? mood[k].plan.reply(state.street, mood[k].s, mood[k].mine, mood[k].his, state.raises > 0) : null; if (pay[k] && sim.luck[at * 2] > (t4 ? 1 - t4.out[cell(p)] : stays(p, size[k], f.st))) continue;
           mask |= 1 << k; sum += pay[k];
-          if (state.coins[f.seat] > pay[k] && q < 0.88 && sim.luck[at * 2 + 1] < lifts(p, f.st)) lost = true;   // Er erhöht noch einmal, und ich muss aufgeben
+          if (state.coins[f.seat] > pay[k] && q < 0.88 && sim.luck[at * 2 + 1] < (t4 ? t4.up[cell(p)] / (1 - t4.out[cell(p)]) : lifts(p, f.st))) lost = true;   // Er erhöht noch einmal, und ich muss aufgeben
         }
         if (!mask) quiet += 1; else { met += 1; stake += sum; if (!lost) share += sim.part(t, mask); }
       }
@@ -463,7 +463,7 @@ export default (kit, tune) => {
       if (owed) { best = 0; const v = on(T, w, pot + owed, me - owed, op, a, b, ini) - W * owed; if (v > best) best = v; } else best = closing ? on(T, w, pot, me, op, a, b, ini) : theirs(T, w, pot, me, op, true, a, b, ini);
       if (me > owed && op > 0 && raises < 3) {
         const list = cut[T.r]; const all = Math.min(me - owed, op); let done = -1;
-        for (const f of list) { let y = f * (pot + owed); if (y > all * 0.6 || f > 9) y = all; if (y === done || y < look.unit) continue; done = y; const v = answer(T, w, pot + owed + y, y, me - owed - y, op, raises + 1, a + 1, b) - W * (owed + y); if (v > best) best = v; if (owed) break; }
+        for (const f of list) { let y = f * (pot + owed); if (y > all * 0.6) y = all; if (f > 9) { if (all > T.most4 * (pot + owed)) continue; y = all; } if (y === done || y < look.unit) continue; done = y; const v = answer(T, w, pot + owed + y, y, me - owed - y, op, raises + 1, a + 1, b) - W * (owed + y); if (v > best) best = v; if (owed) break; }
       }
       return best;
     }
@@ -486,6 +486,8 @@ export default (kit, tune) => {
     return ways.map((x) => (x.id === 'raus' ? 0 : x.add === undefined ? (owed ? on(root, w, pot + owed, me - owed, op, a, b, ini) - owed : last || look.spot.shut ? on(root, w, pot, me, op, a, b, ini) : theirs(root, w, pot, me, op, true, a, b, ini)) : answer(root, w, pot + owed + x.add, x.add, me - owed - x.add, op, raises + 1, a + 1, b) - owed - x.add));
   }
 
+  /** Wie ein Gegner auf meinen nächsten Einsatz antwortet: seine Gewohnheiten und wer in diesem Blatt schon wie oft angegriffen hat. */
+  function temper(look, foe) { const { state, seat } = look; const n = state.coins.length; const after = (i) => (i - state.dealer - 1 + n) % n; let mine = 1; let his = 0; for (const e of state.log) if (e.a === 'rauf' && e.r) { if (e.s === foe.seat) his += 1; else mine += 1; } return { plan: habits(foe.st, state.in.every((x, i) => !x || state.folded[i] || i === foe.seat || after(i) < after(foe.seat)), look.me), mine, his }; }
   /** Wie gut passt ein Zug nach dem Flop zu einem Blatt der Stärke q? Wie fits(), aber geeicht und mit dem, was vorher war. */
   function likely(state, at, st, me, levels) {
     const e = state.log[at]; let mine = 0; let his = 0; let ini = -1; for (let k = 0; k < at; k++) { const x = state.log[k]; if (x.a !== 'rauf') continue; ini = x.s === e.s ? 1 : 0; if (x.r) { if (x.s === e.s) his += 1; else mine += 1; } }
@@ -509,12 +511,12 @@ export default (kit, tune) => {
   }
 
   function proPlay(look, ms) {
-    const { state, seat, foes, owed, dice } = look; if (foes.length > 1 || !look.judge.plain) return hardPlay(look);
-    const until = performance.now() + ms; const [rival] = foes; const [foe] = look.field.foes(foes, true); const at = foe.now; const order = []; for (let id = 0; id < N; id++) if (foe.w[id] > (id ? foe.w[id - 1] : 0)) order.push(id); order.sort((x, y) => at[x] - at[y]); foe.order = order; if (!order.length) return hardPlay(look);
+    const { state, seat, foes, owed, dice } = look; if (foes.length > 1 || !look.judge.plain) return hardPlay(look, true);
+    const until = performance.now() + ms; const [rival] = foes; const [foe] = look.field.foes(foes, true); const at = foe.now; const order = []; for (let id = 0; id < N; id++) if (foe.w[id] > (id ? foe.w[id - 1] : 0)) order.push(id); order.sort((x, y) => at[x] - at[y]); foe.order = order; if (!order.length) return hardPlay(look, true);
     let a = 0; let b = 0; let ini = -1; for (const e of state.log) if (e.a === 'rauf') { ini = e.s === seat ? 1 : 0; if (e.r) { if (e.s === seat) a += 1; else b += 1; } }
     look.spot = { pot: look.pot, owed, me: state.coins[seat], op: state.coins[rival], a, b, ini, raises: state.raises };
     const ways = owed ? [{ id: 'raus' }, { id: 'mit' }] : [{ id: 'schieben' }]; const pot = look.pot + owed; const picked = new Set();
-    for (const f of owed ? [0.6, 1, 99] : [0.33, 0.6, 0.9, 1.4, 99]) { if (!look.raises.length) break; const top = look.raises.at(-1); let goal = state.level + f * pot; if (goal > top.to * 0.7) goal = top.to; const r = look.raises.reduce((x, y) => (Math.abs(y.to - goal) < Math.abs(x.to - goal) ? y : x)); if (!picked.has(r.id)) { picked.add(r.id); ways.push({ id: r.id, add: r.to - state.level }); } }
+    for (const f of owed ? [0.6, 1, 99] : [0.33, 0.6, 0.9, 1.4, 99]) { if (!look.raises.length) break; const top = look.raises.at(-1); let goal = state.level + f * pot; if (goal > top.to * 0.7) goal = top.to; if (goal === top.to && top.to - state.level > T.most4 * pot) continue; const r = look.raises.reduce((x, y) => (Math.abs(y.to - goal) < Math.abs(x.to - goal) ? y : x)); if (!picked.has(r.id)) { picked.add(r.id); ways.push({ id: r.id, add: r.to - state.level }); } }
     const size = [null, { hands: 150, refs: 110, turns: 10, rivers: 5, cut: [0, [0.6], [0.65, 99], [0.65, 99]], most: 14 }, { hands: 220, refs: 150, turns: 0, rivers: 16, cut: [0, [], [0.6, 99], [0.5, 1, 99]], most: 10 }, { hands: 700, refs: 700, turns: 0, rivers: 0, cut: [0, [], [], [0.5, 1, 99]], most: 2 }][state.street];
     const sum = ways.map(() => 0); const sq = ways.map(() => 0); let n = 0; const rate = look.poker.rate;
     do {

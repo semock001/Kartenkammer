@@ -135,10 +135,42 @@ export default (kit) => {
     return list.sort((y, z) => z.v - y.v).slice(0, most);
   }
 
-  function search(state, seat, game, sample, rng, time) {
+  /* --------------------------------------------- Stufe 4: ein Suchbaum */
+  const keyOf = (x) => { if (!x) return 0; let mask = 0; if (x.x) for (const j of x.x) mask |= 1 << j; return ((((x.g * 13 + x.m) * 3 + x.a) * 16 + x.r) * 32 + x.n) * 32768 + mask + 1; };
+  /** Sinnvolle Züge im Baum: die Gruppen der eigenen Zerlegung, die passen, der Zug nach Faustregel und passen. */
+  function choices(w, p) {
+    const usual = habit(w, p, null); const out = [usual]; const seen = new Set([keyOf(usual)]); const add = (x) => { const k = keyOf(x); if (!seen.has(k)) { seen.add(k); out.push(x); } };
+    for (const x of w.P[p]) if (!w.top || beats(x, w.top)) add(x); if (w.top) add(null); return out;
+  }
+  /** Spielt an der Wurzel den Zug t. true: Damit ist seat fertig. */
+  function begin(w, seat, t, size) {
+    if (!t.x) { step(w, null); return false; } const { x } = t; w.c[seat] = t.c; w.P[seat] = t.P; w.left[seat] = size - x.n; w.zuege[seat] += 1; w.top = { g: x.g, m: x.m, a: x.a, r: x.r, n: x.n, b: x.b, seat }; if (x.b && (x.b >= 1e9 || x.n >= w.ab) && w.haus.bomben !== 'aus') w.mal *= 2; if (x.b >= 1e9) w.top = null; else w.turn = (seat + 1) % w.n; return !w.left[seat];
+  }
+  const gain = (v) => 0.5 + Math.sign(v) * (0.3 + 0.05 * Math.min(4, Math.log2(Math.abs(v) || 1)));      // gewinnen geht vor, Verdopplungen zählen gedämpft
+  /**
+   * Suchbaum nach Informationsmengen: Jeder Durchgang nimmt eine neue gedachte Verteilung und geht im selben Baum ein Stück tiefer. Gutsherr und Bauern suchen
+   * darin jeweils das Beste für ihre Seite, am Rand geht es mit den Faustregeln weiter. So merkt er auch, was der Partner daraus machen kann.
+   */
+  function tree(state, seat, game, sample, rng, ms, tries) {
+    const size = state.hands[seat].length; const root = { n: 0, sum: 0, kids: tries.map(() => null) }; const until = performance.now() + ms; const dice = kit.makeRng(Math.floor(rng() * 2 ** 31)); let rounds = 0;
+    const pick = (node, list, first) => { let best = -1; let top = -1e9; const mean = node.n ? node.sum / node.n : 0.5; const log = Math.log(node.n + 1); list.forEach((k, i) => { const v = !k ? mean + (i === first ? 0.25 : -T4.shy) + T4.reach * Math.sqrt(log / 2) + dice() * 1e-3 : k.w / k.v + T4.reach * Math.sqrt(log / k.v); if (v > top) { top = v; best = i; } }); return best; };
+    const fresh = () => ({ n: 0, sum: 0, v: 0, w: 0, kids: new Map() });
+    while (rounds < T4.most && (rounds < 20 || performance.now() < until)) {
+      const w = world(sample(), game); rounds += 1; const path = []; const at = pick(root, root.kids, 0); let node = root.kids[at]; let open = !node; if (open) { node = fresh(); root.kids[at] = node; } path.push([root, node, seat]); let end = begin(w, seat, tries[at], size) ? seat : -1;
+      for (let depth = 0; depth < 60 && end < 0 && !open; depth++) {
+        const p = w.turn; const list = choices(w, p); if (list.length === 1) { if (step(w, list[0])) end = p; continue; }
+        const keys = list.map(keyOf); const i = pick(node, keys.map((k) => node.kids.get(k)), 0); let kid = node.kids.get(keys[i]); open = !kid; if (open) { kid = fresh(); node.kids.set(keys[i], kid); } path.push([node, kid, p]); if (step(w, list[i])) end = p; node = kid;
+      }
+      const v = gain(end >= 0 ? score(w, end) : finish(w, dice)); for (const [up, kid, p] of path) { const g = p === w.herr ? v : 1 - v; up.n += 1; up.sum += g; kid.v += 1; kid.w += g; }
+    }
+    let best = 0; root.kids.forEach((k, i) => { if (k && k.v > (root.kids[best]?.v || 0)) best = i; }); T4.rounds = rounds; return tries[best].x;
+  }
+  const T4 = { reach: 0.3, shy: 0.05, most: 30000 };
+
+  function search(state, seat, game, sample, rng, time, pro = null) {
     const hand = state.hands[seat]; const all = candidates(state, seat, game, 14); if (all[0]?.v === 1e6) return all[0].x;
     const tries = all.map((k) => ({ ...k, sum: 0, plus: k.v * 0.004 }));   // plus: Sind zwei Züge gleich gut, dann der, der weniger Gutes kostet
-    if (state.top) tries.push({ x: null, sum: 0, plus: 0 }); if (tries.length === 1) return tries[0].x;
+    if (state.top) tries.push({ x: null, sum: 0, plus: 0 }); if (tries.length === 1) return tries[0].x; if (pro) { Object.assign(T4, { reach: 0.3, shy: 0.05 }, pro); return tree(state, seat, game, sample, rng, pro.ms || time, tries); }
     let live = tries; const end = performance.now() + time; const sign = seat === state.herr ? 1 : -1; let rounds = 0; let cut = 10;
     for (; rounds < (time > TIME ? 20000 : 1200) && (rounds < 10 || performance.now() < end); rounds++) {
       const base = world(sample(), game); const seed = Math.floor(rng() * 2 ** 31);
@@ -193,10 +225,10 @@ export default (kit) => {
     /* Was sie gerade vorhat: { move, cards }. Der Tipp-Knopf begründet damit jede einzelne Karte. */
     goal: () => last.goal,
     top: 4,
-    choose({ seat, level = 2, legal, sample, game, rng, ms = 400 }) {
+    choose({ seat, level = 2, legal, sample, game, rng, ms = 400, options }) {
       const state = sample(); if (state.phase !== 'spiel') return announce(state, seat, level, legal, game, sample, rng, level > 3 ? ms : TIME);
       const hand = state.hands[seat]; const { pick, regel: R, top } = state; const key = `${level}|${seat}|${hand.join()}|${top ? `${top.seat}${top.cards.join()}` : ''}|${state.weg.length}|${R.weich.join()}`;
-      if (last.key !== key) { const x = level === 1 ? simple(state, seat, game, rng) : level === 2 ? steady(state, seat, game) : search(state, seat, game, sample, rng, level > 3 ? ms : TIME); const cards = x ? game.pickCards(R, hand, x) : []; last = { key, goal: { move: x, cards } }; }
+      if (last.key !== key) { const x = level === 1 ? simple(state, seat, game, rng) : level === 2 ? steady(state, seat, game) : search(state, seat, game, sample, rng, level > 3 ? options?.probe?.[level]?.ms || ms : TIME, level > 3 && !options?.probe?.[level]?.flat ? options?.probe?.[level] || {} : null); const cards = x ? game.pickCards(R, hand, x) : []; last = { key, goal: { move: x, cards } }; }
       const { cards, move } = last.goal; if (!move) return top ? 'passen' : 'vorschlag';
       const spare = pick.find((c) => !cards.includes(c)); if (spare) return `wahl:${spare}`; const more = cards.find((c) => !pick.includes(c)); if (more) return `wahl:${more}`;
       const ways = game.match(R, pick, top); const i = ways.findIndex((x) => game.kindOf(x) === game.kindOf(move)); return i > 0 ? `legen:${game.kindOf(move)}` : 'legen';
