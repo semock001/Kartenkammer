@@ -344,9 +344,9 @@ export class Hub {
     return pack;
   }
 
-  _players(pack, value) {
-    const counts = playerCounts(pack.manifest);
-    if (value == null) return this._usualPlayers(pack);
+  _players(pack, value, options) {
+    const counts = playerCounts(pack.manifest, options);
+    if (value == null) { const usual = this._usualPlayers(pack); return counts.includes(usual) ? usual : counts.find((n) => n > 1) || counts[0]; }
     if (!counts.includes(value)) fail('bad-request', `Möglich sind ${counts.join(', ')} Spieler.`, `Possible numbers of players: ${counts.join(', ')}.`);
     return value;
   }
@@ -445,7 +445,7 @@ export class Hub {
   async onCreate(link, msg, rid) {
     const { player } = link;
     const pack = this._game(msg.game); this._forTwo(pack);
-    const players = this._players(pack, msg.players);
+    const players = this._players(pack, msg.players, this._options(pack, msg.options));
     const cfg = {
       pack, name: this._tableName(player, msg.name), players,
       options: this._options(pack, msg.options), rounds: this._rounds(pack, players, msg.rounds), help: this._help(msg.help), listed: msg.listed !== false,
@@ -533,7 +533,7 @@ export class Hub {
   onSolo(link, msg, rid) {
     const { player } = link;
     const pack = this._game(msg.game);
-    const players = this._players(pack, msg.players);
+    const players = this._players(pack, msg.players, this._options(pack, msg.options));
     if (players === 1 && !this._alone(pack)) fail('bad-request', 'Für eine Wertung braucht es mindestens einen Mitspieler.', 'A rated game needs at least one other player.');
     const bots = msg.bots == null ? [] : msg.bots;
     if (!Array.isArray(bots) || bots.length > players - 1 || !bots.every(isObject)) fail('bad-request');
@@ -616,7 +616,7 @@ export class Hub {
     if (msg.options !== undefined) next.options = this._options(lobby.pack, { ...lobby.options, ...(isObject(msg.options) ? msg.options : fail('bad-request')) });
     if (msg.name !== undefined) next.name = this._tableName(link.player, msg.name);
     if (msg.help !== undefined) next.help = this._help(msg.help);
-    if (msg.players !== undefined) next.players = this._players(lobby.pack, msg.players);
+    if (msg.players !== undefined) next.players = this._players(lobby.pack, msg.players, next.options || lobby.options); else if (next.options) this._players(lobby.pack, lobby.seats.length, next.options);   // die neue Spielart muss zur Zahl der Plätze passen
     const seats = next.players ?? lobby.seats.length;
     if (msg.rounds !== undefined) next.rounds = this._rounds(lobby.pack, seats, msg.rounds);
     else if (!roundChoices(lobby.pack.manifest, seats).choices.includes(lobby.rounds)) next.rounds = this._rounds(lobby.pack, seats);   // andere Sitzzahl, andere Rundenzahlen

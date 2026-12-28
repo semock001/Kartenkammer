@@ -46,12 +46,13 @@ export function checkGame({ game, manifest }, { rounds = 300, seed = 1 } = {}) {
   const optionSets = [defaultOptions(manifest)];
   for (let n = 0; n < rounds; n++) {
     const counts = playerCounts(manifest);
-    const players = counts[n % counts.length];
+    let players = counts[n % counts.length];
     let options = optionSets[0];
     if (n % 3) {
       options = {};
       for (const o of manifest.options || []) options[o.id] = o.type === 'toggle' ? rng() < 0.5 : o.type === 'number' ? rng.pick([0, o.min, o.max, o.min + rng.int(o.max - o.min + 1)]) : rng.pick(o.choices).value;
     }
+    const fit = playerCounts(manifest, options); if (!fit.includes(players)) players = fit[n % fit.length];                // eine Spielart kann die Spielerzahl festlegen
     where = `Runde mit Startwert ${seed + n}, ${players} Spieler, Optionen ${JSON.stringify(options)}`;
     let table;
     try {
@@ -86,7 +87,7 @@ export function checkGame({ game, manifest }, { rounds = 300, seed = 1 } = {}) {
           if (!Array.isArray(r.points) || r.points.length !== players || r.points.some((p) => !Number.isFinite(p))) report('result(): "points" braucht eine Zahl je Sitz.');
           if (!r.title) report('result(): "title" fehlt.');
           if (table.round >= 3) break;                             // Partien mit Punktziel können sehr lang werden
-          table.nextRound();
+          table.nextRound(); guard = 0;                             // gezählt wird je Runde, nicht für alle drei zusammen
           continue;
         }
         if (table.auto()) { table.runAuto(); continue; }

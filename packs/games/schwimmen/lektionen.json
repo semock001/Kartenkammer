@@ -95,6 +95,34 @@
         { "free": { "de": "Ab hier spielst du allein weiter, bis nur noch einer übrig ist. Wenn du nicht weiterweißt, hilft dir der Tipp-Knopf.", "en": "From here you play on by yourself until only one player is left. If you are stuck, the hint button helps." } },
         { "end": { "de": "Das war dein erster ganzer Durchgang. Du kannst alles, was du für eine echte Partie brauchst!", "en": "That was your first complete game. You know everything you need to play for real!" } }
       ]
+    },
+    {
+      "id": "bis-41",
+      "name": { "de": "Bis 41 mit vier Karten", "en": "Up to 41 with four cards" },
+      "summary": { "de": "Eine Karte mehr für alle: Was sich dadurch ändert.", "en": "One more card for everyone, and what that changes." },
+      "minutes": 3,
+      "players": 3,
+      "dealer": 2,
+      "options": { "spielart": 41, "geberwahl": false },
+      "hands": [["HA", "HK", "C7", "S8"], ["SK", "S9", "D7", "D8"], ["CT", "C8", "DJ", "H7"]],
+      "rest": ["HQ", "D9", "S7", "CJ"],
+      "steps": [
+        { "say": { "de": "Bei dieser Spielart hat jeder vier Karten, und auch auf dem Tisch liegen vier. Sonst spielst du wie immer: tauschen, schieben oder klopfen.", "en": "In this version everyone holds four cards, and four lie on the table too. Otherwise you play as usual: swap, pass or knock." }, "mark": ["hand0", "tisch"] },
+        { "ask": { "de": "Das beste Blatt ist ein Ass mit drei Zehner-Karten derselben Farbe. Wie viele Punkte sind das?", "en": "The best hand is an ace with three ten-point cards of the same suit. How many points is that?" },
+          "answers": [
+            { "text": { "de": "31", "en": "31" }, "say": { "de": "So viel wären es mit drei Karten. Hier kommt noch eine dazu.", "en": "That is what three cards would give. Here you have one more." } },
+            { "text": { "de": "41", "en": "41" }, "right": true, "say": { "de": "Genau: 11 und dreimal 10. Wer 41 hat, beendet das Blatt sofort.", "en": "Right: 11 plus three times 10. Whoever has 41 ends the hand at once." } }
+          ] },
+        { "all": ["hand:S8.0", "tisch:HQ.0"], "say": { "de": "Du hast Ass und König in Herz, zusammen 21. Tausch die Pik-Acht gegen die Herz-Dame.", "en": "You hold the ace and king of hearts, 21 in all. Swap the eight of spades for the queen of hearts." }, "no": { "any": { "de": "Sammle weiter Herz: Gib die Pik-Acht her und nimm die Herz-Dame.", "en": "Keep collecting hearts: give away the eight of spades and take the queen of hearts." } } },
+        { "say": { "de": "31 Punkte. Mit drei Karten wärst du jetzt fertig. Hier fehlt dir noch eine vierte Karte in Herz.", "en": "31 points. With three cards you would be done now. Here you still need a fourth heart." }, "mark": ["hand0"] },
+        { "then": ["hand:D8.0", "tisch:S8.0", "hand:H7.0", "tisch:CJ.0"], "say": { "de": "{s1} nimmt die Pik-Acht, {s2} den Kreuz-Buben. Dafür liegt jetzt eine Herz-Sieben auf dem Tisch.", "en": "{s1} takes the eight of spades, {s2} the jack of clubs. That leaves a seven of hearts on the table." } },
+        { "all": ["hand:C7.0", "tisch:H7.0"], "say": { "de": "Auch eine kleine Karte hilft, wenn die Farbe passt. Tausch die Kreuz-Sieben gegen die Herz-Sieben.", "en": "Even a small card helps if the suit is right. Swap the seven of clubs for the seven of hearts." }, "no": { "any": { "de": "Die Kreuz-Sieben passt nicht zu deinem Herz. Tausch sie gegen die Herz-Sieben.", "en": "The seven of clubs does not go with your hearts. Swap it for the seven of hearts." } } },
+        { "then": ["hand:D7.0", "tisch:S7.0", "hand:DJ.0", "tisch:C7.0"], "say": { "de": "38 Punkte für dich! Die anderen sammeln auch: {s1} nimmt die Pik-Sieben, {s2} deine Kreuz-Sieben.", "en": "38 points for you! The others are collecting too: {s1} takes the seven of spades, {s2} your seven of clubs." } },
+        { "do": "klopfen", "say": { "de": "Bei vier Karten werden die Blätter höher. Mit 30 zu klopfen wäre gewagt, mit 38 ist es richtig. Klopf!", "en": "With four cards, hands get higher. Knocking with 30 would be daring, with 38 it is right. Knock!" }, "no": { "any": { "de": "Viel besser als 38 wird es nicht. Klopf lieber.", "en": "It will hardly get better than 38. Better knock." } } },
+        { "then": ["schieben", "schieben"], "say": { "de": "Beide schieben, dann wird aufgedeckt.", "en": "Both pass, then all hands are shown." } },
+        { "say": { "de": "{s1} hat 34, {s2} 35. Selbst 34 kann hier das kleinste Blatt sein, und es kostet ein Leben.", "en": "{s1} has 34, {s2} 35. Even 34 can be the lowest hand here, and it costs a life." }, "mark": ["sitz1"] },
+        { "end": { "de": "Noch zwei Dinge: Vier Gleiche zählen 40½, drei Gleiche nichts. Und Feuer sind hier vier Asse.", "en": "Two more things: four of a kind count 40½, three of a kind nothing. And Fire takes four aces here." } }
+      ]
     }
   ]
 }

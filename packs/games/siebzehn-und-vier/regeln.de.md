@@ -27,11 +27,21 @@ Komm näher an **21** heran als die Bank, aber nicht darüber.
 
 ## Bank und Runde
 
-Nach jedem Blatt wird neu gemischt, und die Bank wandert zum Nächsten. In einer Runde hält sie jeder gleich oft. Als **Hausregel** bleibt sie, bis sie verliert.
+Nach jedem Blatt wird neu gemischt, und die Bank wandert zum Nächsten. In einer Runde hält sie jeder gleich oft.
 
 ## Münzen
 
 Du startest mit 50 Münzen. Gehen sie zur Neige, legt dir der Tisch 20 nach, und du spielst weiter. Der Nachschub zählt am Ende als Minus. Es gewinnt, wer am meisten dazugewonnen hat.
+
+## Hausregeln
+
+- **Karten:** Bilder zählen 10 statt 2, 3 und 4. Gespielt wird mit 32 oder 52 Karten. Ein Ass darf 1 oder 11 zählen, wie es besser passt.
+- **Sofort gewinnen:** genau 21, fünf Karten bis 21 oder drei Siebenen, einfach oder mehrfach.
+- **Gleichstand:** Der Einsatz kommt zurück.
+- **Karte kaufen:** Vor einer weiteren Karte legst du deinen ersten Einsatz noch einmal dazu.
+- **Um die ganze Bank:** Einer spielt um alles, was die Bank hat. Die anderen setzen aus. Hier zahlt jedes Blatt nur einfach.
+- **Bank:** Sie zieht nach festen Regeln bis 16. Sie wandert, wenn sie verliert, zu Feuer und 21 oder erst nach der Runde. Ihr Feuer kostet auf Wunsch mehr.
+- **Blind setzen:** Erst der Einsatz, dann die Karten.
 
 ## Tipps
 

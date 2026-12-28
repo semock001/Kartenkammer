@@ -53,4 +53,28 @@ Tap a card. If you hold several of them and may play them together, they rise as
 
 ## House rules
 
-Before the game you can choose whether cards are swapped, who leads, whether passing is final and what four of a kind does. In a **revolution** the order turns upside down until the end of the round: threes are then the highest.
+Before the game you set up the rules you know.
+
+**Cards**
+- **Deck:** 52 cards, 32 (sevens are lowest, aces highest) or, from five players on, two decks with 104.
+- **Jokers:** two per deck. They beat everything. As wild cards they also complete pairs, triples and runs.
+
+**Playing and passing**
+- **Runs:** three or more cards in a row, of one suit or as a straight of any suits. Only a higher run with the same number of cards beats one.
+- **Equal cards:** they are allowed, and if you like, the next player is skipped. Four equal cards on top of each other may clear the pile.
+- **More beats fewer:** a pair beats any single card.
+- **Suit lock:** when the same suits are played twice in a row, everyone has to match them.
+- **Passing:** you are out for this pile, or you may join in again later.
+
+**Special cards**
+- **Four of a kind** clears the pile, does nothing special or starts a **revolution**: the order turns upside down until the end of the round.
+- **Clearing:** the highest card, the eight or both end the pile at once and you go on.
+- **Jacks turn things around:** until the pile is cleared, low beats high.
+- **Sevens** pass cards on to the next player, **tens** throw cards away, one for each card played.
+- **The three of spades** beats a single joker and clears the pile.
+
+**Finishing, swap and lead**
+- **Forbidden last card:** whoever finishes with the highest card, a joker or, if you like, any card that does something becomes the new Beggar.
+- **Overthrown President:** if somebody else finishes first, the old President becomes the Beggar at once.
+- **Swap:** none at all, or one, two or three cards. The upper player chooses what goes back, or it is always the lowest.
+- **Lead:** Beggar or President. If you like, the very first play has to include the three of clubs.

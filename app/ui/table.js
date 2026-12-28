@@ -27,6 +27,8 @@ import { corner, layoutTableau, runOf, showAims, hideAims, dropAction, dropZone,
 
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 const clamp = (a, x, b) => Math.max(a, Math.min(b, x));
+/** Augen dürfen auch halbe sein (Tarot): 4.5 steht je nach Sprache als „4,5“ da. */
+const halves = (n) => (typeof n === 'number' && !Number.isInteger(n) ? num(n) : String(n));
 
 export class TableView {
   constructor(app, session) {
@@ -153,7 +155,7 @@ export class TableView {
     const odd = deviations(this.manifest, v.table.options).filter((d) => !d.main);      // abweichende Regeln sind immer zu sehen, ein Tipp zeigt sie genau
     const rules = odd.length > 0 && !this.lesson && h('button.fact.rules', { type: 'button', 'aria-label': tr('Abweichende Regeln zeigen', 'Show special rules'), onclick: () => this.showRules() }, h('span', tr('Regeln', 'Rules')), h('span', { style: { color: '#fff' } }, odd.length === 1 && ruleWord(odd[0]).length < 22 ? ruleWord(odd[0]) : tr(`${odd.length} geändert`, `${odd.length} changed`)));
     if (v.facts?.length || rules) parts.push(h(`div.t-facts${v.facts?.length > 4 && v.facts.slice(1).every((f) => `${tx(f.label)}${tx(f.value)}`.length < 12) ? '.pairs' : ''}`, (this.lesson?.cover ? [] : v.facts || []).filter((f) => !f.assist || !this.plain).map((f) => h(f.log && v.log?.cells.length ? 'button.fact.more' : 'span.fact', f.log && v.log?.cells.length ? { type: 'button', onclick: () => showLog(this) } : {}, h('span', this.text(f.label)), h('span.row', { style: { gap: '6px', color: '#fff' } }, f.icon && suitIcon(f.icon), f.seat != null ? (f.seat === this.me ? tr('Du', 'You') : this.seat(f.seat).name)   : f.icon ? suitText(f.value, f.icon) : this.text(f.value)))), rules));
-    if (v.meters?.length) parts.push(h('div.meters', v.meters.map((m) => h(`div.meter${m.seat === this.me || m.mine ? '.mine' : ''}`, h('span', m.seat != null ? this.seat(m.seat).name : this.text(m.label)), h('b', String(m.value)), h('div.track', h('i', { style: { width: `${clamp(0, m.value / (m.max || 1), 1) * 100}%` } }), m.goal && h('u', { style: { left: `${m.goal / m.max * 100}%` } }))))));
+    if (v.meters?.length) parts.push(h('div.meters', v.meters.map((m) => h(`div.meter${m.seat === this.me || m.mine ? '.mine' : ''}`, h('span', m.seat != null ? this.seat(m.seat).name : this.text(m.label)), h('b', halves(m.value)), h('div.track', h('i', { style: { width: `${clamp(0, m.value / (m.max || 1), 1) * 100}%` } }), m.goal && h('u', { style: { left: `${m.goal / m.max * 100}%` } }))))));
     if (v.beads) { this.info.hidden = false; parts.push(beadRow(this)); }
     if (v.track) parts.unshift(this.pegboard(v.track));
     if (this.lesson && this.aside() && this.lesson.kind !== 'end') parts.unshift(teacher(this)); else if ((this.lowBoard() || this.boxAside()) && this.coachText()) parts.push(this.coach());   // flaches Querformat: neben dem Brett ist kein Platz, hier schon
@@ -328,15 +330,16 @@ export class TableView {
       spots.set(s, { x, y, side: n === 2 || !wide ? 'top' : x < W * 0.35 ? 'left' : x > W * 0.65 ? 'right' : 'top' });
       const p = this.plates.get(s); if (p) { p.style.left = `${x}px`; p.style.top = `${y}px`; }
     }
-    const own = v.zones.find((z) => z.kind === 'hand' && z.owner === this.me)?.cards.length || 0; const two = own > Math.floor((Math.min(W, 900) - 14 - cw) / 21) + 1;
+    const own = v.zones.find((z) => z.kind === 'hand' && z.owner === this.me)?.cards.length || 0; const lines = this.handRows(v.zones.find((z) => z.kind === 'hand' && z.owner === this.me), W, H, cw);
     const mine = v.zones.find((z) => z.kind === 'hand' && z.owner === this.me); const big = mine?.big ? clamp(1, H * (wide ? 0.3 : 0.27) / ch, 1.9) : 1;   // eine einzelne Karte, auf die es ankommt, darf größer sein
     const net = v.zones.find((z) => z.kind === 'grid' && z.owner == null); const stage = v.zones.some((z) => z.big && z.owner == null); const alone = (!!net || stage) && !mine;   // Gitter oder große Blätter in der Mitte, vielleicht ganz ohne eigene Hand
-    const handH = alone ? 6 : myGrid ? gridRows * ch * 1.07 + 10 : ch * (two ? 1.38 : 0.92 * big) + 8;
+    const handH = alone ? 6 : myGrid ? gridRows * ch * 1.07 + 10 : ch * (lines > 1 ? 0.46 + 0.46 * lines : 0.92 * big) + 8;
     const fans = v.zones.some((z) => z.owner != null && z.owner !== this.me && z.cards.some((c) => c.face));   // offene Blätter bei den Gegnern
     const low = wide && H < 430; let ts = myGrid ? 1.04 : low ? 0.8 : 1;   // Stichkarten im flachen Querformat kleiner
     const laid = !wide && !tight && v.zones.some((z) => z.owner != null && z.owner !== this.me && z.kind !== 'hand' && z.kind !== 'grid' && z.cards.length);   // Auslage eines Gegners unter seinem Fächer
     const wideOpen = v.zones.find((z) => z.open && z.owner !== this.me && z.cards.length); const os = wide ? (low ? 0.62 : 0.72) : clamp(0.62, H / ch / 8.6, 0.84); const topOpen = wideOpen && (!wide || spots.get(wideOpen.owner).side === 'top') ? ch * os + (wide ? 8 : 12) : 0;   // offenes Blatt über die ganze Breite
-    const top = 4 + plateH + (topOpen || ((net || stage) && !v.zones.some((z) => z.owner != null && z.owner !== this.me && z.cards.length) ? 6 : laid ? ch * 0.98 : myGrid ? gridRows * ch * 1.07 + 8 : tight && !fans ? 6 : !wide ? ch * 0.42 : n === 4 || rowTop ? ch * (low && !fans ? 0.38 : 0.44) : 0)) + (v.seats.some((x, i) => x.bet && i !== this.me) || (v.pot != null && !low) ? 26 : 0);
+    const logAt = 4 + plateH + (bare && v.log?.grid ? (H > 560 ? 40 : 22) : bare || low ? 8 : ch * 0.44 + 14); let board = 0; if (talk && v.log.grid && !low) { this.drawLog(true, { W, H, wide, low, handH, y: logAt }); board = logAt + this.logEl.offsetHeight + 6; }   // Übersicht (log.grid): Was sonst in der Mitte liegt, rückt darunter
+    const top = Math.max(board, 4 + plateH + (topOpen || ((net || stage) && !v.zones.some((z) => z.owner != null && z.owner !== this.me && z.cards.length) ? 6 : laid ? ch * 0.98 : myGrid ? gridRows * ch * 1.07 + 8 : tight && !fans ? 6 : !wide ? ch * 0.42 : n === 4 || rowTop ? ch * (low && !fans ? 0.38 : 0.44) : 0)) + (v.seats.some((x, i) => x.bet && i !== this.me) || (v.pot != null && !low) ? 26 : 0));
     // Knöpfe während eines Stichs (Ansagen) sollen die Karten nicht verdecken: Der Stich rückt hoch und wird bei Bedarf kleiner
     const over = !wide && !this.lesson && v.zones.some((z) => z.kind === 'trick' && z.cards.length) ? [...this.dock.children].filter((x) => x.classList.contains('acts')).reduce((n, x) => n + x.offsetHeight + 7, 0) + Math.max(0, tail - dockH) : 0;
     const taught = !!this.lesson && !wide && !myGrid; const bottom = H - handH - dockH - 6 - over - (taught ? ch * 0.2 : 0); if (over) ts = clamp(0.7, (bottom - top) / (ch * 1.45), ts); else if (taught) ts = clamp(0.6, (bottom - top) / (ch * 1.64), ts);   // im Tutorial braucht die Tafel Platz
@@ -358,8 +361,9 @@ export class TableView {
     if (!trickOn) {
       // Leere Zonen brauchen keinen Platz, außer man kann gerade etwas hineinlegen
       const aims = new Set((this.legal || []).map((a) => a.zone).filter(Boolean));
+      const beside = low && talk && v.log.grid ? Math.min(310, W * 0.37) + 10 : 0;   // flaches Querformat: Die Übersicht steht links, alles andere rechts davon
       const flank = low ? (this.dock.querySelector('.acts.side')?.offsetWidth || 0) + 10 : 0;
-      if (net) this.net(net, loose.filter((z) => z !== net && (z.cards.length || aims.has(z.id))), put, label, W, top, H - handH - this.dock.offsetHeight - (alone ? 6 : ch * 0.2), wide, flank); else if (loose.some((z) => z.band)) this.bands(loose, put, label, W, top, H - handH - this.dock.offsetHeight - ch * 0.2, wide); else this.flow(loose.filter((z) => z.cards.length || z.keep || aims.has(z.id)), put, label, W, top + (fans && !wide && loose.some((z) => z.line) ? ch * 0.14 : 0), H - handH - this.dock.offsetHeight - (alone ? 6 : ch * 0.2), wide, flank);
+      if (net) this.net(net, loose.filter((z) => z !== net && (z.cards.length || aims.has(z.id))), put, label, W, top, H - handH - this.dock.offsetHeight - (alone ? 6 : ch * 0.2), wide, flank); else if (loose.some((z) => z.band)) this.bands(loose, put, label, W, top, H - handH - this.dock.offsetHeight - ch * 0.2, wide); else this.flow(loose.filter((z) => z.cards.length || z.keep || aims.has(z.id)), beside ? (c, x, ...rest) => put(c, x + beside, ...rest) : put, beside ? (text, x, y) => label(text, x + beside, y) : label, W - beside, top + (fans && !wide && loose.some((z) => z.line) ? ch * 0.14 : 0), H - handH - this.dock.offsetHeight - (alone ? 6 : ch * 0.2), wide, flank);
     } else loose.forEach((z, i) => {
       const duel = n === 2 && !myGrid; const s = duel ? (low ? 0.66 : 0.76) : 0.5;   // zu zweit ist neben dem Stich Platz für einen großen Stapel
       const x = duel ? (wide ? cx - cw * 2.7 : cw * s * 0.5 + 12) : cx - W * 0.5 + 14 + cw * s * (0.7 + i * 1.3); const y = duel ? cy : wide ? bottom + dockH - ch * s * 0.75 : top + ch * s * 0.6;
@@ -367,7 +371,7 @@ export class TableView {
     });
     for (const z of v.zones) {
       if (z.kind === 'tray') { this.layTray(z, put, spots, W); continue; }
-      if (z.kind === 'hand' && z.owner === this.me && this.tray?.shift) { const { shift } = this.tray; this.fan(z.cards, (c, x, ...rest) => put(c, x + shift * 2, ...rest), W - shift * 2, H, cw, ch); continue; }
+      if (z.kind === 'hand' && z.owner === this.me && this.tray?.shift) { const { shift } = this.tray; this.fan(z, (c, x, ...rest) => put(c, x + shift * 2, ...rest), W - shift * 2, H, cw, ch); continue; }
       if (z.kind === 'trick') {
         z.cards.forEach((c, i) => { const r = c.by == null ? i : rel(c.by); const a = n === 2 ? [Math.PI / 2, -Math.PI / 2][r] : n === 3 ? [Math.PI / 2, Math.PI * 1.13, -Math.PI * 0.13][r] : Math.PI / 2 + (r / n) * Math.PI * 2; put(c, cx + Math.cos(a) * cw * ts * (n === 2 ? 0 : 0.72) + (n === 2 ? (r ? 0.36 : -0.36) * cw : 0), cy + Math.sin(a) * ch * ts * (n === 2 ? 0.1 : 0.34) * spread, [2, -6, -2, 6, 3, -3][r % 6], ts, 11 + i); });
         continue;
@@ -375,7 +379,7 @@ export class TableView {
       if (z.owner == null) continue;
       if (z.owner === this.me) {
         if (z.kind === 'hand' && big > 1) z.cards.forEach((c, i) => put(c, W / 2 + (i - (z.cards.length - 1) / 2) * cw * big * 1.05, H - ch * big * 0.46, 0, big, 22 + i));
-        else if (z.kind === 'hand') this.fan(z.cards, put, W, H, cw, ch);
+        else if (z.kind === 'hand') this.fan(z, put, W, H, cw, ch);
         else if (z.kind === 'grid') this.grid(z, put, cx, H - gridRows * ch * 1.07 + ch * 0.5, cw, ch, 1);
         else { const s = 0.5; this.placeZone(z, put, wide ? W - cw * s * (z.cards.length * 0.6 + 0.6) - 8 : W - cw * s * 0.8 - (z.cards.length - 1) * cw * s * 0.45 - 4, this.handTop - ch * 0.42, s, W * 0.5); }
         continue;
@@ -391,7 +395,7 @@ export class TableView {
       z.cards.forEach((c, i) => put(c, x0 + i * step, y + (second ? ch * s * 0.9 : 0), (i - (m - 1) / 2) * (open ? 0 : 2.2), s, 2 + i, i < m - 1 ? { vis: step / s } : null));
     }
     for (const [i, p] of spots) { const n = v.seats[i]?.bet; if (!n) continue; const el = this.bet(n); el.classList.add('put'); this.labels.push(el); this.layer.append(el); el.style.left = `${p.x}px`; el.style.top = `${top - 25}px`; }
-    this.place(want, deal, spots); this.drawLog(talk, { W, H, wide, low, handH, y: 4 + plateH + (bare || low ? 8 : ch * 0.44 + 14) });
+    this.place(want, deal, spots); this.drawLog(talk, { W, H, wide, low, handH, y: logAt });
     this.spots = spots; this.targets();
   }
   /** Offenes Blatt eines Mitspielers (Dummy): so breit wie möglich, damit man es lesen und antippen kann. */
@@ -402,7 +406,7 @@ export class TableView {
   /** Laufender Verlauf (Reizung) zwischen den Schildern und den Knöpfen. */
   drawLog(on, { W, H, wide, low, handH, y }) {
     this.logEl?.remove(); this.logEl = null; if (!on) return; const el = this.logEl = logBoard(this); this.felt.append(el); const box = this.dock.querySelector('.bidbox'); const end = H - handH - this.ch * 0.2 - this.dock.offsetHeight;
-    const width = low ? Math.max(150, (W - (box?.offsetWidth || 0)) / 2 - 16) : Math.min(wide ? 460 : 420, W - 12); el.style.width = `${width}px`; el.style.left = `${low ? 6 + width / 2 : W / 2}px`; el.style.top = `${y}px`; const room = (low ? H - handH - this.ch * 0.2 : end) - y - 6; el.style.maxHeight = `${Math.max(30, room)}px`; el.classList.toggle('short', room < 74); const cells = el.querySelector('.cells'); cells.scrollTop = cells.scrollHeight;
+    const width = low && this.view.log.grid ? Math.min(310, W * 0.37) : low ? Math.max(150, (W - (box?.offsetWidth || 0)) / 2 - 16) : Math.min(wide ? 460 : 420, W - 12); el.style.width = `${width}px`; el.style.left = `${low ? 6 + width / 2 : W / 2}px`; el.style.top = `${y}px`; const room = (low ? H - handH - this.ch * 0.2 : end) - y - 6; el.style.maxHeight = `${Math.max(30, room)}px`; el.classList.toggle('short', room < 74); const cells = el.querySelector('.cells'); cells.scrollTop = cells.scrollHeight;
   }
   /**
    * Auslagen je Team (Canasta): hochkant oben die Gegner, dann Stapel und Paket, unten die eigenen. Im Breitformat
@@ -536,8 +540,18 @@ export class TableView {
     const m = z.cards.length; const cw = this.cw * s;
     if (z.kind === 'row') { const step = m > 1 ? Math.min(cw * 1.06, (room - cw) / (m - 1)) : 0; z.cards.forEach((c, i) => put(c, x + (i - (m - 1) / 2) * step, y, 0, s, 5 + i)); } else z.cards.forEach((c, i) => put(c, x + i * 7 - (m - 1) * 3.5, y - i * 3, i * 3 - (m - 1) * 1.5, s, 5 + i, i === m - 1 && z.count > m ? { cnt: z.count } : null));
   }
-  fan(cards, put, W, H, cw, ch) {
-    const most = Math.floor((Math.min(W, 900) - 14 - cw) / 21) + 1;
+  /** Wie viele Karten der eigenen Hand nebeneinander passen: je 21 Pixel sichtbar, oder so viel, wie das Spiel mit step verlangt (in Kartenbreiten, im flachen Querformat etwas weniger). */
+  handMost(z, W, H, cw) { return z?.step ? Math.max(6, Math.floor((W - 14 - cw) / Math.max(W > H ? 20 : 23, z.step * cw * (W > H && H < 430 ? 0.8 : 1)) + 0.02) + 1) : Math.floor((Math.min(W, 900) - 14 - cw) / 21) + 1; }
+  handRows(z, W, H, cw) { const n = z?.cards.length || 0; const most = this.handMost(z, W, H, cw); return n <= most ? 1 : z.step ? Math.min(3, Math.ceil(n / most)) : 2; }
+  /** Teilt eine große Hand auf Zeilen auf, möglichst gleich viele Karten und möglichst zwischen zwei Farben. */
+  handLines(cards, rows, most) {
+    if (rows < 2) return [cards]; const n = cards.length; const rest = rows - 1; let best = null;
+    for (let k = Math.max(1, n - rest * most); k <= Math.min(most, n - rest); k++) { const cost = Math.abs(k - n / rows) - (cards[k - 1].face?.[0] !== cards[k].face?.[0] ? 2.6 : 0); if (!best || cost < best.cost) best = { k, cost }; }
+    const { k } = best || { k: Math.ceil(n / rows) }; return [cards.slice(0, k), ...this.handLines(cards.slice(k), rest, most)];
+  }
+  fan(zone, put, W, H, cw, ch) {
+    const { cards } = zone; const most = this.handMost(zone, W, H, cw);
+    if (zone.step && cards.length > most) { const lines = this.handLines(cards, this.handRows(zone, W, H, cw), most); let z = 22; lines.forEach((l, i) => { this.row2(l, put, W, H - ch * 0.46 * (lines.length - 1 - i), cw, ch, z); z += l.length; }); return; }
     if (cards.length > most) { const half = Math.ceil(cards.length / 2); this.row2(cards.slice(0, half), put, W, H - ch * 0.46, cw, ch, 22); this.row2(cards.slice(half), put, W, H, cw, ch, 22 + half); return; }
     const m = cards.length; const bend = Math.min(1.5, 16 / Math.max(m, 1)); const lean = ch * Math.sin(bend * (m - 1) * Math.PI / 360);   // die äußeren Karten liegen schräg und brauchen mehr Platz
     const room = Math.min(W - 8 - lean, m * cw * 0.82 + cw * 0.3); const step = m > 1 ? Math.min(cw * 0.8, (room - cw) / (m - 1)) : 0;
@@ -800,7 +814,7 @@ export class TableView {
   event(e) {
     if (e.type === 'fail' || e.type === 'foul') this.failed(e); else if (e.type === 'deal') { play('deal'); if (this.view.board) this.dealing = Date.now() + 700; } else if (e.type === 'flip') play('flip');
     else if (e.type === 'say') { if (e.seat !== this.me) this.bubble(e.seat, this.text(e.text)); play(hasSound(e.sound) ? e.sound : 'say'); } else if (e.type === 'trick') {
-      const big = e.value >= 25; if (e.value > 0) this.float(e.seat, `+${e.value}`, big); play(big ? 'big' : 'trick');
+      const big = e.value >= 25; if (e.value > 0) this.float(e.seat, `+${halves(e.value)}`, big); play(big ? 'big' : 'trick');
       if (big) { this.quake(); if (e.seat !== this.me && Math.random() < 0.45) this.later(() => this.quip('trick', e.seat, 1), 250); }
     } else if (e.type === 'bonus') { if (e.big) this.later(() => this.quake(), 260); this.float(e.seat, `${this.text(e.text)}${e.value ? ` +${e.value}` : ''}`, true, 260); play(hasSound(e.sound) ? e.sound : 'bonus'); } else if (e.type === 'sound') { if (hasSound(e.name)) play(e.name); } else if (e.type === 'cheer') { play('win'); cheer(this, e.faces || []); }
   }
@@ -858,8 +872,8 @@ export class TableView {
   /** Strafpunkte (Hearts) rechnet das Spiel als Minus, angezeigt werden sie als Plus: Wer wenig hat, liegt vorn. */
   shown(points) { return this.manifest.penalty ? 0 - points : points; }
   totals(extra) {
-    const t = this.view.table; const r = this.view.result; const max = Math.max(...t.totals); const order = t.totals.map((_, i) => i).sort((a, b) => t.totals[b] - t.totals[a]);
-    return h('table.v-table', h('thead', h('tr', h('th', tr('Spieler', 'Player')), r && t.rounds > 1 && h('th', tr('Runde', 'Round')), h('th', tx(this.game.unit) || tr('Gesamt', 'Total')))), h('tbody', order.map((i) => h(`tr${t.over && t.totals[i] === max ? '.first' : ''}`, h('td', h('div.row', h('img.portrait', { src: this.seat(i).url, alt: '' }), h('span', i === this.me ? tr('Du', 'You') : this.seat(i).name))), r && t.rounds > 1 && h('td', signed(this.shown(r.points[i]))), h('td', num(this.shown(t.totals[i])))))), extra);
+    const t = this.view.table; const r = this.view.result; const { down } = this.view; const max = Math.max(...t.totals); const order = t.totals.map((_, i) => i).sort((a, b) => t.totals[b] - t.totals[a]);
+    return h('table.v-table', h('thead', h('tr', h('th', tr('Spieler', 'Player')), r && t.rounds > 1 && h('th', tr('Runde', 'Round')), h('th', down ? tr('Noch', 'Left') : tx(this.game.unit) || tr('Gesamt', 'Total')))), h('tbody', order.map((i) => h(`tr${t.over && t.totals[i] === max ? '.first' : ''}`, h('td', h('div.row', h('img.portrait', { src: this.seat(i).url, alt: '' }), h('span', i === this.me ? tr('Du', 'You') : this.seat(i).name))), r && t.rounds > 1 && h('td', signed(this.shown(r.points[i]))), h('td', num(down ? Math.max(0, down - t.totals[i]) : this.shown(t.totals[i])))))), extra);
   }
   showVerdict(again) {
     const v = this.view; const r = v.result; if (!r) return; this.verdict?.remove(); const over = v.table.over; const won = r.winners?.includes(this.me); const t = v.table;
