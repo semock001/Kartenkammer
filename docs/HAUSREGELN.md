@@ -2,7 +2,7 @@
 
 # Hausregeln
 
-Alle Hausregeln, die wir für unsere 50 Spiele kennen und die sich als Einstellung einbauen lassen. 883 von 946 gibt es schon, sie sind mit ✔ markiert. Die übrigen 63 sind Vorschläge.
+Alle Hausregeln, die wir für unsere 50 Spiele kennen und die sich als Einstellung einbauen lassen. 914 von 960 gibt es schon, sie sind mit ✔ markiert. Die übrigen 46 sind Vorschläge.
 
 Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die Nummern bleiben gleich, neue Regeln kommen immer unten dazu.
 
@@ -21,7 +21,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Rommé](#romme) | 23 | 0 | 0 |
 | [Solitär](#solitaer) | 2 | 5 | 3 |
 | [Doppelkopf](#doppelkopf) | 26 | 0 | 0 |
-| [Poker](#texas-holdem) | 11 | 10 | 3 |
+| [Poker](#texas-holdem) | 29 | 0 | 0 |
 | [Schafkopf](#schafkopf) | 36 | 0 | 0 |
 | [Canasta](#canasta) | 7 | 6 | 1 |
 | [Schwimmen](#schwimmen) | 20 | 0 | 0 |
@@ -39,7 +39,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Watten](#watten) | 19 | 0 | 0 |
 | [Gin Rommé](#gin-rummy) | 2 | 9 | 7 |
 | [FreeCell](#freecell) | 3 | 4 | 0 |
-| [Hearts](#hearts) | 9 | 7 | 4 |
+| [Hearts](#hearts) | 22 | 0 | 0 |
 | [Krieg](#krieg) | 13 | 0 | 0 |
 | [Durak](#durak) | 23 | 0 | 0 |
 | [Binokel](#binokel) | 25 | 0 | 0 |
@@ -66,12 +66,6 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Speed](#speed) | 15 | 0 | 0 |
 | [Fan Tan](#fan-tan) | 24 | 0 | 0 |
 | [Pikett](#piquet) | 16 | 0 | 0 |
-
-## Womit wir anfangen würden
-
-| Spiel | Nr. | Hausregel | Aufwand | Warum |
-|---|---:|---|---|---|
-| Poker | 17 | Omaha | mittel | Nach Texas Hold'em das meistgespielte Poker. Setzen, Töpfe und Tisch sind fertig, neu ist nur der Handvergleich. |
 
 <a id="skat"></a>
 ## Skat
@@ -216,21 +210,29 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 4 | Einsatzgrenze | Ohne Limit, höchstens so viel wie der Topf oder feste Beträge. | häufig | ✔ einstellbar, Vorgabe: ohne Limit |
 | 5 | Blinds steigen | Nie oder alle 5, 10 oder 20 Blätter. | häufig | ✔ einstellbar, Vorgabe: alle 10 Blätter |
 | 6 | Ante | Ein kleiner Einsatz von jedem vor dem Geben. Oder der Big Blind zahlt ihn für alle. | häufig | ✔ einstellbar, Vorgabe: nein |
-| 7 | Straddle | Der Spieler nach dem Big Blind setzt blind das Doppelte. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 7 | Straddle | Der Spieler nach dem Big Blind setzt blind das Doppelte, immer oder freiwillig. | öfter | ✔ einstellbar, Vorgabe: nein |
 | 8 | Bomb Pot | Jedes 5. oder 10. Blatt zahlen alle, und es geht sofort mit dem Flop los. | öfter | ✔ einstellbar, Vorgabe: nie |
 | 9 | Prämie für Sieben-Zwei | Wer mit dem schwächsten Blatt gewinnt, bekommt von jedem einen Big Blind. | öfter | ✔ einstellbar, Vorgabe: aus |
 | 10 | Blätter am Ende zeigen | Alle zeigen, oder Geschlagene legen verdeckt weg. | häufig | ✔ einstellbar, Vorgabe: alle, die dabei sind |
 | 11 | Zeigen, was noch gekommen wäre | Endet ein Blatt früh, liegen die restlichen Karten trotzdem offen. | öfter | ✔ einstellbar, Vorgabe: aus |
-| 12 | Freiwilliger Straddle | Den dritten Blind zahlt nur, wer will, und wer danach sitzt, darf noch einmal verdoppeln. | öfter | offen, klein |
-| 13 | Kopfgeld | Wer jemanden aus der Partie wirft, bekommt dafür eine Prämie. | öfter | offen, klein |
-| 14 | Zweimal aufdecken | Sind alle Münzen drin, wird der Rest zweimal gegeben und der Topf halbiert. | öfter | offen, mittel |
-| 15 | Bedenkzeit | Wer zu lange überlegt, schiebt oder steigt aus. Online gibt es schon eine Uhr. | öfter | offen, klein |
-| 16 | Joker im Spiel | Ein oder zwei Karten dürfen jede andere ersetzen. Fünf Gleiche werden dann möglich. | öfter | offen, mittel |
-| 17 | Omaha | Jeder hat vier eigene Karten und muss genau zwei davon benutzen. | häufig | offen, mittel |
-| 18 | Pineapple | Drei eigene Karten, eine davon legst du vor oder nach dem Flop weg. | öfter | offen, mittel |
-| 19 | Kurzes Blatt | Ohne Zwei bis Fünf. Ein Flush schlägt dann das Full House. | öfter | offen, mittel |
-| 20 | Hoch und Tief | Den halben Topf bekommt das beste Blatt, die andere Hälfte das niedrigste. | öfter | offen, groß |
-| 21 | Fünf Karten ziehen | Das klassische Poker: fünf verdeckte Karten, einmal tauschen. | öfter | offen, groß |
+| 12 | Freiwilliger Straddle | Den dritten Blind zahlt nur, wer will, und wer danach sitzt, darf noch einmal verdoppeln. | öfter | ✔ bei „Dritter Blind (Straddle)“ |
+| 13 | Kopfgeld | Wer jemanden aus der Partie wirft, bekommt dafür eine Prämie. Auf Wunsch steigt sie mit jedem Erfolg. | öfter | ✔ einstellbar, Vorgabe: nein |
+| 14 | Zweimal aufdecken | Sind alle Münzen drin, kommt der Rest zwei- oder dreimal, und der Topf wird geteilt. Immer, oder wenn alle wollen. | öfter | ✔ einstellbar, Vorgabe: nein |
+| 15 | Bedenkzeit | Wer länger als 15, 30 oder 60 Sekunden überlegt, schiebt oder steigt aus. Gegen die KI und online. | öfter | ✔ einstellbar, Vorgabe: ohne Grenze |
+| 16 | Joker im Spiel | Ein oder zwei Joker oder alle Zweien ersetzen jede Karte. Fünf Gleiche werden dann möglich. Der halbe Joker füllt nur Straße und Flush auf. | öfter | ✔ einstellbar, Vorgabe: keine |
+| 17 | Omaha | Jeder hat vier eigene Karten und muss genau zwei davon benutzen. | häufig | ✔ einstellbar, Vorgabe: holdem |
+| 18 | Pineapple | Drei eigene Karten, eine davon legst du vor oder nach dem Flop weg. | öfter | ✔ bei „Spielweise“ |
+| 19 | Kurzes Blatt | Ohne Zwei bis Fünf. Ein Flush schlägt dann das Full House. | öfter | ✔ bei „Spielweise“ |
+| 20 | Hoch und Tief | Den halben Topf bekommt das beste Blatt, die andere Hälfte das niedrigste, meist ab der Acht. Oder nur das niedrigste gewinnt. | öfter | ✔ einstellbar, Vorgabe: nur hoch |
+| 21 | Fünf Karten ziehen | Das klassische Poker: fünf verdeckte Karten, einmal tauschen. | öfter | ✔ bei „Spielweise“ |
+| 22 | Royal Hold'em | Nur Zehn bis Ass, 20 Karten. Fast jeder hat etwas Starkes. | selten | ✔ bei „Spielweise“ |
+| 23 | Der Geber wählt | Vor jedem Blatt sucht der Geber die Spielweise aus, oder sie wechselt reihum. | häufig | ✔ bei „Spielweise“ |
+| 24 | Omaha mit fünf oder sechs Karten | Mehr Auswahl, aber es zählen weiter genau zwei eigene. | öfter | ✔ einstellbar, Vorgabe: 4 |
+| 25 | Crazy Pineapple | Die dritte Karte geht erst nach dem Flop weg, oder sie bleibt bis zum Schluss. | öfter | ✔ einstellbar, Vorgabe: weg vor dem Flop |
+| 26 | Drilling schlägt Straße | Eine andere Rangfolge für das kurze Blatt. | selten | ✔ einstellbar, Vorgabe: aus |
+| 27 | Höchstens drei Karten tauschen | Beim Ziehen sind nur drei erlaubt, oder vier, wenn man ein Ass behält. | häufig | ✔ einstellbar, Vorgabe: bis zu fünf Karten |
+| 28 | Mehrmals tauschen | Beim Ziehen wird zwei- oder dreimal getauscht und jedes Mal gesetzt. | selten | ✔ einstellbar, Vorgabe: einmal |
+| 29 | Buben oder besser | Eröffnen darf nur, wer mindestens ein Paar Buben hat. Sonst gibt es neue Karten für denselben Topf. | öfter | ✔ einstellbar, Vorgabe: mit jedem Blatt |
 
 <a id="schafkopf"></a>
 ## Schafkopf
@@ -641,22 +643,28 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 
 | Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
 |---:|---|---|---|---|
-| 1 | Gespielt wird bis | 50 oder 100 Punkte. Wer dann am wenigsten hat, gewinnt. | häufig | ✔ einstellbar, Vorgabe: 100 Punkten |
-| 2 | Karten weitergeben | Reihum nach links, rechts, gegenüber und einmal gar nicht. Oder immer links, oder nie. | häufig | ✔ einstellbar, Vorgabe: reihum anders |
-| 3 | Durchmarsch | Alle anderen bekommen 26 Punkte, oder du verlierst 26. | häufig | ✔ einstellbar, Vorgabe: Die anderen bekommen sie |
-| 4 | Karo-Bube bringt 10 | Wer ihn holt, darf zehn Punkte abziehen. Heißt auch Omnibus. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 1 | Gespielt wird bis | 50, 75, 100, 150 oder 250 Punkte. Wer dann am wenigsten hat, gewinnt. | häufig | ✔ einstellbar, Vorgabe: 100 Punkten |
+| 2 | Karten weitergeben | Reihum nach links, rechts, gegenüber und einmal gar nicht. Oder immer gleich, jedem eine, gemischt aus der Mitte, oder nie. | häufig | ✔ einstellbar, Vorgabe: reihum anders |
+| 3 | Durchmarsch | Alle anderen bekommen 26 Punkte, du verlierst 26, du suchst es dir aus, oder es gibt ihn nicht. | häufig | ✔ einstellbar, Vorgabe: Die anderen bekommen sie |
+| 4 | Karo-Bube bringt 10 | Wer ihn holt, darf zehn Punkte abziehen. Heißt auch Omnibus. Manche nehmen die Karo-Zehn. | häufig | ✔ einstellbar, Vorgabe: nein |
 | 5 | Herz jederzeit ausspielen | Niemand muss warten, bis ein Herz gefallen ist. | öfter | ✔ einstellbar, Vorgabe: aus |
 | 6 | Punkte im ersten Stich | Schon im ersten Stich darf Herz oder die Pik-Dame fallen. | öfter | ✔ einstellbar, Vorgabe: aus |
 | 7 | Pik-Dame öffnet Herz | Nach der Pik-Dame darf auch Herz ausgespielt werden. | öfter | ✔ einstellbar, Vorgabe: aus |
-| 8 | Genau 100 | Wer genau auf dem Punktziel landet, behält nur die Hälfte: aus 100 werden 50. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 8 | Genau 100 | Wer genau auf dem Punktziel landet, behält nur die Hälfte oder fängt bei null an. | öfter | ✔ einstellbar, Vorgabe: ändert nichts |
 | 9 | Schwarze Maria | Auch Pik-König (10) und Pik-Ass (7) kosten Punkte. | öfter | ✔ einstellbar, Vorgabe: aus |
-| 10 | Alle Stiche | Wer jeden Stich holt, gibt den anderen 52 statt 26 Punkte. | selten | offen, klein |
-| 11 | Herz nach Kartenwert | Herz-Ass 14, König 13 und so weiter, die Pik-Dame 25. Gespielt wird bis 500. | selten | offen, klein |
-| 12 | Kreuz-Zehn verdoppelt | Wer sie holt, bekommt seine Punkte doppelt. | selten | offen, klein |
-| 13 | Pik-Dame sofort loswerden | Sie muss fallen, sobald es sicher geht. | selten | offen, klein |
-| 14 | In Partnerschaft | Zu viert, die Punkte beider Partner zählen zusammen. | selten | offen, mittel |
-| 15 | Karten offen anmelden | Pik-Dame, Karo-Bube, Herz-Ass oder Kreuz-Zehn offen hinlegen, dann zählen sie doppelt. | selten | offen, groß |
-| 16 | Mit zwei Kartenspielen | Für sechs bis zehn Spieler. Gleiche Karten heben sich auf. | selten | offen, mittel |
+| 10 | Alle Stiche | Wer jeden Stich holt, gibt den anderen 52 statt 26 Punkte. | selten | ✔ einstellbar, Vorgabe: aus |
+| 11 | Herz nach Kartenwert | Herz-Ass 14, König 13 und so weiter, die Pik-Dame 25. Gespielt wird bis 500. | selten | ✔ einstellbar, Vorgabe: Klassisch |
+| 12 | Kreuz-Zehn verdoppelt | Wer sie holt, bekommt seine Punkte doppelt. | selten | ✔ einstellbar, Vorgabe: aus |
+| 13 | Pik-Dame sofort loswerden | Sie muss fallen, sobald es sicher geht. | selten | ✔ einstellbar, Vorgabe: aus |
+| 14 | In Partnerschaft | Zu viert, sechst oder acht, die Punkte beider Partner zählen zusammen. | selten | ✔ einstellbar, Vorgabe: nein |
+| 15 | Karten offen anmelden | Pik-Dame, Karo-Bube, Herz-Ass oder Kreuz-Zehn offen hinlegen, dann zählen sie doppelt. | selten | ✔ einstellbar, Vorgabe: aus |
+| 16 | Mit zwei Kartenspielen | Für sechs bis acht Spieler, im Englischen Cancellation Hearts. Gleiche Karten heben sich auf. | selten | ✔ einstellbar, Vorgabe: ab sechs Spielern |
+| 17 | Punktziel nach Kartenwert | Zählt jedes Herz nach Kartenwert, geht es bis 250, 500 oder 1000. | selten | ✔ einstellbar, Vorgabe: 500 Punkten |
+| 18 | Gleiche Karten im Stich | Mit zwei Kartenspielen heben sie sich auf, oder die erste oder die zweite ist höher. | selten | ✔ einstellbar, Vorgabe: heben sich auf |
+| 19 | Übrige Karten für den ersten Stich | Geht das Blatt nicht auf, liegt der Rest verdeckt da und geht an den ersten Stich. | selten | ✔ einstellbar, Vorgabe: kleine Karten fehlen |
+| 20 | Zahl der getauschten Karten | Eine bis fünf statt drei. | öfter | ✔ einstellbar, Vorgabe: 3 |
+| 21 | Andere teure Karten | Auch die Herz-Dame kostet 13, der Pik-Bube 10 statt der Dame, oder nur Herz zählt. | öfter | ✔ einstellbar, Vorgabe: Pik-Dame |
+| 22 | Der Spieler links vom Geber beginnt | Er spielt aus, was er will, statt dass die Kreuz-Zwei beginnt. | öfter | ✔ einstellbar, Vorgabe: mit der Kreuz-Zwei |
 
 <a id="krieg"></a>
 ## Krieg

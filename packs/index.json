@@ -10370,7 +10370,7 @@
    "lessons": "lektionen.json",
    "players": {
     "min": 3,
-    "max": 5,
+    "max": 8,
     "usual": 4
    },
    "deck": {
@@ -10414,6 +10414,19 @@
    },
    "goal": "ziel",
    "penalty": true,
+   "teams": [
+    {
+     "4": 2,
+     "6": 3,
+     "8": 4,
+     "needs": {
+      "partner": [
+       "allein",
+       "gemeinsam"
+      ]
+     }
+    }
+   ],
    "unit": {
     "de": "Strafpunkte",
     "en": "penalty points"
@@ -10461,9 +10474,46 @@
    ],
    "options": [
     {
+     "id": "art",
+     "main": true,
+     "type": "choice",
+     "default": "klassisch",
+     "label": {
+      "de": "Strafpunkte",
+      "en": "Penalty points"
+     },
+     "help": {
+      "de": "Klassisch kostet jedes Herz einen Punkt und die Pik-Dame 13. Nach Kartenwert kostet die Herz-Zwei 2, das Herz-Ass 14 und die Pik-Dame 25.",
+      "en": "The classic way, every heart costs one point and the queen of spades 13. By card value, the two of hearts costs 2, the ace 14 and the queen of spades 25."
+     },
+     "choices": [
+      {
+       "value": "klassisch",
+       "label": {
+        "de": "Klassisch",
+        "en": "Classic"
+       }
+      },
+      {
+       "value": "wert",
+       "label": {
+        "de": "Herz nach Kartenwert",
+        "en": "Spot Hearts"
+       }
+      }
+     ]
+    },
+    {
      "id": "ziel",
+     "group": {
+      "de": "Partie",
+      "en": "Game"
+     },
      "type": "choice",
      "default": 100,
+     "needs": {
+      "art": "klassisch"
+     },
      "label": {
       "de": "Schluss ist bei",
       "en": "The game ends at"
@@ -10493,11 +10543,271 @@
         "de": "100 Punkten",
         "en": "100 points"
        }
+      },
+      {
+       "value": 150,
+       "label": {
+        "de": "150 Punkten",
+        "en": "150 points"
+       }
+      },
+      {
+       "value": 250,
+       "label": {
+        "de": "250 Punkten",
+        "en": "250 points"
+       }
+      }
+     ]
+    },
+    {
+     "id": "zielwert",
+     "group": {
+      "de": "Partie",
+      "en": "Game"
+     },
+     "type": "choice",
+     "default": 500,
+     "needs": {
+      "art": "wert"
+     },
+     "label": {
+      "de": "Schluss ist bei",
+      "en": "The game ends at"
+     },
+     "help": {
+      "de": "In jeder Runde sind 129 Strafpunkte im Spiel, deshalb liegt das Ziel höher. Es gewinnt, wer am Ende am wenigsten hat.",
+      "en": "Every round has 129 penalty points in it, so the target is higher. Whoever has the fewest at the end wins."
+     },
+     "choices": [
+      {
+       "value": 250,
+       "label": {
+        "de": "250 Punkten",
+        "en": "250 points"
+       }
+      },
+      {
+       "value": 500,
+       "label": {
+        "de": "500 Punkten",
+        "en": "500 points"
+       }
+      },
+      {
+       "value": 1000,
+       "label": {
+        "de": "1000 Punkten",
+        "en": "1000 points"
+       }
+      }
+     ]
+    },
+    {
+     "id": "genau",
+     "group": {
+      "de": "Partie",
+      "en": "Game"
+     },
+     "type": "choice",
+     "default": false,
+     "label": {
+      "de": "Genau auf dem Punktziel gelandet",
+      "en": "Landing exactly on the target"
+     },
+     "help": {
+      "de": "Wer das Ziel genau trifft, etwa 100, wird belohnt und spielt weiter.",
+      "en": "Whoever hits the target exactly, such as 100, is rewarded and plays on."
+     },
+     "choices": [
+      {
+       "value": false,
+       "label": {
+        "de": "ändert nichts",
+        "en": "changes nothing"
+       }
+      },
+      {
+       "value": true,
+       "label": {
+        "de": "die Hälfte bleibt",
+        "en": "half of it stays"
+       }
+      },
+      {
+       "value": "null",
+       "label": {
+        "de": "zurück auf null",
+        "en": "back to zero"
+       }
+      }
+     ]
+    },
+    {
+     "id": "partner",
+     "group": {
+      "de": "Partie",
+      "en": "Game"
+     },
+     "type": "choice",
+     "default": "nein",
+     "label": {
+      "de": "In Partnerschaft",
+      "en": "Playing in partnership"
+     },
+     "help": {
+      "de": "Zu viert, sechst oder acht: Wer sich gegenübersitzt, zählt die Strafpunkte zusammen. Für den Durchmarsch muss einer alles holen, oder beide schaffen es gemeinsam.",
+      "en": "With four, six or eight players, those facing each other add up their penalty points. To shoot the moon one of them has to take everything, or both manage it together."
+     },
+     "choices": [
+      {
+       "value": "nein",
+       "label": {
+        "de": "nein",
+        "en": "no"
+       }
+      },
+      {
+       "value": "allein",
+       "label": {
+        "de": "ja, Durchmarsch allein",
+        "en": "yes, one shoots the moon"
+       }
+      },
+      {
+       "value": "gemeinsam",
+       "label": {
+        "de": "ja, Durchmarsch auch zu zweit",
+        "en": "yes, the pair may shoot it"
+       }
+      }
+     ]
+    },
+    {
+     "id": "stapel",
+     "group": {
+      "de": "Kartenspiele",
+      "en": "Decks"
+     },
+     "type": "choice",
+     "default": 6,
+     "label": {
+      "de": "Zwei Kartenspiele",
+      "en": "Two decks"
+     },
+     "help": {
+      "de": "Am großen Tisch reicht ein Kartenspiel kaum. Mit zweien ist jede Karte doppelt da, auch die Pik-Dame.",
+      "en": "One deck is hardly enough for a big table. With two, every card exists twice, the queen of spades included."
+     },
+     "choices": [
+      {
+       "value": 6,
+       "label": {
+        "de": "ab sechs Spielern",
+        "en": "from six players"
+       }
+      },
+      {
+       "value": 5,
+       "label": {
+        "de": "ab fünf Spielern",
+        "en": "from five players"
+       }
+      },
+      {
+       "value": 0,
+       "label": {
+        "de": "nie",
+        "en": "never"
+       }
+      }
+     ]
+    },
+    {
+     "id": "gleich",
+     "group": {
+      "de": "Kartenspiele",
+      "en": "Decks"
+     },
+     "type": "choice",
+     "default": "aufheben",
+     "needs": {
+      "stapel": [
+       5,
+       6
+      ]
+     },
+     "label": {
+      "de": "Zwei gleiche Karten im Stich",
+      "en": "Two equal cards in a trick"
+     },
+     "help": {
+      "de": "Heben sie sich auf, kann keine von beiden stechen. Bleibt gar keine Karte der Farbe übrig, liegt der Stich für den nächsten Gewinner bereit.",
+      "en": "If they cancel out, neither can win. If no card of the suit is left, the trick waits for the winner of the next one."
+     },
+     "choices": [
+      {
+       "value": "aufheben",
+       "label": {
+        "de": "heben sich auf",
+        "en": "cancel out"
+       }
+      },
+      {
+       "value": "erste",
+       "label": {
+        "de": "die erste ist höher",
+        "en": "the first is higher"
+       }
+      },
+      {
+       "value": "zweite",
+       "label": {
+        "de": "die zweite ist höher",
+        "en": "the second is higher"
+       }
+      }
+     ]
+    },
+    {
+     "id": "uebrig",
+     "group": {
+      "de": "Kartenspiele",
+      "en": "Decks"
+     },
+     "type": "choice",
+     "default": "raus",
+     "label": {
+      "de": "Karten, die nicht aufgehen",
+      "en": "Cards left over"
+     },
+     "help": {
+      "de": "Lässt sich das Blatt nicht gleichmäßig verteilen, fehlen kleine Karten. Oder der Rest liegt verdeckt da und geht an den ersten Stich.",
+      "en": "If the deck cannot be dealt evenly, small cards are left out. Or the rest lies face down and goes to the first trick."
+     },
+     "choices": [
+      {
+       "value": "raus",
+       "label": {
+        "de": "kleine Karten fehlen",
+        "en": "leave out small cards"
+       }
+      },
+      {
+       "value": "stich",
+       "label": {
+        "de": "verdeckt für den ersten Stich",
+        "en": "hidden, for the first trick"
+       }
       }
      ]
     },
     {
      "id": "weitergeben",
+     "group": {
+      "de": "Vor dem ersten Stich",
+      "en": "Before the first trick"
+     },
      "type": "choice",
      "default": "reihum",
      "label": {
@@ -10517,10 +10827,45 @@
        }
       },
       {
+       "value": "immer",
+       "label": {
+        "de": "reihum ohne Pause",
+        "en": "rotating, no break"
+       }
+      },
+      {
        "value": "links",
        "label": {
         "de": "immer nach links",
         "en": "always left"
+       }
+      },
+      {
+       "value": "rechts",
+       "label": {
+        "de": "immer nach rechts",
+        "en": "always right"
+       }
+      },
+      {
+       "value": "gegenueber",
+       "label": {
+        "de": "immer nach gegenüber",
+        "en": "always across"
+       }
+      },
+      {
+       "value": "streuen",
+       "label": {
+        "de": "jedem eine",
+        "en": "one to each"
+       }
+      },
+      {
+       "value": "mitte",
+       "label": {
+        "de": "in die Mitte und mischen",
+        "en": "shuffled in the middle"
        }
       },
       {
@@ -10533,7 +10878,315 @@
      ]
     },
     {
+     "id": "zahl",
+     "group": {
+      "de": "Vor dem ersten Stich",
+      "en": "Before the first trick"
+     },
+     "type": "choice",
+     "default": 3,
+     "needs": {
+      "weitergeben": [
+       "reihum",
+       "immer",
+       "links",
+       "rechts",
+       "gegenueber",
+       "streuen",
+       "mitte"
+      ]
+     },
+     "label": {
+      "de": "So viele Karten gehen weiter",
+      "en": "How many cards are passed"
+     },
+     "help": {
+      "de": "Üblich sind drei. Zu dritt nehmen manche vier, an großen Tischen eine oder zwei.",
+      "en": "Three is usual. Some play four with three players, and one or two at big tables."
+     },
+     "choices": [
+      {
+       "value": 1,
+       "label": "1"
+      },
+      {
+       "value": 2,
+       "label": "2"
+      },
+      {
+       "value": 3,
+       "label": "3"
+      },
+      {
+       "value": 4,
+       "label": "4"
+      },
+      {
+       "value": 5,
+       "label": "5"
+      }
+     ]
+    },
+    {
+     "id": "melden",
+     "group": {
+      "de": "Vor dem ersten Stich",
+      "en": "Before the first trick"
+     },
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Karten offen anmelden",
+      "en": "Exposing cards"
+     },
+     "help": {
+      "de": "Wer will, zeigt vorher die Pik-Dame, das Herz-Ass, den Karo-Buben oder die Kreuz-Zehn. Dann zählt sie doppelt, das Herz-Ass verdoppelt alle Herzen.",
+      "en": "If you like, show the queen of spades, ace of hearts, jack of diamonds or ten of clubs beforehand. It then counts double, and the ace doubles every heart."
+     }
+    },
+    {
+     "id": "anspiel",
+     "group": {
+      "de": "Vor dem ersten Stich",
+      "en": "Before the first trick"
+     },
+     "type": "choice",
+     "default": "zwei",
+     "label": {
+      "de": "Die Runde beginnt",
+      "en": "The round starts with"
+     },
+     "help": {
+      "de": "Ohne die feste Karte spielt aus, wer links vom Geber sitzt, und zwar was er will.",
+      "en": "Without the fixed card, the player to the left of the dealer leads whatever they like."
+     },
+     "choices": [
+      {
+       "value": "zwei",
+       "label": {
+        "de": "mit der Kreuz-Zwei",
+        "en": "the two of clubs"
+       }
+      },
+      {
+       "value": "links",
+       "label": {
+        "de": "links vom Geber",
+        "en": "the dealer's left"
+       }
+      }
+     ]
+    },
+    {
+     "id": "erster",
+     "group": {
+      "de": "Im Spiel",
+      "en": "During play"
+     },
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Strafpunkte im ersten Stich",
+      "en": "Penalty points in the first trick"
+     },
+     "help": {
+      "de": "Schon im ersten Stich darf man Herz und die Pik-Dame loswerden.",
+      "en": "Hearts and the queen of spades may already be thrown on the first trick."
+     }
+    },
+    {
+     "id": "offen",
+     "group": {
+      "de": "Im Spiel",
+      "en": "During play"
+     },
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Herz jederzeit ausspielen",
+      "en": "Lead hearts at any time"
+     },
+     "help": {
+      "de": "Sonst geht das erst, wenn in dieser Runde schon ein Herz gefallen ist.",
+      "en": "Otherwise only after a heart has been played in this round."
+     }
+    },
+    {
+     "id": "dame",
+     "group": {
+      "de": "Im Spiel",
+      "en": "During play"
+     },
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "offen": false,
+      "damen": [
+       "pik",
+       "bube",
+       "herz"
+      ]
+     },
+     "label": {
+      "de": "Die Pik-Dame öffnet Herz",
+      "en": "The queen of spades breaks hearts"
+     },
+     "help": {
+      "de": "Ist sie gefallen, darf auch Herz ausgespielt werden.",
+      "en": "Once she has been played, hearts may be led as well."
+     }
+    },
+    {
+     "id": "dameweg",
+     "group": {
+      "de": "Im Spiel",
+      "en": "During play"
+     },
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "damen": [
+       "pik",
+       "bube",
+       "herz"
+      ]
+     },
+     "label": {
+      "de": "Pik-Dame sofort loswerden",
+      "en": "Queen of spades must go"
+     },
+     "help": {
+      "de": "Wer sie hat, muss sie bei der ersten sicheren Gelegenheit legen: beim Abwerfen oder unter Pik-König und Pik-Ass.",
+      "en": "Whoever holds her must play her at the first safe chance: when discarding, or under the king or ace of spades."
+     }
+    },
+    {
+     "id": "damen",
+     "group": {
+      "de": "Strafpunkte",
+      "en": "Penalty points"
+     },
+     "type": "choice",
+     "default": "pik",
+     "label": {
+      "de": "Teure Einzelkarten",
+      "en": "Expensive single cards"
+     },
+     "help": {
+      "de": "Üblich ist die Pik-Dame mit 13 Punkten. Manche nehmen den Pik-Buben mit 10, die Herz-Dame mit 13 dazu oder gar keine.",
+      "en": "The queen of spades with 13 points is usual. Some use the jack of spades with 10, add the queen of hearts with 13, or have none at all."
+     },
+     "choices": [
+      {
+       "value": "pik",
+       "label": {
+        "de": "Pik-Dame",
+        "en": "queen of spades"
+       }
+      },
+      {
+       "value": "herz",
+       "label": {
+        "de": "Pik-Dame und Herz-Dame",
+        "en": "queens of spades and hearts"
+       }
+      },
+      {
+       "value": "bube",
+       "label": {
+        "de": "Pik-Bube statt Dame",
+        "en": "jack of spades instead"
+       }
+      },
+      {
+       "value": "keine",
+       "label": {
+        "de": "keine, nur Herz",
+        "en": "none, just hearts"
+       }
+      }
+     ]
+    },
+    {
+     "id": "maria",
+     "group": {
+      "de": "Strafpunkte",
+      "en": "Penalty points"
+     },
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Schwarze Maria",
+      "en": "Black Maria"
+     },
+     "help": {
+      "de": "Auch der Pik-König (10) und das Pik-Ass (7) kosten Strafpunkte.",
+      "en": "The king of spades (10) and the ace of spades (7) cost penalty points too."
+     }
+    },
+    {
+     "id": "karobube",
+     "group": {
+      "de": "Strafpunkte",
+      "en": "Penalty points"
+     },
+     "type": "choice",
+     "default": false,
+     "label": {
+      "de": "Zehn Punkte zurück",
+      "en": "Ten points back"
+     },
+     "help": {
+      "de": "Wer diese Karte im Stich hat, darf zehn Strafpunkte abziehen. Für den Durchmarsch braucht man sie nicht.",
+      "en": "Whoever takes this card may subtract ten penalty points. You do not need it to shoot the moon."
+     },
+     "choices": [
+      {
+       "value": false,
+       "label": {
+        "de": "nein",
+        "en": "no"
+       }
+      },
+      {
+       "value": true,
+       "label": {
+        "de": "Karo-Bube",
+        "en": "jack of diamonds"
+       }
+      },
+      {
+       "value": "zehn",
+       "label": {
+        "de": "Karo-Zehn",
+        "en": "ten of diamonds"
+       }
+      }
+     ]
+    },
+    {
+     "id": "kreuzzehn",
+     "group": {
+      "de": "Strafpunkte",
+      "en": "Penalty points"
+     },
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Kreuz-Zehn verdoppelt",
+      "en": "Ten of clubs doubles"
+     },
+     "help": {
+      "de": "Wer sie im Stich hat, zählt alles doppelt, was er in dieser Runde geholt hat.",
+      "en": "Whoever takes it counts everything they took in this round twice."
+     }
+    },
+    {
      "id": "durchmarsch",
+     "group": {
+      "de": "Durchmarsch",
+      "en": "Shooting the moon"
+     },
      "type": "choice",
      "default": "andere",
      "label": {
@@ -10558,85 +11211,45 @@
         "de": "Sie werden dir abgezogen",
         "en": "They come off your score"
        }
+      },
+      {
+       "value": "wahl",
+       "label": {
+        "de": "Du suchst es dir aus",
+        "en": "You choose"
+       }
+      },
+      {
+       "value": "nie",
+       "label": {
+        "de": "gibt es nicht",
+        "en": "does not exist"
+       }
       }
      ]
     },
     {
-     "id": "karobube",
+     "id": "sonne",
+     "group": {
+      "de": "Durchmarsch",
+      "en": "Shooting the moon"
+     },
      "type": "toggle",
      "default": false,
+     "needs": {
+      "durchmarsch": [
+       "andere",
+       "selbst",
+       "wahl"
+      ]
+     },
      "label": {
-      "de": "Karo-Bube bringt 10",
-      "en": "Jack of diamonds is worth 10"
+      "de": "Alle Stiche zählen doppelt",
+      "en": "Shooting the sun"
      },
      "help": {
-      "de": "Wer ihn im Stich hat, darf zehn Strafpunkte abziehen.",
-      "en": "Whoever takes it may subtract ten penalty points."
-     }
-    },
-    {
-     "id": "maria",
-     "type": "toggle",
-     "default": false,
-     "label": {
-      "de": "Schwarze Maria",
-      "en": "Black Maria"
-     },
-     "help": {
-      "de": "Auch der Pik-König (10) und das Pik-Ass (7) kosten Strafpunkte.",
-      "en": "The king of spades (10) and the ace of spades (7) cost penalty points too."
-     }
-    },
-    {
-     "id": "offen",
-     "type": "toggle",
-     "default": false,
-     "label": {
-      "de": "Herz jederzeit ausspielen",
-      "en": "Lead hearts at any time"
-     },
-     "help": {
-      "de": "Sonst geht das erst, wenn in dieser Runde schon ein Herz gefallen ist.",
-      "en": "Otherwise only after a heart has been played in this round."
-     }
-    },
-    {
-     "id": "dame",
-     "type": "toggle",
-     "default": false,
-     "label": {
-      "de": "Die Pik-Dame öffnet Herz",
-      "en": "The queen of spades breaks hearts"
-     },
-     "help": {
-      "de": "Ist sie gefallen, darf auch Herz ausgespielt werden.",
-      "en": "Once she has been played, hearts may be led as well."
-     }
-    },
-    {
-     "id": "erster",
-     "type": "toggle",
-     "default": false,
-     "label": {
-      "de": "Strafpunkte im ersten Stich",
-      "en": "Penalty points in the first trick"
-     },
-     "help": {
-      "de": "Schon im ersten Stich darf man Herz und die Pik-Dame loswerden.",
-      "en": "Hearts and the queen of spades may already be thrown on the first trick."
-     }
-    },
-    {
-     "id": "genau",
-     "type": "toggle",
-     "default": false,
-     "label": {
-      "de": "Genau getroffen halbiert",
-      "en": "An exact hit is halved"
-     },
-     "help": {
-      "de": "Wer genau auf dem Punktziel landet, behält nur die Hälfte.",
-      "en": "Whoever lands exactly on the target keeps only half of it."
+      "de": "Wer beim Durchmarsch wirklich jeden Stich holt, bekommt das Doppelte: 52 statt 26 Punkte.",
+      "en": "If you take not only every point but every single trick, it counts twice: 52 instead of 26 points."
      }
     }
    ]
@@ -30540,6 +31153,413 @@
    ],
    "options": [
     {
+     "id": "art",
+     "main": true,
+     "type": "choice",
+     "default": "holdem",
+     "label": {
+      "de": "Spielweise",
+      "en": "Game"
+     },
+     "help": {
+      "de": "Texas Hold'em ist die bekannteste. Bei Omaha hast du vier eigene Karten und benutzt genau zwei. Im kurzen Blatt fehlen Zwei bis Fünf, bei Royal alles unter der Zehn. Beim Ziehen gehören alle fünf Karten dir.",
+      "en": "Texas Hold'em is the best known. In Omaha you hold four cards and use exactly two. The short deck has no twos to fives, Royal nothing below the ten. In five-card draw all five cards are yours."
+     },
+     "choices": [
+      {
+       "value": "holdem",
+       "label": "Texas Hold'em"
+      },
+      {
+       "value": "omaha",
+       "label": "Omaha"
+      },
+      {
+       "value": "pineapple",
+       "label": "Pineapple"
+      },
+      {
+       "value": "kurz",
+       "label": {
+        "de": "Kurzes Blatt",
+        "en": "Short deck"
+       }
+      },
+      {
+       "value": "royal",
+       "label": "Royal Hold'em"
+      },
+      {
+       "value": "ziehen",
+       "label": {
+        "de": "Fünf Karten ziehen",
+        "en": "Five-card draw"
+       }
+      },
+      {
+       "value": "geber",
+       "label": {
+        "de": "Der Geber wählt",
+        "en": "Dealer's choice"
+       }
+      },
+      {
+       "value": "reihum",
+       "label": {
+        "de": "Alle im Wechsel",
+        "en": "All in turn"
+       }
+      }
+     ]
+    },
+    {
+     "id": "omahakarten",
+     "group": {
+      "de": "Spielweise",
+      "en": "Game"
+     },
+     "type": "choice",
+     "default": 4,
+     "needs": {
+      "art": [
+       "omaha",
+       "geber",
+       "reihum"
+      ]
+     },
+     "label": {
+      "de": "Eigene Karten bei Omaha",
+      "en": "Cards in hand in Omaha"
+     },
+     "help": {
+      "de": "Auch mit fünf oder sechs Karten zählen genau zwei davon. Zu acht sind es höchstens fünf.",
+      "en": "With five or six cards exactly two still count. With eight players there are five at most."
+     },
+     "choices": [
+      {
+       "value": 4,
+       "label": "4"
+      },
+      {
+       "value": 5,
+       "label": "5"
+      },
+      {
+       "value": 6,
+       "label": "6"
+      }
+     ]
+    },
+    {
+     "id": "wegwerfen",
+     "group": {
+      "de": "Spielweise",
+      "en": "Game"
+     },
+     "type": "choice",
+     "default": "vor",
+     "needs": {
+      "art": [
+       "pineapple",
+       "geber",
+       "reihum"
+      ]
+     },
+     "label": {
+      "de": "Die dritte Karte bei Pineapple",
+      "en": "The third card in Pineapple"
+     },
+     "help": {
+      "de": "Du bekommst drei Karten. Eine davon legst du weg, vor dem Flop oder erst nach der Setzrunde darauf (Crazy Pineapple). Oder du behältst alle, benutzt aber höchstens zwei.",
+      "en": "You get three cards. You throw one away, before the flop or only after the betting on it (Crazy Pineapple). Or you keep all three but use two at most."
+     },
+     "choices": [
+      {
+       "value": "vor",
+       "label": {
+        "de": "weg vor dem Flop",
+        "en": "gone before the flop"
+       }
+      },
+      {
+       "value": "nach",
+       "label": {
+        "de": "weg nach dem Flop",
+        "en": "gone after the flop"
+       }
+      },
+      {
+       "value": "nie",
+       "label": {
+        "de": "behalten",
+        "en": "keep it"
+       }
+      }
+     ]
+    },
+    {
+     "id": "kurzrang",
+     "group": {
+      "de": "Spielweise",
+      "en": "Game"
+     },
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "art": [
+       "kurz",
+       "geber",
+       "reihum"
+      ]
+     },
+     "label": {
+      "de": "Kurzes Blatt: Drilling schlägt Straße",
+      "en": "Short deck: trips beat a straight"
+     },
+     "help": {
+      "de": "Straßen sind im kurzen Blatt häufiger als Drillinge. Der Flush schlägt dort immer das Full House.",
+      "en": "With the short deck straights are more common than three of a kind. A flush always beats a full house there."
+     }
+    },
+    {
+     "id": "tausch",
+     "group": {
+      "de": "Spielweise",
+      "en": "Game"
+     },
+     "type": "choice",
+     "default": 5,
+     "needs": {
+      "art": [
+       "ziehen",
+       "geber",
+       "reihum"
+      ]
+     },
+     "label": {
+      "de": "Beim Ziehen tauschst du",
+      "en": "In five-card draw you swap"
+     },
+     "help": {
+      "de": "Am Küchentisch sind oft nur drei Karten erlaubt, oder vier, wenn du ein Ass behältst.",
+      "en": "At many kitchen tables only three cards are allowed, or four if you keep an ace."
+     },
+     "choices": [
+      {
+       "value": 5,
+       "label": {
+        "de": "bis zu fünf Karten",
+        "en": "up to five cards"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "de": "bis zu drei, mit Ass vier",
+        "en": "up to three, four with an ace"
+       }
+      }
+     ]
+    },
+    {
+     "id": "tauschrunden",
+     "group": {
+      "de": "Spielweise",
+      "en": "Game"
+     },
+     "type": "choice",
+     "default": 1,
+     "needs": {
+      "art": [
+       "ziehen",
+       "geber",
+       "reihum"
+      ]
+     },
+     "label": {
+      "de": "So oft wird getauscht",
+      "en": "Number of swaps"
+     },
+     "help": {
+      "de": "Nach jedem Tausch wird noch einmal gesetzt.",
+      "en": "Another round of betting follows every swap."
+     },
+     "choices": [
+      {
+       "value": 1,
+       "label": {
+        "de": "einmal",
+        "en": "once"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "de": "zweimal",
+        "en": "twice"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "de": "dreimal",
+        "en": "three times"
+       }
+      }
+     ]
+    },
+    {
+     "id": "oeffnen",
+     "group": {
+      "de": "Spielweise",
+      "en": "Game"
+     },
+     "type": "choice",
+     "default": "frei",
+     "needs": {
+      "art": [
+       "ziehen",
+       "geber",
+       "reihum"
+      ]
+     },
+     "label": {
+      "de": "Eröffnen beim Ziehen",
+      "en": "Opening in five-card draw"
+     },
+     "help": {
+      "de": "Buben oder besser: Alle zahlen einen Small Blind. Die erste Münze setzen darf nur, wer mindestens ein Paar Buben hat. Kann es keiner, gibt es neue Karten für denselben Topf.",
+      "en": "Jacks or better: everyone pays a small blind. Only a player with a pair of jacks or better may make the first bet. If nobody can, new cards are dealt for the same pot."
+     },
+     "choices": [
+      {
+       "value": "frei",
+       "label": {
+        "de": "mit jedem Blatt",
+        "en": "with any hand"
+       }
+      },
+      {
+       "value": "buben",
+       "label": {
+        "de": "ab einem Paar Buben",
+        "en": "jacks or better"
+       }
+      }
+     ]
+    },
+    {
+     "id": "tief",
+     "group": {
+      "de": "Spielweise",
+      "en": "Game"
+     },
+     "type": "choice",
+     "default": "nein",
+     "needs": {
+      "art": [
+       "holdem",
+       "omaha",
+       "pineapple",
+       "ziehen",
+       "geber",
+       "reihum"
+      ]
+     },
+     "label": {
+      "de": "Hoch und Tief",
+      "en": "High and low"
+     },
+     "help": {
+      "de": "Den halben Topf bekommt das beste Blatt, die andere Hälfte das niedrigste. Dafür zählen fünf verschiedene Karten, das Ass ist die Eins, Straßen und Flushs stören nicht.",
+      "en": "Half the pot goes to the best hand, the other half to the lowest. That takes five different cards, the ace is a one, and straights and flushes do no harm."
+     },
+     "choices": [
+      {
+       "value": "nein",
+       "label": {
+        "de": "nur hoch",
+        "en": "high only"
+       }
+      },
+      {
+       "value": "acht",
+       "label": {
+        "de": "halb, tief ab der Acht",
+        "en": "split, eight or better"
+       }
+      },
+      {
+       "value": "immer",
+       "label": {
+        "de": "halb, das tiefste zählt immer",
+        "en": "split, any low counts"
+       }
+      },
+      {
+       "value": "nur",
+       "label": {
+        "de": "nur das tiefste gewinnt",
+        "en": "only the lowest wins"
+       }
+      }
+     ]
+    },
+    {
+     "id": "joker",
+     "group": {
+      "de": "Spielweise",
+      "en": "Game"
+     },
+     "type": "choice",
+     "default": 0,
+     "label": {
+      "de": "Joker im Spiel",
+      "en": "Jokers in play"
+     },
+     "help": {
+      "de": "Ein Joker ist jede Karte, die du brauchst. Fünf Gleiche schlagen dann alles. Der halbe Joker ist nur ein Ass oder füllt Straße und Flush auf.",
+      "en": "A joker is any card you need. Five of a kind then beats everything. The half joker, or bug, is only an ace or completes a straight or flush."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "keine",
+        "en": "none"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "de": "ein Joker",
+        "en": "one joker"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "de": "zwei Joker",
+        "en": "two jokers"
+       }
+      },
+      {
+       "value": "zweien",
+       "label": {
+        "de": "alle Zweien",
+        "en": "deuces wild"
+       }
+      },
+      {
+       "value": "bug",
+       "label": {
+        "de": "ein halber Joker",
+        "en": "one half joker"
+       }
+      }
+     ]
+    },
+    {
      "id": "guthaben",
      "group": {
       "de": "Partie",
@@ -30653,6 +31673,100 @@
        "label": {
         "de": "bis zu dreimal",
         "en": "up to three times"
+       }
+      }
+     ]
+    },
+    {
+     "id": "kopfgeld",
+     "group": {
+      "de": "Partie",
+      "en": "Game"
+     },
+     "type": "choice",
+     "default": 0,
+     "label": {
+      "de": "Kopfgeld",
+      "en": "Bounty"
+     },
+     "help": {
+      "de": "Ein Teil deines Startguthabens liegt als Prämie bereit. Sie bekommt, wer dir die letzte Münze abnimmt. Steigt das Kopfgeld, wandert die Hälfte davon auf seinen eigenen Kopf.",
+      "en": "Part of your starting coins is set aside as a prize for whoever takes your last coin. With a rising bounty, half of it is added to the bounty on their own head."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "nein",
+        "en": "no"
+       }
+      },
+      {
+       "value": 10,
+       "label": {
+        "de": "ein Zehntel",
+        "en": "one tenth"
+       }
+      },
+      {
+       "value": 25,
+       "label": {
+        "de": "ein Viertel",
+        "en": "a quarter"
+       }
+      },
+      {
+       "value": "steigend",
+       "label": {
+        "de": "ein Viertel, steigend",
+        "en": "a quarter, rising"
+       }
+      }
+     ]
+    },
+    {
+     "id": "zeit",
+     "group": {
+      "de": "Partie",
+      "en": "Game"
+     },
+     "type": "choice",
+     "default": 0,
+     "label": {
+      "de": "Bedenkzeit",
+      "en": "Time to think"
+     },
+     "help": {
+      "de": "Wer länger braucht, schiebt von selbst, oder steigt aus, wenn Mitgehen etwas kostet.",
+      "en": "If you take longer, you check automatically, or fold if calling costs something."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "ohne Grenze",
+        "en": "no limit"
+       }
+      },
+      {
+       "value": 60,
+       "label": {
+        "de": "60 Sekunden",
+        "en": "60 seconds"
+       }
+      },
+      {
+       "value": 30,
+       "label": {
+        "de": "30 Sekunden",
+        "en": "30 seconds"
+       }
+      },
+      {
+       "value": 15,
+       "label": {
+        "de": "15 Sekunden",
+        "en": "15 seconds"
        }
       }
      ]
@@ -30790,16 +31904,39 @@
       "de": "Einsätze",
       "en": "Stakes"
      },
-     "type": "toggle",
+     "type": "choice",
      "default": false,
      "label": {
       "de": "Dritter Blind (Straddle)",
       "en": "Third blind (straddle)"
      },
      "help": {
-      "de": "Der Spieler nach dem Big Blind setzt blind das Doppelte. Gilt ab drei Spielern.",
-      "en": "The player after the big blind posts double without looking. Needs three players or more."
-     }
+      "de": "Der Spieler nach dem Big Blind setzt blind das Doppelte. Freiwillig heißt: Er wird vor dem Geben gefragt, und nach ihm darf der Nächste noch einmal verdoppeln. Gilt ab drei Spielern.",
+      "en": "The player after the big blind posts double without looking. Voluntary means they are asked before the deal, and then the next player may double again. Needs three players or more."
+     },
+     "choices": [
+      {
+       "value": false,
+       "label": {
+        "de": "nein",
+        "en": "no"
+       }
+      },
+      {
+       "value": true,
+       "label": {
+        "de": "immer",
+        "en": "always"
+       }
+      },
+      {
+       "value": "frei",
+       "label": {
+        "de": "freiwillig",
+        "en": "voluntary"
+       }
+      }
+     ]
     },
     {
      "id": "bombe",
@@ -30837,6 +31974,64 @@
        "label": {
         "de": "jedes 10. Blatt",
         "en": "every 10th hand"
+       }
+      }
+     ]
+    },
+    {
+     "id": "zweimal",
+     "group": {
+      "de": "Extras",
+      "en": "Extras"
+     },
+     "type": "choice",
+     "default": 1,
+     "needs": {
+      "art": [
+       "holdem",
+       "omaha",
+       "pineapple",
+       "kurz",
+       "royal",
+       "geber",
+       "reihum"
+      ]
+     },
+     "label": {
+      "de": "Zweimal aufdecken",
+      "en": "Run it twice"
+     },
+     "help": {
+      "de": "Sind alle Münzen drin, kommen die restlichen Tischkarten mehrmals. Jede Reihe entscheidet über einen gleichen Teil vom Topf.",
+      "en": "Once all the coins are in, the remaining shared cards are dealt several times. Each row decides an equal part of the pot."
+     },
+     "choices": [
+      {
+       "value": 1,
+       "label": {
+        "de": "nein",
+        "en": "no"
+       }
+      },
+      {
+       "value": "fragen",
+       "label": {
+        "de": "wenn alle wollen",
+        "en": "if all agree"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "de": "immer zweimal",
+        "en": "always twice"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "de": "immer dreimal",
+        "en": "always three times"
        }
       }
      ]
