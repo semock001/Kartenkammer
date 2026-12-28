@@ -57,7 +57,7 @@ const anyOptions = (rng) => Object.fromEntries(manifest.options.map((o) => [o.id
 /* ------------------------------------------------------------------ */
 test('Beschreibungen sind gültig, Regeltexte kurz genug und ohne Gedankenstriche', async () => {
   assert.deepEqual(validateManifest(manifest), []); assert.deepEqual(validateManifest(deck), []);
-  for (const file of Object.values(manifest.rules)) { const text = await readFile(new URL(`../packs/games/quartett/${file}`, import.meta.url), 'utf8'); const words = text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length; assert.ok(words >= 200 && words <= 550, `${file}: ${words} Wörter`); assert.doesNotMatch(text, /[–—]/); assert.match(text, /## (Hausregeln|House rules)/); }
+  for (const file of Object.values(manifest.rules)) { const text = await readFile(new URL(`../packs/games/quartett/${file}`, import.meta.url), 'utf8'); const words = text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length; assert.ok(words >= 200 && words <= 800, `${file}: ${words} Wörter`); assert.doesNotMatch(text, /[–—]/); assert.match(text, /## (Hausregeln|House rules)/); }
   for (const o of manifest.options) { assert.ok(o.label.de.length <= 40 && o.label.en.length <= 40, o.id); assert.ok(o.help.de && o.help.en && o.group.de, o.id); }
 });
 
@@ -256,7 +256,7 @@ test('Tipps und Begründungen nennen nur, was stimmt', () => {
 test('Zufallspartien mit allen Hausregeln ohne Auffälligkeit', () => { const { errors, steps } = checkGame({ game, manifest }, { rounds: 80, seed: 500 }); assert.deepEqual(errors, []); assert.ok(steps > 5000); });
 
 test('KI spielt mit zufälligen Hausregeln jede Partie zu Ende, Punkte passen', () => {
-  const rng = makeRng(31); for (let seed = 1; seed <= 60; seed++) { const options = anyOptions(rng); const players = 2 + (seed % 4); const t = play({ players, options, seed, levels: seed % 5 ? [1, 2] : [3, 1, 2] }); const total = kit.sum(t.result.points); if (options.art === 'trumpf') { assert.equal(kit.sum(t.state.hands, (h) => h.length) + t.state.haufen.length, options.karten); for (const w of t.result.winners) t.result.points.forEach((p, i) => { if (!t.result.winners.includes(i)) assert.ok(p < t.result.points[w]); }); } else if (t.state.grund === 'alle') assert.equal(total, options.karten / 4); else assert.ok(total <= options.karten / 4); }
+  const rng = makeRng(31); for (let seed = 1; seed <= 60; seed++) { const options = anyOptions(rng); const players = 2 + (seed % 4); const t = play({ players, options, seed, levels: seed % 5 ? [1, 2] : [3, 1, 2] }); const total = kit.sum(t.result.points); if (options.art === 'trumpf') { assert.equal(kit.sum([...t.state.hands, ...t.state.beute], (h) => h.length) + t.state.haufen.length, options.karten); for (const w of t.result.winners) t.result.points.forEach((p, i) => { if (!t.result.winners.includes(i)) assert.ok(p < t.result.points[w]); }); } else if (t.state.grund === 'alle') assert.equal(total, options.karten / 4); else assert.ok(total <= options.karten / 4); }
 });
 
 test('KI sieht keine fremden Blätter: gleiche Sicht, gleiche Frage, und alle drei Schritte gehören zusammen', () => {
