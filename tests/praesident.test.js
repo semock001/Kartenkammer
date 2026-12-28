@@ -18,6 +18,8 @@ function setup(hands, options = {}, turn = 0) {
 const plays = (table, seat) => table.legal(seat).filter((a) => a.card).map((a) => a.id);
 const settle = (table) => { while (!table.roundOver && table.auto()) table.runAuto(); };
 
+const cpu = () => process.cpuUsage().user / 1000;                 // eigene Rechenzeit in ms: Was sonst noch auf dem Rechner läuft, zählt nicht
+
 test('Geben: alle 52 Karten, die Kreuz-Drei beginnt', () => {
   for (const n of [3, 4, 5, 6, 7]) {
     const { state } = newTable(n, {}, n); assert.equal(state.hands.flat().length, 52); assert.equal(new Set(state.hands.flat()).size, 52);
@@ -120,6 +122,30 @@ test('Ganze Partien mit allen Hausregeln und Spielerzahlen, Zufall und KI', () =
     while (!t.over && steps++ < 3000) { if (t.roundOver) { t.nextRound(); continue; } if (t.auto()) { t.runAuto(); continue; } const s = rng.pick(t.turns()); const id = k % 2 ? rng.pick(t.legal(s)).id : think(t, s, brain, 1 + (s % 2), rng); const why = game.explain(t.state, s, id); assert.ok(why.de && why.en); t.act(s, id); }
     assert.ok(t.over, `${players} Spieler, ${vier}, ${passen}`); assert.equal(t.totals.reduce((a, b) => a + b), 3 * (players * (players - 1)) / 2);
   }
+});
+
+/** Wird me vor dem anderen fertig, wenn beide fehlerlos spielen? Mit den echten Regeln durchgerechnet. */
+function ahead(s, me, memo) {
+  const at = s.order.indexOf(me); const o = s.hands.findIndex((h, i) => h.length && i !== me); if (s.phase === 'ende' || at >= 0) return at >= 0 && at === (s.order.length === s.hands.length ? s.hands.length - 2 : s.order.length - 1); if (o < 0) return true; if (!s.hands[me].length) return true;
+  const next = (seat, id) => { const c = clone(s); game.apply(c, seat, id, { rng: makeRng(1), emit() {} }); return ahead(c, me, memo); }; const auto = game.auto(s); if (auto) return next(null, auto.id); const key = JSON.stringify([s.phase, s.hands, s.top?.cards, s.top?.seat, s.passed, s.turn]); if (memo.has(key)) return memo.get(key);
+  const mine = s.turn === me; let v = !mine; for (const a of game.legal(s, s.turn)) if (next(s.turn, a.id) === mine) { v = mine; break; } memo.set(key, v); return v;
+}
+test('Profi: zu zweit am Ende rechnet er genau und gibt keinen sicheren Sieg her', () => {
+  const pro = makeBrain(kit, { fix: 300 }); const rng = makeRng(8); let won = 0;
+  for (let g = 0; g < 40; g++) {
+    const deck = kit.shuffle(kit.buildDeck(manifest.deck), rng); const cut = (n) => deck.splice(0, n).map((c) => c.slice(0, 2)).join(' '); const t = setup([cut(4), cut(4), '']); t.state.order = [2]; const memo = new Map();
+    while (!t.roundOver) { if (t.auto()) { t.runAuto(); continue; } const [s] = t.turns(); if (s || t.legal(s).length < 2) { t.act(s, rng.pick(t.legal(s)).id); continue; } const before = ahead(clone(t.state), 0, memo); t.act(0, think(t, 0, pro, 4, rng, { ms: 400 })); if (before) { won += 1; assert.ok(ahead(clone(t.state), 0, memo), `Lage ${g}`); } }
+  }
+  assert.ok(won > 20, `${won}`); const t = setup(['C9 S9', 'CK C4', 'CA C5']); assert.match(think(t, 0, pro, 4, rng), /:2$/, 'beide auf einmal und fertig');
+});
+test('Profi: mit gewürfelten Hausregeln immer erlaubt und in der Zeit', () => {
+  const rng = makeRng(19); const { warn } = console; const bad = []; console.warn = (...a) => bad.push(a.join(' ')); let slow = 0;
+  try {
+    for (let k = 0; k < 10; k++) {
+      const options = k < 3 ? {} : Object.fromEntries(manifest.options.map((o) => [o.id, o.type === 'toggle' ? rng() < 0.5 : rng.pick(o.choices).value])); const t = newTable(3 + (k % 5), options, 240 + k, 2); let steps = 0;
+      while (!t.over && steps++ < 2500) { if (t.roundOver) { t.nextRound(); continue; } if (t.auto()) { t.runAuto(); continue; } const s = rng.pick(t.turns()); const at = cpu(); const id = think(t, s, brain, 4, rng, { ms: 6 }); slow = Math.max(slow, cpu() - at); t.act(s, id); } assert.ok(t.over, `Partie ${k}`);
+    }
+  } finally { console.warn = warn; } assert.deepEqual(bad, []); assert.ok(slow < 600, `${slow.toFixed(0)} ms`);
 });
 
 test('KI: spielt fertig, wenn es geht, hält Paare zusammen und gibt Niedriges zurück', () => {

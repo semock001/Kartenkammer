@@ -7,6 +7,7 @@
  * Stufe 4 („Profi“) macht es wie Stufe 3, nur gründlicher: mehr Möglichkeiten (auch nur einen Teil auslegen), Faustregeln, die
  * sehen, wann das ganze Blatt auf den Tisch passt, und Verteilungen, die zum bisherigen Spiel passen: Was jemand abgeworfen hat,
  * hat er kaum noch, und was zu seinen Reihen passt, liegt schon. Die Zeit bekommen die Züge, die noch im Rennen sind.
+ * Das gilt für das klassische Canasta zu viert. Sonst spielt sie wie Stufe 3, hält sich aber an die vorgegebene Zeit.
  *
  * choose() wird für jeden Tipp neu gefragt. Der Zufall hängt nur an der Lage, so verfolgt sie ein Vorhaben bis zum Ende.
  *
@@ -24,7 +25,8 @@ export default (kit, tune) => {
    * margin: Verteilungen höchstens und mindestens, ab wann ein Zug ausscheidet, wie deutlich er besser sein muss.
    */
   const OLD = { two: 0.6, ice: 1, one: 0.35, seen: 0.55, base: 14, pile: 13, own: 24, full: 12, three: 26, pair: 11, pairVal: 0.4, val: 0.25, black: 9, blackBig: 1, joker: 85, deuce: 45, freeze: 4, big: 3, lone: 0.35, both: 0.6, wild: 0.3, first: 1, late: 2, whole: 0, noise: 5 };
-  const PRO = { ...OLD, whole: 1, wild: 0, joker: 120, deuce: 70, three: 20, pair: 8, shun: 0.7, wide: 8, most: 6000, least: 8, cut: 2.6, margin: 0.8, parts: 1, ...tune }; let Q = OLD; let until = 0;
+  const PRO = { ...OLD, whole: 1, wild: 0, joker: 120, deuce: 70, three: 20, pair: 8, shun: 0.7, wide: 8, most: 6000, least: 8, cut: 2.6, margin: 0.8, parts: 1, ...tune };
+  let Q = OLD; let until = Infinity;
   const RANKS = '3456789TJQKA2'; const VAL = [5, 5, 5, 5, 5, 10, 10, 10, 10, 10, 10, 20, 20, 50, 0]; const SUITS = 'CSHD';
   const code = (c) => (c[0] === 'X' ? 13 : c[1] === '3' && 'HD'.includes(c[0]) ? 14 : RANKS.indexOf(c[1]));
   const exact = (c) => { const r = code(c); return r > 0 && r < 12 ? r + 16 * SUITS.indexOf(c[0]) : r; };
@@ -253,7 +255,7 @@ export default (kit, tune) => {
    * In den großen Spielweisen schwanken die Ergebnisse stark. Dort muss der Vorsprung vor fav, der Wahl nach Faustregel, deutlich sein.
    */
   function compare(w, options, rng, rounds, limit, fav = 0) {
-    if (options.length < 2) return 0; if (Q === PRO) return duel(w, options, rng, limit, fav); const sum = options.map(() => 0); const square = options.map(() => 0); const got = options.map(() => 0); let n = 0; const stop = performance.now() + (w.slow ? 200 : 420);
+    if (options.length < 2) return 0; if (Q !== OLD) return duel(w, options, rng, limit, fav); const sum = options.map(() => 0); const square = options.map(() => 0); const got = options.map(() => 0); let n = 0; const stop = Math.min(until, performance.now() + (w.slow ? 200 : 420));
     for (let k = 0; k < rounds && (k < 12 || performance.now() < stop); k++) { const seed = Math.floor(rng() * 2 ** 31); options.forEach((f, i) => { const dice = kit.makeRng(seed); const g = deal(w, dice); f(g, dice); got[i] = play(g, dice, limit); sum[i] += got[i]; }); n += 1; if (w.slow) for (let i = 0; i < got.length; i++) square[i] += (got[i] - got[fav]) ** 2; }
     if (w.slow) { let best = fav; let lead = 25; for (let i = 0; i < sum.length; i++) if (i !== fav) { const m = (sum[i] - sum[fav]) / n; const v = m - Math.sqrt(Math.max(0, square[i] / n - m * m) / n); if (v > lead) { lead = v; best = i; } } return best; }
     let best = 0; for (let i = 1; i < sum.length; i++) if (sum[i] > sum[best]) best = i; return best;
@@ -345,7 +347,9 @@ export default (kit, tune) => {
     /** Das Vorhaben hinter dem letzten Zug, für die Begründung im Tipp (explain). */
     goal: () => last.goal,
     choose({ seat, level = 2, legal, sample, game, ms = 400 }) {
-      Q = level > 3 ? PRO : OLD; until = performance.now() + ms; const state = sample(); const can = new Set(legal.map((a) => a.id)); const key = JSON.stringify([seat, level, state.turns, state.phase, state.hands[seat], state.pile.length, state.melds, state.rules, ...(state.antwort ? [state.antwort] : [])]);
+      const state = sample(); until = level > 3 ? performance.now() + ms : Infinity;
+      // Gemessen besser ist Profi im klassischen Canasta zu viert. In den großen Spielweisen und bei anderen Spielerzahlen war er es nicht oder es ist offen: Dort spielt er wie Stufe 3
+      if (level > 3 && (state.hands.length !== 4 || game.rules(state).mehr || game.rules(state).art !== 'klassisch')) level = 3; Q = level > 3 ? PRO : OLD; const can = new Set(legal.map((a) => a.id)); const key = JSON.stringify([seat, level, state.turns, state.phase, state.hands[seat], state.pile.length, state.melds, state.rules, ...(state.antwort ? [state.antwort] : [])]);
       if (last.key !== key) last = { key, goal: decide(state, seat, level, game, legal) };
       const { act } = last.goal; let { cards } = last.goal; const { pick } = state; if (game.rules(state).mehr) cards = [...cards.filter(game.isWild), ...cards.filter((c) => !game.isWild(c))];   // Joker zuerst, dann bleiben Paare gewählt
       // Zwei gleiche Karten sind austauschbar: Es zählt, was gewählt ist, nicht welches Exemplar

@@ -22,9 +22,12 @@ services:
       KK_ORIGINS: ${KK_ORIGINS:-}
       KK_TRUST_PROXY: ${KK_TRUST_PROXY:-}
       KK_PACKS: ${KK_PACKS:-}
+      KK_CERT: ${KK_CERT:-}          # HTTPS auf demselben Port, siehe docs/SERVER.md Abschnitt 3
+      KK_KEY: ${KK_KEY:-}
       KK_TURNIERE: ${KK_TURNIERE:-}  # leer heißt /data/turniere.json, siehe docs/SERVER.md Abschnitt 6
     volumes:
       - daten:/data
+      - ${KK_CERT_ORDNER:-./tls}:${KK_CERT_ORDNER:-/tls}:ro   # Zertifikate vom Rechner, nur lesend
       - ./pakete:/pakete:ro          # eigene Pakete, aktiv mit KK_PACKS=/pakete
     logging:
       driver: json-file
