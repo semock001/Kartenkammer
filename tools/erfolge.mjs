@@ -10,7 +10,7 @@ import { loadPack } from './pruefen.mjs';
 
 /* Leistungen, die es nur in einer Spielart gibt, brauchen einen Tisch mit dieser Spielart. Alle anderen Spiele laufen mit den üblichen Regeln. */
 const TABLES = {
-  baccarat: [{}, { options: { art: 'chemin' }, players: 4 }], briscola: [{}, { players: 4 }, { players: 5 }], canasta: [{ players: 4 }, { players: 2, options: { ziel: 2000 } }], durak: [{}, { options: { schieben: 'karte' } }], freecell: [{}, { options: { zellen: 3 } }, { options: { art: 'eightoff' } }],
+  belote: [{}, { options: { art: 'coinche' } }], baccarat: [{}, { options: { art: 'chemin' }, players: 4 }], briscola: [{}, { players: 4 }, { players: 5 }], canasta: [{ players: 4 }, { players: 2, options: { ziel: 2000 } }], durak: [{}, { options: { schieben: 'karte' } }], freecell: [{}, { options: { zellen: 3 } }, { options: { zellen: 2 } }, { options: { art: 'eightoff' } }],
   'go-fish': [{}, { players: 4 }], jass: [{}, { options: { art: 'differenzler' } }], pyramide: [{}, { options: { runden: 1 } }, { options: { art: 'giza' } }], quartett: [{}, { options: { art: 'trumpf' } }], solitaer: [{}, { options: { ziehen: 3 } }, { options: { art: 'neun' } }], spider: [{}, { options: { farben: 2 } }, { options: { art: 'skorpion' } }],
   schlafmuetze: [{}, { options: { taeuschen: true } }], whist: [{}, { options: { art: 'knockout' }, players: 4 }], 'paare-finden': [{}, { players: 1 }, { players: 3 }], praesident: [{ rounds: 8 }], scopa: [{}, { players: 2 }], pisti: [{}, { players: 2 }], 'mau-mau': [{}, { players: 4 }],
 };
@@ -39,7 +39,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       const players = t.players || usualPlayers(m, t.options); const end = real() + seconds * 1000 / list.length; const hits = {}; let n = 0; let rounds = 0;
       for (; n < most && real() < end; n++) {
         const table = new Table({ game, manifest: m, players, options: t.options, rounds: t.rounds, seed: 1000 + n }); const got = Array.from({ length: players }, () => new Set());
-        const done = playMatch(table, brain, (s) => (players === 1 ? 3 : (s + n) % 3 + 1), makeRng(n + 1), (r) => { rounds++; r.feats?.forEach((f, s) => f.forEach((x) => got[s].add(x))); }); if (!done) console.log(`${id}: Partie ${n} endet nicht`);
+        const done = playMatch(table, brain, (s) => (players === 1 ? 3 : (s + n) % 3 + 1), makeRng(n + 1), (r) => { rounds++; r.feats?.forEach((f, s) => f.forEach((x) => got[s].add(x))); }, players === 1 ? 1500 : 60000); if (!done && players > 1) console.log(`${id}: Partie ${n} endet nicht`);   // Eine Patience, die mit so wenig Bedenkzeit nicht aufgeht, zählt als verloren
         for (const g of got) for (const x of g) hits[x] = (hits[x] || 0) + 1;
       }
       rows.push(`   ${players} Spieler ${JSON.stringify(t.options || {})}: ${n} Partien, ${rounds} Runden. ${(m.feats || []).map((f) => `${f.id} ${((hits[f.id] || 0) / n / players * 100).toFixed(1)}`).join('  ')}`);
