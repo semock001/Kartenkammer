@@ -377,7 +377,7 @@ export default (kit) => {
   /** who: ruf (nur der Rufer), gegen (nur seine Gegner), alle. need: drei (66 in den ersten drei Stichen), stiche (alle), nichts (keinen), blatt (nur zeigen). */
   const SPIELE = [
     { id: 'normal', value: 0, name: { de: 'Normales Spiel', en: 'Plain game' } },
-    { id: 'bettler', value: 5, who: 'alle', need: 'nichts', name: { de: 'Bettler', en: 'Bettler' }, info: { de: 'Kein Trumpf. Du darfst keinen einzigen Stich machen.', en: 'No trumps. You must not win a single trick.' } },
+    { id: 'bettler', value: 4, who: 'alle', need: 'nichts', name: { de: 'Bettler', en: 'Bettler' }, info: { de: 'Kein Trumpf. Du darfst keinen einzigen Stich machen.', en: 'No trumps. You must not win a single trick.' } },
     { id: 'schnapser', value: 6, who: 'ruf', need: 'drei', trump: true, name: { de: 'Schnapser', en: 'Schnapser' }, info: { de: 'Du machst die ersten drei Stiche allein und hast damit 66 Augen.', en: 'You win the first three tricks alone and reach 66 with them.' } },
     { id: 'land', value: 9, who: 'alle', need: 'stiche', name: { de: 'Land', en: 'Land' }, info: { de: 'Kein Trumpf. Du machst alle Stiche allein.', en: 'No trumps. You win every trick alone.' } },
     { id: 'kontraschnapser', value: 12, who: 'gegen', need: 'drei', trump: true, name: { de: 'Kontraschnapser', en: 'Kontraschnapser' }, info: { de: 'Ein Schnapser gegen den Rufer: die ersten drei Stiche allein und damit 66 Augen.', en: 'A Schnapser against the caller: the first three tricks alone and 66 with them.' } },
@@ -420,7 +420,7 @@ export default (kit) => {
       if (state.trick.length || !mayPair(state) || !state.hands[seat].includes(partner(card))) return 0;
       return suit(card) === state.trump ? 40 : 20;
     }
-    const laidEyes = (state) => state.weg.reduce((a, c) => a + eyes(c), 0);
+    const laidEyes = (state) => (state.opt.abgelegt === 'rufer' ? state.weg.reduce((a, c) => a + eyes(c), 0) : 0);   // üblich zählen sie für niemanden
     /** Augen, die für seat zählen: im normalen Spiel die der ganzen Partei, sonst nur die eigenen. Paare und abgelegte Karten zählen erst mit einem Stich. */
     function pointsOf(state, seat) {
       if (alone(state)) return state.tricks[seat] ? state.eyes[seat] + state.bonus[seat] : 0;
@@ -550,7 +550,7 @@ export default (kit) => {
     function tip(state, seat) {
       const { phase, opt } = state; const three = state.art === 'talon';
       if (phase === 'rufen') return opt.alle ? { de: 'Nimm die Farbe, in der du die meisten und höchsten Karten hast.', en: 'Take the suit in which you hold the most and the highest cards.' } : { de: 'Du siehst erst drei Karten. Zwei Karten einer Farbe oder ein Ass sind ein guter Trumpf. Sonst lass aufschlagen.', en: 'You see only three cards so far. Two cards of a suit or an ace make good trumps. Otherwise have the next card turned.' };
-      if (phase === 'ablegen') return { de: 'Leg weg, was allein keinen Stich macht. Die Augen der zwei Karten zählen später für dich.', en: 'Lay away what will not win a trick. The points of the two cards count for you later.' };
+      if (phase === 'ablegen') return { de: 'Leg weg, was allein keinen Stich macht, und keine vollen Karten, wenn es geht.', en: 'Lay away what will not win a trick, and no high-scoring cards if you can help it.' };
       if (phase === 'ansage') {
         if (doubles(state, seat) === 2 && state.spiel.id !== 'normal') return { de: 'Kontra verdoppelt den Wert. Sag es, wenn du die Ansage sicher stoppen kannst.', en: 'Kontra doubles the value. Say it when you are sure to stop the announcement.' };
         if (seat === state.caller) return { de: 'Schnapser: drei Stiche und 66 Augen. Land: alle Stiche ohne Trumpf. Ohne Ansage gewinnt, wer zuerst 66 Augen hat.', en: 'Schnapser: three tricks and 66 points. Land: every trick, no trumps. Without an announcement the first to 66 points wins.' };
@@ -596,7 +596,7 @@ export default (kit) => {
           trump: up ? suit(up) : null, spiel: { id: 'normal', seat: art === 'kreuz' ? null : first }, kontra: 1, passes: 0, spoken: false, said: [], talk: [], trick: [], log: [], last: null, end: null,
           self: options.zaehlen === 'selbst' && (art !== 'kreuz' || stopp),
           opt: {
-            alle, bettler: options.bettler ?? 5, flecken: options.flecken || 'voll', falsch: options.falsch || 'zwei', ganz: art === 'kreuz' && !stopp, klein: small, paare: art !== 'kreuz' || stopp,
+            alle, bettler: options.bettler ?? 4, abgelegt: options.abgelegt || 'keinem', flecken: options.flecken || 'voll', falsch: options.falsch || 'zwei', ganz: art === 'kreuz' && !stopp, klein: small, paare: art !== 'kreuz' || stopp,
             last: art === 'kreuz' && !stopp ? 10 : ende ? (ende === 'zehn' ? 10 : 0) : art === 'kreuz' ? 10 : 0, mehr: art === 'kreuz' && !stopp ? true : ende ? ende !== 'stich' : art === 'kreuz',
           },
           eyes: zero(), bonus: zero(), tricks: zero(), known: order.map((_, i) => (up && i === ctx.dealer ? [up] : [])), limit: order.map(free),
@@ -717,7 +717,7 @@ export default (kit) => {
         const mark = (c) => { const v = mine && phase === 'play' ? pairOf(state, seat, c) : 0; return show(c, { ...(v ? { mark: String(v) } : {}), ...(phase === 'ablegen' && state.wahl.includes(c) ? { up: true } : {}), ...(phase === 'ablegen' && state.fresh.includes(c) ? { set: 1, from: 'talon' } : {}) }); };
         const shown = (h, s) => (over ? sortHand(state, h).map((c) => show(c)) : (() => { const open = art !== 'kreuz' && (phase === 'geben' || (phase === 'ansage' && art === 'bauern')) && state.up && h.includes(state.up) ? [state.up] : []; return [...hide(h.length - open.length, `h${s}-`), ...open.map((c) => show(c))]; })());
         const zones = state.hands.map((h, s) => ({ id: `hand${s}`, kind: 'hand', owner: s, cards: s === seat ? sortHand(state, h).map(mark) : shown(h, s) }));
-        if (art === 'talon' && (state.talon.length || state.weg.length)) { const k = state.talon.length || state.weg.length; zones.push({ id: 'talon', kind: 'stack', count: k, label: state.talon.length ? { de: 'Talon', en: 'Talon' } : seat === state.caller && !state.self && normal ? { de: `Abgelegt: ${laidEyes(state)}`, en: `Laid away: ${laidEyes(state)}` } : { de: 'Abgelegt', en: 'Laid away' }, cards: hide(1, 'talon') }); }
+        if (art === 'talon' && (state.talon.length || state.weg.length)) { const k = state.talon.length || state.weg.length; zones.push({ id: 'talon', kind: 'stack', count: k, label: state.talon.length ? { de: 'Talon', en: 'Talon' } : seat === state.caller && !state.self && normal && state.opt.abgelegt === 'rufer' ? { de: `Abgelegt: ${laidEyes(state)}`, en: `Laid away: ${laidEyes(state)}` } : { de: 'Abgelegt', en: 'Laid away' }, cards: hide(1, 'talon') }); }
         zones.push({ id: 'trick', kind: 'trick', cards: state.trick.map((x) => show(x.card, { by: x.seat })) });
         const open = !state.self || over; const holder = (s) => !normal && state.spiel.seat === s; const tags = (s) => [
           ...(s === state.caller && state.trump && !holder(s) ? [{ text: { de: 'Rufer', en: 'Caller' }, icon: state.trump, tone: 'blue' }] : []),
@@ -758,7 +758,7 @@ export default (kit) => {
         const lines = []; const num = (v) => ({ de: `${v} ${v === 1 ? 'Punkt' : 'Punkte'}`, en: `${v} game ${v === 1 ? 'point' : 'points'}` });
         if (plain) {
           for (const k of [0, 1]) lines.push({ label: { de: names(membersOf(state, k)), en: names(membersOf(state, k), 'en') }, value: { de: `${sidePoints(state, k)} Augen`, en: `${sidePoints(state, k)} card points` } });
-          if (state.art === 'talon' && state.weg.length) lines.push({ label: { de: 'Darin: die abgelegten Karten', en: 'Including the cards laid away' }, value: { de: `${total(state, state.tricks, 0) ? laidEyes(state) : 0} Augen`, en: `${total(state, state.tricks, 0) ? laidEyes(state) : 0} card points` } });
+          if (state.art === 'talon' && state.weg.length && state.opt.abgelegt === 'rufer') lines.push({ label: { de: 'Darin: die abgelegten Karten', en: 'Including the cards laid away' }, value: { de: `${total(state, state.tricks, 0) ? laidEyes(state) : 0} Augen`, en: `${total(state, state.tricks, 0) ? laidEyes(state) : 0} card points` } });
           if (side !== null) lines.push({ label: why === 'foul' ? { de: 'Falsche Karte gespielt', en: 'Played a wrong card' } : why === 'falsch' ? { de: 'Falsch gemeldet', en: 'Wrong call' } : why === 'letzter' ? { de: 'Einfacher Sieg', en: 'Plain win' } : base === 3 ? { de: 'Die anderen haben keinen Stich', en: 'The others have no trick' } : base === 2 ? (state.opt.ganz ? { de: '100 Augen oder mehr', en: '100 points or more' } : { de: 'Die anderen haben unter 33', en: 'The others have fewer than 33' }) : { de: 'Einfacher Sieg', en: 'Plain win' }, value: num(base) });
         } else {
           const got = x.need === 'drei' ? { de: `${pointsOf(state, state.spiel.seat)} Augen in ${state.tricks[state.spiel.seat]} Stichen`, en: `${pointsOf(state, state.spiel.seat)} points in ${state.tricks[state.spiel.seat]} tricks` } : { de: `${state.tricks[state.spiel.seat]} ${state.tricks[state.spiel.seat] === 1 ? 'Stich' : 'Stiche'}`, en: `${state.tricks[state.spiel.seat]} ${state.tricks[state.spiel.seat] === 1 ? 'trick' : 'tricks'}` };

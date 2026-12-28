@@ -2,7 +2,7 @@
 
 # Hausregeln
 
-Alle Hausregeln, die wir für unsere 50 Spiele kennen und die sich als Einstellung einbauen lassen. 882 von 945 gibt es schon, sie sind mit ✔ markiert. Die übrigen 63 sind Vorschläge.
+Alle Hausregeln, die wir für unsere 50 Spiele kennen und die sich als Einstellung einbauen lassen. 883 von 946 gibt es schon, sie sind mit ✔ markiert. Die übrigen 63 sind Vorschläge.
 
 Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die Nummern bleiben gleich, neue Regeln kommen immer unten dazu.
 
@@ -33,7 +33,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Bridge](#bridge) | 22 | 0 | 0 |
 | [Jass (Schieber)](#jass) | 34 | 0 | 0 |
 | [Quartett](#quartett) | 12 | 9 | 4 |
-| [Schnapsen](#schnapsen) | 20 | 0 | 0 |
+| [Schnapsen](#schnapsen) | 21 | 0 | 0 |
 | [Lügen](#luegen) | 16 | 0 | 0 |
 | [Sechsundsechzig](#sechsundsechzig) | 16 | 0 | 0 |
 | [Watten](#watten) | 19 | 0 | 0 |
@@ -532,9 +532,10 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 15 | Bauernschnapsen bis | 12 oder 24 Punkte, auch beim Talonschnapsen. | öfter | ✔ einstellbar, Vorgabe: 24 Punkte |
 | 16 | Rufen mit allen Karten | Der Rufer sieht vor der Trumpfwahl schon sein ganzes Blatt statt nur drei Karten. | selten | ✔ einstellbar, Vorgabe: drei Karten |
 | 17 | Trumpf aufschlagen | Gefällt ihm keine Farbe, bestimmt die nächste Karte Trumpf. | häufig | ✔ gilt immer, wenn der Rufer nur drei Karten sieht |
-| 18 | Bettler | Zählt 4 oder 5 Punkte, oder es gibt ihn nicht. | öfter | ✔ einstellbar, Vorgabe: zählt 5 |
-| 19 | Kontra und Re | Die Gegner verdoppeln das Spiel, die Ansager verdoppeln zurück. Auch „Flecken“ genannt. | häufig | ✔ einstellbar, Vorgabe: Kontra und Re |
-| 20 | Farbenringerl und Herrenschnapser | Wer alle fünf Karten einer Farbe hat, zeigt sie und gewinnt sofort 18 Punkte, mit allen Trümpfen 24. | öfter | ✔ gilt immer beim Bauernschnapsen und Talonschnapsen |
+| 18 | Bettler | Zählt 4, 5 oder 6 Punkte, oder es gibt ihn nicht. | öfter | ✔ einstellbar, Vorgabe: zählt 4 |
+| 19 | Abgelegte Karten zählen für den Rufer | Beim Talonschnapsen zählen die zwei weggelegten Karten für den, der gerufen hat. | selten | ✔ einstellbar, Vorgabe: für niemanden |
+| 20 | Kontra und Re | Die Gegner verdoppeln das Spiel, die Ansager verdoppeln zurück. Auch „Flecken“ genannt. | häufig | ✔ einstellbar, Vorgabe: Kontra und Re |
+| 21 | Farbenringerl und Herrenschnapser | Wer alle fünf Karten einer Farbe hat, zeigt sie und gewinnt sofort 18 Punkte, mit allen Trümpfen 24. | öfter | ✔ gilt immer beim Bauernschnapsen und Talonschnapsen |
 
 <a id="luegen"></a>
 ## Lügen

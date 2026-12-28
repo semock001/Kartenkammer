@@ -57,7 +57,7 @@ Zwei spielen gegen zwei, Partner sitzen sich gegenüber. Jeder bekommt fünf Kar
 
 Jede Ansage musst du **allein** schaffen. Gelingt sie, bekommt deine Seite die Punkte, sonst die andere.
 
-- **Bettler, 5 Punkte:** kein Trumpf, und du machst keinen einzigen Stich
+- **Bettler, 4 Punkte:** kein Trumpf, und du machst keinen einzigen Stich
 - **Schnapser, 6:** Der Rufer macht die ersten drei Stiche und hat damit 66 Augen
 - **Land, 9:** kein Trumpf, und du machst alle Stiche
 - **Kontraschnapser, 12:** ein Schnapser gegen den Rufer
@@ -70,7 +70,7 @@ Sagt ein Gegner **Kontra**, zählt das Spiel doppelt, nach einem **Re** vierfach
 
 ## Zu dritt
 
-Beim **Talonschnapsen** spielt der Rufer allein gegen zwei. Jeder hat sechs Karten. Der Rufer nimmt nach dem Rufen die zwei Karten aus dem Talon auf und legt zwei beliebige weg. Ihre Augen zählen im normalen Spiel für ihn, sobald er einen Stich hat. Ansagen, Kontra und das Ziel von 24 Punkten sind wie beim Bauernschnapsen. Verliert der Alleinspieler, bekommen beide Gegner die Punkte.
+Beim **Talonschnapsen** spielt der Rufer allein gegen zwei. Jeder hat sechs Karten. Der Rufer nimmt nach dem Rufen die zwei Karten aus dem Talon auf und legt zwei beliebige weg. Ihre Augen zählen für niemanden. Ansagen, Kontra und das Ziel von 24 Punkten sind wie beim Bauernschnapsen. Verliert der Alleinspieler, bekommen beide Gegner die Punkte.
 
 Wählt ihr die Spielart „Schnapsen“, setzt der Geber aus, und die beiden anderen spielen wie zu zweit. Er bekommt dieselben Punkte wie der Sieger, den letzten Punkt zum Gewinn der Partie muss man aber selbst holen.
 

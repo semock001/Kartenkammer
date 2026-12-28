@@ -286,7 +286,7 @@ export default (kit) => {
       const list = []; let most = 0; const tries = state.phase === 'rufen' || state.phase === 'ablegen' ? count : count * 2;
       for (let k = 0; k < tries; k++) { const x = k ? sample() : state; const hands = x.hands.map(maskOf); let away = maskOf(x.weg);
         if (away && seat !== x.caller) { const all = hands[x.caller] | away; const [rest] = shed(all, SUITS.indexOf(x.trump)); const lim = x.limit[x.caller]; let ok = true; for (let y = rest; y; y &= y - 1) if ((low(y) & 7) > lim[SUITS[low(y) >> 3]]) ok = false; if (ok) { hands[x.caller] = rest; away = all & ~rest; } }   // der Rufer legt nicht irgendetwas weg, sondern das Schwächste
-        const w = likely(state, hands, seat); most = Math.max(most, w); list.push({ hands, w, away: worth(away) }); if (k > 6 && (k & 7) === 7 && now() > until) break; }
+        const w = likely(state, hands, seat); most = Math.max(most, w); list.push({ hands, w, away: state.opt.abgelegt === 'rufer' ? worth(away) : 0 }); if (k > 6 && (k & 7) === 7 && now() > until) break; }
       const out = list.filter((x) => x.w >= most * rng()); return out.slice(0, count);
     }
     const worth = (x) => { let v = 0; for (; x; x &= x - 1) v += WORTH[low(x)]; return v; };

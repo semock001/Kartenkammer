@@ -558,7 +558,7 @@
     {
       "id": "bettler",
       "type": "choice",
-      "default": 5,
+      "default": 4,
       "group": {
         "de": "Trumpf und Ansagen",
         "en": "Trumps and announcements"
@@ -597,6 +597,51 @@
           "label": {
             "de": "zählt 5",
             "en": "counts 5"
+          }
+        },
+        {
+          "value": 6,
+          "label": {
+            "de": "zählt 6",
+            "en": "counts 6"
+          }
+        }
+      ]
+    },
+    {
+      "id": "abgelegt",
+      "type": "choice",
+      "default": "keinem",
+      "group": {
+        "de": "Trumpf und Ansagen",
+        "en": "Trumps and announcements"
+      },
+      "needs": {
+        "art": [
+          "talon"
+        ]
+      },
+      "label": {
+        "de": "Die abgelegten Karten zählen",
+        "en": "The cards laid away count"
+      },
+      "help": {
+        "de": "Meist bleiben die zwei Karten bis zum Schluss liegen und zählen für niemanden.",
+        "en": "Usually the two cards stay out until the end and count for nobody."
+      },
+      "choices": [
+        {
+          "value": "keinem",
+          "label": {
+            "de": "für niemanden",
+            "en": "for nobody"
+          }
+        },
+        {
+          "value": "rufer",
+          "label": {
+            "de": "für den Rufer",
+            "en": "for the caller"
           }
         }
       ]

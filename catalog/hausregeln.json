@@ -388,7 +388,8 @@
       {"name": "Bauernschnapsen bis", "spread": 2, "option": "zielbauern", "text": "12 oder 24 Punkte, auch beim Talonschnapsen."},
       {"name": "Rufen mit allen Karten", "spread": 1, "option": "rufen", "text": "Der Rufer sieht vor der Trumpfwahl schon sein ganzes Blatt statt nur drei Karten."},
       {"name": "Trumpf aufschlagen", "spread": 3, "builtin": "gilt immer, wenn der Rufer nur drei Karten sieht", "text": "Gefällt ihm keine Farbe, bestimmt die nächste Karte Trumpf."},
-      {"name": "Bettler", "spread": 2, "option": "bettler", "text": "Zählt 4 oder 5 Punkte, oder es gibt ihn nicht."},
+      {"name": "Bettler", "spread": 2, "option": "bettler", "text": "Zählt 4, 5 oder 6 Punkte, oder es gibt ihn nicht."},
+      {"name": "Abgelegte Karten zählen für den Rufer", "spread": 1, "option": "abgelegt", "text": "Beim Talonschnapsen zählen die zwei weggelegten Karten für den, der gerufen hat."},
       {"name": "Kontra und Re", "spread": 3, "option": "flecken", "text": "Die Gegner verdoppeln das Spiel, die Ansager verdoppeln zurück. Auch „Flecken“ genannt."},
       {"name": "Farbenringerl und Herrenschnapser", "spread": 2, "builtin": "gilt immer beim Bauernschnapsen und Talonschnapsen", "text": "Wer alle fünf Karten einer Farbe hat, zeigt sie und gewinnt sofort 18 Punkte, mit allen Trümpfen 24."}
     ],

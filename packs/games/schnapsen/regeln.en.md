@@ -57,7 +57,7 @@ Two play against two, with partners sitting opposite each other. Everyone gets f
 
 You have to make every announcement **alone**. If you succeed, your side gets the points, otherwise the other side does.
 
-- **Bettler, 5 points:** no trumps, and you do not win a single trick
+- **Bettler, 4 points:** no trumps, and you do not win a single trick
 - **Schnapser, 6:** the caller wins the first three tricks and reaches 66 with them
 - **Land, 9:** no trumps, and you win every trick
 - **Kontraschnapser, 12:** a Schnapser against the caller
@@ -70,7 +70,7 @@ If an opponent says **Kontra** the game counts twice, and four times after a **r
 
 ## For three
 
-In **Talonschnapsen** the caller plays alone against two. Everyone has six cards. After calling, the caller picks up the two cards of the talon and lays any two away. In the plain game their points count for the caller once they have a trick. Announcements, Kontra and the target of 24 are the same as in Bauernschnapsen. If the lone player loses, both opponents get the points.
+In **Talonschnapsen** the caller plays alone against two. Everyone has six cards. After calling, the caller picks up the two cards of the talon and lays any two away. Their points count for nobody. Announcements, Kontra and the target of 24 are the same as in Bauernschnapsen. If the lone player loses, both opponents get the points.
 
 If you choose the version “Schnapsen”, the dealer sits out and the other two play as usual. The dealer scores the same as the winner, but the last point of the match has to be won in play.
 
