@@ -18,14 +18,16 @@
  * alle zum selben Plan gehören, kommt der Zufall aus dem eigenen Blatt und dem Spielstand.
  */
 export default (kit, tune) => {
-  const W = {
+  let W = {
     deals: 80,                       // so viele ausgedachte Verteilungen
     wide: 9,                         // so viele Fragen werden darin durchgespielt
     trust: 0.1,                      // ein wenig zählt auch die Trefferaussicht selbst, das glättet den Zufall
     step: [0, 0.1, 0.24, 0.45, 1],   // was eins, zwei, drei, vier Karten einer Gruppe wert sind
     fresh: 4, whim: 0.45,            // so viele Fragen lang erinnert sich Stufe 2, so sehr fragt sie nach Laune
+    most: 5000, least: 24, broad: 16, cut: 2.6, thrift: 0.3,      // Profi: Verteilungen höchstens und mindestens, Fragen zur Auswahl, ab wann eine ausscheidet und wie viel ein sicherer Treffer zusätzlich zählt
     ...tune,
   };
+  const BASIS = W; const PROBE = (o, level) => { const p = o?.probe; W = p ? { ...BASIS, ...(level > 4 ? p.b : p.a) } : BASIS; };
   const bit = (i) => 1 << i;
   const bits = (m) => { let n = 0; for (let x = m; x; x &= x - 1) n++; return n; };
 
@@ -113,6 +115,25 @@ export default (kit, tune) => {
     return best;
   }
 
+  /**
+   * Profi: alle Fragen, die etwas bringen können, in denselben Verteilungen zu Ende spielen, so lange die Zeit reicht. Wer deutlich zurückliegt, scheidet
+   * aus. So zählt mit, was eine Frage den anderen verrät und wer nach einem Nein dran ist.
+   */
+  function plan4(state, seat, t, dice, game, ms) {
+    const until = performance.now() + ms; const deals = Array.from({ length: W.deals }, () => deal(state, t, seat, dice, game)); let arms = [];
+    for (const g of t.mine) {
+      const cards = game.cardsOf(g).filter((c) => !t.hand.includes(c)).map(t.index);
+      for (const i of t.exact ? cards : cards.slice(0, 1)) for (const p of t.people) { let hit = 0; for (const w of deals) if (t.exact ? w[i] === p : cards.some((x) => w[x] === p)) hit++; const q = hit / deals.length; if (q) arms.push({ g, i, p, q, value: q * (1 + W.step[t.own[g] + 1]), got: [] }); }
+    }
+    if (!arms.length) return plan12(state, seat, t, dice, game, 2); arms.sort((a, b) => b.value - a.value || a.i - b.i || a.p - b.p); arms = arms.slice(0, W.broad); let n = 0; const bonus = (o) => o.value * W.trust * W.thrift;
+    const gap = (a, b) => { let m = 0; let q = 0; for (let k = 0; k < n; k++) { const d = a.got[k] - b.got[k]; m += d; q += d * d; } m /= n; return { m: m + bonus(a) - bonus(b), se: Math.sqrt(Math.max(1e-9, q / n - m * m) / n) }; }; const best = () => arms.reduce((a, b) => (gap(b, a).m > 0 ? b : a));
+    while (n < W.most && arms.length > 1 && (n < W.least || performance.now() < until)) {
+      const w = n < deals.length ? deals[n] : deal(state, t, seat, dice, game); const seed = Math.floor(dice() * 1e9); for (const o of arms) o.got.push(playOut(state, w, seat, o, kit.makeRng(seed))); n += 1;
+      if (n >= 40 && n % 20 === 0) { const top = best(); arms = arms.filter((o) => { if (o === top) return true; const g = gap(top, o); return g.m < W.cut * g.se; }); }
+    }
+    const o = arms.length > 1 ? best() : arms[0]; return { g: o.g, to: o.p, card: t.exact ? state.cards[o.i] : null };
+  }
+
   /** Stufe 1 und 2: ein Gedächtnis mit Lücken, ohne um die Ecke zu denken. fresh sagt, wie viele Fragen eine Erinnerung hält. */
   function plan12(state, seat, t, dice, game, level) {
     const fresh = level === 1 ? 2 : W.fresh; const knows = (i) => state.fragen - state.wann[i] < fresh && (level === 2 || dice() < 0.5);
@@ -144,15 +165,16 @@ export default (kit, tune) => {
   }
 
   let last = { key: '', plan: null };      // der Plan für die drei Schritte einer Frage, nur um nicht dreimal dasselbe zu rechnen
-  function ask({ legal, seat, level, state, game }) {
-    const has = (id) => legal.some((a) => a.id === id); const t = table(state, seat, game); const key = [t.hand.join(''), seat, level, state.fragen, state.laid.flat().length, state.wer.join(), state.danke ? 1 : 0].join('|');
+  function ask({ legal, seat, level: strength, state, game, ms }) {
+    const level = Math.min(3, strength);
+    const has = (id) => legal.some((a) => a.id === id); const t = table(state, seat, game); const key = [t.hand.join(''), seat, strength, state.fragen, state.laid.flat().length, state.wer.join(), state.danke ? 1 : 0].join('|');
     const dice = kit.makeRng(key); const mood = dice();
     if (state.phase === 'geben') return give(legal, state, level, dice);
     if (state.phase === 'ziehen') return reach(legal, seat, state, t, level, dice, game);
     if (has('danke') && mood > [0.2, 0.04, 0][level - 1]) return 'danke';                    // Stufe 1 vergisst gern einmal das Danke, seltener das Bitte
     const done = legal.find((a) => a.id.startsWith('quartett:')); if (done && (level > 1 || mood < 0.75 || !t.mine.length)) return done.id;      // Stufe 1 vergisst das Ansagen manchmal
     if (!t.mine.length) return legal.find((a) => a.id !== 'bitte').id;      // „Bitte“ allein führt nirgendwohin
-    if (last.key !== key) last = { key, plan: level === 3 ? plan3(state, seat, t, dice, game) : plan12(state, seat, t, dice, game, level) }; const { plan } = last;
+    if (last.key !== key) last = { key, plan: strength > 3 ? plan4(state, seat, t, dice, game, ms) : level === 3 ? plan3(state, seat, t, dice, game) : plan12(state, seat, t, dice, game, level) }; const { plan } = last;
     // Schritt für Schritt: Gruppe, Karte, Person
     if (state.wahl !== plan.g) { const own = t.hand.find((c) => game.groupOf(c) === plan.g); if (own) return `wahl:${own}`; if (has(`gruppe:${plan.g}`)) return `gruppe:${plan.g}`; const now = t.hand.find((c) => game.groupOf(c) === state.wahl); return now ? `wahl:${now}` : `gruppe:${state.wahl}`; }      // erst die jetzige Gruppe abwählen
     if (has('bitte') && !state.bitte && dice() > [0.12, 0.02, 0][level - 1]) return 'bitte';
@@ -207,9 +229,10 @@ export default (kit, tune) => {
   }
 
   return {
-    choose({ legal, seat, level, game, sample, rng }) {
-      const state = sample(); const job = { legal, seat, level, state, game, rng };
-      return state.phase === 'wahl' ? name(job) : state.phase === 'legen' ? answer(job) : ask(job);
+    top: 4,
+    choose({ legal, seat, level, game, sample, rng, ms = 400, options }) {
+      PROBE(options, level); const state = sample(); const job = { legal, seat, level: Math.min(3, level), state, game, rng };
+      return state.phase === 'wahl' ? name(job) : state.phase === 'legen' ? answer(job) : ask({ ...job, level, ms });
     },
   };
 };
