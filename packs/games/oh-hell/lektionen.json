@@ -1,0 +1,88 @@
+{
+  "lessons": [
+    {
+      "id": "grundlagen",
+      "name": {"de": "Genau so viele", "en": "Exactly that many"},
+      "summary": {"de": "Stiche zählen, ansagen und danach keinen zu viel nehmen.", "en": "Counting tricks, bidding, and then not taking one too many."},
+      "minutes": 3,
+      "players": 4,
+      "dealer": 3,
+      "options": {"verlauf": "runter", "meist": 5},
+      "hands": [["HA", "SK", "S3", "D7", "C2"], ["CA", "SA", "DQ", "C3", "S4"], ["C5", "S6", "DK", "CT", "S7"], ["C8", "ST", "D5", "C9", "S9"]],
+      "rest": ["H4"],
+      "steps": [
+        {"say": {"de": "Bei Oh Hell sagst du vorher, wie viele Stiche du machst. Punkte gibt es nur, wenn es am Ende genau so viele sind.", "en": "In Oh Hell you say beforehand how many tricks you will take. You only score if you end up with exactly that number."}},
+        {"say": {"de": "Ein Stich: Jeder legt eine Karte, die höchste gewinnt. Die aufgedeckte Karte bestimmt den Trumpf. Heute ist es Herz und schlägt jede andere Farbe.", "en": "A trick: everyone plays one card and the highest wins. The card turned up sets the trumps. Today it is hearts, and they beat every other suit."}, "mark": ["H4"], "hold": true},
+        {"ask": {"de": "Fünf Karten, fünf Stiche. Wie viele davon holt dein Blatt?", "en": "Five cards, five tricks. How many of them will your hand take?"}, "answers": [{"text": {"de": "Keinen", "en": "None"}, "say": {"de": "Das Herz-Ass ist der höchste Trumpf. Es gewinnt immer.", "en": "The ace of hearts is the highest trump. It always wins."}}, {"text": {"de": "Einen", "en": "One"}, "right": true, "say": {"de": "Ja: das Herz-Ass. Den Pik-König wirst du hoffentlich unter dem Ass los.", "en": "Yes: the ace of hearts. With luck you can lose the king of spades under the ace."}}, {"text": {"de": "Drei", "en": "Three"}, "say": {"de": "Sieben, Drei und Zwei holen fast nie einen Stich.", "en": "A seven, a three and a two hardly ever win a trick."}}], "mark": ["hand0"], "hold": true},
+        {"do": "bid:1", "say": {"de": "Sag einen Stich an.", "en": "Bid one trick."}, "no": {"any": {"de": "Du hast genau eine Karte, die sicher gewinnt.", "en": "You have exactly one card that is sure to win."}}},
+        {"then": ["bid:2", "bid:1", "bid:0"], "say": {"de": "{s3} gibt und sagt zuletzt an. Eins war verboten, weil die Summe sonst genau fünf wäre. So liegt immer jemand daneben.", "en": "{s3} is the dealer and bids last. One was not allowed, because the total would then be exactly five. That way somebody is always wrong."}},
+        {"do": "play:C2.0", "say": {"de": "Du beginnst. Den einen Stich hast du mit dem Herz-Ass sicher. Spiel jetzt klein aus, damit ein anderer gewinnt.", "en": "You start. The ace of hearts is sure to win your one trick. Lead low now, so that somebody else wins."}, "no": {"play:HA.0": {"de": "Das wäre dein Stich, aber dann musst du sofort wieder ausspielen. Heb das Ass noch auf.", "en": "That would be your trick, but then you have to lead again at once. Keep the ace for now."}, "any": {"de": "Die Zwei ist sicherer. Sie gewinnt ganz bestimmt nicht.", "en": "The two is safer. It certainly will not win."}}},
+        {"then": ["play:CA.0", "play:C5.0", "play:C8.0"]},
+        {"then": ["play:SA.0", "play:S6.0", "play:ST.0"], "say": {"de": "{s1} spielt das Pik-Ass aus.", "en": "{s1} leads the ace of spades."}},
+        {"do": "play:SK.0", "say": {"de": "Du musst bedienen, also Pik legen. Welche Karte könnte dir später einen Stich zu viel bringen?", "en": "You must follow suit, so play a spade. Which card could bring you one trick too many later on?"}, "no": {"any": {"de": "Die Drei gewinnt nie. Der König schon, also werde ihn jetzt unter dem Ass los.", "en": "The three never wins. The king might, so get rid of it now under the ace."}}},
+        {"say": {"de": "Gut gemacht. {s1} hat schon zwei Stiche und darf jetzt keinen mehr bekommen. Oben an jedem Namen siehst du, wer noch wie viele braucht.", "en": "Well done. {s1} already has two tricks and must not take any more. Next to each name you can see who still needs how many."}, "mark": ["sitz1"]},
+        {"then": ["play:DQ.0", "play:DK.0", "play:D5.0"]},
+        {"do": "play:D7.0", "say": {"de": "Du hast nur ein Karo und musst es legen.", "en": "You have just one diamond and must play it."}},
+        {"then": ["play:CT.0", "play:C9.0"], "say": {"de": "{s2} spielt Kreuz aus. Das hast du nicht mehr.", "en": "{s2} leads a club. You have none left."}},
+        {"do": "play:HA.0", "say": {"de": "Ohne Kreuz darfst du alles legen, auch Trumpf. Hol dir jetzt deinen Stich.", "en": "Without clubs you may play anything, even a trump. Take your trick now."}, "no": {"any": {"de": "Danach bliebe dir nur noch das Ass. Es gewinnt auch, aber so entscheidest du selbst.", "en": "That would leave you with just the ace. It wins too, but this way the choice is yours."}}},
+        {"then": ["play:C3.0"]},
+        {"do": "play:S3.0", "say": {"de": "Geschafft. Mit der Drei kann nichts mehr schiefgehen.", "en": "Done. Nothing can go wrong with the three."}},
+        {"then": ["play:S4.0", "play:S7.0", "play:S9.0"]},
+        {"end": {"de": "Genau getroffen bringt zehn Punkte und einen für jeden Stich. {s3} hat zum Schluss noch einen Stich bekommen und geht leer aus.", "en": "An exact bid earns ten points plus one per trick. {s3} was left with a trick at the very end and gets nothing."}}
+      ]
+    },
+    {
+      "id": "trumpfen",
+      "name": {"de": "Den letzten Stich holen", "en": "Getting the last one"},
+      "summary": {"de": "Wenn mehr angesagt ist, als es Stiche gibt, musst du kämpfen.", "en": "When more is bid than there are tricks, you have to fight."},
+      "minutes": 3,
+      "players": 4,
+      "dealer": 1,
+      "options": {"verlauf": "runter", "meist": 5},
+      "hands": [["SQ", "S5", "HA", "D8", "CJ"], ["H3", "CQ", "D2", "DJ", "H4"], ["HK", "C4", "D5", "C6", "ST"], ["H7", "CA", "DK", "D9", "H9"]],
+      "rest": ["S9"],
+      "steps": [
+        {"then": ["bid:1", "bid:2"], "say": {"de": "Pik ist Trumpf. {s2} hat einen Stich angesagt, {s3} zwei.", "en": "Spades are trumps. {s2} has bid one trick, {s3} two."}},
+        {"ask": {"de": "Und du? Schau dir Trumpf und Asse an.", "en": "And you? Look at your trumps and aces."}, "answers": [{"text": {"de": "Einen", "en": "One"}, "say": {"de": "Du hast das Herz-Ass und dazu die Pik-Dame. Beide sollten gewinnen.", "en": "You have the ace of hearts and the queen of spades as well. Both should win."}}, {"text": {"de": "Zwei", "en": "Two"}, "right": true, "say": {"de": "Ja, das Herz-Ass und die Pik-Dame. Nur König und Ass sind höhere Trümpfe.", "en": "Yes, the ace of hearts and the queen of spades. Only the king and ace are higher trumps."}}, {"text": {"de": "Vier", "en": "Four"}, "say": {"de": "Karo-Acht und Kreuz-Bube sind zu schwach dafür.", "en": "The eight of diamonds and jack of clubs are too weak for that."}}], "mark": ["hand0"], "hold": true},
+        {"do": "bid:2", "say": {"de": "Sag zwei an.", "en": "Bid two."}, "no": {"any": {"de": "Zwei Karten sind stark, also zwei Stiche.", "en": "Two cards are strong, so two tricks."}}},
+        {"then": ["bid:1"], "say": {"de": "Jetzt sind sechs Stiche angesagt, es gibt aber nur fünf. Alle wollen gewinnen, du musst dich also beeilen.", "en": "Six tricks are bid now, but there are only five. Everyone wants to win, so you have to be quick."}},
+        {"then": ["play:HK.0", "play:H7.0"]},
+        {"do": "play:HA.0", "say": {"de": "Schlag den König mit deinem Ass. Später könnte jemand kein Herz mehr haben und es mit Trumpf stechen.", "en": "Beat the king with your ace. Later on somebody may be out of hearts and trump it."}},
+        {"then": ["play:H3.0"]},
+        {"do": "play:CJ.0", "say": {"de": "Du spielst aus. Die Trümpfe hebst du auf. Werde Kreuz los, dann kannst du Kreuz später stechen.", "en": "Your lead. Keep your trumps. Get rid of your club, then you can trump clubs later."}, "no": {"play:SQ.0": {"de": "Pik-König und Pik-Ass können noch im Spiel sein. Warte auf eine bessere Gelegenheit.", "en": "The king and ace of spades may still be around. Wait for a better chance."}, "any": {"de": "Kreuz ist besser: Der Bube wird wahrscheinlich geschlagen, und du hast danach keins mehr.", "en": "The club is better: the jack will probably be beaten, and then you have none left."}}},
+        {"then": ["play:CQ.0", "play:C4.0", "play:CA.0"]},
+        {"then": ["play:DK.0"]},
+        {"do": "play:D8.0", "say": {"de": "Karo bedienen. Gegen den König hilft die Acht nicht.", "en": "Follow with your diamond. The eight is no use against the king."}},
+        {"then": ["play:D2.0", "play:D5.0"]},
+        {"then": ["play:D9.0"], "say": {"de": "{s3} spielt noch einmal Karo. Du hast keins mehr, und dir fehlt noch ein Stich.", "en": "{s3} leads another diamond. You have none left, and you still need a trick."}},
+        {"do": "play:SQ.0", "say": {"de": "Stich mit Trumpf! Aber {s1} und {s2} kommen noch dran. Welcher Trumpf hält am ehesten?", "en": "Trump it! But {s1} and {s2} are still to play. Which trump is likelier to hold?"}, "no": {"any": {"de": "Eine kleine Fünf übertrumpft fast jeder. Nimm die Dame.", "en": "Almost anybody can overtrump a little five. Use the queen."}}},
+        {"then": ["play:DJ.0", "play:C6.0"]},
+        {"say": {"de": "Zwei von zwei! Jetzt darfst du keinen Stich mehr bekommen, und übrig ist ausgerechnet ein Trumpf.", "en": "Two out of two! Now you must not take another trick, and of all cards you are left with a trump."}, "mark": ["S5"]},
+        {"do": "play:S5.0", "say": {"de": "Drück die Daumen.", "en": "Cross your fingers."}},
+        {"then": ["play:H4.0", "play:ST.0", "play:H9.0"]},
+        {"say": {"de": "Glück gehabt: {s2} hatte noch die Zehn. Sie hätte deine Fünf auch vorhin beim Stechen geschlagen.", "en": "Lucky: {s2} still had the ten. It would have beaten your five earlier on as well."}},
+        {"end": {"de": "Schau immer auf die Summe der Ansagen. Ist sie zu hoch, kämpfen alle um Stiche. Ist sie zu niedrig, will sie keiner haben.", "en": "Always watch the total of the bids. If it is too high, everybody fights for tricks. If it is too low, nobody wants them."}}
+      ]
+    },
+    {
+      "id": "stirn",
+      "name": {"de": "Karte an der Stirn", "en": "Card on the forehead"},
+      "summary": {"de": "Eine Hausregel für Runden mit einer einzigen Karte.", "en": "A house rule for rounds with a single card."},
+      "minutes": 2,
+      "players": 4,
+      "dealer": 3,
+      "options": {"verlauf": "hoch", "einzeln": "stirn"},
+      "hands": [["D9"], ["SK"], ["D4"], ["C7"]],
+      "rest": ["HT"],
+      "steps": [
+        {"say": {"de": "Diese Runde hat nur eine Karte. Mit der Hausregel hält sie sich jeder an die Stirn: Du siehst alle Karten, nur deine eigene nicht.", "en": "This round has only one card. With this house rule everyone holds it to their forehead: you see all the cards except your own."}, "mark": ["hand1", "hand2", "hand3"], "hold": true},
+        {"say": {"de": "Trumpf ist Herz. Du sagst zuerst an und spielst auch aus. Deine Farbe müssen die anderen also bedienen, wenn sie können.", "en": "Hearts are trumps. You bid first and you also lead. So the others have to follow your suit if they can."}, "mark": ["HT"], "hold": true},
+        {"ask": {"de": "Pik-König, Karo-Vier und Kreuz-Sieben. Hat jemand einen Trumpf?", "en": "The king of spades, four of diamonds and seven of clubs. Does anybody have a trump?"}, "answers": [{"text": {"de": "Ja", "en": "Yes"}, "say": {"de": "Trumpf ist Herz, und davon ist keiner zu sehen.", "en": "Hearts are trumps, and there are none to be seen."}}, {"text": {"de": "Nein", "en": "No"}, "right": true, "say": {"de": "Richtig. Dann gewinnst du fast immer: Nur eine höhere Karte in deiner eigenen Farbe schlägt dich.", "en": "Right. Then you nearly always win: only a higher card in your own suit beats you."}}], "mark": ["hand1", "hand2", "hand3"], "hold": true},
+        {"do": "bid:1", "say": {"de": "Dann sag mutig einen Stich an.", "en": "Then be brave and bid one trick."}, "no": {"any": {"de": "Ohne Trumpf bei den anderen stehen deine Chancen sehr gut.", "en": "With no trumps around, your chances are very good."}}},
+        {"then": ["bid:1", "bid:0", "bid:0"]},
+        {"say": {"de": "{s1} hat ohne es zu wissen den König an der Stirn und will denselben Stich wie du. Jetzt werden die Karten gelegt.", "en": "{s1} has a king on the forehead without knowing it and wants the same trick as you. Now the cards are played."}, "mark": ["hand1"], "hold": true},
+        {"end": {"de": "Es war die Karo-Neun, und sie gewinnt. Vor der Partie schaltest du die Regel unter „Runden mit einer Karte“ ein.", "en": "It was the nine of diamonds, and it wins. Before a game you can switch this rule on under “Rounds with one card”."}}
+      ]
+    }
+  ]
+}
