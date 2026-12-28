@@ -62,6 +62,8 @@ function play({ players, options = {}, levels = [2], seed = 1, rounds = 1, watch
 /* ------------------------------------------------------------------ */
 /* Beschreibung                                                         */
 /* ------------------------------------------------------------------ */
+const cpu = () => process.cpuUsage().user / 1000;                 // eigene Rechenzeit in ms: Was sonst noch auf dem Rechner läuft, zählt nicht
+
 test('paket.json ist gültig, Klappentexte haben die richtige Länge', async () => {
   assert.deepEqual(validateManifest(manifest), []);
   for (const file of Object.values(manifest.rules)) {
@@ -432,7 +434,7 @@ test('Profi: in allen Spielarten erlaubt und in der Zeit', () => {
   try {
     for (let n = 0; n < 12; n++) {
       const options = n < 3 ? {} : Object.fromEntries(manifest.options.map((o) => [o.id, o.type === 'toggle' ? rng() < 0.4 : rng.pick(o.choices).value])); const t = new Table({ game, manifest, players: 3 + (n % 4), options: cleanOptions(manifest, options), seed: 900 + n, rounds: 1, single: true });
-      for (let k = 0; k < 3000 && !t.over; k++) { if (t.auto()) { t.runAuto(); continue; } const [s] = t.turns(); const at = performance.now(); const id = think(t, s, brain, 4, rng, { ms: 8 }); slow = Math.max(slow, performance.now() - at); t.act(s, id); } assert.ok(t.over);
+      for (let k = 0; k < 3000 && !t.over; k++) { if (t.auto()) { t.runAuto(); continue; } const [s] = t.turns(); const at = cpu(); const id = think(t, s, brain, 4, rng, { ms: 8 }); slow = Math.max(slow, cpu() - at); t.act(s, id); } assert.ok(t.over);
     }
   } finally { console.warn = warn; } assert.deepEqual(bad, []); assert.ok(slow < 600, `${slow.toFixed(0)} ms`);
 });

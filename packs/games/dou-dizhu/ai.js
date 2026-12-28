@@ -147,6 +147,11 @@ export default (kit) => {
     if (!t.x) { step(w, null); return false; } const { x } = t; w.c[seat] = t.c; w.P[seat] = t.P; w.left[seat] = size - x.n; w.zuege[seat] += 1; w.top = { g: x.g, m: x.m, a: x.a, r: x.r, n: x.n, b: x.b, seat }; if (x.b && (x.b >= 1e9 || x.n >= w.ab) && w.haus.bomben !== 'aus') w.mal *= 2; if (x.b >= 1e9) w.top = null; else w.turn = (seat + 1) % w.n; return !w.left[seat];
   }
   const gain = (v) => 0.5 + Math.sign(v) * (0.3 + 0.05 * Math.min(4, Math.log2(Math.abs(v) || 1)));      // gewinnen geht vor, Verdopplungen zählen gedämpft
+  /** Ist die Suche entschieden? Wenn der Zweite in der restlichen Zeit nicht mehr aufholen kann oder schon deutlich schlechter ist. kids: { v, w } Besuche und Summe. */
+  function settled(kids, rounds, began, until) {
+    let a = null; let b = null; for (const k of kids) if (k) { if (!a || k.v > a.v) { b = a; a = k; } else if (!b || k.v > b.v) b = k; } if (!a || !b) return false; const now = performance.now();
+    if (a.v - b.v > rounds * (until - now) / Math.max(1, now - began)) return true; const p = a.w / a.v; const q = b.w / b.v; return a.v > 300 && b.v > 40 && p - q > 3.5 * Math.sqrt(0.25 / a.v + 0.25 / b.v);
+  }
   /**
    * Suchbaum nach Informationsmengen: Jeder Durchgang nimmt eine neue gedachte Verteilung und geht im selben Baum ein Stück tiefer. Gutsherr und Bauern suchen
    * darin jeweils das Beste für ihre Seite, am Rand geht es mit den Faustregeln weiter. So merkt er auch, was der Partner daraus machen kann.
@@ -156,6 +161,7 @@ export default (kit) => {
     const pick = (node, list, first) => { let best = -1; let top = -1e9; const mean = node.n ? node.sum / node.n : 0.5; const log = Math.log(node.n + 1); list.forEach((k, i) => { const v = !k ? mean + (i === first ? 0.25 : -T4.shy) + T4.reach * Math.sqrt(log / 2) + dice() * 1e-3 : k.w / k.v + T4.reach * Math.sqrt(log / k.v); if (v > top) { top = v; best = i; } }); return best; };
     const fresh = () => ({ n: 0, sum: 0, v: 0, w: 0, kids: new Map() });
     while (rounds < T4.most && (rounds < 20 || performance.now() < until)) {
+      if (rounds > 200 && rounds % 64 === 0 && settled(root.kids, rounds, until - ms, until)) break;
       const w = world(sample(), game); rounds += 1; const path = []; const at = pick(root, root.kids, 0); let node = root.kids[at]; let open = !node; if (open) { node = fresh(); root.kids[at] = node; } path.push([root, node, seat]); let end = begin(w, seat, tries[at], size) ? seat : -1;
       for (let depth = 0; depth < 60 && end < 0 && !open; depth++) {
         const p = w.turn; const list = choices(w, p); if (list.length === 1) { if (step(w, list[0])) end = p; continue; }

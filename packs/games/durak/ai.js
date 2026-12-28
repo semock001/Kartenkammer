@@ -8,7 +8,7 @@
  * H Hände, S Stapel, a und d Angriffs- und Abwehrkarten, k bis zu dieser Stelle ist alles geschlagen, ph 0 Angriff,
  * 1 Abwehr, 2 Nachlegen, 3 Mitgeben, 4 Ende. rk sind die Werte auf dem Tisch als Bits, no die Werte, zu denen jemand schon Nein gesagt hat.
  */
-export default (kit) => {
+export default (kit, tune) => {
   const RANKS = '23456789TJQKA';
   const num = (c) => (c[0] === 'X' ? 51 + Number(c[1]) : 'CSHD'.indexOf(c[0]) * 13 + RANKS.indexOf(c[1]));
   const name = (k) => (k > 51 ? `X${k - 51}.0` : `${'CSHD'[k / 13 | 0]}${RANKS[k % 13]}.0`);
@@ -269,13 +269,19 @@ export default (kit) => {
     return best;
   }
   function playWise(w, dice) { for (let g = 0; g < 900 && w.ph !== 4; g++) { const s = actor(w); if (s < 0) break; act(w, s, style(w, s, dice)); } return w; }
+  /** Ist die Suche entschieden? Wenn der Zweite in der restlichen Zeit nicht mehr aufholen kann oder schon deutlich schlechter ist. kids: { v, w } Besuche und Summe. */
+  function settled(kids, rounds, began, until) {
+    let a = null; let b = null; for (const k of kids) if (k) { if (!a || k.v > a.v) { b = a; a = k; } else if (!b || k.v > b.v) b = k; } if (!a || !b) return false; const now = performance.now();
+    if (a.v - b.v > rounds * (until - now) / Math.max(1, now - began)) return true; const p = a.w / a.v; const q = b.w / b.v; return a.v > 300 && b.v > 40 && p - q > 3.5 * Math.sqrt(0.25 / a.v + 0.25 / b.v);
+  }
   /**
    * Suchbaum nach Informationsmengen: Jeder Durchgang nimmt eine neue gedachte Verteilung und geht im selben Baum ein Stück tiefer. Jeder Sitz sucht darin,
    * was für ihn gut ist, am Rand geht es mit den Faustregeln weiter. first: die Züge, die an der Wurzel erlaubt sind.
    */
   function tree(draw, seat, first, rng, ms, most) {
     const root = { n: 0, sum: 0, kids: new Map(), usual: undefined }; const until = performance.now() + ms; const LIST = Array.from({ length: 80 }, () => new Int32Array(120)); let rounds = 0; const dice = kit.makeRng(Math.floor(rng() * 2 ** 31));
-    while (rounds < most && (rounds < 40 || performance.now() < until)) {
+    while (T4.fix ? rounds < T4.fix : rounds < most && (rounds < 40 || performance.now() < until)) {
+      if (!T4.fix && rounds > 300 && rounds % 64 === 0 && settled(root.kids.values(), rounds, until - ms, until)) break;
       const w = draw(); let node = root; const path = []; rounds += 1;
       for (let depth = 0; depth < 80 && w.ph !== 4; depth++) {
         const who = depth ? actor(w) : seat; if (who < 0) break; const list = depth ? LIST[depth] : first; const n = depth ? moves(w, who, list) : first.length; if (n === 1) { act(w, who, list[0]); continue; }
@@ -287,7 +293,7 @@ export default (kit) => {
     }
     return [...root.kids].map(([m, k]) => ({ m, v: k.v, mean: k.w / k.v })).sort((a, b) => b.v - a.v);
   }
-  const T4 = { reach: 0.3, shy: 0.05, wise: 1 };
+  const BASE = { reach: 0.3, shy: 0.05, wise: 1, fix: 0, ...tune }; const T4 = { ...BASE };   // Neugier, Abzug für nie Probiertes, gelernte Spielweise statt Faustregeln, feste Zahl von Durchgängen statt der Uhr (Tests)
   /** Gedachte Verteilungen in einem Rutsch: Welche Karten offen sind, bleibt gleich, nur der Rest wird neu gemischt. */
   function dealerOf(state, seat, x, rng) {
     const base = world(state, x); const spots = []; state.hands.forEach((h, s) => { if (s !== seat) h.forEach((c, i) => { if (state.known[c] !== s) spots.push([base.H[s], s, i]); }); }); const tail = state.offen ? 1 : 0; for (let i = 0; i < base.S.length - tail; i++) spots.push([base.S, -1, i]);
@@ -338,7 +344,7 @@ export default (kit) => {
         if (late) { const alive = pool.filter((m) => !rated.some(([r, v]) => r === m && v < 0)); if (alive.length) pool = alive; }   // Zeit um: Wenigstens fallen die sicher verlorenen Züge weg
         else { pool = rated.filter(([, v]) => v === best).map(([m]) => m); if (best === 1 || pool.length === 1) return pool[0].id; if (pool.some((m) => m.id === usual)) return usual; }
       }
-      const pr = options?.probe?.[level] || {}; Object.assign(T4, { reach: 0.3, shy: 0.05, wise: 1 }, pr); if (level > 3) ms = pr.ms || ms;
+      const pr = options?.probe?.[level] || {}; Object.assign(T4, BASE, pr); if (level > 3) ms = pr.ms || ms;
       if (level > 3 && !pr.flat) { if (pool.length === 1) return pool[0].id; const by = new Map(pool.map((m) => [codeOf(m.id), m.id])); const got = tree(dealerOf(state, seat, x, rng), seat, [...by.keys()], rng, Math.max(10, begun + ms - performance.now()), 60000); return by.get(got[0].m); }
       const end = begun + (level > 3 ? ms : 125); let rounds = 0; const most = level > 3 ? 20000 : 900;
       while (rounds < most && pool.length > 1 && (rounds < 16 || performance.now() < end)) {

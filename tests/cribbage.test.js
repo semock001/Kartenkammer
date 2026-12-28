@@ -24,6 +24,8 @@ const lay = (t, text) => { for (const c of text.split(' ')) { run(t); t.act(t.tu
 const book = (t) => t.state.konto.map((k) => k.anlegen);
 
 /* ---------------------------------------------------------------- Zählen */
+const cpu = () => process.cpuUsage().user / 1000;                 // eigene Rechenzeit in ms: Was sonst noch auf dem Rechner läuft, zählt nicht
+
 test('Bekannte Blätter: 29, 28, 24, 12 und gar nichts', () => {
   assert.equal(value('C5 S5 H5 DJ', 'D5'), 29); assert.equal(value('C5 S5 H5 D5', 'DK'), 28); assert.equal(value('C7 S7 H8 D8', 'C9'), 24); assert.equal(value('H5 C6 C7 SK', 'D5'), 12);
   assert.equal(value('C2 S4 H6 D8', 'CT'), 0); assert.equal(value('CA S2 H3 D4', 'C5'), 5 + 2, 'Folge von fünf und einmal 15'); assert.equal(value('CQ SK HA D2', 'C3'), 3 + 4, 'das Ass ist niedrig');
@@ -189,7 +191,7 @@ test('Profi: ganze Partien mit allen Hausregeln, immer erlaubt und in der Zeit',
   try {
     for (let n = 0; n < 7; n++) {
       const options = n < 1 ? { ziel: 61 } : Object.fromEntries(manifest.options.map((o) => [o.id, o.type === 'toggle' ? rng() < 0.5 : rng.pick(o.choices).value])); options.ziel = 61; const t = newTable(options, 2 + (n % 3), 150 + n); let guard = 0;
-      while (!t.over && guard++ < 500) { if (t.roundOver) { t.nextRound(); continue; } if (t.auto()) { t.runAuto(); continue; } const [s] = t.turns(); const at = performance.now(); const move = think(t, s, brain, 4, rng, { ms: 25 }); slow = Math.max(slow, performance.now() - at); t.act(s, move); }
+      while (!t.over && guard++ < 500) { if (t.roundOver) { t.nextRound(); continue; } if (t.auto()) { t.runAuto(); continue; } const [s] = t.turns(); const at = cpu(); const move = think(t, s, brain, 4, rng, { ms: 25 }); slow = Math.max(slow, cpu() - at); t.act(s, move); }
     }
   } finally { console.warn = warn; } assert.deepEqual(bad, []); assert.ok(slow < 900, `${slow.toFixed(0)} ms`);
 });

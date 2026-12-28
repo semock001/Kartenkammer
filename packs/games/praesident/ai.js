@@ -9,7 +9,7 @@
  * Mit Hausregeln, die mehr als die Anzahl brauchen (Joker, Reihen, Farbzwang, Abräumen …), rechnet sie stattdessen mit den
  * echten Regeln aus game.js voraus. Das ist langsamer, dafür versteht sie so jede Kombination davon.
  */
-export default (kit) => {
+export default (kit, tune) => {
   const { rank } = kit;
 
   function world(state, game) {
@@ -117,7 +117,7 @@ export default (kit) => {
     let options = all; if (options.length > 9) { const s = new Set(plain ? [plain] : []); for (const m of [...all].sort((a, b) => b.n - a.n || game.hi(state, a.i) - game.hi(state, b.i))) if (s.size < 9) s.add(m); options = [...s]; }
     if (may) options = [null, ...options]; if (options.length === 1) return actionOf(legal, options[0]);
     const score = options.map((m) => (m === plain ? 0.6 : 0)); const end = performance.now() + (level > 3 ? ms : 130);
-    for (let rounds = 0; rounds < (level > 3 ? 20000 : 400) && (rounds < 6 || performance.now() < end); rounds++) {
+    for (let rounds = 0; rounds < (level > 3 ? 20000 : 400) && (rounds < (level > 3 ? 2 : 6) || performance.now() < end); rounds++) {
       const base = sample(); const seed = Math.floor(rng() * 2 ** 31);
       options.forEach((m, k) => { const s = light(base); const dice = kit.makeRng(seed); if (m) game.put(s, seat, { ...m, cards: m.cards.slice() }, null); else { s.passed[seat] = true; game.advance(s); } score[k] += playOn(game, s, seat, dice); });
     }
@@ -135,6 +135,40 @@ export default (kit) => {
   }
   const unpack = (m) => (m ? { i: m >> 3, n: m & 7 } : null);
 
+  /* ---------------------------------------------------------------- */
+  /* Gelernte Spielweise für die gedachten Partien der Stufe 4            */
+  /* ---------------------------------------------------------------- */
+  /*
+   * Jeder Zug bekommt eine Note aus wenigen Merkmalen, gespielt wird der beste mit etwas Zufall. Die Gewichte stammen aus Selbstspiel: In vielen tausend
+   * Lagen wurde jeder Zug oft zu Ende gespielt und die Gewichte so gestellt, dass sie das Beste davon treffen. Zeilen: anspielen, überbieten, je mit
+   * über acht, vier bis acht und höchstens drei Karten auf der Hand. Was noch im Spiel ist, zählt jeder am Tisch mit.
+   */
+  const WISE = [
+    [-10.86, -0.44, -0.17, -7.01, -0.41, 2.49, 0, -3.37, 0, 3.52, -1.12, -0, 1.2, 0, 0, 0, 0, 0, 0],
+    [-11.79, -2.61, 7.63, -4.65, 0.19, -2.5, 0, -0, 3.46, 4.94, 4.28, -0, 11.02, 0, 0, 0, 0, 0, 0],
+    [-10.89, -1.47, 2.55, -4.68, 1.7, -0.6, 3.02, 0, 10.47, 3.59, 0.73, -0, 0.3, 0, 0, 0, 0, 0, 0],
+    [-3.03, 2.33, -3.15, -8.5, 1.49, 5.23, 0, -9.01, 0, 1.16, -6.4, 3.89, 2.75, -5.79, -4.09, -1.58, -3.89, -0.12, -2.37],
+    [0.23, 1.33, 3.5, -7.38, -0.57, 4.26, -0, -0.01, 4.36, 1.75, -5.08, 3.84, 3.88, -5.59, -4.47, -2.62, -3.84, -0.4, -3.5],
+    [0.9, -0.31, 2.45, -3.46, 0.29, 6.53, 1.46, 0, 7.21, 1.6, -1.18, 1.87, 2.12, -3.11, -2.47, -2.24, -1.87, -0.55, -2.45],
+  ];
+  const NF = 19; const NOTE = new Float64Array(NF); const LIST = new Int16Array(64); const GUM = Float64Array.from({ length: 1024 }, (_, i) => -Math.log(-Math.log((i + 0.5) / 1024)));
+  const group = (w) => (w.top ? 3 : 0) + (w.left[w.turn] > 8 ? 0 : w.left[w.turn] > 3 ? 1 : 2);
+  /** Was die anderen zusammen noch haben, je Wert. */
+  const REST = new Int8Array(13); function count(w, s) { REST.fill(0); let near = 99; let more = 0; for (let k = 0; k < w.left.length; k++) if (k !== s && w.left[k]) { const c = w.c[k]; for (let i = 0; i < 13; i++) REST[i] += c[i]; if (w.left[k] < near) near = w.left[k]; if (!w.passed[k]) more += 1; } return [near, more]; }
+  function features(w, s, m, near, more, f) {
+    f.fill(0); const c = w.c[s]; const left = w.left[s]; let kinds = 0; let singles = 0; for (let i = 0; i < 13; i++) if (c[i]) { kinds += 1; if (c[i] === 1) singles += 1; }
+    if (!m) { const h = high(w, w.top.i) / 12; f[13] = 1; f[14] = h; f[15] = near <= 3 ? 1 : 0; f[16] = kinds / 8; f[17] = more ? 0 : 1; f[18] = w.top.n / 4; return; }
+    const i = m >> 3; const n = m & 7; const h = high(w, i); let beat = 0; for (let k = 0; k < 13; k++) if (high(w, k) > h && REST[k] >= n) beat += 1; const quad = n === 4 && w.vier === 'raeumen';
+    f[0] = h / 12; f[1] = h >= 11 ? 1 : 0; f[2] = n / 4; f[3] = c[i] > n ? 1 : 0; f[4] = beat && !quad ? 0 : 1; f[5] = Math.min(4, beat) / 4; f[6] = n === left ? 1 : 0; f[7] = quad ? 1 : 0;
+    f[8] = f[4] && kinds === 2 && c[i] === n ? 1 : 0; f[9] = near <= n ? f[4] - 0.5 : 0; f[10] = w.top ? (h - high(w, w.top.i)) / 12 : near <= 2 ? h / 12 : 0; f[11] = kinds / 8; f[12] = c[i] === n && n === 1 ? singles / 8 : 0;
+  }
+  const MOVE = new Int16Array(64);
+  function style(w, dice, heat = 1) {
+    const s = w.turn; const n = moves(w, MOVE); if (n === 1) return MOVE[0]; const g = WISE[group(w)]; const [near, more] = count(w, s); let best = MOVE[0]; let top = -1e9;
+    for (let k = 0; k < n; k++) { features(w, s, MOVE[k], near, more, NOTE); let v = 0; for (let j = 0; j < NF; j++) v += g[j] * NOTE[j]; if (dice) v += heat * GUM[Math.floor(dice() * 1024)]; if (v > top) { top = v; best = MOVE[k]; } } return best;
+  }
+  function playWise(w, dice) { for (let g = 0; g < 400; g++) if (step(w, unpack(style(w, dice)))) break; return w; }
+
   /** Sind nur noch zwei dabei, kennt jeder die Karten des anderen. Wird der, der dran ist, vor dem anderen fertig? null: zu viele Möglichkeiten. */
   function duel(w0, most) {
     const memo = new Map(); let nodes = 0; const code = (c) => { let x = 0; for (let i = 0; i < 13; i++) x = x * 5 + c[i]; return x; }; const quad = w0.vier === 'raeumen'; const twist = w0.vier === 'revolution';
@@ -151,27 +185,33 @@ export default (kit) => {
     return (w) => { const a = w.turn; const b = w.left.findIndex((n, s) => n && s !== a); return wins(w.c[a], w.c[b], w.left[a], w.top ? w.top.i : 0, w.top ? w.top.n : 0, w.flip); };
   }
 
+  /** Ist die Suche entschieden? Wenn der Zweite in der restlichen Zeit nicht mehr aufholen kann oder schon deutlich schlechter ist. kids: { v, w } Besuche und Summe. */
+  function settled(kids, rounds, began, until) {
+    let a = null; let b = null; for (const k of kids) if (k) { if (!a || k.v > a.v) { b = a; a = k; } else if (!b || k.v > b.v) b = k; } if (!a || !b) return false; const now = performance.now();
+    if (a.v - b.v > rounds * (until - now) / Math.max(1, now - began)) return true; const p = a.w / a.v; const q = b.w / b.v; return a.v > 300 && b.v > 40 && p - q > 3.5 * Math.sqrt(0.25 / a.v + 0.25 / b.v);
+  }
   /**
    * Suchbaum nach Informationsmengen: Jeder Durchgang nimmt eine neue gedachte Verteilung und geht im selben Baum ein Stück tiefer. Jeder Sitz sucht darin
    * seinen eigenen Platz. Am Rand des Baums geht es mit den Faustregeln weiter. Liefert die Züge der Wurzel mit Zahl der Besuche und Schnitt.
    */
   function tree(draw, seat, rng, ms, most) {
     const root = { n: 0, kids: new Map() }; const until = performance.now() + ms; const LIST = Array.from({ length: 60 }, () => new Int16Array(40)); let rounds = 0;
-    while (rounds < most && (rounds < 60 || performance.now() < until)) {
+    while (T4.fix ? rounds < T4.fix : rounds < most && (rounds < 60 || performance.now() < until)) {
+      if (!T4.fix && rounds > 300 && rounds % 64 === 0 && settled(root.kids.values(), rounds, until - ms, until)) break;
       const w = draw(); const dice = kit.makeRng(Math.floor(rng() * 2 ** 31)); let node = root; const path = []; let over = false; rounds += 1;
       for (let depth = 0; depth < 60 && !over; depth++) {
         const who = w.turn; const list = LIST[depth]; const n = moves(w, list); if (n === 1) { over = step(w, unpack(list[0])); continue; }   // nur eine Möglichkeit: kein eigener Knoten
-        if (node.usual === undefined) { const h = habit(w, who, null) || (w.top ? null : { i: list[0] >> 3, n: list[0] & 7 }); node.usual = h ? h.i * 8 + h.n : 0; }
+        if (node.usual === undefined && T4.wise) node.usual = style(w, null); else if (node.usual === undefined) { const h = habit(w, who, null) || (w.top ? null : { i: list[0] >> 3, n: list[0] & 7 }); node.usual = h ? h.i * 8 + h.n : 0; }
         let best = null; let top = -1e9; let move = -1; const mean = node.n ? node.sum / node.n : 0.5; const log = Math.log(node.n + 1);
         for (let k = 0; k < n; k++) { const m = list[k]; const kid = node.kids.get(m); const v = !kid ? mean + (m === node.usual ? 0.25 : -T4.shy) + T4.reach * Math.sqrt(log / 2) + dice() * 1e-3 : kid.w / kid.v + T4.reach * Math.sqrt(log / kid.v); if (v > top) { top = v; best = kid; move = m; } }
         const fresh = !best; if (fresh) { best = { n: 0, sum: 0, v: 0, w: 0, kids: new Map() }; node.kids.set(move, best); } path.push([node, best, who]); over = step(w, unpack(move)); node = best; if (fresh) break;
       }
-      for (let g = 0; g < 400 && !over; g++) over = step(w, habit(w, w.turn, dice));
+      for (let g = 0; g < 400 && !over; g++) over = step(w, T4.wise ? unpack(style(w, dice, 0.6)) : habit(w, w.turn, dice));
       const N = w.left.length; for (const [up, kid, who] of path) { const place = w.order.indexOf(who); const v = place < 0 ? 0 : (N - 1 - place) / (N - 1); up.n += 1; up.sum = (up.sum || 0) + v; kid.v += 1; kid.w += v; }
     }
     return [...root.kids].map(([m, k]) => ({ m, v: k.v, mean: k.w / k.v })).sort((a, b) => b.v - a.v);
   }
-  const T4 = { reach: 0.35, shy: 0.05 };
+  const BASE = { reach: 0.35, shy: 0.05, wise: 1, fix: 0, ...tune }; const T4 = { ...BASE };   // Neugier, Abzug für nie Probiertes, gelernte Spielweise statt Faustregeln, feste Zahl von Durchgängen statt der Uhr (Tests)
 
   return {
     top: 4,
@@ -194,7 +234,7 @@ export default (kit) => {
 
       const options = state.top ? [null, ...all] : all; if (options.length === 1) return idOf(options[0]);
       if (level > 3) {
-        const pr = opts?.probe?.[level] || {}; Object.assign(T4, { reach: 0.35, shy: 0.05 }, pr);
+        const pr = opts?.probe?.[level] || {}; Object.assign(T4, BASE, pr);
         if (w.left.filter(Boolean).length === 2 && !pr.noduel) { const see = duel(w, 150000); for (const m of [...options].reverse()) { const x = copy(w); const over = step(x, m); const v = over ? true : x.turn === seat ? see(x) : see(x) === false; if (v) return idOf(m); } }
         if (!pr.flat) { const got = tree(() => world(sample(), game), seat, rng, pr.ms || ms, 30000); return idOf(unpack(got[0].m)); }
         ms = pr.ms || ms;
