@@ -17,12 +17,13 @@
 export default (kit, tune) => {
   /*
    * Gewichte der Faustregeln. OLD spielen die Stufen 1 bis 3. PRO hat sich in vielen Partien gegen OLD durchgesetzt und spielt für Profi, auch in
-   * seinen gedachten Partien. two, one, seen, his: wie wahrscheinlich der Nächste das Paket mit dieser Karte bekommt (his: er hat den Wert selbst
-   * abgeworfen), base und pile: was das kostet, own, full, three, pair, pairVal, val: was die Karte der eigenen Hand wert ist, black, blackBig,
-   * joker, deuce, freeze: Sperren und Einfrieren, big, lone, both, wild: ab wann das Paket lohnt, first, late: Joker in der ersten Auslage,
-   * hand, nearby: so viele Karten bleiben auf der Hand, solange die anderen noch mehr als nearby haben.
+   * seinen gedachten Partien. two, ice, one, seen: wie wahrscheinlich der Nächste das Paket mit dieser Karte bekommt, base und pile: was das kostet,
+   * own, full, three, pair, pairVal, val: was die Karte der eigenen Hand wert ist, black, blackBig, joker, deuce, freeze: Sperren und Einfrieren,
+   * big, lone, both, wild: ab wann das Paket lohnt, first, late: Joker in der ersten Auslage, whole: mit dem ganzen Blatt Schluss machen.
+   * Nur PRO: shun: so selten hat jemand noch, was er abgeworfen hat, wide: Abwürfe zur Auswahl, parts: auch nur einen Teil auslegen, most, least, cut,
+   * margin: Verteilungen höchstens und mindestens, ab wann ein Zug ausscheidet, wie deutlich er besser sein muss.
    */
-  const OLD = { two: 0.6, ice: 1, one: 0.35, seen: 0.55, his: 1, base: 14, pile: 13, own: 24, full: 12, three: 26, pair: 11, pairVal: 0.4, val: 0.25, black: 9, blackBig: 1, joker: 85, deuce: 45, freeze: 4, big: 3, lone: 0.35, both: 0.6, wild: 0.3, first: 1, late: 2, hand: 0, nearby: 4, whole: 0, noise: 5 };
+  const OLD = { two: 0.6, ice: 1, one: 0.35, seen: 0.55, base: 14, pile: 13, own: 24, full: 12, three: 26, pair: 11, pairVal: 0.4, val: 0.25, black: 9, blackBig: 1, joker: 85, deuce: 45, freeze: 4, big: 3, lone: 0.35, both: 0.6, wild: 0.3, first: 1, late: 2, whole: 0, noise: 5 };
   const PRO = { ...OLD, whole: 1, wild: 0, joker: 120, deuce: 70, three: 20, pair: 8, shun: 0.7, wide: 8, most: 6000, least: 8, cut: 2.6, margin: 0.8, parts: 1, ...tune }; let Q = OLD; let until = 0;
   const RANKS = '3456789TJQKA2'; const VAL = [5, 5, 5, 5, 5, 10, 10, 10, 10, 10, 10, 20, 20, 50, 0]; const SUITS = 'CSHD';
   const code = (c) => (c[0] === 'X' ? 13 : c[1] === '3' && 'HD'.includes(c[0]) ? 14 : RANKS.indexOf(c[1]));
@@ -154,7 +155,6 @@ export default (kit, tune) => {
       let room = 0; for (let r = 1; r < 12; r++) { const m = g.nat[t][r] + L[r] + g.wil[t][r]; if (m > 2 && m < 7 && (r !== save || !foot)) room += Math.min(g.rules.wild - g.wil[t][r], 7 - m); } const all = Math.min(wild, k + room); const rest = size - base - more - all;
       if (foot ? !to : rest < 2 && ready(g, t, true) && !patient(g, p, near)) { for (const r of pairs) L[r] = 2; if (rest < 2) k = all; to = 0; L[12] = Math.min(k, h[12]); L[13] = k - L[12]; n = base + more + k; } else { L[12] = two; L[13] = one; }
     }
-    if (Q.hand && !foot && gain <= done && near > Q.nearby) for (let r = 1; r < 12 && n > size - Q.hand; r++) if (L[r] && !(L[12] + L[13])) { n -= L[r]; L[r] = 0; }   // Wer noch Karten auf der Hand hat, kann das Paket holen
     const enough = () => (g.strict ? ready(g, t, true, to) : gain >= goals); const wait = patient(g, p, near);
     const keep = foot || (enough() && !wait) ? 0 : 2; while (n > size - keep) { let r = 11; while (r > 0 && !L[r]) r--; if (!r) { L[12] = L[13] = 0; to = 0; break; } const m = g.nat[t][r] + g.wil[t][r]; const x = m ? 1 : L[r]; L[r] -= x; n -= x; if (to === r) { L[12] = L[13] = 0; to = 0; } n = laying(); }
     n = laying(); if (n > size - (foot || (ready(g, t, true, to) && !wait) ? 0 : 2)) { L.fill(0); return { n: 0, to: 0 }; }
@@ -222,13 +222,11 @@ export default (kit, tune) => {
     if (r === 0) return (pile > 3 ? Q.blackBig : Q.black) - (g.rules.schwarz ? 6 : 0); if (r > 11) return (r === 13 ? Q.joker : Q.deuce) - (g.ice || !isOpen(g, o) || isOpen(g, t) ? 0 : Math.min(30, pile * Q.freeze));
     let risk = 0; const m = g.nat[o][r] + g.wil[o][r];
     if (o !== t) {
-      let out = g.each - mine - eye.gone[r]; for (let k = 0; k < g.T; k++) out -= g.nat[k][r] + (g.multi ? g.shut[k][r] * 6 : 0); out = Math.max(0, out); const lam = out * g.size[next] / Math.max(1, eye.hidden) * (eye.gone[r] ? Q.seen : 1) * (Q.his < 1 && threw(g, p, r) ? Q.his : 1); const two = eye.sure[next][r] >= 2 ? 1 : 1 - Math.exp(-lam) * (1 + lam); const one = 1 - Math.exp(-lam);
+      let out = g.each - mine - eye.gone[r]; for (let k = 0; k < g.T; k++) out -= g.nat[k][r] + (g.multi ? g.shut[k][r] * 6 : 0); out = Math.max(0, out); const lam = out * g.size[next] / Math.max(1, eye.hidden) * (eye.gone[r] ? Q.seen : 1); const two = eye.sure[next][r] >= 2 ? 1 : 1 - Math.exp(-lam) * (1 + lam); const one = 1 - Math.exp(-lam);
       if (g.min[o]) risk = two * Q.two; else if (g.ice) risk = two * Q.ice; else if ((m && !(g.rules.fertig && m >= 7)) || (g.fine && lineFor(g, o, c))) risk = 1; else risk = Math.min(1, two + (g.rules.misch ? one * Q.one : 0));
     }
     const own = g.nat[t][r] + g.wil[t][r]; const use = (own ? (own >= 7 ? Q.full : Q.own) : mine >= 3 ? Q.three : mine === 2 ? Q.pair + VAL[r] * Q.pairVal : 0) + (g.fine ? bond(g, p, c) : 0); return risk * (Q.base + pile * Q.pile) + use - VAL[r] * Q.val;
   }
-  /** Hat der Nächste diesen Wert selbst abgeworfen? Jeder wirft genau eine Karte ab, deshalb verrät der Platz im Paket, von wem sie ist. */
-  function threw(g, p, r) { for (let j = g.pile.length - g.n + 1; j > 0; j -= g.n) if ((g.pile[j] & 15) === r) return true; return false; }
   function look(g) { const gone = new Uint8Array(15); for (const x of g.pile) gone[x & 15] += 1; let hidden = g.stock.length; for (let i = 0; i < g.n; i++) { if (i !== g.turn) hidden += g.size[i]; if (g.foot?.[i]) hidden += g.foot[i].length; } return { gone, hidden, sure: g.known }; }
   function drop(g, p, rng, noise) {
     const eye = look(g); let best = -1; let cost = 1e9; for (let r = 0; r < 14; r++) if (g.hand[p][r]) { if (g.fine && r > 0 && r < 12) { for (let s = 0; s < 4; s++) if (g.fine[p][r + 16 * s]) { const v = price(g, p, r + 16 * s, eye) + rng() * noise; if (v < cost) { cost = v; best = r + 16 * s; } } } else { const v = price(g, p, r, eye) + rng() * noise; if (v < cost) { cost = v; best = r; } } } return best;
@@ -268,7 +266,7 @@ export default (kit, tune) => {
       const seed = Math.floor(rng() * 2 ** 31); for (const i of live) { const dice = kit.makeRng(seed); const g = deal(w, dice); options[i](g, dice); got[i].push(play(g, dice, limit)); } n += 1;
       if (n >= 40 && n % 20 === 0) { let top = live[0]; for (const i of live) if (i !== top && gap(i, top).m > 0) top = i; live = live.filter((i) => { if (i === top) return true; const g = gap(top, i); return g.m < PRO.cut * g.se; }); }
     }
-    let best = live.includes(fav) ? fav : live[0]; for (const i of live) if (i !== best) { const g = gap(i, best); if (g.m > (best === fav ? PRO.margin : 0) * g.se) best = i; } return best;
+    let best = live.includes(fav) ? fav : live[0]; for (const i of live) if (i !== best) { const g = gap(i, best); if (g.m > (best === fav ? PRO.margin + 5 / Math.sqrt(n) : 0) * g.se) best = i; } return best;
   }
 
   /* ---------------------------------------------------------- Vom Vorhaben zum Tipp */

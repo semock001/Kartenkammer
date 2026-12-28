@@ -118,7 +118,7 @@ export default (kit, tune) => {
       const world = n ? sample() : game.copy(base); world.stock = kit.shuffle(world.stock, rng); if (quick) quick(world, arms); else { const seed = Math.floor(rng() * 2 ** 31); for (const a of arms) { const s = game.copy(world); const dice = kit.makeRng(seed); const ctx = { rng: dice, emit: quiet, options: {} }; game.apply(s, seat, a.id, ctx); a.got.push(playOn(game, s, seat, dice, r, ctx, PRO)); } } n += 1;
       if (n >= check) { check = n * 1.3; const top = best(); arms = arms.filter((a) => { if (a === top) return true; const g = gap(top, a); return g.m < PRO.cut * g.se; }); }
     }
-    const top = arms.length > 1 ? best() : arms[0]; if (top === own || !arms.includes(own)) return top.id; const g = gap(top, own); return g.m > PRO.margin * g.se ? top.id : own.id;
+    const top = arms.length > 1 ? best() : arms[0]; if (top === own || !arms.includes(own)) return top.id; const g = gap(top, own); return g.m > (PRO.margin + 5 / Math.sqrt(n)) * g.se ? top.id : own.id;
   }
   /** Spielt eine gedachte Verteilung in der schnellen Welt: jeden Zug mit denselben Karten, sechsmal mit anderem Stapel. */
   function quickly(base, seat, r, rng) {

@@ -248,7 +248,7 @@ export default (kit, tune) => {
       const d = dream(s, Math.floor(rng() * 2 ** 31) + 1); for (const i of live) { lie(s, d); arms[i](w); got[i].push(w.over ? w.value(s.seat) : w.run(s.seat)); } n += 1;
       if (n >= 40 && n % 20 === 0) { let top = live[0]; for (const i of live) if (i !== top && gap(i, top).m > 0) top = i; live = live.filter((i) => { if (i === top) return true; const g = gap(top, i); return g.m < G.cut * g.se; }); }
     }
-    let best = live.includes(0) ? 0 : live[0]; for (const i of live) if (i !== best) { const g = gap(i, best); if (g.m > (best === 0 ? G.margin : 0) * g.se) best = i; } return best;
+    let best = live.includes(0) ? 0 : live[0]; for (const i of live) if (i !== best) { const g = gap(i, best); if (g.m > (best === 0 ? G.margin + 5 / Math.sqrt(n) : 0) * g.se) best = i; } return best;
   }
 
   /** Stapel oder offene Karte? */

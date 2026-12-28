@@ -222,7 +222,7 @@ export default (kit, tune) => {
       const lie = deal(); for (const i of live) { lie(); got[i].push(arms[i]()); } n += 1;
       if (n >= 40 && n % 20 === 0) { let top = live[0]; for (const i of live) if (i !== top && gap(i, top).m > 0) top = i; live = live.filter((i) => { if (i === top) return true; const g = gap(top, i); return g.m < PROFI.cut * g.se; }); }
     }
-    let best = live.includes(0) ? 0 : live[0]; for (const i of live) if (i !== best) { const g = gap(i, best); if (g.m > (best === 0 ? PROFI.margin : 0) * g.se) best = i; } return best;
+    let best = live.includes(0) ? 0 : live[0]; for (const i of live) if (i !== best) { const g = gap(i, best); if (g.m > (best === 0 ? PROFI.margin + 5 / Math.sqrt(n) : 0) * g.se) best = i; } return best;
   }
   /** Profi: denkt sich Blätter für den Gegner aus, die zu seinem Spiel passen, und spielt jeden Zug darin zu Ende. */
   function profi({ seat, rng, legal, state, kern, part, ms }) {

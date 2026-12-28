@@ -13,7 +13,7 @@
  * Eine Frage besteht aus mehreren Schritten. Damit sie zusammenpassen, hängt der Zufall nur am Spielstand.
  */
 export default (kit, tune) => {
-  const W = { most: 5000, least: 8, cut: 2.6, twice: 2, tries: 5, doubt: 0.4, deals: 40, fresh: 5, again: 0.35, quiet: 0.35, step: [0, 0.12, 0.3, 0.6, 1.3], ...tune };
+  const W = { most: 5000, least: 8, cut: 2.6, twice: 2, tries: 5, doubt: 0.4, margin: 0.3, deals: 40, fresh: 5, again: 0.35, quiet: 0.35, step: [0, 0.12, 0.3, 0.6, 1.3], ...tune };
   const { rank } = kit;
 
   /** Alle Fragen, die gerade möglich sind: Person, Wert und vielleicht eine bestimmte Karte. */
@@ -101,7 +101,9 @@ export default (kit, tune) => {
     const o = { n, set: regeln.satz, one: regeln.frage === 'eine', again: regeln.weiter, luck: regeln.glueck, left: regeln.danach !== 'gefragt', empty: regeln.leer, fresh: regeln.start, end: regeln.ende, worth: [...R].map((r) => (byRank ? (r === 'A' ? 1 : 'TJQK'.includes(r) ? 10 : Number(r)) : 1)) }; const w = makeWorld(o, FAST);
     const pond = 1 << n; const know = new Uint8Array(n * 13); const may = new Uint8Array(n * 13); const gone = new Uint8Array(13);
     [...R].forEach((r, k) => { const cards = kit.SUITS.map((s) => `${s}${r}.0`); gone[k] = cards.filter((c) => !state.wer[c]).length; for (let p = 0; p < n; p++) { const i = p * 13 + k; know[i] = state.min[p][r]; const free = cards.some((c) => state.wer[c] & (1 << p) && state.wer[c] & pond || (state.wer[c] & (1 << p) && state.wer[c] & (state.wer[c] - 1))); const age = state.wann[p][r]; may[i] = know[i] ? state.hands[p].length : !free ? 0 : age >= 0 && age < state.fragen ? Math.min(state.hands[p].length, 1 + Math.floor((state.fragen - age) / n / 2)) : state.hands[p].length; } });
-    let arms = questions(state, seat, game).map((q) => ({ ...q, r: q.r, k: R.indexOf(q.r), got: [] })); let count = 0; const none = without(state, seat);
+    let arms = questions(state, seat, game).map((q) => ({ ...q, r: q.r, k: R.indexOf(q.r), got: [], hit: 0, gain: 0, risk: 0 })); const every = arms; let count = 0; const none = without(state, seat);
+    // Sicheres kostet nichts, wenn der Wert ohnehin verraten ist: Erst holen, dann raten, denn nach einem Nein ist die Reihe weg
+    const safe = arms.filter((a) => state.min[a.to][a.r] > 0); const free = safe.filter((a) => state.min[seat][a.r] > 0).sort((a, b) => game.count(state.hands[seat], b.r) - game.count(state.hands[seat], a.r))[0]; if (free && regeln.weiter) return free;
     const gap = (a, b) => { let m = 0; let q = 0; for (let k = 0; k < count; k++) { const d = a.got[k] - b.got[k]; m += d; q += d * d; } m /= count; return { m, se: Math.sqrt(Math.max(1e-9, q / count - m * m) / count) }; }; const best = () => arms.reduce((a, b) => (gap(b, a).m > 0 ? b : a));
     while (count < W.most && arms.length > 1 && (count < W.least || performance.now() < until)) {
       const x = likely(sample, none, dice); const hands = x.hands.map((h) => h.map((c) => R.indexOf(rank(c)))); const deck = x.stock.map((c) => R.indexOf(rank(c)));
@@ -113,9 +115,13 @@ export default (kit, tune) => {
         }
       }
       for (const a of arms) a.got.push(a.sum); count += 1;
+      for (const a of every) { const k = hands[a.to].filter((r) => r === a.k).length; if (k) { a.hit += 1; a.gain += gain(state, game.count(state.hands[seat], a.r), regeln.frage === 'alle' ? k : 1); } if (hands.some((h, p) => p !== seat && h.includes(a.k))) a.risk += 1; }
       if (count >= 30 && count % 15 === 0) { const top = best(); arms = arms.filter((a) => { if (a === top) return true; const g = gap(top, a); return g.m < W.cut * g.se; }); }
     }
-    return arms.length > 1 ? best() : arms[0];
+    // Was Stufe 3 fragen würde, gilt, solange nichts sichtlich besser ist: Nach wenigen Verteilungen ist der Beste oft nur der Glücklichste
+    const plain = (a) => { const p = a.hit / count; const told = state.min[seat][a.r] > 0; return a.gain / count + (regeln.weiter ? p * W.again : 0) - (told ? 0 : (1 - p) * W.quiet * a.risk / count * W.step[Math.min(4, game.count(state.hands[seat], a.r))] * 2); };
+    let top = arms.length > 1 ? best() : arms[0]; const own = every.reduce((a, b) => (plain(b) > plain(a) ? b : a)); if (own !== top && arms.includes(own)) { const g = gap(top, own); if (g.m <= (W.margin + 5 / Math.sqrt(count)) * g.se) top = own; }
+    return (regeln.weiter && !state.min[top.to][top.r] && safe.find((a) => a.r === top.r)) || top;
   }
 
   let last = { key: '', plan: null };      // der Plan für alle Schritte einer Frage, nur um nicht mehrmals dasselbe zu rechnen

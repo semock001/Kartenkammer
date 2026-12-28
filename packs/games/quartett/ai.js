@@ -143,13 +143,16 @@ export default (kit, tune) => {
       const cards = game.cardsOf(g).filter((c) => !t.hand.includes(c)).map(t.index);
       for (const i of t.exact ? cards : cards.slice(0, 1)) for (const p of t.people) { let hit = 0; for (const w of deals) if (t.exact ? w[i] === p : cards.some((x) => w[x] === p)) hit++; const q = hit / deals.length; if (q) arms.push({ g, i, p, q, value: q * (1 + W.step[t.own[g] + 1]), got: [] }); }
     }
-    if (!arms.length) return plan12(state, seat, t, dice, game, 2); arms.sort((a, b) => b.value - a.value || a.i - b.i || a.p - b.p); arms = arms.slice(0, W.broad); let n = 0; const bonus = (o) => o.value * W.trust * W.thrift;
+    if (!arms.length) return plan12(state, seat, t, dice, game, 2); arms.sort((a, b) => b.value - a.value || a.i - b.i || a.p - b.p);
+    // Sicheres kostet nichts, wenn die Gruppe ohnehin verraten ist: Erst holen, dann raten, denn nach einem Nein ist die Reihe weg
+    const answer = (o) => ({ g: o.g, to: o.p, card: t.exact ? state.cards[o.i] : null }); const safe = arms.filter((o) => o.q === 1 && (!t.exact || t.mask[o.i] === bit(o.p))); const free = safe.find((o) => state.min[seat][o.g] > 0); if (free && state.regeln.weiter) return answer(free);
+    arms = arms.slice(0, W.broad); let n = 0; const bonus = (o) => o.value * W.trust * W.thrift;
     const gap = (a, b) => { let m = 0; let q = 0; for (let k = 0; k < n; k++) { const d = a.got[k] - b.got[k]; m += d; q += d * d; } m /= n; return { m: m + bonus(a) - bonus(b), se: Math.sqrt(Math.max(1e-9, q / n - m * m) / n) }; }; const best = () => arms.reduce((a, b) => (gap(b, a).m > 0 ? b : a));
     while (n < W.most && arms.length > 1 && (n < W.least || performance.now() < until)) {
       const w = n < deals.length ? deals[n] : likely(state, t, seat, dice, game, none); const seed = Math.floor(dice() * 1e9); for (const o of arms) o.got.push(playOut(state, w, seat, o, kit.makeRng(seed), PRO)); n += 1;
       if (n >= 40 && n % 20 === 0) { const top = best(); arms = arms.filter((o) => { if (o === top) return true; const g = gap(top, o); return g.m < W.cut * g.se; }); }
     }
-    const o = arms.length > 1 ? best() : arms[0]; return { g: o.g, to: o.p, card: t.exact ? state.cards[o.i] : null };
+    const top = arms.length > 1 ? best() : arms[0]; return answer((state.regeln.weiter && top.q < 1 && safe.find((o) => o.g === top.g)) || top);
   }
 
   /** Stufe 1 und 2: ein Gedächtnis mit Lücken, ohne um die Ecke zu denken. fresh sagt, wie viele Fragen eine Erinnerung hält. */
