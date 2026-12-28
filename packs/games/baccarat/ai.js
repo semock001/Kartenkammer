@@ -8,7 +8,8 @@
  *          schon weg sind. Ist der Schlitten halb leer, zählt sie die Chancen mit den übrigen Karten genau aus.
  * Stufe 4  Profi: zählt von der ersten Karte an mit und kennt den Preis jeder Wette. Weil am Ende vorn liegt, wer die meisten
  *          Münzen hat, und keine Wette auf Dauer etwas bringt, setzt sie wie im Turnier: Sie rechnet für jeden Einsatz aus, wie oft
- *          sie damit nach dem letzten Coup Erste ist. Wer zurückliegt, setzt groß, wer führt, hält sich zurück.
+ *          sie damit nach dem letzten Coup Erste ist. Wer zurückliegt, setzt größer oder auf die andere
+ *          Seite als der Erste, wer führt, hält sich zurück.
  *
  * Chemin de Fer: Stufe 1 zieht nach Gefühl, Stufe 2 nach der üblichen Tabelle, Stufe 3 rechnet als Bank aus, womit sie
  * gegen alle möglichen Blätter von Punto öfter gewinnt. Stufe 4 hält und wechselt die Bank
@@ -130,13 +131,24 @@ export default (kit, tune) => {
     const list = outcomes(counted ? count(cards) : [16, 4, 4, 4, 4, 4, 4, 4, 4, 4].map((n) => n * o.spiele), odds.bankDraws); const open = fields.filter((f) => !['paar', 'perfekt', 'ppaar', 'bpaar'].includes(f)).map((f) => [f, odds4(state, f, odds, list)]); const ev = (l) => kit.sum(l, ([k, p]) => k * p);
     const main = open.filter(([f]) => f === 'punto' || f === 'banco').reduce((a, b) => (ev(b[1]) > ev(a[1]) ? b : a));
     if (state.coins.length === 1) { const plus = ev(main[1]); return { [main[0]]: plus > 0 ? Math.max(20, Math.min(most, Math.floor(state.coins[0] / 6 / 20) * 20)) : 20 }; }   // allein zählt nur der Schnitt
-    const scores = table(state, seat, frame); const later = coupsLeft(state, frame); const usual = (s) => Math.min(500, kit.sum(Object.values(state.last[s])) || 40); const tie = open.find(([f]) => f === 'gleich');
-    const look = race({ later, seat, scores, stakes: scores.map((_, s) => usual(s)), most, moves: [...sizes(most).map((n) => [n, main[1]]), ...(tie ? [[Math.min(most, 100), tie[1]], [most, tie[1]]] : [])] });
-    // Die anderen setzen in diesem Coup auch: Punto oder Banco, jeder für sich. Gerechnet wird mit dem Ersten unter ihnen.
-    const rivals = scores.map((_, s) => s).filter((s) => s !== seat); const lead = rivals.reduce((a, s) => (scores[s] > scores[a] ? s : a)); let best = null; let top = -1;
-    const value = (n, l) => { let x = 0; for (const [k, p] of l) for (const [j, q] of COUP) { const now = scores.slice(); now[seat] += k * n; now[lead] += j * usual(lead); x += p * q * look(now); } return x; };
-    for (const [f, l] of open) for (const n of sizes(most)) { const v = value(n, l) - (f === main[0] ? 0 : 0.004); if (v > top + 1e-4) { top = v; best = { [f]: n }; } }   // ausgefallene Felder nur, wenn sie wirklich helfen
-    return value(0, [[0, 1]]) > top + 0.01 ? {} : best;
+    const scores = table(state, seat, frame); const later = coupsLeft(state, frame); const usual = (s) => Math.min(500, kit.sum(Object.values(state.last[s])) || 40); const side = (s) => (state.last[s].punto ? 'punto' : state.last[s].banco ? 'banco' : main[0]);
+    // Alle spielen denselben Coup: Wer auf dasselbe setzt wie der Erste, holt ihn so nicht ein. joint: [[Vielfaches, 1 Punto, 0 Gleichstand, −1 Banco, Wahrscheinlichkeit]…]
+    const rivals = scores.map((_, s) => s).filter((s) => s !== seat); const lead = rivals.reduce((x, s) => (scores[s] > scores[x] ? s : x)); const fair = list.filter((r) => r.b > r.p); const paid = kit.sum(fair, (r) => r.w * odds.bets.banco.win(r, 100, o) / 100) / kit.sum(fair, (r) => r.w); const theirs = (s, w) => usual(s) * (side(s) === 'punto' ? w : w < 0 ? paid : -w);
+    const joint = (f) => { const sum = new Map(); for (const r of list) { const k = odds.bets[f].win(r, 100, o) / 100; const w = Math.sign(r.p - r.b); const key = `${k}|${w}`; const x = sum.get(key); if (x) x[2] += r.w; else sum.set(key, [k, w, r.w]); } return [...sum.values()]; };
+    const plain = Object.fromEntries(['punto', 'banco', 'gleich'].map((f) => [f, joint(f)])); const steps = sizes(most); const apart = scores[seat] - scores[lead]; const unit = later ? Math.max(5, most / 40) : 1; const far = Math.ceil(((later + 1.5) * (most + usual(lead)) + 200 + Math.min(3000, Math.abs(apart))) / unit); const size = 2 * far + 1; const clip = (i) => (i < 0 ? 0 : i >= size ? size - 1 : i);
+    const at = (v, d) => { const y = d / unit + far; const i = Math.floor(y); return i < 0 ? v[0] : i >= size - 1 ? v[size - 1] : v[i] + (v[i + 1] - v[i]) * (y - i); };
+    // Nach dem letzten Coup: Vorsprung vor dem Ersten, und die Übrigen sind auch nicht vorbeigezogen
+    let v = new Float64Array(size); for (let i = 0; i < size; i++) v[i] = i > far ? 1 : i === far ? 0.5 : 0;
+    for (const s of rivals) {
+      if (s === lead) continue; const other = side(s) === side(lead) ? 0.12 : 0.6; const [x, y] = [usual(s), usual(lead)]; let q = new Float64Array(size); q[clip(Math.round((scores[s] - scores[lead]) / unit) + far)] = 1;
+      for (let c = 0; c <= later; c++) { const n = new Float64Array(size); for (const [d, p] of [[x - y, (1 - other) * 0.4524], [y - x, (1 - other) * 0.4524], [x + y, other * 0.4524], [-x - y, other * 0.4524], [0, 0.0952]]) { const k = Math.round(d / unit); for (let i = 0; i < size; i++) if (q[i]) n[clip(i + k)] += q[i] * p; } q = n; }
+      let below = 0; for (let i = 0; i < size; i++) { v[i] *= below + q[i] / 2; below += q[i]; }
+    }
+    for (let i = 0; i < size; i++) v[i] += (i - far) * unit * P.muenze;
+    const moves = [[0, plain.punto], ...steps.flatMap((n) => [[n, plain.punto], [n, plain.banco]]), [Math.min(most, 100), plain.gleich], [most, plain.gleich]]; const shift = [-1, 0, 1].map((w) => theirs(lead, w)); const worth = (table, d, n, l) => { let x = 0; for (const [k, w, p] of l) x += p * at(table, d + k * n - shift[w + 1]); return x; };
+    for (let c = 0; c < later; c++) { const w = new Float64Array(size); for (let i = 0; i < size; i++) { let top = -1e9; for (const [n, l] of moves) { const x = worth(v, (i - far) * unit, n, l); if (x > top) top = x; } w[i] = top; } v = w; }
+    let best = null; let top = -1e9; for (const [f] of open) { const l = plain[f] || joint(f); for (const n of steps) { const x = worth(v, apart, n, l) - (f === 'punto' || f === 'banco' ? 0 : 0.004); if (x > top + 1e-4) { top = x; best = { [f]: n }; } } }   // ausgefallene Felder nur, wenn sie wirklich helfen
+    return worth(v, apart, 0, plain.punto) > top + 0.01 ? {} : best;
   }
 
   /** Chemin de Fer: Bank halten oder dagegen setzen, je nachdem, was die Aussicht auf Platz eins hebt. Liefert den Wert für Gewinn, Gleichstand und Verlust um n. */
