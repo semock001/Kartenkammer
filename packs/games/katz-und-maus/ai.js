@@ -21,7 +21,7 @@ export default (kit, tune) => {
     karte: 0.7,       // eine Handkarte weniger heißt eine neue mehr
     frei: 1.4,        // freie Ablage
     folge: 1.1, gleich: 0.5, zu: 2.1,   // wie man ablegt: absteigend, gleich, verdeckend
-    zuege: 7, wahl: 10, glaube: 0.002, zeit: 900, welten: 4000,   // Profi: so viele Züge weit, so viele Zugfolgen, Gewicht der ersten Schätzung, Zeit und Verteilungen höchstens
+    zuege: 11, wahl: 10, glaube: 0.004, zeit: 900, welten: 4000,   // Profi: so viele Züge weit, so viele Zugfolgen, Gewicht der ersten Schätzung, Zeit und Verteilungen höchstens
     ...tune,
   };
 
