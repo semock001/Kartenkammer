@@ -214,14 +214,19 @@ export default (kit, tune) => {
     const { w, n, seat } = s; const pool = s.pool.slice(); w.set({ seed, melds: s.melds.map((m) => ({ ...m })), stockN: s.stock, pileN: s.pile.length, turn: seat, count: s.count, mixes: s.mixes, phase: 1, must: false });
     w.seen.set(s.seen); w.read(); let left = pool.length; const pull = () => { const k = (w.rand() * left) | 0; const c = pool[k]; left -= 1; pool[k] = pool[left]; return c; }; const back = (c) => { pool[left] = c; left += 1; };
     for (let i = 0; i < n; i++) {
-      w.known[i].set(s.known[i]); w.out[i] = s.out[i]; w.cnt[i].set(i === seat ? s.mine : s.known[i]); w.size[i] = s.size[i]; if (i === seat) { w.sort(i); continue; }
-      const h = w.cnt[i]; const odd = (c) => (s.out[i] ? (w.fit[c] || w.touches(h, c)) && c !== JO : false);
-      for (let k = 0; k < s.need[i]; k++) { let c = pull(); for (let t = 0; t < 4; t++) { h[c] += 1; const bad = odd(c); if (!bad) break; h[c] -= 1; back(c); c = pull(); if (t === 3) h[c] += 1; } }
-      w.sort(i); const turns = Math.min(8, Math.floor((s.count + (n - 1 - ((i - seat + n) % n))) / n));
-      for (let t = 0; t < turns; t++) {
-        const c = pull(); h[c] += 1; if (odd(c)) { h[c] -= 1; back(c); continue; } w.sort(i); if (!s.out[i] && w.enough(i)) { h[c] -= 1; w.sort(i); back(c); continue; }
-        const l = w.loose[i]; const k = s.known[i]; for (let x = 0; x < 52; x++) if (l[x] && k[x]) l[x] = Math.max(0, l[x] - k[x]);   // offen Genommenes ist noch da, das weiß man
-        const d = w.shed(i); h[d] -= 1; w.sort(i); back(d);
+      w.known[i].set(s.known[i]); w.out[i] = s.out[i]; w.size[i] = s.size[i]; const h = w.cnt[i]; h.set(i === seat ? s.mine : s.known[i]); if (i === seat) { w.sort(i); continue; }
+      const turns = Math.min(8, Math.floor((s.count + (n - 1 - ((i - seat + n) % n))) / n)); const out = s.out[i];
+      const odd = (c) => (c === JO ? (out || turns > 0) && w.rand() < 0.88 : out ? w.fit[c] || w.touches(h, c) : false);      // Joker und Fertiges lägen längst auf dem Tisch
+      for (let go = 0; go < 4; go++) {
+        for (let k = 0; k < s.need[i]; k++) { let c = pull(); for (let t = 0; t < 6; t++) { h[c] += 1; const bad = odd(c); if (!bad) break; h[c] -= 1; back(c); c = pull(); if (t === 5) h[c] += 1; } }
+        w.sort(i);
+        for (let t = 0; t < turns; t++) {
+          const c = pull(); h[c] += 1; if (odd(c)) { h[c] -= 1; back(c); continue; } w.sort(i); if (!out && w.enough(i)) { h[c] -= 1; w.sort(i); back(c); continue; }
+          const l = w.loose[i]; const k = s.known[i]; for (let x = 0; x < 52; x++) if (l[x] && k[x]) l[x] = Math.max(0, l[x] - k[x]);   // offen Genommenes ist noch da, das weiß man
+          const d = w.shed(i); h[d] -= 1; w.sort(i); back(d);
+        }
+        if (out || !turns || w.pts[i] < 22 || w.rand() < 0.3) break;                    // wer nahe an der ersten Auslage ist, bleibt es nicht lange
+        for (let x = 0; x < 53; x++) for (let k = h[x] - s.known[i][x]; k > 0; k--) back(x); h.set(s.known[i]);
       }
     }
     for (let k = 0; k < s.stock; k++) w.stock[k] = pull(); for (let k = 0; k < s.pile.length; k++) w.pile[k] = s.pile[k];
