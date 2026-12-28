@@ -42,7 +42,7 @@ export default (kit) => {
 
   /* ------------------------------------------------------------ Karten */
   function pack(manifest, rules, n) {
-    const top = TOP[rules.karten]; const jokers = top.includes(BIG); let cards = kit.buildDeck(manifest.deck).filter((c) => jokers || c[0] !== 'X');
+    const top = TOP[rules.karten]; const jokers = top.includes(BIG); let cards = kit.buildDeck({ ...manifest.deck, jokers: 2 }).filter((c) => jokers || c[0] !== 'X');
     if (n === 4 && jokers && rules.reste === 'raus') cards = cards.filter((c) => c !== 'C2.0' && c !== 'H2.0');
     if (n === 3 && !jokers) { const low = top.includes('C2.0') ? 'C3.0' : 'C2.0'; cards = cards.filter((c) => c !== low); }
     return cards;

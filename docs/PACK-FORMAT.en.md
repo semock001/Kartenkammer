@@ -102,6 +102,8 @@ The **state** is a plain object that can be stored as JSON (no classes, function
 | `result(state)` | `null` while the round is running, then the result. |
 | `determinize(state, seat, rng)` | Copy of the state in which everything `seat` cannot know is reshuffled. Optional, but needed for a strong AI. The checker verifies that `view(determinize(s, seat), seat)` equals `view(s, seat)`. |
 
+If the number of rounds depends on house rules or the number of players, return it from `rounds({ players, options })`. It overrides the manifest, which then says `"rounds": { "default": 99 }`. The table shows “Round 3 of 13” and ends the game by itself. Example: `packs/games/oh-hell`.
+
 Optionally add `explain(state, seat, actionId)`: half a sentence that justifies the hint button.
 
 Always take randomness from `ctx.rng` (never `Math.random`): `rng()` 0 to 1, `rng.int(n)`, `rng.pick(list)`.
@@ -138,9 +140,11 @@ Always take randomness from `ctx.rng` (never `Math.random`): `rng()` 0 to 1, `rn
 }
 ```
 
-A seat may also carry `coins: 12`, shown with a coin from the selected coin set, and a badge may have an `icon` (`C S H D G N`). `why: { 'HA.0': { de: '…', en: 'You just took this card' } }` explains why a card in your hand cannot be played when someone taps it. `counts: true` in the view always shows how many cards opponents hold. `idle: true` means this seat has nothing left to do this round; against the AI it then gets a fast-forward button. `idle: 'turn'` does the same until it is this seat’s turn again, and `idle: 'over'` (done for the whole match) adds a button straight to the final score. `lastTrick` may carry a `label` and a `note` per card (such as the value compared), and `big: true` on your own hand zone shows one or two cards large. The app labels the dealer by itself. If someone else deals in your game, name the seat in `dealer`, or hide the label with `dealer: null`. `phase`, `prompt`, `seats` and `zones` are required, the rest is optional. Your game does not know player names: write `{s2}` in any text and the app inserts the name of seat 2. Likewise, `{ label, seat: 2 }` in `facts` shows the name of that seat. `on: true` highlights a seat although somebody else plays for it (the dummy in bridge).
+A seat may also carry `coins: 12`, shown with a coin from the selected coin set, and a badge may have an `icon` (`C S H D G N`). `why: { 'HA.0': { de: '…', en: 'You just took this card' } }` explains why a card in your hand cannot be played when someone taps it. `counts: true` in the view always shows how many cards opponents hold. `idle: true` means this seat has nothing left to do this round; against the AI it then gets a fast-forward button. `idle: 'turn'` does the same until it is this seat’s turn again, and `idle: 'over'` (done for the whole match) adds a button straight to the final score. `lastTrick` may carry a `label` and a `note` per card (such as the value compared); with `quiet: true` the cards only fly to the `winner` and there is no “Trick” button, and `big: true` on your own hand zone shows one or two cards large. The app labels the dealer by itself. If someone else deals in your game, name the seat in `dealer`, or hide the label with `dealer: null`. `phase`, `prompt`, `seats` and `zones` are required, the rest is optional. Your game does not know player names: write `{s2}` in any text and the app inserts the name of seat 2. Likewise, `{ label, seat: 2 }` in `facts` shows the name of that seat. `on: true` highlights a seat although somebody else plays for it (the dummy in bridge).
 
 **Grid and record:** `box: { label, rows: [{ label }], cols: [{ label, icon, short }] }` lays out actions with `cell`. Fields without an action stay readable but locked; report wrong fields for the help level “Off” through `tempting()`, also with `cell`. `log: { title, first, live, cells: [{ seat, text, icon, name, tone, short, info }] }` shows who said what, one column per seat. With `live: true` it lies on the table, and a tap opens the list with all explanations. A fact with `log: true` leads there later. `round: { de, en }` replaces “Round 2 of 99” if your game decides itself how long a match is. `open: true` on another player's hand zone lays it open across the full width (the dummy); any seat may have `card` actions on those cards. Example: `packs/games/bridge`.
+
+**Score board:** `track: { goal: 121, pegs: [{ seat: 0, at: 57, back: 49, tone: 'red' }, …], marks: [{ at: 91, text }] }` shows the score as a race on a wooden board with holes, two pegs per player or team (five entries at most). `at` is the front peg, `back` the score before the last points. When `at` grows and `back` is where the front peg was, the back peg hops over it hole by hole. The name comes from `seat`, or from `label` for teams. `tone` is `red`, `blue`, `green`, `gold` or `muted`. `marks` draws lines before the holes named. The app places the board above the table on phones and in the side column in landscape, makes the holes as large as possible, and reads out names and points. Example: `packs/games/cribbage`.
 
 | Zone `kind` | Display |
 |---|---|
@@ -149,9 +153,10 @@ A seat may also carry `coins: 12`, shown with a coin from the selected coin set,
 | `row` | cards side by side |
 | `stack` | pile; `cards` holds only the top card, `count` the number. On a solitaire board `badge: '5×'` replaces the number on the label |
 | `grid` | fixed spots; each card has a `slot`, `cols` sets the columns, `under: true` lies below the other card of the same spot. Without an `owner` the grid fills the middle, as large as possible: `slots` is the number of spots, `lift: true` keeps room for cards with `up: true`, which stick out a little |
+| `tray` | cards laid out in front of a seat (`owner`): `slots` fixed spots side by side, each card has a `slot`, `under: true` lies below and peeks out at the bottom. Small under the opponents' plates (tiny cards show just a large rank and suit), your own above your hand. Once your hand is empty it moves into its place at full size. Template: `packs/games/palace` |
 | `pairs` | centre only: cards with the same `slot` overlap with an offset, the one listed later on top, e.g. attack and defence. Other zones (the stock) stand to the left. With `drop: { card, zone: 'zone-id.2' }` on an action the card can be dragged onto spot 2. Template: `packs/games/durak` |
 
-`owner` is the seat a zone belongs to; without it the zone lies in the centre. Cards: `{ id, face, by, slot, under, dim, mark, set, turned, from }`, `face: null` is face down. `set: 1` (to 4) draws a coloured line over cards that belong together, `turned: true` lays a card crosswise under a stack, `from` names the zone a new card comes from. `mark` is a short note such as `'!'`; `mark: { rank: 'J' }` shows the letter the selected card set uses for that rank. **Never reveal the real id of a hidden card.** Use `kit.hide(count, prefix)`. A card whose `id` turns up in another zone flies there by itself.
+`owner` is the seat a zone belongs to; without it the zone lies in the centre. Cards: `{ id, face, by, slot, under, dim, mark, tone, set, turned, from }`, `face: null` is face down. `set: 1` (to 4) draws a coloured line over cards that belong together, `turned: true` lays a card crosswise under a stack, `from` names the zone a new card comes from. `mark` is a short note such as `'!'`; `mark: { rank: 'J' }` shows the letter the selected card set uses for that rank. **Never reveal the real id of a hidden card.** Use `kit.hide(count, prefix)`. A card whose `id` turns up in another zone flies there by itself. `tone` (`blue`, `green`, `gold`, `muted`) colours that note. Zones in the centre are arranged in lines and shrunk until everything fits. Optional hints: `line: 2` starts a new line in portrait if the zone before it has another number, `step: 0.6` is the distance between the cards of a `row` in card widths, `room: 4` keeps space for four cards so that nothing jumps.
 
 ### 3.5 Board for solitaire games
 
@@ -192,10 +197,11 @@ Everybody sees them, so no secrets. Speech bubbles (`say`) have room for one to 
 ctx.emit({ type: 'say', seat: 1, text: { de: 'Achtzehn', en: 'Eighteen' } });   // speech bubble
 ctx.emit({ type: 'trick', seat: 2, value: 21 });                               // trick won
 ctx.emit({ type: 'bonus', seat: 2, text: { de: 'Fuchs gefangen', en: 'Fox caught' }, value: 1 });
+ctx.emit({ type: 'bonus', seat: 2, text: 'Pişti!', value: 10, big: true });   // the same, and the table shakes for a moment
 ctx.emit({ type: 'deal' });  ctx.emit({ type: 'flip' });
 ```
 
-**Sounds of your own choice:** `say` and `bonus` take a `sound`, e.g. `{ type: 'say', seat, sound: 'knock', text: { de: 'Ich klopfe!', en: 'I knock!' } }`. A sound without a bubble is `{ type: 'sound', name: 'pass' }`. Available: `knock slide pass bid announce double redouble pair close swap last done fire lie truth bust stake` for calls and `card draw take meld home sweep undo deal flip trick big` for cards. Drawing, playing, melding and moving cards home make their sound by themselves. You can listen to all of them in the settings. Unknown names are ignored.
+**Sounds of your own choice:** `say` and `bonus` take a `sound`, e.g. `{ type: 'say', seat, sound: 'knock', text: { de: 'Ich klopfe!', en: 'I knock!' } }`. A sound without a bubble is `{ type: 'sound', name: 'pass' }`. Available: `knock slide pass bid announce double redouble pair close swap last done fire lie truth bust stake peg` for calls and `card draw take meld home sweep undo deal flip trick big` for cards. Drawing, playing, melding and moving cards home make their sound by themselves. You can listen to all of them in the settings. Unknown names are ignored.
 
 ### 3.7 Result
 
@@ -212,7 +218,8 @@ ctx.emit({ type: 'deal' });  ctx.emit({ type: 'flip' });
   notes: [{ de: '…', en: '…' }],    // optional sentences below the scoring
   carry: null,                      // optional: handed to setup() of the next round
   nextDealer: 1,                    // optional
-  matchOver: false,                 // optional: end the match early
+  matchOver: false,                 // optional: true ends the match early, false lets it go on even though the goal is reached
+  reset: false,                     // optional, with matchOver: false: only one game of the match is over, all totals restart at zero in the next round
 }
 ```
 

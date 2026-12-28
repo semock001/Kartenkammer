@@ -144,6 +144,8 @@ Der **Zustand** ist ein gewöhnliches Objekt, das sich als JSON speichern lässt
 
 Optional ist `live(state, seat, level)` für Spiele, in denen alle gleichzeitig handeln, siehe 3.11.
 
+Hängt die Zahl der Runden von Hausregeln oder der Spielerzahl ab, nennt sie `rounds({ players, options })`. Sie geht vor die Angabe im Manifest, dort steht dann `"rounds": { "default": 99 }`. Der Tisch zeigt „Runde 3 von 13“ und beendet die Partie von selbst. Vorlage: `packs/games/oh-hell`.
+
 Optional ist außerdem `explain(state, seat, actionId)`: ein halber Satz, der den Tipp-Knopf begründet, z. B. `{ de: 'damit holst du 21 Augen', en: 'this wins 21 card points' }`.
 
 Zufall kommt immer aus `ctx.rng` (nie `Math.random`): `rng()` 0 bis 1, `rng.int(n)`, `rng.pick(liste)`.
@@ -176,6 +178,7 @@ Zufall kommt immer aus `ctx.rng` (nie `Math.random`): `rng()` 0 bis 1, `rng.int(
 - `pace`: wie lange eine KI vor dieser Aktion zögert. 1 ist normal, 0.2 passt für ein bloßes „Weiter“, 2 für etwas, das alle lesen sollen. Für Menschen ändert sich nichts. Unsichtbare Zwischenschritte (Karten an- und abwählen) laufen von selbst schnell durch.
 - `big: true`: ein besonders großer Knopf, den man blind trifft. Vorlage: `packs/games/schlafmuetze`.
 - `key: ' '`: Diese Taste löst die Aktion am Rechner aus, z. B. die Leertaste oder `'1'`.
+- `tap: 'one'`: Ein Tipp auf die Karte genügt, auch wenn am Handy „zweimal tippen“ eingestellt ist. Für große Karten, bei denen man sich nicht vertippt, z. B. zum Umdrehen.
 - `card` **und** `label` zusammen: Die Karte ist antippbar und es gibt einen Knopf (z. B. Ziehstapel: `card: '?stock0'`).
 
 **Mehrere gleiche Karten auf einmal** (Paare, Drillinge): Gib der Aktion neben `card` die Liste `cards` mit allen Karten, die mitgehen, und einen `label` mit `hidden: true`. Die Karten heben sich dann gemeinsam. Gibt es zu einer Karte mehrere solche Aktionen, wählt der erste Tipp sie aus, die Knöpfe erscheinen, und ein zweiter Tipp führt die erste Aktion aus. Vorlage: `packs/games/praesident`.
@@ -209,7 +212,7 @@ Mehrere Karten auswählen löst man mit einzelnen Aktionen, die an- und abwähle
 
 In `seats` gibt es außerdem `coins: 12`: zeigt Einsatz oder Guthaben des Sitzes mit einer Münze aus dem gewählten Münzset. Ein Abzeichen in `badges` darf neben `text` und `tone` ein `icon` haben (`C S H D G N`).
 
-In `lastTrick` darf `label` stehen (Text über den Karten) und an jeder Karte `note` (Text darunter, z. B. der verglichene Wert). `big: true` an der eigenen Handzone zeigt ein oder zwei Karten groß.
+In `lastTrick` darf `label` stehen (Text über den Karten) und an jeder Karte `note` (Text darunter, z. B. der verglichene Wert). Mit `quiet: true` fliegen die Karten nur zu `winner`, der Knopf „Stich“ fehlt. `big: true` an der eigenen Handzone zeigt ein oder zwei Karten groß.
 
 `why: { 'HA.0': { de: 'Gerade genommen …', en: '…' } }` erklärt, warum eine Handkarte gerade nicht geht, sobald jemand sie antippt.
 
@@ -229,6 +232,21 @@ log: { title: { de: 'Reizung', en: 'The bidding' }, first: 2, live: true, cells:
 
 `seats[i].on: true` hebt ein Schild hervor, obwohl ein anderer für diesen Sitz spielt (der Dummy beim Bridge).
 
+**Punktebrett:** `track` zeigt den Spielstand auf einem Holzbrett mit Löchern, auf dem jede Seite zwei Stifte hat (Cribbage). Es passt zu jedem Wettlauf bis zu einem festen Ziel.
+
+```js
+track: {
+  goal: 121,                                                        // Loch, an dem Schluss ist
+  pegs: [{ seat: 0, at: 57, back: 49, tone: 'red' }, { seat: 1, at: 63, back: 63, label: { de: 'Die anderen', en: 'The others' } }],
+  marks: [{ at: 91, text: { de: 'Skunk-Linie', en: 'Skunk line' } }],
+}
+```
+
+- `pegs`: ein Eintrag je Spieler oder Team, höchstens fünf. `at` ist der vordere Stift, `back` der hintere, also der Stand vor den letzten Punkten. Steigt `at` und steht `back` da, wo vorher `at` stand, springt der hintere Stift Loch für Loch über den vorderen. Ohne `back` stehen beide zusammen.
+- Den Namen nimmt der Tisch von `seat`. `label` ersetzt ihn, z. B. für Teams. `tone` ist `red`, `blue`, `green`, `gold` oder `muted`.
+- `marks` (optional): Striche vor dem genannten Loch.
+- Die App legt das Brett am Handy über den Tisch, im Breitformat in die Seitenspalte, und verteilt die Löcher so auf Reihen, dass sie möglichst groß sind. Am besten geht `goal - 1` durch 30 teilbar auf. Vorgelesen werden Ziel, Namen und Punkte. Vorlage: `packs/games/cribbage`.
+
 `counts: true` schreibt den Gegnern immer dazu, wie viele Karten sie noch haben. Sonst geschieht das nur an vollen Tischen.
 
 `idle: true` heißt: Dieser Sitz hat in der laufenden Runde nichts mehr zu tun (ausgeschieden, setzt aus). Gegen die KI bekommt er dann einen Knopf zum Vorspulen. `idle: 'turn'` ist die kleine Form davon: Gerade spielen nur andere. Vorgespult wird, bis man wieder dran ist oder `idle` verschwindet, z. B. weil man etwas gefragt wird. `idle: 'over'` heißt: für die ganze Partie fertig, dann gibt es zusätzlich „Zur Abrechnung“.
@@ -246,16 +264,17 @@ Pflicht sind `phase`, `prompt`, `seats` und `zones`. Der Rest ist optional. Dein
 | `row` | Karten nebeneinander (ausgelegte Reihen, offener Skat) |
 | `stack` | Stapel; `cards` enthält nur die oberste Karte, `count` die Anzahl. Auf dem Patience-Brett ersetzt `badge: '5×'` die Zahl auf dem Schild |
 | `grid` | feste Plätze; jede Karte hat `slot`, `cols` legt die Spalten fest, `under: true` heißt: liegt unter der anderen Karte desselben Platzes. Ohne `owner` füllt das Gitter die Mitte, siehe unten |
+| `tray` | Auslage vor einem Sitz (`owner`): `slots` feste Plätze nebeneinander, jede Karte hat `slot`, `under: true` liegt darunter und schaut unten hervor. Beim Gegner klein unter Schild und Fächer (winzige Karten zeigen nur Wert und Farbe, groß), die eigene über der Hand. Ist die eigene Hand leer, rückt sie groß an deren Platz. Vorlage: `packs/games/palace` |
 | `pairs` | nur in der Mitte: Karten mit demselben `slot` liegen versetzt übereinander, die später genannte oben, z. B. Angriff und Abwehr. Die übrigen Zonen (Stapel) stehen links daneben. Mit `drop: { card, zone: 'zonen-id.2' }` an einer Aktion lässt sich die Karte genau auf Platz 2 ziehen. Vorlage: `packs/games/durak` |
 
 - `owner`: Sitz, dem die Zone gehört. Ohne `owner` liegt sie in der Mitte.
 - `label`: kurzer Name.
 - `open: true` an der Hand eines Mitspielers: Sie liegt offen für alle da, etwa der Dummy beim Bridge. Der Tisch zeigt sie so breit wie möglich, und jeder Sitz darf Aktionen mit `card` auf diese Karten haben.
 - `band: { id: 't0', mine: true, label: {…} }`: Auslagen je Team. Zonen mit derselben `id` stehen zusammen als Spalten, in denen die Karten nach unten überlappen, die eigenen unten, die der Gegner oben (im Breitformat links und rechts). Zonen ohne `band` (Stapel, Ablage) liegen dazwischen. Vorlage: `packs/games/canasta`. Mit `fan: true` in `band` liegt jede Zone als kleiner Fächer da, ihr `label` steht darunter, z. B. „Familie 150“. Wird es sehr eng, fallen diese Namen weg. Vorlage: `packs/games/binokel`.
-- Viele Zonen in der Mitte (ausgelegte Reihen) ordnet die App selbst zeilenweise an und verkleinert sie, bis alles passt.
+- Viele Zonen in der Mitte (ausgelegte Reihen) ordnet die App selbst zeilenweise an und verkleinert sie, bis alles passt. Drei Angaben an einer Zone helfen dabei, sie sind alle freiwillig: `line: 2` beginnt hochkant eine neue Zeile, wenn die Zone davor eine andere Zahl hat. `step: 0.6` ist der Abstand der Karten einer `row` in Kartenbreiten. `room: 4` hält Platz für vier Karten frei, damit beim Legen nichts springt.
 - In der Phase `play` rücken Zonen ohne `owner` an den Rand, wenn es auch eine Stich-Zone gibt.
-- Ein `grid` ohne `owner` legt seine Karten in die Mitte, so groß wie möglich (Paare suchen, verdeckte Karten eines Mitspielers). `slots` nennt die Zahl der Plätze, damit sich nichts verschiebt, wenn Karten verschwinden. Die Spalten wählt der Tisch, außer `cols` steht dabei. `lift: true` lässt oben Platz für Karten mit `up`. Andere Zonen stehen darüber. Hat der Spieler keine eigene Handzone, reicht das Gitter bis unten. Vorlage: `packs/games/schwarzer-peter`.
-- Karten: `{ id, face, by, slot, under, dim, mark, set, turned, up, from }`. `face: null` heißt verdeckt. `set: 1` (bis 4) zieht einen farbigen Strich über Karten, die zusammengehören, z. B. eine fertige Reihe in der Hand. `turned: true` legt eine Karte quer unter den Stapel, z. B. die offene Trumpfkarte. `from` nennt die Zone, aus der eine neue Karte kommt. `up: true` lässt die Karte ein Stück nach oben herausgucken. `dim` blendet ab, `mark` ist ein kurzer Hinweis (z. B. `'!'`). Mit `mark: { rank: 'J' }` steht dort der Buchstabe, den das gewählte Kartenset für diesen Rang benutzt.
+- Ein `grid` ohne `owner` legt seine Karten in die Mitte, so groß wie möglich (Paare suchen, verdeckte Karten eines Mitspielers). `slots` nennt die Zahl der Plätze, damit sich nichts verschiebt, wenn Karten verschwinden. Die Spalten wählt der Tisch, außer `cols` steht dabei. `lift: true` lässt oben Platz für Karten mit `up`. Andere Zonen stehen darüber. Hat der Spieler keine eigene Handzone, reicht das Gitter bis unten. Gibt es viele gleiche Rückseiten anzutippen, nennt `title` an der Aktion den Platz zum Vorlesen. Vorlagen: `packs/games/schwarzer-peter`, `packs/games/paare-finden`.
+- Karten: `{ id, face, by, slot, under, dim, mark, tone, set, turned, up, from }`. `face: null` heißt verdeckt. `set: 1` (bis 4) zieht einen farbigen Strich über Karten, die zusammengehören, z. B. eine fertige Reihe in der Hand. `turned: true` legt eine Karte quer unter den Stapel, z. B. die offene Trumpfkarte. `from` nennt die Zone, aus der eine neue Karte kommt. `up: true` lässt die Karte ein Stück nach oben herausgucken. `dim` blendet ab, `mark` ist ein kurzer Hinweis (z. B. `'!'`). `tone` färbt das Schildchen (`blue`, `green`, `gold`, `muted`, sonst rot). Mit `mark: { rank: 'J' }` steht dort der Buchstabe, den das gewählte Kartenset für diesen Rang benutzt.
 - **Verdeckte Karten nie mit echter ID ausgeben.** Nimm `kit.hide(anzahl, prefix)`.
 
 Liegt eine Karte mit derselben `id` plötzlich in einer anderen Zone, fliegt sie dorthin. Um Animationen musst du dich nicht kümmern.
@@ -303,6 +322,7 @@ Mit `ctx.emit(...)` gibst du dem Tisch Leben. Alle sehen dasselbe, also keine Ge
 ctx.emit({ type: 'say', seat: 1, text: { de: 'Achtzehn', en: 'Eighteen' } });   // Sprechblase
 ctx.emit({ type: 'trick', seat: 2, value: 21 });                               // Stich gewonnen, Augen fliegen hoch
 ctx.emit({ type: 'bonus', seat: 2, text: { de: 'Fuchs gefangen', en: 'Fox caught' }, value: 1 });
+ctx.emit({ type: 'bonus', seat: 2, text: 'Pişti!', value: 10, big: true });    // dasselbe, und der Tisch bebt kurz
 ctx.emit({ type: 'deal' });                                                    // Kartengeben
 ctx.emit({ type: 'flip' });                                                    // Aufdecken
 ctx.emit({ type: 'cheer', faces: ['CK', 'HK'] });                              // Patience gewonnen: Karten springen vom Brett
@@ -310,7 +330,7 @@ ctx.emit({ type: 'cheer', faces: ['CK', 'HK'] });                              /
 
 **Eigene Töne:** `say` und `bonus` klingen mit `sound` anders, z. B. `{ type: 'say', seat, sound: 'knock', text: { de: 'Ich klopfe!', en: 'I knock!' } }`. Nur ein Ton ohne Blase geht mit `{ type: 'sound', name: 'pass' }`. Es gibt:
 
-- Ansagen: `knock` (Klopfen), `slide` (Schieben), `pass`, `bid` (Reizen), `announce` (Ansage), `double` (Kontra), `redouble` (Re), `pair` (Paar), `close` (Zudrehen), `swap` (Tauschen), `last` (letzte Karte), `done` (fertig), `fire` (Feuer), `lie` (gelogen), `truth` (stimmt), `bust` (überkauft), `stake` (Einsatz)
+- Ansagen: `knock` (Klopfen), `slide` (Schieben), `pass`, `bid` (Reizen), `announce` (Ansage), `double` (Kontra), `redouble` (Re), `pair` (Paar), `close` (Zudrehen), `swap` (Tauschen), `last` (letzte Karte), `done` (fertig), `fire` (Feuer), `lie` (gelogen), `truth` (stimmt), `bust` (überkauft), `stake` (Einsatz), `peg` (Stift ins Holzbrett)
 - Karten: `card`, `draw`, `take`, `meld`, `home`, `sweep`, `undo`, `deal`, `flip`, `trick`, `big`. Ziehen, Legen, Auslegen und Ablegen klingen von selbst, sobald sich Karten bewegen.
 
 Anhören kannst du alle in den Einstellungen unter „Töne anhören“. Unbekannte Namen werden überhört.
@@ -335,6 +355,7 @@ Anhören kannst du alle in den Einstellungen unter „Töne anhören“. Unbekan
   carry: null,                        // optional: an setup() der nächsten Runde
   nextDealer: 1,                      // optional: sonst wandert der Geber weiter
   matchOver: false,                   // optional: true beendet die Partie vorzeitig, false lässt sie trotz erreichtem Punktziel weitergehen
+  reset: false,                       // optional, mit matchOver: false: Nur ein Satz ist zu Ende, in der nächsten Runde beginnen alle wieder bei null
   pay: 25,                            // optional: Taler für die Partie, sonst zählt der Abstand zu den Mitspielern. Auch eine Liste je Sitz
 }
 ```

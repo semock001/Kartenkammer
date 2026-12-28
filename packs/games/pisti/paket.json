@@ -1,0 +1,123 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "pisti",
+  "version": "1.0.0",
+  "name": { "de": "Pişti", "en": "Pişti" },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "lessons": "lektionen.json",
+  "players": [2, 3, 4],
+  "teams": [{ "needs": { "partner": "einzeln" } }, { "4": 2 }],
+  "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["2", "3", "4", "5", "6", "7", "8", "9", "T", "J", "Q", "K", "A"], "copies": 1, "jokers": 0 },
+  "difficulty": 1,
+  "minutes": 15,
+  "category": "sammeln",
+  "summary": {
+    "de": "Gleicher Wert nimmt den Stapel. Liegt nur eine Karte da, ruft alles Pişti!",
+    "en": "A match takes the pile. If only one card is there, everyone shouts pişti!"
+  },
+  "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
+  "rounds": { "default": 1, "choices": [1, 2, 4] },
+  "goal": "ziel",
+  "unit": { "de": "Punkte", "en": "points" },
+  "foul": { "text": { "de": "Hier kannst du nichts falsch machen. Jede Karte ist erlaubt.", "en": "There is nothing you can get wrong here. Any card is allowed." } },
+  "feats": [
+    { "id": "zwei", "name": { "de": "Doppelt heiß", "en": "Twice as hot" }, "text": { "de": "Mach in einer Runde zwei Pişti.", "en": "Score two pişti in one round." } },
+    { "id": "bube", "name": { "de": "Bube auf Bube", "en": "Jack on jack" }, "text": { "de": "Mach einen Pişti mit einem Buben.", "en": "Score a pişti with a jack." } },
+    { "id": "alle", "name": { "de": "Alle Asse, alle Buben", "en": "All aces, all jacks" }, "text": { "de": "Hol in einer Runde alle vier Asse und alle vier Buben auf deine Seite.", "en": "Get all four aces and all four jacks onto your side in one round." } }
+  ],
+  "options": [
+    {
+      "id": "ziel", "type": "choice", "default": 151,
+      "label": { "de": "Gespielt wird bis", "en": "Play to" },
+      "help": { "de": "Üblich sind 151 Punkte. Für eine kurze Partie passen 51.", "en": "151 points is usual. 51 makes for a short game." },
+      "choices": [
+        { "value": 51, "label": { "de": "51 Punkte", "en": "51 points" } },
+        { "value": 101, "label": { "de": "101 Punkte", "en": "101 points" } },
+        { "value": 151, "label": { "de": "151 Punkte", "en": "151 points" } },
+        { "value": 0, "label": { "de": "feste Rundenzahl", "en": "a set number of rounds" } }
+      ]
+    },
+    {
+      "id": "partner", "type": "choice", "default": "paare",
+      "label": { "de": "Zu viert", "en": "With four players" },
+      "help": { "de": "Üblich sind zwei Paare, die sich gegenübersitzen. Oder jeder spielt für sich.", "en": "Two pairs sitting opposite each other is usual. Or everyone plays alone." },
+      "choices": [
+        { "value": "paare", "label": { "de": "zwei Paare", "en": "two pairs" } },
+        { "value": "einzeln", "label": { "de": "jeder für sich", "en": "everyone alone" } }
+      ]
+    },
+    {
+      "id": "bluff", "type": "toggle", "default": false,
+      "label": { "de": "Bluff-Pişti", "en": "Bluff pişti" },
+      "help": { "de": "Liegt nur eine Karte da, darfst du deine verdeckt legen und „Pişti!“ rufen. Der Nächste glaubt es, dann zählt es. Oder er zweifelt: Dann gibt es doppelte Punkte, für dich, wenn es stimmt, sonst für ihn.", "en": "If just one card is there, you may play yours face down and call “Pişti!”. The next player can believe it, and it counts. Or they doubt it: then double points go to you if it is true, and to them if it is not." }
+    },
+    {
+      "id": "wert", "type": "choice", "default": 10, "group": { "de": "Punkte", "en": "Points" },
+      "label": { "de": "Ein Pişti bringt", "en": "A pişti earns" },
+      "help": { "de": "Fast überall sind es zehn Punkte. Mit fünf zählen die Karten im Stapel mehr.", "en": "Ten points almost everywhere. With five, the cards in the pile matter more." },
+      "choices": [
+        { "value": 10, "label": { "de": "10 Punkte", "en": "10 points" } },
+        { "value": 5, "label": { "de": "5 Punkte", "en": "5 points" } }
+      ]
+    },
+    {
+      "id": "bube", "type": "choice", "default": "doppelt", "group": { "de": "Punkte", "en": "Points" },
+      "label": { "de": "Bube auf Bube", "en": "Jack on jack" },
+      "help": { "de": "Liegt nur ein Bube da und du nimmst ihn mit einem Buben, zählt der Pişti meist doppelt.", "en": "If a single jack is there and you take it with a jack, the pişti usually counts double." },
+      "choices": [
+        { "value": "doppelt", "label": { "de": "zählt doppelt", "en": "counts double" } },
+        { "value": "einfach", "label": { "de": "zählt einfach", "en": "counts once" } },
+        { "value": "nein", "label": { "de": "ist kein Pişti", "en": "is no pişti" } }
+      ]
+    },
+    {
+      "id": "zaehlung", "type": "choice", "default": "pisti", "group": { "de": "Punkte", "en": "Points" },
+      "label": { "de": "Kartenpunkte", "en": "Card points" },
+      "help": { "de": "Üblich sind drei Punkte für die Karo-Zehn, zwei für die Kreuz-Zwei und je einer für Asse und Buben. Griechisch, dort heißt das Spiel Xeri, zählen auch Könige, Damen und Zehnen einen Punkt, dafür die Karo-Zehn nur zwei und die Kreuz-Zwei einen.", "en": "The usual count is three points for the ten of diamonds, two for the two of clubs and one for each ace and jack. The Greek way, where the game is called xeri, kings, queens and tens earn a point as well, but the ten of diamonds only two and the two of clubs one." },
+      "choices": [
+        { "value": "pisti", "label": { "de": "türkisch", "en": "Turkish" } },
+        { "value": "xeri", "label": { "de": "griechisch (Xeri)", "en": "Greek (xeri)" } }
+      ]
+    },
+    {
+      "id": "letzte", "type": "toggle", "default": true, "group": { "de": "Punkte", "en": "Points" },
+      "label": { "de": "Pişti auch mit der letzten Karte", "en": "Pişti with the very last card" },
+      "help": { "de": "Ausgeschaltet zählt es nicht als Pişti, wenn die allerletzte Karte der Runde passt.", "en": "When off, the very last card of the round cannot score a pişti." }
+    },
+    {
+      "id": "unten", "type": "choice", "default": "nehmer", "group": { "de": "Anfang und Ende", "en": "Start and finish" },
+      "label": { "de": "Die drei verdeckten Karten sieht", "en": "The three hidden cards are seen by" },
+      "help": { "de": "Am Anfang liegen drei Karten verdeckt unter der offenen. Meist darf nur der sie ansehen, der sie als Erster nimmt.", "en": "At the start three cards lie face down under the open one. Usually only the player who takes them may look." },
+      "choices": [
+        { "value": "nehmer", "label": { "de": "nur, wer sie nimmt", "en": "only whoever takes them" } },
+        { "value": "alle", "label": { "de": "alle, wenn sie genommen werden", "en": "everyone, once they are taken" } },
+        { "value": "niemand", "label": { "de": "niemand bis zur Abrechnung", "en": "nobody until the scoring" } },
+        { "value": "offen", "label": { "de": "alle von Anfang an", "en": "everyone from the start" } }
+      ]
+    },
+    {
+      "id": "start", "type": "choice", "default": "tausch", "group": { "de": "Anfang und Ende", "en": "Start and finish" },
+      "label": { "de": "Bube liegt am Anfang oben", "en": "A jack is turned up at the start" },
+      "help": { "de": "Meist kommt er zurück in den Stapel und eine andere Karte wird aufgedeckt. Manche schieben ihn unter die drei verdeckten Karten, andere lassen ihn liegen.", "en": "Usually it goes back into the deck and another card is turned up. Some slide it under the three hidden cards, others leave it where it is." },
+      "choices": [
+        { "value": "tausch", "label": { "de": "andere Karte", "en": "another card" } },
+        { "value": "unten", "label": { "de": "nach unten schieben", "en": "slide it underneath" } },
+        { "value": "bleibt", "label": { "de": "bleibt liegen", "en": "leave it" } }
+      ]
+    },
+    {
+      "id": "rest", "type": "choice", "default": "nehmer", "group": { "de": "Anfang und Ende", "en": "Start and finish" },
+      "label": { "de": "Die letzten Karten bekommt", "en": "The last cards go to" },
+      "help": { "de": "Was nach der letzten Karte noch auf dem Tisch liegt, gehört meist dem, der zuletzt genommen hat.", "en": "Whatever is on the table after the last card usually belongs to the player who took last." },
+      "choices": [
+        { "value": "nehmer", "label": { "de": "wer zuletzt genommen hat", "en": "whoever took last" } },
+        { "value": "geber", "label": { "de": "der Geber", "en": "the dealer" } },
+        { "value": "niemand", "label": { "de": "niemand", "en": "nobody" } }
+      ]
+    }
+  ]
+}
