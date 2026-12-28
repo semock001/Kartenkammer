@@ -30,6 +30,7 @@ GLYPH = {k: bitmap(v) for k, v in {
 'A': "..###..\n.##.##.\n##...##\n##...##\n##...##\n#######\n##...##\n##...##\n##...##",
 'B': "######.\n##...##\n##...##\n##...##\n######.\n##...##\n##...##\n##...##\n######.",
 'D': "#####..\n##..##.\n##...##\n##...##\n##...##\n##...##\n##...##\n##..##.\n#####..",
+'R': "######.\n##...##\n##...##\n##...##\n######.\n#####..\n##.##..\n##..##.\n##...##",
 'O': ".#####.\n##...##\n##...##\n##...##\n##...##\n##...##\n##...##\n##...##\n.#####.",
 'U': "##...##\n##...##\n##...##\n##...##\n##...##\n##...##\n##...##\n##...##\n.#####.",
 }.items()}
@@ -258,6 +259,14 @@ def rot(im): return im.transpose(Image.ROTATE_180)
 COL = {'C': ('#2f2a4a','#5d5790','#1b1730'), 'S': ('#2f2a4a','#5d5790','#1b1730'), 'H': ('#d33f38','#f47f6b','#9c2329'), 'D': ('#d33f38','#f47f6b','#9c2329')}
 COL4 = {'C': ('#1f7a46','#4fae74','#12522d'), 'S': ('#24203c','#5d5790','#120f22'), 'H': ('#d0302f','#f47f6b','#8f1c22'), 'D': ('#1f69c4','#64a3ee','#124686')}
 
+def court(im, half, paper, panel):
+    """Bildkarte im Rahmen: halbe Figur oben und gedreht unten, die Ecken bleiben frei."""
+    d = ImageDraw.Draw(im); d.rectangle([10,8,49,75], fill=hexc(INK)); d.rectangle([11,9,48,74], fill=hexc(panel))
+    im.alpha_composite(half, (11, 9)); im.alpha_composite(rot(half), (11, 42))
+    d.rectangle([11,41,48,42], fill=hexc(INK)); d.line([(11,41),(48,41)], fill=hexc(GOLD)); d.line([(11,42),(48,42)], fill=hexc(GOLD2))
+    d.rectangle([2,3,13,28], fill=hexc(paper)); d.rectangle([46,55,57,80], fill=hexc(paper))
+    d.line([(14,8),(14,29)], fill=hexc(INK)); d.line([(10,29),(14,29)], fill=hexc(INK)); d.line([(45,54),(45,75)], fill=hexc(INK)); d.line([(45,54),(49,54)], fill=hexc(INK))
+
 def french(letters, big=False, colors=COL, paper='#fbf3df', shade='#e6d6b4', panel='#f6e2b6'):
     cards = {}
     for s in SUITS:
@@ -293,15 +302,7 @@ def french(letters, big=False, colors=COL, paper='#fbf3df', shade='#e6d6b4', pan
                 elif r == 'A':
                     shaded(im, big_shape(s, 27), 17, 28, main, light, dark)
                 else:
-                    half = DRAW[r](*COURT[r][s]); d = ImageDraw.Draw(im)
-                    d.rectangle([10,8,49,75], fill=hexc(INK)); d.rectangle([11,9,48,74], fill=hexc(panel))
-                    im.alpha_composite(half, (11, 9)); im.alpha_composite(rot(half), (11, 42))
-                    d.rectangle([11,41,48,42], fill=hexc(INK)); d.line([(11,41),(48,41)], fill=hexc(GOLD))
-                    d.line([(11,42),(48,42)], fill=hexc(GOLD2))
-                    # Ecken für Index freistellen
-                    d.rectangle([2,3,13,28], fill=hexc(paper)); d.rectangle([46,55,57,80], fill=hexc(paper))
-                    d.line([(14,8),(14,29)], fill=hexc(INK)); d.line([(10,29),(14,29)], fill=hexc(INK)); d.line([(45,54),(45,75)], fill=hexc(INK)); d.line([(45,54),(49,54)], fill=hexc(INK))
-                    index(im, glyph, small, main)
+                    court(im, DRAW[r](*COURT[r][s]), paper, panel); index(im, glyph, small, main)
             cards[s+r] = im
     for k, c in (('X1', '#d33f38'), ('X2', '#2f2a4a')):
         im = base('#ffffff' if big else paper); h = Half()
@@ -353,12 +354,21 @@ def back(kind):
     d.ellipse([26,35,33,42], fill=hexc(a[2])); d.polygon([(29,40),(30,40),(33,49),(26,49)], fill=hexc(a[2]))
     return im
 
-def write(folder, manifest, cards, bk, where='packs/cards'):
+def palette(sheet):
+    """Mit höchstens 256 Farben bleibt jede genau erhalten, sonst wird gerundet."""
+    colors = sheet.getcolors(256)
+    if not colors: return sheet.quantize(256, method=Image.Quantize.FASTOCTREE)
+    pal = sorted((c for _, c in colors), key=lambda c: c[3]); at = {c: i for i, c in enumerate(pal)}
+    im = Image.new('P', sheet.size); im.putdata([at[c] for c in sheet.getdata()]); im.putpalette([v for c in pal for v in c[:3]])
+    im.info['transparency'] = bytes(c[3] for c in pal); return im
+
+def write(folder, manifest, cards, bk, where='packs/cards', order=None, cols=13, exact=False):
+    """order und cols: andere Blätter als die üblichen 52 und zwei Joker. exact: Farben nicht runden."""
     out = os.path.join(ROOT, where, folder); os.makedirs(out, exist_ok=True)
-    order = [s+r for s in SUITS for r in RANKS] + ['X1','X2']; cols = 13; rows = math.ceil(len(order)/cols)
+    order = order or [s+r for s in SUITS for r in RANKS] + ['X1','X2']; rows = math.ceil(len(order)/cols)
     sheet = Image.new('RGBA', (cols*W, rows*H), (0,0,0,0))
     for i, k in enumerate(order): sheet.paste(cards[k], ((i % cols)*W, (i//cols)*H))
-    sheet.quantize(128, method=Image.Quantize.FASTOCTREE).save(os.path.join(out, 'karten.png')); bk.save(os.path.join(out, 'back.png'))
+    (palette(sheet) if exact else sheet.quantize(128, method=Image.Quantize.FASTOCTREE)).save(os.path.join(out, 'karten.png')); bk.save(os.path.join(out, 'back.png'))
     m = {'format': 'kartenkammer/paket@1', 'kind': 'cards', 'id': folder, 'version': '1.0.0', **manifest, 'author': 'semock001', 'license': 'CC0-1.0',
          'size': {'w': W, 'h': H}, 'pixelated': True, 'back': 'back.png', 'sheet': {'image': 'karten.png', 'columns': cols, 'order': order}}
     json.dump(m, open(os.path.join(out, 'paket.json'), 'w'), ensure_ascii=False, indent=2)

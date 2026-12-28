@@ -1,0 +1,202 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "cards",
+  "id": "tarockblatt",
+  "version": "1.0.0",
+  "name": {
+    "de": "Tarockblatt",
+    "en": "Tarock deck"
+  },
+  "for": [
+    "tarock",
+    "tarot"
+  ],
+  "letters": {
+    "J": "B",
+    "N": "R",
+    "Q": "D",
+    "K": "K"
+  },
+  "titles": {
+    "T0": {
+      "de": "Sküs",
+      "en": "Fool"
+    },
+    "T1": {
+      "de": "Tarock 1",
+      "en": "Trump 1"
+    },
+    "T2": {
+      "de": "Tarock 2",
+      "en": "Trump 2"
+    },
+    "T3": {
+      "de": "Tarock 3",
+      "en": "Trump 3"
+    },
+    "T4": {
+      "de": "Tarock 4",
+      "en": "Trump 4"
+    },
+    "T5": {
+      "de": "Tarock 5",
+      "en": "Trump 5"
+    },
+    "T6": {
+      "de": "Tarock 6",
+      "en": "Trump 6"
+    },
+    "T7": {
+      "de": "Tarock 7",
+      "en": "Trump 7"
+    },
+    "T8": {
+      "de": "Tarock 8",
+      "en": "Trump 8"
+    },
+    "T9": {
+      "de": "Tarock 9",
+      "en": "Trump 9"
+    },
+    "T10": {
+      "de": "Tarock 10",
+      "en": "Trump 10"
+    },
+    "T11": {
+      "de": "Tarock 11",
+      "en": "Trump 11"
+    },
+    "T12": {
+      "de": "Tarock 12",
+      "en": "Trump 12"
+    },
+    "T13": {
+      "de": "Tarock 13",
+      "en": "Trump 13"
+    },
+    "T14": {
+      "de": "Tarock 14",
+      "en": "Trump 14"
+    },
+    "T15": {
+      "de": "Tarock 15",
+      "en": "Trump 15"
+    },
+    "T16": {
+      "de": "Tarock 16",
+      "en": "Trump 16"
+    },
+    "T17": {
+      "de": "Tarock 17",
+      "en": "Trump 17"
+    },
+    "T18": {
+      "de": "Tarock 18",
+      "en": "Trump 18"
+    },
+    "T19": {
+      "de": "Tarock 19",
+      "en": "Trump 19"
+    },
+    "T20": {
+      "de": "Tarock 20",
+      "en": "Trump 20"
+    },
+    "T21": {
+      "de": "Tarock 21",
+      "en": "Trump 21"
+    }
+  },
+  "author": "semock001",
+  "license": "CC0-1.0",
+  "size": {
+    "w": 60,
+    "h": 84
+  },
+  "pixelated": true,
+  "back": "back.png",
+  "sheet": {
+    "image": "karten.png",
+    "columns": 14,
+    "order": [
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "CT",
+      "CJ",
+      "CN",
+      "CQ",
+      "CK",
+      "CA",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6",
+      "S7",
+      "S8",
+      "S9",
+      "ST",
+      "SJ",
+      "SN",
+      "SQ",
+      "SK",
+      "SA",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+      "H7",
+      "H8",
+      "H9",
+      "HT",
+      "HJ",
+      "HN",
+      "HQ",
+      "HK",
+      "HA",
+      "D2",
+      "D3",
+      "D4",
+      "D5",
+      "D6",
+      "D7",
+      "D8",
+      "D9",
+      "DT",
+      "DJ",
+      "DN",
+      "DQ",
+      "DK",
+      "DA",
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T5",
+      "T6",
+      "T7",
+      "T8",
+      "T9",
+      "T10",
+      "T11",
+      "T12",
+      "T13",
+      "T14",
+      "T15",
+      "T16",
+      "T17",
+      "T18",
+      "T19",
+      "T20",
+      "T21",
+      "T0"
+    ]
+  }
+}
