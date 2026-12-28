@@ -115,13 +115,8 @@ export class TableView {
     const round = v.table.goal ? tr(`Runde ${v.table.round}, bis ${v.table.goal} Punkte`, `Round ${v.table.round}, to ${v.table.goal} points`) : v.table.rounds > 1 ? tr(`Runde ${v.table.round} von ${v.table.rounds}`, `Round ${v.table.round} of ${v.table.rounds}`) : '';
     const main = (this.manifest.options || []).filter((o) => o.main).map((o) => tx(o.choices.find((c) => c.value === v.table.options[o.id])?.label || ''));
     this.el.classList.toggle('learning', !!this.lesson && !v.board); if (this.lesson && this.savedAt !== `${this.lesson.at}${this.lesson.kind}`) { this.savedAt = `${this.lesson.at}${this.lesson.kind}`; leaveLesson(this); }   // jederzeit weg und später genau hier weiter
-<<<<<<< HEAD
     this.sub.textContent = this.lesson ? this.text(this.session.lesson.name) : [this.session.daily && tr('Tagesaufgabe', 'Daily challenge'), ...main, v.round ? this.text(v.round) : round].filter(Boolean).join(', ');
-    this.lastBtn.hidden = !v.lastTrick;
-=======
-    this.sub.textContent = this.lesson ? this.text(this.session.lesson.name) : [this.session.daily && tr('Tagesaufgabe', 'Daily challenge'), ...main, round].filter(Boolean).join(', ');
     this.lastBtn.hidden = !v.lastTrick || !!v.lastTrick.quiet;
->>>>>>> spiel/familie
     this.hintBtn.disabled = !this.myTurn; this.hintBtn.hidden = !this.session.can.hint || this.plain || (!!this.lesson && this.lesson.kind !== 'free');
     this.redeal = (m.events || []).some((e) => e.type === 'deal');
     this.drawInfo(before); this.drawPlates(); this.drawDock(this.tipNote); this.layout(newRound);
@@ -744,9 +739,11 @@ export class TableView {
     if (e.type === 'fail' || e.type === 'foul') this.failed(e); else if (e.type === 'deal') { play('deal'); if (this.view.board) this.dealing = Date.now() + 700; } else if (e.type === 'flip') play('flip');
     else if (e.type === 'say') { if (e.seat !== this.me) this.bubble(e.seat, this.text(e.text)); play(hasSound(e.sound) ? e.sound : 'say'); } else if (e.type === 'trick') {
       const big = e.value >= 25; if (e.value > 0) this.float(e.seat, `+${e.value}`, big); play(big ? 'big' : 'trick');
-      if (big) { this.felt.classList.remove('shake'); void this.felt.offsetWidth; this.felt.classList.add('shake'); buzz(25); if (e.seat !== this.me && Math.random() < 0.45) this.later(() => this.quip('trick', e.seat, 1), 250); }
-    } else if (e.type === 'bonus') { this.float(e.seat, `${this.text(e.text)}${e.value ? ` +${e.value}` : ''}`, true, 260); play(hasSound(e.sound) ? e.sound : 'bonus'); } else if (e.type === 'sound') { if (hasSound(e.name)) play(e.name); } else if (e.type === 'cheer') { play('win'); cheer(this, e.faces || []); }
+      if (big) { this.quake(); if (e.seat !== this.me && Math.random() < 0.45) this.later(() => this.quip('trick', e.seat, 1), 250); }
+    } else if (e.type === 'bonus') { if (e.big) this.later(() => this.quake(), 260); this.float(e.seat, `${this.text(e.text)}${e.value ? ` +${e.value}` : ''}`, true, 260); play(hasSound(e.sound) ? e.sound : 'bonus'); } else if (e.type === 'sound') { if (hasSound(e.name)) play(e.name); } else if (e.type === 'cheer') { play('win'); cheer(this, e.faces || []); }
   }
+  /** Der Tisch bebt kurz: für große Stiche und besondere Augenblicke. */
+  quake() { this.felt.classList.remove('shake'); void this.felt.offsetWidth; this.felt.classList.add('shake'); buzz(25); }
   float(seat, text, big, delay = 0) { this.later(() => { const p = this.point(seat); const el = h(`div.floaty${big ? '.big' : ''}`, { style: { left: `${clamp(70, p.x, this.felt.clientWidth - 70)}px`, top: `${p.y + (seat === this.me ? -20 : 26)}px`, fontSize: text.length > 9 ? 'calc(30px * var(--z2))' : null } }, text); this.felt.append(el); const half = el.offsetWidth / 2 + 6; const plate = seat !== this.me && this.view.table.players === 2 && this.plates.get(seat);   // zu zweit neben das Schild, da ist Platz
     el.style.left = `${clamp(half, p.x + (plate ? plate.offsetWidth / 2 + half : 0), this.felt.clientWidth - half)}px`; setTimeout(() => el.remove(), 1200 * Math.max(1, settings.pace ** 0.7)); }, delay); }
   bubble(seat, text, ms) {

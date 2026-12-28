@@ -1538,6 +1538,7 @@
     ],
     "category": "familie",
     "players": [
+      1,
       2,
       3,
       4,
@@ -1839,7 +1840,7 @@
       3,
       4
     ],
-    "cards": 52,
+    "cards": 54,
     "deck": {
       "de": "52 Blatt, französisch",
       "en": "52 cards, French suits"
@@ -2184,6 +2185,7 @@
     "category": "sammeln",
     "players": [
       2,
+      3,
       4
     ],
     "cards": 52,

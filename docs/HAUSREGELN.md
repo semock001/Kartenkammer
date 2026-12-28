@@ -2,7 +2,7 @@
 
 # Hausregeln
 
-Alle Hausregeln, die wir für unsere 32 Spiele kennen und die sich als Einstellung einbauen lassen. 342 von 489 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
+Alle Hausregeln, die wir für unsere 36 Spiele kennen und die sich als Einstellung einbauen lassen. 414 von 561 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
 
 Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die Nummern bleiben gleich, neue Regeln kommen immer unten dazu.
 
@@ -31,6 +31,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Schwarzer Peter](#schwarzer-peter) | 11 | 0 | 0 |
 | [Spider](#spider) | 1 | 4 | 3 |
 | [Bridge](#bridge) | 22 | 0 | 0 |
+| [Jass (Schieber)](#jass) | 34 | 0 | 0 |
 | [Quartett](#quartett) | 12 | 9 | 4 |
 | [Schnapsen](#schnapsen) | 2 | 7 | 5 |
 | [Lügen](#luegen) | 3 | 8 | 3 |
@@ -43,11 +44,14 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Siebzehn und Vier](#siebzehn-und-vier) | 4 | 8 | 6 |
 | [Go Fish](#go-fish) | 11 | 0 | 0 |
 | [Spades](#spades) | 38 | 0 | 0 |
+| [Paare finden](#paare-finden) | 9 | 0 | 0 |
 | [Belote](#belote) | 29 | 0 | 0 |
 | [Pyramide](#pyramide) | 2 | 4 | 0 |
 | [Schlafmütze](#schlafmuetze) | 13 | 0 | 0 |
+| [Cribbage](#cribbage) | 19 | 0 | 0 |
 | [Scopa](#scopa) | 20 | 0 | 0 |
 | [Katz und Maus](#katz-und-maus) | 18 | 0 | 0 |
+| [Pişti](#pisti) | 10 | 0 | 0 |
 
 ## Womit wir anfangen würden
 
@@ -377,6 +381,46 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 21 | Starke oder schwache Zweier | 2 Karo, 2 Coeur und 2 Pik zeigen ein schwaches Blatt mit sechs Karten oder ein starkes mit fünf. | häufig | ✔ einstellbar, Vorgabe: schwach |
 | 22 | Transfer nach 1 Ohne Trumpf | 2 Karo zeigt Coeur, 2 Coeur zeigt Pik. | häufig | ✔ einstellbar, Vorgabe: aus |
 
+<a id="jass"></a>
+## Jass (Schieber)
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Spielart | Schieber, Coiffeur, Differenzler oder Sidi Barrani, alle mit denselben Karten und Stichregeln. | häufig | ✔ einstellbar, Vorgabe: Schieber |
+| 2 | Punktziel | Gespielt wird bis 1000, 1500 oder 2500 Punkte. | häufig | ✔ einstellbar, Vorgabe: 2500 Punkte |
+| 3 | Faktoren | Alles einfach, klassisch 1, 2 und 3 oder jede Farbe mit eigenem Faktor von 1 bis 6. | häufig | ✔ einstellbar, Vorgabe: klassisch 1, 2, 3 |
+| 4 | Welche Farben doppelt zählen | Schilten und Schellen oder die beiden schwarzen Farben. | häufig | ✔ einstellbar, Vorgabe: Schilten und Schellen (♠ ♦) |
+| 5 | Obenabe und Undenufe | Zwei Spiele ohne Trumpf: Einmal gewinnt die höchste, einmal die niedrigste Karte. | häufig | ✔ einstellbar, Vorgabe: an |
+| 6 | Slalom | Abwechselnd gewinnt die höchste und die niedrigste Karte. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 7 | Gusti | Die ersten Stiche gehen an die höchste Karte, die übrigen an die niedrigste. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 8 | Mary | Die ersten Stiche gehen an die niedrigste Karte, die übrigen an die höchste. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 9 | Wechsel bei Gusti und Mary | Umgedreht wird nach vier oder nach fünf Stichen. | selten | ✔ einstellbar, Vorgabe: 4 Stichen |
+| 10 | Slalom dreifach oder vierfach | So viel zählen Slalom, Gusti und Mary. | öfter | ✔ einstellbar, Vorgabe: vierfach |
+| 11 | Elf Punkte bei Undenufe | Üblich zählt die Sechs 11 und das Ass nichts, manche lassen dem Ass seine 11 Punkte. | öfter | ✔ einstellbar, Vorgabe: für die Sechs |
+| 12 | Kontra und Rekontra | Die Gegner verdoppeln die Runde vor dem ersten Stich, das wählende Team verdoppelt noch einmal. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 13 | Wer die erste Runde beginnt | Wer Schellen-Sieben hat, wer Rosen-Zehn hat oder einfach der Platz neben dem Geber. | häufig | ✔ einstellbar, Vorgabe: wer Schellen-Sieben (♦7) hat |
+| 14 | Spielrichtung | Gejasst wird gegen den Uhrzeigersinn, auf Wunsch auch andersherum. | öfter | ✔ einstellbar, Vorgabe: gegen den Uhrzeigersinn |
+| 15 | Weisen | Nur der höchste Weis zählt, alle Weise zählen oder es wird gar nicht gewiesen. | häufig | ✔ einstellbar, Vorgabe: der höchste Weis zählt |
+| 16 | Stöck | König und Ober in Trumpf auf einer Hand bringen 20 Punkte. | häufig | ✔ einstellbar, Vorgabe: an |
+| 17 | Weis nur mit Stich | Ein Weis zählt erst, wenn das Team einen Stich gemacht hat. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 18 | Vier Sechser, Siebner oder Achter | Auch vier kleine gleiche Karten bringen 100 Punkte. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 19 | Lange Reihen | Ab fünf Karten immer 100 oder für jede weitere Karte 50 mehr. | öfter | ✔ einstellbar, Vorgabe: 100, 150, 200 und mehr |
+| 20 | Karten doppelt weisen | Eine Karte darf zugleich zu einer Reihe und zu vier Gleichen gehören. | selten | ✔ einstellbar, Vorgabe: aus |
+| 21 | Tiefer Weis bei Undenufe | Bei gleich viel wert gewinnt in Undenufe der tiefere Weis. | öfter | ✔ einstellbar, Vorgabe: an |
+| 22 | Weis und Stöck ohne Faktor | Nur die Punkte aus den Stichen werden malgenommen. | selten | ✔ einstellbar, Vorgabe: aus |
+| 23 | Untertrumpfen | Nur mit lauter Trümpfen, nur wenn nichts anderes geht oder immer erlaubt. | öfter | ✔ einstellbar, Vorgabe: nur mit lauter Trümpfen |
+| 24 | Ausspielen nach dem Schieben | Es spielt die Vorhand aus oder der Partner, der gewählt hat. | öfter | ✔ einstellbar, Vorgabe: die Vorhand |
+| 25 | Zuschlag für den Match | Alle neun Stiche bringen 100 Punkte extra oder nichts. | öfter | ✔ einstellbar, Vorgabe: 100 Punkte extra |
+| 26 | Kontermatch | Machen die Gegner des Ansagers alle Stiche, gibt es 200 statt 100 Punkte extra. | selten | ✔ einstellbar, Vorgabe: aus |
+| 27 | Bedanken | Am Ziel ist sofort Schluss, die Runde wird zu Ende gespielt oder man muss selbst mitzählen und sich melden. | häufig | ✔ einstellbar, Vorgabe: die Partie endet sofort |
+| 28 | Stöck, Weis, Stich | In welcher Reihenfolge gezählt wird, wenn beide Teams kurz vor dem Ziel stehen. | häufig | ✔ einstellbar, Vorgabe: Stöck, Weis, Stich |
+| 29 | Felder im Coiffeur | Sechs, sieben oder neun Felder, die jedes Team einmal spielt. | häufig | ✔ einstellbar, Vorgabe: 7 Felder |
+| 30 | Weisen im Coiffeur | Weis und Stöck zählen für das Team, das gerade spielt. | selten | ✔ einstellbar, Vorgabe: aus |
+| 31 | Runden im Differenzler | Vier, acht oder zwölf Runden. | häufig | ✔ einstellbar, Vorgabe: 8 |
+| 32 | Offen ansagen im Differenzler | Reihum sagt jeder laut, wie viele Punkte er holt. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 33 | Trumpf im Differenzler | Die letzte Karte wird aufgedeckt, oder die Farben kommen der Reihe nach dran. | öfter | ✔ einstellbar, Vorgabe: letzte Karte aufdecken |
+| 34 | Gebote verdoppeln | In Sidi Barrani dürfen die Gegner das Gebot verdoppeln, und die andere Seite noch einmal. | häufig | ✔ einstellbar, Vorgabe: an |
+
 <a id="quartett"></a>
 ## Quartett
 
@@ -629,6 +673,21 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 37 | Genau getroffen | Eine genau getroffene Ansage bringt zehn Punkte extra. | selten | ✔ einstellbar, Vorgabe: aus |
 | 38 | Letzter Stich | Der letzte Stich der Runde bringt zehn Punkte extra. | selten | ✔ einstellbar, Vorgabe: aus |
 
+<a id="paare-finden"></a>
+## Paare finden
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Zahl der Karten | 16, 24, 32 oder 52 Karten liegen aus. | häufig | ✔ einstellbar, Vorgabe: 32 (16 Paare) |
+| 2 | Was ein Paar ist | Gleicher Wert, dazu gleiche Farbe, eine rote und eine schwarze, oder zwei genau gleiche Karten. | häufig | ✔ einstellbar, Vorgabe: zwei mit gleichem Wert |
+| 3 | Mit zwei Jokern | Die Joker sind ein Paar und zählen doppelt. | selten | ✔ einstellbar, Vorgabe: aus |
+| 4 | Lücken auffüllen | Es liegen immer 16 Karten aus, neue kommen vom Stapel. | selten | ✔ einstellbar, Vorgabe: aus |
+| 5 | Nach einem Paar noch einmal | Wer ein Paar findet, ist gleich noch einmal dran. | häufig | ✔ einstellbar, Vorgabe: an |
+| 6 | Dritte Karte | Passen die ersten beiden nicht, darf man noch eine umdrehen. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 7 | Verrückt | Karten, die nicht zusammenpassen, tauschen die Plätze. | selten | ✔ einstellbar, Vorgabe: aus |
+| 8 | Zeit zum Merken | Karten, die nicht passen, bleiben kurz, normal oder lang offen. | öfter | ✔ einstellbar, Vorgabe: normal |
+| 9 | Punkte | Ein Punkt je Paar oder nach dem Wert der Karten. | selten | ✔ einstellbar, Vorgabe: einen je Paar |
+
 <a id="belote"></a>
 ## Belote
 
@@ -695,6 +754,31 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 12 | Ausscheiden | Wer das Wort voll hat, scheidet aus, und die anderen spielen weiter. | öfter | ✔ einstellbar, Vorgabe: an |
 | 13 | Zwei Verlierer | Es fehlen zwei Löffel, also verlieren die letzten beiden. | selten | ✔ einstellbar, Vorgabe: Nur der Letzte |
 
+<a id="cribbage"></a>
+## Cribbage
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Kartenzahl | Zu zweit mit fünf, sechs, sieben oder zehn Karten für jeden. | öfter | ✔ einstellbar, Vorgabe: Sechs Karten |
+| 2 | Punktziel | Ein Spiel geht bis 61, 121 oder 181. | häufig | ✔ einstellbar, Vorgabe: 121 Punkte |
+| 3 | Mehrere Siege | Die Partie gewinnt erst, wer zwei oder drei Spiele gewonnen hat. | öfter | ✔ einstellbar, Vorgabe: der erste Sieg |
+| 4 | Skunk und Double Skunk | Wer mit über 30 Punkten Vorsprung gewinnt, bekommt den doppelten Sieg, mit über 60 noch mehr. | häufig | ✔ einstellbar, Vorgabe: Skunk doppelt, Double Skunk dreifach |
+| 5 | Verlierer gibt | Wer das letzte Spiel verloren hat, gibt im nächsten zuerst und hat die erste Krippe. | häufig | ✔ einstellbar, Vorgabe: an |
+| 6 | Der letzte Punkt | Das Ziel erreicht man nur beim Anlegen, oder man muss es genau treffen. | selten | ✔ einstellbar, Vorgabe: egal woher |
+| 7 | Selbst zählen und Muggins | Jeder zählt sein Blatt selbst, und Übersehenes darf der Gegner nehmen. | häufig | ✔ einstellbar, Vorgabe: der Tisch |
+| 8 | Zu viel gezählt | Wer zu viele Punkte ansagt, schenkt den Rest dem Gegner. | öfter | ✔ einstellbar, Vorgabe: bekommt nur das Richtige |
+| 9 | Flush in der Krippe | Vier Karten einer Farbe zählen in der Krippe auch ohne Starter, oder ein Flush zählt nie. | öfter | ✔ einstellbar, Vorgabe: in der Krippe nur mit Starter |
+| 10 | Der passende Bube | Ein Bube in der Farbe des Starters zählt einen Punkt. | öfter | ✔ einstellbar, Vorgabe: an |
+| 11 | Bube als Starter | Wird ein Bube als Starter aufgedeckt, bekommt der Geber zwei Punkte. | öfter | ✔ einstellbar, Vorgabe: an |
+| 12 | Reihenfolge der Paare | Zu viert zählen erst beide Gegner des Gebers, dann der Geber und sein Partner. | selten | ✔ einstellbar, Vorgabe: reihum |
+| 13 | Punkt für die letzte Karte | Wer vor dem Neubeginn die letzte Karte legt, bekommt einen Punkt. | öfter | ✔ einstellbar, Vorgabe: an |
+| 14 | Nur einmal bis 31 | Mit fünf Karten endet das Anlegen nach dem ersten Go oder bei 31. | selten | ✔ einstellbar, Vorgabe: an |
+| 15 | Drei Punkte zum Ausgleich | Mit fünf Karten startet mit drei Punkten, wer zuerst nicht gibt. | öfter | ✔ einstellbar, Vorgabe: an |
+| 16 | Nur das Anlegen zählt | Hände und Krippe werden nicht gezählt. | selten | ✔ einstellbar, Vorgabe: aus |
+| 17 | Umgekehrtes Cribbage | Wer das Ziel zuerst erreicht, verliert. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 18 | Krippe ersteigern | Die Krippe bekommt, wer am meisten bietet, und jeder Gegner bekommt das Gebot als Punkte. | selten | ✔ einstellbar, Vorgabe: aus |
+| 19 | Joker | Ein oder zwei Joker stehen für jede Karte. | selten | ✔ einstellbar, Vorgabe: keine |
+
 <a id="scopa"></a>
 ## Scopa
 
@@ -744,6 +828,22 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 16 | Sieg eines Paares | Ein Paar gewinnt, wenn beide Vorräte leer sind oder schon einer. | selten | ✔ einstellbar, Vorgabe: Beide leer |
 | 17 | Punkte für übrige Karten | Der Sieger bekommt die übrigen Vorratskarten der Gegner und fünf Punkte, oder nur einen Punkt je Sieg. | öfter | ✔ einstellbar, Vorgabe: Übrige Karten + 5 |
 | 18 | Punktziel | Gespielt wird bis 25, 50 oder 100 Punkte statt über feste Runden. | selten | ✔ einstellbar, Vorgabe: Feste Runden |
+
+<a id="pisti"></a>
+## Pişti
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Gespielt wird bis | 51, 101 oder 151 Punkte, oder eine feste Zahl von Runden. | häufig | ✔ einstellbar, Vorgabe: 151 Punkte |
+| 2 | Bluff-Pişti | Auf eine einzelne Karte darf man verdeckt legen und „Pişti!“ rufen. Wer zweifelt, spielt um doppelte Punkte. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 3 | Bube auf Bube | Der Pişti mit Buben zählt doppelt, einfach oder gar nicht. | häufig | ✔ einstellbar, Vorgabe: zählt doppelt |
+| 4 | Bube liegt am Anfang oben | Er wird ausgetauscht, unter die verdeckten Karten geschoben, oder er bleibt liegen. | häufig | ✔ einstellbar, Vorgabe: andere Karte |
+| 5 | Die drei verdeckten Karten ansehen | Nur wer sie nimmt, alle, niemand, oder sie liegen von Anfang an offen. | öfter | ✔ einstellbar, Vorgabe: nur, wer sie nimmt |
+| 6 | Wer die letzten Karten bekommt | Wer zuletzt genommen hat, der Geber oder niemand. | öfter | ✔ einstellbar, Vorgabe: wer zuletzt genommen hat |
+| 7 | Ein Pişti bringt | Zehn oder nur fünf Punkte. | öfter | ✔ einstellbar, Vorgabe: 10 Punkte |
+| 8 | Griechisch zählen (Xeri) | Auch Könige, Damen und Zehnen bringen einen Punkt, die Karo-Zehn zwei und die Kreuz-Zwei einen. | öfter | ✔ einstellbar, Vorgabe: türkisch |
+| 9 | Pişti mit der letzten Karte | Manche zählen die allerletzte Karte der Runde nicht als Pişti. | selten | ✔ einstellbar, Vorgabe: an |
+| 10 | Zu viert | Zwei Paare oder jeder für sich. | öfter | ✔ einstellbar, Vorgabe: zwei Paare |
 
 ## Woher die Regeln kommen
 
