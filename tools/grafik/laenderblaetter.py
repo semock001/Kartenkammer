@@ -6,7 +6,8 @@ import math, os, random, sys
 import numpy as np
 from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(__file__))
-from karten import (W, H, RANKS, SUITS, PIPS, PIP7, PIP9, COL, INK, SKIN, SKIN2, GOLD, GOLD2, WHITE, Half, hexc, bitmap, put, put_multi, base, index, rot, robe, head, court, french, write)
+from karten import (W, H, RANKS, SUITS, PIPS, PIP7, PIP9, COL, INK, SKIN, SKIN2, GOLD, GOLD2, WHITE, Half, hexc, bitmap, put, put_multi, base, index, rot, robe, head, court, french, write, ROOT)
+from kleinkram import tile
 
 SS = 8                                   # so viel größer wird gezeichnet
 BAYER = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]]
@@ -789,11 +790,17 @@ SETS = {
  'tarockblatt': (tarockblatt, rueck_tarock, {'name': T('Tarockblatt', 'Tarock deck'), 'for': ['tarock', 'tarot'], 'letters': {'J': 'B', 'N': 'R', 'Q': 'D', 'K': 'K'},
     'titles': {'T0': T('Sküs', 'Fool'), **{f'T{n}': T(f'Tarock {n}', f'Trump {n}') for n in range(1, 22)}}},
     {'order': [s+r for s in SUITS for r in ['2','3','4','5','6','7','8','9','T','J','N','Q','K','A']] + [f'T{n}' for n in range(1, 22)] + ['T0'], 'cols': 14}),
- 'schweizer-blatt': (schweizer_blatt, rueck_schweiz, {'name': T('Schweizer Blatt', 'Swiss deck'), 'letters': {'J': 'U', 'Q': 'O', 'K': 'K'}, 'corner': ECKE,
+ 'schweizer-blatt': (schweizer_blatt, rueck_schweiz, {'name': T('Schweizer Blatt', 'Swiss deck'), 'suits': {s: f'farbe-{s}.png' for s in SUITS}, 'letters': {'J': 'U', 'Q': 'O', 'K': 'K'}, 'corner': ECKE,
     'names': {'C': T('Eichel', 'Acorns'), 'S': T('Schilten', 'Shields'), 'H': T('Rosen', 'Roses'), 'D': T('Schellen', 'Bells'), 'J': T('Under', 'Under'), 'Q': T('Ober', 'Ober'), 'T': T('Banner', 'Banner')}}, {}),
- 'italienisches-blatt': (italienisches_blatt, rueck_italien, {'name': T('Italienisches Blatt', 'Italian deck'), 'letters': {'J': 'B', 'Q': 'R', 'K': 'K'}, 'corner': ECKE,
+ 'italienisches-blatt': (italienisches_blatt, rueck_italien, {'name': T('Italienisches Blatt', 'Italian deck'), 'suits': {s: f'farbe-{s}.png' for s in SUITS}, 'letters': {'J': 'B', 'Q': 'R', 'K': 'K'}, 'corner': ECKE,
     'names': {'C': T('Stäbe', 'Batons'), 'S': T('Schwerter', 'Swords'), 'H': T('Kelche', 'Cups'), 'D': T('Münzen', 'Coins'), 'J': T('Bube', 'Jack'), 'Q': T('Reiter', 'Knight')}}, {}),
 }
+
+def farbzeichen(name, pips):
+    """Kleine Bilder der Farben für Knöpfe und Hinweise, 15 × 15 Pixel wie assets/suits."""
+    for s, spec in pips.items():
+        gross = Image.new('RGBA', (40, 40), (0,0,0,0)); put_multi(gross, spec, 10, 10); teil = gross.crop(gross.getbbox()); im = tile(paper='#fffaf0')
+        im.alpha_composite(teil, ((15-teil.width+1)//2, max(0, (14-teil.height+1)//2))); im.save(os.path.join(ROOT, 'packs', 'cards', name, f'farbe-{s}.png'))
 
 def uebersicht(blaetter, ziel):
     """Alle Karten eines Sets samt Rückseite in einem Bild."""
@@ -804,4 +811,5 @@ def uebersicht(blaetter, ziel):
 if __name__ == '__main__':
     for name, (zeichne, ruecken, manifest, art) in SETS.items():
         cards, bk = zeichne(), ruecken(); write(name, manifest, cards, bk, exact=True, **art)
+        if 'suits' in manifest: farbzeichen(name, {'schweizer-blatt': CH_PIP, 'italienisches-blatt': IT_PIP}[name])
         if len(sys.argv) > 1: uebersicht((cards, bk, art.get('order') or [s+r for s in SUITS for r in RANKS] + ['X1', 'X2'], art.get('cols', 13)), os.path.join(sys.argv[1], f'{name}.png'))

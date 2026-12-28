@@ -9,7 +9,7 @@ import { deviations, optionOpen } from '../../core/runtime.js';
 
 export function suitIcon(code) {
   const german = 'CSHD'.includes(code) && packs.suitRename()?.[code];
-  return h('i.suit', { style: { backgroundImage: `url("assets/suits/${'CSHDGN'.includes(code) ? code : 'G'}${german ? '-de' : ''}.png")` }, 'aria-hidden': 'true' });
+  return h('i.suit', { style: { backgroundImage: `url("${packs.suitImage(code) || `assets/suits/${'CSHDGN'.includes(code) ? code : 'G'}${german ? '-de' : ''}.png`}")` }, 'aria-hidden': 'true' });
 }
 /** Farbnamen an das gewählte Kartenset anpassen („Kreuz“ → „Eichel“), wenn ein Farbsymbol dabei ist. */
 export function suitText(text, code) {

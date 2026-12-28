@@ -7,6 +7,12 @@
     "de": "Schweizer Blatt",
     "en": "Swiss deck"
   },
+  "suits": {
+    "C": "farbe-C.png",
+    "S": "farbe-S.png",
+    "H": "farbe-H.png",
+    "D": "farbe-D.png"
+  },
   "letters": {
     "J": "U",
     "Q": "O",

@@ -85,7 +85,7 @@ export async function importUrl(address) {
   }
 }
 
-const wanted = (m) => [...new Set([m.entry, m.ai, m.back, m.sheet?.image, ...Object.values(m.rules || {}), ...Object.values(m.faces || {}), ...(m.coins || []).map((c) => c.image), ...(m.characters || []).map((c) => c.portrait)].filter(Boolean))];
+const wanted = (m) => [...new Set([m.entry, m.ai, m.back, m.sheet?.image, ...Object.values(m.rules || {}), ...Object.values(m.faces || {}), ...Object.values(m.suits || {}), ...(m.coins || []).map((c) => c.image), ...(m.characters || []).map((c) => c.portrait)].filter(Boolean))];
 
 async function importFiles(files) {
   let manifest;
@@ -177,7 +177,9 @@ export function cardLabel(id) {
 /** Buchstabe, der bei Bube, Dame oder König in der Kartenecke steht. */
 export const rankLetter = (r) => currentCards().manifest.letters?.[r] || cardLabel(`S${r}.0`).split(/[- ]/).at(settings.lang === 'de' ? -1 : 0).charAt(0);
 /** Eigene Farbnamen des Kartensets (z. B. Eichel statt Kreuz) oder null. */
-export const suitRename = () => { const { names } = currentCards().manifest; return names ? { ...names, ...(wish?.names || {}) } : null; };
+export const suitRename = () => { const { id, names } = currentCards().manifest; return names ? { ...names, ...(id === wish?.prefer && wish.names || {}) } : null; };   // die Namen des Spiels gelten nur für sein eigenes Kartenbild
+/** Kleines Bild einer Farbe, wenn das Kartenset eigene mitbringt. */
+export const suitImage = (code) => { const set = currentCards(); const file = set.manifest.suits?.[code]; return file ? fileUrl(set, file) : null; };
 
 export function coinSet() { const p = packs.get(settings.coins); return p?.kind === 'coins' ? p : packs.get('messingtaler'); }
 /** Zerlegt einen Betrag in Münzen, größte zuerst. */

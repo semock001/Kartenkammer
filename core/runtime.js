@@ -782,6 +782,7 @@ export function validateManifest(m, lang = 'de') {
     const sheetOk = m.sheet && isImage(m.sheet.image) && isInt(m.sheet.columns, 1, 200) && isList(m.sheet.order, (x) => typeof x === 'string') && m.sheet.order.length > 0;
     const facesOk = m.faces && typeof m.faces === 'object' && Object.keys(m.faces).length > 0 && Object.values(m.faces).every(isImage);
     need(m.titles === undefined || (m.titles && typeof m.titles === 'object' && Object.values(m.titles).every(isText)), '"titles": eigener Name je Blatt, z. B. { "C7": { "de": "…", "en": "…" } }.', '"titles": own name per face, e.g. { "C7": { "de": "…", "en": "…" } }.');
+    need(m.suits === undefined || (m.suits && typeof m.suits === 'object' && Object.entries(m.suits).every(([s, f]) => SUITS.includes(s) && isImage(f))), '"suits": kleine Bilder der Farben, z. B. { "C": "eichel.png" }.', '"suits": small images of the suits, e.g. { "C": "acorn.png" }.');
     need(m.for === undefined || typeof m.for === 'string' || isList(m.for, (x) => typeof x === 'string'), '"for": id des Spiels, zu dem dieses Blatt gehört, oder eine Liste.', '"for": id of the game this deck belongs to, or a list.');
     need(sheetOk || facesOk, 'Entweder "sheet" (image, columns, order) oder "faces" (Blatt zu Bilddatei) angeben. Bilder als PNG, JPG, WebP oder GIF.', 'Give either "sheet" (image, columns, order) or "faces" (face to image file). Images as PNG, JPG, WebP or GIF.');
   }

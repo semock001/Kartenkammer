@@ -7,6 +7,12 @@
     "de": "Italienisches Blatt",
     "en": "Italian deck"
   },
+  "suits": {
+    "C": "farbe-C.png",
+    "S": "farbe-S.png",
+    "H": "farbe-H.png",
+    "D": "farbe-D.png"
+  },
   "letters": {
     "J": "B",
     "Q": "R",

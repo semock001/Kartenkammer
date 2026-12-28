@@ -451,6 +451,7 @@ export default (kit) => ({
 - `colors: { "C": "#1f7a46", … }`: Farbe für die Eckwerte, wenn dein Set andere als Rot und Schwarz benutzt.
 - Fehlt einem Set ein Blatt, das ein Spiel braucht, zeigt die App dafür das Standardset.
 - `names` (optional): andere Farb- oder Rangnamen, z. B. fürs deutsche Blatt.
+- `suits` (optional): kleine quadratische Bilder der vier Farben für Knöpfe und Hinweise, `{ "C": "eichel.png", … }`. Ohne sie zeigt die App ihre eigenen, bei Sets mit `names` die des deutschen Blatts.
 - `letters` (optional): Buchstaben in den Ecken der Bilder, `{ "J": "B", "Q": "D", "K": "K" }`.
 
 ## 6. Münzsets (`kind: "coins"`)
