@@ -243,6 +243,12 @@ beads: { label: { de: 'Letzte Ergebnisse', en: 'Latest results' }, row: 'PBBG', 
 log: { title: { de: 'Reizung', en: 'The bidding' }, first: 2, live: true, cells: [{ seat: 2, text: '1', icon: 'S', name: { de: '1 Pik', en: '1 spade' }, info: { de: '12 bis 21 Punkte …', en: '…' } }, { seat: 3, text: { de: 'Passe', en: 'Pass' }, short: 'P', tone: 'muted' }] }
 ```
 
+**Übersicht statt Verlauf:** Ist nicht die Reihenfolge wichtig, sondern wer was hat, nenne zusätzlich `log.grid`. Dann liegt auf dem Tisch eine Tabelle mit einer Zeile je Sache und einer Spalte je Sitz, und was sonst in der Mitte liegt, rückt darunter. Der Verlauf aus `cells` steht weiter hinter dem Tipp. `cells` in einer Zeile gilt nach Sitznummern, `tone` ist `gold` (zählt), `blue`, `red` oder `muted`, ohne Angabe hell. Vorlage: `packs/games/piquet`.
+
+```js
+log: { …, grid: { rows: [{ label: { de: 'Punkt', en: 'Point' }, cells: [{ text: '5 (49)', icon: 'H', tone: 'gold' }, { text: { de: 'weniger', en: 'less' }, tone: 'muted' }] }] } }
+```
+
 `round: { de: 'Austeilung 2 von 4', en: 'Deal 2 of 4' }` ersetzt die Angabe „Runde 2 von 99“ oben am Tisch, wenn dein Spiel die Länge der Partie selbst bestimmt.
 
 `seats[i].on: true` hebt ein Schild hervor, obwohl ein anderer für diesen Sitz spielt (der Dummy beim Bridge).

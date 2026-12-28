@@ -897,6 +897,24 @@
       {"name": "Alle Plätze ausspielen", "spread": 2, "text": "Gespielt wird bis zum Vorletzten, jeder Platz zählt.", "builtin": "bei „Abrechnung“"},
       {"name": "Weniger Karten, mehr Einsatz", "spread": 1, "option": "ungleich", "text": "Wer eine Karte weniger bekommt, setzt eine Münze mehr."},
       {"name": "Punktziel", "spread": 2, "option": "ziel", "text": "Schluss ist, sobald jemand 25, 50 oder 100 Punkte im Plus oder im Minus hat."}
+    ],
+    "piquet": [
+      {"name": "Rubikon, Club oder au cent", "spread": 3, "option": "partie", "text": "Sechs Runden, vier Runden mit doppelter erster und letzter, oder wer zuerst das Ziel erreicht."},
+      {"name": "Rubikon-Grenze", "spread": 2, "option": "grenze", "text": "Wer unter 100 bleibt, verliert die Summe beider Stände, wahlweise erst unter 50 oder gar nicht."},
+      {"name": "Gleichstand am Ende", "spread": 2, "option": "gleichstand", "text": "Nach der letzten Runde gibt jeder noch einmal, oder die Partie ist unentschieden."},
+      {"name": "Ziel beim Piquet au cent", "spread": 2, "option": "ziel", "text": "Gespielt wird bis 100 oder bis 150."},
+      {"name": "Unter 50 doppelt", "spread": 2, "option": "doppelt", "text": "Hat der Verlierer beim Piquet au cent keine 50 Punkte, zählt die Partie doppelt."},
+      {"name": "Geber muss tauschen", "spread": 2, "option": "geber", "text": "Der Geber tauscht mindestens eine Karte, oder er darf alle behalten."},
+      {"name": "Vorhand sieht die übrigen Karten", "spread": 3, "option": "vorhandsieht", "text": "Tauscht Vorhand weniger als fünf Karten, darf sie die restlichen ihrer fünf ansehen."},
+      {"name": "Liegen gelassene Karten", "spread": 2, "option": "liegen", "text": "Was der Geber im Talon lässt, sehen beide, nur er oder niemand."},
+      {"name": "Punkt nach Karten oder Augen", "spread": 2, "option": "punkt", "text": "Der Punkt bringt einen Punkt je Karte oder ein Zehntel der Augen, gerundet."},
+      {"name": "Verschweigen", "spread": 3, "option": "verschweigen", "text": "Man darf Ansagen weglassen, sie zählen dann auch später nicht."},
+      {"name": "Carte blanche", "spread": 3, "option": "blanche", "text": "Ein Blatt ohne König, Dame und Bube bringt zehn Punkte."},
+      {"name": "Carte rouge", "spread": 1, "option": "rouge", "text": "Stecken alle zwölf Karten in Ansagen, die zählen, gibt es zwanzig Punkte."},
+      {"name": "Pique und Repique", "spread": 3, "option": "boni", "text": "30 Punkte, bevor der andere etwas hat, bringen 30 oder 60 extra, oder man spielt ohne."},
+      {"name": "Punkte nur ab der Zehn", "spread": 2, "option": "ausspiel", "text": "Ausspielen und Stechen zählt mit jeder Karte oder nur mit einer Zehn und höher."},
+      {"name": "Letzter Stich", "spread": 3, "option": "letzter", "text": "Wer den letzten Stich gewinnt, bekommt einen Punkt extra."},
+      {"name": "Mit Trumpf", "spread": 1, "option": "trumpf", "text": "Die offene unterste Karte des Talons bestimmt eine Trumpffarbe."}
     ]
   },
   "next": [{"game": "romme", "name": "Joker sofort legen", "why": "Vielerorts die Normalregel. Zusammen mit „Letzte Karte abwerfen“ und „Zahl der Joker“ passt Rommé dann an die meisten Küchentische."}, {"game": "romme", "name": "Letzte Karte abwerfen", "why": "Kleine Änderung, große Wirkung auf den Schluss."}, {"game": "romme", "name": "Klopfen auch ohne Nutzen", "why": "Macht das Klopfen so, wie viele es vom Tisch kennen."}, {"game": "mau-mau", "name": "Mau selbst ansagen", "why": "Das Vergessen ist für viele der halbe Spaß."}, {"game": "mau-mau", "name": "Neun dreht die Richtung", "why": "Mit „Bube auf Bube“ zusammen die häufigste Schulhofregel."}, {"game": "mau-mau", "name": "Bube auf Bube", "why": "Darüber streitet jede Runde. Besser, man kann es einstellen."}, {"game": "schwimmen", "name": "Alle drei tauschen heißt klopfen", "why": "Verändert das Spiel spürbar und kostet kaum Aufwand."}, {"game": "schwimmen", "name": "Klopfen erst ab der zweiten Runde", "why": "Verhindert, dass ein Blatt vorbei ist, bevor alle dran waren."}, {"game": "praesident", "name": "Gleicher Wert setzt aus", "why": "Schnell gebaut, und jede Runde läuft anders."}, {"game": "praesident", "name": "Nicht mit der Zwei enden", "why": "Verbreitet, und das Ende wird spannender."}, {"game": "skat", "name": "Schieberamsch", "why": "Für viele Runden gehört das Schieben zum Ramsch dazu."}, {"game": "skat", "name": "Bockrunden", "why": "Gibt es bei Doppelkopf schon, die Technik ist also da."}, {"game": "schafkopf", "name": "Farbwenz", "why": "Baut auf Wenz und Geier auf. Neu ist vor allem, wie die KI das Blatt einschätzt."}, {"game": "blackjack", "name": "Europäische Bank", "why": "In Europa die übliche Form."}, {"game": "texas-holdem", "name": "Omaha", "why": "Nach Texas Hold'em das meistgespielte Poker. Setzen, Töpfe und Tisch sind fertig, neu ist nur der Handvergleich."}]

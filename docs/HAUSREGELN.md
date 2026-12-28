@@ -2,7 +2,7 @@
 
 # Hausregeln
 
-Alle Hausregeln, die wir für unsere 47 Spiele kennen und die sich als Einstellung einbauen lassen. 656 von 803 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
+Alle Hausregeln, die wir für unsere 48 Spiele kennen und die sich als Einstellung einbauen lassen. 672 von 819 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
 
 Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die Nummern bleiben gleich, neue Regeln kommen immer unten dazu.
 
@@ -63,6 +63,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Palace](#palace) | 26 | 0 | 0 |
 | [Speed](#speed) | 15 | 0 | 0 |
 | [Fan Tan](#fan-tan) | 24 | 0 | 0 |
+| [Pikett](#piquet) | 16 | 0 | 0 |
 
 ## Womit wir anfangen würden
 
@@ -1163,6 +1164,28 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 22 | Alle Plätze ausspielen | Gespielt wird bis zum Vorletzten, jeder Platz zählt. | öfter | ✔ bei „Abrechnung“ |
 | 23 | Weniger Karten, mehr Einsatz | Wer eine Karte weniger bekommt, setzt eine Münze mehr. | selten | ✔ einstellbar, Vorgabe: aus |
 | 24 | Punktziel | Schluss ist, sobald jemand 25, 50 oder 100 Punkte im Plus oder im Minus hat. | öfter | ✔ einstellbar, Vorgabe: feste Rundenzahl |
+
+<a id="piquet"></a>
+## Pikett
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Rubikon, Club oder au cent | Sechs Runden, vier Runden mit doppelter erster und letzter, oder wer zuerst das Ziel erreicht. | häufig | ✔ einstellbar, Vorgabe: Rubikon-Pikett |
+| 2 | Rubikon-Grenze | Wer unter 100 bleibt, verliert die Summe beider Stände, wahlweise erst unter 50 oder gar nicht. | öfter | ✔ einstellbar, Vorgabe: 100 Punkte |
+| 3 | Gleichstand am Ende | Nach der letzten Runde gibt jeder noch einmal, oder die Partie ist unentschieden. | öfter | ✔ einstellbar, Vorgabe: zwei weitere Runden |
+| 4 | Ziel beim Piquet au cent | Gespielt wird bis 100 oder bis 150. | öfter | ✔ einstellbar, Vorgabe: 100 Punkte |
+| 5 | Unter 50 doppelt | Hat der Verlierer beim Piquet au cent keine 50 Punkte, zählt die Partie doppelt. | öfter | ✔ einstellbar, Vorgabe: an |
+| 6 | Geber muss tauschen | Der Geber tauscht mindestens eine Karte, oder er darf alle behalten. | öfter | ✔ einstellbar, Vorgabe: an |
+| 7 | Vorhand sieht die übrigen Karten | Tauscht Vorhand weniger als fünf Karten, darf sie die restlichen ihrer fünf ansehen. | häufig | ✔ einstellbar, Vorgabe: an |
+| 8 | Liegen gelassene Karten | Was der Geber im Talon lässt, sehen beide, nur er oder niemand. | öfter | ✔ einstellbar, Vorgabe: sehen beide |
+| 9 | Punkt nach Karten oder Augen | Der Punkt bringt einen Punkt je Karte oder ein Zehntel der Augen, gerundet. | öfter | ✔ einstellbar, Vorgabe: einen Punkt je Karte |
+| 10 | Verschweigen | Man darf Ansagen weglassen, sie zählen dann auch später nicht. | häufig | ✔ einstellbar, Vorgabe: an |
+| 11 | Carte blanche | Ein Blatt ohne König, Dame und Bube bringt zehn Punkte. | häufig | ✔ einstellbar, Vorgabe: an |
+| 12 | Carte rouge | Stecken alle zwölf Karten in Ansagen, die zählen, gibt es zwanzig Punkte. | selten | ✔ einstellbar, Vorgabe: aus |
+| 13 | Pique und Repique | 30 Punkte, bevor der andere etwas hat, bringen 30 oder 60 extra, oder man spielt ohne. | häufig | ✔ einstellbar, Vorgabe: Pique 30, Repique 60 |
+| 14 | Punkte nur ab der Zehn | Ausspielen und Stechen zählt mit jeder Karte oder nur mit einer Zehn und höher. | öfter | ✔ einstellbar, Vorgabe: mit jeder Karte |
+| 15 | Letzter Stich | Wer den letzten Stich gewinnt, bekommt einen Punkt extra. | häufig | ✔ einstellbar, Vorgabe: an |
+| 16 | Mit Trumpf | Die offene unterste Karte des Talons bestimmt eine Trumpffarbe. | selten | ✔ einstellbar, Vorgabe: aus |
 
 ## Woher die Regeln kommen
 

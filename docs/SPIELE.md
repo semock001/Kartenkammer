@@ -17,7 +17,7 @@ Die Tage sind Schätzungen in Personentagen für jemanden, der das Paketformat u
 | L | 7 bis 12 |
 | XL | ab 13 |
 
-Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 47 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 3 sind zusammen auf 23 Personentage geschätzt.
+Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 48 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 2 sind zusammen auf 16 Personentage geschätzt.
 
 ## Übersicht
 
@@ -72,7 +72,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 47 | [Palace](#palace) ★ | 52 | 2–6 | 2 | M | 4 |
 | 48 | [Speed](#speed) ★ | 52 | 2 | 2 | M | 6 |
 | 49 | [Fan Tan](#fan-tan) ★ | 52 | 3–8 | 1 | S | 2 |
-| 50 | [Pikett](#piquet) | 32 | 2 | 4 | L | 7 |
+| 50 | [Pikett](#piquet) ★ | 32 | 2 | 4 | L | 7 |
 
 ## Alle Spiele im Einzelnen
 
@@ -905,6 +905,7 @@ Die Sieben macht den Anfang, und gemeine Leute halten die Acht zurück.
 
 Fünfhundert Jahre alt und noch immer eines der feinsten Duelle.
 
+- **Stand:** spielbar
 - **Art:** Stichspiel
 - **Englisch:** Piquet
 - **Auch bekannt als oder nah verwandt:** Piquet
