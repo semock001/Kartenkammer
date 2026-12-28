@@ -44,6 +44,7 @@ In `app/config.js` dann `server: 'wss://<adresse-des-dienstes>/ws'`.
 Darauf kommt es an:
 
 - **Genau eine Instanz** (`--min-instances 1 --max-instances 1`). Lobbys und Partien liegen im Arbeitsspeicher. Zwei Instanzen wüssten nichts voneinander.
+- **Turniere brauchen eine Uhr.** Einlass, Beginn und Pausen stellt der Server selbst. Auch deshalb muss genau eine Instanz dauerhaft laufen. Der Zeitplan (`KK_TURNIERE`) gehört in den Container oder wird als Geheimnis bzw. Konfigurationsdatei eingehängt.
 - **Prozessor immer an** (`--no-cpu-throttling`). Zeitlimits, KI-Züge und Lebenszeichen laufen auch zwischen zwei Nachrichten.
 - **Verbindungen reißen regelmäßig ab.** Für Cloud Run ist eine WebSocket-Verbindung eine sehr lange Anfrage, und die hat eine Höchstdauer. Die App verbindet sich neu und bekommt den Tisch zurück. Aktuelle Grenze: [WebSockets auf Cloud Run](https://docs.cloud.google.com/run/docs/triggering/websockets) und [Request timeout](https://docs.cloud.google.com/run/docs/configuring/request-timeout).
 - **Die Datenbank ist flüchtig.** Das Dateisystem des Containers ist nach einem Neustart leer, damit auch die Bestenliste. Ein eingehängter Cloud-Storage-Ordner ist kein Ausweg, weil SQLite verlässliche Dateisperren braucht. Zum Ausprobieren reicht Stufe 1, für den Betrieb brauchst du Stufe 2.
@@ -62,7 +63,13 @@ Neue Datei `server/store-firestore.js` mit denselben Methoden wie `SqliteStore`.
 | `ratings` | `spiel_modus_zeitraum_spieler` | `game, mode, period, player, rating, games, wins, best`, dazu Kopien von `name, country, avatar` |
 | `matches` | Partie-ID | `game, mode, at, expiresAt` |
 | `days` | `gruppe_tag_spiel` | `count, expiresAt` |
+| `tournaments` | Turnier-ID | Plan, Zeiten, Zustand, Teilnehmer mit Punkten als Liste, `startsAt, state, expiresAt` |
+| `tournaments/{id}/legs` | Nummer des Durchgangs | Begegnungen mit Plätzen, Punkten und Platzierung |
+| `circles` | Runden-ID | `name, game, options, results, entry, codeHash, members` (Liste der Spieler-IDs), Tabelle, `lastAt, expiresAt` |
+| `circles/{id}/games` | Partie-ID | `at, seats, points, placement, score` |
 | `reports` | automatisch | `at, game, reporter, offender, offenderName, text, reason, expiresAt` |
+
+Turniere und Tischrunden liest und schreibt nur der Server, die App bekommt sie wie bisher über ihn. Teilnehmer stehen als Liste im Turnier: Ein Dokument darf 1 MiB groß sein, 200 Teilnehmer brauchen davon etwa 40 KB. Jede Änderung ist ein Schreibvorgang, ein Turnier mit 48 Leuten und vier Durchgängen kommt auf ein paar Hundert.
 
 Unterschiede zu SQLite:
 
@@ -173,7 +180,7 @@ Preise und Freikontingente ändern sich, deshalb stehen hier keine Zahlen. Verbi
 Womit du rechnen musst:
 
 - **Cloud Run, Cloud Functions und Cloud Tasks** brauchen ein Projekt mit hinterlegter Zahlungsart (Tarif Blaze).
-- **Stufe 1 und 2: Die Instanz läuft rund um die Uhr** und kostet auch, wenn niemand spielt. Das ist der größte Posten. Ein kleiner Mietserver ist dafür oft günstiger, rechne beides durch.
+- **Stufe 1 und 2: Die Instanz läuft rund um die Uhr** und kostet auch, wenn niemand spielt. Das ist der größte Posten. Frankfurt (`europe-west3`) liegt in einer teureren Preisstufe als Belgien (`europe-west1`), beide sind in der EU. Zum Rechnen: Listenpreis je Prozessorsekunde und je GiB-Sekunde mal 2,6 Millionen Sekunden im Monat, abzüglich Freikontingent. Ein kleiner Mietserver ist dafür oft günstiger, rechne beides durch.
 - **Firestore** zählt gelesene und geschriebene Dokumente. Eine Bestenliste mit 100 Zeilen sind 100 Lesevorgänge bei jedem Öffnen. Ein Zwischenspeicher von einer Minute im Server spart fast alles davon.
 - **Realtime Database** zählt übertragene Daten. Ein Spielstand ist rund 2 bis 3 KB groß, je Sitz und je Änderung (gemessen mit `server/lasttest.mjs`).
 - **Cloud Functions** zählt Aufrufe und Rechenzeit. Eine starke KI rechnet bis zu einer halben Sekunde je Zug.

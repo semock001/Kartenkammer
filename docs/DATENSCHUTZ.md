@@ -14,15 +14,17 @@ Beim Laden der App verarbeitet der Anbieter der Webseite technisch notwendig dei
 
 ## Online spielen
 
-Erst wenn du „Online“ oder eine weltweite Bestenliste öffnest und auf „Verbinden“ tippst, meldet sich die App mit deinem Namen beim Spielserver an. Vorher fragt sie höchstens ab, ob unter ihrer Adresse ein Server läuft. Gespeichert werden:
+Erst wenn du unter „Online“ oder in einer weltweiten Bestenliste auf „Verbinden“ tippst, meldet sich die App mit deinem Namen beim Spielserver an. Vorher fragt sie höchstens ab, ob unter ihrer Adresse ein Server läuft, und lädt auf deinen Wunsch die öffentlichen Listen der Turniere und Tischrunden. Gespeichert werden:
 
 - dein gewählter Name, dein Avatar und, wenn du es angibst, dein Land
 - deine Ergebnisse gewerteter Partien (Spiel, Datum, Punkte, Wertungszahl)
 - der Zeitpunkt deiner letzten Anmeldung
 - die Prüfsumme eines zufälligen Kennzeichens, mit dem dich der Server beim nächsten Mal wiedererkennt. Das Kennzeichen selbst liegt nur auf deinem Gerät.
+- deine Anmeldungen zu Turnieren mit Ergebnissen, Begegnungen und Platz
+- deine Mitgliedschaft in Tischrunden und die Ergebnisse der dort gespielten Partien
 - der Text von Chatnachrichten, die jemand gemeldet hat, ohne Namen
 
-Der Server speichert keine IP-Adressen und keine E-Mail-Adressen. Deine IP-Adresse steht nur als Prüfsumme im Arbeitsspeicher, um Missbrauch zu bremsen. Chatnachrichten bleiben höchstens eine Stunde im Arbeitsspeicher, damit man sie melden kann. Name, Avatar, Land und Wertung sind in der Bestenliste für alle sichtbar.
+Der Server speichert keine IP-Adressen und keine E-Mail-Adressen. Deine IP-Adresse steht nur als Prüfsumme im Arbeitsspeicher, um Missbrauch zu bremsen. Chatnachrichten bleiben höchstens eine Stunde im Arbeitsspeicher, damit man sie melden kann. Name, Avatar, Land und Wertung sind in der Bestenliste für alle sichtbar, ebenso Teilnehmer und Ergebnisse von Turnieren und von öffentlichen Tischrunden, auch ohne Anmeldung über die Adresse `/api` des Servers. Die Ergebnisse privater Tischrunden sehen nur deren Mitglieder.
 
 **So lange bleiben die Daten:**
 
@@ -31,6 +33,8 @@ Der Server speichert keine IP-Adressen und keine E-Mail-Adressen. Deine IP-Adres
 | einzelne Partien | 40 Tage |
 | Profil ohne gewertete Partie | 90 Tage nach der letzten Anmeldung |
 | Profil mit Wertung | 2 Jahre nach der letzten Anmeldung |
+| Turniere mit Teilnehmern und Ergebnissen | 2 Jahre |
+| Tischrunden | bis der Gründer sie löscht, sonst 1 Jahr nach der letzten Partie |
 | gemeldete Nachrichten | 180 Tage |
 
 Rechtsgrundlage ist die Durchführung des Spielangebots, das du anforderst (Art. 6 Abs. 1 lit. b DSGVO), bei gemeldeten Nachrichten das berechtigte Interesse an einem sicheren Miteinander (lit. f).
@@ -41,6 +45,6 @@ Bietest du einen Tisch über Bluetooth an, können Handys in der Nähe den Namen
 
 ## Löschen und deine Rechte
 
-- **Online-Profil löschen:** Einstellungen → „Online-Profil löschen“ entfernt deinen Namen und alle Einträge in den Bestenlisten sofort.
+- **Online-Profil löschen:** Einstellungen → „Online-Profil löschen“ entfernt deinen Namen und alle Einträge in den Bestenlisten sofort. In Turnieren und Tischrunden steht statt deines Namens dann „Gelöscht“, die Punkte bleiben für die Tabelle der anderen stehen.
 - **Gerät leeren:** Einstellungen → „Alles auf diesem Gerät zurücksetzen“ löscht auch dein Online-Profil, wenn der Server erreichbar ist.
 - Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch und Datenübertragbarkeit sowie auf Beschwerde bei einer Datenschutzbehörde. Kontakt: *[E-Mail]*
