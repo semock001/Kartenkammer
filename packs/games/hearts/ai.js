@@ -307,7 +307,7 @@ export default (kit) => {
    * gut bekommen sind oder die er nach der gelernten Spielweise gern macht. Wer sichtlich zurückliegt, scheidet aus.
    * Liefert die Karten nach ihrem Mittelwert: [[Karte, Durchgänge, Mittel]].
    */
-  function deep(w, rng, { rounds = 1e9, ms = 1e9, c: wide = 0.35, shooter = -1, least = 24, cut = 2.6, depth = 99, worlds = null }) {
+  function deep(w, rng, { rounds = 1e9, ms = 1e9, c: wide = 0.35, shooter = -1, least = 24, cut = 3.2, depth = 99, worlds = null }) {
     reset(); const g = fresh(w); g.shooter = shooter; const stop = performance.now() + ms; deal(w, rng, g); rate(g); let arms = []; const root = Math.max(1, CN);
     { let sum = 0; let top = -1e9; for (let i = 0; i < CN; i++) top = Math.max(top, CV[i]); for (let i = 0; i < CN; i++) sum += Math.exp(HEAT * (CV[i] - top)); for (let i = 0; i < CN; i++) arms.push({ c: CC[i], kid: used++, got: [], sum: 0, p: Math.exp(HEAT * (CV[i] - top)) / sum }); }
     const every = arms.slice(); const path = []; const actor = []; let n = 0;
