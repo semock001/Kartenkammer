@@ -125,9 +125,57 @@ export default (kit) => {
     return actionOf(legal, options[best]);
   }
 
+  /* ---------------------------------------------------------------- */
+  /* Stufe 4: Suchbaum über gedachte Verteilungen, zu zweit genau        */
+  /* ---------------------------------------------------------------- */
+  /** Alle Züge des Sitzes, der dran ist: Wert * 8 + Anzahl, 0 heißt passen. */
+  function moves(w, out) {
+    const c = w.c[w.turn]; let n = 0; const { top } = w; if (!top) { for (let i = 0; i < 13; i++) for (let k = c[i]; k > 0; k--) out[n++] = i * 8 + k; return n; }
+    const beat = high(w, top.i); for (let i = 0; i < 13; i++) { if (c[i] >= top.n && high(w, i) > beat) out[n++] = i * 8 + top.n; if (c[i] >= 4 && w.vier === 'raeumen' && (top.n !== 4 || high(w, i) <= beat)) out[n++] = i * 8 + 4; } out[n++] = 0; return n;
+  }
+  const unpack = (m) => (m ? { i: m >> 3, n: m & 7 } : null);
+
+  /** Sind nur noch zwei dabei, kennt jeder die Karten des anderen. Wird der, der dran ist, vor dem anderen fertig? null: zu viele Möglichkeiten. */
+  function duel(w0, most) {
+    const memo = new Map(); let nodes = 0; const code = (c) => { let x = 0; for (let i = 0; i < 13; i++) x = x * 5 + c[i]; return x; }; const quad = w0.vier === 'raeumen'; const twist = w0.vier === 'revolution';
+    /** c: Karten dessen, der dran ist, d: die des anderen, ti, tn: was liegt (tn 0: nichts). */
+    function wins(c, d, left, ti, tn, flip) {
+      if (++nodes > most) return null; const key = `${code(c)},${code(d)},${ti * 8 + tn}${flip ? 'f' : ''}`; const old = memo.get(key); if (old !== undefined) return old; const h = (i) => (flip ? 12 - i : i); let open = false; let won = false;
+      const list = []; for (let i = 0; i < 13; i++) if (c[i]) { if (!tn) for (let k = c[i]; k > 0; k--) list.push([i, k]); else { if (c[i] >= tn && h(i) > h(ti)) list.push([i, tn]); if (c[i] === 4 && quad && (tn !== 4 || h(i) <= h(ti))) list.push([i, 4]); } }
+      list.sort((a, b) => (tn ? h(a[0]) - h(b[0]) : b[1] - a[1] || h(a[0]) - h(b[0])));
+      for (const [i, k] of list) { if (k === left) { won = true; break; } const e = c.slice(); e[i] -= k; const v = k === 4 && quad ? wins(e, d, left - k, 0, 0, flip) : flipWin(wins(d, e, size(d), i, k, twist && k === 4 ? !flip : flip)); if (v) { won = true; break; } if (v === null) open = true; }
+      if (!won && tn) { const v = flipWin(wins(d, c, size(d), 0, 0, flip)); if (v) won = true; else if (v === null) open = true; }
+      const out = won ? true : open ? null : false; if (out !== null) memo.set(key, out); return out;
+    }
+    const flipWin = (v) => (v === null ? null : !v); const size = (c) => { let n = 0; for (let i = 0; i < 13; i++) n += c[i]; return n; };
+    return (w) => { const a = w.turn; const b = w.left.findIndex((n, s) => n && s !== a); return wins(w.c[a], w.c[b], w.left[a], w.top ? w.top.i : 0, w.top ? w.top.n : 0, w.flip); };
+  }
+
+  /**
+   * Suchbaum nach Informationsmengen: Jeder Durchgang nimmt eine neue gedachte Verteilung und geht im selben Baum ein Stück tiefer. Jeder Sitz sucht darin
+   * seinen eigenen Platz. Am Rand des Baums geht es mit den Faustregeln weiter. Liefert die Züge der Wurzel mit Zahl der Besuche und Schnitt.
+   */
+  function tree(draw, seat, rng, ms, most) {
+    const root = { n: 0, kids: new Map() }; const until = performance.now() + ms; const LIST = Array.from({ length: 60 }, () => new Int16Array(40)); let rounds = 0;
+    while (rounds < most && (rounds < 60 || performance.now() < until)) {
+      const w = draw(); const dice = kit.makeRng(Math.floor(rng() * 2 ** 31)); let node = root; const path = []; let over = false; rounds += 1;
+      for (let depth = 0; depth < 60 && !over; depth++) {
+        const who = w.turn; const list = LIST[depth]; const n = moves(w, list); if (n === 1) { over = step(w, unpack(list[0])); continue; }   // nur eine Möglichkeit: kein eigener Knoten
+        if (node.usual === undefined) { const h = habit(w, who, null) || (w.top ? null : { i: list[0] >> 3, n: list[0] & 7 }); node.usual = h ? h.i * 8 + h.n : 0; }
+        let best = null; let top = -1e9; let move = -1; const mean = node.n ? node.sum / node.n : 0.5; const log = Math.log(node.n + 1);
+        for (let k = 0; k < n; k++) { const m = list[k]; const kid = node.kids.get(m); const v = !kid ? mean + (m === node.usual ? 0.25 : -T4.shy) + T4.reach * Math.sqrt(log / 2) + dice() * 1e-3 : kid.w / kid.v + T4.reach * Math.sqrt(log / kid.v); if (v > top) { top = v; best = kid; move = m; } }
+        const fresh = !best; if (fresh) { best = { n: 0, sum: 0, v: 0, w: 0, kids: new Map() }; node.kids.set(move, best); } path.push([node, best, who]); over = step(w, unpack(move)); node = best; if (fresh) break;
+      }
+      for (let g = 0; g < 400 && !over; g++) over = step(w, habit(w, w.turn, dice));
+      const N = w.left.length; for (const [up, kid, who] of path) { const place = w.order.indexOf(who); const v = place < 0 ? 0 : (N - 1 - place) / (N - 1); up.n += 1; up.sum = (up.sum || 0) + v; kid.v += 1; kid.w += v; }
+    }
+    return [...root.kids].map(([m, k]) => ({ m, v: k.v, mean: k.w / k.v })).sort((a, b) => b.v - a.v);
+  }
+  const T4 = { reach: 0.35, shy: 0.05 };
+
   return {
     top: 4,
-    choose({ seat, level = 2, rng, legal, game, sample, ms = 400 }) {
+    choose({ seat, level = 2, rng, legal, game, sample, ms = 400, options: opts }) {
       const state = sample();
       if (state.phase === 'gabe') { const want = spare(state, seat, state.gabe.n, game, level); const have = state.wahl[seat]; const wrong = have.find((c) => !want.includes(c)); const more = want.find((c) => !have.includes(c)); return wrong || more ? `wahl:${wrong || more}` : 'geben'; }
       if (state.phase === 'geben') {
@@ -145,6 +193,12 @@ export default (kit) => {
       if (level === 2) return idOf(habit(w, seat, null) || (state.top ? null : all[0]));
 
       const options = state.top ? [null, ...all] : all; if (options.length === 1) return idOf(options[0]);
+      if (level > 3) {
+        const pr = opts?.probe?.[level] || {}; Object.assign(T4, { reach: 0.35, shy: 0.05 }, pr);
+        if (w.left.filter(Boolean).length === 2 && !pr.noduel) { const see = duel(w, 150000); for (const m of [...options].reverse()) { const x = copy(w); const over = step(x, m); const v = over ? true : x.turn === seat ? see(x) : see(x) === false; if (v) return idOf(m); } }
+        if (!pr.flat) { const got = tree(() => world(sample(), game), seat, rng, pr.ms || ms, 30000); return idOf(unpack(got[0].m)); }
+        ms = pr.ms || ms;
+      }
       const score = options.map(() => 0); const n = w.left.length; const end = performance.now() + (level > 3 ? ms : 140); let rounds = 0;
       for (; rounds < (level > 3 ? 20000 : 400) && (rounds < 12 || performance.now() < end); rounds++) {
         const base = world(sample(), game); const seed = Math.floor(rng() * 2 ** 31);
