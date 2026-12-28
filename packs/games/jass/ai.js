@@ -277,6 +277,67 @@ export default (kit) => {
     search.rounds = n; return { card, mean: card < 0 ? -9 : won[kids[card]] / seen[kids[card]] };
   }
 
+  /* ---------------------------------------------------------------- Profi: Schlüsse aus gespielten Karten und längere Suche */
+  /**
+   * heat, doubt: Wie streng gespielte Karten auf das Blatt schließen lassen (in Punkten) und wie oft jemand ganz anders denkt ·
+   * share: Anteil der Zeit für die Verteilungen · c: Neugier · tau, floor: wie sehr die Faustregel die Suche lenkt · noise: Streuung in den gedachten Runden
+   */
+  const PROFI = { heat: 9, doubt: 0.12, share: 0.3, most: 4000, c: 0.5, tau: 9, floor: 0.04, noise: 6, first: 0.05, tree: 1 };
+  const START = { ...PROFI }; const full = new Int32Array(16);
+  /** Logarithmus der Chance, dass die anderen mit diesen Blättern (in cur) so gespielt hätten. */
+  function playFits(g, moved, me, first, step) {
+    for (let s = 0; s < 4; s++) { for (let p = 0; p < 4; p++) { const h = cur[p * 4 + s] | was[p * 4 + s]; full[p * 4 + s] = s === T ? CONV[h] : h; } g.all[s] = 511; }
+    g.hand.set(full); g.got.fill(0); g.won.fill(0); g.step = step; g.turn = first; g.led = -1; g.best = -1; g.suit = -1; g.holder = -1; g.top = -1; g.sum = 0; g.played = 0; g.count = 0; g.done = false; let sum = 0;
+    if (KIND === 'allein') for (let p = 0; p < 4; p++) if (p !== me) { for (let s = 0; s < 4; s++) whole[s] = cur[p * 4 + s] | was[p * 4 + s]; g.guess[p] = know.state.opt.offen ? know.state.guess[p] : alone(whole, 0); }
+    for (const c of moved) {
+      const s = (c / 9) | 0; const k = c % 9;
+      if (g.turn !== me) {
+        moves(g); let n = 0; for (let q = 0; q < 4; q++) n += BITS[L[q]];
+        if (n > 1) { const best = weigh(g); const top = mark[best]; let all = 0; for (let q = 0; q < 4; q++) for (let x = L[q]; x; x &= x - 1) all += Math.exp((mark[q * 9 + low(x)] - top) / PROFI.heat); sum += Math.log((1 - PROFI.doubt) * Math.exp((mark[c] - top) / PROFI.heat) / all + PROFI.doubt / n); }
+      }
+      play(g, s, k);
+    }
+    return sum;
+  }
+  /** Zieht mögliche Verteilungen, wägt sie nach dem Verlauf und liefert eine Auswahl, in der wahrscheinliche öfter vorkommen. */
+  function crowd(sample, state, me, rng, until) {
+    const moved = state.log.map((x) => num(x.card)); const g = fresh(); const need = [NEED[0], NEED[1]]; NEED[0] = NEED[1] = 1e9; const judging = PROFI.heat && state.log.some((x, i) => x.seat !== me && i < 32);
+    const list = []; let high = -1e9; const most = judging ? PROFI.most : 600;
+    for (let k = 0; k < most; k++) {
+      if ((k & 7) === 7 && k > 15 && performance.now() > until) break; if (k % 100 === 0) { restart(k ? sample() : state); mix(40, rng); } else mix(8, rng);
+      const w = judging ? playFits(g, moved, me, state.log[0].seat, state.step) : 0; if (w > high) high = w; list.push({ h: Int32Array.from(cur), w });
+    }
+    NEED[0] = need[0]; NEED[1] = need[1]; if (!judging) return list.map((x) => x.h);
+    let all = 0; for (const x of list) all += x.w = Math.exp(x.w - high); const out = []; const size = 1024; let x = rng() * all / size; let c = 0; for (const e of list) { c += e.w; while (x < c && out.length < size) { out.push(e.h); x += all / size; } }
+    for (let i = out.length - 1; i > 0; i--) { const j = rng.int(i + 1); const t = out[i]; out[i] = out[j]; out[j] = t; } return out;
+  }
+  /** Baumsuche wie search(), aber über gewogene Verteilungen, und die Faustregel lenkt, welche Züge zuerst und wie oft geprüft werden. */
+  function ponder(sample, state, me, rng, ms) {
+    const start = performance.now(); const stop = start + ms; const worlds = crowd(sample, state, me, rng, start + ms * PROFI.share);
+    reset(); const base = table(state); const g = fresh(); const path = []; const actor = []; let n = 0; const { c: curious, tau, floor, noise } = PROFI;
+    for (; n < 1e7; n++) {
+      if ((n & 15) === 15 && performance.now() > stop) break;
+      cur.set(worlds[n % worlds.length]); copy(base, g); lay(g, rng); path.length = 0; actor.length = 0; let node = 0; let grown = false;
+      while (!g.done) {
+        if (grown || used >= SIZE - 2) { const c = habit(g, rng, noise); play(g, (c / 9) | 0, c % 9); continue; }
+        moves(g); const p = g.turn; const top = mark[weigh(g)]; let all = 0; let some = 0; let count = 0; let open = 0;
+        for (let s = 0; s < 4; s++) for (let x = L[s]; x; x &= x - 1) { const c = s * 9 + low(x); all += mark[c] = Math.exp((mark[c] - top) / tau); count += 1; const k = kids[node * 36 + c]; if (k) { some += seen[k]; } else open += 1; }
+        // Noch nie Gespieltes gilt vorerst als etwas schlechter als das, was die Lage bisher wert war.
+        let mean = 0; if (some) { let sum = 0; for (let s = 0; s < 4; s++) for (let x = L[s]; x; x &= x - 1) { const k = kids[node * 36 + s * 9 + low(x)]; if (k) sum += won[k]; } mean = sum / some; }
+        const root = curious * Math.sqrt(some + 1); let best = -1; let score = -1e9; let kid = 0;
+        for (let s = 0; s < 4; s++) for (let x = L[s]; x; x &= x - 1) {
+          const c = s * 9 + low(x); const k = kids[node * 36 + c]; const prior = floor + (1 - floor * count) * mark[c] / all; const v = k ? won[k] / seen[k] + root * prior / (1 + seen[k]) : mean - PROFI.first + root * prior;
+          if (v > score) { score = v; best = c; kid = k; }
+        }
+        if (!kid) { kid = used++; kids[node * 36 + best] = kid; grown = true; }
+        path.push(kid); actor.push(p); node = kid; play(g, (best / 9) | 0, best % 9);
+      }
+      for (let i = 0; i < path.length; i++) { seen[path[i]] += 1; won[path[i]] += g.val[actor[i]]; }
+    }
+    let card = -1; let most = 0; for (let c = 0; c < 36; c++) { const k = kids[c]; if (k && seen[k] > most) { most = seen[k]; card = c; } }
+    ponder.rounds = n; ponder.worlds = worlds.length; return { card, mean: card < 0 ? -9 : won[kids[card]] / seen[kids[card]] };
+  }
+
   /* ---------------------------------------------------------------- Ansagen */
   const LEVEL = { 1: { noise: 16, slip: 0.12 }, 2: { rounds: 90, ms: 60 }, 3: { rounds: 20000, ms: 125, clever: true } };
   const mine = new Int32Array(4);
@@ -371,9 +432,10 @@ export default (kit) => {
       const f = rules.factor(state); targets(state, f, [0, 1].map((t) => rules.worth(state, t) - (state.pts[t] + state.pts[t + 2]) * f));
       const id = (c) => `karte:${cardOf(c)}`;
       if (level === 1) { if (rng() < skill.slip) return rng.pick(cards).id; restart(state); const g = table(state); lay(g, rng); return id(habit(g, rng, skill.noise)); }
+      const probe = ask.options?.probe?.[level]; if (level > 3 && !probe?.old) { Object.assign(PROFI, START, probe); return id(ponder(sample, state, me, rng, ms * 0.9).card); }
       const { card } = search(sample, state, rng, skill); return id(card);
     },
     /** Nur für Tests und Messungen */
-    _lab: { contract, fresh, copy, moves, L, play, habit, finishGame, RULES, num, cardOf, V, SEARCH, LEVEL },
+    _lab: { PROFI, ponder, search, contract, fresh, copy, moves, L, play, habit, finishGame, RULES, num, cardOf, V, SEARCH, LEVEL },
   };
 };
