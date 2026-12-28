@@ -10,6 +10,7 @@
   "ai": "ai.js",
   "lessons": "lektionen.json",
   "players": [2, 3, 4, 6],
+  "usual": 4,
   "teams": [
     { "needs": { "partner": "einzeln" } },
     { "needs": { "partner": "drei" }, "4": 2, "6": 3 },
@@ -29,6 +30,7 @@
   "rounds": { "default": 1, "choices": [1, 2, 4] },
   "goal": "ziel",
   "unit": { "de": "Punkte", "en": "points" },
+  "foul": { "text": { "de": "Fast jede Karte ist erlaubt. Nur mit der Hausregel „Nehmen ist Pflicht“ kannst du eine falsche spielen, und das kostet einen Punkt.", "en": "Almost any card is allowed. Only with the house rule “You must take if you can” can you play a wrong one, which costs a point." }, "points": 1 },
   "feats": [
     { "id": "vier", "name": { "de": "Alle vier", "en": "All four" }, "text": { "de": "Hol in einer Runde die Punkte für Karten, Karo, die Karo-Sieben und die Primiera.", "en": "Win the points for cards, diamonds, the seven of diamonds and the primiera in one round." } },
     { "id": "gold", "name": { "de": "Goldener Besen", "en": "Golden broom" }, "text": { "de": "Mach eine Scopa, bei der die Karo-Sieben dabei ist.", "en": "Score a scopa that involves the seven of diamonds." } },

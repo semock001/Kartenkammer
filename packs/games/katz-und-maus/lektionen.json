@@ -1,0 +1,69 @@
+{
+  "lessons": [
+    {
+      "id": "grundlagen",
+      "name": {"de": "Anlegen, ablegen, Vorrat leeren", "en": "Build, discard, empty your pile"},
+      "summary": {"de": "Wie die Stapel in der Mitte wachsen und wozu Könige gut sind.", "en": "How the middle piles grow and what kings are good for."},
+      "minutes": 4,
+      "players": 2,
+      "dealer": 1,
+      "options": {"vorrat": 5, "beginn": "geber"},
+      "hands": [["HA", "C2", "D5", "S9", "CK"], ["H7", "CJ", "S5", "D2", "C4"]],
+      "rest": ["C7", "D9", "CT", "H6", "S3", "S6", "H3", "C9", "DJ", "D8"],
+      "stock": ["H2", "D4", "SQ", "H8", "C6"],
+      "steps": [
+        {"say": {"de": "Links liegt dein Vorrat. Nur die oberste Karte ist offen, hier die Drei. Wer seinen Vorrat zuerst los ist, gewinnt. Zum Üben sind es nur fünf Karten.", "en": "On the left is your pay-off pile. Only its top card is face up, here the three. Whoever empties theirs first wins. For practice it holds just five cards."}, "mark": ["v0"]},
+        {"say": {"de": "In der Mitte wachsen gemeinsame Stapel: Ass, Zwei, Drei und so weiter bis zur Dame. Die Farbe ist egal, und beide legen auf dieselben Stapel.", "en": "Shared piles grow in the middle: ace, two, three and so on up to the queen. Suits do not matter, and both of you build on the same piles."}, "mark": ["m0", "m1", "m2"]},
+        {"do": "HA.0>m0", "say": {"de": "Jeder Stapel beginnt mit einem Ass. Du hast eins. Tipp es an.", "en": "Every pile starts with an ace. You have one. Tap it."}, "no": {"CK.0>m0": {"de": "Der König könnte auch ein Ass sein, aber der ist zu schade. Nimm das echte Ass.", "en": "The king could stand for an ace too, but that would be a waste. Use the real ace."}, "CK.0>m1": {"de": "Der König könnte auch ein Ass sein, aber der ist zu schade. Nimm das echte Ass.", "en": "The king could stand for an ace too, but that would be a waste. Use the real ace."}, "CK.0>m2": {"de": "Der König könnte auch ein Ass sein, aber der ist zu schade. Nimm das echte Ass.", "en": "The king could stand for an ace too, but that would be a waste. Use the real ace."}, "any": {"de": "Ein neuer Stapel beginnt mit einem Ass. Tipp es an.", "en": "A new pile starts with an ace. Tap it."}}},
+        {"do": "C2.0>m0", "say": {"de": "Jetzt passt die Zwei. Du darfst in einem Zug so viele Karten anlegen, wie du willst.", "en": "Now the two fits. You may play as many cards as you like in one turn."}, "no": {"any": {"de": "Erst die Zwei, sie passt genau auf das Ass.", "en": "The two first, it goes right on the ace."}}},
+        {"do": "S3.0>m0", "say": {"de": "Und schon passt die Drei von deinem Vorrat. Darum geht es im ganzen Spiel! Tipp sie an.", "en": "And now the three from your pay-off pile fits. This is what the whole game is about! Tap it."}, "no": {"any": {"de": "Der Vorrat geht immer vor. Leg die Drei.", "en": "The pay-off pile always comes first. Play the three."}}},
+        {"say": {"de": "Unter der Drei lag eine Sechs. Dafür fehlen in der Mitte noch Vier und Fünf. Die Fünf hast du. Und die Vier?", "en": "Under the three there was a six. It still needs a four and a five in the middle. You have the five. But the four?"}, "mark": ["v0", "D5"]},
+        {"do": "CK.0>m0", "say": {"de": "Könige sind Joker und ersetzen jede Karte. Leg deinen König als Vier auf den Stapel.", "en": "Kings are wild and stand for any card. Play your king as a four."}, "no": {"any": {"de": "Der König soll als Vier auf den Stapel mit der Drei.", "en": "The king should go on the pile with the three, as a four."}}},
+        {"do": "D5.0>m0", "say": {"de": "Das rote Schild zeigt, wofür der König steht. Weiter mit der Fünf.", "en": "The red tag shows what the king stands for. Carry on with the five."}, "no": {"any": {"de": "Jetzt ist die Fünf dran.", "en": "It is the five’s turn now."}}},
+        {"do": "H6.0>m0", "say": {"de": "Und wieder eine Karte vom Vorrat!", "en": "And another card off your pay-off pile!"}, "no": {"any": {"de": "Leg die Sechs von deinem Vorrat.", "en": "Play the six from your pay-off pile."}}},
+        {"do": ["S9.0>a0.0", "S9.0>a0.1", "S9.0>a0.2", "S9.0>a0.3"], "say": {"de": "Mehr geht nicht. Leg die Neun auf eine deiner vier Ablagen. Damit endet dein Zug. Von dort darfst du sie später wieder anlegen.", "en": "That is all for now. Put the nine on one of your four discard piles. That ends your turn. You can still play it from there later."}},
+        {"then": ["H7.0>m0", "D8.0>m0"], "say": {"de": "{s1} hat eine Sieben auf der Hand und dann eine Acht vom Vorrat. Deine Sechs hat dabei geholfen.", "en": "{s1} plays a seven from hand and then an eight from the pay-off pile. Your six helped with that."}, "mark": ["m0", "v1"]},
+        {"then": ["CJ.0>a1.0"]},
+        {"do": "S9.0>m0", "say": {"de": "Am Anfang deines Zugs füllst du deine Hand auf fünf Karten auf. In der Mitte liegt eine Acht. Da war doch was auf deiner Ablage!", "en": "At the start of your turn you fill your hand up to five cards. There is an eight in the middle. Was there not something on your discard pile?"}, "no": {"any": {"de": "Schau auf deine Ablage: Die Neun passt genau auf die Acht.", "en": "Look at your discard pile: the nine goes right on the eight."}}},
+        {"do": "CT.0>m0", "say": {"de": "Und jetzt der Vorrat!", "en": "And now the pay-off pile!"}, "no": {"any": {"de": "Deine Zehn vom Vorrat passt.", "en": "The ten on your pay-off pile fits."}}},
+        {"free": {"de": "Noch zwei Karten im Vorrat. Spiel allein weiter! Passt nichts, leg etwas ab: am besten auf eine gleiche oder eine um eins höhere Karte.", "en": "Two cards left in your pay-off pile. Play on by yourself! If nothing fits, discard, ideally on an equal card or one that is one higher."}, "level": 1},
+        {"end": {"de": "So geht Katz und Maus. In der nächsten Lektion lernst du, wie du dem anderen im Weg stehst, ohne dir selbst zu schaden.", "en": "That is Spite and Malice. The next lesson shows how to get in your opponent’s way without hurting yourself."}}
+      ]
+    },
+    {
+      "id": "blockieren",
+      "name": {"de": "Dem anderen im Weg stehen", "en": "Getting in the way"},
+      "summary": {"de": "Karten zurückhalten, lange Ketten spielen und klug ablegen.", "en": "Hold cards back, play long runs and discard wisely."},
+      "minutes": 5,
+      "players": 2,
+      "dealer": 1,
+      "options": {"vorrat": 5, "beginn": "geber"},
+      "hands": [["HA", "S2", "D3", "H4", "SQ"], ["S9", "CJ", "D8", "CT", "H9"]],
+      "rest": ["D7", "ST", "CA", "C4", "C9", "H6", "D2", "C3", "SJ", "H5"],
+      "stock": ["S5", "D6", "H8", "CK", "DT", "HJ", "DQ", "S3", "C8"],
+      "steps": [
+        {"say": {"de": "Schau immer zuerst auf beide Vorräte. Du brauchst eine Neun, {s1} braucht eine Fünf.", "en": "Always look at both pay-off piles first. You need to get a nine down, {s1} a five."}, "mark": ["v0", "v1"]},
+        {"do": "HA.0>m0", "say": {"de": "Karten aus der Hand loszuwerden lohnt sich: Dafür ziehst du im nächsten Zug neue. Fang mit dem Ass an.", "en": "Getting rid of hand cards pays off, because you draw new ones next turn. Start with the ace."}},
+        {"do": "S2.0>m0", "say": {"de": "Dann die Zwei.", "en": "Then the two."}, "no": {"any": {"de": "Erst die Zwei auf das Ass.", "en": "The two goes on the ace first."}}},
+        {"do": "D3.0>m0", "say": {"de": "Und die Drei. Danach musst du aufpassen.", "en": "And the three. After that you have to be careful."}, "no": {"any": {"de": "Die Drei passt auf die Zwei.", "en": "The three goes on the two."}}},
+        {"ask": {"de": "Du könntest auch noch die Vier legen. {s1} wartet auf einen Platz für die Fünf. Tust du es?", "en": "You could play the four as well. {s1} is waiting for a spot for the five. Do you do it?"}, "mark": ["H4", "v1"], "answers": [{"text": {"de": "Ja, je mehr, desto besser", "en": "Yes, the more the better"}, "say": {"de": "Dann läge eine Vier oben, und {s1} legt sofort die Fünf vom Vorrat. Das wäre ein Geschenk.", "en": "Then a four would be on top, and {s1} plays the five from the pay-off pile at once. That would be a gift."}}, {"text": {"de": "Nein, ich behalte sie", "en": "No, I keep it"}, "right": true, "say": {"de": "Genau. Ohne die Vier kommt {s1} nicht an den Vorrat.", "en": "Right. Without the four, {s1} cannot use the pay-off pile."}}]},
+        {"do": ["SQ.0>a0.0", "SQ.0>a0.1", "SQ.0>a0.2", "SQ.0>a0.3"], "say": {"de": "Leg lieber die Dame ab. Hohe Karten brauchst du erst spät, und von der Dame abwärts passt noch alles darauf.", "en": "Discard the queen instead. You need high cards late, and everything below a queen can still go on top of it."}, "no": {"any": {"de": "Die Vier heben wir uns auf. Leg die Dame ab.", "en": "We are saving the four. Discard the queen."}}},
+        {"then": ["CJ.0>a1.0"], "say": {"de": "{s1} hat keine Vier und muss ablegen. Deine Blockade hat gehalten.", "en": "{s1} has no four and has to discard. Your blockade held."}, "mark": ["sitz1"]},
+        {"say": {"de": "Und du hast gut gezogen: Vier, Fünf, Sechs, Acht und einen König. Damit kommst du in einem Zug bis zu deiner Neun!", "en": "And you drew well: four, five, six, eight and a king. That takes you to your nine in a single turn!"}, "mark": ["H4", "S5", "D6", "CK", "H8"]},
+        {"do": "H4.0>m0", "say": {"de": "Jetzt darf die Vier raus, denn {s1} kommt nicht dazwischen.", "en": "Now the four may go, because {s1} cannot interrupt."}, "no": {"any": {"de": "Fang mit der Vier an, sie passt auf die Drei.", "en": "Start with the four, it goes on the three."}}},
+        {"do": "S5.0>m0", "say": {"de": "Jetzt die Fünf. {s1} hätte sie auch gern dort gesehen.", "en": "Now the five. {s1} would have liked that spot."}, "no": {"any": {"de": "Jetzt kommt die Fünf.", "en": "The five is next."}}},
+        {"do": "D6.0>m0", "say": {"de": "Dann die Sechs.", "en": "Then the six."}, "no": {"any": {"de": "Jetzt kommt die Sechs.", "en": "The six is next."}}},
+        {"do": "CK.0>m0", "say": {"de": "Die Sieben fehlt dir. Dafür ist der König da: Mit Jokern schließt du Lücken auf dem Weg zum Vorrat.", "en": "You have no seven. That is what the king is for: use wild cards to close gaps on the way to your pay-off card."}, "no": {"any": {"de": "Leg den König als Sieben auf die Sechs.", "en": "Play the king on the six, as a seven."}}},
+        {"do": "H8.0>m0", "say": {"de": "Leg die Acht. Danach ist deine Hand leer, und du ziehst sofort fünf neue Karten.", "en": "Play the eight. That empties your hand, and you draw five new cards at once."}, "no": {"any": {"de": "Jetzt die Acht.", "en": "The eight now."}}},
+        {"do": "C9.0>m0", "say": {"de": "Da ist sie: Platz für deine Neun!", "en": "There it is: room for your nine!"}, "no": {"any": {"de": "Der Vorrat geht vor. Leg die Neun.", "en": "The pay-off pile comes first. Play the nine."}}},
+        {"do": "DT.0>m0", "say": {"de": "Zehn, Bube und Dame hast du auch. Mach den Stapel voll, davon hat {s1} nichts.", "en": "You also have ten, jack and queen. Complete the pile, {s1} gains nothing from it."}, "no": {"any": {"de": "Zuerst die Zehn.", "en": "The ten first."}}},
+        {"do": "HJ.0>m0", "say": {"de": "Der Bube.", "en": "The jack."}, "no": {"any": {"de": "Jetzt der Bube.", "en": "Now the jack."}}},
+        {"do": "DQ.0>m0", "say": {"de": "Und die Dame. Damit ist der Stapel fertig.", "en": "And the queen. That completes the pile."}, "no": {"any": {"de": "Jetzt die Dame aus deiner Hand.", "en": "Now the queen from your hand."}}},
+        {"say": {"de": "Volle Stapel werden in den Nachziehstapel gemischt, und in der Mitte ist wieder Platz.", "en": "Complete piles are shuffled into the stock, and there is room in the middle again."}, "mark": ["stapel"]},
+        {"ask": {"de": "Du hast noch Drei und Acht, und auf deinem Vorrat liegt jetzt eine Vier. Was legst du ab?", "en": "You still hold a three and an eight, and a four is now on top of your pay-off pile. What do you discard?"}, "mark": ["S3", "C8", "v0"], "answers": [{"text": {"de": "Die Acht", "en": "The eight"}, "right": true, "say": {"de": "Ja. Die Drei brauchst du direkt vor deiner Vier.", "en": "Yes. You need the three right before your four."}}, {"text": {"de": "Die Drei", "en": "The three"}, "say": {"de": "Die Drei führt genau zu deiner Vier. Behalte sie.", "en": "The three leads straight to your four. Keep it."}}]},
+        {"free": {"de": "Leg die Acht ab und spiel allein zu Ende. Denk an beide Vorräte!", "en": "Discard the eight and finish the game on your own. Keep both pay-off piles in mind!"}, "level": 2},
+        {"end": {"de": "Merk dir: Vorrat zuerst, Joker für Lücken, und nie die Karte legen, auf die der andere wartet.", "en": "Remember: pay-off pile first, wild cards for gaps, and never play the card your opponent is waiting for."}}
+      ]
+    }
+  ]
+}

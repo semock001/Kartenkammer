@@ -119,6 +119,13 @@ test('Minibridge: die stärkere Seite spielt, der Stärkere sieht den Dummy und 
 test('Sichere Stiche werden abgekürzt', () => {
   const lage = (kurz) => { const t = deal(['AKQJT98765432...', '.AKQJT98765432..', null, null], { kurz }); bidAll(t, '7S P P P'); t.act(1, 'karte:HA.0'); let n = 0; while (!t.roundOver && n < 200) { n++; if (t.auto()) t.runAuto(); else { const s = t.turns()[0]; t.act(s, t.legal(s)[0].id); } } return [t.state.log.length, t.result.points[0]]; }; assert.deepEqual(lage(true), [4, 1510]); assert.deepEqual(lage(false), [52, 1510]);
 });
+test('Siegel: Vollspiel als Alleinspieler, gereizter Schlemm, geschlagener Kontrakt im Kontra', () => {
+  const end = (hands, calls, options) => finish(bidAll(deal(hands, options), calls)).result.feats || [[], [], [], []];
+  const spades = ['AKQJT98765432...', null, null, null]; assert.deepEqual(end(spades, '7S P P P'), [['vollspiel', 'schlemm'], [], ['schlemm'], []], 'ein Schlemm ist auch ein Vollspiel, der Partner hat mitgereizt');
+  assert.deepEqual(end(spades, '4S P P P'), [['vollspiel'], [], [], []], 'nicht gereizt ist kein Schlemm'); assert.deepEqual(end(spades, '2S P P P'), [[], [], [], []]);
+  const down = [null, 'AKQJT98765432...', null, null]; assert.deepEqual(end(down, '7N X P P P'), [[], ['kontra'], [], ['kontra']]); assert.deepEqual(end(down, '7N P P P'), [[], [], [], []], 'ohne Kontra kein Siegel');
+  assert.deepEqual(manifest.feats.map((f) => f.id).sort(), ['kontra', 'schlemm', 'vollspiel']);
+});
 test('Zahl der Austeilungen beendet die Partie, der Geber wandert', () => {
   const t = newTable({ austeilungen: 4, durch: 'null' }, 1, 2); const dealers = []; for (let i = 0; i < 4; i++) { dealers.push(t.state.dealer); assert.equal(t.view(0).round.de, `Austeilung ${i + 1} von 4`); bidAll(t, 'P P P P'); assert.equal(t.over, i === 3); if (i < 3) t.nextRound(); } assert.deepEqual(dealers, [2, 3, 0, 1]);
 });
@@ -136,7 +143,7 @@ test('System: Eröffnungen', () => {
   assert.equal(says('KQJ984.82.965.73', '', { zweier: 'stark' }), 'P'); assert.equal(says('AKQ984.AKQ.965.K', '', { zweier: 'stark' }), '2C'); assert.equal(says('AKQ94.AK2.965.K2', '', { zweier: 'stark' }), '2S');
 });
 test('System: Antworten, Stayman, Transfer, Assfrage', () => {
-  for (const [text, calls, want] of [['K95.Q743.KQ54.72', '1S P', '3S'], ['K95.7432.K542.72', '1S P', '2S'], ['K954.AQ32.K542.7', '1S P', '4S'], ['2.7432.J542.Q732', '1S P', 'P'], ['Q2.K732.K542.732', '1S P', '1N'], ['K7.QJ85.A743.962', '1N P', '2C'], ['K7.Q85.A743.J962', '1N P', '3N'], ['QJT74.85.743.962', '1N P', '2S'], ['K7.QT5.9743.K962', '1N P', '2N'], ['K7.QJ85.A743.962', '1N P 2C P 2H P', '4H'], ['K7.QJ85.A743.962', '1N P 2C P 2S P', '3N'], ['8743.95.J84.9632', '2C P', '2D'], ['AQJ74.K8.A62.853', '1S P 3S P', '4S'], ['AQJ74.K8.A62.853', '1S P 2S P', 'P'], ['AKJ742.A8.AK62.8', '1S P 3S P', '4N'], ['K965.A743.KQ54.2', '1S P 3S P 4N P', '5D']]) assert.equal(says(text, calls), want, `${calls}: ${text}`);
+  for (const [text, calls, want] of [['K95.Q743.KQ54.72', '1S P', '3S'], ['K95.7432.K542.72', '1S P', '2S'], ['K954.AQ32.K542.7', '1S P', '4S'], ['2.7432.J542.Q732', '1S P', 'P'], ['Q2.K732.K542.732', '1S P', '1N'], ['K7.QJ85.A743.962', '1N P', '2C'], ['K7.Q85.A743.J962', '1N P', '3N'], ['QJT74.85.743.962', '1N P', '2S'], ['K7.QT5.9743.K962', '1N P', '2N'], ['K7.QJ85.A743.962', '1N P 2C P 2H P', '4H'], ['K7.QJ85.A743.962', '1N P 2C P 2S P', '3N'], ['8743.95.J84.9632', '2C P', '2D'], ['AQJ74.K8.A62.853', '1S P 3S P', '4S'], ['AQJ74.K8.Q62.853', '1S P 2S P', 'P'], ['AQJ74.K8.A62.853', '1S P 2S P', '3S'], ['AKJ742.A8.AK62.8', '1S P 3S P', '4N'], ['K965.A743.KQ54.2', '1S P 3S P 4N P', '5D']]) assert.equal(says(text, calls), want, `${calls}: ${text}`);
   assert.equal(says('QJT74.85.743.962', '1N P', { transfer: true }), '2H'); assert.equal(says('AQ4.AK72.K85.J83', '1N P 2H P', { transfer: true }), '2S'); assert.equal(means('1N P 2C').ask, 'stayman'); assert.equal(means('1N P 2H', { transfer: true }).ask, 'transfer');
 });
 test('System: Gegenreizung und beide Arten von Kontra', () => {

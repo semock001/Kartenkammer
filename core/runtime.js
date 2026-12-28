@@ -167,7 +167,7 @@ export class Table {
     this.manifest = cfg.manifest;
     this.players = cfg.players;
     this.options = { ...defaultOptions(cfg.manifest), ...(cfg.options || {}) };
-    this.rounds = cfg.rounds || roundChoices(cfg.manifest, cfg.players).default;
+    this.rounds = (!cfg.single && cfg.game.rounds?.({ players: cfg.players, options: this.options })) || cfg.rounds || roundChoices(cfg.manifest, cfg.players).default;   // ein Spiel kann seine Länge selbst nennen
     this.goal = cfg.single ? null : goalOf(cfg.manifest, this.options);
     if (this.goal) this.rounds = Math.max(this.rounds, 99);      // gespielt wird bis zum Punktziel, nicht über feste Runden
     this.teams = teamsOf(cfg.manifest, cfg.players, this.options);
@@ -277,7 +277,7 @@ export class Table {
   }
 
   get roundOver() { return this.result !== null; }
-  /** Die Partie ist vorbei: alle Runden gespielt, Punktziel erreicht oder das Spiel beendet sie selbst (result.matchOver). Mit matchOver: false sagt es, dass es trotz Ziel weitergeht. */
+  /** Die Partie ist vorbei: alle Runden gespielt, Punktziel erreicht oder das Spiel beendet sie selbst (result.matchOver). Mit matchOver: false sagt es, dass es trotz Ziel weitergeht, mit reset beginnt die nächste Runde dabei wieder bei null. */
   get over() { return this.roundOver && this.result.matchOver !== false && (this.round >= this.rounds || this.reached || !!this.result.matchOver); }
   /** Punktziel erreicht, und zwar von einem (oder einem Team) allein vorn. Bei Gleichstand geht es weiter. Gibt es nur Minus- oder Strafpunkte (manifest.penalty), endet es, wenn der Letzte das Ziel erreicht. */
   get reached() {
@@ -327,6 +327,7 @@ export class Table {
   nextRound() {
     if (!this.roundOver || this.over) throw new RuleError('not-ready');
     this.dealer = this.result.nextDealer ?? (this.dealer + 1) % this.players;
+    if (this.result.reset) this.totals.fill(0);
     return this._startRound();
   }
 
@@ -415,6 +416,8 @@ export function playerCounts(manifest) {
   for (let n = p.min; n <= p.max; n++) out.push(n);
   return out;
 }
+/** Übliche Spielerzahl: "usual" im Manifest (in players oder daneben), sonst vier oder drei, wo es geht. */
+export function usualPlayers(manifest) { const counts = playerCounts(manifest).filter((n) => n > 1 || playerCounts(manifest).length === 1); const own = manifest.players?.usual ?? manifest.usual; return counts.includes(own) ? own : counts.includes(4) && !counts.includes(3) ? 4 : counts.length > 2 && counts.includes(3) ? 3 : counts[0]; }
 
 /* ------------------------------------------------------------------ */
 /* KI                                                                   */
@@ -652,7 +655,7 @@ const longId = (card) => (/\.\d+$/.test(card) ? card : `${card}.0`);
  * stock: dasselbe vom Ende her, für Spiele, die mit pop() ziehen: erst die offene Karte, dann die erste gezogene …
  */
 export function stackFor({ game, manifest, players, options = {}, dealer = 0, hands = [], rest = [], stock = [], carry = null }) {
-  const all = { ...defaultOptions(manifest), ...options }; const deal = (rng) => game.setup({ players, options: all, dealer, round: 1, rounds: 1, goal: goalOf(manifest, all), teams: teamsOf(manifest, players, all), totals: new Array(players).fill(0), carry: carry && clone(carry), rng, manifest, emit() {} });
+  const all = { ...defaultOptions(manifest), ...options }; const rounds = game.rounds?.({ players, options: all }) || 1; const deal = (rng) => game.setup({ players, options: all, dealer, round: 1, rounds, goal: goalOf(manifest, all), teams: teamsOf(manifest, players, all), totals: new Array(players).fill(0), carry: carry && clone(carry), rng, manifest, emit() {} });
   let deck = null; const spy = makeRng(1); spy.look = (list) => { deck ||= list.slice(); }; deal(spy); if (!deck) throw new Error('setup() mischt nicht mit kit.shuffle(karten, ctx.rng)');
   const fixed = makeRng(1); fixed.stack = deck.slice(); const state = deal(fixed); const owner = new Map(); (state.hands || []).forEach((h, s) => [h].flat(3).forEach((c) => { if (typeof c === 'string') owner.set(c, s); }));
   const want = hands.map((h) => h.map(longId)); const loose = rest.map(longId); const tail = stock.map(longId); const named = [...want.flat(), ...loose, ...tail];

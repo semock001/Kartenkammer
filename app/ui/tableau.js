@@ -24,11 +24,12 @@ export function layoutTableau(t, deal) {
   const cols = (wide && v.board.wide) || v.board.cols; const at = (z) => (wide && z.wide) || z.at || [0, 0];
   const beside = wide && !!v.board.dock;   // Knöpfe in einer freien Spalte statt unter den Reihen
   t.felt.classList.toggle('beside', beside); if (!beside) Object.assign(t.dock.style, { left: '', right: '', width: '', bottom: '6px' });   // erst einrichten, dann messen: Nach dem Drehen ist die Leiste sonst noch schmal und hoch
-  const dockH = beside ? 0 : t.dock.offsetHeight; const pad = flat ? 4 : 8; const room = H - dockH - pad - (dockH ? 12 : 4);
+  t.felt.classList.toggle('duel', !!v.board.plates); const dockH = beside ? 0 : t.dock.offsetHeight; let pad = flat ? 4 : 8; const room = H - dockH - pad - (dockH ? 12 : 4);
   const size = (z) => (wide && z.wideSize) || z.size || 1;   // kleinere Karten, z. B. die Stapel der Gegner
   const deepOf = (z) => (wide && z.wideDeep) || z.deep;       // Platz für eine Reihe in Kartenhöhen, wenn darunter noch etwas liegt
   const need = Math.max(...v.zones.map((z) => at(z)[1] * GAP + (z.kind === 'column' ? deepOf(z) || 2.15 : 1) * size(z)));
   const cw = Math.max(28, Math.min((W - 8) / (cols * GAP), room / (need * ratio), 126)); const ch = cw * ratio;
+  if (v.board.plates) pad += Math.max(0, room - need * ch) * 0.4;   // Bretter für mehrere stehen mittig, Patiencen oben
   t.cw = cw; t.ch = ch; t.handTop = H; t.felt.style.setProperty('--cw', `${cw}px`); t.felt.style.setProperty('--ch', `${ch}px`);
   const left = (W - cols * cw * GAP) / 2; const px = (x) => left + (x + 0.5) * cw * GAP; const py = (y) => pad + ch * (y * GAP + 0.5);
   if (beside) Object.assign(t.dock.style, { left: `${px(v.board.dock[0]) - cw * 0.5}px`, right: 'auto', width: `${cw * (1 + (v.board.dock[1] - 1) * GAP)}px`, bottom: '8px' });
@@ -39,11 +40,11 @@ export function layoutTableau(t, deal) {
   t.labels?.forEach((l) => l.remove()); t.labels = []; t.zoneBox = new Map(); const want = new Map();
   for (const z of v.zones) {
     const [zx, zy, dir] = at(z); const s = size(z); const cw = t.cw * s; const ch = t.ch * s; const x = px(zx + (s - 1) / 2); const y = pad + t.ch * (zy * GAP + s / 2); const n = z.cards.length;
-    const put = (c, i, cx, cy, extra) => want.set(c.id, { c: { slot: `${z.id}.${i}`, ...c }, x: cx, y: cy, r: 0, s, z: 3 + i + (z.level || 0), corner: cw < BIG && !big && !own ? 'corner' : null, ...extra });
+    const put = (c, i, cx, cy, extra) => want.set(c.id, { c: { slot: `${z.id}.${i}`, ...c }, x: cx, y: cy, r: 0, s, z: 3 + i + (z.level || 0), corner: s < 0.7 && !big ? 'strip' : cw < BIG && !big && !own ? 'corner' : null, ...extra });
     let end = { x, y };
     if (z.kind === 'column' || (z.kind === 'row' && dir === 'down')) {
       const steps = z.cards.slice(0, -1).map((c) => (c.face == null ? HIDDEN : z.kind === 'row' ? 0.28 : open) * ch);
-      const free = deepOf(z) ? (deepOf(z) - 1) * ch : room + pad - (y - ch / 2) - ch; const sum = (l) => l.reduce((a, b) => a + b, 0);
+      const free = deepOf(z) ? (deepOf(z) - 1) * ch : H - dockH - (dockH ? 12 : 4) - (y - ch / 2) - ch; const sum = (l) => l.reduce((a, b) => a + b, 0);
       if (sum(steps) > free) {   // Lange Reihe: erst verdeckte Karten enger, dann alle
         z.cards.slice(0, -1).forEach((c, i) => { if (c.face == null) steps[i] = 0.05 * ch; });
         const seen = sum(steps.filter((_, i) => z.cards[i].face != null)); const shut = sum(steps) - seen; const k = seen > 0 ? Math.max(ch * 0.05, free - shut) / seen : 1;
@@ -86,9 +87,10 @@ function cornerZoom(face) {
 }
 
 /** Großer Eckwert über dem gedruckten: für kleine Karten und eng liegende Reihen. „strip“ füllt den ganzen sichtbaren Rand. */
+/** kind: 'corner' Ecke, 'strip' Randstreifen, 'full' die ganze Karte als großer Wert mit Farbe, für winzige Karten bei den Gegnern. */
 export function corner(k, face, kind) {
   k.corner = kind && face ? kind + face : null; k.el.querySelector('.corner')?.remove(); if (!k.corner || !'CSHD'.includes(face[0])) return;
-  const own = packs.currentCards().manifest.colors?.[face[0]]; const zoom = cornerZoom(face); if (zoom) { k.el.querySelector('.f.a').append(h('span.corner.strip.own', { 'aria-hidden': 'true' }, zoom)); return; }
+  const own = packs.currentCards().manifest.colors?.[face[0]]; const zoom = kind !== 'full' && cornerZoom(face); if (zoom) { k.el.querySelector('.f.a').append(h('span.corner.strip.own', { 'aria-hidden': 'true' }, zoom)); return; }
   const red = !own && 'HD'.includes(face[0]) && !packs.suitRename(); const rank = face[1] === 'T' ? '10' : /\d/.test(face[1]) ? face[1] : packs.rankLetter(face[1]);
   k.el.querySelector('.f.a').append(h(`span.corner.${kind}${red ? '.red' : ''}${packs.suitRename() ? '.de' : ''}${rank.length > 1 ? '.two' : ''}`, { 'aria-hidden': 'true', ...(own ? { style: { color: own } } : {}) }, h('b', rank), own ? h('i.suit.plain', { style: { maskImage: `url("assets/suits/${face[0]}-form.png")`, webkitMaskImage: `url("assets/suits/${face[0]}-form.png")` } }) : suitIcon(face[0])));
 }

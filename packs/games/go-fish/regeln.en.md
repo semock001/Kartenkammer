@@ -17,7 +17,7 @@ If you run out of cards, you draw a new one from the pond. If the pond is empty,
 
 ## The end and the points
 
-The round ends when every book has been collected. Each book is worth one point. After 150 questions at the latest the books are counted.
+The round ends when every book has been collected. Each book is worth one point. The round ends after 150 questions at the latest. Ranks that are still open then go to whoever holds most of their cards.
 
 ## House rules
 

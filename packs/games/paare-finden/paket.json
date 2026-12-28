@@ -1,0 +1,402 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "paare-finden",
+  "version": "1.0.0",
+  "name": {
+    "de": "Paare finden",
+    "en": "Concentration"
+  },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "lessons": "lektionen.json",
+  "players": {
+    "min": 1,
+    "max": 6,
+    "usual": 2
+  },
+  "deck": {
+    "suits": [
+      "C",
+      "S",
+      "H",
+      "D"
+    ],
+    "ranks": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "T",
+      "J",
+      "Q",
+      "K",
+      "A"
+    ],
+    "copies": 1,
+    "jokers": 0
+  },
+  "difficulty": 1,
+  "minutes": 10,
+  "category": "familie",
+  "summary": {
+    "de": "Zwei Karten umdrehen und sich merken, wo die anderen lagen.",
+    "en": "Turn over two cards and remember where the others were."
+  },
+  "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+  },
+  "foul": {
+    "text": {
+      "de": "Hier kannst du nichts falsch machen. Jede verdeckte Karte darf umgedreht werden.",
+      "en": "There is nothing you can get wrong here. You may turn over any hidden card."
+    }
+  },
+  "rounds": {
+    "default": 1,
+    "choices": [
+      1,
+      2,
+      3,
+      5
+    ]
+  },
+  "unit": {
+    "de": "Punkte",
+    "en": "points"
+  },
+  "feats": [
+    {
+      "id": "lauf",
+      "name": {
+        "de": "Lauf",
+        "en": "On a roll"
+      },
+      "text": {
+        "de": "Finde drei Paare hintereinander.",
+        "en": "Find three pairs in a row."
+      }
+    },
+    {
+      "id": "haelfte",
+      "name": {
+        "de": "Adlerauge",
+        "en": "Eagle eye"
+      },
+      "text": {
+        "de": "Finde mit mindestens drei Spielern mehr als die Hälfte aller Paare.",
+        "en": "Find more than half of all the pairs with at least three players."
+      }
+    },
+    {
+      "id": "elefant",
+      "name": {
+        "de": "Elefantengedächtnis",
+        "en": "Elephant memory"
+      },
+      "text": {
+        "de": "Spiel allein mit mindestens 32 Karten und brauch höchstens 1,6 Versuche je Paar.",
+        "en": "Play alone with at least 32 cards and need no more than 1.6 tries per pair."
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "karten",
+      "type": "choice",
+      "default": 32,
+      "main": true,
+      "group": {
+        "de": "Karten",
+        "en": "Cards"
+      },
+      "label": {
+        "de": "Zahl der Karten",
+        "en": "Number of cards"
+      },
+      "help": {
+        "de": "Mit 16 ist es für kleine Kinder genau richtig. Mit 52 müssen sich auch Große anstrengen.",
+        "en": "Sixteen is just right for small children. With 52 even grown-ups have to work hard."
+      },
+      "choices": [
+        {
+          "value": 16,
+          "label": {
+            "de": "16 (8 Paare)",
+            "en": "16 (8 pairs)"
+          }
+        },
+        {
+          "value": 24,
+          "label": {
+            "de": "24 (12 Paare)",
+            "en": "24 (12 pairs)"
+          }
+        },
+        {
+          "value": 32,
+          "label": {
+            "de": "32 (16 Paare)",
+            "en": "32 (16 pairs)"
+          }
+        },
+        {
+          "value": 52,
+          "label": {
+            "de": "52 (26 Paare)",
+            "en": "52 (26 pairs)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "paar",
+      "type": "choice",
+      "default": "wert",
+      "group": {
+        "de": "Karten",
+        "en": "Cards"
+      },
+      "label": {
+        "de": "Ein Paar sind",
+        "en": "A pair is"
+      },
+      "help": {
+        "de": "Bei gleichem Wert passt jede Acht zu jeder anderen. Sonst hat jede Karte nur wenige oder genau einen Partner.",
+        "en": "With the same rank, any eight goes with any other. Otherwise a card has only a few partners, or exactly one."
+      },
+      "choices": [
+        {
+          "value": "wert",
+          "label": {
+            "de": "zwei mit gleichem Wert",
+            "en": "two of the same rank"
+          }
+        },
+        {
+          "value": "farbe",
+          "label": {
+            "de": "zwei rote oder zwei schwarze",
+            "en": "two reds or two blacks"
+          }
+        },
+        {
+          "value": "zebra",
+          "label": {
+            "de": "eine rote und eine schwarze",
+            "en": "one red and one black"
+          }
+        },
+        {
+          "value": "gleich",
+          "label": {
+            "de": "zwei genau gleiche Karten",
+            "en": "two identical cards"
+          }
+        }
+      ]
+    },
+    {
+      "id": "joker",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Karten",
+        "en": "Cards"
+      },
+      "label": {
+        "de": "Mit zwei Jokern",
+        "en": "With two jokers"
+      },
+      "help": {
+        "de": "Die beiden Joker sind ein Paar und zählen doppelt.",
+        "en": "The two jokers make a pair and count double."
+      }
+    },
+    {
+      "id": "nachlegen",
+      "type": "toggle",
+      "default": false,
+      "needs": {
+        "karten": [
+          24,
+          32,
+          52
+        ]
+      },
+      "group": {
+        "de": "Karten",
+        "en": "Cards"
+      },
+      "label": {
+        "de": "Lücken auffüllen",
+        "en": "Fill the gaps"
+      },
+      "help": {
+        "de": "Es liegen immer nur 16 Karten aus. Ist ein Paar weg, kommen zwei neue vom Stapel. So sind die Karten auch am Handy schön groß.",
+        "en": "Only 16 cards are on the table at a time. When a pair is gone, two new ones come from the stock. That keeps the cards nice and big on a phone."
+      }
+    },
+    {
+      "id": "weiter",
+      "type": "toggle",
+      "default": true,
+      "group": {
+        "de": "Aufdecken",
+        "en": "Turning over"
+      },
+      "label": {
+        "de": "Nach einem Paar noch einmal",
+        "en": "Go again after a pair"
+      },
+      "help": {
+        "de": "Sonst ist nach jedem Versuch jemand anderes dran. Das ist gerechter, wenn einer viel besser ist.",
+        "en": "Otherwise somebody else is up after every try. That is fairer if one player is much better."
+      }
+    },
+    {
+      "id": "dritte",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Aufdecken",
+        "en": "Turning over"
+      },
+      "label": {
+        "de": "Dritte Karte erlaubt",
+        "en": "A third card is allowed"
+      },
+      "help": {
+        "de": "Passen die ersten beiden nicht, darfst du noch eine umdrehen. Gehört sie zu einer der beiden, hast du ein Paar.",
+        "en": "If the first two do not match, you may turn over one more. If it goes with either of them, you have a pair."
+      }
+    },
+    {
+      "id": "tausch",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Aufdecken",
+        "en": "Turning over"
+      },
+      "label": {
+        "de": "Verrückt: Karten tauschen die Plätze",
+        "en": "Crazy: cards swap places"
+      },
+      "help": {
+        "de": "Passen zwei Karten nicht zusammen, wechseln sie die Plätze, bevor sie wieder verdeckt sind.",
+        "en": "If two cards do not match, they swap places before they are turned back."
+      }
+    },
+    {
+      "id": "zeit",
+      "type": "choice",
+      "default": "normal",
+      "group": {
+        "de": "Aufdecken",
+        "en": "Turning over"
+      },
+      "label": {
+        "de": "Zeit zum Merken",
+        "en": "Time to remember"
+      },
+      "help": {
+        "de": "So lange bleiben zwei Karten offen liegen, die nicht zusammenpassen.",
+        "en": "This is how long two cards stay open if they do not match."
+      },
+      "choices": [
+        {
+          "value": "kurz",
+          "label": {
+            "de": "kurz",
+            "en": "short"
+          }
+        },
+        {
+          "value": "normal",
+          "label": {
+            "de": "normal",
+            "en": "normal"
+          }
+        },
+        {
+          "value": "lang",
+          "label": {
+            "de": "lang",
+            "en": "long"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wertung",
+      "type": "choice",
+      "default": "paar",
+      "group": {
+        "de": "Punkte",
+        "en": "Points"
+      },
+      "label": {
+        "de": "Punkte gibt es",
+        "en": "Points are given"
+      },
+      "help": {
+        "de": "Nach dem Wert zählt ein Ass 11, eine Bildkarte 10 und jede andere Karte ihre Zahl. Allein spielst du immer gegen die Zahl der Versuche.",
+        "en": "By rank, an ace counts 11, a picture card 10 and any other card its number. If you play alone, it is always about the number of tries."
+      },
+      "choices": [
+        {
+          "value": "paar",
+          "label": {
+            "de": "einen je Paar",
+            "en": "one per pair"
+          }
+        },
+        {
+          "value": "wert",
+          "label": {
+            "de": "nach dem Wert der Karten",
+            "en": "by the rank of the cards"
+          }
+        }
+      ]
+    }
+  ],
+  "phrases": [
+    {
+      "id": "hier",
+      "text": {
+        "de": "Die lag doch genau hier!",
+        "en": "It was right here!"
+      }
+    },
+    {
+      "id": "nochda",
+      "text": {
+        "de": "Wo war die noch mal?",
+        "en": "Where was that one again?"
+      }
+    },
+    {
+      "id": "gemerkt",
+      "text": {
+        "de": "Hab ich mir gemerkt!",
+        "en": "I remembered that!"
+      }
+    },
+    {
+      "id": "elefant",
+      "text": {
+        "de": "Kopf wie ein Elefant!",
+        "en": "A memory like an elephant!"
+      }
+    }
+  ]
+}

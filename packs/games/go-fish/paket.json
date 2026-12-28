@@ -129,15 +129,15 @@
         {
           "value": "vier",
           "label": {
-            "de": "vier gleiche",
-            "en": "four of a kind"
+            "de": "Vier gleiche",
+            "en": "Four of a kind"
           }
         },
         {
           "value": "paar",
           "label": {
             "de": "Paare",
-            "en": "pairs"
+            "en": "Pairs"
           }
         }
       ]
