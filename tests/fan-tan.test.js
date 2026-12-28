@@ -10,7 +10,7 @@ import { kit, Table, makeRng, validateManifest, defaultOptions, think } from '..
 const folder = new URL('../packs/games/fan-tan/', import.meta.url);
 const manifest = JSON.parse(await readFile(new URL('paket.json', folder), 'utf8'));
 const game = (await import(new URL('game.js', folder).href)).default(kit);
-const brain = (await import(new URL('ai.js', folder).href)).default(kit);
+const makeBrain = (await import(new URL('ai.js', folder).href)).default; const brain = makeBrain(kit);
 
 /* ------------------------------------------------------------------ */
 /* Helfer                                                               */
@@ -148,5 +148,17 @@ test('KI: spielt jede Stufe, jede Spielerzahl und bunte Hausregeln zu Ende', () 
   const rng = makeRng(4); let n = 0;
   for (const players of [3, 5, 8]) for (const level of [1, 2]) for (const o of [{}, { startwert: 'frei', aufbau: 'rund', zug: 'folge' }, { joker: 2, muss: false, wertung: 'platz' }, { passen: 'karte', limit: 3, ass: 'tunnel', wertung: 'topf' }]) {
     const t = new Table({ game, manifest, players, seed: ++n, options: o }); let guard = 0; while (!t.roundOver && ++guard < 900) { if (t.auto()) { t.runAuto(); continue; } const s = t.turns()[0]; t.act(s, think(t, s, brain, level, rng)); } assert.ok(t.roundOver, JSON.stringify(o));
+  }
+});
+
+/* Stufe 4: mit fester Zahl gedachter Verteilungen, damit nichts an der Rechenzeit hängt. */
+test('Profi: öffnet den eigenen Weg, sperrt und spielt mit allen Hausregeln zu Ende', () => {
+  const profi = makeBrain(kit, { welten: 800, zeit: 1e6 }); const ask = (s) => { const rng = makeRng(2); const legal = game.legal(s, s.turn); const id = profi.choose({ legal, seat: s.turn, level: 4, rng, game, ms: 1e6, sample: () => game.determinize(s, s.turn, rng) }); assert.ok(legal.some((a) => a.id === id)); return id; };
+  const full = ['C A 2 3 4 5 6 7 8 9 T J Q K', 'S A 2 3 4 5 6 7 8 9 T J Q K'];
+  assert.equal(ask(at([...full, 'D 7', 'H 7'], ['D8 D9 DT DJ H8', 'H9 HT HJ HQ D6', 'HK DK DQ H6 H5 H4', 'HA H2 H3 D5 D4 D3 D2 DA'])), 'leg:D8.0', 'auf die Herz Acht wartet der Nachbar');
+  assert.equal(ask(at([...full, 'D 7 8 9 T J Q', 'H 7 6 5'], ['DK H4 H9', 'H8 HT HJ D6', 'H3 H2 HA HQ', 'HK D5 D4 D3 D2 DA'])), 'leg:DK.0', 'der König verrät und öffnet nichts');
+  const quick = makeBrain(kit, { welten: 8, zeit: 1e6 }); const rng = makeRng(4); let n = 0;
+  for (const players of [3, 5, 8]) for (const o of [{}, { startwert: 'frei', aufbau: 'rund', zug: 'folge' }, { joker: 2, muss: false, wertung: 'platz', ass: 'beide' }, { passen: 'karte', limit: 3, ass: 'tunnel', wertung: 'topf', ungleich: true }, { blatt: 32, nacheinander: true, untenzuerst: true, farbe: 'nochmal', passen: 'zahlt' }, { zug: 'ende', farbe: 'bonus', wertung: 'augen', anfang: 'alle', startwert: 'acht' }]) {
+    const t = new Table({ game, manifest, players, seed: 100 + ++n, options: o }); let guard = 0; while (!t.roundOver && ++guard < 900) { if (t.auto()) { t.runAuto(); continue; } const x = t.turns()[0]; const id = think(t, x, quick, 4, rng, { ms: 1e6 }); assert.ok(t.legal(x).some((a) => a.id === id)); t.act(x, id); } assert.ok(t.roundOver, JSON.stringify(o));
   }
 });

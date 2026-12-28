@@ -335,3 +335,16 @@ test('Lektionen: laufen durch, sind kurz genug und nennen richtige Zahlen', asyn
   for (const l of lessons) { assert.deepEqual(runLesson({ game, manifest, brain }, l), []); for (const s of l.steps) for (const t of [s.say, s.ask, s.free, s.end, ...(s.answers || []).map((a) => a.say)].filter(Boolean)) for (const lang of ['de', 'en']) assert.ok(t[lang].length <= 170, `${l.id}: ${t[lang].length} Zeichen: ${t[lang]}`); }
 });
 test('Ohne Angaben gilt Punto Banco mit 5 %', () => { const o = defaultOptions(manifest); assert.equal(o.art, 'punto'); assert.equal(o.provision, 'fuenf'); assert.equal(o.gleichquote, 8); });
+
+/* ------------------------------------------------------------------ */
+/* Stufe 4                                                              */
+/* ------------------------------------------------------------------ */
+test('Profi: setzt nach dem Stand, groß zum Einholen, vorsichtig in Führung, und nie auf teure Nebenwetten', () => {
+  const plan = (coins, change = () => {}, options = {}) => { const t = newTable(3, options); const s = t.state; s.coins = coins; change(s); return brain.plan4({ state: s, seat: 0, fields: [...new Set(game.view(s, 0).fields.rows.flat().map((f) => f.id))], odds: game.odds, frame: { round: 1, rounds: 1, totals: [0, 0, 0] } }); }; const last = (s) => { s.coup = s.coups; }; const sum = (x) => kit.sum(Object.values(x));
+  const behind = plan([870, 1000, 990], last); assert.ok(behind.banco >= 140 || behind.punto >= 140, JSON.stringify(behind)); assert.ok(sum(plan([1400, 1000, 990], last)) <= 20, 'weit vorn'); const even = plan([900, 1000, 990], (s) => { s.last = s.last.map(() => ({ banco: 20 })); }); assert.ok(even.punto >= 20 || even.banco > 20, 'mit demselben Einsatz auf demselben Feld holt niemand auf'); const far = plan([300, 1000, 990], last); assert.ok(far.gleich, 'nur der Gleichstand reicht noch');
+  const sides = plan([1000, 1000, 1000], () => {}, { paare: 'alle', drachenbonus: true, sechs: 'zwoelf', grossklein: true }); assert.deepEqual(Object.keys(sides).filter((f) => !['punto', 'banco'].includes(f)), []); const one = newTable(1); let n = 0; while (one.state.phase === 'setzen' && one.turns().length && n++ < 9) one.act(0, think(one, 0, brain, 4, makeRng(1))); assert.deepEqual(one.state.bets[0], { banco: 20 }, 'allein zählt nur der Schnitt');
+});
+test('Profi: gültige Züge in allen drei Spielarten', () => {
+  const rng = makeRng(8); const sets = [{}, { art: 'mini', provision: 'super6', grenze: 0, spiele: 2 }, { art: 'chemin' }, { art: 'chemin', punto5: 'frei', bankzug: 'grenz', wandern: 'leer', abgabe: false, suivi: false, grenze: 500 }, { provision: 'ohne', gleichquote: 9, paare: 'zwei', drachenbonus: true, coups: 5, grenze: 500 }];
+  sets.forEach((o, i) => { for (const players of [1, 3 + (i % 2)]) { const t = newTable(players, { coups: 5, ...o }, { seed: 30 + i }); let n = 0; while (!t.over && n++ < 3000) { if (t.auto()) { t.runAuto(); continue; } const s = t.turns()[0]; const id = think(t, s, brain, 4, rng, { ms: 300 }); assert.ok(t.legal(s).some((a) => a.id === id)); t.act(s, id); } assert.ok(t.over, JSON.stringify(o)); } });
+});

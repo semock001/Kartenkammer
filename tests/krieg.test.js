@@ -109,3 +109,9 @@ test('Mit Karten auf der Hand gewinnen stärkere Stufen öfter', () => { assert.
 test('Läuft im Taktgeber von allein durch', async () => {
   const table = new Table({ game, manifest, players: 2, rounds: 1, seed: 12 }); await new Promise((done, fail) => { const timer = setTimeout(() => fail(new Error('hängt')), 20000); const runner = new Runner({ table, pace: 0, seats: Array.from({ length: 2 }, () => ({ kind: 'ai', level: 2, brain, delay: 0 })), onUpdate: () => { if (table.over) { clearTimeout(timer); runner.stop(); done(); } } }); runner.start(); }); assert.ok(table.over);
 });
+
+/* Stufe 4: mit fester Zahl gedachter Partien, damit nichts an der Rechenzeit hängt. */
+test('Profi: sticht hoch, wirft Niedriges ab und spielt mit allen Hausregeln zu Ende', () => {
+  const profi = makeBrain(kit, { welten: 150, zeit: 1e6 }); const rng = makeRng(3); const t = exact('H8 SA C2 D4 D5 D6 D7 D9', 'C8 S3 S4 S5 S6 S7 S9 ST', { hand: 3 }); t.act(0, 'karte:H8.0'); t.act(1, 'karte:C8.0'); settle(t); assert.equal(t.state.phase, 'krieg'); assert.equal(think(t, 0, profi, 4, rng, { ms: 1e6 }), 'karte:SA.0', 'im Stechen zählt das Ass');
+  const quick = makeBrain(kit, { welten: 4, zeit: 1e6 }); [{ hand: 2 }, { hand: 3, joker: true, krieg: 'mehr', retter: true }, { hand: 3, krieg: 0, beute: 'haufen', frieden: true, trumpf: true }, { hand: 2, krieg: 'farbe', wertung: 'karten', kleinste: 'ass', rest: 'letzte', schluss: 0 }, { krieg: 3, aussuchen: true }].forEach((o, i) => { const x = new Table({ game, manifest, players: 2, rounds: 1, seed: 90 + i, options: { schluss: 30, ...o } }); let n = 0; while (!x.over && n++ < 9000) { if (x.auto()) { x.runAuto(); continue; } const s = x.turns()[0]; const id = think(x, s, quick, 4, rng, { ms: 1e6 }); assert.ok(x.legal(s).some((a) => a.id === id)); x.act(s, id); } assert.ok(x.over, JSON.stringify(o)); });
+});

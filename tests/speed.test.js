@@ -135,4 +135,17 @@ test('KI im Wettstreit: Die schnellere Stufe gewinnt meistens', () => {
   const rng = makeRng(6); let won = 0; for (let g = 0; g < 30; g++) { const t = newTable({}, 10 + (g >> 1)); const strong = (s) => (s + g) % 2 === 0; const clock = new LiveClock(rng); let now = 0; while (!t.over) { const a = t.auto(); if (a) { now += a.delay; t.runAuto(); continue; } const x = clock.next(t, (s) => (strong(s) ? 3 : 2), now); now = Math.max(now, x.at); clock.done(x.seat); t.act(x.seat, think(t, x.seat, brain, strong(x.seat) ? 3 : 2, rng)); } if (strong(t.result.winners[0])) won += 1; } assert.ok(won >= 21, `${won} von 30`);
 });
 
+/* Stufe 4 mit fester Zahl gedachter Partien, damit nichts an der Rechenzeit hängt. */
+const profi = makeBrain(kit, { most: 60, live: 1e6, ruhe: 1e6 });
+test('Profi: zieht in jeder Spielart richtig, hängt nicht und bleibt menschlich schnell', async () => {
+  const rng = makeRng(4); const sets = [{}, { art: 'spit' }, { nachziehen: 'selbst', rufen: true, nachschub: 'eigen' }, { mitte: 4, hand: 7, joker: 4, gleich: true }, { art: 'spit', zusammen: true, joker: 2, spitende: 'eins' }, { ablauf: 'wechsel' }, { ablauf: 'kette', art: 'spit' }, { ablauf: 'kette', wertung: 'rest' }]; const quick = makeBrain(kit, { most: 4, live: 1e6, ruhe: 1e6 });
+  sets.forEach((o, g) => { const t = newTable(o, g + 20); const clock = new LiveClock(rng); let now = 0; let n = 0; while (!t.over && n++ < 6000) { if (t.auto()) { t.runAuto(); continue; } const x = t.live() ? clock.next(t, () => 4, now) : { seat: t.turns()[0], at: now }; now = x.at; clock.done(x.seat); const id = think(t, x.seat, quick, 4, rng, { ms: 1e6 }); assert.ok(t.legal(x.seat).some((a) => a.id === id)); t.act(x.seat, id); } assert.ok(t.over, JSON.stringify(o)); });
+  const t = setup({ hand: ['H6 S9 D2', 'D3 HQ CT'], mitte: ['C7', 'S4'] }); const l = t.live(0, 4); assert.ok(l.wait < t.live(0, 3).wait && l.wait >= 450 && l.react >= 200, 'schneller als stark, aber kein Automat');
+  const r = newTable({}, 9); await new Promise((done) => { const run = new Runner({ table: r, pace: 0, seats: [0, 1].map(() => ({ kind: 'ai', level: 4, brain: quick })), onUpdate: () => { if (r.roundOver) { run.stop(); done(); } } }); run.start(); }); assert.ok(r.over);
+});
+test('Profi: sieht die lange Folge und nimmt dem anderen bei Spit den Stapel weg', () => {
+  const rng = makeRng(3); const t = setup({ hand: ['H6 H9 H8', 'D3 HQ CT D5'], zieh: ['', 'C4 C8'], mitte: ['C7', 'S5'] }, { ablauf: 'kette' }); while (!t.roundOver && t.turns()[0] === 0) t.act(0, think(t, 0, profi, 4, rng, { ms: 1e6 })); assert.deepEqual(t.result?.winners, [0], 'die Sechs muss auf die Fünf, sonst bleiben Acht und Neun liegen');
+  const s = setup({ hand: [['H8', 'S3'], ['D6']], zieh: ['C2 C9 S5', 'H9'], mitte: ['H7', 'S2'] }, { art: 'spit', spitende: 'eins', ablauf: 'wechsel' }); assert.equal(think(s, 0, profi, 4, rng, { ms: 1e6 }), 'leg:H8.0', 'sonst legt der andere seine letzte Karte auf die Sieben');
+});
+
 test('Lektionen laufen durch', () => { for (const l of read('lektionen.json').lessons) assert.deepEqual(runLesson({ game, manifest, brain }, l), []); });

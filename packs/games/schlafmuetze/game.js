@@ -24,9 +24,9 @@ export default (kit) => {
   };
   /** Bedenkzeiten der KI in Millisekunden, je Stärke. Der Faktor gehört zur Hausregel „Tempo der Gegner“. */
   const TEMPO = { ruhig: 1.8, normal: 1, flott: 0.7, blitz: 0.48 };
-  const GEBEN = [1700, 1150, 800]; const MERKEN = [2500, 1650, 1050]; const SELBST = [1500, 950, 650];
+  const GEBEN = [1700, 1150, 800, 620]; const MERKEN = [2500, 1650, 1050, 780]; const SELBST = [1500, 950, 650, 500];   // Stufe 4: hellwach, aber ein Mensch
   const SICHT = { leise: 1.3, leuchten: 1, rufen: 0.85 };                    // ein stilles Zeichen sieht auch die KI später
-  const LEICHTGLAEUBIG = [0.45, 0.2, 0.06];
+  const LEICHTGLAEUBIG = [0.45, 0.2, 0.06, 0.02];
 
   const isJoker = (c) => c[0] === 'X';
   const at = (c) => ORDER.indexOf(rank(c));
