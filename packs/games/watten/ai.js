@@ -9,6 +9,7 @@
  *     die KI voraus, wer aufgibt, und deutet, was eine Erhöhung bedeutet. So entstehen auch die Bluffs: Erhöht wird,
  *     wenn sich das über alle möglichen Blätter der Gegner lohnt, nicht nach Zufall.
  *  4. Gerechnet wird in Gewinnchancen der Partie (worth), damit der Punktestand mitzählt.
+ *  5. Profi (Stufe 4) rechnet mit viel mehr Verteilungen und erhöht und geht mit nach strengeren, gemessenen Grenzen.
  */
 export default (kit) => {
   const SUITS = 'CSHD'; const RANKS = '789TJQKA'; const WELI = 32;

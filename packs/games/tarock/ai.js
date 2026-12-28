@@ -10,6 +10,8 @@
  *     zu denen Gebote und bisherige Züge gut passen, zählen mehr.
  *  4. Vorausrechnung (explore, forecast): jede Möglichkeit in vielen Verteilungen zu Ende spielen und abrechnen.
  *     Das gilt fürs Ausspielen genauso wie fürs Lizitieren, Rufen, Ablegen und Ansagen.
+ *  5. Profi (Stufe 4): Alle Karten werden in denselben Verteilungen geprüft, darunter wächst je Karte ein Baum (deep). In den
+ *     gedachten Runden spielen alle nach einer gelernten Tabelle (gauge), bei Trischaken, Piccolo und Bettler nach Faustregel.
  *
  * Alles Wissen stammt aus sample() und where(). Dort ist Verborgenes neu gemischt.
  */

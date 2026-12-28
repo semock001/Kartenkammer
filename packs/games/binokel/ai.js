@@ -9,6 +9,8 @@
  *     nicht erfüllter Stichzwang und fehlende Meldungen schließen Verteilungen aus.
  *  4. Vorausrechnung: jede Karte in vielen Verteilungen zu Ende spielen. Beim Reizen, Drücken und bei der Frage
  *     nach dem Abgehen genauso, mit fertigen Runden statt einzelner Karten.
+ *  5. Profi (Stufe 4): Verteilungen zählen mehr, wenn die gespielten Karten zu ihnen passen (crowd), und je Karte wächst ein
+ *     Baum (deep), in dem jeder Mitspieler Zügen nachgeht, die ihm bisher gut bekommen sind.
  *
  * Alles Wissen stammt aus sample(). Dort ist Verborgenes neu gemischt.
  */

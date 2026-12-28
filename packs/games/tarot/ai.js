@@ -10,6 +10,8 @@
  *     bisherigen Karten passt, zählt mehr.
  *  4. Vorausrechnung (explore): jede erlaubte Karte in vielen Verteilungen zu Ende spielen.
  *  5. Bieten, Rufen und Ablegen rechnen genauso: viele mögliche Hunde und Gegner, jedes Mal zu Ende gespielt.
+ *  6. Profi (Stufe 4): mehr Verteilungen, strenger nach den gespielten Karten gewogen, und je Karte ein Baum (deep), in dem
+ *     jeder Mitspieler Zügen nachgeht, die ihm bisher gut bekommen sind.
  *
  * Gerechnet wird in halben Augen wie in game.js. Alles Wissen stammt aus sample(), dort ist Verborgenes neu gemischt.
  */

@@ -3,6 +3,7 @@
  * Stufe 1 und 2 spielen nach Faustregeln, Stufe 1 mit groben Fehlern, Stufe 2 ohne Gedächtnis für gefallene Karten.
  * Stufe 3 weiß, was noch fehlt, und merkt sich, wer einen Wert nicht genommen hat. Sie verteilt die unbekannten Karten
  * viele Male und rechnet die Hände bis zum nächsten Geben durch. Sind es zu viele Karten, spielt sie sie nach Faustregeln aus.
+ * Stufe 4 (Profi) denkt bis zum Ende der Runde voraus, in einem Baum, den sich alle Verteilungen teilen (ponder).
  * Beim Bluff-Pişti rechnet sie, wie wahrscheinlich die Behauptung ist, und blufft selbst nur ab und zu.
  *
  * Karten sind Zahlen: Farbe × 13 + Wert, Farben C S H D, Werte 2 bis Ass als 0 bis 12. Der Bube ist 9.
@@ -167,7 +168,7 @@ export default (kit) => {
       const state = sample(); if (state.phase === 'frage') return doubt(state, seat, level, rng) ? 'zweifeln' : 'glauben';
       const w = world(state, seat, game); const cards = w.hand.filter((c, i) => w.hand.findIndex((x) => x % 13 === c % 13 && w.worth[x] === w.worth[c]) === i); const id = (c) => `leg:${name(c)}`; const bluff = legal.some((a) => a.id.startsWith('bluff:'));
       const left = new Float64Array(13); if (level > 2) for (const c of w.pool) left[c % 13] += 1; else { left.fill(4); for (const c of w.hand) left[c % 13] -= 1; if (w.top >= 0) left[w.top] -= 1; } const next = w.size[(seat + 1) % w.n]; const last = !w.stock && kit.sum(w.size) === 1; const total = kit.sum(left);
-      let score = cards.map((c) => rate(w, c, w.pile, w.pv, w.top, left, total, next, last) + (level === 1 ? rng() * 3 : rng() * 0.02)); const tree = level > 3 && cards.length > 1 && !(w.n === 2 && !w.stock); if (tree) if (level > 2 && cards.length > 1 && !tree) { const deep = think(w, cards, rng, level > 3 ? ms * 0.9 : 90); score = deep.map((x, i) => x + score[i] * 0.02); }
+      let score = cards.map((c) => rate(w, c, w.pile, w.pv, w.top, left, total, next, last) + (level === 1 ? rng() * 3 : rng() * 0.02)); const tree = level > 3 && cards.length > 1 && !(w.n === 2 && !w.stock); if (level > 2 && cards.length > 1 && !tree) { const deep = think(w, cards, rng, level > 3 ? ms * 0.9 : 90); score = deep.map((x, i) => x + score[i] * 0.02); }
       let best = 0; for (let i = 1; i < cards.length; i++) if (score[i] > score[best]) best = i; let pick = level === 1 && rng() < 0.15 ? rng.pick(cards) : cards[best]; if (tree) { const slot = ponder(w, () => world(sample(), seat, game), rng, ms * 0.9); pick = cards.find((c) => slotOf(c) === slot) ?? pick; }
       if (bluff) {
         const match = cards.find((c) => c % 13 === w.top); if (match !== undefined && (match % 13 !== J || w.R.bube !== 'nein')) return rng() < (level === 1 ? 0.5 : 0.9) ? `bluff:${name(match)}` : id(match);

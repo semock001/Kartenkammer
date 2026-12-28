@@ -8,6 +8,9 @@
  *  3. Mögliche Verteilungen (imagine): Verdecktes wird neu gemischt. Was zu Geboten und Ansagen passt, zählt mehr.
  *  4. Vorausrechnung (explore): jede erlaubte Karte in vielen Verteilungen zu Ende spielen, die letzten Stiche genau.
  *     Bewertet wird mit derselben Abrechnung wie im Spiel (game.settle).
+ *  5. Profi (Stufe 4): Verteilungen zählen mehr, wenn die gespielten Karten zu ihnen passen. Alle Karten werden in denselben
+ *     Verteilungen geprüft, darunter wächst je Karte ein Baum (deep). In den gedachten Runden spielen alle nach einer gelernten
+ *     Tabelle (gauge). Vor dem Annehmen rechnet sie auch aus, was das Passen bringt (passing).
  *
  * Alles Wissen stammt aus sample(). Dort ist Verborgenes neu gemischt.
  */

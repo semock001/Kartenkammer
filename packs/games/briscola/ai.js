@@ -7,6 +7,8 @@
  *  3. Vorausrechnung: jede Karte in vielen gedachten Verteilungen (sample) zu Ende spielen. Sind nur noch wenige Karten
  *     da, rechnet sie genau. Zu zweit kennt sie am Ende jede Karte des Gegners, denn alle anderen sind gefallen.
  *  4. Zu fünft probiert sie jeden Ruf in gedachten Verteilungen aus und bietet nur, was meistens gut geht.
+ *  5. Profi (Stufe 4) sucht in einem Baum, den sich alle Verteilungen teilen (ponder): Jeder entscheidet nach dem, was offen
+ *     liegt. Das Ende rechnet sie genau.
  */
 export default (kit) => {
   const SUITS = 'CSHD'; const EYES = [0, 0, 0, 0, 0, 2, 3, 4, 10, 11]; const FULL = 1023;

@@ -5,6 +5,8 @@
  * mit allen Möglichkeiten durch. Was danach noch kommt, wird je Verteilung ausgelost und mit abgerechnet.
  * Sind keine Karten mehr im Stapel, ist das zu zweit eine exakte Rechnung. Sind es noch zu viele Karten (Scopone),
  * spielt sie jeden eigenen Zug mit denselben Faustregeln bis zum Ende aus.
+ * Stufe 4 (Profi) denkt jede Runde bis zum letzten Stich voraus, auch über das nächste Geben hinweg, in einem Baum, den sich
+ * alle Verteilungen teilen (ponder): Jeder entscheidet nach dem, was offen liegt. Zu zweit rechnet sie das Ende genau.
  *
  * Karten sind Zahlen: Farbe × 10 + Wert − 1, Farben C S H D. Eine Möglichkeit ist ein Bitmuster über die Karten auf dem Tisch.
  */

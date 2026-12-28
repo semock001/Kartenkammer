@@ -8,6 +8,9 @@
  *  3. Blattwert (rate): was ein Blatt in jedem Spiel ungefähr bringt. Danach wählt und schiebt Stufe 2, und
  *     Stufe 3 schließt aus Wahl, Schieben und Geboten der anderen auf deren Karten.
  *  4. Suche (search): viele gedachte Verteilungen, darin geht ein Baum den bisher besten Zügen nach.
+ *  5. Profi (Stufe 4): Verteilungen zählen mehr, wenn die gespielten Karten zu ihnen passen (crowd). Alle Karten werden in
+ *     denselben Verteilungen geprüft, darunter wächst je Karte ein Baum (deep). In den gedachten Runden spielen alle nach einer
+ *     gelernten Tabelle (gauge), im Differenzler nach Faustregel. So sagt sie auch voraus, was welcher Trumpf bringt.
  *
  * Alles Wissen stammt aus sample(). Dort ist Verborgenes neu gemischt.
  */
