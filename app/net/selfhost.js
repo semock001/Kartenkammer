@@ -70,7 +70,7 @@ export class SelfhostBackend extends Emitter {
       throw e;
     }
     this.#keepToken(url, w.token);
-    this.you = w.you; this.server = w.server; this.games = w.games || []; this.characters = w.characters || []; this.myTournaments = w.tournaments || []; this.tries = 0;
+    this.you = w.you; this.server = w.server; this.games = w.games || []; this.characters = w.characters || []; this.myTournaments = w.tournaments || []; this.#remember(); this.tries = 0;
     for (const [t, data] of this.wishes) this.send(t, data);
     if (!w.resume && this.lobby) { this.lobby = null; this.#keepSeat(undefined); this.#state('online'); this.emit('lobbyLeft', { reason: 'gone' }); return this.you; }
     this.#state('online');
@@ -100,6 +100,8 @@ export class SelfhostBackend extends Emitter {
   }
   /** Dieses Objekt wird nicht mehr gebraucht. */
   dispose(hangUp = true) { this.watch.abort(); if (hangUp) this.close(); else { clearTimeout(this.timer); this.wanted = false; } this.clear(); }
+  /** Merkt sich die Termine auf dem Gerät: So erinnert die Startseite daran, und kurz vor Beginn verbindet sich die App von selbst. */
+  #remember() { if (!this.nearby) write('turniere', this.myTournaments.map((t) => ({ id: t.id, name: t.name, checkinAt: t.checkinAt, startsAt: t.startsAt }))); }
   close() { this.wanted = false; clearTimeout(this.timer); this.url = null; this.lobby = null; this.myTournaments = []; this.wishes.clear(); this.ws?.close(); this.ws = null; this.#state('off'); }
 
   send(t, data = {}) { if (this.ws?.readyState === 1) { this.ws.send(JSON.stringify({ t, ...data })); return true; } return false; }
@@ -125,7 +127,7 @@ export class SelfhostBackend extends Emitter {
   /** Eigene Turniere, die noch kommen oder laufen. */
   #keepMine({ entries, schedule, ...info }) {
     const rest = this.myTournaments.filter((x) => x.id !== info.id); const over = info.state === 'done' || info.state === 'cancelled';
-    this.myTournaments = (info.me && !over ? [...rest, info] : rest).sort((a, b) => a.startsAt - b.startsAt);
+    this.myTournaments = (info.me && !over ? [...rest, info] : rest).sort((a, b) => a.startsAt - b.startsAt); this.#remember();
   }
   /** Merkt sich den Wunsch, bis er abbestellt wird. Gibt es das Gesuchte nicht (mehr), ist er erledigt. */
   #watch(t, data) { this.wishes.set(t, data); return this.request(t, data).catch((e) => { if (e.code === 'not-found' && this.wishes.get(t) === data) this.wishes.delete(t); throw e; }); }

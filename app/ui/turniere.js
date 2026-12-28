@@ -1,7 +1,7 @@
 /* Turniere: Liste, Teilnehmer, Begegnungen, An- und Abmelden. Ansehen geht ohne Namen, mitspielen nicht. */
 import { h, fill } from '../dom.js';
 import { tr, tx, num, countryName } from '../i18n.js';
-import { settings } from '../store.js';
+import { settings, read } from '../store.js';
 import * as packs from '../packs.js';
 import { btn, sheet, chips, toast, errorText, confirmSheet, ruleList, helpName } from './common.js';
 
@@ -132,6 +132,13 @@ export async function openTournament(app, id) {
   };
   const load = async () => { try { const r = await quietly(app) ? await b.watchTournament(id) : await open(app, `api/turniere/${encodeURIComponent(id)}`); t = r.tournament || r; if (s.el.isConnected) draw(); } catch (e) { fill(box, h('div.empty', h('p', errorText(e)), btn(tr('Noch einmal versuchen', 'Try again'), load, 'small'))); } };
   await load(); return s;
+}
+
+/** Eigene Turniere der nächsten Tage für die Startseite. Vorbei ist eins, wenn es vor sechs Stunden begonnen hat und der Server nichts Neues sagt. */
+export const mine = (now = Date.now()) => read('turniere', []).filter((t) => t.startsAt > now - 6 * 3600e3 && t.startsAt < now + 14 * DAY);
+export function reminder(app) {
+  const list = mine(); if (!list.length) return null; const t = list[0]; const soon = t.checkinAt <= Date.now();
+  return h(`button.cup-line${soon ? '.now' : ''}`, { type: 'button', onclick: () => openTournament(app, t.id) }, h('b', tx(t.name)), h('span', t.startsAt <= Date.now() ? tr('läuft gerade', 'in progress') : soon ? tr(`Einlass läuft, Beginn um ${clock(t.startsAt)} Uhr`, `check-in is open, starts at ${clock(t.startsAt)}`) : moment(t.startsAt)), list.length > 1 && h('small', list.length > 2 ? tr(`und ${list.length - 1} weitere`, `and ${list.length - 1} more`) : tr('und noch eins', 'and one more')));
 }
 
 /* ------------------------------------------------------------ Nachrichten während man etwas anderes macht */

@@ -8,6 +8,7 @@ import { unlock } from './audio.js';
 import { tidy } from './tag.js';
 import { bridge } from './nearby/bridge.js';
 import { h, fill } from './dom.js';
+import { mine } from './ui/turniere.js';
 
 const root = document.getElementById('app');
 function apply() {
@@ -33,7 +34,8 @@ async function follow(hash) {
 try {
   await loadPacks(); tidy();
   await app.home();
-  if (settings.online && read('seat', null)) app.backToTable(); else app.backend.available().catch(() => {});
+  if (settings.online && read('seat', null)) app.backToTable(); else if (settings.online && settings.name && mine().some((t) => t.checkinAt < Date.now() + 10 * 60e3)) app.online.connect().catch(() => {});   // gleich beginnt ein eigenes Turnier: da sein
+  else app.backend.available().catch(() => {});
   addEventListener('hashchange', () => follow(location.hash));
   if (daily) { const { openCalendar } = await import('./ui/tag.js'); openCalendar(app); }
   follow(link);
