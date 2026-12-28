@@ -446,6 +446,7 @@ export default (kit) => ({
 - `pixelated: true` vergrößert ohne Weichzeichnen (für Pixelgrafik).
 - `large: true` heißt: Die Eckwerte sind schon groß gedruckt. Sonst legt der Tisch bei Patiencen über kleine Karten einen eigenen, größeren Eckwert.
 - `corner: { "rank": [2, 3.6, 22.6, 21.6], "suit": [4.4, 27, 18, 12.8] }`: wo Wert und Farbe oben links auf der Karte stehen, als x, y, Breite und Höhe in Prozent der Karte. In eng liegenden Reihen zeigt der Tisch dann genau diese Zeichen vergrößert nebeneinander, statt eigene darüberzulegen.
+  Benutzt dein Set eigene Farbzeichen (Schilten, Kelche), gib `corner` immer an: Sonst legt der Tisch in engen Reihen die Zeichen des deutschen Blatts darüber.
 - Gibt es ein Set mit B D K und dasselbe mit J Q K, nenne sie `name` und `name-int`. Beim Wechsel der Sprache wechselt die App dann mit.
 - `colors: { "C": "#1f7a46", … }`: Farbe für die Eckwerte, wenn dein Set andere als Rot und Schwarz benutzt.
 - Fehlt einem Set ein Blatt, das ein Spiel braucht, zeigt die App dafür das Standardset.
