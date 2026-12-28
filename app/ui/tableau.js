@@ -27,7 +27,7 @@ export function layoutTableau(t, deal) {
   t.felt.classList.toggle('duel', !!v.board.plates); const dockH = beside ? 0 : t.dock.offsetHeight; let pad = flat ? 4 : 8; const room = H - dockH - pad - (dockH ? 12 : 4);
   const size = (z) => (wide && z.wideSize) || z.size || 1;   // kleinere Karten, z. B. die Stapel der Gegner
   const deepOf = (z) => (wide && z.wideDeep) || z.deep;       // Platz für eine Reihe in Kartenhöhen, wenn darunter noch etwas liegt
-  const need = Math.max(...v.zones.map((z) => at(z)[1] * GAP + (z.kind === 'column' ? deepOf(z) || 2.15 : 1) * size(z)));
+  const need = Math.max(...v.zones.map((z) => at(z)[1] * GAP + (z.kind === 'column' ? deepOf(z) || 2.15 : (at(z)[2] === 'down' && deepOf(z)) || 1) * size(z)));
   const cw = Math.max(28, Math.min((W - 8) / (cols * GAP), room / (need * ratio), 126)); const ch = cw * ratio;
   if (v.board.plates) pad += Math.max(0, room - need * ch) * 0.4;   // Bretter für mehrere stehen mittig, Patiencen oben
   t.cw = cw; t.ch = ch; t.handTop = H; t.felt.style.setProperty('--cw', `${cw}px`); t.felt.style.setProperty('--ch', `${ch}px`);

@@ -332,7 +332,7 @@ zones: [
 - `from` an einer Karte: Zone, aus der sie beim ersten Auftauchen kommt. `home: true` kennzeichnet die Zielstapel.
 - `label` wird nicht gezeichnet, aber vorgelesen.
 - `size: 0.6` (`wideSize`): kleinere Karten in dieser Zone, z. B. für die Stapel des Gegners. `at` bleibt die linke obere Ecke.
-- `deep: 1.6` (`wideDeep`): So hoch darf eine `column` höchstens werden, in Kartenhöhen. Nötig, wenn darunter noch etwas liegt.
+- `deep: 1.6` (`wideDeep`): So hoch darf eine `column` höchstens werden, in Kartenhöhen. Nötig, wenn darunter noch etwas liegt. An einer `row` nach unten hält `deep` diese Höhe frei.
 - `fixed: true`: Diese Karten kann niemand bewegen. Ohne Spielhilfe zählt ein Tipp darauf nicht als Fehlversuch.
 - `step: 1.07` an einer `row`: Abstand der Karten in Kartenbreiten, sonst 0,34. `glance: true`: Werden die Karten sehr klein, zeigen sie nur noch Wert und Farbe, dafür groß. Vorlage: der offene Stapel in `packs/games/solitaer`.
 - `board.plates: [null, { at: [0, 0], width: 2, wide: [0, 0], wideWidth: 2 }]`: Bretter für mehrere Spieler. Je Sitz steht dort, wo sein Schild liegt und wie viele Kartenbreiten es hat, der eigene Eintrag ist `null`. Zonen mit `owner` gehören dann diesem Sitz. Vorlagen: `packs/games/katz-und-maus` und `packs/games/speed`.
