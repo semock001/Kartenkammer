@@ -203,11 +203,17 @@ export default (kit, tune) => {
    * S Handgrößen, said wie oft ein Wert in diesem Stapel behauptet wurde, r, n, who, lie die letzte Ansage, final: Es waren die letzten Karten.
    * So spielen die anderen: logistische Kurven, angepasst an die Entscheidungen aus einigen tausend Runden der Stufe 3.
    */
+  // Je Zeile: Grundwert, bekannte echte (Hand und selbst gelegt), Karten der Ansage, behauptet, Stapel, Ansagen über vier, 1 / Karten des anderen, erste Ansage, eigene Karten, selbst keine
   const P = {
-    doubt: [-5.07, -1.177, -0.82, 0.593, 0.593, 1.028, 3.322, 0.807, 0.016, 0.698],   // Zweifel: Grundwert, bekannte Karten, Karten der Ansage, behauptet, Stapel, Ansagen über vier, 1 / seine Karten, Eröffnung, eigene Karten, selbst keine
-    lie: [-2.279, -0.354, -1.651, 0.401, 0.401, 0.889, 0.662, 1.979, 0.08, -2.109],   // Lüge, mit denselben Größen
-    lastDoubt: [-6.477, 0.675, 0.464, 2.374, -1.37], lastLie: [-14.97, 3.88, -2.59, 4.262, -3.14],   // dasselbe, wenn jemand seine letzten Karten legt: Grundwert, bekannte, Karten, behauptet, über vier
+    doubt: [-5.07, -1.177, -0.82, 0.593, 0.593, 1.028, 3.322, 0.807, 0.016, 0.698], lie: [-2.279, -0.354, -1.651, 0.401, 0.401, 0.889, 0.662, 1.979, 0.08, -2.109],
+    lastDoubt: [-6.477, 0.675, 0.464, 1.187, 1.187, -1.37, 0, 0, 0, 0], lastLie: [-14.97, 3.88, -2.59, 2.131, 2.131, -3.14, 0, 0, 0, 0],   // dasselbe, wenn jemand seine letzten Karten legt
     open: 0.09, part: 0.035, extra: 0.02, pair: 0.11,             // falsch eröffnen, eine falsche dazu, beim Nachlegen eine dazu, zwei statt einer falschen
+  };
+  /* Dürfen alle zweifeln, lügt man seltener, und wer gefragt wird, ohne dran zu sein, zweifelt anders als der Nächste. */
+  const ALL = {
+    ...P, doubt: [-9.909, 0.469, -0.73, 0.916, 0.916, -0.114, 3.536, -0.192, -0.016, 4.279], lie: [-0.784, 0.352, -1.042, 0.27, 0.27, -0.154, -0.439, -1.174, -0.009, -2.352],
+    ask: [-4.315, -0.388, 0.705, 0.346, 0.346, 1.066, 5.951, -3.909, 0.043, -2.839], lastDoubt: [-9.174, 0.564, 3.171, 1.014, 1.014, 1.803, 0, -2.735, 0.261, -0.893], lastLie: [4.953, -0.351, -0.882, -0.381, -0.381, 0.591, 0, -8.524, 0.033, -1.563],
+    open: 0.036, part: 0.014,
   };
   const curve = (x) => 1 / (1 + Math.exp(-x));
   /** Kann das schnelle Durchspielen diese Hausregeln? */
@@ -221,12 +227,12 @@ export default (kit, tune) => {
     const { R, N, at } = f; const H = new Int8Array(N * R); const L = new Int8Array(N * R); const said = new Int8Array(R); let heap = 0; state.hands.forEach((h, s) => { for (const c of h) H[s * R + at[rank(c)]] += 1; });
     for (const x of state.pile) { for (const c of x.cards) L[x.seat * R + at[rank(c)]] += 1; heap += x.cards.length; said[at[x.rank ?? state.claim.rank]] += x.n ?? x.cards.length; }
     const c = state.claim; const top = state.pile.at(-1); const gone = new Uint8Array(R); for (const r of state.gone) gone[at[r]] = 1;
-    return { H, L, said, gone, S: Int8Array.from(state.hands, (h) => h.length), heap, depth: state.pile.length, r: c ? at[c.rank] : -1, n: c ? c.n : 0, who: c ? c.seat : -1, lie: !!c && top.cards.some((x) => rank(x) !== c.rank), final: !!c && !state.hands[c.seat].length, turn: state.turn ?? -1, reveals: state.reveals, end: -1 };
+    return { H, L, said, gone, S: Int8Array.from(state.hands, (h) => h.length), heap, depth: state.pile.length, r: c ? at[c.rank] : -1, n: c ? c.n : 0, who: c ? c.seat : -1, lie: !!c && top.cards.some((x) => rank(x) !== c.rank), final: !!c && !state.hands[c.seat].length, turn: state.turn ?? -1, reveals: state.reveals, end: -1, skip: 0 };
   }
   const copy = (w) => ({ ...w, H: w.H.slice(), L: w.L.slice(), said: w.said.slice(), gone: w.gone.slice(), S: w.S.slice() });
   const after = (f, w, s) => { do s = (s + 1) % f.N; while (!w.S[s]); return s; };
   /** Legt Karten: list sind Werte, r der behauptete. */
-  function put(f, w, s, list, r) { const { R } = f; let lie = false; for (const x of list) { w.H[s * R + x] -= 1; w.L[s * R + x] += 1; if (x !== r) lie = true; } const n = list.length; w.S[s] -= n; w.heap += n; w.said[r] += n; w.depth += 1; w.r = r; w.n = n; w.who = s; w.lie = lie; w.final = !w.S[s]; w.turn = after(f, w, s); }
+  function put(f, w, s, list, r) { const { R } = f; let lie = false; for (const x of list) { w.H[s * R + x] -= 1; w.L[s * R + x] += 1; if (x !== r) lie = true; } const n = list.length; w.S[s] -= n; w.heap += n; w.said[r] += n; w.depth += 1; w.r = r; w.n = n; w.who = s; w.lie = lie; w.final = !w.S[s]; w.skip = 0; w.turn = after(f, w, s); }
   /** s zweifelt an der letzten Ansage. */
   function call(f, w, s) {
     const { R, N } = f; const loser = w.lie ? w.who : s; const opener = f.loser ? loser : w.lie ? s : w.who; w.reveals += 1; if (w.final && !w.lie) { for (let p = 0; p < N; p++) for (let x = 0; x < R; x++) w.H[s * R + x] += w.L[p * R + x]; w.S[s] += w.heap; w.end = w.who; return; }
@@ -245,30 +251,31 @@ export default (kit, tune) => {
   /** Spielt die Runde zu Ende. Ich glaube meinen Schätzungen, die anderen spielen nach P. */
   const MAY = new Int8Array(16); const BAG = [];
   function finish(f, w, me, dice) {
-    const { R, N, je, most } = f; const { H, L, S, said } = w;
+    const { R, N, je, most } = f; const { H, L, S, said } = w; const G = f.everyone ? ALL : P;
     for (let guard = 0; guard < 500 && w.end === -1; guard++) {
       const s = w.turn; const base = s * R;
       if (w.depth) {
-        // Glauben oder zweifeln. Dürfen alle zweifeln, kommt der Nächste zuletzt dran
-        let asked = f.everyone ? w.who : -1; let done = false;
-        for (let k = 0; k < (f.everyone ? N - 1 : 1); k++) {
-          let who = s; if (f.everyone) { asked = (asked + 1) % N; if (asked === s && k < N - 2 && !w.final) asked = (asked + 1) % N; who = k === N - 2 && !w.final ? s : asked; if (who === w.who || !S[who]) continue; }
+        // Glauben oder zweifeln. Dürfen alle zweifeln, kommt der Nächste zuletzt dran. skip: Diese haben schon geglaubt
+        let done = false; const others = f.everyone ? N - 1 : 1;
+        for (let k = 1; k <= others; k++) {
+          const who = !f.everyone ? s : w.final ? (w.who + k) % N : k === others ? s : (s + k) % N; if (who === w.who || !S[who] || w.skip >> who & 1) continue;
           const c0 = H[who * R + w.r]; const known = c0 + L[who * R + w.r]; let no;
           if (known + w.n > je) no = who === me || dice() < 0.97; else if (w.final && f.honest) no = false; else {
-            const over = Math.max(0, said[w.r] + known - je); const line = (c) => (w.final ? c[0] + c[1] * known + c[2] * w.n + c[3] * said[w.r] + c[4] * over : c[0] + c[1] * known + c[2] * w.n + c[3] * said[w.r] + c[4] * w.heap + c[5] * over + c[6] / S[w.who] + (w.depth === 1 ? c[7] : 0) + c[8] * S[who] + (c0 ? 0 : c[9]));
-            if (who !== me) no = dice() < curve(line(w.final ? P.lastDoubt : P.doubt) - (f.everyone && who !== s && !w.final ? 1.5 : 0));
-            else { const p = curve(line(w.final ? P.lastLie : P.lie)); no = w.final ? p > 0.12 : p * (2 + w.heap / (N - 1) + 5 / S[w.who]) > (1 - p) * (w.heap + 1); }
+            const c = who === me ? (w.final ? G.lastLie : G.lie) : w.final ? G.lastDoubt : who === s || !f.everyone ? G.doubt : G.ask;
+            const x = c[0] + c[1] * known + c[2] * w.n + c[3] * said[w.r] + c[4] * w.heap + c[5] * Math.max(0, said[w.r] + known - je) + (w.final ? 0 : c[6] / S[w.who]) + (w.depth === 1 ? c[7] : 0) + c[8] * S[who] + (c0 ? 0 : c[9]);
+            if (who !== me) no = dice() < curve(x); else { const p = curve(x); no = w.final ? p > 0.12 : p * (2 + w.heap / (N - 1) + 5 / S[w.who]) > (1 - p) * (w.heap + 1); }
           }
           if (no) { call(f, w, who); done = true; break; }
         }
+        w.skip = 0;
         if (done) continue; if (w.final) { w.end = w.who; break; }
       }
       if (f.quads) { let off = false; for (let r = 0; r < R; r++) if (H[base + r] >= 4 && r !== w.r && !w.gone[r]) { H[base + r] -= 4; S[s] -= 4; if (je === 4) w.gone[r] = 1; off = true; } if (off && !S[s]) { w.end = s; break; } }
       const n = allowed(f, w, MAY); let r = -1; let top = -1;
       if (w.depth) { for (let i = 0; i < n; i++) { const v = H[base + MAY[i]] + dice() * 0.5; if (v > top) { top = v; r = MAY[i]; } } }
-      else { const bluff = dice() < P.open && S[s] > 1; for (let i = 0; i < n; i++) { const c = H[base + MAY[i]]; const v = bluff ? dice() : c ? c + dice() * 1.6 : dice() * 0.1; if (v > top) { top = v; r = MAY[i]; } } if (bluff) { lay(f, w, s, r, 0, 1 + (dice() < 0.6 ? 1 : 0), dice); continue; } }
-      const own = Math.min(most, H[base + r]); if (own) lay(f, w, s, r, own, own < most && own < S[s] && dice() < (w.depth ? P.extra : P.part) ? 1 : 0, dice);
-      else if (f.honest && S[s] < 2) { if (w.depth) call(f, w, s); else w.end = -2; } else lay(f, w, s, r, 0, S[s] > 2 && most > 1 && dice() < P.pair ? 2 : 1, dice);
+      else { const bluff = dice() < G.open && S[s] > 1; for (let i = 0; i < n; i++) { const c = H[base + MAY[i]]; const v = bluff ? dice() : c ? c + dice() * 1.6 : dice() * 0.1; if (v > top) { top = v; r = MAY[i]; } } if (bluff) { lay(f, w, s, r, 0, 1 + (dice() < 0.6 ? 1 : 0), dice); continue; } }
+      const own = Math.min(most, H[base + r]); if (own) lay(f, w, s, r, own, own < most && own < S[s] && dice() < (w.depth ? G.extra : G.part) ? 1 : 0, dice);
+      else if (f.honest && S[s] < 2) { if (w.depth) call(f, w, s); else w.end = -2; } else lay(f, w, s, r, 0, S[s] > 2 && most > 1 && dice() < G.pair ? 2 : 1, dice);
     }
     if (w.end === -1) w.end = -2; return score(f, w, me);
   }
@@ -289,12 +296,15 @@ export default (kit, tune) => {
     const hold = new Int8Array(N * R); const pile = new Int8Array(claims.length * R); spots.forEach(([s, j], i) => { if (j < 0) hold[s * R + val[i]] += 1; else pile[j * R + val[i]] += 1; });
     const bold = state.record.map((x) => Math.min(3, Math.max(0.4, (2 * (1 + x.lies)) / (2 + x.lies + x.truths))));
     /** Wie gut erklärt diese Verteilung alle Ansagen? Logarithmus. */
+    const G = f.everyone ? ALL : P; const over = (n, k) => { let x = 1; for (let i = 0; i < k; i++) x = x * (n - i) / (i + 1); return Math.max(1, x); };
     function fit() {
       let sum = 0; const have = hold.slice(); const total = new Int16Array(N); for (let s = 0; s < N; s++) for (let r = 0; r < R; r++) total[s] += have[s * R + r];
       for (let j = claims.length - 1; j >= 0; j--) {
         const { s, r, n } = claims[j]; if (s === seat) continue; const left = have[s * R + r]; const t = pile[j * R + r]; for (let x = 0; x < R; x++) have[s * R + x] += pile[j * R + x]; const c0 = left + t; const b = bold[s]; let p;
-        if (!j) { let same = 0; for (let x = 0; x < R; x++) if (have[s * R + x]) same += Math.exp(1.5 * have[s * R + x]); const pick = c0 ? Math.exp(1.5 * c0) / same : 0; const only = total[s] + n <= 1; p = t === n ? pick * (left ? 0.06 : 0.87) : t ? pick * 0.05 * b : ((only ? 0.9 : P.open * [0, 0.35, 0.45, 0.2, 0.05][n]) * b) / ranks; } else p = c0 ? (t === n && !left ? 0.96 : 0.015 * (t < n ? b : 1)) : [0, 0.88, 0.11, 0.015, 0.005][n];
-        total[s] += n; sum += Math.log(p + 1e-6);
+        // Falsche Karten: Gerade diese hätte er nehmen müssen, meistens lauter einzelne
+        const bad = n - t; let which = 1; if (bad) { let ones = 0; let odd = false; for (let x = 0; x < R; x++) { if (x === r) continue; if (have[s * R + x] === 1) ones += 1; else if (pile[j * R + x]) odd = true; } const any = 1 / over(total[s] + n - c0, bad); which = ones < bad ? any : 0.15 * any + (odd ? 0 : 0.85 / over(ones, bad)); }
+        if (!j) { let same = 0; for (let x = 0; x < R; x++) if (have[s * R + x]) same += Math.exp(1.5 * have[s * R + x]); const pick = c0 ? Math.exp(1.5 * c0) / same : 0; const only = total[s] < 1; p = !bad ? pick * (left ? 0.06 : 0.87) : t ? pick * 1.4 * G.part * b * which : ((only ? 0.9 : G.open * [0, 0.35, 0.45, 0.2, 0.05][n]) * b * which) / ranks; } else p = c0 ? (!bad && !left ? 0.96 : bad ? 0.015 * b * which : 0.015) : [0, 0.88, 0.11, 0.015, 0.005][n] * which;
+        total[s] += n; sum += Math.log(p + 1e-9);
       }
       return sum;
     }
@@ -324,7 +334,7 @@ export default (kit, tune) => {
     while (rounds < T4.most && (rounds < 40 || performance.now() < until)) {
       const base = next(); const salt = Math.floor(dice() * 2 ** 31); rounds += 1;
       for (const x of live) {
-        const w = copy(base); const luck = kit.makeRng(salt); if (x.doubt) call(f, w, seat); else if (x.trust) { if (w.final) w.end = w.who; } else put(f, w, seat, x.put, x.r);
+        const w = copy(base); const luck = kit.makeRng(salt); if (x.doubt) call(f, w, seat); else if (x.trust) { for (let k = 0; k < f.N; k++) if (k === seat || !state.wait.includes(k)) w.skip |= 1 << k; if (!w.final) w.skip &= ~(1 << w.turn); } else put(f, w, seat, x.put, x.r);
         const v = w.end !== -1 ? score(f, w, seat) : finish(f, w, seat, luck); x.sum += v; x.sq += v * v; x.n += 1;
       }
       if (rounds === cut) { cut *= 2; const top = live.reduce((a, b) => (b.sum > a.sum ? b : a)); live = live.filter((x) => { const gap = (top.sum - x.sum) / rounds; const err = Math.sqrt(((x.sq + top.sq) / rounds) / rounds); return x === top || gap < 2.2 * err; }); if (live.length < 2) break; }
