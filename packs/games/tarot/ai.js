@@ -350,6 +350,49 @@ export default (kit) => {
   }
 
   /* ---------------------------------------------------------------- */
+  /* Profi: gelenkte Baumsuche                                          */
+  /* ---------------------------------------------------------------- */
+  /**
+   * share: Anteil der Zeit für die Verteilungen · c: Neugier · tau, floor: wie sehr die Faustregel lenkt · first: Abschlag für noch nie Geprüftes ·
+   * noise: Streuung in den gedachten Runden · sure: so viele Standardfehler muss ein Zug wert sein, um zu gewinnen
+   */
+  const PROFI = { share: 0.35, c: 0.5, tau: 10, floor: 0.02, first: 0.05, noise: 8, sure: 1 }; const START4 = { ...PROFI };
+  const NODES = 40000; const WIDE = 78; const spot = (c) => (c >> 5 === T ? 56 + (c & 31) : (c >> 5) * 14 + (c & 31)); const cardAt = (i) => (i > 55 ? 128 + i - 56 : ((i / 14) | 0) * 32 + i % 14);
+  let kids = null; let seen = null; let won = null; let used = 1; const prior = new Float64Array(40);
+  function runOut(noise, rng) { while (nr < SIZE) { const p = (leader + tn) % N; const n = weigh(p); let b = 0; let hi = -1e9; if (n > 1) for (let k = 0; k < n; k++) { const v = marks[k] + (rng() + rng() - 1) * noise; if (v > hi) { hi = v; b = k; } } play(p, cands[b]); } return value(c0.ownAside); }
+  /** Alle Karten, die für mich in Frage kommen, von gleichwertigen nur die niedrigste, mit der Wertung der Faustregel. */
+  function wide(me) {
+    look(me); legalOf(me); let n = 0; const table = [0, 0, 0, 0, 0]; for (let k = 0; k < tn; k++) table[trick[k] >> 5] |= 1 << (trick[k] & 31);
+    for (let g = 0; g < 5; g++) { let m = allow[g]; let old = -1; while (m) { const i = lowest(m); m &= m - 1; const flat = g < T ? i < COURT : i > 1 && i < 21; if (flat && old >= 0 && !((U[g] | table[g]) & over(old) & ((1 << i) - 1))) { old = i; continue; } old = flat ? i : -1; cands[n++] = g * 32 + i; } }
+    if (n > 1) for (let k = 0; k < n; k++) marks[k] = judge(me, cands[k]); return n;
+  }
+  /**
+   * Alle Verteilungen teilen sich einen Baum: Wer am Zug ist, entscheidet nach dem, was offen liegt, und nicht nach den Karten der anderen.
+   * So fällt niemand darauf herein, dass in der gedachten Runde alle alles wissen.
+   */
+  function ponder(worlds, until, rng) {
+    if (!kids) { kids = new Int32Array(NODES * WIDE); seen = new Int32Array(NODES); won = new Float64Array(NODES); } kids.fill(0, 0, used * WIDE); seen.fill(0, 0, used); won.fill(0, 0, used); used = 1;
+    const { me } = c0; const bag = []; for (const k of worlds) for (let i = 0; i < heavy[k] && bag.length < 4000; i++) bag.push(k); kit.shuffle(bag, rng); const { c, tau, floor, first, noise, sure } = PROFI;
+    load(pool[bag[0]]); if (wide(me) === 1) return cands[0];
+    // Wie weit streut das Ergebnis? Daran misst sich, was ein großer Unterschied ist.
+    let mean = 0; let square = 0; const tries = 24; for (let i = 0; i < tries; i++) { load(pool[bag[i % bag.length]]); const v = runOut(noise * 2, rng); mean += v / tries; square += v * v / tries; } const unit = 0.4 / Math.max(4 * rules.f, Math.sqrt(Math.max(0, square - mean * mean)));
+    const path = []; const actor = []; let runs = 0;
+    for (; runs < 1e7; runs++) {
+      if ((runs & 7) === 7 && now() > until) break; load(pool[bag[runs % bag.length]]); path.length = 0; actor.length = 0; let node = 0; let grown = false;
+      while (nr < SIZE && !grown && used < NODES - 2) {
+        const p = (leader + tn) % N; const n = node ? weigh(p) : wide(p); if (n === 1) { play(p, cands[0]); continue; }
+        let hi = -1e9; for (let k = 0; k < n; k++) if (marks[k] > hi) hi = marks[k]; let all = 0; let some = 0; let sum = 0; for (let k = 0; k < n; k++) { all += prior[k] = Math.exp((marks[k] - hi) / tau); const x = kids[node * WIDE + spot(cands[k])]; if (x) { some += seen[x]; sum += won[x]; } }
+        const usual = some ? sum / some : 0; const root = c * Math.sqrt(some + 1); let best = 0; let score = -1e9;
+        for (let k = 0; k < n; k++) { const x = kids[node * WIDE + spot(cands[k])]; const q = floor + (1 - floor * n) * prior[k] / all; const u = x ? won[x] / seen[x] + root * q / (1 + seen[x]) : usual - first + root * q; if (u > score) { score = u; best = k; } }
+        const at = node * WIDE + spot(cands[best]); let kid = kids[at]; if (!kid) { kid = kids[at] = used++; grown = true; } path.push(kid); actor.push(side[p]); node = kid; play(p, cands[best]);
+      }
+      const v = (nr < SIZE ? runOut(noise, rng) : value(c0.ownAside)) * unit; for (let i = 0; i < path.length; i++) { seen[path[i]]++; won[path[i]] += actor[i] * v; }
+    }
+    ponder.rounds = runs; ponder.worlds = worlds.length; let card = -1; let high = -1e9; for (let i = 0; i < WIDE; i++) { const x = kids[i]; if (!x) continue; const v = won[x] / seen[x] - sure * 0.4 / Math.sqrt(seen[x]); if (v > high) { high = v; card = cardAt(i); } }
+    return card;
+  }
+
+  /* ---------------------------------------------------------------- */
   /* Bieten, Rufen, Ablegen                                             */
   /* ---------------------------------------------------------------- */
   const dogTo = (p) => { for (let g = 0; g < 5; g++) H[p * 5 + g] |= cur[N * 5 + g]; };
@@ -420,7 +463,7 @@ export default (kit) => {
 
   return {
     top: 4,
-    choose({ legal, seat, level, rng, sample, game, ms = 1200 }) {
+    choose({ legal, seat, level, rng, sample, game, ms = 1200, options: ask }) {
       const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.88, tries: 900, keep: 450, sims: Math.round(ms * 3) } : SKILL[level] || SKILL[2]; const until = now() + skill.ms; const can = (id) => legal.some((a) => a.id === id); const st = sample();
       if (st.phase === 'sec') return 'neugeben';
       if (st.phase === 'bieten') { const b = bestBid(st, seat, game, sample, skill, rng, until, (x) => can(`biete:${x}`)); if (b && can(`biete:${b}`)) return `biete:${b}`; return can('pass') ? 'pass' : legal[0].id; }
@@ -436,10 +479,12 @@ export default (kit) => {
       if (level === 1) {
         startDeal(st); replay(false); if (rng() < 0.1) return rng.pick(cards).id; const n = weigh(c0.me); let b = 0; let hi = -1e9; for (let k = 0; k < n; k++) { const v = (n > 1 ? marks[k] : 0) + (rng() + rng() - 1) * 16; if (v > hi) { hi = v; b = k; } } return chosen(cands[b]);
       }
-      const worlds = imagine(sample, skill.tries, skill.keep, rng, until - skill.ms * 0.55); const found = explore(worlds, until); const show = extra.filter((a) => a.id.startsWith('poignee')).at(-1);
+      const show = extra.filter((a) => a.id.startsWith('poignee')).at(-1); const probe = ask?.probe?.[level]; const deep = level > 3 && !probe?.old && !show; if (deep) Object.assign(PROFI, START4, probe);
+      const worlds = imagine(sample, skill.tries, skill.keep, rng, until - skill.ms * (deep ? 1 - PROFI.share : 0.55)); if (deep) return chosen(ponder(worlds, until, rng));
+      const found = explore(worlds, until);
       if (show && found[0].wins / found[0].w >= skill.show) return show.id; return chosen(found[0].c);
     },
     /** Nur für die Tests: prüft, dass der Rechenkern wie game.js spielt und abrechnet. */
-    _lab: { H, begin, play, pick, finishGame, value, cut, options, weigh, cands, marks, legalOf, allow, codeOf, idOf, count, RULES, START, NAMES, pack, CUT, SKILL, BELIEF, LEAST, BAR, strength, set(o) { if ('N' in o) N = o.N; if ('SIZE' in o) SIZE = o.SIZE; if ('decl' in o) decl = o.decl; if ('called' in o) called = o.called; if ('rules' in o) rules = { ...rules, ...o.rules }; if ('entame' in o) entame = o.entame; if ('safe' in o) safe = o.safe; }, get: () => ({ N, SIZE, decl, called, mate, tn, leader, nr, eyesD, boutsD, tricksD, petitEnd, secret }) },
+    _lab: { PROFI, ponder, H, begin, play, pick, finishGame, value, cut, options, weigh, cands, marks, legalOf, allow, codeOf, idOf, count, RULES, START, NAMES, pack, CUT, SKILL, BELIEF, LEAST, BAR, strength, set(o) { if ('N' in o) N = o.N; if ('SIZE' in o) SIZE = o.SIZE; if ('decl' in o) decl = o.decl; if ('called' in o) called = o.called; if ('rules' in o) rules = { ...rules, ...o.rules }; if ('entame' in o) entame = o.entame; if ('safe' in o) safe = o.safe; }, get: () => ({ N, SIZE, decl, called, mate, tn, leader, nr, eyesD, boutsD, tricksD, petitEnd, secret }) },
   };
 };

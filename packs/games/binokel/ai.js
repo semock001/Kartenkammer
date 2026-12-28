@@ -359,6 +359,68 @@ export default (kit) => {
     const score = (o) => o.sum / Math.max(1, o.n) + skill.prior * o.hint; return list.sort((a, b) => score(b) - score(a));
   }
 
+  /* ------------------------------------------------------------ Profi: gewogene Verteilungen und gelenkte Baumsuche */
+  /**
+   * heat, doubt: Wie streng gespielte Karten auf das Blatt schließen lassen (in Augen) und wie oft jemand ganz anders denkt ·
+   * share: Anteil der Zeit für die Verteilungen · c: Neugier · tau, floor: wie sehr die Faustregel lenkt · first: Abschlag für noch nie Geprüftes ·
+   * noise: Streuung in den gedachten Runden · sure: so viele Standardfehler werden vom Mittel abgezogen, bevor der beste Zug gewinnt
+   */
+  const PROFI = { heat: 10, doubt: 0.12, share: 0.3, most: 3000, c: 0.5, tau: 10, floor: 0.03, first: 0.05, noise: 8, sure: 1 }; const START = { ...PROFI };
+  const was = new Int32Array(16);
+  /** Logarithmus der Chance, dass die anderen mit diesen Blättern so gespielt hätten. */
+  function playFits(h, state, me) {
+    for (let i = 0; i < 16; i++) H[i] = h[i] | was[i]; fresh(state.log[0].seat, state.size); let sum = 0;
+    for (const { seat, card } of state.log) {
+      const c = codeOf(card); const x = c / 12 | 0; const b = c % 12;
+      if (seat !== me) { const k = weigh(seat); if (k > 1) { let high = -1e9; let own = -1e9; for (let i = 0; i < k; i++) { if (mark[i] > high) high = mark[i]; if (optX[i] === x && optB[i] >> 1 === b >> 1) own = mark[i]; } let all = 0; for (let i = 0; i < k; i++) all += Math.exp((mark[i] - high) / PROFI.heat); sum += Math.log((1 - PROFI.doubt) * Math.exp((own - high) / PROFI.heat) / all + PROFI.doubt / k); } }
+      play(seat, x, b);
+    }
+    return sum;
+  }
+  /** Zieht mögliche Verteilungen und liefert eine Auswahl, in der wahrscheinliche öfter vorkommen: { h, weg }. */
+  function crowd(state, me, rng, skill, until) {
+    const worlds = Worlds(state, me, skill.soft); const mineWeg = me === state.boss && state.art === 'trumpf' ? kit.sum(state.weg, (c) => eyesOf[(codeOf(c) % 12) >> 1]) : 0;
+    was.fill(0); for (const { seat, card } of state.log) { const c = codeOf(card); was[seat * 4 + (c / 12 | 0)] |= 1 << c % 12; } const judging = PROFI.heat > 0 && state.log.some((x) => x.seat !== me); const list = []; let high = -1e9; worlds.stir(rng, 150);
+    for (let k = 0; k < (judging ? PROFI.most : 600); k++) {
+      if (k > 15 && (k & 7) === 7 && now() > until) break; worlds.stir(rng, 25); const w = { h: Int32Array.from(start), weg: 0, w: 0 }; w.weg = worlds.write(w.h) || mineWeg; if (judging) { w.w = playFits(w.h, state, me); if (w.w > high) high = w.w; } list.push(w);
+    }
+    if (!judging) return list; let all = 0; for (const x of list) all += x.w = Math.exp(x.w - high);
+    const out = []; const size = 1024; let x = rng() * all / size; let c = 0; for (const e of list) { c += e.w; while (x < c && out.length < size) { out.push(e); x += all / size; } } return kit.shuffle(out, rng);
+  }
+  const NODES = 50000; const WIDE = 24; let kids = null; let seen = null; let wins = null; let used = 1; const prior = new Float64Array(24); const val = new Float64Array(4); const unit = new Float64Array(4);
+  /** Ergebnis der fertig gedachten Runde für jeden Sitz, dazu etwas für alles, was Entschiedenes noch ordentlich zu Ende bringt. */
+  function reward(state) {
+    settle(state.team, state.seats);
+    for (const x of state.seats) {
+      const up = side[x] ? 1 : -1; let v = gain(x, state.team, state.seats); if (!art) v += up * (reach - bid) * 0.25 + (side[x] ? 0 : (base[x] + pts[x]) * 0.05); else if (art === 1) v += up * won[boss] * 4; else v -= up * won[boss] + left * up; val[x] = v;
+    }
+  }
+  function runOut(noise, rng) { while (left && !broken) { const k = weigh(who); let b = 0; let high = -1e9; if (k > 1) for (let i = 0; i < k; i++) { const v = mark[i] + (rng() + rng() - 1) * noise; if (v > high) { high = v; b = i; } } play(who, optX[b], optB[b]); } }
+  /**
+   * Alle Verteilungen teilen sich einen Baum: Wer am Zug ist, entscheidet nach dem, was offen liegt, und nicht nach den Karten der anderen.
+   * So fällt niemand darauf herein, dass in der gedachten Runde alle alles wissen.
+   */
+  function ponder(state, me, rng, skill, until) {
+    const begun = now(); const { c, tau, floor, first, noise, share, sure } = PROFI; const bag = crowd(state, me, rng, skill, begun + (until - begun) * share); load(bag[0]); if (weigh(me) === 1) return { x: optX[0], b: optB[0] };
+    if (!kids) { kids = new Int32Array(NODES * WIDE); seen = new Int32Array(NODES); wins = new Float64Array(NODES); } kids.fill(0, 0, used * WIDE); seen.fill(0, 0, used); wins.fill(0, 0, used); used = 1;
+    // Wie weit streut das Ergebnis? Daran misst sich, was ein großer Unterschied ist.
+    const mean = [0, 0, 0, 0]; const square = [0, 0, 0, 0]; const tries = 24; for (let i = 0; i < tries; i++) { load(bag[i % bag.length]); runOut(noise * 2, rng); reward(state); for (const x of state.seats) { mean[x] += val[x] / tries; square[x] += val[x] * val[x] / tries; } } for (const x of state.seats) unit[x] = 0.4 / Math.max(15, Math.sqrt(Math.max(0, square[x] - mean[x] * mean[x])));
+    const path = []; const actor = []; let runs = 0;
+    for (; runs < 1e7; runs++) {
+      if ((runs & 7) === 7 && now() > until) break; load(bag[runs % bag.length]); path.length = 0; actor.length = 0; let node = 0; let grown = false;
+      while (left && !broken && !grown && used < NODES - 2) {
+        const p = who; const k = weigh(p); if (k === 1) { play(p, optX[0], optB[0]); continue; }
+        let high = -1e9; for (let i = 0; i < k; i++) if (mark[i] > high) high = mark[i]; let all = 0; let some = 0; let sum = 0; for (let i = 0; i < k; i++) { all += prior[i] = Math.exp((mark[i] - high) / tau); const x = kids[node * WIDE + optX[i] * 6 + (optB[i] >> 1)]; if (x) { some += seen[x]; sum += wins[x]; } }
+        const usual = some ? sum / some : 0; const root = c * Math.sqrt(some + 1); let best = 0; let score = -1e9;
+        for (let i = 0; i < k; i++) { const x = kids[node * WIDE + optX[i] * 6 + (optB[i] >> 1)]; const q = floor + (1 - floor * k) * prior[i] / all; const u = x ? wins[x] / seen[x] + root * q / (1 + seen[x]) : usual - first + root * q; if (u > score) { score = u; best = i; } }
+        const at = node * WIDE + optX[best] * 6 + (optB[best] >> 1); let kid = kids[at]; if (!kid) { kid = kids[at] = used++; grown = true; } path.push(kid); actor.push(p); node = kid; play(p, optX[best], optB[best]);
+      }
+      runOut(noise, rng); reward(state); for (let i = 0; i < path.length; i++) { const p = actor[i]; seen[path[i]]++; wins[path[i]] += val[p] * unit[p]; }
+    }
+    ponder.rounds = runs; ponder.worlds = bag.length; let pickAt = -1; let high = -1e9; for (let i = 0; i < WIDE; i++) { const x = kids[i]; if (!x) continue; const v = wins[x] / seen[x] - sure * 0.4 / Math.sqrt(seen[x]); if (v > high) { high = v; pickAt = i; } }
+    if (pickAt < 0) { load(bag[0]); weigh(me); return { x: optX[0], b: optB[0] }; } return { x: (pickAt / 6) | 0, b: (pickAt % 6) * 2 };
+  }
+
   /** Nach dem Melden: Lohnt sich das Spielen, oder ist Abgehen billiger? */
   function stay(state, me, rng, skill, until) {
     const worlds = Worlds(state, me, skill.soft); const mineWeg = kit.sum(state.weg, (c) => eyesOf[(codeOf(c) % 12) >> 1]); const w = { h: new Int32Array(16), weg: mineWeg }; let s = 0; let hit = 0; let k = 0; const seats = state.seats;
@@ -408,7 +470,7 @@ export default (kit) => {
 
   return {
     top: 4,
-    choose({ legal: list, seat: me, level, rng, sample, game, ms = 1200 }) {
+    choose({ legal: list, seat: me, level, rng, sample, game, ms = 1200, options: ask }) {
       const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.9, worlds: 20000, deals: 20000, ideas: 8 } : SKILL[level] || SKILL[2]; const until = now() + skill.ms; const can = (id) => list.some((a) => a.id === id); const state = sample(); state._limits = game.limits(state); sums = state.sum; goal = state.goal;
       const { phase } = state;
       if (phase === 'melden') return 'melden';
@@ -453,9 +515,10 @@ export default (kit) => {
         if (rng() < 0.15) return rng.pick(cards).id; const w = { h: start, weg: 0 }; load(w); const k = weigh(me); let b = 0; let hi = -1e9; for (let i = 0; i < k; i++) { const v = mark[i] + (rng() + rng() - 1) * 14; if (v > hi) { hi = v; b = i; } }
         return pick({ x: optX[b], b: optB[b] });
       }
+      const probe = ask?.probe?.[level]; if (level > 3 && !probe?.old && cards.length > 1) { Object.assign(PROFI, START, probe); return pick(ponder(state, me, rng, skill, until)); }
       return pick(explore(state, me, rng, skill, until)[0]);
     },
     /** Nur für Tests und zum Einstellen der Gewichte. */
-    _lab: { rough, design, oddIdeas, cardsIn, table, contract, fresh, finish, settle, meldOf, maskOf, plan, runRound, setTable, load, legal, L, H, pay, RULES, NAMES, play, pts, step, SKILL, auction, state: () => ({ who, tn, left, broken, made, reach }) },
+    _lab: { PROFI, ponder, rough, design, oddIdeas, cardsIn, table, contract, fresh, finish, settle, meldOf, maskOf, plan, runRound, setTable, load, legal, L, H, pay, RULES, NAMES, play, pts, step, SKILL, auction, state: () => ({ who, tn, left, broken, made, reach }) },
   };
 };

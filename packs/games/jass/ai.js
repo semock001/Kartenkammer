@@ -280,9 +280,10 @@ export default (kit) => {
   /* ---------------------------------------------------------------- Profi: Schlüsse aus gespielten Karten und längere Suche */
   /**
    * heat, doubt: Wie streng gespielte Karten auf das Blatt schließen lassen (in Punkten) und wie oft jemand ganz anders denkt ·
-   * share: Anteil der Zeit für die Verteilungen · c: Neugier · tau, floor: wie sehr die Faustregel die Suche lenkt · noise: Streuung in den gedachten Runden
+   * share: Anteil der Zeit für die Verteilungen · c: Neugier · tau, floor: wie sehr die Faustregel die Suche lenkt · noise: Streuung in den gedachten Runden ·
+   * first: Abschlag für noch nie Geprüftes · sure: so viele Standardfehler werden vom Mittel abgezogen, bevor der beste Zug gewinnt
    */
-  const PROFI = { heat: 9, doubt: 0.12, share: 0.3, most: 4000, c: 0.5, tau: 9, floor: 0.04, noise: 6, first: 0.05, tree: 1 };
+  const PROFI = { heat: 9, doubt: 0.12, share: 0.3, most: 4000, c: 0.5, tau: 9, floor: 0.04, noise: 6, first: 0.05, sure: 1 };
   const START = { ...PROFI }; const full = new Int32Array(16);
   /** Logarithmus der Chance, dass die anderen mit diesen Blättern (in cur) so gespielt hätten. */
   function playFits(g, moved, me, first, step) {
@@ -334,7 +335,7 @@ export default (kit) => {
       }
       for (let i = 0; i < path.length; i++) { seen[path[i]] += 1; won[path[i]] += g.val[actor[i]]; }
     }
-    let card = -1; let most = 0; for (let c = 0; c < 36; c++) { const k = kids[c]; if (k && seen[k] > most) { most = seen[k]; card = c; } }
+    let card = -1; let high = -1e9; for (let c = 0; c < 36; c++) { const k = kids[c]; if (!k) continue; const v = PROFI.sure < 0 ? seen[k] : won[k] / seen[k] - PROFI.sure * 0.35 / Math.sqrt(seen[k]); if (v > high) { high = v; card = c; } }
     ponder.rounds = n; ponder.worlds = worlds.length; return { card, mean: card < 0 ? -9 : won[kids[card]] / seen[kids[card]] };
   }
 

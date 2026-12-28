@@ -403,9 +403,10 @@ flat: { own: [0, 0.47, 16.8, 1.17, 26.7, 4, 1, 4, 6, -18, 16.8, 6, -6], foes: [1
   /**
    * heat, doubt: Wie streng gespielte Karten auf das Blatt schließen lassen (in Punkten) und wie oft jemand ganz anders denkt ·
    * share: Anteil der Zeit für die Verteilungen · c: Neugier · tau, floor: wie sehr die Faustregel lenkt · noise: Streuung in den gedachten Runden ·
-   * tail: ab so vielen offenen Karten wird jede gedachte Runde genau zu Ende gerechnet
+   * tail: ab so vielen offenen Karten wird jede gedachte Runde genau zu Ende gerechnet ·
+   * first: Abschlag für noch nie Geprüftes · sure: so viele Standardfehler werden vom Mittel abgezogen, bevor der beste Zug gewinnt
    */
-  const PROFI = { heat: 9, doubt: 0.12, share: 0.3, c: 0.5, tau: 9, floor: 0.04, first: 0.05, noise: 6, tail: 0 }; const START = { ...PROFI };
+  const PROFI = { heat: 9, doubt: 0.12, share: 0.3, c: 0.5, tau: 9, floor: 0.04, first: 0.05, noise: 6, tail: 0, sure: 1 }; const START = { ...PROFI };
   const NODES = 60000; let kids = null; let seen = null; let won = null; let used = 1; const prior = new Float64Array(32);
   /**
    * Alle Verteilungen teilen sich einen Baum: Wer am Zug ist, entscheidet nach dem, was offen liegt, und nicht nach den Karten der anderen.
@@ -431,7 +432,7 @@ flat: { own: [0, 0.47, 16.8, 1.17, 26.7, 4, 1, 4, 6, -18, 16.8, 6, -6], foes: [1
       }
       if (!done) v = payoff(); v *= scale; for (let i = 0; i < path.length; i++) { seen[path[i]]++; won[path[i]] += side[actor[i]] ? -v : v; }
     }
-    ponder.rounds = runs; ponder.worlds = bag.length; let card = -1; let most = 0; for (let i = 0; i < 32; i++) { const x = kids[i]; if (x && seen[x] > most) { most = seen[x]; card = i; } } return card;
+    ponder.rounds = runs; ponder.worlds = bag.length; let card = -1; let high = -1e9; for (let i = 0; i < 32; i++) { const x = kids[i]; if (!x) continue; const v = PROFI.sure < 0 ? seen[x] : won[x] / seen[x] - PROFI.sure * 0.4 / Math.sqrt(seen[x]); if (v > high) { high = v; card = i; } } return card;
   }
 
   /* ---------------------------------------------------------------- */
