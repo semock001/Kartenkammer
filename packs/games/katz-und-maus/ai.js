@@ -116,12 +116,12 @@ export default (kit, tune) => {
   /* Profi: gedachte Partien aus Zahlen. Je Sitz und Ablage DEEP Plätze, der Stapel zum Ziehen ist ein Haufen, aus dem man blind greift. */
   /* ---------------------------------------------------------------- */
   const DEEP = 80;
-  /** Faustregel in den gedachten Partien: weg: so nah darf ein Stapel an die Karte eines Gegners, joker: so viele Joker ist eine Vorratskarte höchstens wert, der Rest sagt, wie abgelegt wird. In Tausenden Partien gegen sich selbst eingestellt: Freie Ablagen füllt man besser zuerst. */
-  const F = { weg: 3, joker: 9, frei: 0.7, folge: -1, gleich: 0.5, zu: 2.1, ziel: 0.8, hoch: 0.6, paar: 0.2, klein: 1.4, wert: 0.02, platz: 0, ...tune?.faust };
+  /** Faustregel in den gedachten Partien: weg: so nah darf ein Stapel an die Karte eines Gegners, der Rest sagt, wie abgelegt wird. In Tausenden Partien gegen sich selbst eingestellt: Freie Ablagen füllt man besser zuerst. */
+  const F = { weg: 3, frei: 0.7, folge: -1, gleich: 0.5, zu: 2.1, ziel: 0.8, hoch: 0.6, paar: 0.2, klein: 1.4, wert: 0.02 };
   function blank(n, m, k) { return { n, m, k, hand: new Int8Array(n * 14), hn: new Int16Array(n), pile: new Int8Array(n * m * DEEP), pn: new Int16Array(n * m), v: new Int8Array(n * 40), vn: new Int16Array(n), h: new Int8Array(k), jk: new Int8Array(k), st: new Int8Array(400), sn: 0 }; }
   function copy(a, b) { a.hand.set(b.hand); a.hn.set(b.hn); a.pile.set(b.pile); a.pn.set(b.pn); a.v.set(b.v); a.vn.set(b.vn); a.h.set(b.h); a.jk.set(b.jk); a.st.set(b.st); a.sn = b.sn; }
 
-  function theatre(state, seat, game, rng, faust = null) {
+  function theatre(state, seat, game, rng) {
     const n = state.hands.length; const m = state.ablage[0].length; const K = state.mitte.length; const v = (c) => (game.isWild(state, c) ? 0 : game.val(c)); const top = state.hoch; const full = state.handkarten;
     const friends = state.hands.map((_, s) => game.mates(state, s)); const same = (a, b) => a === b || (!!state.teams && state.teams[a] === state.teams[b]); const help = state.hilfe === 'alles';
     const pool = Int8Array.from([...state.hands.flatMap((h, s) => (s === seat ? [] : h)), ...state.vorrat.flatMap((p) => p.slice(0, -1)), ...state.stapel].map(v)); const base = blank(n, m, K); const w = blank(n, m, K);
@@ -155,10 +155,10 @@ export default (kit, tune) => {
     function helps(s, x, k = F) { for (let f = 0; f < n; f++) { if (same(s, f) || !w.vn[f]) continue; const g = goal(f); if (g > x && g - 1 - x < k.weg) return true; } return false; }
     /** Ein ganzer Zug von s. Liefert true, wenn er damit gewinnt. fresh: Der Zug beginnt erst (Karten nachziehen). */
     function turn(s, fresh) {
-      if (fresh) draw(s); const me = s * 14; const f = faust ? faust[s] : F;
+      if (fresh) draw(s); const me = s * 14; const f = F;
       for (let guard = 0; guard < 60; guard++) {
         let bestK = -1; let cost = 99; let whose = s;                                                    // 1. den Vorrat, den eigenen zuerst
-        for (let i = -1; i < friends[s].length && cost === 99; i++) { const o = i < 0 ? s : friends[s][i]; const g = goal(o); if (g < 0) continue; for (let k = 0; k < K; k++) { const c = g === 0 ? (state.ohneAss && !w.h[k] ? 99 : helps(s, w.h[k] + 1, f) ? 1 : 0) : chain(s, k, g, false); if (c < cost && c <= f.joker) { cost = c; bestK = k; whose = o; } } }
+        for (let i = -1; i < friends[s].length && cost === 99; i++) { const o = i < 0 ? s : friends[s][i]; const g = goal(o); if (g < 0) continue; for (let k = 0; k < K; k++) { const c = g === 0 ? (state.ohneAss && !w.h[k] ? 99 : helps(s, w.h[k] + 1, f) ? 1 : 0) : chain(s, k, g, false); if (c < cost) { cost = c; bestK = k; whose = o; } } }
         if (cost < 99) { const g = goal(whose); if (g) chain(s, bestK, g, true); raise(bestK, g === 0); w.vn[whose] -= 1; if (!w.vn[whose] && won(whose)) return true; if (!w.hn[s] && state.weiter) draw(s); continue; }
         let moved = false;                                                                               // 2. was sonst passt, wenn es den Gegnern nicht hilft
         for (let k = 0; k < K; k++) {
@@ -169,7 +169,7 @@ export default (kit, tune) => {
         break;
       }
       if (!w.hn[s]) return false; const g = goal(s); let best = -1e9; let bc = 0; let bq = s * m;                 // 3. ablegen: gleich, absteigend, auf einen freien Platz, sonst möglichst wenig verdecken
-      for (let c = 0; c < 14; c++) { if (!w.hand[me + c]) continue; for (let q = s * m; q < s * m + m; q++) { const t = peek(q); let x = c === 0 ? -11 : g > 0 && c < g ? -f.klein : f.wert * c; if (w.hand[me + c] > 1) x += f.paar; if (t < 0) x -= f.frei; else if (c === 0) x -= 2; else if (t === 0) x -= 6; else if (t === c) x += f.gleich; else if (t === c + 1) x += f.folge; else x -= f.zu + (g > 0 && t < g ? f.ziel : 0) + (t < c ? f.hoch : 0) - (w.pn[q] > 3 ? f.platz : 0); if (x > best) { best = x; bc = c; bq = q; } } }
+      for (let c = 0; c < 14; c++) { if (!w.hand[me + c]) continue; for (let q = s * m; q < s * m + m; q++) { const t = peek(q); let x = c === 0 ? -11 : g > 0 && c < g ? -f.klein : f.wert * c; if (w.hand[me + c] > 1) x += f.paar; if (t < 0) x -= f.frei; else if (c === 0) x -= 2; else if (t === 0) x -= 6; else if (t === c) x += f.gleich; else if (t === c + 1) x += f.folge; else x -= f.zu + (g > 0 && t < g ? f.ziel : 0) + (t < c ? f.hoch : 0); if (x > best) { best = x; bc = c; bq = q; } } }
       w.hand[me + bc] -= 1; w.hn[s] -= 1; if (w.pn[bq] < DEEP) w.pile[bq * DEEP + w.pn[bq]++] = bc; return false;
     }
     /** Was ein Stand wert ist: Vorsprung im Vorrat, kurz vor dem Ziel zählt er mehr. */
@@ -185,9 +185,7 @@ export default (kit, tune) => {
       for (let t = 1, s = seat; t <= W.zuege * Math.max(1, n / 2) || t % n; t++) { s = (s + 1) % n; if (turn(s, true)) return worth(s); }
       return worth(-1);
     }
-    /** Eine ganze Partie nach Faustregel ab hier, für das Einstellen. Liefert den Sieger oder null. */
-    const whole = (first, most = 240) => { copy(w, base); for (let t = 0, s = first; t < most; t++, s = (s + 1) % n) if (turn(s, true)) return s; return null; };
-    return { deal, play, whole, left: (s) => w.vn[s] };
+    return { deal, play };
   }
 
   /** Lässt die besten Zugfolgen der Suche in denselben gedachten Verteilungen gegeneinander antreten. */
@@ -209,7 +207,7 @@ export default (kit, tune) => {
   }
 
   return {
-    top: 4, theatre, F,                                             // für Tests und zum Einstellen der Faustregel
+    top: 4,
     choose({ legal, seat, level, rng, game, sample, ms = 1200 }) {
       const state = sample(); const top = last(state.vorrat[seat]); const mid = legal.filter((a) => a.zone?.[0] === 'm' && !a.drag); const drop = legal.filter((a) => a.zone?.[0] === 'a');
       if (level === 1 && rng() < 0.6) {

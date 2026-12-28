@@ -208,7 +208,7 @@ export default (kit, tune) => {
 
   return {
     top: 4,
-    plan4, race,                                                    // für die Tests
+    plan4,                                                          // für die Tests
 
     choose({ legal, seat, level, rng, game, sample, frame }) {
       if (legal.length === 1) return legal[0].id;

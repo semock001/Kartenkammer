@@ -3,7 +3,9 @@
  * hält Sonderkarten zurück und legt beim Tauschen ihre besten Karten offen hin. Stufe 3 merkt sich über sample(), wer welche
  * Karten aufgenommen hat, und spielt jede Möglichkeit in vielen denkbaren Verteilungen bis zum Ende durch.
  * Stufe 4 (Profi) macht das in einem schnelleren Nachbau (Arena) mit zehnmal so vielen Partien, in denen alle besser spielen:
- * Die Faustregel dort weiß, wann der Stapel leer ist und wer gleich fertig wird. Auch das Tauschen am Anfang probiert sie aus.
+ * Mit den üblichen Regeln folgen sie einer Spielweise, die aus Partien gegen sich selbst gelernt ist, und nach 30 Zügen schätzt
+ * sie, wer Letzter wird, statt zu Ende zu spielen. Mit anderen Regeln gilt eine eingestellte Faustregel bis zum Schluss.
+ * Auch das Tauschen am Anfang probiert sie aus.
  *
  * Farben sind egal, deshalb genügen Werte: 0 bis 12 für 2 bis Ass, 13 für den Joker. In der Lage w sind H die Hände und O die
  * offenen Karten als Anzahl je Wert, Z die verdeckten und S der Stapel als Listen, P der Ablagestapel, k die Kartenzahl je Sitz.
@@ -83,9 +85,9 @@ export default (kit, tune) => {
   /* Profi: die Arena. Dieselben Regeln wie oben, nur ohne neue Listen: alles liegt in festen Feldern. */
   /* ---------------------------------------------------------------- */
   /** Faustregel von Stufe 4, in vielen tausend gedachten Partien gegen sich selbst eingestellt. */
-  const K = { raeumt: 21.8, joker: 18, zwei: 9.5, weg: 13, gleiche: 0.2, vierling: 11.8, eigene: 6.7, nah: 0.7, spaet: 0, druck: 0.04, hoch: 1, streu: 0, ass: 0, koenig: 0, dame: 0, dick: 0.01, letzte: 0, ab: 10, ...tune?.faust };
+  const K = { raeumt: 21.8, joker: 18, zwei: 9.5, weg: 13, gleiche: 0.2, vierling: 11.8, eigene: 6.7, nah: 0.7, druck: 0.04, dick: 0.01, ab: 10 };
   function arena(x, n) {
-    const A = { x, n, H: new Int8Array(n * 14), O: new Int8Array(n * 14), nh: new Int16Array(n), no: new Int16Array(n), Z: new Int8Array(n * 6), nz: new Int16Array(n), S: new Int8Array(112), sl: 0, sp: 0, P: new Int8Array(112), pn: 0, turn: 0, dir: 1, out: new Int8Array(n), outn: 0, last: -1, takes: 0, faust: null };
+    const A = { x, n, H: new Int8Array(n * 14), O: new Int8Array(n * 14), nh: new Int16Array(n), no: new Int16Array(n), Z: new Int8Array(n * 6), nz: new Int16Array(n), S: new Int8Array(112), sl: 0, sp: 0, P: new Int8Array(112), pn: 0, turn: 0, dir: 1, out: new Int8Array(n), outn: 0, last: -1, takes: 0 };
     A.fit = new Uint8Array(15 * 14); const w = { x, P: [] }; for (let m = -1; m < 14; m++) for (let r = 0; r < 14; r++) A.fit[(m + 1) * 14 + r] = fits(w, r, m) ? 1 : 0; return A;
   }
   const setKeys = ['H', 'O', 'nh', 'no', 'Z', 'nz', 'P', 'out']; const numKeys = ['sl', 'sp', 'pn', 'turn', 'dir', 'outn', 'last', 'takes'];
@@ -110,15 +112,15 @@ export default (kit, tune) => {
     w.turn = w.x.o.nachnehmen === 'selbst' ? s : next4(w, s);
   }
   /** Die Faustregel: Wert mal 16 plus Zahl der Karten, −1 heißt, nichts geht. */
-  function rule4(w, s, k, rng) {
-    const { x } = w; const hand = w.nh[s] > 0; const from = hand ? w.H : w.O; const at = s * 14; const row = (need4(w) + 1) * 14; const top = w.pn ? w.P[w.pn - 1] : -1; const same = top >= 0 && x.four && !x.solo ? run4(w) : 0; const late = w.sp >= w.sl; const foe = all4(w, next4(w, s)); const push = foe <= 4 ? k.druck * (5 - foe) : 0;
+  function rule4(w, s) {
+    const { x } = w; const k = K; const hand = w.nh[s] > 0; const from = hand ? w.H : w.O; const at = s * 14; const row = (need4(w) + 1) * 14; const top = w.pn ? w.P[w.pn - 1] : -1; const same = top >= 0 && x.four && !x.solo ? run4(w) : 0; const late = w.sp >= w.sl; const foe = all4(w, next4(w, s)); const push = foe <= 4 ? k.druck * (5 - foe) : 0;
     let best = -1; let cost = 1e9; let many = 1;
     for (let r = 0; r < 14; r++) {
       const c = from[at + r]; if (!c || !w.fit[row + r]) continue; const sp = x.sp[r]; if (barred4(w, s, r, sp ? 1 : c)) continue; let m = sp ? 1 : c; let v;
-      if (x.burn[r]) v = k.raeumt - Math.min(9, w.pn * k.nah); else if (r === 13) v = k.joker - (x.pick ? Math.min(5, w.pn * 0.4) : 0); else if (r === 0 && x.reset) v = k.zwei; else if (x.clr[r]) v = k.weg; else v = x.h[r] + (r === 12 ? k.ass : r === 11 ? k.koenig : r === 10 ? k.dame : 0) + (r === x.low ? 2 : 0) - (c - 1) * k.gleiche - (push + w.pn * k.dick) * x.h[r];
-      if (late) v -= sp ? k.spaet : (c - 1) * k.letzte; if (!sp && !late && c > 1 && x.h[r] >= k.ab && k.hoch) m = 1;
+      if (x.burn[r]) v = k.raeumt - Math.min(9, w.pn * k.nah); else if (r === 13) v = k.joker - (x.pick ? Math.min(5, w.pn * 0.4) : 0); else if (r === 0 && x.reset) v = k.zwei; else if (x.clr[r]) v = k.weg; else v = x.h[r] + (r === x.low ? 2 : 0) - (c - 1) * k.gleiche - (push + w.pn * k.dick) * x.h[r];
+      if (!sp && !late && c > 1 && x.h[r] >= k.ab) m = 1;
       if (r === top && same + c >= 4) { v -= k.vierling; m = 4 - same; } else if (!sp && c >= 4) { v -= k.eigene; m = c; }
-      if (rng) v += rng() * k.streu; if (v < cost) { cost = v; best = r; many = m; }
+      if (v < cost) { cost = v; best = r; many = m; }
     }
     if (best >= 0 && hand && w.nh[s] === from[at + best] && all4(w, s) === w.nh[s]) many = from[at + best]; return best < 0 ? -1 : best * 16 + many;
   }
@@ -149,10 +151,10 @@ export default (kit, tune) => {
     }
     return best;
   }
-  function play4(w, rng, faust = null, most = 700) {
+  function play4(w, rng, most = 700) {
     for (let g = 0; g < most && w.last < 0; g++) {
-      const s = w.turn; const k = faust ? faust[s] : K; if (w.nh[s] + w.no[s] === 0) { const r = w.Z[s * 6 + --w.nz[s]]; if (w.fit[(need4(w) + 1) * 14 + r] && !barred4(w, s, r, 0)) put4(w, s, r, 1, 2); else take4(w, s, r); continue; }
-      const m = faust || !w.x.plain ? rule4(w, s, k, rng) : rule5(w, s, rng); if (m >= 0) { put4(w, s, m >> 4, m & 15, w.nh[s] > 0 ? 0 : 1); continue; }
+      const s = w.turn; if (w.nh[s] + w.no[s] === 0) { const r = w.Z[s * 6 + --w.nz[s]]; if (w.fit[(need4(w) + 1) * 14 + r] && !barred4(w, s, r, 0)) put4(w, s, r, 1, 2); else take4(w, s, r); continue; }
+      const m = w.x.plain ? rule5(w, s, rng) : rule4(w, s); if (m >= 0) { put4(w, s, m >> 4, m & 15, w.nh[s] > 0 ? 0 : 1); continue; }
       if (w.x.o.probieren && w.sp < w.sl) { const r = w.S[w.sp++]; if (w.fit[(need4(w) + 1) * 14 + r]) put4(w, s, r, 1, 2); else take4(w, s, r); continue; }
       let extra = -1; if (w.x.o.offenmit && !w.nh[s]) { for (let r = 0; r < 14; r++) if (w.O[s * 14 + r] && (extra < 0 || w.x.cost[r] < w.x.cost[extra])) extra = r; w.O[s * 14 + extra] -= 1; w.no[s] -= 1; } take4(w, s, extra);
     }
@@ -204,7 +206,7 @@ export default (kit, tune) => {
     const w = arena(base.x, base.n); w.S = base.S; let pool = Array.from({ length: count }, (_, i) => ({ i, sum: 0, sq: 0 })); let k = 0; const mean = (m) => m.sum / Math.max(1, k) + (m.i ? 0 : lead);   // lead: Vorsprung für die erste Möglichkeit, sie gilt, wenn nichts klar besser ist
     for (let t = 1; t <= most && pool.length > 1; t++) {
       if ((t & 3) === 0 && performance.now() > end) break; k = t; base.deal(); const seed = 1 + Math.floor(rng() * 2147483645);
-      for (const m of pool) { clone4(w, base); go(w, m.i); if (w.last < 0) play4(w, dice4(seed), null, base.x.plain ? far : 700); const v = w.last < 0 ? guess4(w, seat) : value4(w, seat); m.sum += v; m.sq += v * v; }
+      for (const m of pool) { clone4(w, base); go(w, m.i); if (w.last < 0) play4(w, dice4(seed), base.x.plain ? far : 700); const v = w.last < 0 ? guess4(w, seat) : value4(w, seat); m.sum += v; m.sq += v * v; }
       if (k >= 64 && k % 32 === 0) { const top = pool.reduce((a, b) => (mean(b) > mean(a) ? b : a)); const err = (m) => (m.sq / k - (m.sum / k) ** 2) / k; pool = pool.filter((m) => m === top || mean(top) - mean(m) < 2.6 * Math.sqrt(err(m) + err(top) + 1e-9)); }
     }
     return pool.reduce((a, b) => (mean(b) > mean(a) ? b : a)).i;
@@ -225,7 +227,7 @@ export default (kit, tune) => {
   function master(job, state, moves, x) {
     const { seat, rng, ms } = job; const base = stage4(state, seat, x, rng); const { phase } = state;
     // Der Zug nach Faustregel steht vorn und gilt, solange kein anderer klar besser ist: In verlorenen Lagen wäre sonst jeder gleich gut
-    let usual = moves[0]; if (phase === 'spiel' && moves.some((a) => a.id.startsWith('leg'))) { base.deal(); const m = x.plain ? rule5(base, seat, () => 0) : rule4(base, seat, K, null); usual = moves.find((a) => a.id.startsWith('leg') && wert(a.card) === m >> 4 && +a.id.split(':')[2] === (m & 15)) || usual; }
+    let usual = moves[0]; if (phase === 'spiel' && moves.some((a) => a.id.startsWith('leg'))) { base.deal(); const m = x.plain ? rule5(base, seat, () => 0) : rule4(base, seat); usual = moves.find((a) => a.id.startsWith('leg') && wert(a.card) === m >> 4 && +a.id.split(':')[2] === (m & 15)) || usual; }
     const list = [usual, ...moves.filter((a) => a !== usual)]; const i = contest(base, list.length, (w, k) => step4(w, seat, list[k].id, phase, state.next), seat, rng, performance.now() + Math.min(V.zeit, ms * 0.85), V.welten, V.vorrang, V.weit); return list[i].id;
   }
   function trade(job, state, x) {
@@ -235,7 +237,7 @@ export default (kit, tune) => {
   }
 
   return {
-    top: 4, arena: { rulesOf, stage4, play4, clone4, arena, step4, value4, guess4, put4, take4, need4, run4, next4, rule4, rule5, K },            // für Tests und zum Einstellen der Faustregel
+    top: 4,
     choose(job) {
       const { seat, level = 2, rng, legal, game, sample } = job; if (level === 4) job = { ms: 1200, ...job };
       const state = sample(); const { phase } = state; const has = (id) => legal.some((a) => a.id === id);

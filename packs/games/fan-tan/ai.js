@@ -9,7 +9,7 @@
  *    bekommt darin nichts, was gepasst hätte, und getauschte Joker bleiben, wo sie sind.
  */
 export default (kit, tune) => {
-  const P = { zeit: 330, welten: 2500, lern: true, ...tune };
+  const P = { zeit: 330, welten: 2500, ...tune };
   const { suit, rank } = kit;
   const LIMIT = 90;                                    // Rechenzeit je Zug in ms
   const quiet = (rng) => ({ rng, emit() {} });
@@ -54,7 +54,7 @@ export default (kit, tune) => {
   /* Profi: Blätter und Reihen als Bitmasken, je Farbe eine. Bit i ist der i-te Wert der Reihe, beim Ass an beiden Enden kommt es zuletzt. */
   /* ---------------------------------------------------------------- */
   /** Faustregel von Stufe 4, dieselben Größen wie W. */
-  const F = { ...W, next: -0.2, streu: 0.3, ...tune?.faust };
+  const F = { ...W, next: -0.2, streu: 0.3 };
   /**
    * Für die üblichen Regeln genauer, gelernt aus Partien gegen sich selbst. Je Karte zählen in ihrer Richtung: eigene dahinter, wie weit
    * außen, ob gleich die nächste, fremde als Nächstes und danach, Ende der Reihe, Lücke bis zur eigenen. Dazu, wie viele andere Karten ich
@@ -77,8 +77,8 @@ export default (kit, tune) => {
     T = { names, zero, len, paths, fits, start: 1 << zero, full: (1 << names.length) - 1, line: opt.line }; tables.set(key, T); if (tables.size > 40) tables.delete(tables.keys().next().value); return T;
   }
 
-  /** Die Runde als Bitmasken. Danach liefert deal() neue gedachte Blätter, und play() spielt einen Zug und dann alles zu Ende. faust: Gewichte je Sitz, sonst F. */
-  function stage(state, seat, rng, faust = null) {
+  /** Die Runde als Bitmasken. Danach liefert deal() neue gedachte Blätter, und play() spielt einen Zug und dann alles zu Ende. */
+  function stage(state, seat, rng) {
     const { opt, n } = state; const T = tableOf(state); const { names } = T; const all = opt.closed; const isFull = (m) => bits[m] === opt.size;
     const hand = new Uint16Array(n * 4); const wild = new Uint8Array(n); const laid = new Uint16Array(4); const count = new Uint8Array(n); const passes = new Int16Array(n); const strikes = new Int8Array(n); const shut = new Int8Array(n); const lost = new Int16Array(n); const lostEyes = new Int16Array(n);
     const bit = (c) => 1 << names.indexOf(rank(c)); const joker = (c) => c[0] === 'X'; const EYES = names.map((r) => ({ A: 1, T: 10, J: 10, Q: 10, K: 10 })[r] ?? Number(r)); const eyes = (p) => { let e = wild[p] * 20; for (let s = 0; s < 4; s++) for (let m = hand[p * 4 + s]; m; m &= m - 1) e += EYES[31 - Math.clz32(m & -m)]; return e; };
@@ -98,7 +98,7 @@ export default (kit, tune) => {
     }
     /** Faustregel wie rate(), nur mit eigenen Gewichten. */
     function value(p, s, at) {
-      const f = faust ? faust[p] : F; const paths = T.paths[at]; if (!paths.length) return 0.4; const own = hand[p * 4 + s] & ~(1 << at); const on = laid[s]; let v = 0; let beyond = 0;
+      const f = F; const paths = T.paths[at]; if (!paths.length) return 0.4; const own = hand[p * 4 + s] & ~(1 << at); const on = laid[s]; let v = 0; let beyond = 0;
       for (const path of paths) { let open = 0; let far = 0; for (const x of path) { const b = 1 << x; if (on & b) continue; far += 1; if (own & b) { v += f.own + f.far * far; if (!open) v += f.next; } else { open += 1; v -= open === 1 ? f.gift : f.foe; } } beyond += far; }
       return !beyond && (at !== T.zero || opt.round) ? v + (opt.ace === 'tunnel' ? -0.3 : f.end) : v;
     }
@@ -109,7 +109,7 @@ export default (kit, tune) => {
       let v = G.own * own + G.far * far + G.next * near + G.gift * gift + G.foe * foe + G.luecke * gap + G.ort[Math.abs(at - T.zero)] + G.ownKnapp * own * few + G.farWahl * far * more5 / 3 + G.ownBlatt * own * count[p] / 10; if (!beyond) v += G.end; if (at === T.zero) v += G.start + G.startWahl * more5 + G.startOwn * own + G.startBlatt * count[p] / 10;
       if (own) { v += G.eigenWahl[more5] + G.lueckeWahl * gap * more5 / 3; if (!near) v += G.spaeter; } else { v += gift * (G.giftWahl[more5] + G.giftKnapp * few + G.giftNaechster * next / 10) + foe * (G.foeWahl * more5 + G.foeKnapp * few); if (beyond) v += G.fremdBlatt * count[p] / 10; } return v;
     }
-    const plain = P.lern && !faust && opt.start === '7' && !opt.small && !opt.round && opt.ace === 'tief' && opt.more === 'eine' && opt.closed === 'nichts' && !opt.joker && opt.must && opt.pass === 'nichts' && !opt.limit && !opt.single && !opt.lowFirst && opt.score !== 'platz';
+    const plain = opt.start === '7' && !opt.small && !opt.round && opt.ace === 'tief' && opt.more === 'eine' && opt.closed === 'nichts' && !opt.joker && opt.must && opt.pass === 'nichts' && !opt.limit && !opt.single && !opt.lowFirst && opt.score !== 'platz';
     function pick5(p) {
       let k = 0; for (let s = 0; s < 4; s++) { const m = doors(s) & hand[p * 4 + s]; if (m) { k += bits[m]; bs = s; ba = 31 - Math.clz32(m & -m); } } bj = false; if (k < 2) return k; let least = 99; for (let q = 0; q < n; q++) if (q !== p && count[q] < least) least = count[q]; const next = count[(p + 1) % n]; const more5 = Math.min(3, k - 1); let top = -1e9;
       for (let s = 0; s < 4; s++) for (let m = doors(s) & hand[p * 4 + s]; m; m &= m - 1) { const at = 31 - Math.clz32(m & -m); const v = value5(p, s, at, more5, least, next) + rng() * G.streu; if (v > top) { top = v; bs = s; ba = at; } } return 1;
@@ -135,21 +135,21 @@ export default (kit, tune) => {
     let bs = 0; let ba = 0; let bj = false;
     /** Sucht den Zug nach der Faustregel. Liefert 0 passen, 1 legen, 2 aufhören. */
     function pick(p) {
-      let top = -1e9; let own = false; for (let s = 0; s < 4; s++) for (let m = doors(s) & hand[p * 4 + s]; m; m &= m - 1) { const at = 31 - Math.clz32(m & -m); own = true; const v = value(p, s, at) + rng() * (faust ? faust[p] : F).streu; if (v > top) { top = v; bs = s; ba = at; bj = false; } }
+      let top = -1e9; let own = false; for (let s = 0; s < 4; s++) for (let m = doors(s) & hand[p * 4 + s]; m; m &= m - 1) { const at = 31 - Math.clz32(m & -m); own = true; const v = value(p, s, at) + rng() * F.streu; if (v > top) { top = v; bs = s; ba = at; bj = false; } }
       if (wild[p] && (!own || top < -1.5)) for (let s = 0; s < 4; s++) for (let m = doors(s) & ~hand[p * 4 + s]; m; m &= m - 1) { const at = 31 - Math.clz32(m & -m); const v = value(p, s, at) + 0.6 + rng() * 0.5; if (v > top) { top = v; bs = s; ba = at; bj = true; } }
       if (top < -1e8) return 0; if (more === 'darf') return top > -0.4 ? 1 : 2; return !opt.must && !more && top < -1.6 && opt.pass !== 'zahlt' && !opt.limit && idle < activeCount() - 1 ? 0 : 1;
     }
     /** Punkte wie in der Abrechnung des Spiels, dazu ein wenig für den ersten Platz. */
-    function score(whole) {
+    function score() {
       const order = [...out]; for (let p = 0; p < n; p++) if (playing(p)) order.push(p); for (let i = thrown.length - 1; i >= 0; i--) order.push(thrown[i]); const w = order[0]; const left = (p) => (lost[p] || count[p]); let mine = 0; let sum = 0; let pot = 0; if (opt.score === 'topf') for (let p = 0; p < n; p++) pot += 1 + state.extra[p] + (opt.pass === 'zahlt' ? passes[p] : 0) + (p === w ? 0 : left(p)); let rest = 0; if (opt.score === 'plus') for (let p = 0; p < n; p++) if (p !== w) rest += left(p);
-      for (let p = 0; p < n; p++) { const cost = opt.pass === 'zahlt' ? passes[p] : 0; let x; if (opt.score === 'topf') x = (p === w ? pot : 0) - 1 - state.extra[p] - cost - (p === w ? 0 : left(p)); else x = (opt.score === 'platz' ? n - 1 - order.indexOf(p) : opt.score === 'sieg' ? (p === w ? 1 : 0) : opt.score === 'plus' ? (p === w ? rest : 0) : p === w ? 0 : opt.score === 'augen' ? -(lostEyes[p] || eyes(p)) : -left(p)) - cost; if (opt.closed === 'bonus') x += shut[p]; sum += x; if (whole) whole[p] = x; if (p === seat) mine = x; }
-      return whole || mine - (sum - mine) / (n - 1) + (w === seat ? (opt.score === 'augen' ? 5 : opt.score === 'sieg' ? 0 : 1) : 0);
+      for (let p = 0; p < n; p++) { const cost = opt.pass === 'zahlt' ? passes[p] : 0; let x; if (opt.score === 'topf') x = (p === w ? pot : 0) - 1 - state.extra[p] - cost - (p === w ? 0 : left(p)); else x = (opt.score === 'platz' ? n - 1 - order.indexOf(p) : opt.score === 'sieg' ? (p === w ? 1 : 0) : opt.score === 'plus' ? (p === w ? rest : 0) : p === w ? 0 : opt.score === 'augen' ? -(lostEyes[p] || eyes(p)) : -left(p)) - cost; if (opt.closed === 'bonus') x += shut[p]; sum += x; if (p === seat) mine = x; }
+      return mine - (sum - mine) / (n - 1) + (w === seat ? (opt.score === 'augen' ? 5 : opt.score === 'sieg' ? 0 : 1) : 0);
     }
-    function play(a, saved, savedWild, whole = false) {
+    function play(a, saved, savedWild) {
       hand.set(saved); wild.set(savedWild); laid.set(base.laid); for (let p = 0; p < n; p++) { count[p] = state.hands[p].length; passes[p] = state.passes[p]; strikes[p] = state.strikes[p]; shut[p] = state.shut[p]; lost[p] = state.lost[p] ? state.lost[p].length : 0; lostEyes[p] = state.lost[p] ? lostWorth[p] : 0; } out.length = 0; out.push(...state.out); thrown.length = 0; thrown.push(...state.thrown); turn = seat; more = state.more; idle = state.idle;
-      let done = false; if (a) { if (a.kind === 1) done = lay(seat, a.s, a.at, a.joker); else if (a.kind === 0) done = pass(seat); else advance(); }
+      let done = false; if (a.kind === 1) done = lay(seat, a.s, a.at, a.joker); else if (a.kind === 0) done = pass(seat); else advance();
       for (let i = 0; i < 500 && !done; i++) { const p = turn; const k = plain ? pick5(p) : pick(p); if (k === 1) done = lay(p, bs, ba, bj); else if (k === 0) done = pass(p); else advance(); }
-      return score(whole ? [] : null);
+      return score();
     }
     const lostWorth = state.lost.map((l) => (l ? kit.sum(l, (c) => (joker(c) ? 20 : EYES[names.indexOf(rank(c))])) : 0));
     return { deal, play, hand, wild, names };
@@ -166,7 +166,7 @@ export default (kit, tune) => {
   }
 
   return {
-    W, top: 4, stage: (g, ...x) => { game = g; return stage(...x); }, F,   // stage und F für Tests und zum Einstellen der Faustregel
+    W, top: 4,
     choose({ legal, seat, level, rng, game: g, sample, ms = 1200 }) {
       if (legal.length === 1) return legal[0].id;
       if (level === 4) { game = g; const now = sample(); if (now.start) { const id = master({ legal, seat, rng, ms }, now); if (id) return id; } }

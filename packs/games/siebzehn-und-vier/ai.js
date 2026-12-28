@@ -14,7 +14,7 @@
  * Blätter und was sie bringen. Eine Hand ist dabei { sum, aces, n, sevens }.
  */
 export default (kit, tune) => {
-  const P = { welten: 40000, zeit: 260, weit: 12, rang: 1, muenze: 2.5, ...tune };
+  const P = { welten: 40000, zeit: 260, weit: 12, muenze: 2.5, ...tune };
   const GOAL = 21; const BUST = 22; const FIRE = 23; const TOP = 24;  // TOP: Die Bank hat drei Siebenen oder fünf Karten
   const BANK_STOP = 17;                                             // so spielt eine vernünftige Bank
   // Wie wahrscheinlich hört ein Gegner bei dieser Summe auf? (geschätzt, für die Bank)
@@ -68,7 +68,7 @@ export default (kit, tune) => {
     const later = Math.min(P.weit, state.blaetter - state.blatt + Math.max(0, (frame.rounds || 1) - (frame.round || 1)) * state.blaetter); const turnOf = (j) => (state.wandern === 'fest' ? (boss + Math.floor((state.blatt + j) / state.blaetter)) % n : state.wandern === 'bleibt' ? -1 : (boss + 1 + j) % n);
     const far = Math.min(700, Math.max(120, (later + 2) * steps.at(-1) * 3)); const cache = new Map(); const base = all.map((i) => (frame.totals?.[i] || 0) + state.coins[i] - state.debt[i] - state.base[i]);
     const race = all.map((i) => { if (i === seat) return null; const roles = Array.from({ length: later }, (_, j) => (turnOf(j) === seat ? 1 : turnOf(j) === i ? 2 : 0)); const key = roles.join(''); if (!cache.has(key)) cache.set(key, duel(roles, steps, K.odds, Math.max(0, n - 2), far)); return cache.get(key); });
-    const small = P.muenze / (steps.at(-1) * 5); const worthOf = (delta) => { const me = base[seat] + delta[seat]; let p = P.rang ? 1 : 0; if (P.rang) for (let i = 0; i < n; i++) if (i !== seat) p *= race[i](me - base[i] - delta[i]); return p + me * (P.rang ? small : 1); };
+    const small = P.muenze / (steps.at(-1) * 5); const worthOf = (delta) => { const me = base[seat] + delta[seat]; let p = 1; for (let i = 0; i < n; i++) if (i !== seat) p *= race[i](me - base[i] - delta[i]); return p + me * small; };
 
     /* Wie die anderen spielen: Ab der guten Schwelle hören die meisten auf, manche früher, manche später. */
     const stop = (s) => (s < K.T - 1 ? 0.03 : s === K.T - 1 ? 0.25 : s === K.T ? 0.8 : s === K.T + 1 ? 0.93 : 1);

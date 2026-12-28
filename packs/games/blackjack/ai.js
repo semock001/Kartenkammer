@@ -16,7 +16,7 @@
  * beim Weiterrechnen gleich. Das genügt: Die Abweichung ist viel kleiner als der Unterschied zwischen zwei Zügen.
  */
 export default (kit, tune) => {
-  const GOAL = 21; const P = { rang: 1, laenge: 14, kosten: 0.05, muenze: 2.5, ...tune };
+  const GOAL = 21; const P = { laenge: 14, kosten: 0.05, muenze: 2.5, ...tune };
 
   /** Rechnet für eine Lage. left: Zahl der Karten je Wert 1 bis 10 (Ass ist 1), bank: Werte der bekannten Bankkarten. */
   function solver(R, weich17, left, bank, peeked) {
@@ -200,7 +200,7 @@ export default (kit, tune) => {
       let list = [[0, 1]]; for (const h of state.hands[s]) { if (h.won !== null) continue; const { sum } = count(h.cards); const one = h.status === 'steht' ? [[HOUSE(e, h, sum) * h.bet, 1]] : h.status === 'blackjack' ? [[e === 6 ? 0 : 1.5 * h.bet, 1]] : outcomes(e, 0).map(([k, p]) => [k * h.bet, p]); list = list.flatMap(([a, p]) => one.map(([b, q]) => [a + b, p * q])); }
       const sum = new Map(); for (const [k, p] of list) sum.set(k, (sum.get(k) || 0) + p); return [...sum];
     });
-    const R0 = n > 1 && P.rang ? race({ mine: total(seat), rivals: seats.map((s) => ({ score: total(s), bet: usual(s), now: now(s) })), after, steps, more }) : null;
+    const R0 = n > 1 ? race({ mine: total(seat), rivals: seats.map((s) => ({ score: total(s), bet: usual(s), now: now(s) })), after, steps, more }) : null;
 
     if (setting) {
       if (!bets.length) return null; if (R0) return `setze:${R0.stake(bets)}`; const quarter = bets.filter((b) => b * 4 <= state.coins[seat]); return `setze:${more + NORM > 0 && quarter.length ? quarter.at(-1) : bets[0]}`;
@@ -227,7 +227,7 @@ export default (kit, tune) => {
 
   return {
     top: 4,
-    edge, solver, fresh, exact, race,                               // für die Tests
+    edge, solver, fresh, exact,                                     // für die Tests
 
     choose({ legal, seat, level, rng, sample, game, frame, ms }) {
       if (legal.length === 1) return legal[0].id;
