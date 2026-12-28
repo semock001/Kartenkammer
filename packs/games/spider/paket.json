@@ -63,46 +63,30 @@
   },
   "foul": { "text": { "de": "Jeder falsche Zug kostet 10 Punkte.", "en": "Every wrong move costs 10 points." }, "points": 10 },
   "feats": [
-    { "id": "zwei", "name": { "de": "Zwei Farben", "en": "Two suits" }, "text": { "de": "Gewinne mit mindestens zwei Farben.", "en": "Win with at least two suits." } },
+    { "id": "zwei", "name": { "de": "Zwei Farben", "en": "Two suits" }, "text": { "de": "Gewinne das große Spider mit mindestens zwei Farben, ohne gemischte Folgen zu bewegen.", "en": "Win full Spider with at least two suits, without moving mixed runs." } },
     { "id": "glatt", "name": { "de": "Ohne Zurück", "en": "No take-backs" }, "text": { "de": "Gewinne, ohne einen Zug zurückzunehmen oder von vorn anzufangen.", "en": "Win without undoing a move or starting over." } },
-    { "id": "vier", "name": { "de": "Vier Farben", "en": "Four suits" }, "text": { "de": "Gewinne mit allen vier Farben.", "en": "Win with all four suits." } }
+    { "id": "vier", "name": { "de": "Vier Farben", "en": "Four suits" }, "text": { "de": "Gewinne das große Spider mit allen vier Farben, ohne gemischte Folgen zu bewegen.", "en": "Win full Spider with all four suits, without moving mixed runs." } }
   ],
   "options": [
-    {
-      "id": "farben",
-      "type": "choice",
-      "default": 1,
-      "label": {
-        "de": "Farben im Spiel",
-        "en": "Suits in play"
-      },
-      "help": {
-        "de": "Mit einer Farbe gelingt fast jedes Spiel. Mit zwei zählen die Punkte doppelt, mit vier dreifach.",
-        "en": "With one suit almost every game can be won. Two suits double the points, four suits triple them."
-      },
-      "choices": [
-        {
-          "value": 1,
-          "label": {
-            "de": "eine, leicht",
-            "en": "one, easy"
-          }
-        },
-        {
-          "value": 2,
-          "label": {
-            "de": "zwei, knifflig",
-            "en": "two, tricky"
-          }
-        },
-        {
-          "value": 4,
-          "label": {
-            "de": "vier, sehr schwer",
-            "en": "four, very hard"
-          }
-        }
-      ]
-    }
+    {"id": "art", "type": "choice", "main": true, "default": "spider", "label": {"de": "Spielweise", "en": "Game"}, "help": {"de": "Das kleine Spider braucht nur ein Kartenspiel und sieben Reihen und dauert fünf Minuten. Beim Skorpion darf jede offene Karte wandern, mit allem, was auf ihr liegt, aber nur auf die nächsthöhere derselben Farbe.", "en": "Small Spider uses one deck and seven columns and takes five minutes. In Scorpion any face-up card may move, with everything on top of it, but only onto the next higher card of the same suit."}, "choices": [
+      {"value": "spider", "label": {"de": "Großes Spider", "en": "Full Spider"}},
+      {"value": "klein", "label": {"de": "Kleines Spider", "en": "Small Spider"}},
+      {"value": "skorpion", "label": {"de": "Skorpion", "en": "Scorpion"}}
+    ]},
+    {"id": "farben", "type": "choice", "default": 1, "needs": {"art": ["spider", "klein"]}, "label": {"de": "Farben im Spiel", "en": "Suits in play"}, "help": {"de": "Mit einer Farbe gelingt fast jedes Spiel. Mit zwei zählen die Punkte doppelt, mit vier dreifach.", "en": "With one suit almost every game can be won. Two suits double the points, four suits triple them."}, "choices": [
+      {"value": 1, "label": {"de": "eine, leicht", "en": "one, easy"}},
+      {"value": 2, "label": {"de": "zwei, knifflig", "en": "two, tricky"}},
+      {"value": 4, "label": {"de": "vier, sehr schwer", "en": "four, very hard"}}
+    ]},
+    {"id": "loesbar", "type": "toggle", "default": true, "needs": {"art": ["klein", "skorpion"]}, "label": {"de": "Nur lösbare Spiele", "en": "Only solvable deals"}, "help": {"de": "Vor dem Geben wird geprüft, ob es einen Weg zum Gewinn gibt. Ohne das geht beim Skorpion nur etwa jedes siebte Spiel auf.", "en": "Before dealing, the game checks that there is a way to win. Without it only about one Scorpion deal in seven works out."}},
+    {"id": "bewegen", "type": "choice", "default": "zeichen", "group": {"de": "Folgen bewegen und geben", "en": "Moving and dealing"}, "needs": {"art": ["spider", "klein"]}, "label": {"de": "Zusammen bewegen", "en": "Moving together"}, "help": {"de": "Gelockert darfst du auch gemischte Folgen am Stück bewegen: ganz rote oder ganz schwarze, oder jede absteigende. Der Zuschlag für mehrere Farben ist dann nur halb so groß. Fertig ist eine Folge weiter nur in einer Farbe.", "en": "Relaxed rules let you move mixed runs in one go: all red or all black, or any descending run. The bonus for several suits is then only half as big. A finished sequence still needs a single suit."}, "choices": [
+      {"value": "zeichen", "label": {"de": "nur in einer Farbe", "en": "one suit only"}},
+      {"value": "farbe", "label": {"de": "rot mit rot, schwarz mit schwarz", "en": "red with red, black with black"}},
+      {"value": "egal", "label": {"de": "alles, was absteigt", "en": "anything that descends"}}
+    ]},
+    {"id": "luecken", "type": "toggle", "default": false, "group": {"de": "Folgen bewegen und geben", "en": "Moving and dealing"}, "needs": {"art": ["spider", "klein"]}, "label": {"de": "Geben trotz leerer Reihe", "en": "Deal with empty columns"}, "help": {"de": "Neue Karten gibt es auch, wenn eine Reihe leer ist.", "en": "You may deal new cards even if a column is empty."}},
+    {"id": "jede", "type": "toggle", "default": false, "group": {"de": "Folgen bewegen und geben", "en": "Moving and dealing"}, "needs": {"art": "skorpion"}, "label": {"de": "Leere Reihe für jede Karte", "en": "Any card in an empty column"}, "help": {"de": "Beim Skorpion dürfen sonst nur Könige in eine leere Reihe. So wird es viel leichter.", "en": "In Scorpion only kings may normally fill an empty column. This makes it much easier."}},
+    {"id": "selbst", "type": "toggle", "default": true, "group": {"de": "Folgen bewegen und geben", "en": "Moving and dealing"}, "label": {"de": "Fertige Folgen gehen von selbst", "en": "Finished sequences leave by themselves"}, "help": {"de": "Ohne diese Regel entscheidest du, wann eine Folge den Tisch verlässt. Bis dahin kannst du sie noch aufteilen und als Zwischenlager benutzen.", "en": "Without this rule you decide when a sequence leaves the table. Until then you can still split it and use it as a parking space."}},
+    {"id": "offen", "type": "toggle", "default": false, "group": {"de": "Folgen bewegen und geben", "en": "Moving and dealing"}, "label": {"de": "Alle Karten offen", "en": "All cards face up"}, "help": {"de": "Auch die unteren Karten der Reihen liegen offen. So kannst du genau planen. Nur der Stapel bleibt verdeckt.", "en": "The lower cards in the columns are face up too, so you can plan exactly. Only the stock stays hidden."}}
   ]
 }

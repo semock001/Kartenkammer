@@ -59,6 +59,30 @@
         {"say": {"de": "Glück gehabt: Die Pik-Sechs fällt genau auf die Sieben. Vom König bis zur Sechs ist die Folge schon rein Pik.", "en": "Lucky: the six of spades lands right on the seven. From king to six the run is all spades."}, "mark": ["t8"]},
         {"end": {"de": "Merke dir: gleiche Farbe zuerst, leere Reihen klug füllen und erst ordnen, dann geben.", "en": "Remember: same suit first, fill empty columns wisely, and tidy up before you deal."}}
       ]
+    },
+    {
+      "id": "skorpion",
+      "name": {"de": "Skorpion", "en": "Scorpion"},
+      "summary": {"de": "Ganze Haufen bewegen, Verdecktes befreien und Könige versetzen.", "en": "Move whole heaps, free hidden cards and relocate kings."},
+      "minutes": 5,
+      "players": 1,
+      "options": {"art": "skorpion"},
+      "deck": ["D3.0", "CQ.0", "D8.0", "HJ.0", "HT.0", "DA.0", "C5.0", "S8.0", "D7.0", "HQ.0", "DK.0", "H6.0", "S6.0", "CJ.0", "S5.0", "H4.0", "C3.0", "S9.0", "H8.0", "HK.0", "DJ.0", "S7.0", "C2.0", "D9.0", "DQ.0", "S4.0", "SQ.0", "SJ.0", "H3.0", "C9.0", "CA.0", "H2.0", "ST.0", "C6.0", "H7.0", "H9.0", "SK.0", "S2.0", "D6.0", "DT.0", "S3.0", "D2.0", "CK.0", "CT.0", "D4.0", "C8.0", "C7.0", "D5.0", "C4.0", "HA.0", "H5.0", "SA.0"],
+      "steps": [
+        {"say": {"de": "Beim Skorpion baust du vier Folgen, eine je Farbe, vom König bis zum Ass. In den ersten vier Reihen liegen je drei Karten verdeckt.", "en": "In Scorpion you build four sequences, one per suit, from king to ace. The first four columns have three hidden cards each."}, "mark": ["t0", "t1", "t2", "t3"]},
+        {"say": {"de": "Eine Karte passt nur auf die nächsthöhere derselben Farbe. Dafür darf jede offene Karte wandern, egal was auf ihr liegt.", "en": "A card only fits on the next higher card of its own suit. But any face-up card may move, whatever lies on top of it."}, "mark": ["DT", "DJ"]},
+        {"do": "5.4>2", "say": {"de": "Der Karo-Bube liegt vorn. Tipp die Karo-Zehn an: Die beiden Karten auf ihr kommen einfach mit.", "en": "The jack of diamonds is free. Tap the ten of diamonds: the two cards on it simply come along."}, "no": {"any": {"de": "Such die Karo-Zehn in der sechsten Reihe und tipp sie an.", "en": "Find the ten of diamonds in the sixth column and tap it."}}},
+        {"do": "6.5>5", "say": {"de": "Jetzt ist die Karo-Sechs frei. Welche Karte passt auf sie?", "en": "Now the six of diamonds is free. Which card fits on it?"}, "no": {"any": {"de": "Es ist die Karo-Fünf in der letzten Reihe.", "en": "It is the five of diamonds in the last column."}}},
+        {"do": "4.5>6", "say": {"de": "Und auf die Kreuz-Sieben kommt die Kreuz-Sechs.", "en": "And the six of clubs goes on the seven of clubs."}, "no": {"any": {"de": "Die Kreuz-Sechs liegt in der fünften Reihe, fast ganz vorn.", "en": "The six of clubs is in the fifth column, near the front."}}},
+        {"ask": {"de": "Die Pik-Neun ist die erste offene Karte der dritten Reihe. Was passiert, wenn du sie auf die Pik-Zehn legst?", "en": "The nine of spades is the first face-up card of the third column. What happens if you put it on the ten of spades?"}, "mark": ["S9", "ST"], "answers": [{"text": {"de": "Nur die Neun zieht um", "en": "Only the nine moves"}, "say": {"de": "Nein, alles auf ihr geht mit, das sind sieben Karten.", "en": "No, everything on it goes along, that is seven cards."}}, {"text": {"de": "Alle sieben Karten ziehen um", "en": "All seven cards move"}, "right": true, "say": {"de": "Genau. Und darunter dreht sich eine verdeckte Karte um.", "en": "Right. And a hidden card underneath turns over."}}]},
+        {"do": "2.0>4", "say": {"de": "Mach das. Verdeckte Karten zu befreien ist fast immer das Wichtigste.", "en": "Do it. Freeing hidden cards is almost always what matters most."}, "no": {"any": {"de": "Tipp die Pik-Neun in der dritten Reihe an.", "en": "Tap the nine of spades in the third column."}}},
+        {"do": "2.0>5", "say": {"de": "Eine Kreuz-Drei! Wohin damit?", "en": "A three of clubs! Where does it go?"}, "no": {"any": {"de": "Die Kreuz-Drei passt auf die Kreuz-Vier.", "en": "The three of clubs fits on the four of clubs."}}},
+        {"do": "4.0>2", "say": {"de": "Die Herz-Vier wartet auf die Herz-Drei. Die liegt ganz oben in der fünften Reihe, also wird diese Reihe leer.", "en": "The four of hearts wants the three of hearts. It sits at the top of the fifth column, so that column empties."}, "no": {"any": {"de": "Tipp die Herz-Drei an, die oberste Karte der fünften Reihe.", "en": "Tap the three of hearts, the top card of the fifth column."}}},
+        {"do": "1.0>4", "say": {"de": "In eine leere Reihe darf nur ein König. Nimm den, unter dem verdeckte Karten liegen.", "en": "Only a king may go into an empty column. Take the one with hidden cards underneath."}, "no": {"any": {"de": "Der Karo-König in der zweiten Reihe ist der richtige.", "en": "The king of diamonds in the second column is the one."}}},
+        {"say": {"de": "Im Stapel liegen noch drei Karten. Sie kommen auf die ersten drei Reihen, wann immer du willst. Heb sie auf, bis nichts anderes mehr hilft.", "en": "Three cards are left in the stock. They go on the first three columns whenever you like. Save them until nothing else helps."}, "mark": ["stapel"]},
+        {"free": {"de": "Jetzt du! Dieses Spiel geht auf. Kommst du nicht weiter, hilft der Tipp.", "en": "Your turn! This deal can be solved. If you get stuck, use the hint."}},
+        {"end": {"de": "Alles darf wandern, aber jede Karte hat nur ein Ziel. Deck früh auf und bau keine Karte unter ihren eigenen Nachfolger ein.", "en": "Everything may move, but each card has only one target. Uncover early, and do not bury a card under its own successor."}}
+      ]
     }
   ]
 }
