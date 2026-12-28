@@ -9,6 +9,10 @@
  * die Partien bei Hollywood machen einen Sieg mehr wert als den anderen, das fließt ins Klopfen ein. Darf man nur mit Gin
  * aufhören, sammelt sie genauso weiter: In Messungen war kein Plan besser, der nur auf passende Karten und nicht auf die Punkte sah.
  *
+ * Stufe 4 („Profi“) schätzt das Blatt des Gegners aus allem, was er abgeworfen, genommen und liegen gelassen hat (dream), und spielt
+ * jeden Zug, auch Klopfen, in vielen solchen Verteilungen zu Ende. Die Faustregeln darin stammen aus dem Selbstspiel: Wer auf Gin
+ * wartet, gewinnt mehr, als er durch frühes Klopfen der anderen verliert, solange er weiß, wann Schluss sein muss.
+ *
  * Karten sind Zahlen: Farbe × 13 + Höhe (Ass 0 … König 12). Eine Hand ist je Farbe ein Bitmuster.
  */
 export default (kit, tune) => {

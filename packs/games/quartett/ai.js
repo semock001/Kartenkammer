@@ -7,11 +7,13 @@
  *   3  merkt sich alles. Sie denkt sich viele Verteilungen aus, die zu allen Fragen und Antworten passen, und zählt,
  *      wie oft eine Karte bei wem steckt. Sie wägt ab, wer nach einem Nein dran wäre und was die Person dann holen
  *      könnte, und verrät möglichst spät, welche Gruppen sie sammelt.
- * Quartette ziehen: Stufe 3 zieht dort, wo nach allem Gesehenen am ehesten liegt, was ihr fehlt, Stufe 1 irgendwo.
+ *   4  („Profi“) spielt alle Fragen in viel mehr Verteilungen zu Ende, mit Mitspielern, die selbst möglichst wenig verraten.
+ *      Sie schließt auch aus dem, was jemand nicht gefragt hat: Wer eine sichere Karte liegen lässt, hat nichts aus der Gruppe.
+ * Quartette ziehen: Ab Stufe 3 zieht sie dort, wo nach allem Gesehenen am ehesten liegt, was ihr fehlt, Stufe 1 irgendwo.
  * Trumpf-Quartett
  *   1  nennt meistens die größte Zahl oder irgendetwas und liegt nur manchmal richtig
  *   2  weiß, wie die Werte über alle Monster verteilt sind
- *   3  zählt dazu mit, welche Karten sie gesehen hat und bei wem sie gelandet sind
+ *   3  zählt dazu mit, welche Karten sie gesehen hat und bei wem sie gelandet sind. Mehr ist nicht zu wissen, Stufe 4 spielt genauso
  *
  * Die KI sieht nie fremde Blätter: sample() würfelt alles Verdeckte neu aus, und gelesen werden daraus nur das eigene
  * Blatt und das, was alle wissen (state.wer, state.min, Kartenzahlen). Eine Frage besteht aus drei Schritten. Damit

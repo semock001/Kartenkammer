@@ -5,6 +5,9 @@
  *   2  merkt sich die letzten Fragen, holt zuerst, was sie sicher weiß, und bleibt bei dem, wovon sie am meisten hat
  *   3  vergisst nichts. Sie denkt sich viele Verteilungen aus, die zu allen Fragen und Antworten passen, zählt nach, wer
  *      wie oft was hat, und verrät möglichst spät, was sie selbst sammelt.
+ *   4  („Profi“) spielt jede mögliche Frage in vielen Verteilungen bis zum Ende durch, in einer eigenen schnellen Welt aus Anzahlen.
+ *      So zählt mit, was eine Frage den anderen verrät und was sie sich dann holen. Außerdem schließt sie aus dem, was jemand
+ *      nicht geholt hat, obwohl er es sicher bekommen hätte: Den Wert hat er wohl selbst nicht.
  *
  * Aus sample() liest sie nur das eigene Blatt und das, was alle wissen (state.wer, state.min, state.wann, Kartenzahlen).
  * Eine Frage besteht aus mehreren Schritten. Damit sie zusammenpassen, hängt der Zufall nur am Spielstand.

@@ -4,6 +4,10 @@
  * Möglichkeiten (Paket oder Stapel, auslegen oder warten, welche Karte weg) in vielen gedachten Verteilungen
  * und spielt jede mit denselben Faustregeln bis zum Ende der Runde.
  *
+ * Stufe 4 („Profi“) macht es wie Stufe 3, nur gründlicher: mehr Möglichkeiten (auch nur einen Teil auslegen), Faustregeln, die
+ * sehen, wann das ganze Blatt auf den Tisch passt, und Verteilungen, die zum bisherigen Spiel passen: Was jemand abgeworfen hat,
+ * hat er kaum noch, und was zu seinen Reihen passt, liegt schon. Die Zeit bekommen die Züge, die noch im Rennen sind.
+ *
  * choose() wird für jeden Tipp neu gefragt. Der Zufall hängt nur an der Lage, so verfolgt sie ein Vorhaben bis zum Ende.
  *
  * Werte als Zahlen: 0 schwarze Drei, 1 bis 11 Vier bis Ass, 12 Zwei, 13 Joker, 14 rote Drei. Gibt es Folgen, steckt die Farbe

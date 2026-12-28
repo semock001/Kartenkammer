@@ -1,8 +1,9 @@
 /*
- * KI für Mau-Mau. Drei Stufen:
+ * KI für Mau-Mau. Vier Stufen:
  *   1  legt irgendetwas, das passt, und verschläft öfter mal ein „Mau“
  *   2  spielt nach Faustregeln: hohe Karten früh weg, Buben sparen, Siebenen für den, der fast fertig ist
  *   3  spielt jede Möglichkeit in vielen denkbaren Verteilungen bis zum Rundenende durch
+ *   4  („Profi“) nimmt sich dafür mehr Zeit und gibt sie den Zügen, die noch im Rennen sind
  *
  * Gerechnet wird mit den Regeln aus game.js (moves, copy, apply). Neue Hausregeln versteht die KI dadurch von selbst,
  * nur die Faustregeln unten kennen einzelne Karten.
