@@ -474,13 +474,13 @@ export class TableView {
   trays(v, { W, H, n, wide, tight, low, plateH, handH, pw, own }) {
     const { cw, ch } = this; const list = v.zones.filter((z) => z.kind === 'tray'); const slots = Math.max(1, ...list.map((z) => z.slots || Math.max(0, ...z.cards.map((c) => (c.slot ?? 0) + 1)))); const room = wide ? Math.min(pw * 1.3, W / Math.max(1, n - 1) - 8) : W / Math.max(1, n - 1) - 4;
     const s = Math.min(wide ? (low ? 0.4 : 0.56) : n === 2 ? 0.62 : 0.52, room / (slots * cw * 1.05)); const fan = tight ? 0 : ch * (low ? 0.3 : wide ? 0.42 : 0.34) * 1.04 + 4; const y = 6 + plateH + 4 + fan; const end = y + ch * s * 1.14 + 6;
-    const big = !own; const side = wide && !big; const mine = big ? Math.min(1, (W - 12) / (slots * cw * 1.05)) : Math.min(side && low ? 0.62 : 0.66, (W - 12) / (slots * cw * 1.05)); const width = slots * cw * mine * 1.05; const tall = ch * mine * 1.14;
-    this.dock.querySelector('.gap')?.remove(); if (!big && !side) this.dock.append(h('div.gap', { style: { height: `${tall - 4}px`, pointerEvents: 'none' } }));   // die Knöpfe rücken über die eigene Auslage
-    const need = Math.min(W - 8, own * cw * 0.82 + cw * 0.3); const shift = side && W / 2 - need / 2 < width + 20 ? Math.min((width + 16) / 2, W * 0.2) : 0;
+    const big = !own; const none = !big && !list.some((z) => z.owner === this.me); const side = wide && !big; const mine = big ? Math.min(1, (W - 12) / (slots * cw * 1.05)) : Math.min(side && low ? 0.62 : 0.66, (W - 12) / (slots * cw * 1.05)); const width = slots * cw * mine * 1.05; const tall = ch * mine * 1.14;
+    this.dock.querySelector('.gap')?.remove(); if (!big && !side && !none) this.dock.append(h('div.gap', { style: { height: `${tall - 4}px`, pointerEvents: 'none' } }));   // die Knöpfe rücken über die eigene Auslage
+    const need = Math.min(W - 8, own * cw * 0.82 + cw * 0.3); const shift = side && !none && W / 2 - need / 2 < width + 20 ? Math.min((width + 16) / 2, W * 0.2) : 0;
     return { s, y, end, slots, mine, x: side ? width / 2 + 10 : W / 2, my: big ? H - ch * 0.5 * mine - ch * 0.06 : side ? H - tall / 2 - 8 : H - handH - ch * 0.2 - tall / 2 + 4, shift };
   }
   layTray(z, put, spots, W) {
-    const { cw, ch, tray } = this; const own = z.owner === this.me; const s = own ? tray.mine : tray.s; const step = cw * s * 1.05; const p = spots.get(z.owner); if (!own && !p) return; const half = step * (tray.slots - 1) / 2; const x0 = own ? tray.x : clamp(half + cw * s / 2 + 2, p.x, W - half - cw * s / 2 - 2); const y0 = own ? tray.my : tray.y + ch * s * 0.57;
+    const { cw, ch, tray } = this; const own = z.owner === this.me; const s = own ? tray.mine : tray.s; const step = cw * s * 1.05; const p = spots.get(z.owner); if (!own && !p) return; const half = step * (tray.slots - 1) / 2; const x0 = own ? tray.x : clamp(half + cw * s / 2 + 2, p.x, W - half - cw * s / 2 - 2); const y0 = own ? tray.my : tray.y + Math.max(0, p.y - 6) + ch * s * 0.57;   // wer im Breitformat an der Seite sitzt, sitzt tiefer
     const { large, corner: set } = packs.currentCards().manifest; const help = cw * s < 58 && !large ? { corner: cw * s < 44 ? 'full' : set ? 'strip' : 'corner' } : null;   // kleine Karten bekommen große Eckzeichen
     for (const c of z.cards) put(c, x0 + ((c.slot ?? 0) - (tray.slots - 1) / 2) * step, y0 + ch * s * (c.under ? 0.07 : -0.07), 0, s, (own ? 21 : 4) + (c.under ? 0 : 1), c.face != null && !c.under ? help : null);
     this.zoneBox.set(z.id, { x: x0, y: y0, w: step * tray.slots, h: ch * s * 1.14 });
