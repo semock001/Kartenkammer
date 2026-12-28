@@ -45,7 +45,7 @@ test('Foul mit Strafpunkten: steht in der Abrechnung und zählt nur für diese R
   const rng = makeRng(9); const t = table('gin-rummy', 'faul'); const x = untilTry(t, rng, '!'); assert.ok(x); t.attempt(x.seat, x.id); t.attempt(x.seat, x.id); assert.ok(!t.roundOver);
   while (!t.roundOver) { if (t.auto()) { t.runAuto(); continue; } const s = t.turns()[0]; const l = t.legal(s); t.act(s, (l.find((a) => a.id === 'klopfen') || rng.pick(l)).id); }
   const line = t.result.lines.at(-1); assert.equal(line.value, '−20'); assert.match(line.label.de, /2 Fouls/); const plain = packs['gin-rummy'].game.result(t.state).points; assert.equal(t.result.points[x.seat], plain[x.seat] - 20);
-  assert.equal(t.totals[x.seat], plain[x.seat] - 20); if (!t.over) { t.nextRound(); assert.deepEqual(t.fouls, [0, 0]); assert.equal(t.fails[x.seat], 2, 'der Zähler läuft weiter'); }
+  assert.equal(t.totals[x.seat], plain[x.seat] - 20); if (!t.over) { t.nextRound(); assert.ok(t.fouls.every((n) => n === 0)); assert.equal(t.fails[x.seat], 2, 'der Zähler läuft weiter'); }
 });
 
 test('Foul bei Mau-Mau: eine Strafkarte, der Zug bleibt', () => {

@@ -78,7 +78,7 @@
       ]
     },
     {
-      "id": "kontra", "type": "toggle", "default": true, "group": { "de": "Spielwert", "en": "Value of the game" },
+      "id": "kontra", "type": "toggle", "default": true, "group": { "de": "Ansage", "en": "Choosing trumps" },
       "label": { "de": "Kontra und Re", "en": "Double and redouble" },
       "help": { "de": "Der Gegner darf den Spielwert verdoppeln, der Ansager darf zurück verdoppeln.", "en": "The opponent may double the stakes, the declarer may redouble." }
     },

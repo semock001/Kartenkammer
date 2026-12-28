@@ -105,3 +105,7 @@ test('KI: legt bei drei Karten die passende dagegen, sagt Bitte und Danke und sp
   const b = exact(['A1 A2 A3 B1', 'A4 B2 B3', 'B4'], { zauber: 'beides' }); const seen = []; for (let i = 0; i < 6 && b.state.phase === 'frage'; i++) { const id = think(b, 0, brain, 3, makeRng(1)); seen.push(id); b.act(0, id); } assert.ok(seen.includes('bitte'));
   const e = exact(['A1 B1', 'A2 A3 B2', 'A4 B3 B4'], { frage: 'eine' }); for (const w of [e.state.wer, ...e.state.wissen]) w[e.state.cards.indexOf(c('A3'))] = 2; ask(e, 0, 'A2', 1); assert.equal(think(e, 1, brain, 3, makeRng(1)), `gib:${c('A3')}`);
 });
+
+test('KI: Sind nur noch fertige Quartette auf der Hand, sagt sie an und spielt nicht mit dem Knopf „Bitte“ herum', () => {
+  for (let k = 0; k < 40; k++) { const t = exact(['A1 A2 A3 A4', 'B1 B2', 'B3 B4'], { ansagen: true, zauber: k % 2 ? 'bitte' : 'beides' }); t.state.fragen = k; assert.equal(think(t, 0, brain, 1 + (k % 3), makeRng(k)), 'quartett:0'); }
+});

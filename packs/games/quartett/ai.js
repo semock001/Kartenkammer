@@ -150,8 +150,8 @@ export default (kit, tune) => {
     if (state.phase === 'geben') return give(legal, state, level, dice);
     if (state.phase === 'ziehen') return reach(legal, seat, state, t, level, dice, game);
     if (has('danke') && mood > [0.2, 0.04, 0][level - 1]) return 'danke';                    // Stufe 1 vergisst gern einmal das Danke, seltener das Bitte
-    const done = legal.find((a) => a.id.startsWith('quartett:')); if (done && (level > 1 || mood < 0.75 || legal.length === 1)) return done.id;      // Stufe 1 vergisst das Ansagen manchmal
-    if (!t.mine.length) return legal[0].id;
+    const done = legal.find((a) => a.id.startsWith('quartett:')); if (done && (level > 1 || mood < 0.75 || !t.mine.length)) return done.id;      // Stufe 1 vergisst das Ansagen manchmal
+    if (!t.mine.length) return legal.find((a) => a.id !== 'bitte').id;      // „Bitte“ allein führt nirgendwohin
     if (last.key !== key) last = { key, plan: level === 3 ? plan3(state, seat, t, dice, game) : plan12(state, seat, t, dice, game, level) }; const { plan } = last;
     // Schritt für Schritt: Gruppe, Karte, Person
     if (state.wahl !== plan.g) { const own = t.hand.find((c) => game.groupOf(c) === plan.g); if (own) return `wahl:${own}`; if (has(`gruppe:${plan.g}`)) return `gruppe:${plan.g}`; const now = t.hand.find((c) => game.groupOf(c) === state.wahl); return now ? `wahl:${now}` : `gruppe:${state.wahl}`; }      // erst die jetzige Gruppe abwählen
