@@ -27,7 +27,9 @@
   "feats": [
     { "id": "vierling", "name": { "de": "Aufräumkommando", "en": "Cleaning crew" }, "text": { "de": "Räum den Stapel mit vier gleichen Karten ab.", "en": "Clear the pile with four of a kind." } },
     { "id": "hellseher", "name": { "de": "Hellseher", "en": "Clairvoyant" }, "text": { "de": "Werde alle verdeckten Karten los, ohne dass eine davon nicht passt.", "en": "Play all your hidden cards without a single one failing to fit." } },
-    { "id": "federleicht", "name": { "de": "Federleicht", "en": "Light as a feather" }, "text": { "de": "Werde fertig, ohne ein einziges Mal den Stapel zu nehmen.", "en": "Finish without ever taking the pile." } }
+    { "id": "federleicht", "name": { "de": "Federleicht", "en": "Light as a feather" }, "text": { "de": "Werde fertig, ohne ein einziges Mal den Stapel zu nehmen.", "en": "Finish without ever taking the pile." } },
+    { "id": "erster", "name": { "de": "Als Erster durch", "en": "First one through" }, "text": { "de": "Werde als Erster alle Karten los.", "en": "Be the first to get rid of all your cards." } },
+    { "id": "turm", "name": { "de": "Der Turm fällt", "en": "Timber!" }, "text": { "de": "Leg so, dass der Nächste 15 oder mehr Karten aufnehmen muss.", "en": "Make the next player pick up 15 or more cards." } }
   ],
   "options": [
     {

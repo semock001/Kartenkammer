@@ -22,7 +22,9 @@
   "feats": [
     { "id": "feuer", "name": { "de": "Feuer", "en": "Fire" }, "text": { "de": "Gewinne ein Blatt mit zwei Assen.", "en": "Win a hand with two aces." } },
     { "id": "fuenf", "name": { "de": "Fünf Karten", "en": "Five cards" }, "text": { "de": "Gewinne gegen die Bank mit fünf oder mehr Karten.", "en": "Beat the bank with five or more cards." } },
-    { "id": "genau", "name": { "de": "Punktlandung", "en": "Right on the dot" }, "text": { "de": "Gewinne gegen die Bank mit fünf oder mehr Karten und genau 21.", "en": "Beat the bank with five or more cards and exactly 21." } }
+    { "id": "genau", "name": { "de": "Punktlandung", "en": "Right on the dot" }, "text": { "de": "Gewinne gegen die Bank mit fünf oder mehr Karten und genau 21.", "en": "Beat the bank with five or more cards and exactly 21." } },
+    { "id": "treffer", "name": { "de": "Einundzwanzig", "en": "Twenty-one" }, "text": { "de": "Gewinne gegen die Bank mit genau 21.", "en": "Beat the bank with exactly 21." } },
+    { "id": "bank", "name": { "de": "Die Bank räumt ab", "en": "The bank cleans up" }, "text": { "de": "Gewinne als Bank mit genau 21 gegen mindestens zwei andere auf einmal.", "en": "As the bank, beat at least two others at once with exactly 21." } }
   ],
   "options": [
     { "id": "karten", "type": "choice", "main": true, "default": "32", "label": { "de": "Karten und ihre Werte", "en": "The cards and their values" },

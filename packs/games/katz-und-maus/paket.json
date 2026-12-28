@@ -25,9 +25,11 @@
   "unit": { "de": "Punkte", "en": "points" },
   "foul": { "text": { "de": "Falsche Karten bleiben liegen, aber alle sehen den Fehler.", "en": "Wrong cards stay where they are, but everybody sees the mistake." } },
   "feats": [
-    { "id": "stapel", "name": { "de": "Bis oben hin", "en": "Up to the top" }, "text": { "de": "Mach einen Stapel in der Mitte voll.", "en": "Complete a pile in the middle." } },
+    { "id": "stapel", "name": { "de": "Bis oben hin", "en": "Up to the top" }, "text": { "de": "Mach in einer Runde vier Stapel in der Mitte voll.", "en": "Complete four piles in the middle in one round." } },
     { "id": "drei", "name": { "de": "Drei auf einmal", "en": "Three in one go" }, "text": { "de": "Spiel in einem einzigen Zug drei Karten vom Vorrat.", "en": "Play three pay-off cards in a single turn." } },
-    { "id": "abgehaengt", "name": { "de": "Abgehängt", "en": "Left behind" }, "text": { "de": "Gewinne, während ein Gegner noch mehr als die Hälfte seines Vorrats hat.", "en": "Win while an opponent still has more than half of their pay-off pile." } }
+    { "id": "abgehaengt", "name": { "de": "Abgehängt", "en": "Left behind" }, "text": { "de": "Gewinne, während ein Gegner noch mehr als die Hälfte seines Vorrats hat.", "en": "Win while an opponent still has more than half of their pay-off pile." } },
+    { "id": "handarbeit", "name": { "de": "Leere Hand", "en": "Empty hand" }, "text": { "de": "Spiel in einem Zug alle Handkarten in die Mitte.", "en": "Play your whole hand to the centre in one turn." } },
+    { "id": "fuenf", "name": { "de": "Fünferkette", "en": "Chain of five" }, "text": { "de": "Spiel in einem einzigen Zug fünf Karten vom Vorrat.", "en": "Play five cards from your pay-off pile in a single turn." } }
   ],
   "options": [
     {

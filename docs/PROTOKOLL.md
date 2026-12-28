@@ -16,15 +16,16 @@ App → `{ t:'hello', proto:1, token?, name, country, avatar, lang }`
 - `token`: geheime Wiedererkennung aus einer früheren Sitzung. Kein Konto, keine E-Mail.
 - `name`: 2–20 Zeichen, `country`: ISO-Code mit zwei Buchstaben oder `null`, `avatar`: ID einer Figur.
 
-Server → `{ t:'welcome', rid, you:{ id, name, country, avatar }, token, server:{ name, version, runtime, online }, games:[manifest…], characters:[…], resume: lobbyId|null }`
+Server → `{ t:'welcome', rid, you:{ id, name, country, avatar }, token, server:{ name, version, runtime, online }, games:[manifest…], characters:[…], tournaments:[Info…], resume: lobbyId|null }`
 - `token` immer speichern: Ein unbekannter Token wird durch einen neuen ersetzt.
 - `games`: das Manifest jedes Spiels, dazu `base`, der Ordner seiner Dateien auf dem Server, z. B. `/packs/games/skat/` (für Regeltext und Bilder von Paketen, die nur der Betreiber hat).
 - `characters`: `{ id, pack, name, level, games, base, portrait?, about?, lines? }`.
+- `tournaments`: die eigenen Turniere, die noch kommen oder laufen, auch abgesagte, deren Beginn noch nicht vorbei ist. Höchstens fünf. Das Feld fehlt, wenn der Server keine Turniere kennt.
 - Ist `resume` gesetzt, folgen direkt `lobby`, im Spiel auch `game` und nach Partieende `match`. Die App muss nichts nachfragen.
 
 App → `{ t:'profile', name, country, avatar }` → `{ t:'profile', you }`
 App → `{ t:'ping' }` → `{ t:'ok' }`: prüft nach dem Aufwachen des Handys, ob die Verbindung noch lebt
-App → `{ t:'forget' }` löscht den Spieler samt Bestenlisten-Einträgen → `{ t:'forgotten' }`
+App → `{ t:'forget' }` löscht den Spieler samt Bestenlisten-Einträgen → `{ t:'forgotten' }`. In Turnieren und Tischrunden steht statt des Namens „Gelöscht“, die Punkte bleiben.
 
 ## Lobbys
 
@@ -55,6 +56,8 @@ Server → `{ t:'lobby', lobby:Lobby }` nach jeder Änderung an alle darin
 Lobby = { id, code, name, game, state:'open'|'playing'|'done', private, locked, hostId, rounds, options, help, players,
           freeText,                      // true nur in privaten Lobbys
           startsAt,
+          tournament,                    // null oder { id, name, leg, legs, table }, siehe Turniere
+          circle,                        // null oder { id, name }, siehe Tischrunden
           seats:[ { kind:'open' } | { kind:'human', id, name, country, avatar, online, ready, away } | { kind:'ai', character, name, level } ] }
 ```
 - `away: true` an einem Menschen-Platz: Die KI spielt gerade für ihn.
@@ -114,11 +117,82 @@ Server → `{ t:'board', rid, rows:[{ place, name, tag, country, avatar, rating,
 - `period:'month'` ist eine eigene Wertung, die jeden Monat bei 1000 beginnt. Tage und Monate wechseln um 0 Uhr UTC.
 - `rows` enthält höchstens 100 Zeilen. `scope:'country'` ohne `country` nimmt das eigene Land.
 
+## Turniere
+
+Der Betreiber legt Zeitpläne an ([docs/SERVER.md](SERVER.md#6-turniere)), der Server schreibt daraus Turniere aus, lost die Begegnungen aus und setzt alle an ihre Tische. Gespielt wird an gewöhnlichen Lobbys. Alle Zeiten sind Zeitstempel in ms.
+
+`planned` (noch nicht auf) → `open` (Anmeldung) → `closed` (Anmeldeschluss, mindestens 48 Stunden vor Beginn) → `checkin` (Einlass) → `running` → `done`. Oder `cancelled` mit `reason`: `too-few`, `operator`, `server`.
+
+App → `{ t:'tournaments.list', game?, past?:true }` → `{ t:'tournaments', list:[Info…] }`. Ohne `past` alles, was kommt, läuft oder in den letzten 24 Stunden vorbei war, mit `past` die letzten 50 beendeten und abgesagten.
+App → `{ t:'tournaments.watch', game? }` / `{ t:'tournaments.unwatch' }`: dieselbe Liste sofort und bei jeder Änderung
+App → `{ t:'tournament.get', id, watch? }` → `{ t:'tournament', tournament }`. Mit `watch:true` kommt bei jeder Änderung ein neuer Stand (höchstens alle 1,5 Sekunden), bis `{ t:'tournament.unwatch' }`. Je Verbindung wird nur das zuletzt gewünschte beobachtet.
+App → `{ t:'tournament.join', id }`, `{ t:'tournament.leave', id }`, `{ t:'tournament.checkin', id }` → `tournament`
+
+```
+Info = { id, plan, name:{ de, en }, text:{ de, en }|null, game, options, help, table, rounds, goal,
+         kind:'swiss'|'ko'|'all', legs, leg, nextAt, state, reason, reasonText, min, max, entered, waiting,
+         opensAt, closesAt, checkinAt, startsAt,
+         winner: null|{ name, tag },
+         me: null|{ state, place, lobbyId?, until? } }
+Turnier = Info & { entries:[Entry…], schedule:[{ leg, startsAt, matches:[Match…] }…] }
+Entry = { nr, name, tag, country, avatar, state, place, points, diff, buchholz, played, you, deleted? }
+Match = { table, state:'waiting'|'playing'|'done'|'bye', seats:[{ nr, gone?:'absent'|'left' } | { ai, level }],
+          points, placement, score, decider, you, lobbyId?, until? }
+```
+- `options` nennt nur Abweichungen vom Üblichen. `rounds` ist `null`, wenn bis zum Punktziel `goal` gespielt wird.
+- `legs` ist die Zahl der Durchgänge (vor dem Beginn bei `ko` und `all` geschätzt), `leg` der laufende. `nextAt` steht nur in der Pause zwischen zwei Durchgängen.
+- `entries` ist nach dem Tabellenstand geordnet, vor dem Beginn nach der Anmeldung. `state`: `in` angemeldet, `waiting` Warteliste, `here` eingecheckt oder im Spiel, `out` ausgeschieden oder ausgestiegen, `absent` nicht angetreten.
+- `points` in `Entry` sind Tischpunkte, in `Match` Spielpunkte je Sitz. `score` sind die Tischpunkte je Sitz. `points`, `placement` und `score` sind bis zum Ende `null`.
+- `lobbyId` und `until` stehen nur an der eigenen Begegnung, solange der Tisch wartet.
+
+**An- und Abmelden:** Bis zum Beginn kann man sich abmelden. Bis zum Anmeldeschluss rückt dann der Erste der Warteliste nach. Läuft das Turnier schon, heißt `tournament.leave` aussteigen, das ist endgültig. Zwei Turniere, die weniger als drei Stunden auseinander beginnen, gehen nicht (`clash`).
+
+**Beginn:** Wer eingecheckt und verbunden ist, spielt (eine Minute Funkloch ist erlaubt). Die anderen sind `absent`. Im Schweizer System kann man bis zum zweiten Durchgang noch nachkommen (`tournament.checkin`), sonst nicht.
+
+**Am Tisch:** Wer frei ist, bekommt ungefragt `lobby` mit seinem Tisch. Wer noch woanders spielt, bekommt `{ t:'tournament.call', id, name, leg, legs, lobbyId, until }` und kann mit `lobby.join` nachkommen. Sind alle da, geht es in 8 Sekunden los, spätestens zur Zeit `until`. Für Fehlende spielt eine KI, sie werden Letzte. An einem Turniertisch ist `hostId` und `code` `null`, `freeText` immer `false`, und `lobby.seat`, `lobby.config`, `lobby.kick`, `lobby.start` und `rematch` lehnt der Server ab. Hinein kommen nur die Zugelosten. In `lobbies` stehen diese Tische nicht.
+
+**Punkte:** 2 Tischpunkte für jeden Gegner, der schlechter abschneidet, 1 für jeden, der gleich gut ist. Partner sind keine Gegner, KI-Figuren schon. Es entscheiden der Reihe nach: Tischpunkte, `diff` (Spielpunkte im Vergleich zum Schnitt der Gegner, je Runde), `buchholz` (Tischpunkte aller bisherigen Gegner), Los. Im K.-o. kommt die obere Hälfte des Tischs weiter. Steht es zu zweit gleich, folgt am selben Tisch eine Entscheidungsrunde (`decider`), danach entscheidet das Los.
+
+Server → `{ t:'tournament.note', id, name, code, … }` an gemeldete Spieler, die gerade verbunden sind. `code`: `checkin` (mit `startsAt`), `cancelled` (mit `reason`, `reasonText`), `moved-up` (von der Warteliste nachgerückt), `leg` (mit `leg`, `at`: der nächste Durchgang), `done` (mit `place`).
+
+## Tischrunden
+
+Eine feste Runde von Leuten, die immer wieder zusammen spielt. Der Server führt die Tabelle.
+
+- `circle.create` `{ name, game, players, options, rounds, help, results:'public'|'private', entry:'invite'|'open' }` → `circle`. `results:'private'` geht nur mit `entry:'invite'`. Ohne Angabe gilt `private` und `invite`.
+- `circle.join` `{ code }` (acht Zeichen) oder bei `entry:'open'` `{ id }` → `circle`
+- `circle.get` `{ id, watch?, before? }` → `circle`, mit `watch:true` danach bei jeder Änderung, bis `circle.unwatch`. `before` (Zeitstempel) blättert in den Partien zurück.
+- `circle.table` `{ id }` → `lobby`: setzt dich an einen offenen Tisch der Runde oder eröffnet einen. Die Regeln stehen fest (`lobby.config` geht nicht), nur Mitglieder kommen hinein. Freier Text ist erlaubt, wenn man nur mit Einladung Mitglied wird, in Runden für alle gibt es fertige Sätze.
+- `circle.leave` `{ id }` → `{ t:'circle.left', id, reason:'left' }`. Geht der Gründer, übernimmt das älteste Mitglied.
+- Nur für den Gründer: `circle.config` `{ id, name?, results?, entry?, newCode?:true }`, `circle.remove` `{ id, nr }`, `circle.close` `{ id }` → `circle`, und `circle.delete` `{ id }` → `{ t:'circle.left', id, reason:'deleted' }`
+- `circles.list` `{ game?, mine? }` → `{ t:'circles', list:[CInfo…] }`: alle öffentlichen, mit `mine:true` die eigenen, auch private und abgeschlossene
+
+Server → `{ t:'circle.left', id, reason:'removed'|'deleted' }`, wenn der Gründer jemanden entfernt oder die Runde löscht.
+
+```
+CInfo = { id, name, game, players, options, rounds, goal, help, results, entry, members, games, lastAt, closed, mine, owner,
+          table: null|{ sitting, players } }
+Runde = CInfo & { code?, people:[Person…], month:[Person…], monthName:'2027-01', history:[Game…], more }
+Person = { nr, name, tag, country, avatar, online?, owner, you, games, wins, score, avg, points, best, gone?, deleted? }
+Game = { id, at, seats:[{ nr } | { ai, level }], points, placement, score }
+```
+- `code` und `online` sehen nur Mitglieder. `gone:true` heißt: früheres Mitglied, steht nur noch wegen seiner Partien da.
+- Gezählt wird jede zu Ende gespielte Partie, an der mindestens zwei Mitglieder saßen, mit denselben Tischpunkten (`score`) wie im Turnier. `month` ist dieselbe Tabelle für den laufenden Monat (UTC).
+- `history` enthält höchstens 100 Partien, neueste zuerst. `more:true`: Es gibt ältere.
+- Eine private Runde bleibt privat, auch wenn sie erst später privat wurde. Wer nicht dazugehört, bekommt auf alles `not-found`, genau wie bei einer Runde, die es nicht gibt.
+- Grenzen: 40 Mitglieder je Runde, 20 Runden je Spieler, davon 5 selbst gegründete. Abgeschlossene zählen nicht mit.
+
 ## Fehler
 
-`{ t:'error', rid?, code, text:{ de, en } }` mit `code` aus: `bad-request`, `name-invalid`, `not-found`, `full`, `wrong-password`, `already-playing`, `not-host`, `not-seated`, `illegal`, `stale`, `phrases-only`, `rate`, `server`.
+`{ t:'error', rid?, code, text:{ de, en } }` mit `code` aus: `bad-request`, `name-invalid`, `not-found`, `full`, `wrong-password`, `already-playing`, `not-host`, `not-seated`, `illegal`, `stale`, `phrases-only`, `rate`, `server`, bei Turnieren und Tischrunden auch `closed` (zu spät oder abgeschlossen), `not-open` (noch nicht offen oder nur mit Einladung), `not-entered` (nicht angemeldet), `clash` (Turniere zu dicht beieinander).
 
 ## HTTP
 
 - `GET /health` → `{ ok:true, version, online, lobbies }`
+- `GET /api/turniere` → `{ list:[Info…] }`, dazu `?spiel=skat` und `?vergangen=1`
+- `GET /api/turniere/<id>` → `{ tournament }`
+- `GET /api/tischrunden` → `{ list:[CInfo…] }`, dazu `?spiel=skat`
+- `GET /api/tischrunden/<id>` → `{ circle }`
 - `GET /*` liefert die App selbst aus. Ein eigener Server ist damit sofort eine komplette Kartenkammer.
+
+Unter `/api/` steht dasselbe wie oben, aber ohne `me`, `mine`, `owner` der Liste, `you`, `online`, `code` und `lobbyId`, und nur Öffentliches. Die Antwort darf 15 Sekunden zwischengespeichert werden. Andere Webseiten dürfen sie lesen, wenn sie in `KK_ORIGINS` stehen (ohne diese Einstellung alle). Fehler: `404 { error:'not-found' }`, `429 { error:'rate' }` bei zu vielen Anfragen von einer Adresse.

@@ -26,7 +26,9 @@
   "feats": [
     { "id": "schneider", "name": { "de": "Schneider", "en": "Schneider" }, "text": { "de": "Gewinne ein Spiel mit mindestens 90 Augen.", "en": "Win a game with at least 90 card points." } },
     { "id": "kontra", "name": { "de": "Kontra gewonnen", "en": "Double trouble" }, "text": { "de": "Sag Kontra und gewinne das Spiel.", "en": "Double the game and win it." } },
-    { "id": "hundert", "name": { "de": "Hundert Augen", "en": "A hundred points" }, "text": { "de": "Gewinne ein Spiel mit mindestens 100 Augen.", "en": "Win a game with at least 100 card points." } }
+    { "id": "hundert", "name": { "de": "Hundert Augen", "en": "A hundred points" }, "text": { "de": "Gewinne ein Spiel mit mindestens 100 Augen.", "en": "Win a game with at least 100 card points." } },
+    { "id": "grand", "name": { "de": "Nur die Buben", "en": "Jacks only" }, "text": { "de": "Sag einen Grand an und gewinne ihn.", "en": "Call a grand and win it." } },
+    { "id": "knapp", "name": { "de": "Um ein Auge", "en": "By one point" }, "text": { "de": "Gewinne ein Spiel mit genau 61 Augen.", "en": "Win a game with exactly 61 card points." } }
   ],
   "options": [
     {

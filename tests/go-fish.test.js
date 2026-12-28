@@ -71,7 +71,7 @@ test('Ende und Punkte: alles gesammelt, Teich leer, der Erste ist fertig, nach W
 
 test('Siegel: Glücksfang, fünf Treffer hintereinander, die Hälfte aller Vierlinge', () => {
   const t = exact(['H7 D7 C7', 'C8 S8', 'D8 H8'], SLOW, 'S7'); ask(t, 0, 1, '7'); assert.equal(t.roundOver, false); ask(t, t.state.turn, t.state.turn === 1 ? 2 : 1, '8'); assert.equal(t.roundOver, true); assert.deepEqual(t.result.feats[0], ['angler']);
-  const u = exact(['H7 D7 C7 H8 D8 C8 H9 D9 C9 HT DT CT', 'S7 S8 S9 ST SJ', 'HJ DJ CJ'], { blatt: 32 }); for (const r of ['7', '8', '9', 'T']) ask(u, 0, 1, r); assert.equal(u.state.spuer[0], false); ask(u, u.state.turn, u.state.turn === 1 ? 2 : 1, 'J'); assert.equal(u.roundOver, true); assert.deepEqual(u.result.feats[0], ['fang']);
+  const u = exact(['H7 D7 C7 H8 D8 C8 H9 D9 C9 HT DT CT', 'S7 S8 S9 ST SJ', 'HJ DJ CJ'], { blatt: 32 }); for (const r of ['7', '8', '9', 'T']) ask(u, 0, 1, r); assert.equal(u.state.spuer[0], false); ask(u, u.state.turn, u.state.turn === 1 ? 2 : 1, 'J'); assert.equal(u.roundOver, true); assert.deepEqual(u.result.feats[0], ['fang', 'netz'], 'vier Vierlinge in einem Zug');
   const v = exact(['H7 H8 H9 HT HJ HQ', 'S7 S8 S9 ST SJ', 'SQ'], { sammeln: 'paar' }); for (const r of ['7', '8', '9', 'T', 'J']) ask(v, 0, 1, r); assert.equal(v.state.wen, 2, 'nur noch eine Person hat Karten'); ask(v, 0, 2, 'Q'); assert.deepEqual(v.result.feats[0], ['spuernase']);
 });
 

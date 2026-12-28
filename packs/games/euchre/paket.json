@@ -39,7 +39,9 @@
       "id": "allein",
       "name": { "de": "Einzelkämpfer", "en": "Lone wolf" },
       "text": { "de": "Spiel ohne deinen Partner und hol alle fünf Stiche.", "en": "Play without your partner and take all five tricks." }
-    }
+    },
+    { "id": "vier", "name": { "de": "Zugpferd", "en": "Workhorse" }, "text": { "de": "Hol in einer Runde selbst mindestens vier Stiche.", "en": "Take at least four tricks yourself in one round." } },
+    { "id": "blamage", "name": { "de": "Auf ganzer Linie", "en": "Down the drain" }, "text": { "de": "Lass der Seite, die Trumpf bestimmt hat, höchstens einen Stich.", "en": "Leave the side that chose trumps with one trick at most." } }
   ],
   "options": [
     {

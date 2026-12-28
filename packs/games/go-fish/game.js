@@ -83,7 +83,7 @@ export default (kit) => {
       if (state.hands.some((h) => full(state, h))) { next(state, seat, ctx); return; }
     }
     const who = nextWith(state, seat); if (who === null || !askable(state, who).length) { finish(state, 'alle'); return; } if (state.fragen >= LIMIT) { share(state); finish(state, 'bremse'); return; }
-    state.phase = 'frage'; state.turn = who; const people = askable(state, who); if (people.length === 1) [state.wen] = people;      // zu zweit ist klar, wen man fragt
+    state.phase = 'frage'; if (who !== state.turn) state.eimer = 0; state.turn = who; const people = askable(state, who); if (people.length === 1) [state.wen] = people;      // zu zweit ist klar, wen man fragt
   }
   /** Notbremse: Was noch offen ist, bekommt, wer die meisten Karten davon hat. Bei Gleichstand niemand. */
   function share(state) {
@@ -107,7 +107,7 @@ export default (kit) => {
   }
   function answer(state, ctx) {
     const { by, to, r, card } = state.frage; const have = state.hands[to].filter((c) => (card ? c === card : rank(c) === r)); const cards = state.regeln.frage === 'eine' ? have.slice(0, 1) : have; learnAnswer(state, cards);
-    state.hands[to] = state.hands[to].filter((c) => !cards.includes(c)); state.gabe = cards; state.phase = 'antwort'; const row = state.serie; state.serie = { by, n: cards.length ? (row?.by === by ? row.n : 0) + 1 : 0 }; if (state.serie.n === 5) state.spuer[by] = true;
+    state.hands[to] = state.hands[to].filter((c) => !cards.includes(c)); state.gabe = cards; state.phase = 'antwort'; const row = state.serie; state.serie = { by, n: cards.length ? (row?.by === by ? row.n : 0) + 1 : 0 }; if (cards.length > 2) state.brocken = (state.brocken || 0) | 1 << by; if (state.serie.n === 5) state.spuer[by] = true;
     if (cards.length) { ctx.emit({ type: 'say', seat: to, sound: 'take', text: ctx.rng.pick([T('Hier, bitte!', 'Here you go!'), T('Na gut!', 'Oh, all right!'), T('Erwischt!', 'You got me!')]) }); ctx.emit({ type: 'bonus', seat: by, sound: 'truth', text: `+${cards.length}` }); } else ctx.emit({ type: 'say', seat: to, sound: 'pass', text: state.stock.length ? T('Geh fischen!', 'Go fish!') : T('Leider nein!', 'Sorry, no!') });
   }
   function afterAnswer(state, ctx) {
@@ -228,7 +228,7 @@ export default (kit) => {
       const [verb, arg] = actionId.split(':');
       if (verb === 'wen') { state.wen = Number(arg); tryAsk(state, seat, ctx); } else if (verb === 'zurueck') { state.wen = askable(state, seat).length > 1 ? null : state.wen; state.wert = null; } else if (verb === 'karte') { const r = arg[1]; state.wert = state.wert === r ? null : r; tryAsk(state, seat, ctx); } else if (verb === 'wert') { state.wert = arg; tryAsk(state, seat, ctx); } else if (verb === 'farbe') ask(state, seat, `${arg}${state.wert}.0`, ctx);
       else if (verb === 'los') next(state, state.folgt, ctx); else if (verb === 'antwort') answer(state, ctx); else if (verb === 'weiter') afterAnswer(state, ctx); else if (verb === 'angel') fish(state, Number(arg), ctx); else if (verb === 'gefischt') afterFish(state, ctx);
-      else if (verb === 'ablegen') { const { seat: i, cards } = state.satz; state.abgelegt[i].push(cards[0]); state.satz = null; next(state, state.folgt, ctx); } else if (verb === 'foul') next(state, (state.turn + 1) % size(state), ctx);
+      else if (verb === 'ablegen') { const { seat: i, cards } = state.satz; state.abgelegt[i].push(cards[0]); if (i === state.turn) { state.eimer = (state.eimer || 0) + 1; if (state.eimer > 2) state.lauf = (state.lauf || 0) | 1 << i; } state.satz = null; next(state, state.folgt, ctx); } else if (verb === 'foul') next(state, (state.turn + 1) % size(state), ctx);
     },
 
     result(state) {
@@ -238,7 +238,7 @@ export default (kit) => {
       const list = (i) => (sets[i] > 6 ? '' : state.abgelegt[i].map((c) => rank(c)).sort((a, b) => RANKS.indexOf(a) - RANKS.indexOf(b))); const text = (i, l) => (sets[i] && sets[i] <= 6 ? ` (${list(i).map((r) => (r === 'T' ? '10' : one(r)[l])).join(', ')})` : '');
       if (value) notes.push(T('Jeder Satz zählt seinen Wert: Ass 1, Bildkarten 10, sonst die Zahl auf der Karte.', 'Every set counts its rank: ace 1, picture cards 10, otherwise the number on the card.')); else notes.push(pairs(state) ? T('Jedes Paar bringt einen Punkt.', 'Every pair is worth one point.') : T('Jeder Vierling bringt einen Punkt.', 'Every book is worth one point.'));
       if (state.grund === 'erster') notes.push(T('Schluss ist, sobald jemand keine Karten mehr hat.', 'The round ends as soon as somebody has no cards left.')); else if (state.grund === 'teich') notes.push(T('Der Teich ist leer, damit ist Schluss.', 'The pond is empty, so the round is over.')); else if (state.grund === 'bremse') notes.push(T(`Nach ${LIMIT} Fragen ist Schluss.${pairs(state) ? '' : ' Was noch offen war, bekommt, wer die meisten Karten davon hat.'}`, `The round ends after ${LIMIT} questions.${pairs(state) ? '' : ' Open ranks go to whoever holds most of their cards.'}`));
-      const feats = seats.map((i) => [state.glueck[i] && 'angler', state.spuer[i] && 'spuernase', n > 2 && !pairs(state) && sets[i] * 8 >= state.zahl && 'fang'].filter(Boolean)); const order = seats.slice().sort((a, b) => points[b] - points[a] || a - b);
+      const feats = seats.map((i) => [state.glueck[i] && 'angler', state.spuer[i] && 'spuernase', n > 2 && !pairs(state) && sets[i] * 8 >= state.zahl && 'fang', !pairs(state) && state.brocken >> i & 1 && 'brocken', !pairs(state) && state.lauf >> i & 1 && 'netz'].filter(Boolean)); const order = seats.slice().sort((a, b) => points[b] - points[a] || a - b);
       return { points, winners, title, notes, lines: order.map((i) => ({ label: s(i), value: T(`${value ? `${points[i]} Punkte` : sets[i]}${text(i, 'de')}`, `${value ? `${points[i]} points` : sets[i]}${text(i, 'en')}`) })), ...(feats.some((f) => f.length) ? { feats } : {}) };
     },
 

@@ -220,7 +220,7 @@ export default (kit) => {
   /** Besondere Erfolge des Alleinspielers (paket.json, feats). */
   function honours(state, r) {
     if (!r?.won || (state.foul ?? null) !== null) return [];
-    return [state.game === 'G' && 'grand', state.game === 'N' && state.ann.ouvert && 'ouvert', state.game !== 'N' && state.tricks[state.declarer] === 10 && 'schwarz'].filter(Boolean);
+    return [state.game === 'G' && 'grand', state.game === 'N' && state.ann.ouvert && 'ouvert', state.game !== 'N' && state.tricks[state.declarer] === 10 && 'schwarz', state.game !== 'N' && r.own >= 90 && 'schneider', state.hand && 'hand'].filter(Boolean);
   }
 
   /**
