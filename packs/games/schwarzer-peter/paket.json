@@ -1,0 +1,106 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "schwarzer-peter",
+  "version": "1.0.0",
+  "name": { "de": "Schwarzer Peter", "en": "Old Maid (Black Peter)" },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "lessons": "lektionen.json",
+  "players": { "min": 2, "max": 6, "usual": 4 },
+  "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["7", "8", "9", "T", "J", "Q", "K", "A"], "copies": 1, "jokers": 0 },
+  "difficulty": 1,
+  "minutes": 10,
+  "category": "familie",
+  "summary": {
+    "de": "Paare ablegen und bloß nicht auf dem Pik-Buben sitzen bleiben.",
+    "en": "Discard your pairs and do not get stuck with the jack of spades."
+  },
+  "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
+  "rounds": { "default": 3, "choices": [1, 3, 5, 10] },
+  "unit": { "de": "Punkte", "en": "points" },
+  "feats": [
+    { "id": "flink", "name": { "de": "Schnell weg", "en": "Quick exit" }, "text": { "de": "Sei als Erster alle Karten los.", "en": "Be the first to get rid of all your cards." } },
+    { "id": "lockvogel", "name": { "de": "Reingelegt!", "en": "Gotcha!" }, "text": { "de": "Lass den Schwarzen Peter herausgucken, und jemand zieht ihn.", "en": "Let Black Peter stick out of your hand and have somebody draw him." } },
+    { "id": "heiss", "name": { "de": "Heiße Kartoffel", "en": "Hot potato" }, "text": { "de": "Werde den Schwarzen Peter dreimal in einer Runde los.", "en": "Get rid of Black Peter three times in one round." } }
+  ],
+  "options": [
+    {
+      "id": "peter", "type": "choice", "default": "pik", "group": { "de": "Karten", "en": "Cards" },
+      "label": { "de": "Der Schwarze Peter ist", "en": "Black Peter is" },
+      "help": { "de": "Bei Bube und Dame fehlt die passende zweite Karte im Blatt, deshalb bleibt eine allein. Ist die Karte geheim, wird irgendeine weggelegt, und niemand weiß welche.", "en": "With a jack or queen its partner is taken out, so one stays alone. If it is secret, some card is put aside and nobody knows which." },
+      "choices": [
+        { "value": "pik", "label": { "de": "Pik-Bube", "en": "Jack of spades" } },
+        { "value": "dame", "label": { "de": "Pik-Dame", "en": "Queen of spades" } },
+        { "value": "hansl", "label": { "de": "Herz-Dame (Schinderhansl)", "en": "Queen of hearts (Schinderhansl)" } },
+        { "value": "joker", "label": { "de": "ein Joker", "en": "a joker" } },
+        { "value": "zwei", "label": { "de": "zwei Joker", "en": "two jokers" } },
+        { "value": "geheim", "label": { "de": "geheim", "en": "a secret" } }
+      ]
+    },
+    {
+      "id": "blatt", "type": "choice", "default": 32, "group": { "de": "Karten", "en": "Cards" },
+      "label": { "de": "Größe des Blatts", "en": "Size of the deck" },
+      "help": { "de": "Weniger Karten heißt kürzere Runden. Mit 52 Karten dauert es länger, das lohnt sich ab vier Personen.", "en": "Fewer cards make shorter rounds. With 52 cards it takes longer, which suits four or more players." },
+      "choices": [ { "value": 24, "label": { "de": "24 (ab der Neun)", "en": "24 (nine and up)" } }, { "value": 32, "label": { "de": "32 (ab der Sieben)", "en": "32 (seven and up)" } }, { "value": 52, "label": { "de": "52 (alle)", "en": "52 (all)" } } ]
+    },
+    {
+      "id": "paare", "type": "choice", "default": "farbe", "group": { "de": "Karten", "en": "Cards" },
+      "label": { "de": "Ein Paar sind", "en": "A pair is" },
+      "help": { "de": "Zählt nur der Wert, passen auch eine rote und eine schwarze Acht zusammen. Dann geht es schneller.", "en": "If only the rank counts, a red eight and a black eight go together as well. That makes for a faster game." },
+      "choices": [ { "value": "farbe", "label": { "de": "zwei rote oder zwei schwarze", "en": "two reds or two blacks" } }, { "value": "wert", "label": { "de": "zwei mit gleichem Wert", "en": "any two of the same rank" } } ]
+    },
+    {
+      "id": "stapel", "type": "toggle", "default": false, "group": { "de": "Karten", "en": "Cards" },
+      "label": { "de": "Nur vier Karten auf die Hand", "en": "Hands of four with a stock" },
+      "help": { "de": "Der Rest liegt als Stapel in der Mitte. Nach dem Ziehen füllst du deine Hand wieder auf vier Karten auf. So spielt man in Bayern.", "en": "The rest lies in the middle as a stock. After drawing you fill your hand up to four again. This is the Bavarian way." }
+    },
+    {
+      "id": "richtung", "type": "choice", "default": "rechts", "group": { "de": "Ziehen", "en": "Drawing" },
+      "label": { "de": "Gezogen wird", "en": "You draw from" },
+      "help": { "de": "Ziehst du bei wem du willst, kannst du jemandem mit dem Schwarzen Peter aus dem Weg gehen.", "en": "If you may choose freely, you can avoid whoever you think has Black Peter." },
+      "choices": [ { "value": "rechts", "label": { "de": "beim rechten Nachbarn", "en": "the player on your right" } }, { "value": "links", "label": { "de": "beim linken Nachbarn", "en": "the player on your left" } }, { "value": "frei", "label": { "de": "bei wem man will", "en": "anyone you like" } } ]
+    },
+    {
+      "id": "nochmal", "type": "toggle", "default": false, "group": { "de": "Ziehen", "en": "Drawing" },
+      "label": { "de": "Nach einem Paar noch einmal ziehen", "en": "Draw again after a pair" },
+      "help": { "de": "Passt deine gezogene Karte, bist du gleich noch einmal dran.", "en": "If the card you drew makes a pair, you go again right away." }
+    },
+    {
+      "id": "umstecken", "type": "toggle", "default": true, "group": { "de": "Ziehen", "en": "Drawing" },
+      "label": { "de": "Mischen und Locken erlaubt", "en": "Shuffling and tempting allowed" },
+      "help": { "de": "Bevor jemand bei dir zieht, darfst du deine Karten mischen oder eine herausgucken lassen. Ohne diese Regel geht es schneller.", "en": "Before somebody draws from you, you may shuffle your cards or let one stick out. Without this rule the game is faster." }
+    },
+    {
+      "id": "anfang", "type": "choice", "default": "links", "group": { "de": "Ziehen", "en": "Drawing" },
+      "label": { "de": "Es beginnt", "en": "The first to draw is" },
+      "help": { "de": "Haben mehrere gleich viele Karten, beginnt davon, wer zuerst links vom Geber sitzt.", "en": "If several players hold the same number, the one nearest to the dealer’s left starts." },
+      "choices": [ { "value": "links", "label": { "de": "wer links vom Geber sitzt", "en": "the player left of the dealer" } }, { "value": "meiste", "label": { "de": "wer die meisten Karten hat", "en": "whoever holds the most cards" } } ]
+    },
+    {
+      "id": "ende", "type": "choice", "default": "letzter", "group": { "de": "Ende und Punkte", "en": "Ending and points" },
+      "label": { "de": "Die Runde endet", "en": "The round ends" },
+      "help": { "de": "Endet sie, sobald jemand fertig ist, gewinnt dieser Spieler, und wer dann den Schwarzen Peter hat, verliert.", "en": "If it ends as soon as somebody is out, that player wins and whoever holds Black Peter then loses." },
+      "choices": [ { "value": "letzter", "label": { "de": "wenn nur der Schwarze Peter übrig ist", "en": "when only Black Peter is left" } }, { "value": "erster", "label": { "de": "sobald jemand keine Karten mehr hat", "en": "as soon as somebody is out of cards" } } ]
+    },
+    {
+      "id": "umgekehrt", "type": "toggle", "default": false, "group": { "de": "Ende und Punkte", "en": "Ending and points" },
+      "label": { "de": "Der Schwarze Peter gewinnt", "en": "Black Peter wins" },
+      "help": { "de": "Verkehrte Welt: Wer am Ende auf ihm sitzen bleibt, hat gewonnen.", "en": "The world upside down: whoever is stuck with him at the end is the winner." }
+    },
+    {
+      "id": "wertung", "type": "choice", "default": "sicher", "group": { "de": "Ende und Punkte", "en": "Ending and points" },
+      "label": { "de": "Punkte gibt es", "en": "Points are given" },
+      "help": { "de": "Nach Reihenfolge zählt, wie früh du fertig bist. Bei den Paaren bringt jedes Paar einen Punkt, und der Schwarze Peter kostet fünf.", "en": "By order it matters how early you are out. With pairs, each one scores a point and Black Peter costs five." },
+      "choices": [ { "value": "sicher", "label": { "de": "für alle in Sicherheit", "en": "to everyone who is safe" } }, { "value": "platz", "label": { "de": "nach Reihenfolge", "en": "by finishing order" } }, { "value": "paare", "label": { "de": "für jedes Paar", "en": "for every pair" } } ]
+    }
+  ],
+  "phrases": [
+    { "id": "greifzu", "text": { "de": "Greif ruhig zu!", "en": "Help yourself!" } },
+    { "id": "unschuld", "text": { "de": "Ich hab ihn nicht, ehrlich!", "en": "I don’t have him, honest!" } },
+    { "id": "grinsen", "text": { "de": "Warum grinst du so?", "en": "Why are you grinning?" } },
+    { "id": "gleichdu", "text": { "de": "Den kriegst du auch noch!", "en": "He is coming your way!" } }
+  ]
+}

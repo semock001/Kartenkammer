@@ -223,14 +223,15 @@ Pflicht sind `phase`, `prompt`, `seats` und `zones`. Der Rest ist optional. Dein
 | `trick` | Mitte; jede Karte liegt vor dem Sitz in `by` |
 | `row` | Karten nebeneinander (ausgelegte Reihen, offener Skat) |
 | `stack` | Stapel; `cards` enthält nur die oberste Karte, `count` die Anzahl. Auf dem Patience-Brett ersetzt `badge: '5×'` die Zahl auf dem Schild |
-| `grid` | feste Plätze; jede Karte hat `slot`, `cols` legt die Spalten fest, `under: true` heißt: liegt unter der anderen Karte desselben Platzes |
+| `grid` | feste Plätze; jede Karte hat `slot`, `cols` legt die Spalten fest, `under: true` heißt: liegt unter der anderen Karte desselben Platzes. Ohne `owner` füllt das Gitter die Mitte, siehe unten |
 
 - `owner`: Sitz, dem die Zone gehört. Ohne `owner` liegt sie in der Mitte.
 - `label`: kurzer Name.
 - `band: { id: 't0', mine: true, label: {…} }`: Auslagen je Team. Zonen mit derselben `id` stehen zusammen als Spalten, in denen die Karten nach unten überlappen, die eigenen unten, die der Gegner oben (im Breitformat links und rechts). Zonen ohne `band` (Stapel, Ablage) liegen dazwischen. Vorlage: `packs/games/canasta`.
 - Viele Zonen in der Mitte (ausgelegte Reihen) ordnet die App selbst zeilenweise an und verkleinert sie, bis alles passt.
 - In der Phase `play` rücken Zonen ohne `owner` an den Rand, wenn es auch eine Stich-Zone gibt.
-- Karten: `{ id, face, by, slot, under, dim, mark, set, turned, from }`. `face: null` heißt verdeckt. `set: 1` (bis 4) zieht einen farbigen Strich über Karten, die zusammengehören, z. B. eine fertige Reihe in der Hand. `turned: true` legt eine Karte quer unter den Stapel, z. B. die offene Trumpfkarte. `from` nennt die Zone, aus der eine neue Karte kommt. `dim` blendet ab, `mark` ist ein kurzer Hinweis (z. B. `'!'`). Mit `mark: { rank: 'J' }` steht dort der Buchstabe, den das gewählte Kartenset für diesen Rang benutzt.
+- Ein `grid` ohne `owner` legt seine Karten in die Mitte, so groß wie möglich (Paare suchen, verdeckte Karten eines Mitspielers). `slots` nennt die Zahl der Plätze, damit sich nichts verschiebt, wenn Karten verschwinden. Die Spalten wählt der Tisch, außer `cols` steht dabei. `lift: true` lässt oben Platz für Karten mit `up`. Andere Zonen stehen darüber. Hat der Spieler keine eigene Handzone, reicht das Gitter bis unten. Vorlage: `packs/games/schwarzer-peter`.
+- Karten: `{ id, face, by, slot, under, dim, mark, set, turned, up, from }`. `face: null` heißt verdeckt. `set: 1` (bis 4) zieht einen farbigen Strich über Karten, die zusammengehören, z. B. eine fertige Reihe in der Hand. `turned: true` legt eine Karte quer unter den Stapel, z. B. die offene Trumpfkarte. `from` nennt die Zone, aus der eine neue Karte kommt. `up: true` lässt die Karte ein Stück nach oben herausgucken. `dim` blendet ab, `mark` ist ein kurzer Hinweis (z. B. `'!'`). Mit `mark: { rank: 'J' }` steht dort der Buchstabe, den das gewählte Kartenset für diesen Rang benutzt.
 - **Verdeckte Karten nie mit echter ID ausgeben.** Nimm `kit.hide(anzahl, prefix)`.
 
 Liegt eine Karte mit derselben `id` plötzlich in einer anderen Zone, fliegt sie dorthin. Um Animationen musst du dich nicht kümmern.

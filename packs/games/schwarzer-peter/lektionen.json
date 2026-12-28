@@ -1,0 +1,64 @@
+{
+  "lessons": [
+    {
+      "id": "grundlagen",
+      "name": {"de": "Paare und der Schwarze Peter", "en": "Pairs and Black Peter"},
+      "summary": {"de": "Paare ablegen, beim Nachbarn ziehen, den Schwarzen Peter wieder loswerden.", "en": "Lay down pairs, draw from your neighbour and get rid of Black Peter again."},
+      "minutes": 4,
+      "players": 3,
+      "dealer": 2,
+      "options": {"blatt": 24},
+      "hands": [["H9", "HA", "DA", "SQ", "DT", "CK", "SK", "DQ"], ["HQ", "CT", "D9", "ST", "C9", "CQ", "CA", "HJ"], ["SJ", "HT", "HK", "S9", "DK", "DJ", "SA"]],
+      "steps": [
+        {"say": {"de": "Zuerst legen alle ihre Paare ab. Ein Paar sind zwei Karten mit gleichem Wert, beide rot oder beide schwarz. Die farbigen Striche zeigen deine Paare.", "en": "First everyone lays down their pairs. A pair is two cards of the same rank, both red or both black. The coloured bars show your pairs."}, "mark": ["HA", "DA", "CK", "SK"], "hold": true},
+        {"ask": {"de": "Du hast auch zwei Damen. Warum sind sie kein Paar?", "en": "You also have two queens. Why are they not a pair?"}, "mark": ["SQ", "DQ"], "hold": true, "answers": [{"text": {"de": "Damen zählen nicht", "en": "Queens do not count"}, "say": {"de": "Doch, Damen zählen auch. Schau auf die Farben.", "en": "They do count. Look at the colours."}}, {"text": {"de": "Eine ist rot, eine schwarz", "en": "One is red, one is black"}, "right": true, "say": {"de": "Genau. Zur Karo-Dame passt nur die Herz-Dame.", "en": "Exactly. The queen of diamonds only goes with the queen of hearts."}}]},
+        {"say": {"de": "Die Paare sind weg, vier Karten hast du noch. Wer alle Karten los ist, ist in Sicherheit. Das willst du schaffen.", "en": "The pairs are gone and you have four cards left. Whoever gets rid of every card is safe. That is what you want."}, "mark": ["hand0"]},
+        {"then": ["2|hinhalten"]},
+        {"do": "zieh:1", "say": {"de": "{s2} hält dir die Karten hin. Zieh die zweite von links.", "en": "{s2} holds out some cards to you. Draw the second one from the left."}, "no": {"any": {"de": "Für diese Übung nimm die zweite von links.", "en": "For this exercise, take the second one from the left."}}},
+        {"say": {"de": "Eine Herz-10! Sie passt zu deiner Karo-10. Beide sind rot, also ein Paar. So wirst du zwei Karten auf einmal los.", "en": "A ten of hearts! It goes with your ten of diamonds. Both are red, so they make a pair. That gets rid of two cards at once."}, "mark": ["HT", "DT"], "hold": "einordnen"},
+        {"do": "hoch:H9.0", "say": {"de": "Jetzt zieht {s1} bei dir. Vorher darfst du mischen oder eine Karte herausgucken lassen. Tipp mal die Herz-9 an.", "en": "Now {s1} draws from you. Before that you may shuffle or let one card stick out. Tap the nine of hearts."}, "no": {"any": {"de": "Tipp erst die Herz-9 an, dann guckt sie heraus.", "en": "First tap the nine of hearts to make it stick out."}}},
+        {"do": "hinhalten", "say": {"de": "Sie guckt ein Stück heraus. Vielleicht greift {s1} danach. Halte die Karten hin.", "en": "It sticks out a little. Maybe {s1} will reach for it. Hold out your cards."}, "no": {"any": {"de": "Lass alles so und tipp auf „Hinhalten“.", "en": "Leave it like this and tap “Hold out”."}}},
+        {"then": ["1|zieh:0"]},
+        {"say": {"de": "Es hat geklappt: {s1} hat die Herz-9 genommen und hat damit auch ein Paar. Jede Karte, die weg ist, hilft dir.", "en": "It worked: {s1} took the nine of hearts and has a pair as well. Every card that leaves your hand helps you."}, "hold": "weglegen"},
+        {"then": ["1|hinhalten", "2|zieh:3", "2|hoch:SJ.0", "2|hinhalten"]},
+        {"do": "zieh:0", "say": {"de": "Du bist wieder dran. Bei {s2} guckt eine Karte heraus. Zieh sie, dann siehst du, was passieren kann.", "en": "It is your turn again. One of the cards of {s2} sticks out. Draw it and see what can happen."}, "no": {"any": {"de": "Nimm die Karte, die herausguckt.", "en": "Take the card that sticks out."}}},
+        {"say": {"de": "Oje, der Pik-Bube! Er ist der Schwarze Peter. Der Kreuz-Bube fehlt im Spiel, darum findet er nie einen Partner.", "en": "Oh no, the jack of spades! He is Black Peter. The jack of clubs is not in the game, so he never finds a partner."}, "mark": ["SJ"], "hold": "einordnen"},
+        {"do": "mischen", "say": {"de": "Wer ihn am Ende hat, verliert. Er steckt jetzt ganz rechts, und alle haben gesehen, dass dort die neue Karte ist. Misch lieber.", "en": "Whoever has him at the end loses. He is now on the far right, and everyone saw the new card go there. Better shuffle."}, "no": {"any": {"de": "Tipp auf „Mischen“, damit niemand weiß, wo er steckt.", "en": "Tap “Shuffle” so nobody knows where he is."}}},
+        {"do": "hinhalten", "say": {"de": "Jetzt kann er überall sein. Halte {s1} die Karten hin und mach ein harmloses Gesicht.", "en": "Now he could be anywhere. Hold out your cards to {s1} and look innocent."}, "no": {"any": {"de": "Gut gemischt ist schon. Tipp auf „Hinhalten“.", "en": "The cards are shuffled well enough. Tap “Hold out”."}}},
+        {"then": ["1|zieh:1"]},
+        {"say": {"de": "Geschafft, {s1} hat ihn gezogen! Das wisst nur ihr beide.", "en": "You did it, {s1} drew him! Only the two of you know."}, "hold": "einordnen"},
+        {"free": {"de": "Zwei Karten hast du noch. Spiel die Runde allein zu Ende.", "en": "You have two cards left. Finish the round on your own."}},
+        {"end": {"de": "Das war schon alles. Wer in Sicherheit ist, bekommt einen Punkt, wer den Schwarzen Peter hat, geht leer aus.", "en": "That is all there is to it. Everyone who is safe gets a point, and whoever has Black Peter gets nothing."}}
+      ]
+    },
+    {
+      "id": "augen-auf",
+      "name": {"de": "Augen auf und bluffen", "en": "Watch closely and bluff"},
+      "summary": {"de": "Merken, wo der Schwarze Peter steckt, und jemanden hereinlegen.", "en": "Remember where Black Peter is and trick somebody."},
+      "minutes": 3,
+      "players": 2,
+      "dealer": 1,
+      "options": {"blatt": 24},
+      "hands": [["SA", "DK", "HQ", "H9", "CT", "ST", "CK", "SK", "HA", "DA", "CQ", "SQ"], ["D9", "SJ", "CA", "HK", "DQ", "HT", "DT", "HJ", "DJ", "C9", "S9"]],
+      "steps": [
+        {"say": {"de": "Zu zweit gibt es für jede Karte einen Partner beim anderen, nur für den Schwarzen Peter nicht. Du hast ihn nicht, also hat ihn {s1}.", "en": "With two players, every card has a partner in the other hand. Only Black Peter has none. You do not have him, so {s1} does."}, "mark": ["sitz1"]},
+        {"then": ["1|hinhalten"]},
+        {"do": "zieh:0", "say": {"de": "Eine von fünf Karten ist also der Schwarze Peter. Zieh die erste.", "en": "So one of these five cards is Black Peter. Draw the first one."}, "no": {"any": {"de": "Für diese Übung nimm die erste.", "en": "For this exercise, take the first one."}}},
+        {"do": "hinhalten", "say": {"de": "Glück gehabt, ein Paar. Deine drei Karten sind alle harmlos, da musst du nichts verstecken. Halte sie hin.", "en": "Lucky you, a pair. Your three cards are all harmless, so there is nothing to hide. Hold them out."}, "no": {"any": {"de": "Hier ist nichts zu verstecken. Tipp auf „Hinhalten“.", "en": "There is nothing to hide here. Tap “Hold out”."}}},
+        {"then": ["1|zieh:0", "1|hinhalten"]},
+        {"do": "zieh:0", "say": {"de": "{s1} hat auch ein Paar abgelegt. Jetzt sind es nur noch drei Karten. Zieh wieder die erste.", "en": "{s1} laid down a pair too. Now there are only three cards. Draw the first one again."}, "no": {"any": {"de": "Nimm noch einmal die erste.", "en": "Take the first one again."}}},
+        {"ask": {"de": "Pech, der Schwarze Peter. Er kommt ganz rechts in deine Hand, und {s1} schaut zu. Was ist jetzt klug?", "en": "Bad luck, Black Peter. He goes to the far right of your hand, and {s1} is watching. What is the clever thing to do?"}, "answers": [{"text": {"de": "Gleich hinhalten", "en": "Hold out at once"}, "say": {"de": "Dann weiß {s1} genau, wo er steckt, und nimmt eine andere Karte.", "en": "Then {s1} knows exactly where he is and takes another card."}}, {"text": {"de": "Erst mischen", "en": "Shuffle first"}, "right": true, "say": {"de": "Richtig. Danach muss {s1} raten.", "en": "Right. After that {s1} has to guess."}}]},
+        {"do": "mischen", "say": {"de": "Dann misch deine Karten.", "en": "So shuffle your cards."}, "no": {"any": {"de": "Erst mischen, dann geht es weiter.", "en": "Shuffle first, then go on."}}},
+        {"do": "hoch:SJ.0", "say": {"de": "Jetzt der Trick: Lass den Schwarzen Peter selbst herausgucken. Damit rechnet niemand.", "en": "Now for the trick: let Black Peter himself stick out. Nobody expects that."}, "mark": ["SJ"], "no": {"any": {"de": "Tipp den Pik-Buben an.", "en": "Tap the jack of spades."}}},
+        {"do": "hinhalten", "say": {"de": "Und jetzt ganz unschuldig hinhalten.", "en": "And now hold them out as if nothing had happened."}, "no": {"any": {"de": "Lass ihn herausgucken und tipp auf „Hinhalten“.", "en": "Let him stick out and tap “Hold out”."}}},
+        {"then": ["1|zieh:0"]},
+        {"say": {"de": "Reingelegt! Mach das aber nicht jedes Mal, sonst durchschaut man dich. Lass auch harmlose Karten herausgucken.", "en": "Gotcha! But do not do it every time, or they will see through you. Let harmless cards stick out as well."}, "hold": "einordnen"},
+        {"then": ["1|hinhalten"]},
+        {"ask": {"de": "{s1} hat nicht gemischt. Über einer Karte steht „neu“. Was ist das für eine?", "en": "{s1} did not shuffle. One card is labelled “new”. Which card is it?"}, "mark": ["karten"], "answers": [{"text": {"de": "Der Schwarze Peter", "en": "Black Peter"}, "right": true, "say": {"de": "Genau, den hast du {s1} eben erst gegeben.", "en": "Exactly, you have just handed him to {s1}."}}, {"text": {"de": "Ein Partner für mich", "en": "A partner for me"}, "say": {"de": "Überleg noch einmal, was {s1} gerade bei dir gezogen hat.", "en": "Think again about what {s1} has just drawn from you."}}]},
+        {"do": ["zieh:0", "zieh:1"], "say": {"de": "Nimm also eine von den beiden anderen.", "en": "So take one of the other two."}, "no": {"any": {"de": "Das ist er doch! Nimm eine von den anderen.", "en": "That is him! Take one of the others."}}},
+        {"then": ["1|zieh:0"]},
+        {"end": {"de": "Die letzte Karte musste {s1} nehmen. Du bist in Sicherheit, und {s1} bleibt auf dem Schwarzen Peter sitzen.", "en": "{s1} had to take your last card. You are safe, and {s1} is stuck with Black Peter."}}
+      ]
+    }
+  ]
+}
