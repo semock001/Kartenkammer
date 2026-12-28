@@ -890,8 +890,10 @@ export default (kit) => {
         if (!c) { if (grown >= NODES - 1) { play(p, t); if (!depth) first = t; break; } c = kid[place] = grown++; fresh = true; }
         path[depth] = c; mover[depth++] = p; if (first < 0) first = t; node = c; play(p, t);
       }
+      // Die letzten Stiche lassen sich ausrechnen, statt sie nach Faustregeln zu spielen
+      let exact = null; if (P.tail && !nil && !undecided) { const stop = size * 4 - P.tail; while (nr * 4 + tn < stop) { const p = (leader + tn) & 3; play(p, pick(p)); } if (!undecided && !force && nr < size) { const kept = ledger; ledger = false; endRe = re; endKo = ko; exact = solve(-1e9, 1e9); ledger = kept; } }
       finishGame();
-      const v = points(eyesRe, eyesKo, tricksRe, tricksKo, bonus, solo >= 0, raise(re, force > 0), raise(ko, force < 0)) + (nil ? 0 : (eyesRe - 120) * BELIEF.eye);
+      const v = exact ?? points(eyesRe, eyesKo, tricksRe, tricksKo, bonus, solo >= 0, raise(re, force > 0), raise(ko, force < 0)) + (nil ? 0 : (eyesRe - 120) * BELIEF.eye);
       seen[0]++; forRe[0] += v; for (let d = 0; d < depth; d++) { const c = path[d]; seen[c]++; forRe[c] += v; won[c] += party[mover[d]] * v; }
       note(all[at[first]], me, re, ko, 1);
     }
@@ -902,7 +904,7 @@ export default (kit) => {
   function note(o, me, re, ko, w) { o.sum += (mine(me, re, ko) + (nil ? 0 : party[me] * (eyesRe - 120) * BELIEF.eye)) * w; o.w += w; o.ends.push([w, eyesRe, eyesKo, tricksRe, tricksKo, bonus, solo, party[me], force]); }
   const now = () => performance.now();
   const nr_ = (state) => state.log.length;
-  const PRO = { tree: true, c: 3, heat: 5, fresh: 0.5 };
+  const PRO = { tree: true, c: 3, heat: 5, fresh: 0.5, tail: 0, race: true };
 
   /** Was brächte die nächste Ansage im Mittel, wenn ich danach so weiterspiele? */
   function callGain(ends, me, calls, action) {
@@ -965,7 +967,7 @@ export default (kit) => {
   /** Was eine Armut im Mittel bringt, wenn man sie anbietet (nimmt niemand, wird neu gegeben). */
   const POOR = 1.2;
 
-  function bid({ can, legal, seat, level, sample, skill, rules }) {
+  function bid({ can, legal, seat, level, sample, skill, rules, pro = null }) {
     const plain = ['hochzeit', 'armut', 'gesund'].find(can);
     const menu = legal.some((a) => a.id.startsWith('solo:')); // die Trumpfart steht zur Wahl
     const simple = can('schmeissen') ? 'schmeissen' : can('hochzeit:fremd') ? 'hochzeit:fremd' : plain;
@@ -979,9 +981,14 @@ export default (kit) => {
     if (level === 1 && !menu && !due) return simple; // Stufe 1 rechnet nur für ihr Pflichtsolo
     const lead = due || one.opt.soloLead ? seat : one.lead; // im Pflichtsolo spielt man selbst aus, nach Hausregel immer
     if (can('hochzeit:fremd')) return `hochzeit:${bestClear(states, seat).by}`;
-    let top = null;
-    for (const m of all) {
-      const f = forecast(states, seat, { type: 'solo', solo: m, seat, lead });
+    let top = null; let some = all; let more = states;
+    if (pro?.race) {
+      // Erst alle Soli grob, dann nur die zwei besten an viel mehr Verteilungen
+      const rough = states.slice(0, 60); some = all.map((m) => ({ m, mean: forecast(rough, seat, { type: 'solo', solo: m, seat, lead }).mean })).sort((a, b) => b.mean - a.mean).slice(0, 2).map((x) => x.m);
+      const until = performance.now() + pro.ms * 0.5; while (states.length < 700 && ((states.length & 15) || performance.now() < until)) states.push(sample()); more = states;
+    }
+    for (const m of some) {
+      const f = forecast(more, seat, { type: 'solo', solo: m, seat, lead });
       // Nullsolo: Gute Gegner legen es öfter herein, als die Faustregeln glauben (gemessen an 370 Spielen gegen Stufe 3).
       if (m === 'X' && f.wins < 0.98) { f.wins = 0.3 + 0.4 * f.wins; f.mean = (2 * f.wins - 1) * 9; }
       if (!top || f.mean > top.mean) top = { ...f, m };
@@ -1131,7 +1138,7 @@ export default (kit) => {
     const until = Date.now() + skill.ms;
     const can = (id) => legal.some((a) => a.id === id);
 
-    if (view.phase === 'vorbehalt') return bid({ can, legal, seat, level, sample, skill, rules });
+    if (view.phase === 'vorbehalt') return bid({ can, legal, seat, level, sample, skill, rules, pro: pro && { ...pro, ms } });
     if (view.phase.startsWith('armut')) return poverty({ can, legal, view, seat, level, sample, skill });
     if (view.phase === 'sau') return sowSolo({ seat, level, sample });
 

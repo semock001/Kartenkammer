@@ -138,6 +138,63 @@ export default (kit) => {
     return best;
   }
 
+  /* ---------------------------------------------------------- Den anderen lesen (Profi) */
+  /*
+   * Stufe 4 merkt sich die Stiche dieser Runde und fragt bei jeder denkbaren Hand: Hätte der andere damit so gespielt? Wer meine Zehn
+   * liegen lässt, hat selten das Ass oder einen Trumpf, wer ausspielt, ohne zu tauschen oder ein Paar anzusagen, hat beides nicht.
+   * Wann er welche Karte gezogen hat, weiß niemand, deshalb wird das ausgewürfelt.
+   */
+  let memory = [];
+  /** Trägt den letzten Stich nach. Liefert die Züge des anderen, der älteste zuerst, oder null, wenn etwas fehlt. */
+  function story(state, w, seat) {
+    const n = state.tricks[0] + state.tricks[1]; const id = `${seat}|${state.trump}|${state.dealer}`; const cards = (n ? state.last.cards : []).map((x) => num(x.card)); let m = null;
+    if (!n) { m = { id, list: [], gone: 0 }; memory = [m, ...memory.slice(0, 39)]; } else {
+      // Mehrere Tische können dieselbe KI fragen: Das richtige Gedächtnis ist das, in dem genau die gefallenen Karten stehen.
+      let left = w.hand[w.me] | w.known; for (const c of w.hidden) left |= 1 << c; if (w.up >= 0) left |= 1 << w.up; if (w.lead >= 0) left |= 1 << w.lead;
+      const gone = (w.low % 6 ? 0xfbefbe : 0xffffff) & ~left; const now = 1 << cards[0] | 1 << cards[1];
+      m = memory.find((x) => x.id === id && ((x.list.length === n - 1 && (x.gone | now) === gone) || (x.list.length === n && x.gone === gone))); if (!m) return null;
+      if (m.list.length < n) { const led = state.last.cards[0].seat !== w.me; m.list.push({ ...m.now, c: led ? cards[0] : cards[1], lead: led ? -1 : cards[0] }); m.gone = gone; }
+    }
+    // So steht es, während dieser Stich läuft: ob nachgezogen wird, ob der andere tauschen und ansagen durfte
+    const free = !state.closed && state.talon.length > 0; m.now = { free, drew: n > 0 && m.list[n - 1].free, swap: free && (!state.rules.needTrick || state.tricks[1 - w.me] > 0), pair: state.rules.late || free, scharf: !!state.rules.scharf };
+    return w.lead >= 0 ? m.list.concat({ ...m.now, c: w.lead, lead: -1 }) : m.list;
+  }
+  const READ = { doubt: 0.06, hush: 0.08 };
+  /**
+   * Chance, dass jemand mit Blatt h in dieser Lage die Karte x.c legt. Die Gewichte stammen aus knapp 2000 Zügen starker Gegner:
+   * Beim Ausspielen verrät fast nur das Paar etwas, beim Nachspielen, ob sich ein fetter Stich nehmen ließ.
+   */
+  function chanceOf(h, x, trump, low, P) {
+    let v = 1; let sum = 0; let own = 0; let n = 0; const T = MASK[trump]; const L = x.lead; let can = h;
+    if (L < 0) { if (x.swap && h & 1 << low && x.c !== low) v *= P.hush; } else if (!x.free) { const same = h & MASK[SUIT[L]]; can = same ? same & above(L) || same : h & T || h; }
+    for (let m = can; m; m &= m - 1) {
+      const c = lowest(m); const t = SUIT[c] === trump ? 1 : 0; const two = pair(h, c) ? 1 : 0; let u = 0;
+      if (L < 0) { const mates = count(h & MASK[SUIT[c]]); const ace = c % 6 === 5 ? 1 : 0; u = x.free ? -0.03 * VAL[c] - t - 0.2 * ace + 0.2 * mates + (x.pair && !x.scharf ? 2.4 * two : 0) : 0.04 * VAL[c] + 0.3 * ace + 0.27 * mates + (x.pair ? 0.9 * two : 0); } else if (x.free) { const wins = SUIT[c] === SUIT[L] ? c > L : t; u = (wins ? 0.13 : -0.13) * (VAL[c] + VAL[L]) - 2.5 * t - 1.6 * two + (wins ? 0.9 : 0); }
+      const e = Math.exp(u); sum += e; n++; if (c === x.c) own = e;
+    }
+    return n > 1 ? v * ((1 - P.doubt) * own / sum + P.doubt / n) : v;
+  }
+  /** Mögliche Hände des anderen mit Gewicht, als aufsteigende Summe. */
+  function readHands(w, list, rng, P) {
+    const seen_ = new Map(); const o = fresh(w); const you = 1 - w.me; const tries = Math.min(1600, 40 * 2 ** Math.min(6, w.hidden.length));
+    for (let k = 0; k < tries; k++) {
+      deal(w, rng, o); const hand = o.hand[you]; let h = hand; let x = 1;
+      for (let i = list.length - 1; i >= 0; i--) {
+        const e = list[i]; h |= 1 << e.c; x *= chanceOf(h, e, w.trump, w.low, P);
+        if (e.drew) { const loose = h & ~w.known || h; let j = (rng() * count(loose)) | 0; let m = loose; while (j--) m &= m - 1; h &= ~(m & -m); }
+      }
+      seen_.set(hand, (seen_.get(hand) || 0) + x);
+    }
+    const hands = [...seen_.keys()]; const upto = new Float64Array(hands.length); let sum = 0; hands.forEach((h, i) => { upto[i] = sum += seen_.get(h); }); return { hands, upto, sum };
+  }
+  function dealRead(w, rng, out) {
+    const { hands, upto, sum } = w.read; const r = rng() * sum; let a = 0; let b = hands.length - 1; while (a < b) { const m = (a + b) >> 1; if (upto[m] > r) b = m; else a = m + 1; } const hand = hands[a];
+    const { stock } = out; stock.length = 0; if (w.up >= 0) stock.push(w.up); for (const c of w.hidden) if (!(hand >> c & 1)) { stock.push(c); const j = (w.up >= 0 ? 1 : 0) + ((rng() * (stock.length - (w.up >= 0 ? 1 : 0))) | 0); stock[stock.length - 1] = stock[j]; stock[j] = c; }
+    const { me } = w; out.hand[me] = w.hand[me]; out.hand[1 - me] = hand; out.up = w.up; out.lead = w.lead; out.turn = w.turn; out.shut = w.shut; out.now = w.now; out.pause = w.pause;
+    for (let s = 0; s < 2; s++) { out.eyes[s] = w.eyes[s]; out.bonus[s] = w.bonus[s]; out.tricks[s] = w.tricks[s]; out.atTricks[s] = w.atTricks[s]; out.atPoints[s] = w.atPoints[s]; }
+    out.value = 0; out.done = false;
+  }
+
   /* ---------------------------------------------------------- Baumsuche */
   const SIZE = 60000; const LARGE = 240000; let kids; let seen; let won; let could; let used = 1;
   function reset(room = SIZE) { if (!kids || seen.length < room) { kids = new Int32Array(room * WIDE); used = 1;  seen = new Int32Array(room); won = new Float64Array(room); could = new Int32Array(room); } kids.fill(0, 0, used * WIDE); seen.fill(0, 0, used); won.fill(0, 0, used); could.fill(0, 0, used); used = 1; }
@@ -146,7 +203,7 @@ export default (kit) => {
     reset(room); const g = fresh(w); const path = []; const stop = performance.now() + ms; let n = 0;
     for (; n < rounds; n++) {
       if ((n & 63) === 63 && performance.now() > stop) break;
-      deal(w, rng, g); path.length = 0; let node = 0; let grown = false;
+      if (w.read) dealRead(w, rng, g); else deal(w, rng, g); path.length = 0; let node = 0; let grown = false;
       while (!g.done) {
         if (g.pause && !ripe(g)) { play(g, DRAW); continue; }
         swap(g); const legal = g.pause ? 1 << DRAW : moves(g); const shut = mayShut(g);
@@ -382,7 +439,7 @@ export default (kit) => {
     return { choose };
   })();
 
-  const PRO = { rounds: 1e6, room: LARGE };
+  const PRO = { rounds: 1e6, room: LARGE, read: true };
   return {
     top: 4,
     choose(at) {
@@ -397,7 +454,8 @@ export default (kit) => {
       if (has('tauschen') && (level > 1 || rng() < 0.7)) return 'tauschen';
       if (state.phase === 'vorher' && (level === 1 || !ripe({ ...world(state, seat), turn: seat }))) return 'nachziehen';
       const plays = legal.filter((a) => a.card); if (plays.length === 1 && !has('zu')) return plays[0].id;
-      const w = world(state, seat); const idOf = (c) => (c === SHUT ? 'zu' : `play:${SUITS[(c / 6) | 0]}${RANKS[c % 6]}.0`);
+      const P = level > 3 ? { ...PRO, ms: at.ms ?? 400, ...at.options?.probe?.[level] } : null;
+      const w = world(state, seat); const past = P?.read ? story(state, w, at.seat) : null; const idOf = (c) => (c === SHUT ? 'zu' : `play:${SUITS[(c / 6) | 0]}${RANKS[c % 6]}.0`);
       if (level === 1) {
         const g = fresh(w); deal(w, rng, g); if (rng() < 0.2) return rng.pick(plays).id;
         const id = idOf(habit(g, rng)); return has(id) ? id : plays[0].id;
@@ -407,7 +465,8 @@ export default (kit) => {
         for (const a of plays) { const n = copy(g); play(n, num(a.card)); const v = (seat === 0 ? 1 : -1) * solve(n, -9, 9) - VAL[num(a.card)] * 0.001; if (v > top) { top = v; best = a.id; } }
         return best;
       }
-      search(w, rng, level === 2 ? { rounds: 130, ms: 110 } : level === 3 ? { rounds: 9000, ms: 260 } : { ...PRO, ms: at.ms ?? 400, ...at.options?.probe?.[level] });
+      globalThis.PAST?.(past); if (past?.length) w.read = readHands(w, past, rng, { ...READ, ...P });
+      search(w, rng, level === 2 ? { rounds: 130, ms: 110 } : level === 3 ? { rounds: 9000, ms: 260 } : P);
       let best = null; let most = -1;
       for (const a of legal) { const c = a.id === 'zu' ? SHUT : a.id === 'nachziehen' ? DRAW : a.card ? num(a.card) : -1; if (c < 0) continue; const k = kids[c]; if (k && seen[k] > most) { most = seen[k]; best = a.id; } }
       return best || (plays[0] || legal[0]).id;
