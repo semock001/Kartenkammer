@@ -102,6 +102,8 @@ The **state** is a plain object that can be stored as JSON (no classes, function
 | `result(state)` | `null` while the round is running, then the result. |
 | `determinize(state, seat, rng)` | Copy of the state in which everything `seat` cannot know is reshuffled. Optional, but needed for a strong AI. The checker verifies that `view(determinize(s, seat), seat)` equals `view(s, seat)`. |
 
+If the number of rounds depends on house rules or the number of players, return it from `rounds({ players, options })`. It overrides the manifest, which then says `"rounds": { "default": 99 }`. The table shows “Round 3 of 13” and ends the game by itself. Example: `packs/games/oh-hell`.
+
 Optionally add `explain(state, seat, actionId)`: half a sentence that justifies the hint button.
 
 Always take randomness from `ctx.rng` (never `Math.random`): `rng()` 0 to 1, `rng.int(n)`, `rng.pick(list)`.
