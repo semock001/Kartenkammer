@@ -1108,7 +1108,7 @@ export default (kit) => {
    * tree: ab so vielen Karten je Hand entscheidet der Suchbaum, darunter die Rechnung mit offenen Karten · c, fresh, warm: Neugier, Abschlag
    * für Unerprobtes und wie stark die gelernte Neigung lenkt · luck: Zufall beim Durchspielen · tail: so viele Karten werden ausgerechnet
    */
-  const PROFI = { courage: -36, alone: -30, tries: 90, shy: 0.16, foe: 0.25, plans: 9, prior: 8, tree: 8, c: 0.5, fresh: 0.05, warm: 1.5, luck: 0.7, tail: 3 };
+  const PROFI = { courage: -36, alone: -30, tries: 90, shy: 0.16, foe: 0.25, plans: 9, prior: 8, tree: 5, c: 0.5, fresh: 0.05, warm: 1.5, luck: 0.7, tail: 3 };
   let P = PROFI;
   function proCard({ seat, cards: all, sample, rng, ms }) {
     const from = clock(); const until = from + ms; const s0 = sample(); const cards = spitzeCards(s0, seat, all); if (cards.length === 1) return cards[0];
