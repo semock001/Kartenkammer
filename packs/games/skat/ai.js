@@ -21,6 +21,8 @@
 export default (kit) => {
   /** Uhr für alle Zeitgrenzen. Mit der Stellschraube fix steht sie still: Dann zählen feste Stückzahlen, und gleiche Lagen ergeben gleiche Züge (Tests, Messungen). */
   let frozen = false; const clock = () => (frozen ? 0 : performance.now());
+  /** Stufe 4 bekommt ihre Bedenkzeit vom Tisch, und die kann kürzer sein als die Zeiten von Stufe 3, die sie mitbenutzt. */
+  let cap = 0; const most = (ms) => (cap ? Math.min(ms, cap * 0.6) : ms);
   function freeze(rng, what) { frozen = true; let h = 2166136261; const text = JSON.stringify(what); for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); rng.state = h; }
   const SUITS = ['C', 'S', 'H', 'D'];
   const BASE = { C: 12, S: 11, H: 10, D: 9, G: 24 };
@@ -518,7 +520,7 @@ export default (kit) => {
     return remember(`scout|${tries}|${first}|${ten.join()}`, () => {
       const rest = kit.shuffle(DECK.filter((c) => !ten.includes(c)), rng);
       const out = [];
-      const until = clock() + 250; // Notbremse für langsame Geräte
+      const until = clock() + most(250); // Notbremse für langsame Geräte
       // Paare gleichmäßig streuen, damit jede Karte etwa gleich oft vorkommt
       for (let gap = 1; gap < rest.length && out.length < tries; gap++) {
         for (let i = 0; i < rest.length && out.length < tries; i++) {
@@ -737,7 +739,7 @@ export default (kit) => {
     const trick = s0.trick.map((x) => ({ p: x.seat, b: bit[x.card[0] + x.card[1]] }));
     const bits = cards.map((c) => bit[c[0] + c[1]]);
     const made = cards.map(() => 0);
-    deadline = clock() + 110;
+    deadline = clock() + most(110);
     let n = 0;
     try {
       for (; n < 40; n++) {
@@ -775,7 +777,7 @@ export default (kit) => {
     const sums = new Float64Array(cards.length);
     const bits = cards.map((c) => bit[c[0] + c[1]]);
     const row = new Float64Array(cards.length);
-    deadline = clock() + Math.max(40, set.time - spent);   // Was das Schenken gekostet hat, geht hier ab
+    deadline = clock() + Math.max(40, most(set.time) - spent);   // Was das Schenken gekostet hat, geht hier ab
     let done = 0;
     try {
       for (let n = 0; n < set.samples; n++) {
@@ -1274,7 +1276,7 @@ export default (kit) => {
       if (hand.revolution) return hand.ev < skat ? null : { game: 'N', ouvert: true, revolution: true };
       // Nachrechnen: Wie oft reicht es, wie oft sogar bis Schneider?
       const lead = (s.dealer + 1) % 3;
-      const until = clock() + (level === 3 ? 300 : 100);
+      const until = clock() + most(level === 3 ? 300 : 100);
       let n = 0; let won = 0; let schneider = 0;
       prepare(hand.game, seat);
       deadline = until;
@@ -1310,7 +1312,7 @@ export default (kit) => {
       const lead = (s.dealer + 1) % 3;
       let n = 0; let won = 0; let schneider = 0;
       prepare('G', seat);
-      deadline = clock() + (level === 3 ? 260 : 100);
+      deadline = clock() + most(level === 3 ? 260 : 100);
       try {
         for (; n < 50; n++) {
           const [x, y, sk] = dealTwo(ten, [], rng);
@@ -1371,7 +1373,7 @@ export default (kit) => {
     const lead = (s.dealer + 1) % 3;
     let n = 0; let made = 0;
     prepare(game, seat);
-    deadline = clock() + 160;
+    deadline = clock() + most(160);
     try {
       for (; n < 40; n++) {
         const [x, y, z] = dealTwo(ten, s.hand ? [] : s.skat, rng);
@@ -1442,7 +1444,7 @@ export default (kit) => {
    * Schieben sieht in Probepartien etwas besser aus, als es gegen gute Spieler ist.
    */
   function pushChoice({ sample, seat, rng, level, game }, ids, start, handicap = 0) {
-    const until = clock() + (level === 3 ? 240 : 80);
+    const until = clock() + most(level === 3 ? 240 : 80);
     const sums = ids.map(() => 0);
     let n = 0;
     for (; n < (level === 3 ? 120 : 14); n++) {
@@ -1490,7 +1492,7 @@ export default (kit) => {
       const lead = (s.dealer + 1) % 3;
       const works = (x, y) => { H[d] = maskOf(s.hands[d]); H[a] = maskOf(x); H[b] = maskOf(y); return nullLead(lead, 10, 0); };
       prepare('N', d);
-      deadline = clock() + ms;
+      deadline = clock() + most(ms);
       try {
         if (sure && works(s.hands[a], s.hands[b])) return null;               // passt schon
         const m = nullMasks(s.hands[d]);
@@ -1546,7 +1548,7 @@ export default (kit) => {
     const s0 = sample();
     const { game, declarer: d } = s0;
     prepare(game, d);
-    deadline = clock() + ms;
+    deadline = clock() + most(ms);
     const trick = s0.trick.map((x) => ({ p: x.seat, b: bit[x.card[0] + x.card[1]] }));
     const lead = s0.trick.length ? groupOf(s0.trick[0].card, game) : null;
     let n = 0;
@@ -1599,7 +1601,7 @@ export default (kit) => {
   /** Muss der Alleinspieler schon ohne Tausch einen Stich nehmen? */
   function beaten(s) {
     prepare('N', s.declarer);
-    deadline = clock() + 60;
+    deadline = clock() + most(60);
     for (let p = 0; p < 3; p++) H[p] = maskOf(s.hands[p]);
     try { return nullLead((s.dealer + 1) % 3, 10, 0); } catch (e) { if (e !== STOP) throw e; return false; }
   }
@@ -1609,7 +1611,7 @@ export default (kit) => {
     const s0 = sample();
     if (s0.ann.revolution && seat !== s0.declarer) return revolutionHolds({ sample, level });
     prepare(s0.game, s0.declarer);
-    deadline = clock() + (level === 3 ? 340 : 120);
+    deadline = clock() + most(level === 3 ? 340 : 120);
     let n = 0;
     let won = 0;
     try {
@@ -1638,7 +1640,7 @@ export default (kit) => {
   function choose(input) {
     const { legal, seat, rng, sample } = input;
     const level = input.level === 1 || input.level > 2 ? Math.min(3, input.level) : 2; const pro = input.level > 3; if (pro) P = { ...PRO, ms: input.ms ?? 400, ...input.options?.probe?.[input.level] };
-    let s = sample(); frozen = false; if (pro && P.fix) { freeze(rng, [seat, legal.map((a) => a.id), s.hands[seat], s.trick, s.played[seat], s.eyes, s.bid, s.pick]); s = sample(); }
+    let s = sample(); frozen = false; cap = pro ? P.ms : 0; if (pro && P.fix) { freeze(rng, [seat, legal.map((a) => a.id), s.hands[seat], s.trick, s.played[seat], s.eyes, s.bid, s.pick]); s = sample(); }
     useRules(s);
     const has = (id) => legal.some((a) => a.id === id);
     const verb = (a) => a.id.split(':')[0];
@@ -1703,7 +1705,7 @@ export default (kit) => {
         if (has('kontra') && (level === 1 ? rng() < 0.05 : chanceNow({ ...input, level }, s) < (level === 3 ? 0.42 : 0.33))) return 'kontra';
         if (has('schenken') && wantsToGive({ ...input, level }, s)) return 'schenken';
         if (cards.length === 1) return `play:${cards[0]}`;
-        if (pro && s.game !== 'R') return `play:${proCard({ seat, cards, sample, rng, ms: P.ms })}`;
+        if (pro && s.game !== 'R') return `play:${proCard({ seat, cards, sample, rng, ms: Math.max(P.ms * 0.4, P.ms - clock() + start) })}`;
         if (level > 1) return `play:${playCard({ seat, cards, sample, rng, level, spent: clock() - start })}`;
         const mine = spitzeCards(s, seat, cards);
         if (rng() < 0.18) return `play:${rng.pick(mine)}`;
