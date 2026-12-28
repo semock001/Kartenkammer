@@ -27,7 +27,7 @@
     { "id": "doppelt", "name": { "de": "Doppelt hält besser", "en": "Double trouble" }, "text": { "de": "Gewinne ein Stechen, das zweimal gleich ausging.", "en": "Win a war that ended in another tie first." } },
     { "id": "alles", "name": { "de": "Alles meins", "en": "All mine" }, "text": { "de": "Hol dir alle Karten.", "en": "Take every single card." } },
     { "id": "vier", "name": { "de": "Viermal gestochen", "en": "Four wars won" }, "text": { "de": "Gewinne in einer Runde vier Stechen.", "en": "Win four wars in one round." } },
-    { "id": "wende", "name": { "de": "Das Blatt wendet sich", "en": "Turning the tide" }, "text": { "de": "Gewinne, obwohl du zwischendurch nur noch ein Drittel aller Karten hattest.", "en": "Win even though you were once down to a third of all the cards." } }
+    { "id": "wende", "name": { "de": "Das Blatt wendet sich", "en": "Turning the tide" }, "text": { "de": "Gewinne, obwohl du zwischendurch höchstens noch ein Drittel aller Karten hattest.", "en": "Win even though you were once down to a third of all the cards or less." } }
   ],
   "options": [
     {

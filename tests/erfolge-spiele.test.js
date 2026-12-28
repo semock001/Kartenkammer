@@ -180,8 +180,8 @@ test('Lügen: ehrlich gewonnen, dreimal jemanden erwischt', () => watch('luegen'
   m.lies ||= [0, 0, 0]; m.caught ||= [0, 0, 0]; if (now.lays > was.lays) { const x = now.pile.at(-1); if (x.cards.some((c) => c[1] !== x.rank)) m.lies[x.seat] += 1; } const hit = said(events, 'lie'); if (hit && ++m.caught[hit.seat] === 3) add('spuernase', hit.seat);
   if (r && now.reason !== 'bremse') for (const s of r.winners) if (!m.lies[s]) add('ehrlich', s);
 }, { games: 250, level: 2 }));
-test('Paare finden: fünf hintereinander', () => watch('paare-finden', 2, ['rausch'], ({ events, m, add }) => {
-  const hit = said(events, 'pair'); if (hit) { m.n = m.seat === hit.seat ? m.n + 1 : 1; m.seat = hit.seat; if (m.n === 5) add('rausch', hit.seat); } else if (events.some((e) => e.name === 'pass')) m.seat = null;
+test('Paare finden: fünf hintereinander', () => watch('paare-finden', 2, ['fuenfer'], ({ events, m, add }) => {
+  const hit = said(events, 'pair'); if (hit) { m.n = m.seat === hit.seat ? m.n + 1 : 1; m.seat = hit.seat; if (m.n === 5) add('fuenfer', hit.seat); } else if (events.some((e) => e.name === 'pass')) m.seat = null;
 }, { games: 60, level: 3 }));
 test('Präsident: vier Gleiche, haushoch gewonnen', () => watch('praesident', 4, ['vierling', 'vorsprung'], ({ was, now, act, add }) => {
   if (act && now.top && now.top.cards.length > 3 && now.top.cards.join() !== was.top?.cards.join() && new Set(now.top.cards.map((c) => c[1])).size === 1) add('vierling', act.seat);

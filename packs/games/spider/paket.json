@@ -66,7 +66,7 @@
     { "id": "zwei", "name": { "de": "Zwei Farben", "en": "Two suits" }, "text": { "de": "Gewinne das große Spider mit mindestens zwei Farben, ohne gemischte Folgen zu bewegen.", "en": "Win full Spider with at least two suits, without moving mixed runs." } },
     { "id": "glatt", "name": { "de": "Ohne Zurück", "en": "No take-backs" }, "text": { "de": "Gewinne, ohne einen Zug zurückzunehmen oder von vorn anzufangen.", "en": "Win without undoing a move or starting over." } },
     { "id": "vier", "name": { "de": "Vier Farben", "en": "Four suits" }, "text": { "de": "Gewinne das große Spider mit allen vier Farben, ohne gemischte Folgen zu bewegen.", "en": "Win full Spider with all four suits, without moving mixed runs." } },
-    { "id": "flink", "name": { "de": "Kurzer Prozess", "en": "Quick work" }, "text": { "de": "Gewinne das große Spider in höchstens 125 Zügen.", "en": "Win the full Spider in 125 moves or fewer." } },
+    { "id": "flink", "name": { "de": "Flott sortiert", "en": "Quick work" }, "text": { "de": "Gewinne das große Spider in höchstens 125 Zügen.", "en": "Win the full Spider in 125 moves or fewer." } },
     { "id": "skorpion", "name": { "de": "Skorpion gezähmt", "en": "Scorpion tamed" }, "text": { "de": "Gewinne die Spielart Skorpion.", "en": "Win the Scorpion variant." } }
   ],
   "options": [

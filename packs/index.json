@@ -860,7 +860,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 2
  },
  {
   "path": "packs/games/belote/",
@@ -1867,7 +1868,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/binokel/",
@@ -2867,7 +2869,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/blackjack/",
@@ -3639,7 +3642,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/bridge/",
@@ -4379,7 +4383,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 4
  },
  {
   "path": "packs/games/briscola/",
@@ -4898,7 +4903,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 2
  },
  {
   "path": "packs/games/canasta/",
@@ -5994,7 +6000,8 @@
      ]
     }
    ]
-  }
+  },
+  "lessons": 5
  },
  {
   "path": "packs/games/cribbage/",
@@ -6737,7 +6744,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/doppelkopf/",
@@ -7830,7 +7838,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 5
  },
  {
   "path": "packs/games/dou-dizhu/",
@@ -8733,7 +8742,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/durak/",
@@ -9592,7 +9602,8 @@
      ]
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/euchre/",
@@ -10220,7 +10231,8 @@
      ]
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/fan-tan/",
@@ -11053,7 +11065,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 1
  },
  {
   "path": "packs/games/freecell/",
@@ -11419,7 +11432,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/gin-rummy/",
@@ -12132,7 +12146,8 @@
      ]
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/go-fish/",
@@ -12643,7 +12658,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 1
  },
  {
   "path": "packs/games/hearts/",
@@ -13568,7 +13584,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 4
  },
  {
   "path": "packs/games/jass/",
@@ -13689,8 +13706,8 @@
       "en": "Stöck!"
      },
      "text": {
-      "de": "Hab König und Dame in Trumpf und gewinnt die Runde.",
-      "en": "Hold the king and queen of trumps and win the round."
+      "de": "Hab König und Dame in Trumpf und gewinn mit deinem Partner die Runde.",
+      "en": "Hold the king and queen of trumps and win the round with your partner."
      }
     },
     {
@@ -14897,7 +14914,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 4
  },
  {
   "path": "packs/games/katz-und-maus/",
@@ -15657,7 +15675,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 2
  },
  {
   "path": "packs/games/krieg/",
@@ -15784,8 +15803,8 @@
       "en": "Turning the tide"
      },
      "text": {
-      "de": "Gewinne, obwohl du zwischendurch nur noch ein Drittel aller Karten hattest.",
-      "en": "Win even though you were once down to a third of all the cards."
+      "de": "Gewinne, obwohl du zwischendurch höchstens noch ein Drittel aller Karten hattest.",
+      "en": "Win even though you were once down to a third of all the cards or less."
      }
     }
    ],
@@ -16243,7 +16262,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 2
  },
  {
   "path": "packs/games/luegen/",
@@ -16777,7 +16797,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/mau-mau/",
@@ -17869,7 +17890,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/offiziersskat/",
@@ -18408,7 +18430,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 2
  },
  {
   "path": "packs/games/oh-hell/",
@@ -19237,7 +19260,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/paare-finden/",
@@ -19361,9 +19385,9 @@
      }
     },
     {
-     "id": "rausch",
+     "id": "fuenfer",
      "name": {
-      "de": "Im Rausch",
+      "de": "Nicht zu stoppen",
       "en": "On fire"
      },
      "text": {
@@ -19664,7 +19688,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 1
  },
  {
   "path": "packs/games/palace/",
@@ -20632,7 +20657,8 @@
      ]
     }
    ]
-  }
+  },
+  "lessons": 2
  },
  {
   "path": "packs/games/piquet/",
@@ -21222,7 +21248,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/pisti/",
@@ -21704,7 +21731,8 @@
      ]
     }
    ]
-  }
+  },
+  "lessons": 2
  },
  {
   "path": "packs/games/praesident/",
@@ -22445,7 +22473,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/pyramide/",
@@ -22824,7 +22853,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 2
  },
  {
   "path": "packs/games/quartett/",
@@ -22953,7 +22983,7 @@
      },
      "text": {
       "de": "Gewinne im Trumpf-Quartett mit mindestens drei Spielern vier Vergleiche hintereinander.",
-      "en": "Win four comparisons in a row in trump quartets with at least three players."
+      "en": "Win four comparisons in a row in Top Values with at least three players."
      }
     }
    ],
@@ -23633,7 +23663,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/romme/",
@@ -24677,7 +24708,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/schafkopf/",
@@ -25660,7 +25692,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 8
  },
  {
   "path": "packs/games/schlafmuetze/",
@@ -26287,7 +26320,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/schnapsen/",
@@ -27008,7 +27042,8 @@
      ]
     }
    ]
-  }
+  },
+  "lessons": 5
  },
  {
   "path": "packs/games/schwarzer-peter/",
@@ -27518,7 +27553,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 2
  },
  {
   "path": "packs/games/schwimmen/",
@@ -28223,7 +28259,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 4
  },
  {
   "path": "packs/games/scopa/",
@@ -28874,7 +28911,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/sechsundsechzig/",
@@ -29489,7 +29527,8 @@
      ]
     }
    ]
-  }
+  },
+  "lessons": 4
  },
  {
   "path": "packs/games/siebzehn-und-vier/",
@@ -30099,7 +30138,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 2
  },
  {
   "path": "packs/games/skat/",
@@ -30986,7 +31026,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 7
  },
  {
   "path": "packs/games/solitaer/",
@@ -31489,7 +31530,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 2
  },
  {
   "path": "packs/games/spades/",
@@ -33034,7 +33076,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 4
  },
  {
   "path": "packs/games/speed/",
@@ -33140,8 +33183,8 @@
       "en": "Photo finish"
      },
      "text": {
-      "de": "Gewinne, während der andere nur noch eine oder zwei Karten hat.",
-      "en": "Win while the other player has only one or two cards left."
+      "de": "Gewinne, während der andere nur noch höchstens zwei Karten hat.",
+      "en": "Win while the other player has no more than two cards left."
      }
     },
     {
@@ -33651,7 +33694,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 2
  },
  {
   "path": "packs/games/spider/",
@@ -33762,7 +33806,7 @@
     {
      "id": "flink",
      "name": {
-      "de": "Kurzer Prozess",
+      "de": "Flott sortiert",
       "en": "Quick work"
      },
      "text": {
@@ -34005,7 +34049,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/tarock/",
@@ -35222,7 +35267,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 4
  },
  {
   "path": "packs/games/tarot/",
@@ -36122,7 +36168,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 4
  },
  {
   "path": "packs/games/texas-holdem/",
@@ -37231,7 +37278,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 6
  },
  {
   "path": "packs/games/watten/",
@@ -38032,7 +38080,8 @@
      }
     }
    ]
-  }
+  },
+  "lessons": 3
  },
  {
   "path": "packs/games/whist/",
@@ -39057,7 +39106,8 @@
      ]
     }
    ]
-  }
+  },
+  "lessons": 4
  },
  {
   "path": "packs/cards/deutsches-blatt/",

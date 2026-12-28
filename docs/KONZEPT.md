@@ -41,9 +41,11 @@ Der Weg ist immer derselbe: **Regal → Buch → Tisch**.
 - **Buch.** Links stehen Kartenzahl, Spielerzahl, Schwierigkeit, Dauer sowie die Knöpfe zum Starten, Fortsetzen und für die Bestenliste. Rechts lässt sich der Klappentext mit den Regeln scrollen.
 - **Tisch.** Deine Karten liegen unten, die Gegner sitzen außen herum, der Stich liegt in der Mitte. Knöpfe erscheinen nur, wenn es etwas zu entscheiden gibt.
 
-Über dem Regal hängt das Kalenderblatt mit der **Tagesaufgabe**: eine Patience nach Wochentag und eine Partie gegen die KI, für alle mit denselben Karten. Spiel, Gegner und Mischung folgen allein aus dem Datum, deshalb braucht es keinen Server. `tools/tage.mjs` spielt jeden Tag vorab durch und tauscht Karten aus, die nicht zu schaffen sind. Wer am selben Tag eine der beiden schafft, verlängert seine Serie. Ältere Tage lassen sich nachholen, zählen dafür aber nicht.
+Über dem Regal hängt das Kalenderblatt mit der **Tagesaufgabe**: eine Patience und eine Partie gegen die KI, für alle mit denselben Karten. Spiel, Gegner und Mischung folgen allein aus dem Datum, deshalb braucht es keinen Server. Seit 2027 kommen alle 50 Spiele dran: Die Patiencen wechseln in vier Wochen durch 26 Spielarten, die Partien unter der Woche durch 38 kürzere Spiele, und samstags ist ein großes an der Reihe. Nie kommen drei Spiele mit Reizen oder drei Kinderspiele hintereinander. Wo viel Glück im Spiel ist, gibt es ein eigenes Ziel, etwa „am Ende mehr Münzen als zu Beginn“.
 
-**Erfolge** geben Siegel: allgemeine, drei Stufen für Siege in jedem Spiel und besondere Leistungen, die das Spiel selbst meldet. Mit der Zahl der Siegel kommen Dinge für die eigene Kammer dazu, alle nur fürs Auge. Kaufen kann man nichts, und kein Erfolg macht das Spielen leichter.
+`tools/tage.mjs` spielt jeden Tag vorab durch und tauscht Karten aus, mit denen es zu selten gelingt. Bei Glücks- und Kinderspielen muss schon die mittlere Stärke meistens gewinnen. Die Patiencen gehen nachweislich auf. An etwa jedem zweiten Tag gibt es eine **Zusatzaufgabe** zur Partie, zum Beispiel „Gewinne ein Spiel mit mindestens 90 Augen“. Es sind Leistungen, die das Spiel ohnehin meldet, und sie werden nur gestellt, wenn sie beim Prüfen mit genau diesen Karten mindestens zweimal gelungen sind. Sie bringen einen kleinen violetten Stempel und sind nie nötig. Nach dem letzten geprüften Tag geht der Kalender weiter, nur ohne Zusatzaufgaben. Wer am selben Tag eine der beiden Aufgaben schafft, verlängert seine Serie. Ältere Tage lassen sich nachholen, zählen dafür aber nicht.
+
+**Erfolge** geben Siegel: allgemeine, drei Stufen für Siege in jedem Spiel und drei bis fünf besondere Leistungen je Spiel, die es selbst meldet. Wie oft die besonderen Leistungen gelingen, misst `tools/erfolge.mjs` in Partien der KI. Mit der Zahl der Siegel kommen Dinge für die eigene Kammer dazu, alle nur fürs Auge. Kaufen kann man nichts, und kein Erfolg macht das Spielen leichter.
 
 Maus und Finger sind gleichwertig. Eine Karte spielst du mit Klick oder Tipp oder du ziehst sie auf den Tisch. Nichts darf nur beim Überfahren mit der Maus sichtbar sein, weil es das auf dem Handy nicht gibt. Karten, die gerade nicht erlaubt sind, werden erkennbar zurückgenommen. Antippflächen bleiben groß genug für Daumen, auch bei zwölf Handkarten.
 
@@ -170,6 +172,7 @@ Häkchen bedeuten: im Projekt vorhanden und beim Schreiben dieses Dokuments nach
 - [x] Spielhilfe in drei Stufen, abweichende Regeln am Tisch und Suche nach Regeln
 - [x] Tutorials: geführte Lernpartien im Paketformat, für jedes spielbare Spiel
 - [x] Tagesaufgabe: jeden Tag eine Patience und eine Partie, für alle mit denselben Karten, ohne Server
+- [x] Tagesaufgaben mit allen 50 Spielen, eigenen Zielen und Zusatzaufgaben, geprüft bis Ende 2027
 - [x] Erfolge mit Siegeln, dazu Regalstücke, Tischtücher, Kartenrücken und Avatare zum Freischalten
 - [x] Gut lesbar: Schriftgröße einstellbar, glattes Kartenset und Großdruck, beides beim ersten Besuch direkt auf der Startseite
 - [x] Android-App als Testversion, Tische über Bluetooth: [LOKAL.md](LOKAL.md)
