@@ -899,11 +899,11 @@ export default (kit) => {
     const grand = Math.max(-9, logitOf(dot(GRAND_W, grandFeatures(m, 8, false)), CAL.grand)); const nul = value <= NV[0] ? logitOf(dot(NULL_W, nullFeatures(ten, false)), CAL.null) : -9; const w = BIDDER[i];
     return sigmoid(w[1] + w[2] * suit + w[3] * grand + w[4] * nul + (first ? w[5] : 0));
   }
-  /** Wie gut passt das Blatt eines Gegenspielers zu seinem Reizen? */
+  /** Wie gut passt das Blatt eines anderen zu dem, was er bisher gereizt hat? */
   function bidFits(s, p, ten) {
-    const first = isFirst(s, p); const { top: went, value, shy } = s.bid; const soft = (x) => 0.08 + 0.84 * x;
-    if (!went[p]) return soft(1 - goesTo(ten, Math.max(18, shy?.[p] ? 18 : 18), first));
-    return soft(goesTo(ten, went[p], first)) * soft(1 - goesTo(ten, Math.max(value, went[p]) + 1, first));
+    const first = isFirst(s, p); const { top: went, value, said, shy } = s.bid; const soft = (x) => 0.08 + 0.84 * x; const out = said[p]?.what === 'pass';
+    if (!went[p]) return out && (shy?.[p] ?? true) ? soft(1 - goesTo(ten, 18, first)) : 1;
+    return soft(goesTo(ten, went[p], first)) * (out ? soft(1 - goesTo(ten, Math.max(value, went[p]) + 1, first)) : 1);
   }
   /** Hätte er mit diesem Blatt gerade dieses Spiel genannt? Verglichen wird der Erwartungswert aller Spiele. */
   function gameFits(s, ten, laid, game) {
@@ -1069,7 +1069,7 @@ export default (kit) => {
     return best;
   }
 
-  const PRO = { look: 1, courage: -24, tries: 66 };
+  const PRO = { look: 1, courage: -24, alone: 0, tries: 90, shy: 0.16, foe: 0.25, plans: 9, prior: 8, bids: true };
   let P = PRO;
   function proCard({ seat, cards: all, sample, rng, ms }) {
     const from = performance.now(); const until = from + ms; const s0 = sample(); const cards = spitzeCards(s0, seat, all); if (cards.length === 1) return cards[0];
@@ -1111,6 +1111,53 @@ export default (kit) => {
     return cards[best];
   }
 
+  /* ---------------- Reizen und Spielwahl ---------------- */
+  /**
+   * Was das Reizen der anderen für die eigene Gewinnchance heißt (als Zuschlag im Logarithmus, aus Testspielen): Wer schon bei 18
+   * gepasst hat, hat selten Trumpf und Asse dagegen, wer mitreizt, eher schon.
+   */
+  function mood(s, seat) { let x = 0; for (let p = 0; p < 3; p++) if (p !== seat) x += s.bid.top[p] ? -P.foe : s.bid.said[p]?.what === 'pass' ? P.shy : 0; return x; }
+  const nudge = (p, x) => (x && p > 0 && p < 1 ? sigmoid(Math.log(p / (1 - p)) + x) : p);
+  function bidWell(s, seat, value, rng) {
+    const ten = s.hands[seat].slice().sort(); const first = isFirst(s, seat); const x = mood(s, seat); const list = scout(ten, first, P.tries, rng); let sum = 0;
+    for (const games of list) { let best = -1e9; for (const g of games) best = Math.max(best, outlook({ ...g, p: nudge(g.p, x) }, value, s.seeger)); sum += best; }
+    const worth_ = Math.max(sum / list.length, worthHand(ten, value, first, s.seeger).ev);
+    // Haben die beiden anderen gepasst, kostet Passen nichts: Dann wird neu gegeben. Sonst spielt ein anderer, und das ist im Schnitt schlecht für mich.
+    return worth_ > (s.bid.stage === 3 && !s.ramsch ? P.alone : P.courage);
+  }
+  /** Zwei Blätter für die Gegner, die zu ihrem Reizen passen. */
+  function dealLikely(s, seat, mine, laid, rng) {
+    const [a, b] = [(seat + 1) % 3, (seat + 2) % 3]; let last = null;
+    for (let k = 0; k < 12; k++) { last = dealTwo(mine, laid, rng); if (rng() * 0.75 < bidFits(s, a, last[0]) * bidFits(s, b, last[1])) break; } return last;
+  }
+  /** Drücken und Spiel wählen: Die aussichtsreichsten Pläne an denselben Verteilungen durchrechnen und die schwächeren nach und nach fallen lassen. */
+  function planWell(s, seat, rng, ms) {
+    const twelve = s.hands[seat].concat(s.skat).sort();
+    return remember(`profi|${s.bid.value}|${twelve.join()}`, () => {
+      const first = isFirst(s, seat); const x = mood(s, seat); const lead = (s.dealer + 1) % 3; const [a, b] = [(seat + 1) % 3, (seat + 2) % 3]; const until = Date.now() + ms;
+      let list = plans(twelve, s.bid.value, first, s.seeger, P.plans).map((o) => ({ ...o, p: nudge(o.p, x), wins: 0, n: 0, open: o.game === 'N' && o.value >= NV[2] })); const byGame = () => list.sort((o, q) => (o.game < q.game ? -1 : o.game > q.game ? 1 : 0));
+      const rate = (o) => {
+        // Mit offenen Karten gewinnt der Alleinspieler seltener als am Tisch, je Spielart verschieden (CAL)
+        const raw = (o.wins + 0.5) / (o.n + 1); const real = o.game === 'N' ? sigmoid(CAL.null[0] + CAL.null[1] * Math.log(raw / (1 - raw))) : calibrated(Math.log(raw / (1 - raw)), o.game === 'G' ? CAL.grand : CAL.suit); const before = o.lost ? o.p * 0.1 : o.open ? o.p * o.p : o.p; const w = P.prior;
+        o.real = (before * w + (o.lost || o.open ? raw : real) * o.n) / (w + o.n); o.ev = expected(o.real, o.value, s.seeger, o.game); return o;
+      };
+      let n = 0; byGame();
+      outer: for (; n < 400; n++) {
+        const [ha, hb] = dealLikely(s, seat, twelve, [], rng).map((h) => h);
+        for (const o of list) {
+          prepare(o.game, seat); H[seat] = maskOf(twelve.filter((c) => !o.laid.includes(c))); H[a] = maskOf(ha); H[b] = maskOf(hb); const laid = eyesOf(o.laid); const goal = (o.lost ? 90 : 61) - laid; deadline = until;
+          try { if (o.game === 'N' ? !nullLead(lead, 10, 0) : leadCard(lead, 120 - laid, goal - 1, goal, 10, 0) >= goal) o.wins++; } catch (e) { if (e !== STOP) throw e; break outer; } o.n++;
+        }
+        if (Date.now() > until) break;
+        if (n === 3 || n === 7 || n === 15 || n === 31) { list.forEach(rate); list.sort((o, q) => q.ev - o.ev); list = list.slice(0, Math.max(n < 8 ? 4 : 2, Math.ceil(list.length / 2))).filter((o) => o.ev > list[0].ev - 45); if (list.length < 2) break; byGame(); }
+      }
+      list.forEach(rate); globalThis.PROBE?.('plan', n); let top_ = list.reduce((o, q) => (q.ev > o.ev ? q : o));
+      // Null offen, wenn es auch mit offenen Karten hält
+      for (const o of list) if (o.game === 'N' && !o.open) { const q = (o.p * o.p * 4 + o.wins) / (4 + o.n); const ev = expected(q, NV[2], s.seeger); if (ev > top_.ev) top_ = { ...o, p: q, ev, ouvert: true }; }
+      return top_;
+    });
+  }
+
   /* ================================================================ */
   /* 5. Entscheidungen                                                 */
   /* ================================================================ */
@@ -1132,6 +1179,7 @@ export default (kit) => {
 
   /** Spielplan nach dem Aufnehmen: Spiel und zwei Karten zum Drücken. */
   function makePlan(s, seat, level, rng) {
+    if (level > 3) return planWell(s, seat, rng, P.planMs ?? P.ms);
     const twelve = s.hands[seat].concat(s.skat).sort();
     return remember(`plan|${level}|${s.bid.value}|${twelve.join()}`, () => {
       const first = isFirst(s, seat);
@@ -1586,7 +1634,7 @@ export default (kit) => {
 
   function choose(input) {
     const { legal, seat, rng, sample } = input;
-    const level = input.level === 1 || input.level > 2 ? Math.min(3, input.level) : 2; const pro = input.level > 3; if (pro) P = { ...PRO, ...input.options?.probe?.[input.level] };
+    const level = input.level === 1 || input.level > 2 ? Math.min(3, input.level) : 2; const pro = input.level > 3; if (pro) P = { ...PRO, ms: input.ms ?? 400, ...input.options?.probe?.[input.level] };
     const s = sample();
     useRules(s);
     const has = (id) => legal.some((a) => a.id === id);
@@ -1596,17 +1644,18 @@ export default (kit) => {
       case 'reizen': {
         const next = legal.find((a) => verb(a) === 'bid' || verb(a) === 'hold');
         if (!next) return 'pass';
-        return wantsBid(s, seat, Number(next.id.split(':')[1]), level, rng, pro) ? next.id : 'pass';
+        const value = Number(next.id.split(':')[1]);
+        return (pro && P.bids ? bidWell(s, seat, value, rng) : wantsBid(s, seat, value, level, rng, pro)) ? next.id : 'pass';
       }
       case 'skat':
         return handPlan(s, seat, level, rng) ? 'handspiel' : 'skat';
       case 'druecken': {
         // Liegen schon zwei Karten bereit, bleibt es dabei (auch wenn ein Mensch sie gewählt hat).
         if (s.pick.length === 2) return 'druecken';
-        return `wahl:${makePlan(s, seat, level, rng).laid.find((c) => !s.pick.includes(c))}`;
+        return `wahl:${makePlan(s, seat, pro && P.bids ? 4 : level, rng).laid.find((c) => !s.pick.includes(c))}`;
       }
       case 'ansage': {
-        const plan = { ...(s.instead ? grandPlan(s, seat, level, rng) || { game: 'G' } : (s.hand && handPlan(s, seat, level, rng)) || announcement(s, seat, level, rng)) };
+        const plan = { ...(s.instead ? grandPlan(s, seat, level, rng) || { game: 'G' } : (s.hand && handPlan(s, seat, level, rng)) || announcement(s, seat, pro && P.bids ? 4 : level, rng)) };
         const { draft } = s;
         plan.spitze = draft.game === plan.game && has('zusatz:spitze') && wantsSpitze(s, seat, plan, level, rng);
         if (draft.game !== plan.game) return has(`spiel:${plan.game}`) ? `spiel:${plan.game}` : draft.game ? 'ansagen' : 'spiel:G';
