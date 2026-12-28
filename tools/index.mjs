@@ -19,7 +19,8 @@ for (const kind of ['games', 'cards', 'coins', 'ai']) {
     try { manifest = JSON.parse(await readFile(new URL(`${kind}/${name}/paket.json`, root), 'utf8')); } catch (e) { console.warn(`übersprungen: ${kind}/${name} (${e.message})`); continue; }
     const problems = validateManifest(manifest);
     if (problems.length) { console.error(`${kind}/${name}:\n  ${problems.join('\n  ')}`); process.exitCode = 1; continue; }
-    list.push({ path: `packs/${kind}/${name}/`, manifest });
+    const lessons = manifest.lessons ? JSON.parse(await readFile(new URL(`${kind}/${name}/${manifest.lessons}`, root), 'utf8')).lessons.length : 0;   // Für die Erfolge: Wann ist ein Tutorial ganz geschafft?
+    list.push({ path: `packs/${kind}/${name}/`, manifest, ...(lessons ? { lessons } : {}) });
   }
 }
 await save(new URL('index.json', root), JSON.stringify(list, null, 1) + '\n');

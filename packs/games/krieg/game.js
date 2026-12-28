@@ -110,7 +110,7 @@ export default (kit) => {
     ctx.emit({ type: 'trick', seat: w, value: cards.length });
     if (old) { state.stechen[w]++; if (old > 1) state.doppelt[w] = true; if (state.verdeckt?.flat().some((c) => rank(c) === 'A' && !joker(c)) || state.offen.some((c) => rank(c) === 'A')) state.ass[w] = true; ctx.emit({ type: 'bonus', seat: w, text: T('Stechen gewonnen!', 'War won!') }); }
     Object.assign(state, { tisch: [[], []], sieger: null, tiefe: 0, offen: null, verdeckt: null, gerettet: false });
-    const l = other(w); const k = has(state, l); if (!k) { finish(state, w, 'alle'); return; }
+    const l = other(w); const k = has(state, l); (state.tief ||= [state.zahl, state.zahl])[l] = Math.min(state.tief[l], k); if (!k) { finish(state, w, 'alle'); return; }
     if (state.zaehler >= state.regeln.schluss && has(state, 0) !== has(state, 1)) { finish(state, null, 'grenze'); return; }
     if (k <= 3 && !state.knapp[l]) { state.knapp[l] = true; ctx.emit({ type: 'say', seat: l, sound: 'last', text: T(`Nur noch ${k}!`, `Only ${k} left!`) }); } else if (k > 5) state.knapp[l] = false;
     ready(state, ctx);
@@ -217,7 +217,7 @@ export default (kit) => {
       const wars = (i) => state.stechen[i]; const notes = [];
       if (grund === 'knapp') notes.push(T(`${s(other(w))} hatte nicht genug Karten für das Stechen und verliert deshalb alles.`, `${s(other(w))} did not have enough cards for the war and therefore loses everything.`)); else if (grund === 'grenze') notes.push(T(`Nach ${state.zaehler} Mal Aufdecken ist Schluss.`, `The round ends after ${state.zaehler} turns.`)); else if (grund === 'patt') notes.push(T('Beide haben im Stechen die letzte Karte gelegt.', 'Both played their last card in the war.'));
       if (state.regeln.wertung === 'karten') notes.push(T('Ein Punkt für jede Karte mehr als am Anfang.', 'One point for every card more than you started with.'));
-      const feats = [0, 1].map((i) => [state.ass[i] && 'ass', state.doppelt[i] && 'doppelt', n[i] === zahl && 'alles'].filter(Boolean));
+      const feats = [0, 1].map((i) => [state.ass[i] && 'ass', state.doppelt[i] && 'doppelt', n[i] === zahl && 'alles', state.stechen[i] > 3 && 'vier', w === i && state.tief?.[i] * 3 <= zahl && 'wende'].filter(Boolean));
       return { points, winners, title, lines: order.map((i) => ({ label: s(i), value: T(`${cardsText(n[i]).de}${wars(i) ? `, ${wars(i)} Stechen` : ''}`, `${cardsText(n[i]).en}${wars(i) ? `, ${wars(i)} ${wars(i) === 1 ? 'war' : 'wars'}` : ''}`) })), notes, ...(feats.some((f) => f.length) ? { feats } : {}) };
     },
 

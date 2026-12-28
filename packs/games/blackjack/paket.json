@@ -22,7 +22,9 @@
   "feats": [
     { "id": "fuenf", "name": { "de": "Fünf Karten", "en": "Five cards" }, "text": { "de": "Gewinne ein Blatt mit fünf oder mehr Karten.", "en": "Win a hand with five or more cards." } },
     { "id": "teilen", "name": { "de": "Doppelt hält besser", "en": "Split decision" }, "text": { "de": "Teile ein Paar und gewinne alle geteilten Blätter.", "en": "Split a pair and win every one of the split hands." } },
-    { "id": "sechs", "name": { "de": "Sechs Karten", "en": "Six cards" }, "text": { "de": "Gewinne ein Blatt mit sechs oder mehr Karten.", "en": "Win a hand with six or more cards." } }
+    { "id": "sechs", "name": { "de": "Sechs Karten", "en": "Six cards" }, "text": { "de": "Gewinne ein Blatt mit sechs oder mehr Karten.", "en": "Win a hand with six or more cards." } },
+    { "id": "doppelt", "name": { "de": "Mut zahlt sich aus", "en": "Courage pays off" }, "text": { "de": "Verdopple deinen Einsatz und gewinne das Blatt.", "en": "Double your stake and win the hand." } },
+    { "id": "ungeschlagen", "name": { "de": "Ungeschlagen", "en": "Unbeaten" }, "text": { "de": "Gewinne in einer Runde mindestens drei Blätter und verlier keins.", "en": "Win at least three hands in a round without losing any." } }
   ],
   "options": [
     { "id": "spielart", "type": "choice", "main": true, "default": "klassisch", "label": { "de": "Karten der Bank", "en": "The dealer’s cards" },

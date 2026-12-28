@@ -43,7 +43,9 @@
       "id": "schlem",
       "name": { "de": "Kein Stich für euch", "en": "Nothing for you" },
       "text": { "de": "Hol mit deinem Partner alle 13 Stiche.", "en": "Take all 13 tricks with your partner." }
-    }
+    },
+    { "id": "selbst", "name": { "de": "Zugpferd", "en": "Workhorse" }, "text": { "de": "Hol selbst mindestens sechs Stiche in einer Runde mit Partner.", "en": "Take at least six tricks yourself in a round with a partner." } },
+    { "id": "elf", "name": { "de": "Fast alles", "en": "Nearly everything" }, "text": { "de": "Hol mit deinem Partner mindestens elf Stiche.", "en": "Take at least eleven tricks with your partner." } }
   ],
   "options": [
     {

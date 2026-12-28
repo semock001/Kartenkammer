@@ -25,7 +25,7 @@ async function db(mode, fn) {
 export async function loadPacks() {
   const [index, cat, phr] = await Promise.all(['packs/index.json', 'catalog/games.json', 'catalog/phrases.json'].map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.json(); })));
   catalog = cat; phrases = phr;
-  for (const { path, manifest } of index) packs.set(manifest.id, { id: manifest.id, kind: manifest.kind, manifest, path, imported: false });
+  for (const { path, manifest, lessons } of index) packs.set(manifest.id, { id: manifest.id, kind: manifest.kind, manifest, path, ...(lessons ? { lessons } : {}), imported: false });   // lessons: wie viele Lektionen das Tutorial hat
   try { for (const p of (await db('readonly', (s) => s.getAll())) || []) if (!packs.has(p.id) || packs.get(p.id).imported) packs.set(p.id, { ...p, imported: true }); } catch { /* ohne Datenbank nur mitgelieferte */ }
 }
 
@@ -196,7 +196,7 @@ export function characters(gameId) {
 export const character = (key) => characters().find((c) => c.key === key || c.id === key) || characters()[0];
 export const AVATARS = ['fuchs', 'eule', 'baer', 'frosch', 'hase', 'rabe', 'igel', 'drache'];
 /** Zum Freischalten, siehe erfolge.js. */
-export const EXTRA_AVATARS = ['otter', 'dachs', 'wolf', 'phoenix'];
+export const EXTRA_AVATARS = ['otter', 'dachs', 'wolf', 'phoenix', 'krake', 'loewe'];
 export const avatarUrl = (id) => `assets/avatars/${AVATARS.includes(id) || EXTRA_AVATARS.includes(id) ? id : 'fuchs'}.png`;
 
 /** Beispielkarten für Vorschauen. */

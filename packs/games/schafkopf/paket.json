@@ -29,7 +29,9 @@
   "feats": [
     { "id": "solo", "name": { "de": "Solo", "en": "Solo" }, "text": { "de": "Gewinne ein Solo.", "en": "Win a solo." } },
     { "id": "wenz", "name": { "de": "Wenz", "en": "Wenz" }, "text": { "de": "Gewinne einen Wenz.", "en": "Win a Wenz." } },
-    { "id": "schwarz", "name": { "de": "Alle Stiche", "en": "Every trick" }, "text": { "de": "Gewinne ein Einzelspiel mit allen Stichen.", "en": "Win a game on your own with every single trick." } }
+    { "id": "schwarz", "name": { "de": "Alle Stiche", "en": "Every trick" }, "text": { "de": "Gewinne ein Einzelspiel mit allen Stichen.", "en": "Win a game on your own with every single trick." } },
+    { "id": "ruf", "name": { "de": "Gut gerufen", "en": "Well called" }, "text": { "de": "Gewinne als Spieler ein Spiel mit Partner.", "en": "Win a game with a partner as the declarer." } },
+    { "id": "schneider", "name": { "de": "Schneider", "en": "Schneider" }, "text": { "de": "Gewinne als Spieler mit mindestens 91 Augen.", "en": "Win as the declarer with at least 91 points." } }
   ],
   "options": [
     {

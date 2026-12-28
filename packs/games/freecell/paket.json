@@ -65,7 +65,9 @@
   "feats": [
     { "id": "glatt", "name": { "de": "Ohne Zurück", "en": "No take-backs" }, "text": { "de": "Gewinne, ohne einen Zug zurückzunehmen oder von vorn anzufangen.", "en": "Win without undoing a move or starting over." } },
     { "id": "drei", "name": { "de": "Drei Zellen", "en": "Three cells" }, "text": { "de": "Gewinne mit höchstens drei freien Zellen.", "en": "Win with no more than three free cells." } },
-    { "id": "zwei", "name": { "de": "Zwei Zellen", "en": "Two cells" }, "text": { "de": "Gewinne mit nur zwei freien Zellen.", "en": "Win with only two free cells." } }
+    { "id": "zwei", "name": { "de": "Zwei Zellen", "en": "Two cells" }, "text": { "de": "Gewinne mit nur zwei freien Zellen.", "en": "Win with only two free cells." } },
+    { "id": "flink", "name": { "de": "Kurzer Weg", "en": "Short cut" }, "text": { "de": "Gewinne in höchstens 60 Zügen.", "en": "Win in 60 moves or fewer." } },
+    { "id": "fremd", "name": { "de": "Über den Zaun", "en": "Over the fence" }, "text": { "de": "Gewinne in einer anderen Spielart als FreeCell, zum Beispiel Eight Off.", "en": "Win a different variant from FreeCell, such as Eight Off." } }
   ],
   "options": [
     {"id": "art", "type": "choice", "main": true, "default": "freecell", "label": {"de": "Spielweise", "en": "Game"}, "help": {"de": "Beim Baker’s Game, Eight Off, Seahaven und Pinguin legst du nur in derselben Farbe an. Eight Off gibt dir dafür acht Zellen, Seahaven zehn kurze Reihen. Beim Pinguin beginnen die Ablagen mit einem ausgelosten Wert. Zwei Kartenspiele liegen auf zehn Reihen, dazu gibt es sechs Zellen und acht Ablagen.", "en": "In Baker’s Game, Eight Off, Seahaven and Penguin you only build in the same suit. Eight Off gives you eight cells in return, Seahaven ten short columns. In Penguin the piles start with a random rank. Two decks lie in ten columns, with six cells and eight piles."}, "choices": [

@@ -720,6 +720,8 @@ export default (kit) => {
         inPairs(state) && ledger(state, team(s)).tricks === 9 && 'match',
         state.weisen?.[team(s)] > 0 && state.weis[s].some((w) => w.points >= 100) && 'hundert',
         state.art === 'differenzler' && state.guess[s] === state.pts[s] && 'genau',
+        state.stoeck === s && r.winners.includes(s) && 'stoeck',
+        inPairs(state) && ledger(state, team(s)).stich >= 135 && 'satt',
       ].filter(Boolean)));
       return { ...r, ...(feats.some((f) => f.length) ? { feats } : {}), nextDealer: (state.dealer + state.step) % 4 };
     },

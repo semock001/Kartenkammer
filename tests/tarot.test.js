@@ -226,7 +226,10 @@ test('KI: spielt auf allen Stufen und mit bunten Hausregeln nur Erlaubtes', () =
 });
 
 test('Erfolge: Spieler, Petit au bout und ohne Hund', () => {
-  const t = lage(['T21 T1', 'SQ SN', 'CQ CN', 'DQ DN'], { bid: 'sans', aside: 'HK CK SK DK HQ HN' }); play(t, 'T21 DQ CQ SQ T1 DN CN SN'); assert.deepEqual(t.result.feats, [['spieler', 'petit', 'ohnehund'], [], [], []]); assert.deepEqual(manifest.feats.map((f) => f.id), ['spieler', 'petit', 'ohnehund']);
+  const t = lage(['T21 T1', 'SQ SN', 'CQ CN', 'DQ DN'], { bid: 'sans', aside: 'HK CK SK DK HQ HN' }); play(t, 'T21 DQ CQ SQ T1 DN CN SN'); assert.deepEqual(t.result.feats, [['spieler', 'petit', 'ohnehund'], [], [], []]); assert.deepEqual(manifest.feats.map((f) => f.id), ['spieler', 'petit', 'ohnehund', 'gefangen', 'oudlers']);
+  const f = (hands, text, more) => { const x = lage(hands, more); play(x, text); return x.result.feats || [[], [], [], []]; };
+  assert.deepEqual(f(['T21 S2', 'S3 S5', 'S4 S6', 'T1 S7'], 'T21 T1 S4 S3 S2 S7 S6 S5'), [['gefangen'], [], [], []], 'der Spieler fängt sie'); assert.deepEqual(f(['T1 S2', 'T20 S5', 'S4 S6', 'S3 S7'], 'T1 S3 S4 T20 S5 S2 S7 S6')[1], ['gefangen']); assert.deepEqual(f(['S2 S8', 'T20 C5', 'T1 C6', 'S3 S7'], 'S2 S3 T1 T20 C5 S8 S7 C6').flat(), [], 'die eigene Seite');
+  const drei = (own) => f([own, 'S2 S5 S9', 'S3 S6 H2', 'S4 S7 H3'], own === 'T21 T1 T0' ? 'T21 S4 S3 S2 T1 S7 S6 S5 T0 H3 H2 S9' : 'T21 S4 S3 S2 T5 S7 S6 S5 T0 H3 H2 S9', { aside: 'HK CK SK DK HQ CQ SQ DQ HN CN SN DN' })[0]; assert.ok(drei('T21 T1 T0').includes('oudlers')); assert.ok(!drei('T21 T5 T0').includes('oudlers'));
 });
 
 test('Texte: Hinweise und Gründe in allen Phasen, zu jeder Karte ein Name', () => {

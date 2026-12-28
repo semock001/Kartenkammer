@@ -41,7 +41,9 @@
       "id": "makellos",
       "name": { "de": "Makellos", "en": "Flawless" },
       "text": { "de": "Triff in einer Partie mit mindestens sieben Runden jede Ansage.", "en": "Get every single bid right in a game of at least seven rounds." }
-    }
+    },
+    { "id": "null", "name": { "de": "Nichts zu holen", "en": "Nothing to see" }, "text": { "de": "Sag mit fünf oder mehr Karten auf der Hand null Stiche an und hol keinen.", "en": "Bid zero tricks with five or more cards in hand and take none." } },
+    { "id": "einzig", "name": { "de": "Als Einziger richtig", "en": "The only one right" }, "text": { "de": "Triff deine Ansage, während alle anderen danebenliegen.", "en": "Make your bid while everybody else misses theirs." } }
   ],
   "options": [
     {

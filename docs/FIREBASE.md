@@ -24,6 +24,8 @@ Die Logik kennt weder WebSocket noch Datenbank:
 | `server/rating.js`, `checks.js`, `errors.js` | Elo, Eingaben prüfen, Fehlertexte | bleibt | bleibt | bleibt |
 | `server/match.js` | Ablauf einer Partie, Zeitlimits | bleibt | bleibt | Wecker werden zu Cloud Tasks |
 | `server/hub.js` | Lobbys, Chat, Wertung | bleibt | bleibt | wird in Funktionen zerlegt |
+| `server/turnierplan.js`, `paarung.js` | Termine, Auslosung, Tabelle | bleibt | bleibt | bleibt |
+| `server/turniere.js`, `tischrunden.js` | Ablauf der Turniere, Tischrunden | bleibt | bleibt | Wecker werden zu Cloud Tasks, der Rest zu Funktionen |
 | `server/store.js` | Datenbank | bleibt | **ersetzt** durch `store-firestore.js` | wie Stufe 2 |
 | `server/index.js`, `http.js` | WebSocket, Dateien | bleibt | bleibt, Dateien kommen von Hosting | entfällt |
 | `server/think-pool.js`, `think-worker.js` | KI in Threads | bleibt | bleibt | eigene Funktion |
@@ -44,6 +46,7 @@ In `app/config.js` dann `server: 'wss://<adresse-des-dienstes>/ws'`.
 Darauf kommt es an:
 
 - **Genau eine Instanz** (`--min-instances 1 --max-instances 1`). Lobbys und Partien liegen im Arbeitsspeicher. Zwei Instanzen wüssten nichts voneinander.
+- **Turniere brauchen eine Uhr.** Einlass, Beginn und Pausen stellt der Server selbst. Auch deshalb muss genau eine Instanz dauerhaft laufen. Der Zeitplan (`KK_TURNIERE`) gehört in den Container oder wird als Geheimnis bzw. Konfigurationsdatei eingehängt.
 - **Prozessor immer an** (`--no-cpu-throttling`). Zeitlimits, KI-Züge und Lebenszeichen laufen auch zwischen zwei Nachrichten.
 - **Verbindungen reißen regelmäßig ab.** Für Cloud Run ist eine WebSocket-Verbindung eine sehr lange Anfrage, und die hat eine Höchstdauer. Die App verbindet sich neu und bekommt den Tisch zurück. Aktuelle Grenze: [WebSockets auf Cloud Run](https://docs.cloud.google.com/run/docs/triggering/websockets) und [Request timeout](https://docs.cloud.google.com/run/docs/configuring/request-timeout).
 - **Die Datenbank ist flüchtig.** Das Dateisystem des Containers ist nach einem Neustart leer, damit auch die Bestenliste. Ein eingehängter Cloud-Storage-Ordner ist kein Ausweg, weil SQLite verlässliche Dateisperren braucht. Zum Ausprobieren reicht Stufe 1, für den Betrieb brauchst du Stufe 2.
@@ -63,10 +66,21 @@ Neue Datei `server/store-firestore.js` mit denselben Methoden wie `SqliteStore`.
 | `matches` | Partie-ID | `game, mode, at, expiresAt` |
 | `days` | `gruppe_tag_spiel` | `count, expiresAt` |
 | `reports` | automatisch | `at, game, reporter, offender, offenderName, text, reason, expiresAt` |
+| `tournaments` | Turnier-ID | `plan, game, state, starts, data, expiresAt`, dazu `winner` als Kopie für die Liste |
+| `tournaments/{id}/people` | Nummer | `player, place, data`, dazu Kopien von `name, country, avatar` |
+| `orders` | automatisch | `at, tournament, action, detail`, Aufträge von `server/turniere.mjs` |
+| `notes` | Schlüssel | `value` |
+| `circles` | Runden-ID | `code, name, game, open, closed, created, last, games, members, data, expiresAt` |
+| `circles/{id}/people` | Nummer | `player, state, owner, joined`, dazu Kopien von `name, country, avatar` |
+| `circles/{id}/scores` | `zeitraum_nummer` | `games, wins, score, points, best` |
+| `circles/{id}/games` | Partie-ID | `at, data` |
+
+Turniere und Tischrunden liest und schreibt nur der Server, die App bekommt sie wie bisher über ihn. Jede Änderung ist ein Schreibvorgang, ein Turnier mit 48 Leuten und vier Durchgängen kommt auf ein paar Hundert.
 
 Unterschiede zu SQLite:
 
-- **Keine Verknüpfungen.** Name, Land und Figur stehen deshalb als Kopie in `ratings`. Ändert jemand sein Profil, muss `updatePlayer` alle seine Zeilen mitändern.
+- **Keine Verknüpfungen.** Name, Land und Figur stehen deshalb als Kopie in `ratings` und bei den Teilnehmern von Turnieren und Runden (`people`). Ändert jemand sein Profil, muss `updatePlayer` alle seine Zeilen mitändern. Löscht er sich, muss `deletePlayer` sie dort überall leeren, sonst bleibt der Name stehen. Dafür braucht `people` einen Index über alle Sammlungen dieses Namens (`collectionGroup`) auf `player`.
+- **`saveTournament` und `saveCircle`** ersetzen immer den ganzen Stand. In Firestore besser nur schreiben, was sich geändert hat, denn jedes Dokument kostet. `addCircleGame` wird eine `runTransaction` mit `increment()`.
 - **`recordMatch`** wird eine `runTransaction`: erst alles lesen (Partie, Tageszähler, alle Wertungen), dann mit `settle()` aus `store.js` rechnen, dann schreiben. Firestore verlangt genau diese Reihenfolge.
 - **Der eigene Platz** ist eine `count()`-Abfrage über alle mit höherer Wertung.
 - **Zusammengesetzte Indizes** auf `game, mode, period, rating, best`, einmal mit und einmal ohne `country`.
@@ -173,7 +187,7 @@ Preise und Freikontingente ändern sich, deshalb stehen hier keine Zahlen. Verbi
 Womit du rechnen musst:
 
 - **Cloud Run, Cloud Functions und Cloud Tasks** brauchen ein Projekt mit hinterlegter Zahlungsart (Tarif Blaze).
-- **Stufe 1 und 2: Die Instanz läuft rund um die Uhr** und kostet auch, wenn niemand spielt. Das ist der größte Posten. Ein kleiner Mietserver ist dafür oft günstiger, rechne beides durch.
+- **Stufe 1 und 2: Die Instanz läuft rund um die Uhr** und kostet auch, wenn niemand spielt. Das ist der größte Posten. Frankfurt (`europe-west3`) liegt in einer teureren Preisstufe als Belgien (`europe-west1`), beide sind in der EU. Zum Rechnen: Listenpreis je Prozessorsekunde und je GiB-Sekunde mal 2,6 Millionen Sekunden im Monat, abzüglich Freikontingent. Ein kleiner Mietserver ist dafür oft günstiger, rechne beides durch.
 - **Firestore** zählt gelesene und geschriebene Dokumente. Eine Bestenliste mit 100 Zeilen sind 100 Lesevorgänge bei jedem Öffnen. Ein Zwischenspeicher von einer Minute im Server spart fast alles davon.
 - **Realtime Database** zählt übertragene Daten. Ein Spielstand ist rund 2 bis 3 KB groß, je Sitz und je Änderung (gemessen mit `server/lasttest.mjs`).
 - **Cloud Functions** zählt Aufrufe und Rechenzeit. Eine starke KI rechnet bis zu einer halben Sekunde je Zug.

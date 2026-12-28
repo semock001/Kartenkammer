@@ -168,7 +168,7 @@ export default (kit) => {
     if (r.farbsperre && prev && prev.n === n && prev.art === m.art && suitsOf(before.cards).length === n && suitsOf(before.cards) === suitsOf(cards) && (m.art === 'satz' || r.reihen === 'farbe')) state.sperre = suitsOf(cards);
     state.top = { seat, cards, art: m.art, i: m.i }; state.neu[seat] = []; state.muss = null;
     if (state.wieder) state.passed = state.passed.map(() => false);
-    const quad = m.art === 'satz' && n >= 4; const bang = quad && state.vier !== 'normal'; const wipe = clears(state, m); state.wisch = wipe;
+    const quad = m.art === 'satz' && n >= 4; const bang = quad && state.vier !== 'normal'; const wipe = clears(state, m); state.wisch = wipe; if (quad) state.vierer = (state.vierer || 0) | 1 << seat;
     if (!hand.length) finish(state, seat, spoilt, say);
     else if (bang) say({ type: 'say', sound: 'double', seat, text: { de: `${many(n, letter(m.i)).de}!`, en: `${many(n, letter(m.i)).en}!` } });
     else if (hand.length === 1) say({ type: 'say', sound: 'last', seat, text: { de: 'Letzte Karte!', en: 'Last card!' } });
@@ -192,7 +192,7 @@ export default (kit) => {
   function finish(state, seat, spoilt, say) {
     const n = state.hands.length;
     if (spoilt) { state.unten.push(seat); say({ type: 'say', sound: 'bust', seat, text: { de: 'Verbotene letzte Karte!', en: 'Forbidden last card!' } }); return; }
-    state.order.push(seat); const place = state.order.length - 1; const t = title(place, n);
+    state.order.push(seat); const place = state.order.length - 1; const t = title(place, n); if (!place) state.vorsprung = Math.min(...state.hands.filter((_, s) => s !== seat).map((h) => h.length));
     say({ type: 'say', sound: 'done', seat, text: place === 0 ? { de: 'Fertig! Ich bin Präsident', en: 'Done! I am President' } : { de: `Fertig! ${t.de}`, en: `Done! ${t.en}` } });
     say({ type: 'bonus', seat, text: `+${n - 1 - place}` });
     const old = state.rang ? state.rang.indexOf(0) : -1;
@@ -426,9 +426,9 @@ export default (kit) => {
       if (state.phase !== 'ende') return null;
       const n = state.hands.length; const points = Array(n).fill(0); state.order.forEach((s, i) => { points[s] = n - 1 - i; });
       const first = state.order[0]; const again = state.rang?.[first] === 0;
-      const serie = again ? (state.serie || 1) + 1 : 1; const feats = [state.rang?.[first] === n - 1 && 'aufstieg', serie >= 3 && 'dreimal', serie >= 5 && 'fuenfmal'].filter(Boolean);   // besondere Erfolge (paket.json, feats)
+      const serie = again ? (state.serie || 1) + 1 : 1; const feats = [state.rang?.[first] === n - 1 && 'aufstieg', serie >= 3 && 'dreimal', serie >= 5 && 'fuenfmal', state.vorsprung > 4 && 'vorsprung'].filter(Boolean); const list = points.map((_, s) => [...(s === first ? feats : []), ...(state.vierer >> s & 1 ? ['vierling'] : [])]);   // besondere Erfolge (paket.json, feats)
       return {
-        points, winners: [first], aside: state.order.slice(1, -1), carry: { order: state.order, serie }, ...(feats.length ? { feats: points.map((_, s) => (s === first ? feats : [])) } : {}),
+        points, winners: [first], aside: state.order.slice(1, -1), carry: { order: state.order, serie }, ...(list.some((f) => f.length) ? { feats: list } : {}),
         heads: points.map((p) => { const t = title(n - 1 - p, n); return { de: `Du bist ${t.de}`, en: `You finish as ${t.en}` }; }),
         title: again ? { de: `Weiter Präsident: {s${first}}`, en: `Still President: {s${first}}` } : { de: `Präsident: {s${first}}`, en: `President: {s${first}}` },
         lines: state.order.map((s, i) => ({ label: { de: `${i + 1}. {s${s}}`, en: `${i + 1}. {s${s}}` }, value: title(i, n) })),

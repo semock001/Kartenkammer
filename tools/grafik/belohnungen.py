@@ -22,6 +22,7 @@ WAX = {  # Grund, Licht, Schatten, Vertiefung, Zeichen
     'blau': ('#3a78c0', '#86bdf0', '#20477f', '#275493', '#ffe08a'),
     'stern': ('#f2b542', '#ffeaa6', '#b06a1c', '#fff3b8', '#a3262a'),   # beide Tagesaufgaben geschafft
     'gruen': ('#2f8a5c', '#79cf9b', '#1a5439', '#206144', '#ffe9a8'),
+    'zusatz': ('#7d4fb8', '#c6a2f2', '#472a78', '#56338a', '#ffd95e'),   # Zusatzaufgabe des Tages
 }
 def blob(n, r, lobes):
     """Unregelmäßiger Wachsrand: Menge der Bildpunkte innerhalb eines gebeulten Kreises."""
@@ -49,9 +50,12 @@ def seal(name, phase):
     elif name == 'silber': stamp(GEM2, 8, 8); stamp(GEM2, 16, 16)
     elif name == 'gold': stamp(GEM2, 12, 7); stamp(GEM2, 8, 15); stamp(GEM2, 16, 15)
     elif name in ('rot', 'stern'): stamp(STAR, 9, 9)
+    elif name == 'zusatz': stamp(PLUS, 9, 9)
     elif name == 'blau': stamp(SUN, 9, 9)
     else: stamp(BOOK, 8, 10)
     return im
+PLUS = bitmap(".....###.....\n.....###.....\n.....###.....\n.....###.....\n.....###.....\n#############\n#############\n#############\n.....###.....\n.....###.....\n.....###.....\n.....###.....\n.....###.....")
+PLUS_S = bitmap("..##..\n..##..\n######\n######\n..##..\n..##..")
 GEM3 = bitmap("....#....\n...###...\n..#####..\n.#######.\n#########\n.#######.\n..#####..\n...###...\n....#....")
 GEM2 = bitmap("...#...\n..###..\n.#####.\n#######\n.#####.\n..###..\n...#...")
 
@@ -76,6 +80,7 @@ def small(name, phase):
     elif name == 'silber': stamp(PIP3, 4, 4); stamp(PIP3, 9, 9)
     elif name == 'gold': [stamp(bitmap('##\n##'), x, y) for x, y in ((7, 4), (4, 9), (10, 9))]
     elif name in ('rot', 'stern'): stamp(STAR_S, 4, 5)
+    elif name == 'zusatz': stamp(PLUS_S, 5, 5)
     else: stamp(SUN_S, 4, 4)
     return im
 
@@ -145,6 +150,36 @@ def pokal():
     q.r(18, 24, 21, 32, GOLD); q.r(20, 24, 21, 32, GOLD2); q.r(16, 27, 23, 28, '#ffe08a'); q.r(13, 32, 26, 34, GOLD); q.r(21, 32, 26, 34, GOLD2); q.r(10, 35, 29, 42, '#5a3024'); q.r(10, 35, 29, 36, '#8a4e3a'); q.r(15, 38, 24, 40, GOLD)
     return outline(q.im)
 
+def schneekugel():
+    q = S(42, 46); G = '#8fc3dc'; G2 = '#def3fa'; N = '#2b5f94'
+    q.p([(6, 35), (35, 35), (38, 43), (3, 43)], '#7a3a22'); q.p([(8, 35), (15, 35), (12, 43), (3, 43)], '#a55a34'); q.r(3, 42, 38, 43, '#54240f'); q.r(12, 38, 29, 40, GOLD); q.r(12, 40, 29, 40, GOLD2)
+    q.e(3, 2, 38, 37, G); q.e(5, 4, 36, 35, N); q.e(8, 5, 33, 26, '#3c78b4'); q.r(9, 33, 32, 35, '#7a3a22')
+    q.p([(6, 26), (14, 23), (26, 24), (35, 26), (32, 32), (26, 35), (15, 35), (9, 32)], WHITE); q.p([(9, 31), (32, 31), (27, 35), (14, 35)], '#c9dcec')
+    q.r(15, 18, 25, 27, '#a8442e'); q.r(22, 18, 25, 27, '#7d2c20'); q.p([(13, 18), (20, 11), (27, 18)], WHITE); q.p([(14, 19), (20, 13), (26, 19)], '#e9f3fa'); q.r(23, 10, 24, 14, '#5a3024'); q.r(17, 22, 19, 27, '#4a2416'); q.r(21, 21, 23, 23, GOLD)
+    q.p([(9, 26), (12, 15), (15, 26)], '#2f8a5c'); q.p([(10, 20), (12, 15), (14, 20)], '#58b983'); q.r(12, 26, 12, 27, '#5a3024'); q.p([(26, 27), (29, 17), (32, 27)], '#2f8a5c'); q.p([(28, 21), (29, 17), (30, 21)], '#58b983')
+    for x, y in ((10, 10), (15, 7), (21, 7), (27, 9), (31, 13), (8, 15), (18, 10), (30, 20), (24, 6), (33, 18), (12, 12), (28, 14)): q.r(x, y, x, y, WHITE)
+    q.r(8, 9, 9, 14, G2); q.r(10, 7, 12, 8, G2); q.r(33, 24, 33, 27, G)
+    return outline(q.im)
+def schatztruhe():
+    q = S(50, 44); K = '#8a4e2a'; K2 = '#623318'; K3 = '#b8703c'
+    q.p([(5, 20), (8, 6), (41, 6), (44, 20)], K2); q.p([(8, 18), (10, 9), (39, 9), (41, 18)], '#3a1a10'); q.p([(6, 8), (9, 3), (40, 3), (43, 8)], K); q.r(9, 3, 40, 4, K3)
+    for x in (11, 36): q.p([(x, 3), (x + 3, 3), (x + 3, 9), (x, 9)], GOLD); q.r(x + 2, 3, x + 3, 9, GOLD2)
+    q.p([(8, 22), (11, 17), (17, 14), (23, 16), (28, 12), (35, 15), (41, 19), (41, 23), (8, 23)], GOLD)
+    for x, y in ((12, 18), (17, 16), (23, 18), (29, 15), (34, 18), (15, 20), (27, 20), (38, 20), (20, 21)): q.e(x - 2, y - 1, x + 2, y + 1, '#ffe08a'); q.r(x - 1, y + 1, x + 2, y + 1, GOLD2)
+    q.p([(20, 13), (22, 10), (25, 10), (27, 13), (23, 17)], '#d8402f'); q.r(22, 11, 23, 11, '#ff9a86'); q.p([(31, 14), (33, 11), (35, 14), (33, 17)], '#3aa0d8'); q.r(33, 12, 33, 13, '#a8e2ff')
+    q.r(4, 23, 45, 41, K); q.r(4, 23, 45, 24, K3); q.r(4, 29, 45, 29, K2); q.r(4, 35, 45, 35, K2); q.r(4, 39, 45, 41, K2)
+    for x in (9, 36): q.r(x, 23, x + 4, 41, GOLD); q.r(x + 3, 23, x + 4, 41, GOLD2); q.r(x + 1, 26, x + 1, 26, '#fff3b8'); q.r(x + 1, 38, x + 1, 38, '#fff3b8')
+    q.r(20, 23, 29, 32, GOLD); q.r(28, 23, 29, 32, GOLD2); q.r(20, 31, 29, 32, GOLD2); q.r(24, 26, 25, 27, INK); q.r(24, 28, 25, 30, INK)
+    return outline(q.im)
+def krone():
+    q = S(46, 46); R = '#a3262a'; R2 = '#6f1720'; R3 = '#d8564a'
+    q.e(2, 31, 43, 43, R); q.e(2, 36, 43, 43, R2); q.e(4, 31, 41, 40, R); q.r(8, 32, 26, 32, R3); q.p([(2, 36), (0, 42), (5, 41)], GOLD); q.p([(43, 36), (45, 42), (40, 41)], GOLD)
+    q.p([(7, 14), (12, 22), (16, 8), (20, 20), (23, 4), (26, 20), (30, 8), (34, 22), (39, 14), (36, 34), (10, 34)], GOLD); q.p([(23, 4), (26, 20), (30, 8), (34, 22), (39, 14), (36, 34), (27, 34)], '#e0a035'); q.p([(9, 18), (12, 24), (12, 32), (11, 32)], '#fff3b8')
+    q.r(9, 28, 37, 34, GOLD2); q.r(9, 28, 37, 29, '#ffe08a'); q.r(10, 34, 36, 35, '#8a4e1c')
+    for x, c, l in ((13, '#2f8a5c', '#8fe0b0'), (22, '#c8332f', '#ff9a86'), (31, '#3a78c0', '#a8d8ff')): q.r(x, 30, x + 2, 33, c); q.r(x, 30, x, 31, l)
+    for x, y in ((7, 12), (16, 6), (23, 2), (30, 6), (39, 12)): q.e(x - 2, y - 2, x + 2, y + 2, '#ffe9a8'); q.r(x + 1, y, x + 1, y + 1, GOLD2); q.r(x - 1, y - 1, x - 1, y - 1, WHITE)
+    return outline(q.im)
+
 # --- Avatare ---------------------------------------------------------------
 def otter():
     q = P('#2f8a94', '#2a7d87'); F = '#7a5236'; F2 = '#5a3a26'; L = '#d9b48a'
@@ -168,6 +203,25 @@ def phoenix():
     for x, y in ((8, 28), (13, 29), (18, 28), (23, 29)): q.r(x, y, x + 2, y, Y); q.r(x + 1, y + 1, x + 1, y + 1, Y)
     q.poly([(19, 12), (24, 16), (23, 22), (18, 24), (14, 22)], O); q.poly([(10, 14), (4, 16), (1, 20), (2, 23), (5, 21), (10, 21)], INK); q.poly([(10, 15), (5, 17), (2, 20), (2, 21), (6, 19), (10, 18)], Y); q.r(6, 19, 9, 20, GOLD2)
     q.r(11, 13, 15, 17, INK); q.r(12, 14, 14, 16, Y); q.r(12, 15, 13, 16, INK); q.r(10, 12, 15, 12, INK); q.r(17, 19, 20, 20, Y); q.r(16, 22, 18, 22, Y); return q.im
+
+def krake():
+    q = P('#1f5f86', '#1b577c'); F = '#d8623f'; F2 = '#a63f2a'; L = '#f39a6c'
+    def arm(pts, col, w):   # Fangarm: runde Punkte an einer Linie entlang, erst der Umriss, dann die Farbe
+        for grow, c in ((1, INK), (0, col)):
+            for x, y in pts: q.me(x - w - grow, y - w - grow, x + w + grow, y + w + grow, c)
+    arm([(8, 18), (6, 20), (4, 21), (2, 20), (1, 17)], F2, 1); arm([(10, 20), (8, 23), (6, 26), (4, 28), (1, 28)], F, 1); arm([(13, 21), (12, 24), (12, 27), (10, 30), (9, 32)], F2, 1)
+    q.e(5, 1, 26, 22, INK); q.e(6, 2, 25, 21, F); q.r(8, 17, 23, 20, F); q.e(8, 3, 15, 9, L); q.r(9, 4, 11, 5, '#ffd0ac')
+    for x, y in ((20, 5), (22, 8), (18, 4)): q.r(x, y, x + 1, y + 1, F2)
+    q.me(8, 10, 13, 16, INK); q.me(9, 11, 12, 15, WHITE); q.m(11, 13, 12, 15, INK); q.r(11, 13, 11, 13, '#c9dcec'); q.r(20, 13, 20, 13, '#c9dcec'); q.r(14, 18, 17, 18, INK); q.mp(13, 17, INK); q.mp(8, 17, '#f0a08c')
+    for x, y in ((3, 28), (6, 25), (9, 22), (11, 28), (5, 20)): q.mp(x, y, L)
+    q.r(28, 4, 29, 5, '#8fc8e8'); q.r(29, 9, 29, 9, '#8fc8e8'); q.r(2, 6, 3, 7, '#8fc8e8'); q.r(4, 11, 4, 11, '#8fc8e8'); return q.im
+def loewe():
+    q = P('#3a6a4a', '#345f43'); M = '#a8521f'; M2 = '#7a3614'; F = '#eab052'; F2 = '#c98a35'; L = '#f8dda0'
+    q.poly([(16, 0), (21, 2), (26, 2), (28, 7), (31, 11), (30, 17), (31, 23), (26, 27), (22, 31), (9, 31), (5, 27), (0, 23), (1, 17), (0, 11), (3, 7), (5, 2), (10, 2)], INK)
+    q.poly([(16, 1), (20, 3), (25, 3), (27, 8), (30, 12), (29, 17), (30, 22), (25, 26), (21, 31), (10, 31), (6, 26), (1, 22), (2, 17), (1, 12), (4, 8), (6, 3), (11, 3)], M)
+    for x, y in ((4, 12), (3, 18), (5, 23), (8, 27), (7, 6), (12, 4)): q.m(x, y, x + 1, y + 2, M2)
+    q.me(5, 6, 11, 12, INK); q.me(6, 7, 10, 11, F); q.me(7, 8, 9, 10, M2); q.e(6, 6, 25, 27, INK); q.e(7, 7, 24, 26, F); q.r(13, 8, 18, 9, L); q.m(9, 12, 12, 12, M2)
+    q.m(10, 14, 12, 16, INK); q.m(10, 14, 11, 15, WHITE); q.m(11, 15, 12, 16, INK); q.r(14, 13, 17, 19, L); q.e(10, 18, 21, 27, INK); q.e(11, 19, 20, 26, L); q.r(13, 18, 18, 20, INK); q.r(14, 18, 17, 19, '#8d3d33'); q.r(15, 21, 16, 22, INK); q.m(12, 23, 14, 23, INK); q.mp(11, 22, INK); q.mp(12, 21, F2); q.r(14, 25, 17, 25, '#c8503c'); return q.im
 
 # --- Kartenrücken -----------------------------------------------------------
 def framed(ground, line):
@@ -227,25 +281,50 @@ def labyrinth():
             if frozenset(((x, y), (x, y + 1))) in way: d.rectangle([X, Y + 3, X + 2, Y + 4 if y == 8 else Y + 3], fill=hexc('#7a2430'))
     frame(); return im
 
-SEALS = {'bronze': .4, 'silber': 1.9, 'gold': 1.2, 'rot': 4.4, 'blau': 5.3, 'gruen': 2.6, 'stern': 3.6}
-PROPS = [('teekanne', teekanne), ('buddelschiff', buddelschiff), ('spieluhr', spieluhr), ('grammophon', grammophon), ('fernrohr', fernrohr), ('helm', helm), ('pokal', pokal)]
-AVATARS = [('otter', otter), ('dachs', dachs), ('wolf', wolf), ('phoenix', phoenix)]
-BACKS = [('sterne', sterne), ('rauten', rauten), ('wellen', wellen), ('labyrinth', labyrinth)]
+def laub():
+    im, d, frame = framed('#5a2a1c', '#f2c25a'); LEAF = bitmap(".....#.....\n....###....\n.#..###..#.\n.##.###.##.\n###########\n.#########.\n..#######..\n###########\n.#########.\n...#####...\n.....#.....\n.....#.....\n.....#....."); OAK = bitmap("...##...\n..####..\n.######.\n..####..\n.######.\n########\n.######.\n..####..\n.######.\n..####..\n...##...\n...#....\n...#....")
+    def leaf(bm, x, y, col, vein):
+        for f in (0, 1):   # oben und unten gleich: um 180 Grad gedreht noch einmal
+            for a, b in [(i, j) for j, row in enumerate(bm) for i, on in enumerate(row) if on]:
+                X, Y = x + a, y + b
+                if f: X, Y = W - 1 - X, H - 1 - Y
+                if 5 <= X < W - 5 and 5 <= Y < H - 5: im.putpixel((X, Y), hexc(vein if a == (5 if bm is LEAF else 3) and b > 2 else col))
+    for y in range(5, H - 5):
+        for x in range(5, W - 5):
+            if (x * 3 + y * 5) % 17 == 0 and (W - 1 - x + H - 1 - y) % 2 == (x + y) % 2: im.putpixel((x, y), hexc('#6e3826'))
+    for bm, x, y, c, v in ((OAK, 26, 6, '#a5611c', '#e0a035'), (OAK, 8, 21, '#8a3f1e', '#d07a40'), (OAK, 44, 22, '#8a3f1e', '#d07a40'), (LEAF, 7, 6, '#e0772e', '#8a3a14'), (LEAF, 42, 6, '#d8402f', '#7d1f1a'), (LEAF, 24, 21, '#f2b542', '#a5611c'), (LEAF, 7, 36, '#d8402f', '#7d1f1a')): leaf(bm, x, y, c, v)
+    leaf(OAK, 26, 35, '#a5611c', '#e0a035'); frame(); return im
+def sonnenrad():
+    im, d, frame = framed('#1d3f5e', GOLD); px = im.load(); C = ['#f2b542', '#d8402f', '#2f7fa8', '#e8dfd0']
+    for y in range(5, H - 5):
+        for x in range(5, W - 5):
+            u, v = x - 29.5, y - 41.5; r = math.hypot(u, v); a = math.degrees(math.atan2(v, u)) % 360
+            if r < 25.2:   # Kirchenfenster: Ringe aus Glas, dazwischen dunkles Blei
+                ring, n = (0, 1) if r < 4 else (1, 8) if r < 11 else (2, 16) if r < 18 else (3, 16); edge = min(abs(r - k) for k in (4, 11, 18, 24.5)); k = (a + (11.25 if ring == 3 else 0)) / 360 * n; near = min(k % 1, 1 - k % 1) * 2 * math.pi * r / n
+                px[x, y] = hexc(INK if edge < .55 or (ring and near < .85) else '#fff3b8' if not ring else C[(int(k) + ring) % (4 if ring > 1 else 2)])
+            else:
+                k = (abs(u) + abs(v)) % 14; px[x, y] = hexc(INK if k < 1 else '#2a5a80' if (int(abs(u) + abs(v)) // 14) % 2 else '#234c6e')
+    frame(); return im
+
+SEALS = {'bronze': .4, 'silber': 1.9, 'gold': 1.2, 'rot': 4.4, 'blau': 5.3, 'gruen': 2.6, 'stern': 3.6, 'zusatz': 0.9}
+PROPS = [('teekanne', teekanne), ('buddelschiff', buddelschiff), ('spieluhr', spieluhr), ('grammophon', grammophon), ('fernrohr', fernrohr), ('helm', helm), ('pokal', pokal), ('schneekugel', schneekugel), ('schatztruhe', schatztruhe), ('krone', krone)]
+AVATARS = [('otter', otter), ('dachs', dachs), ('wolf', wolf), ('phoenix', phoenix), ('krake', krake), ('loewe', loewe)]
+BACKS = [('sterne', sterne), ('rauten', rauten), ('wellen', wellen), ('labyrinth', labyrinth), ('laub', laub), ('sonnenrad', sonnenrad)]
 
 if __name__ == '__main__':
     def save(folder, name, im): os.makedirs(os.path.join(ROOT, folder), exist_ok=True); im.save(os.path.join(ROOT, folder, f'{name}.png')); return im
     seals = [save('seals', n, seal(n, p)) for n, p in SEALS.items()] + [save('seals', 'leer', empty())]
-    small_ = [save('seals', f'{n}-klein', small(n, SEALS[n])) for n in ('bronze', 'silber', 'gold', 'rot', 'blau', 'stern')]
+    small_ = [save('seals', f'{n}-klein', small(n, SEALS[n])) for n in ('bronze', 'silber', 'gold', 'rot', 'blau', 'stern', 'zusatz')]
     props = [save('props', n, f()) for n, f in PROPS]; avatars = [save('avatars', n, f()) for n, f in AVATARS]; backs = [save('backs', n, f()) for n, f in BACKS]
     old = lambda p: Image.open(os.path.join(ROOT, p)).convert('RGBA')
-    prev = Image.new('RGBA', (420, 252), hexc('#261a35')); d = ImageDraw.Draw(prev); x = 4
+    prev = Image.new('RGBA', (560, 252), hexc('#261a35')); d = ImageDraw.Draw(prev); x = 4
     for im in seals: prev.alpha_composite(im, (x, 4)); x += 35
-    d.rectangle([252, 2, 340, 20], fill=hexc('#fbf3df')); d.rectangle([252, 21, 340, 38], fill=hexc('#8c2a30')); x = 254
+    d.rectangle([322, 2, 444, 20], fill=hexc('#fbf3df')); d.rectangle([322, 21, 444, 38], fill=hexc('#8c2a30')); x = 324
     for im in small_: prev.alpha_composite(im, (x, 3)); prev.alpha_composite(im, (x, 21)); x += 17
-    d.rectangle([0, 42, 419, 90], fill=hexc('#2b1418')); x = 3
+    d.rectangle([0, 42, 559, 90], fill=hexc('#2b1418')); x = 3
     for im in [old('props/katze.png'), old('props/globus.png'), *props]: prev.alpha_composite(im, (x, 89 - im.height)); x += im.width + 4
     x = 4
     for im in [old('avatars/fuchs.png'), old('avatars/baer.png'), old('avatars/rabe.png'), *avatars]: prev.alpha_composite(im, (x, 98)); x += 36
-    d.rectangle([0, 138, 419, 251], fill=hexc('#17574c')); x = 4
+    d.rectangle([0, 138, 559, 251], fill=hexc('#17574c')); x = 4
     for im in [Image.open(os.path.join(ROOT, '..', 'packs/cards/kammerblatt/back.png')).convert('RGBA'), *backs]: prev.alpha_composite(im, (x, 146)); x += 65
-    prev.resize((1680, 1008), Image.NEAREST).save('/tmp/belohnungen.png')
+    prev.resize((2240, 1008), Image.NEAREST).save('/tmp/belohnungen.png')

@@ -21,7 +21,9 @@
   "feats": [
     { "id": "siebenzwei", "name": { "de": "Sieben-Zwei", "en": "Seven-deuce" }, "text": { "de": "Gewinne einen Topf mit Sieben und Zwei auf der Hand.", "en": "Win a pot holding seven and two." } },
     { "id": "vierling", "name": { "de": "Vierling", "en": "Four of a kind" }, "text": { "de": "Gewinne beim Aufdecken mit einem Vierling oder besser.", "en": "Win a showdown with four of a kind or better." } },
-    { "id": "alles", "name": { "de": "Alle Münzen", "en": "All the coins" }, "text": { "de": "Gewinne gegen mindestens zwei Gegner alle Münzen am Tisch.", "en": "Win every coin on the table against at least two opponents." } }
+    { "id": "alles", "name": { "de": "Alle Münzen", "en": "All the coins" }, "text": { "de": "Gewinne gegen mindestens zwei Gegner alle Münzen am Tisch.", "en": "Win every coin on the table against at least two opponents." } },
+    { "id": "strasse", "name": { "de": "Straße oder besser", "en": "Straight or better" }, "text": { "de": "Gewinne beim Aufdecken mit einer Straße oder besser.", "en": "Win a showdown with a straight or better." } },
+    { "id": "allin", "name": { "de": "Alles auf eine Karte", "en": "All or nothing" }, "text": { "de": "Geh All-in und gewinne beim Aufdecken.", "en": "Go all-in and win the showdown." } }
   ],
   "options": [
     { "id": "art", "main": true, "type": "choice", "default": "holdem", "label": { "de": "Spielweise", "en": "Game" },
