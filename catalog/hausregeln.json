@@ -568,6 +568,28 @@
       {"name": "Zwei offene Karten am Stapel", "spread": 2, "size": "mittel", "text": "Auch die nächste Karte des Stapels ist spielbar."},
       {"name": "Alles muss weg", "spread": 1, "size": "mittel", "text": "Gewonnen hast du erst, wenn auch der Stapel leer ist."}
     ],
+    "dou-dizhu": [
+      {"name": "1, 2, 3 oder Rufen und Rauben", "spread": 3, "option": "bieten", "text": "Der Gutsherr wird ersteigert, durch Rufen und Rauben bestimmt oder durch die offene Karte."},
+      {"name": "Wer zuerst bietet", "spread": 2, "option": "anfang", "text": "Die offene Karte, die Herz-Drei, der letzte Gewinner oder reihum."},
+      {"name": "Alle passen", "spread": 2, "option": "niemand", "text": "Es wird neu gegeben, oder der Erste muss für 1 spielen."},
+      {"name": "Pflicht mit starkem Blatt", "spread": 2, "option": "pflicht", "text": "Mit beiden Jokern oder allen Zweien darf man nicht passen."},
+      {"name": "Bomben verdoppeln", "spread": 3, "option": "bomben", "text": "Jede gelegte Bombe verdoppelt, zählt nur dazu oder ändert nichts. Die Rakete kann vervierfachen."},
+      {"name": "Zu viert: Bomben zählen ab", "spread": 1, "option": "gross", "text": "Mit zwei Kartenspielen verdoppeln Bomben erst ab vier, fünf oder sechs Karten."},
+      {"name": "Frühling und Gegenfrühling", "spread": 3, "option": "fruehling", "text": "Legen die Bauern gar nichts oder der Gutsherr nur einmal, verdoppelt das."},
+      {"name": "Ansage „Verdoppeln“", "spread": 3, "option": "doppeln", "text": "Vor dem ersten Zug darf verdoppelt, dagegengehalten oder vervierfacht werden."},
+      {"name": "Offenes Blatt", "spread": 3, "option": "offen", "text": "Wer mit offenen Karten spielt, verdoppelt oder verdreifacht den Wert."},
+      {"name": "Glückliche Zusatzkarten", "spread": 2, "option": "zusatz", "text": "Paar, Joker, Folge oder drei Gleiche unter den Zusatzkarten erhöhen den Wert."},
+      {"name": "Obergrenze", "spread": 2, "option": "grenze", "text": "Der Grundwert wird höchstens 4, 8, 16, 32 oder 64 Mal gezählt."},
+      {"name": "Beigaben zum Drilling", "spread": 3, "option": "drilling", "text": "Eine Karte, ein Paar, beides oder gar nichts darf mit."},
+      {"name": "Beigaben zum Vierling", "spread": 2, "option": "vierling", "text": "Vierling mit zwei Karten, mit zwei Paaren, beides oder gar nicht."},
+      {"name": "Beigaben müssen verschieden sein", "spread": 1, "option": "verschieden", "text": "Ein Paar zählt dann nicht als zwei einzelne Beigaben."},
+      {"name": "Beide Joker als Beigabe", "spread": 1, "option": "jokerpaar", "text": "An Flugzeuge und Vierlinge dürfen auch beide Joker zusammen."},
+      {"name": "Bombenketten", "spread": 1, "option": "kette", "text": "Bomben hintereinander gehen zusammen und schlagen jede einzelne."},
+      {"name": "Weiche Karten (Laizi)", "spread": 3, "option": "weich", "text": "Ein oder zwei ausgeloste Ränge ersetzen jeden Wert von Drei bis Zwei."},
+      {"name": "Kaum gemischt", "spread": 2, "option": "mischen", "text": "Gleiche Karten bleiben zusammen, so gibt es viel mehr Bomben."},
+      {"name": "Geheime Zusatzkarten", "spread": 1, "option": "geheim", "text": "Nur der Gutsherr sieht, was er dazubekommt."},
+      {"name": "Punktziel", "spread": 1, "option": "ziel", "text": "Gespielt wird bis 20, 50 oder 100 Punkte statt über feste Runden."}
+    ],
     "schlafmuetze": [
       {"name": "Löffeln, Zunge oder Hand", "spread": 3, "option": "art", "text": "Statt des Fingers an der Nase greift man nach Löffeln, von denen einer fehlt, streckt die Zunge raus oder legt die Hand auf den Tisch."},
       {"name": "Tempo der Gegner", "spread": 2, "option": "tempo", "text": "Ruhig, normal, flott oder blitzschnell: So schnell gibt die KI Karten weiter und bemerkt das Zeichen."},
@@ -739,6 +761,23 @@
       {"name": "Kartentausch wie beim Präsidenten", "spread": 1, "option": "erbe", "text": "Der Verlierer gibt dem Ersten seine besten Handkarten und bekommt dessen schlechteste."},
       {"name": "Zählen nach Plätzen", "spread": 1, "option": "wertung", "text": "Je später du fertig wirst, desto mehr Striche bekommst du."},
       {"name": "Partie bis zu 3, 5 oder 10 Strichen", "spread": 2, "option": "ziel", "text": "Statt nach festen Runden endet die Partie, sobald jemand so oft verloren hat."}
+    ],
+    "speed": [
+      {"name": "Spit mit fünf Reihen", "spread": 3, "option": "art", "text": "Statt einer Hand liegen fünf Reihen offen, und wer seine leer hat, greift nach dem kleineren Stapel in der Mitte."},
+      {"name": "Abwechselnd legen", "spread": 1, "option": "ablauf", "text": "Ohne Zeitdruck: Jeder legt eine Karte oder so viele hintereinander, wie passen."},
+      {"name": "Tempo der Gegner", "spread": 2, "option": "tempo", "text": "Ruhig, normal, flott oder blitzschnell: So schnell legt die KI."},
+      {"name": "Kreislauf König und Ass", "spread": 3, "option": "kreis", "text": "Das Ass verbindet König und Zwei, oder an beiden Enden ist Schluss."},
+      {"name": "Gleiche Werte passen", "spread": 3, "option": "gleich", "text": "Auf eine Sieben darf auch eine Sieben."},
+      {"name": "Joker", "spread": 2, "option": "joker", "text": "Zwei oder vier Joker passen immer, und auf sie passt alles."},
+      {"name": "Vier Stapel in der Mitte", "spread": 2, "option": "mitte", "text": "Es wird an vier statt an zwei offenen Stapeln gelegt."},
+      {"name": "Karten auf der Hand", "spread": 2, "option": "hand", "text": "Vier bis sieben Handkarten statt fünf."},
+      {"name": "Größe des Ziehstapels", "spread": 1, "option": "stapel", "text": "Jeder hat 10, 15 oder 18 Karten im eigenen Ziehstapel."},
+      {"name": "Selbst nachziehen", "spread": 2, "option": "nachziehen", "text": "Man muss seine Hand selbst auffüllen, und das kostet Zeit."},
+      {"name": "Neue Karten vom eigenen Stapel", "spread": 2, "option": "nachschub", "text": "Geht nichts mehr, deckt jeder die oberste Karte seines Ziehstapels auf."},
+      {"name": "Speed rufen", "spread": 2, "option": "rufen", "text": "Nach der letzten Karte muss man noch „Speed!“ rufen, bis dahin kann der andere überholen."},
+      {"name": "Gleiche Karten zusammenlegen", "spread": 2, "option": "zusammen", "text": "Bei Spit darf man gleiche offene Karten aufeinanderlegen und deckt so eine neue auf."},
+      {"name": "Spit endet mit leeren Reihen", "spread": 1, "option": "spitende", "text": "Die Runde gewinnt, wer seine fünf Reihen zuerst leer hat, statt bis zur letzten Karte zu spielen."},
+      {"name": "Punkte für übrige Karten", "spread": 1, "option": "wertung", "text": "Der Sieger bekommt so viele Punkte, wie der andere noch Karten hat."}
     ]
   },
   "next": [{"game": "romme", "name": "Joker sofort legen", "why": "Vielerorts die Normalregel. Zusammen mit „Letzte Karte abwerfen“ und „Zahl der Joker“ passt Rommé dann an die meisten Küchentische."}, {"game": "romme", "name": "Letzte Karte abwerfen", "why": "Kleine Änderung, große Wirkung auf den Schluss."}, {"game": "romme", "name": "Klopfen auch ohne Nutzen", "why": "Macht das Klopfen so, wie viele es vom Tisch kennen."}, {"game": "mau-mau", "name": "Mau selbst ansagen", "why": "Das Vergessen ist für viele der halbe Spaß."}, {"game": "mau-mau", "name": "Neun dreht die Richtung", "why": "Mit „Bube auf Bube“ zusammen die häufigste Schulhofregel."}, {"game": "mau-mau", "name": "Bube auf Bube", "why": "Darüber streitet jede Runde. Besser, man kann es einstellen."}, {"game": "schwimmen", "name": "Alle drei tauschen heißt klopfen", "why": "Verändert das Spiel spürbar und kostet kaum Aufwand."}, {"game": "schwimmen", "name": "Klopfen erst ab der zweiten Runde", "why": "Verhindert, dass ein Blatt vorbei ist, bevor alle dran waren."}, {"game": "praesident", "name": "Gleicher Wert setzt aus", "why": "Schnell gebaut, und jede Runde läuft anders."}, {"game": "praesident", "name": "Nicht mit der Zwei enden", "why": "Verbreitet, und das Ende wird spannender."}, {"game": "skat", "name": "Schieberamsch", "why": "Für viele Runden gehört das Schieben zum Ramsch dazu."}, {"game": "skat", "name": "Bockrunden", "why": "Gibt es bei Doppelkopf schon, die Technik ist also da."}, {"game": "schafkopf", "name": "Farbwenz", "why": "Baut auf Wenz und Geier auf. Neu ist vor allem, wie die KI das Blatt einschätzt."}, {"game": "blackjack", "name": "Europäische Bank", "why": "In Europa die übliche Form."}, {"game": "texas-holdem", "name": "Omaha", "why": "Nach Texas Hold'em das meistgespielte Poker. Setzen, Töpfe und Tisch sind fertig, neu ist nur der Handvergleich."}]

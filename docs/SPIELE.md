@@ -17,7 +17,7 @@ Die Tage sind Schätzungen in Personentagen für jemanden, der das Paketformat u
 | L | 7 bis 12 |
 | XL | ab 13 |
 
-Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 41 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 9 sind zusammen auf 71 Personentage geschätzt.
+Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 43 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 7 sind zusammen auf 57 Personentage geschätzt.
 
 ## Übersicht
 
@@ -57,7 +57,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 32 | [Paare finden](#paare-finden) ★ | 52 | 1–6 | 1 | S | 2 |
 | 33 | [Belote](#belote) ★ | 32 | 2–4 | 3 | M | 6 |
 | 34 | [Pyramide](#pyramide) ★ | 52 | 1 | 2 | S | 2 |
-| 35 | [Dou Dizhu](#dou-dizhu) | 54 | 3 | 3 | L | 8 |
+| 35 | [Dou Dizhu](#dou-dizhu) ★ | 54 | 3 oder 4 | 3 | L | 8 |
 | 36 | [Schlafmütze](#schlafmuetze) ★ | 54 | 3–8 | 1 | M | 5 |
 | 37 | [Oh Hell](#oh-hell) ★ | 52 | 3–7 | 2 | S | 3 |
 | 38 | [Cribbage](#cribbage) ★ | 54 | 2–4 | 3 | M | 6 |
@@ -70,7 +70,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 45 | [Pişti](#pisti) ★ | 52 | 2–4 | 1 | S | 2 |
 | 46 | [Briscola](#briscola) ★ | 40 | 2–5 | 2 | S | 2 |
 | 47 | [Palace](#palace) ★ | 52 | 2–6 | 2 | M | 4 |
-| 48 | [Speed](#speed) | 52 | 2 | 2 | M | 6 |
+| 48 | [Speed](#speed) ★ | 56 | 2 | 2 | M | 6 |
 | 49 | [Fan Tan](#fan-tan) | 52 | 3–8 | 1 | S | 2 |
 | 50 | [Pikett](#piquet) | 32 | 2 | 4 | L | 7 |
 
@@ -654,12 +654,13 @@ Immer zwei Karten, immer 13. Trag die Pyramide Stein für Stein ab.
 
 Zwei gegen den Gutsherrn, mit Bomben, Raketen und langen Straßen.
 
+- **Stand:** spielbar
 - **Art:** Ablegespiel
 - **Englisch:** Dou Dizhu (Fight the Landlord)
 - **Auch bekannt als oder nah verwandt:** Fight the Landlord, Kampf gegen den Gutsherrn
 - **Karten:** 54
 - **Blatt:** 52 Blatt und 2 Joker
-- **Spieler:** 3, etwa 15 Minuten, Schwierigkeit 3 von 5
+- **Spieler:** 3 oder 4, etwa 15 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** China
 - **Aufwand:** L, 8 Tage
   - Regeln: Viele Kombinationen, die erkannt und verglichen werden müssen. Der Rest ist kurz.
@@ -868,9 +869,10 @@ Erst die Hand, dann die offenen, dann die Karten, die niemand kennt.
 
 Kein Warten, kein Zug: Wer schneller ist, legt zuerst.
 
+- **Stand:** spielbar
 - **Art:** Ablegespiel
 - **Auch bekannt als oder nah verwandt:** Spit
-- **Karten:** 52
+- **Karten:** 56
 - **Blatt:** 52 Blatt, französisch
 - **Spieler:** 2, etwa 5 Minuten, Schwierigkeit 2 von 5
 - **Aufwand:** M, 6 Tage

@@ -1682,7 +1682,8 @@
     ],
     "category": "ablegen",
     "players": [
-      3
+      3,
+      4
     ],
     "cards": 54,
     "deck": {
@@ -1842,7 +1843,7 @@
       3,
       4
     ],
-    "cards": 54,
+    "cards": 52,
     "deck": {
       "de": "52 Blatt, französisch",
       "en": "52 cards, French suits"
@@ -2340,7 +2341,7 @@
     "players": [
       2
     ],
-    "cards": 52,
+    "cards": 56,
     "deck": {
       "de": "52 Blatt, französisch",
       "en": "52 cards, French suits"

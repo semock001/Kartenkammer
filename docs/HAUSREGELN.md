@@ -2,7 +2,7 @@
 
 # Hausregeln
 
-Alle Hausregeln, die wir für unsere 41 Spiele kennen und die sich als Einstellung einbauen lassen. 510 von 657 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
+Alle Hausregeln, die wir für unsere 43 Spiele kennen und die sich als Einstellung einbauen lassen. 545 von 692 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
 
 Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die Nummern bleiben gleich, neue Regeln kommen immer unten dazu.
 
@@ -48,6 +48,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Paare finden](#paare-finden) | 9 | 0 | 0 |
 | [Belote](#belote) | 32 | 0 | 0 |
 | [Pyramide](#pyramide) | 2 | 4 | 0 |
+| [Dou Dizhu](#dou-dizhu) | 20 | 0 | 0 |
 | [Schlafmütze](#schlafmuetze) | 13 | 0 | 0 |
 | [Oh Hell](#oh-hell) | 18 | 0 | 0 |
 | [Cribbage](#cribbage) | 19 | 0 | 0 |
@@ -57,6 +58,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Pişti](#pisti) | 10 | 0 | 0 |
 | [Briscola](#briscola) | 14 | 0 | 0 |
 | [Palace](#palace) | 26 | 0 | 0 |
+| [Speed](#speed) | 15 | 0 | 0 |
 
 ## Womit wir anfangen würden
 
@@ -768,6 +770,32 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 5 | Zwei offene Karten am Stapel | Auch die nächste Karte des Stapels ist spielbar. | öfter | offen, mittel |
 | 6 | Alles muss weg | Gewonnen hast du erst, wenn auch der Stapel leer ist. | selten | offen, mittel |
 
+<a id="dou-dizhu"></a>
+## Dou Dizhu
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | 1, 2, 3 oder Rufen und Rauben | Der Gutsherr wird ersteigert, durch Rufen und Rauben bestimmt oder durch die offene Karte. | häufig | ✔ einstellbar, Vorgabe: 1, 2 oder 3 |
+| 2 | Wer zuerst bietet | Die offene Karte, die Herz-Drei, der letzte Gewinner oder reihum. | öfter | ✔ einstellbar, Vorgabe: Wer die offene Karte bekommt |
+| 3 | Alle passen | Es wird neu gegeben, oder der Erste muss für 1 spielen. | öfter | ✔ einstellbar, Vorgabe: Neu geben |
+| 4 | Pflicht mit starkem Blatt | Mit beiden Jokern oder allen Zweien darf man nicht passen. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 5 | Bomben verdoppeln | Jede gelegte Bombe verdoppelt, zählt nur dazu oder ändert nichts. Die Rakete kann vervierfachen. | häufig | ✔ einstellbar, Vorgabe: Verdoppeln |
+| 6 | Zu viert: Bomben zählen ab | Mit zwei Kartenspielen verdoppeln Bomben erst ab vier, fünf oder sechs Karten. | selten | ✔ einstellbar, Vorgabe: 6 Karten |
+| 7 | Frühling und Gegenfrühling | Legen die Bauern gar nichts oder der Gutsherr nur einmal, verdoppelt das. | häufig | ✔ einstellbar, Vorgabe: Frühling und Gegenfrühling |
+| 8 | Ansage „Verdoppeln“ | Vor dem ersten Zug darf verdoppelt, dagegengehalten oder vervierfacht werden. | häufig | ✔ einstellbar, Vorgabe: Keine Ansage |
+| 9 | Offenes Blatt | Wer mit offenen Karten spielt, verdoppelt oder verdreifacht den Wert. | häufig | ✔ einstellbar, Vorgabe: Gibt es nicht |
+| 10 | Glückliche Zusatzkarten | Paar, Joker, Folge oder drei Gleiche unter den Zusatzkarten erhöhen den Wert. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 11 | Obergrenze | Der Grundwert wird höchstens 4, 8, 16, 32 oder 64 Mal gezählt. | öfter | ✔ einstellbar, Vorgabe: Keine |
+| 12 | Beigaben zum Drilling | Eine Karte, ein Paar, beides oder gar nichts darf mit. | häufig | ✔ einstellbar, Vorgabe: Wie üblich |
+| 13 | Beigaben zum Vierling | Vierling mit zwei Karten, mit zwei Paaren, beides oder gar nicht. | öfter | ✔ einstellbar, Vorgabe: Wie üblich |
+| 14 | Beigaben müssen verschieden sein | Ein Paar zählt dann nicht als zwei einzelne Beigaben. | selten | ✔ einstellbar, Vorgabe: aus |
+| 15 | Beide Joker als Beigabe | An Flugzeuge und Vierlinge dürfen auch beide Joker zusammen. | selten | ✔ einstellbar, Vorgabe: aus |
+| 16 | Bombenketten | Bomben hintereinander gehen zusammen und schlagen jede einzelne. | selten | ✔ einstellbar, Vorgabe: aus |
+| 17 | Weiche Karten (Laizi) | Ein oder zwei ausgeloste Ränge ersetzen jeden Wert von Drei bis Zwei. | häufig | ✔ einstellbar, Vorgabe: Keine |
+| 18 | Kaum gemischt | Gleiche Karten bleiben zusammen, so gibt es viel mehr Bomben. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 19 | Geheime Zusatzkarten | Nur der Gutsherr sieht, was er dazubekommt. | selten | ✔ einstellbar, Vorgabe: aus |
+| 20 | Punktziel | Gespielt wird bis 20, 50 oder 100 Punkte statt über feste Runden. | selten | ✔ einstellbar, Vorgabe: Feste Rundenzahl |
+
 <a id="schlafmuetze"></a>
 ## Schlafmütze
 
@@ -975,6 +1003,27 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 24 | Kartentausch wie beim Präsidenten | Der Verlierer gibt dem Ersten seine besten Handkarten und bekommt dessen schlechteste. | selten | ✔ einstellbar, Vorgabe: nein |
 | 25 | Zählen nach Plätzen | Je später du fertig wirst, desto mehr Striche bekommst du. | selten | ✔ einstellbar, Vorgabe: nur der Letzte |
 | 26 | Partie bis zu 3, 5 oder 10 Strichen | Statt nach festen Runden endet die Partie, sobald jemand so oft verloren hat. | öfter | ✔ einstellbar, Vorgabe: nach festen Runden |
+
+<a id="speed"></a>
+## Speed
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Spit mit fünf Reihen | Statt einer Hand liegen fünf Reihen offen, und wer seine leer hat, greift nach dem kleineren Stapel in der Mitte. | häufig | ✔ einstellbar, Vorgabe: speed |
+| 2 | Abwechselnd legen | Ohne Zeitdruck: Jeder legt eine Karte oder so viele hintereinander, wie passen. | selten | ✔ einstellbar, Vorgabe: Gleichzeitig |
+| 3 | Tempo der Gegner | Ruhig, normal, flott oder blitzschnell: So schnell legt die KI. | öfter | ✔ einstellbar, Vorgabe: Normal |
+| 4 | Kreislauf König und Ass | Das Ass verbindet König und Zwei, oder an beiden Enden ist Schluss. | häufig | ✔ einstellbar, Vorgabe: an |
+| 5 | Gleiche Werte passen | Auf eine Sieben darf auch eine Sieben. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 6 | Joker | Zwei oder vier Joker passen immer, und auf sie passt alles. | öfter | ✔ einstellbar, Vorgabe: Keine |
+| 7 | Vier Stapel in der Mitte | Es wird an vier statt an zwei offenen Stapeln gelegt. | öfter | ✔ einstellbar, Vorgabe: 2 |
+| 8 | Karten auf der Hand | Vier bis sieben Handkarten statt fünf. | öfter | ✔ einstellbar, Vorgabe: 5 |
+| 9 | Größe des Ziehstapels | Jeder hat 10, 15 oder 18 Karten im eigenen Ziehstapel. | selten | ✔ einstellbar, Vorgabe: 15 |
+| 10 | Selbst nachziehen | Man muss seine Hand selbst auffüllen, und das kostet Zeit. | öfter | ✔ einstellbar, Vorgabe: Von selbst |
+| 11 | Neue Karten vom eigenen Stapel | Geht nichts mehr, deckt jeder die oberste Karte seines Ziehstapels auf. | öfter | ✔ einstellbar, Vorgabe: Vom Nachschub |
+| 12 | Speed rufen | Nach der letzten Karte muss man noch „Speed!“ rufen, bis dahin kann der andere überholen. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 13 | Gleiche Karten zusammenlegen | Bei Spit darf man gleiche offene Karten aufeinanderlegen und deckt so eine neue auf. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 14 | Spit endet mit leeren Reihen | Die Runde gewinnt, wer seine fünf Reihen zuerst leer hat, statt bis zur letzten Karte zu spielen. | selten | ✔ einstellbar, Vorgabe: Alle Karten weg |
+| 15 | Punkte für übrige Karten | Der Sieger bekommt so viele Punkte, wie der andere noch Karten hat. | selten | ✔ einstellbar, Vorgabe: 1 je Runde |
 
 ## Woher die Regeln kommen
 
