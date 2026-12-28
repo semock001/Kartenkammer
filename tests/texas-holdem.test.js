@@ -336,14 +336,14 @@ test('KI: gleiche Lage, gleicher Zug, und verdeckte Karten spielen keine Rolle',
 });
 
 test('KI: starke Blätter werden nie weggeworfen, schwache nicht teuer bezahlt', () => {
-  for (const level of [1, 2, 3]) {
+  for (const level of [1, 2, 3, 4]) {
     const t = rig(newTable(2), ['SA CA', 'HK DK'], 'DA HA C9 D2 C3'); run(t, 'mit schieben'); flow(t); run(t, 'rauf:198'); assert.equal(think(t, 0, brain, level), 'mit', `Stufe ${level} mit Vierling`);
     const u = rig(newTable(2), ['H7 C2', 'HK DK'], 'DA SK S9 D5 C3'); run(u, 'mit schieben'); flow(u); run(u, 'rauf:198'); assert.equal(think(u, 0, brain, level), 'raus', `Stufe ${level} ohne alles`);
   }
 });
 
 test('KI: Kein Kopf wirft Spitzenblätter gegen ein All-in weg', () => {
-  for (const level of [1, 2, 3]) for (let seed = 1; seed <= 40; seed++) {
+  for (const level of [1, 2, 3, 4]) for (let seed = 1; seed <= 40; seed++) {
     for (const own of ['SA DA', 'SK DK']) { const t = rig(newTable(5, {}, { seed }), ['', '', '', 'H9 H8', own]); run(t, 'rauf:200'); assert.equal(think(t, 4, brain, level), 'mit', `Stufe ${level}: ${own}`); }
     for (const [own, board] of [['S8 D8', 'H8 CK D3'], ['HA H6', 'HK H9 H2']]) { const t = rig(newTable(2, {}, { seed }), [own, 'C7 C5'], board); run(t, 'mit schieben'); flow(t); run(t, 'rauf:198'); assert.equal(think(t, 0, brain, level), 'mit', `Stufe ${level}: ${own} auf ${board}`); }
   }
@@ -361,6 +361,22 @@ test('KI: Stufe 2 blufft am River manchmal, Stufe 3 setzt nach dem Flop höchste
 
 test('KI: Stufe 3 gewinnt deutlich gegen Stufe 1', () => {
   let points = 0; const rng = makeRng(4); for (let k = 0; k < 24; k++) { const t = newTable(3, { blaetter: 20, steigen: 0 }, { seed: 300 + (k / 3 | 0) }); const strong = k % 3; play(t, (x, s) => think(x, s, brain, s === strong ? 3 : 1, rng)); points += t.result.points[strong]; } assert.ok(points > 0, `${points}`);
+});
+
+test('Profi: in jeder Spielweise erlaubt und in der Zeit, nach dem Flop keine Einsätze weit über dem Topf', () => {
+  const rng = makeRng(27); const { warn } = console; const bad = []; console.warn = (...a) => bad.push(a.map(String).join(' ')); let slow = 0; let most = 0; const cpu = () => process.cpuUsage().user / 1000;   // eigene Rechenzeit: Was sonst noch läuft, zählt nicht
+  try {
+    for (const [k, art] of ['holdem', 'holdem', 'omaha', 'pineapple', 'kurz', 'royal', 'ziehen', 'reihum'].entries()) {
+      const options = { blaetter: 20, art, ...(k ? { limit: rng.pick(['ohne', 'topf', 'fest']), tief: art === 'omaha' ? 'acht' : 'nein' } : {}) };
+      play(newTable(2 + k % 4, cleanOptions(manifest, options), { seed: 640 + k }), (t, s) => { const at = cpu(); const id = think(t, s, brain, 4, rng, { ms: 15 }); slow = Math.max(slow, cpu() - at); const z = t.state; if (z.phase === 'setzen' && z.street && art === 'holdem' && id.startsWith('rauf:')) most = Math.max(most, (Number(id.slice(5)) - z.level) / (kit.sum(z.put) + z.dead + z.level - z.bet[s])); return id; });
+    }
+  } finally { console.warn = warn; } assert.deepEqual(bad, []); assert.ok(slow < 600, `${slow.toFixed(0)} ms`); assert.ok(most > 0 && most < 2.6, `${most.toFixed(2)} Töpfe`);
+});
+
+test('Profi: lockt mit den Nüssen, wirft Hoffnungsloses weg und zahlt am River nicht jeden Einsatz', () => {
+  const pro = makeBrain(kit, { fix: 4 }); const rng = makeRng(3); const move = (t) => think(t, t.turns()[0], pro, 4, rng, { ms: 400 });
+  const lost = rig(newTable(2), ['C7 S2', 'HK DK'], 'DA SK S9 D5 C3'); run(lost, 'mit schieben'); flow(lost); run(lost, 'rauf:60'); assert.equal(move(lost), 'raus', 'ohne alles gegen einen großen Einsatz');
+  const nuts = rig(newTable(2), ['SA SK', 'HK DQ'], 'SQ SJ ST D5 C3'); run(nuts, 'mit schieben'); flow(nuts); run(nuts, 'rauf:30'); assert.notEqual(move(nuts), 'raus', 'Royal Flush');
 });
 
 test('Tipp-Knopf: Zu jedem Zug der KI gibt es eine Begründung in beiden Sprachen', () => {

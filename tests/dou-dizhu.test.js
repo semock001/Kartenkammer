@@ -300,7 +300,7 @@ test('Gedachte Verteilungen passen zu dem, was der Sitz weiß', () => {
 });
 
 /** Lässt die KI ihren Zug ganz ausführen und nennt die Ränge der gelegten Karten, null heißt gepasst. */
-function answer(t, seat, level, seed = 3) { const rng = makeRng(seed); for (let k = 0; k < 40; k++) { const id = think(t, seat, brain, level, rng); assert.ok(can(t, seat, id), id); if (id === 'passen') return null; const cards = t.state.pick.slice(); t.act(seat, id); if (id.startsWith('legen')) return cards.map((c) => (c[0] === 'X' ? 'J' : c[1])).sort().join(''); } return assert.fail('kommt nicht zum Zug'); }
+function answer(t, seat, level, seed = 3, mind = brain) { const rng = makeRng(seed); for (let k = 0; k < 40; k++) { const id = think(t, seat, mind, level, rng, { ms: 300 }); assert.ok(can(t, seat, id), id); if (id === 'passen') return null; const cards = t.state.pick.slice(); t.act(seat, id); if (id.startsWith('legen')) return cards.map((c) => (c[0] === 'X' ? 'J' : c[1])).sort().join(''); } return assert.fail('kommt nicht zum Zug'); }
 test('KI: fertig werden, dem Partner den Vortritt lassen, den Gutsherrn abfangen', () => {
   for (const level of [2, 3]) {
     let t = setup(['7 7 7 3 3', '8 9 T J Q', '4 5 6 8']); assert.equal(answer(t, 0, level), '33777', `Stufe ${level}: alles auf einmal`);
@@ -310,8 +310,24 @@ test('KI: fertig werden, dem Partner den Vortritt lassen, den Gutsherrn abfangen
   }
   const u = setup(['9 9 9 9 5 7 8', '3 4 6 6 J J Q K', '3 4 T T 5 Q Q K'], {}, { herr: 0, turn: 1 }); lay(u, 1, '3'); u.act(2, 'passen'); assert.notEqual(answer(u, 0, 3), '9999', 'keine Bombe auf eine Drei');
 });
+test('Profi: fertig werden, dem Partner den Vortritt lassen, den Gutsherrn abfangen', () => {
+  const pro = makeBrain(kit, { fix: 500 }); const move = (t, seat) => answer(t, seat, 4, 3, pro);
+  let t = setup(['7 7 7 3 3', '8 9 T J Q', '4 5 6 8']); assert.equal(move(t, 0), '33777', 'alles auf einmal');
+  t = setup(['5 5 7 7 8 T J J Q K K A', 'A 6 6', '2 3 4 4 6 7 9 9 T J'], {}, { herr: 0, turn: 1 }); lay(t, 1, 'A'); assert.equal(move(t, 2), null, 'das Ass des Partners bleibt liegen');
+  t = setup(['K', '3 9 9 8 8 8 4 4', '5 6 6 7 J J'], {}, { herr: 0, turn: 1 }); assert.ok(move(t, 1).length > 1, 'keine einzelne Karte, wenn der Gutsherr nur noch eine hat');
+  t = setup(['3 4', '5 6 T T J Q', '7 9 4 4 4 4 5 5'], {}, { herr: 0, turn: 0 }); t.state.hands[0] = ids('CA C8'); lay(t, 0, 'A'); settle(t); if (t.turns()[0] === 1) t.act(1, 'passen'); assert.equal(move(t, 2), '4444', 'die Bombe hält den Gutsherrn auf');
+});
+test('Profi: mit gewürfelten Hausregeln nur Erlaubtes und in der Zeit', () => {
+  const rng = makeRng(29); let slow = 0; const { warn } = console; const bad = []; console.warn = (...a) => bad.push(a.join(' ')); const cpu = () => process.cpuUsage().user / 1000;   // eigene Rechenzeit: Was sonst noch läuft, zählt nicht
+  try {
+    for (let k = 0; k < 10; k++) {
+      const options = {}; if (k > 2) for (const o of manifest.options) options[o.id] = o.type === 'toggle' ? rng() < 0.5 : rng.pick(o.choices).value; const t = newTable(k % 4 === 3 ? 4 : 3, options, 350 + k, 1); let guard = 0;
+      while (!t.roundOver && guard++ < 900) { if (t.auto()) { assert.notEqual(t.auto().id, 'notbremse'); t.runAuto(); continue; } const [s] = t.turns(); const at = cpu(); const id = think(t, s, brain, 4, rng, { ms: 10 }); slow = Math.max(slow, cpu() - at); assert.ok(can(t, s, id), id); t.act(s, id); } assert.ok(t.roundOver);
+    }
+  } finally { console.warn = warn; } assert.deepEqual(bad, []); assert.ok(slow < 900, `${slow.toFixed(0)} ms`);
+});
 test('KI: bietet mit starkem Blatt, passt mit schwachem', () => {
-  for (const level of [1, 2, 3]) {
+  for (const level of [1, 2, 3, 4]) {
     const bid = (cards) => { const t = newTable(3, { anfang: 'reihum' }, 3, 3, { dealer: 2 }); const s = t.state; const [hand] = deal(cards); const all = [...s.hands.flat(), ...s.zusatz].filter((c) => !hand.includes(c)); s.hands = [hand, all.slice(0, 17), all.slice(17, 34)]; s.zusatz = all.slice(34); return think(t, 0, brain, level, makeRng(2)); };
     assert.equal(bid('x X 2 2 2 A A A K K 9 9 9 9 5 5 5'), 'bieten:3', `Stufe ${level}`); assert.equal(bid('3 3 4 5 6 6 8 8 9 9 T J J Q 4 7 7'), 'passen', `Stufe ${level}`);
   }

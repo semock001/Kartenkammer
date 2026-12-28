@@ -24,6 +24,8 @@ const lay = (t, text) => { for (const c of text.split(' ')) { run(t); t.act(t.tu
 const book = (t) => t.state.konto.map((k) => k.anlegen);
 
 /* ---------------------------------------------------------------- Zählen */
+const cpu = () => process.cpuUsage().user / 1000;                 // eigene Rechenzeit in ms: Was sonst noch auf dem Rechner läuft, zählt nicht
+
 test('Bekannte Blätter: 29, 28, 24, 12 und gar nichts', () => {
   assert.equal(value('C5 S5 H5 DJ', 'D5'), 29); assert.equal(value('C5 S5 H5 D5', 'DK'), 28); assert.equal(value('C7 S7 H8 D8', 'C9'), 24); assert.equal(value('H5 C6 C7 SK', 'D5'), 12);
   assert.equal(value('C2 S4 H6 D8', 'CT'), 0); assert.equal(value('CA S2 H3 D4', 'C5'), 5 + 2, 'Folge von fünf und einmal 15'); assert.equal(value('CQ SK HA D2', 'C3'), 3 + 4, 'das Ass ist niedrig');
@@ -178,6 +180,20 @@ test('KI: ganze Partien auf jeder Stufe und mit allen Hausregeln, immer erlaubt'
       while (!t.over && guard++ < 1500) { if (t.roundOver) { t.nextRound(); continue; } if (t.auto()) { t.runAuto(); continue; } const s = t.turns()[0]; t.act(s, think(t, s, brain, levels[s], rng)); } if (n < 2) assert.ok(t.over && Math.max(...t.totals) === 121);
     }
   } finally { console.warn = said.warn; } assert.deepEqual(bad, []);
+});
+test('Profi: Ablage und Anlegen genau gerechnet, das Ergebnis hängt nicht von der Zeit ab', () => {
+  const drop = (hand, dealer) => { const t = newTable(); t.state.hands[0] = ids(hand); t.state.krippe = t.state.dealer = dealer; const used = new Set(t.state.hands[0]); t.state.stock = kit.buildDeck(manifest.deck).filter((c) => c[0] !== 'X' && !used.has(c)); t.state.hands[1] = t.state.stock.splice(0, 6); const rng = makeRng(4); while (t.state.fertig[0] === false) t.act(0, think(t, 0, makeBrain(kit), 4, rng, { ms: 1 })); return faces(t.state.gelegt[0]).split(' ').sort().join(' '); };
+  assert.equal(drop('S5 DT CJ HQ D3 C8', 1), 'C8 D3'); assert.equal(drop('C7 D7 S8 H8 HK D2', 1), 'D2 HK', 'Doppelte Folge behalten'); assert.equal(drop('C4 D5 S6 H6 DK CQ', 1), 'CQ DK', 'zwei Folgen, das Paar und die Fünfzehnen bleiben zusammen');
+  const move = (hands, more) => { const t = rig(hands, more); return think(t, t.turns()[0], brain, 4, makeRng(2), { ms: 1 }); }; assert.equal(move(['C4 D9 HJ SQ', 'C3 D7 H6 S8'])[6], '4', 'mit der Vier anfangen: Niemand macht 15'); assert.notEqual(move(['C5 DK H4 S9', 'C3 D7 H6 S8'])[6], '5', 'nie mit der Fünf'); assert.equal(move(['C3 D3 HT SK', 'C4 D7 H6 S8'])[6], '3', 'vom Paar ausspielen');
+});
+test('Profi: ganze Partien mit allen Hausregeln, immer erlaubt und in der Zeit', () => {
+  const rng = makeRng(23); const { warn } = console; const bad = []; console.warn = (...a) => bad.push(a.join(' ')); let slow = 0;
+  try {
+    for (let n = 0; n < 7; n++) {
+      const options = n < 1 ? { ziel: 61 } : Object.fromEntries(manifest.options.map((o) => [o.id, o.type === 'toggle' ? rng() < 0.5 : rng.pick(o.choices).value])); options.ziel = 61; const t = newTable(options, 2 + (n % 3), 150 + n); let guard = 0;
+      while (!t.over && guard++ < 500) { if (t.roundOver) { t.nextRound(); continue; } if (t.auto()) { t.runAuto(); continue; } const [s] = t.turns(); const at = cpu(); const move = think(t, s, brain, 4, rng, { ms: 25 }); slow = Math.max(slow, cpu() - at); t.act(s, move); }
+    }
+  } finally { console.warn = warn; } assert.deepEqual(bad, []); assert.ok(slow < 900, `${slow.toFixed(0)} ms`);
 });
 test('Lektionen lassen sich durchspielen', () => { const { lessons } = JSON.parse(readFileSync(new URL('lektionen.json', dir))); assert.equal(lessons.length, 3); for (const l of lessons) assert.deepEqual(runLesson({ game, manifest, brain }, l), []); });
 

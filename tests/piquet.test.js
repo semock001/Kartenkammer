@@ -219,7 +219,7 @@ test('KI: klare Lagen', () => {
   // Der Geber nimmt den Stich so billig wie möglich
   const u = talk(ready('HT H9 H8 SA SK S7 CT C9 C8 DT D9 D8', 'HA HK H7 SQ SJ ST CA CK CQ DA DK DQ')); u.act(0, 'play:HT.0'); talk(u); assert.equal(ask(u), 'play:HK.0');
   // Tauschen: Vier Asse und eine lange Folge bleiben immer in der Hand
-  const v = deal('HA HK HQ HJ SA CA DA S7 S8 C7 D7 D8', '', '', {}); for (const level of [2, 3]) { const x = newTable(); x.state = clone(v.state); for (;;) { const id = ask(x, level); if (id === 'tauschen') break; x.act(0, id); } assert.deepEqual(x.state.wahl.slice().sort(), ids('C7 D7 D8 S7 S8'), `Stufe ${level}`); }
+  const v = deal('HA HK HQ HJ SA CA DA S7 S8 C7 D7 D8', '', '', {}); for (const level of [2, 3, 4]) { const x = newTable(); x.state = clone(v.state); for (;;) { const id = ask(x, level); if (id === 'tauschen') break; x.act(0, id); } assert.deepEqual(x.state.wahl.slice().sort(), ids('C7 D7 D8 S7 S8'), `Stufe ${level}`); }
 });
 test('KI: Hoffnungslos unter dem Rubikon hält Stufe 3 die Rechnung klein', () => {
   const t = ready(...TALK, {}, { nr: 6, sum: [5, 200] }); const rng = makeRng(2); const ids_ = []; while (t.state.phase === 'melden' && t.turns()[0] === 0) { const id = think(t, 0, brain, 3, rng); ids_.push(id); t.act(0, id); } assert.equal(ids_[0], 'verschweigen'); assert.equal(t.state.still[0].length, 5); assert.equal(think(ready(...TALK, {}, { nr: 6, sum: [80, 200] }), 0, brain, 3, rng), 'ansagen', 'über den Rubikon geht es noch'); assert.equal(think(ready(...TALK), 0, brain, 3, rng), 'ansagen');
