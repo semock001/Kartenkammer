@@ -427,13 +427,38 @@ export default (kit) => {
       };
       place(list[0]); const hint = habit(seat); if (L === LEVEL[1]) { const x = rng(); if (x < 0.14) return rng.pick(plays).id; if (x < 0.7) return `play:${CARD[hint]}`; }
       const tried = plays.map((a) => ({ a, i: CODE[a.card], v: 0 })); const sign = wants[seat] ? 1 : -1; let k = 0; const exact = Math.min(L.exact, state.hands[seat].length > 6 ? 4 : 5);
+      if (L.tree) { grow(tried, list, place, rng, until, L); return tried.reduce((a, b) => (b.v > a.v ? b : a)).a.id; }
       for (const x of list) { for (const o of tried) { place(x); play(seat, o.i); o.v += sign * finish(exact); } k++; if (now() > until) break; }
       let pick = null; let most = -1e9; for (const o of tried) { const v = o.v / k + (o.i === hint ? 0.05 : 0) - WORTH[o.i] * 0.002 + wobble(rng, L.noise * 0.25); if (v > most) { most = v; pick = o.a.id; } }
       return pick;
     }
 
+    /**
+     * Profi: Statt jede Verteilung mit offenen Karten auszurechnen, wächst ein gemeinsamer Baum über alle Verteilungen. Ein Knoten ist ein
+     * Verlauf, den alle am Tisch sehen. So weiß niemand mehr, als er sehen kann, auch ich nicht bei meinem nächsten Zug. Die Faustregel gibt
+     * die Richtung vor, die letzten tail Karten je Hand rechnet sie genau.
+     */
+    const NODES = 60000; let kid = null; let seen_; let won_; let sum_; let made = 1; const path = new Int32Array(40); const mover = new Uint8Array(40);
+    function grow(tried, list, place, rng, until, L) {
+      if (!kid) { kid = new Int32Array(NODES * 32); seen_ = new Int32Array(NODES); won_ = new Float64Array(NODES); sum_ = new Float64Array(NODES); } kid.fill(0, 0, made * 32); seen_.fill(0, 0, made); won_.fill(0, 0, made); sum_.fill(0, 0, made); made = 1;
+      const upto = new Float64Array(list.length); let all = 0; list.forEach((x, i) => { upto[i] = all += 1; }); let k = 0; const scale = stake * weight;
+      for (; ; k++) {
+        if (L.fix ? k >= L.fix : (k & 31) === 31 && now() > until) break; place(list[k % list.length]); let node = 0; let depth = 0; let fresh_ = false;
+        while (!done && !fresh_ && !(tn === 0 && bits(hand[turn]) <= L.tail)) {
+          const p = turn; const l = legalOf(p); let c = -1;
+          if (l & (l - 1)) {
+            const fav = habit(p); let visits = 0; let m = 0; for (let x = l; x; x &= x - 1) { const i = low(x); m++; const q = kid[node * 32 + i]; if (q) visits += seen_[q]; }
+            const root = Math.sqrt(visits + 1); const mean = (wants[p] ? 1 : -1) * sum_[node] / Math.max(1, seen_[node]) - L.shy * scale; let high = -1e9;
+            for (let x = l; x; x &= x - 1) { const i = low(x); const q = kid[node * 32 + i]; const v = (q ? won_[q] / seen_[q] : mean) + L.c * scale * ((i === fav ? 0.5 : 0) + 0.5 / m) * root / (1 + (q ? seen_[q] : 0)); if (v > high) { high = v; c = i; } }
+          } else c = top(l);
+          const at_ = node * 32 + c; let q = kid[at_]; if (!q) { if (made >= NODES - 1) { play(p, c); break; } q = kid[at_] = made++; fresh_ = true; } path[depth] = q; mover[depth++] = p; node = q; play(p, c);
+        }
+        const v = finish(L.tail); seen_[0]++; sum_[0] += v; for (let d = 0; d < depth; d++) { const q = path[d]; seen_[q]++; sum_[q] += v; won_[q] += wants[mover[d]] ? v : -v; }
+      }
+      globalThis.PROBE?.('baum', k); for (const o of tried) { const q = kid[o.i]; o.v = q ? seen_[q] : 0; } return Math.max(1, k);
+    }
     function choose(at, state) {
-      const { legal, seat, game, level = 2 } = at; const L = LEVEL[level] || LEVEL[2]; const until = now() + L.ms; const has = (id) => legal.some((a) => a.id === id);
+      const { legal, seat, game, level = 2 } = at; const L = level > 3 ? { ...LEVEL[3], worlds: 1200, tree: true, tail: 2, c: 1.5, shy: 0.2, ms: (at.ms ?? 400) * 0.95, ...at.options?.probe?.[level] } : LEVEL[level] || LEVEL[2]; const until = now() + L.ms; const has = (id) => legal.some((a) => a.id === id);
       if (has('melden') && game.points(state, seat) >= GOAL) return 'melden'; if (has('weiter')) return 'weiter';
       if (state.phase === 'rufen') return call(at, state, L, until); if (state.phase === 'ablegen') return lay(at, state, L, until); if (state.phase === 'ansage') return talk(at, state, L, until);
       const wins = !state.self && legal.find((a) => a.card && state.tricks[seat] && game.pairValue(state, seat, a.card) && game.points(state, seat) + game.pairValue(state, seat, a.card) >= GOAL); if (wins) return wins.id;
@@ -447,7 +472,7 @@ export default (kit) => {
     top: 4,
     choose(at) {
       const { level = 2, rng, legal, sample, game } = at; const has = (id) => legal.some((a) => a.id === id); const state = sample();
-      if (state.art && state.art !== 'klassisch') return tisch.choose({ ...at, level: Math.min(3, level) }, state);
+      if (state.art && state.art !== 'klassisch') { frozen = false; if (level > 3 && at.options?.probe?.[level]?.fix) freeze(rng, [at.seat, legal.map((a) => a.id), state.hands[at.seat], state.log, state.spiel]); return tisch.choose(at, frozen ? sample() : state); }
       if (state.phase === 'nachtausch') return level > 1 || rng() < 0.8 ? 'tauschen' : 'weiter';
       const seat = state.who ? state.who.indexOf(at.seat) : at.seat;
       if (has('melden') && game.points(state, at.seat) >= GOAL) return 'melden';
