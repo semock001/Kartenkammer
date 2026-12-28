@@ -727,9 +727,11 @@ export class TableView {
     if (e.type === 'fail' || e.type === 'foul') this.failed(e); else if (e.type === 'deal') { play('deal'); if (this.view.board) this.dealing = Date.now() + 700; } else if (e.type === 'flip') play('flip');
     else if (e.type === 'say') { if (e.seat !== this.me) this.bubble(e.seat, this.text(e.text)); play(hasSound(e.sound) ? e.sound : 'say'); } else if (e.type === 'trick') {
       const big = e.value >= 25; if (e.value > 0) this.float(e.seat, `+${e.value}`, big); play(big ? 'big' : 'trick');
-      if (big) { this.felt.classList.remove('shake'); void this.felt.offsetWidth; this.felt.classList.add('shake'); buzz(25); if (e.seat !== this.me && Math.random() < 0.45) this.later(() => this.quip('trick', e.seat, 1), 250); }
-    } else if (e.type === 'bonus') { this.float(e.seat, `${this.text(e.text)}${e.value ? ` +${e.value}` : ''}`, true, 260); play(hasSound(e.sound) ? e.sound : 'bonus'); } else if (e.type === 'sound') { if (hasSound(e.name)) play(e.name); } else if (e.type === 'cheer') { play('win'); cheer(this, e.faces || []); }
+      if (big) { this.quake(); if (e.seat !== this.me && Math.random() < 0.45) this.later(() => this.quip('trick', e.seat, 1), 250); }
+    } else if (e.type === 'bonus') { if (e.big) this.later(() => this.quake(), 260); this.float(e.seat, `${this.text(e.text)}${e.value ? ` +${e.value}` : ''}`, true, 260); play(hasSound(e.sound) ? e.sound : 'bonus'); } else if (e.type === 'sound') { if (hasSound(e.name)) play(e.name); } else if (e.type === 'cheer') { play('win'); cheer(this, e.faces || []); }
   }
+  /** Der Tisch bebt kurz: für große Stiche und besondere Augenblicke. */
+  quake() { this.felt.classList.remove('shake'); void this.felt.offsetWidth; this.felt.classList.add('shake'); buzz(25); }
   float(seat, text, big, delay = 0) { this.later(() => { const p = this.point(seat); const el = h(`div.floaty${big ? '.big' : ''}`, { style: { left: `${clamp(70, p.x, this.felt.clientWidth - 70)}px`, top: `${p.y + (seat === this.me ? -20 : 26)}px`, fontSize: text.length > 9 ? 'calc(30px * var(--z2))' : null } }, text); this.felt.append(el); const half = el.offsetWidth / 2 + 6; const plate = seat !== this.me && this.view.table.players === 2 && this.plates.get(seat);   // zu zweit neben das Schild, da ist Platz
     el.style.left = `${clamp(half, p.x + (plate ? plate.offsetWidth / 2 + half : 0), this.felt.clientWidth - half)}px`; setTimeout(() => el.remove(), 1200 * Math.max(1, settings.pace ** 0.7)); }, delay); }
   bubble(seat, text, ms) {

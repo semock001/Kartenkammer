@@ -192,6 +192,7 @@ Everybody sees them, so no secrets. Speech bubbles (`say`) have room for one to 
 ctx.emit({ type: 'say', seat: 1, text: { de: 'Achtzehn', en: 'Eighteen' } });   // speech bubble
 ctx.emit({ type: 'trick', seat: 2, value: 21 });                               // trick won
 ctx.emit({ type: 'bonus', seat: 2, text: { de: 'Fuchs gefangen', en: 'Fox caught' }, value: 1 });
+ctx.emit({ type: 'bonus', seat: 2, text: 'Pişti!', value: 10, big: true });   // the same, and the table shakes for a moment
 ctx.emit({ type: 'deal' });  ctx.emit({ type: 'flip' });
 ```
 

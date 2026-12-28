@@ -87,7 +87,7 @@ test('Sofort Schluss: Die Partie endet, sobald sichere Punkte das Ziel erreichen
 });
 
 test('Nehmen ist Pflicht: Wer kann, muss eine Karte spielen, die nimmt', () => {
-  const t = setup({ hands: ['C7 S2 HJ', 'HK HQ C3'], table: 'S3 H4', options: { pflicht: true } }); assert.deepEqual(can(t), ['leg:C7.0']); assert.match(t.view(0).why['S2.0'].de, /muss nehmen/); assert.equal(can(setup({ hands: ['C7 S2 HJ', 'HK HQ C3'], table: 'S3 H4' })).length, 3); assert.equal(can(setup({ hands: ['S2 HJ', 'HK HQ'], table: 'SK', options: { pflicht: true } })).length, 2);
+  const t = setup({ hands: ['C7 S2 HJ', 'HK HQ C3'], table: 'S3 H4', options: { pflicht: true } }); assert.deepEqual(can(t), ['leg:C7.0']); assert.match(t.view(0).why['S2.0'].de, /muss nehmen/); t.setHelp(0, 'faul'); assert.deepEqual(t.tries(0).map((a) => a.card).sort(), ids('HJ S2')); t.attempt(0, '?S2.0'); assert.deepEqual(t.fouls, [1, 0]); assert.equal(can(setup({ hands: ['C7 S2 HJ', 'HK HQ C3'], table: 'S3 H4' })).length, 3); assert.equal(can(setup({ hands: ['S2 HJ', 'HK HQ'], table: 'SK', options: { pflicht: true } })).length, 2);
 });
 
 test('Ass nimmt alles: mit und ohne Punkt, Ass auf Ass, leerer Tisch', () => {
