@@ -247,3 +247,285 @@ Pflicht sind `phase`, `prompt`, `seats` und `zones`. Der Rest ist optional. Dein
 | `stack` | Stapel; `cards` enthält nur die oberste Karte, `count` die Anzahl. Auf dem Patience-Brett ersetzt `badge: '5×'` die Zahl auf dem Schild |
 | `grid` | feste Plätze; jede Karte hat `slot`, `cols` legt die Spalten fest, `under: true` heißt: liegt unter der anderen Karte desselben Platzes. Ohne `owner` füllt das Gitter die Mitte, siehe unten |
 | `pairs` | nur in der Mitte: Karten mit demselben `slot` liegen versetzt übereinander, die später genannte oben, z. B. Angriff und Abwehr. Die übrigen Zonen (Stapel) stehen links daneben. Mit `drop: { card, zone: 'zonen-id.2' }` an einer Aktion lässt sich die Karte genau auf Platz 2 ziehen. Vorlage: `packs/games/durak` |
+
+- `owner`: Sitz, dem die Zone gehört. Ohne `owner` liegt sie in der Mitte.
+- `label`: kurzer Name.
+- `open: true` an der Hand eines Mitspielers: Sie liegt offen für alle da, etwa der Dummy beim Bridge. Der Tisch zeigt sie so breit wie möglich, und jeder Sitz darf Aktionen mit `card` auf diese Karten haben.
+- `band: { id: 't0', mine: true, label: {…} }`: Auslagen je Team. Zonen mit derselben `id` stehen zusammen als Spalten, in denen die Karten nach unten überlappen, die eigenen unten, die der Gegner oben (im Breitformat links und rechts). Zonen ohne `band` (Stapel, Ablage) liegen dazwischen. Vorlage: `packs/games/canasta`.
+- Viele Zonen in der Mitte (ausgelegte Reihen) ordnet die App selbst zeilenweise an und verkleinert sie, bis alles passt.
+- In der Phase `play` rücken Zonen ohne `owner` an den Rand, wenn es auch eine Stich-Zone gibt.
+- Ein `grid` ohne `owner` legt seine Karten in die Mitte, so groß wie möglich (Paare suchen, verdeckte Karten eines Mitspielers). `slots` nennt die Zahl der Plätze, damit sich nichts verschiebt, wenn Karten verschwinden. Die Spalten wählt der Tisch, außer `cols` steht dabei. `lift: true` lässt oben Platz für Karten mit `up`. Andere Zonen stehen darüber. Hat der Spieler keine eigene Handzone, reicht das Gitter bis unten. Vorlage: `packs/games/schwarzer-peter`.
+- Karten: `{ id, face, by, slot, under, dim, mark, set, turned, up, from }`. `face: null` heißt verdeckt. `set: 1` (bis 4) zieht einen farbigen Strich über Karten, die zusammengehören, z. B. eine fertige Reihe in der Hand. `turned: true` legt eine Karte quer unter den Stapel, z. B. die offene Trumpfkarte. `from` nennt die Zone, aus der eine neue Karte kommt. `up: true` lässt die Karte ein Stück nach oben herausgucken. `dim` blendet ab, `mark` ist ein kurzer Hinweis (z. B. `'!'`). Mit `mark: { rank: 'J' }` steht dort der Buchstabe, den das gewählte Kartenset für diesen Rang benutzt.
+- **Verdeckte Karten nie mit echter ID ausgeben.** Nimm `kit.hide(anzahl, prefix)`.
+
+Liegt eine Karte mit derselben `id` plötzlich in einer anderen Zone, fliegt sie dorthin. Um Animationen musst du dich nicht kümmern.
+
+### 3.5 Brett für Patiencen
+
+Patiencen brauchen feste Plätze statt eines Tischs mit Gegnern. Dafür nennt `view` ein `board`, und jede Zone sagt mit `at`, wo sie steht. Vorlagen: `packs/games/solitaer`, `packs/games/freecell` und `packs/games/spider`.
+
+```js
+board: { cols: 7, wide: 10.5, dock: [8.5, 2], source: 'stapel' },
+zones: [
+  { id: 'fC', kind: 'stack', home: true, at: [0, 0], wide: [8.5, 0], empty: { icon: 'C' }, cards: [/* die obersten zwei */] },
+  { id: 'offen', kind: 'row', at: [5, 0], wide: [0, 1.06, 'down'], cards: [kit.show('H7.0', { from: 'stapel' })] },
+  { id: 't0', kind: 'column', at: [0, 1.14], wide: [1.25, 0], empty: {}, label: { de: 'Reihe 1', en: 'Column 1' }, cards: [...] },
+]
+```
+
+- `at: [x, y]`: Platz in Kartenbreiten und Kartenhöhen von links oben, Bruchteile sind erlaubt. `wide` gilt im Breitformat.
+- `board.cols` und `board.wide`: Breite des Bretts in Karten, hochkant und im Breitformat. `dock: [x, breite]` stellt die Knöpfe im Breitformat in eine freie Ecke. `source` ist die Zone, aus der beim Geben alles kommt.
+- `kind: 'column'`: Reihe, in der sich die Karten nach unten überlappen. Wird sie zu lang, rückt die App sie zusammen.
+- `row` fächert nach links auf, mit `'right'` oder `'down'` als drittem Wert in die genannte Richtung.
+- `empty`: So sieht der leere Platz aus: `{}`, `{ icon: 'H' }` oder `{ text: 'K' }`.
+- `from` an einer Karte: Zone, aus der sie beim ersten Auftauchen kommt. `home: true` kennzeichnet die Zielstapel.
+- `label` wird nicht gezeichnet, aber vorgelesen.
+- `size: 0.6` (`wideSize`): kleinere Karten in dieser Zone, z. B. für die Stapel des Gegners. `at` bleibt die linke obere Ecke.
+- `deep: 1.6` (`wideDeep`): So hoch darf eine `column` höchstens werden, in Kartenhöhen. Nötig, wenn darunter noch etwas liegt.
+- `fixed: true`: Diese Karten kann niemand bewegen. Ohne Spielhilfe zählt ein Tipp darauf nicht als Fehlversuch.
+- `board.plates: [null, { at: [0, 0], width: 2, wide: [0, 0], wideWidth: 2 }]`: Bretter für mehrere Spieler. Je Sitz steht dort, wo sein Schild liegt und wie viele Kartenbreiten es hat, der eigene Eintrag ist `null`. Zonen mit `owner` gehören dann diesem Sitz. Vorlagen: `packs/games/katz-und-maus` und `packs/games/speed`.
+- `level: 3`: Ebene der Zone. Höhere liegen über niedrigeren, z. B. die Reihen einer Pyramide.
+- `board.pair: true`: Paare suchen. Antippen wählt eine Karte und zeigt ihre Partner, der zweite Tipp nimmt beide. Je Paar gibt es zwei Aktionen, eine von jeder Karte zur Zone der anderen. Eine Karte mit einer Aktion ohne `zone` geht sofort weg. Vorlage: `packs/games/pyramide`.
+- `board.why`: `{ 'H7.0': { de: 'Dafür passt gerade keine Reihe', en: '…' } }`. Diesen Satz zeigt der Tisch, wenn jemand eine Karte antippt, die gerade nicht geht.
+- `board.colors: true`: Rot und Schwarz sind wichtig. Bei Kartensets mit anderen Farben erklärt der Tisch dann, was als rot zählt.
+
+**Züge** sind Aktionen mit `card` **und** `zone`: `{ id: '3.2>5', card: 'H7.0', zone: 't5' }`. Die Karte lässt sich dorthin ziehen, in einer Reihe mit allem, was auf ihr liegt. Antippen führt den ersten Zug dieser Karte aus, also den besten zuerst nennen. Mit `drag: true` geht ein Zug nur durch Ziehen. Mit `choose: true` wählt das Antippen die Karte nur aus und zeigt ihre Ziele: Ein Tipp auf ein Ziel legt sie dorthin, ein zweiter auf die Karte selbst an das erste. Das passt für endgültige Züge, die man nicht zurücknehmen kann. Eine Aktion mit `zone` ohne `card` (Stapel antippen) bekommt mit `title` einen Namen zum Vorlesen.
+
+**Zurücknehmen** baust du selbst ein: Merk dir im Zustand je Zug einen kurzen Eintrag und biete eine Aktion mit `quiet: true` und `undo: true` an. Mit `undo` geht sie auch über Strg+Z. Biete auch „Aufgeben“ mit `confirm` an, sonst kann eine festgefahrene Partie nie enden.
+
+**Allein spielen:** Mit `players: [1]` gibt es keine Gegner. `winners: [0]` heißt gewonnen, `[]` verloren. `pay` im Ergebnis sagt, wie viele Taler es gibt. In der Bestenliste zählt die höchste Punktzahl. Der Tipp-Knopf braucht eine `ai`-Datei.
+
+### 3.6 Ereignisse
+
+Mit `ctx.emit(...)` gibst du dem Tisch Leben. Alle sehen dasselbe, also keine Geheimnisse hineinschreiben. Sprechblasen (`say`) haben Platz für ein bis vier Wörter.
+
+```js
+ctx.emit({ type: 'say', seat: 1, text: { de: 'Achtzehn', en: 'Eighteen' } });   // Sprechblase
+ctx.emit({ type: 'trick', seat: 2, value: 21 });                               // Stich gewonnen, Augen fliegen hoch
+ctx.emit({ type: 'bonus', seat: 2, text: { de: 'Fuchs gefangen', en: 'Fox caught' }, value: 1 });
+ctx.emit({ type: 'deal' });                                                    // Kartengeben
+ctx.emit({ type: 'flip' });                                                    // Aufdecken
+ctx.emit({ type: 'cheer', faces: ['CK', 'HK'] });                              // Patience gewonnen: Karten springen vom Brett
+```
+
+**Eigene Töne:** `say` und `bonus` klingen mit `sound` anders, z. B. `{ type: 'say', seat, sound: 'knock', text: { de: 'Ich klopfe!', en: 'I knock!' } }`. Nur ein Ton ohne Blase geht mit `{ type: 'sound', name: 'pass' }`. Es gibt:
+
+- Ansagen: `knock` (Klopfen), `slide` (Schieben), `pass`, `bid` (Reizen), `announce` (Ansage), `double` (Kontra), `redouble` (Re), `pair` (Paar), `close` (Zudrehen), `swap` (Tauschen), `last` (letzte Karte), `done` (fertig), `fire` (Feuer), `lie` (gelogen), `truth` (stimmt), `bust` (überkauft), `stake` (Einsatz)
+- Karten: `card`, `draw`, `take`, `meld`, `home`, `sweep`, `undo`, `deal`, `flip`, `trick`, `big`. Ziehen, Legen, Auslegen und Ablegen klingen von selbst, sobald sich Karten bewegen.
+
+Anhören kannst du alle in den Einstellungen unter „Töne anhören“. Unbekannte Namen werden überhört.
+
+### 3.7 Ergebnis
+
+```js
+{
+  points: [36, 0, 0],                 // je Sitz, wird zur Partie addiert (darf negativ sein)
+  winners: [0],                       // Gewinner der Runde
+  feats: [["grand"], [], []],          // optional: besondere Leistungen je Sitz, siehe 3.10
+  aside: [3],                         // optional: hat ausgesetzt, weder gewonnen noch verloren
+  heads: [{ de: 'Du bist Vize', en: 'You finish as Vice' }],   // optional: eigene Überschrift je Sitz statt „Gewonnen“ und „Verloren“
+  title: { de: 'Herz gewonnen', en: 'Hearts won' },
+  lines: [                            // Abrechnung, wird Zeile für Zeile hochgezählt
+    { label: { de: 'Grundwert Herz', en: 'Base value hearts' }, value: '10' },
+    { label: { de: 'mit 2, Spiel 3', en: 'with 2, game 3' }, value: '× 3' },
+  ],
+  total: '30',
+  totalSeat: 0,                       // optional: wessen Ergebnis total ist
+  notes: [{ de: '…', en: '…' }],      // optional: Sätze unter der Abrechnung
+  carry: null,                        // optional: an setup() der nächsten Runde
+  nextDealer: 1,                      // optional: sonst wandert der Geber weiter
+  matchOver: false,                   // optional: true beendet die Partie vorzeitig, false lässt sie trotz erreichtem Punktziel weitergehen
+  pay: 25,                            // optional: Taler für die Partie, sonst zählt der Abstand zu den Mitspielern. Auch eine Liste je Sitz
+}
+```
+
+### 3.8 Spielhilfe
+
+Jeder Spieler wählt eine von drei Stufen. `aktiv` hebt Mögliches hervor, und nur Erlaubtes geht. `aus` zeigt nichts an, falsche Versuche werden mit einem Ton geblockt und gezählt. Bei `faul` (im Spiel heißt die Stufe „Foul“) haben sie Folgen. Das meiste macht der Tisch:
+
+- **Falsche Karten** erkennt er selbst: jede eigene Karte, die in `legal()` fehlt, während andere Handkarten gehen. Als Grund nennt er deinen Text aus `view().why`.
+- **Falsche Knöpfe** meldest du mit `tempting(state, seat)`: eine Liste wie bei `legal()`, aber mit Aktionen, die gerade nicht erlaubt sind, und `why` dazu. Beispiel: „Auslegen“, obwohl die Auswahl nicht reicht. Die IDs dürfen nicht zugleich in `legal()` stehen, `apply()` bekommt sie nie. Mit `order` (Zahl) an allen Knöpfen einer Gruppe steht der falsche an seinem gewohnten Platz und verrät sich nicht.
+- **Folgen eines Fouls**, eine von drei Möglichkeiten:
+  - Das Spiel regelt es: `foul(state, seat, ctx)` ändert den Zustand, z. B. Runde verloren (`packs/games/hearts`) oder Strafkarte (`packs/games/mau-mau`).
+  - Strafpunkte: `"foul": { "text": …, "points": 50 }` im Manifest. Der Tisch zieht sie am Ende der Runde ab und schreibt sie in die Abrechnung.
+  - Keins von beidem: Dann sehen es nur alle.
+
+---
+
+### 3.9 Tutorials
+
+`"lessons": "lektionen.json"` im Manifest: geführte Lernpartien mit festen Karten. Im Buch erscheint dann der Knopf „Tutorial“. Beispiel mit drei Lektionen: `packs/games/schwimmen/lektionen.json`.
+
+```json
+{ "lessons": [ {
+  "id": "grundlagen", "name": { "de": "…", "en": "…" }, "summary": { "de": "…", "en": "…" }, "minutes": 3,
+  "players": 3, "dealer": 2, "options": { "geberwahl": false },
+  "hands": [["HK", "H7", "C9"], ["SK", "S9", "D7"], []], "rest": ["HA", "S8", "DQ"],
+  "steps": [
+    { "say": { "de": "Du hast 17 Punkte.", "en": "You have 17 points." }, "mark": ["hand0"] },
+    { "do": "klopfen", "say": { "de": "Klopf!", "en": "Knock!" }, "no": { "any": { "de": "Klopf lieber.", "en": "Better knock." } } },
+    { "then": ["schieben", "schieben"] },
+    { "end": { "de": "Geschafft!", "en": "Done!" } }
+  ] } ] }
+```
+
+- **Verteilung:** Der Lernende sitzt immer auf Platz 0. `hands` nennt je Platz die Karten (leere Liste: egal), `rest` die übrigen vom Anfang des Stapels an, zum Beispiel Skat oder Tischkarten. Zieht das Spiel mit `pop()` vom Ende, nimm `stock`: erst die offene Karte, dann die erste gezogene und so weiter. Bei mehreren gleichen Karten unterscheidet `"HK.1"` die zweite von der ersten. Voraussetzung: `setup()` mischt genau einmal mit `kit.shuffle(karten, ctx.rng)` und legt die Blätter in `state.hands` ab. Alternativ geht `deck` mit der ganzen Reihenfolge oder `seed`.
+- **Schritte** laufen der Reihe nach:
+
+| Schritt | Bedeutung |
+| --- | --- |
+| `{ say }` | Erklärung mit „Weiter“. |
+| `{ do, say, no }` | Der Lernende soll diese Aktion wählen, eine Liste lässt mehrere zu. Andere erlaubte Aktionen passieren nicht, stattdessen steht dort der Satz aus `no` (je Aktion oder `any`). |
+| `{ all, say, no }` | Mehrere Aktionen in beliebiger Reihenfolge, zum Beispiel Karten auswählen. |
+| `{ then, say }` | Züge der Mitspieler, `say` ist optional. Können mehrere dasselbe tun, nennt `"2\|glauben"` den Sitz. |
+| `{ ask, answers }` | Frage. `answers`: `[{ "text", "right": true, "say" }]`, genau eine ist richtig. |
+| `{ free }` | Ab hier spielt er allein, die anderen übernimmt die KI, bis die Runde vorbei ist. |
+| `{ end }` | Schluss, muss am Ende stehen. War die Runde zu Ende gespielt, erscheint die Abrechnung dazu. |
+
+- `"allow": ["sortieren"]` neben `steps`: Aktionen, die immer nebenbei gehen, ohne dass die Lektion weiterläuft.
+- `mark` hebt Karten (`"HA"`), ganze Zonen (`"tisch"`) oder Mitspieler (`"sitz1"`) hervor.
+- `hold: true` an einem `say` hält den Tisch an, bevor er selbst weitermacht. So bleibt ein Stich liegen, bis er erklärt ist. Mit der `id` eines `auto`-Schritts (`hold: "urteil"`) laufen die Schritte davor noch, erst dieser wartet.
+- `carry` neben `steps`: was eine Vorrunde an `setup()` weitergegeben hätte, z. B. die Ränge beim Präsidenten.
+- Kurz fassen: höchstens etwa 170 Zeichen je Schritt, sonst verdeckt die Tafel am Handy den Tisch. `{s1}` wird zum Namen von Platz 1.
+- `node tools/lektionen.mjs <ordner> --zeigen` spielt alles durch und druckt nach jedem Schritt Blätter und erlaubte Aktionen. `tools/pruefen.mjs` prüft die Lektionen mit.
+
+### 3.10 Besondere Leistungen
+
+`feats` im Manifest nennt Dinge, auf die man stolz sein darf:
+
+```json
+"feats": [
+  { "id": "grand", "name": { "de": "Grandios", "en": "Grand master" }, "text": { "de": "Gewinne einen Grand als Alleinspieler.", "en": "Win a grand as the declarer." } }
+]
+```
+
+Wer es geschafft hat, sagt das Ergebnis der Runde: `feats: [["grand"], [], []]`, eine Liste je Sitz. Fehlt das Feld, ist nichts passiert. Die Bedingung muss aus dem Zustand folgen, auch nach dem Laden eines älteren Spielstands. Gut sind ein bis drei je Spiel: eines für fast jeden, eines, das selten gelingt. Unter „Erfolge“ stehen nur die mitgelieferten Spiele, sonst könnte sich jeder mit einem eigenen Paket alles freischalten.
+
+### 3.11 Echtzeit
+
+Bei manchen Spielen gibt es keine Reihenfolge: Wer schneller ist, legt zuerst. Dafür liefert `turn` alle Sitze, die gerade etwas tun können, und `live(state, seat, level)` sagt, wie schnell eine KI der Stärke 1 bis 3 auf diesem Platz ist. `null` heißt: gewöhnlicher Ablauf. Es gilt immer für alle Sitze oder für keinen, darf sich aber mit den Hausregeln ändern. Vorlagen: `packs/games/schlafmuetze` und `packs/games/speed`.
+
+```js
+live(state, seat, level) {
+  if (state.abwechselnd) return null;
+  return { key: `zug${state.gelegt[seat]}`, wait: [2600, 1700, 1000][level - 1], react: 400 };
+}
+```
+
+- `key`: die Aufgabe dieser KI als Text. Solange er gleich bleibt, läuft ihr Wecker weiter, egal was die anderen tun. Ändert er sich, wird der Wecker neu gestellt.
+- `wait`: so viele Millisekunden braucht sie dafür im Mittel. Die Zeiten streuen von selbst wie bei Menschen.
+- `react`: Reaktionszeit. So lange muss die letzte Änderung ihrer erlaubten Aktionen mindestens her sein.
+
+Klingelt der Wecker, wird `choose()` mit dem Stand gefragt, der dann gilt. Ein langsames Spieltempo bremst die KI etwas, ein schnelles macht sie nicht schneller als vom Spiel gewollt. Biete deshalb ein „Tempo der Gegner“ als Hausregel an.
+
+Was der Tisch dazu tut (`view.live` setzt er selbst):
+
+- Ein Tipp auf eine Karte gilt sofort und meint die Karte, nicht den Stand: Gib der Aktion eine ID aus der Karte (`leg:H7.0`), und such das Ziel erst in `apply`. Passt die Karte erst einen Augenblick später, geht sie dann. Knöpfe reagieren schon auf das Aufsetzen des Fingers. Gewartet wird nie, weder auf Animationen noch auf die KI.
+- `auto`-Schritte halten alle an. Nimm sie nur, wenn wirklich niemand etwas tun kann.
+- Gegen die KI ruht das Spiel, solange das Menü offen ist oder das Handy schläft.
+- Online misst der Server die Leitungen und hält Züge über schnelle Leitungen so lange zurück, wie die langsamste mehr braucht, höchstens 250 ms. So zählt, wer schneller reagiert. Darüber hinaus und bei schwankender Verbindung spielt die Leitung mit. Schreib das in die Regeln.
+- `tools/pruefen.mjs --ki` lässt die Stärken nach dieser Uhr gegeneinander antreten.
+
+---
+
+## 4. Gegner (`kind: "ai"`)
+
+Ein Gegner-Paket bringt **Figuren** mit: Name, Bild, Spielstärke, Sprüche. Ohne `entry` spielen sie mit dem Kopf, den das jeweilige Spiel mitbringt. Mit `entry` denken sie selbst.
+
+```json
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "ai",
+  "id": "stammtisch",
+  "version": "1.0.0",
+  "name": { "de": "Der Stammtisch", "en": "The regulars" },
+  "license": "CC0-1.0",
+  "games": ["*"],
+  "entry": "ai.js",
+  "characters": [
+    {
+      "id": "erna", "name": "Oma Erna", "level": 3, "portrait": "erna.png",
+      "about": { "de": "Spielt seit 1961 und vergisst keine Karte.", "en": "Playing since 1961, forgets no card." },
+      "lines": {
+        "start": [{ "de": "Na dann, zeigt mal her.", "en": "Go on then, show me." }],
+        "trick": [{ "de": "Der ist meiner.", "en": "That one is mine." }],
+        "win":   [{ "de": "Gelernt ist gelernt.", "en": "Practice pays." }],
+        "lose":  [{ "de": "Glück gehabt, Kindchen.", "en": "Lucky you, dear." }]
+      }
+    }
+  ]
+}
+```
+
+- `level`: 1 leicht, 2 mittel, 3 stark.
+- `portrait`: quadratisches PNG, 32 × 32 bis 256 × 256 Pixel.
+- `short` (optional): kurzer Name für enge Schilder am Tisch, z. B. `"Erna"`.
+- `games`: für welche Spiele, `["*"]` heißt alle.
+
+**ai.js** (genauso aufgebaut wie die `ai`-Datei eines Spiels):
+
+```js
+export default (kit) => ({
+  choose({ view, legal, seat, level, rng, options, game, sample }) {
+    return legal[rng.int(legal.length)].id;   // muss die id einer erlaubten Aktion sein
+  },
+});
+```
+
+- `view` und `legal`: genau das, was ein Mensch auf diesem Platz sieht. Mehr gibt es nicht.
+- `sample()`: ein vollständiger Zustand, in dem alles Verdeckte **zufällig neu verteilt** ist. Mit `game.legal`, `game.apply` und `game.result` kannst du darauf vorausrechnen. `null`, wenn das Spiel das nicht anbietet.
+- Rechenzeit: höchstens etwa 600 ms je Zug, auch auf einem älteren Handy. Rechne auf Zeit (`performance.now()`) statt mit fester Anzahl Durchläufe.
+- Bei Fehlern oder ungültigen Antworten springt ein Ersatzzug ein. Antwortet dein Code gar nicht mehr, übernimmt nach einigen Sekunden die allgemeine KI.
+
+---
+
+## 5. Kartensets (`kind: "cards"`)
+
+```json
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "cards",
+  "id": "kammer-franzoesisch",
+  "version": "1.0.0",
+  "name": { "de": "Kammerblatt", "en": "Chamber deck" },
+  "license": "CC0-1.0",
+  "size": { "w": 60, "h": 84 },
+  "pixelated": true,
+  "back": "back.png",
+  "sheet": { "image": "karten.png", "columns": 13, "order": ["C2", "C3", "…", "DA", "X1", "X2"] },
+  "names": { "C": { "de": "Eichel", "en": "Acorns" }, "Q": { "de": "Ober", "en": "Ober" } }
+}
+```
+
+- `size`: Größe **einer** Karte im Bild. Empfohlenes Seitenverhältnis 5 : 7. Alle Karten sind gleich groß.
+- `sheet`: ein Bild mit allen Karten ohne Zwischenraum, zeilenweise in der Reihenfolge `order`. Alternativ einzelne Dateien: `"faces": { "CA": "kreuz-ass.png", … }`.
+- `pixelated: true` vergrößert ohne Weichzeichnen (für Pixelgrafik).
+- `large: true` heißt: Die Eckwerte sind schon groß gedruckt. Sonst legt der Tisch bei Patiencen über kleine Karten einen eigenen, größeren Eckwert.
+- `corner: { "rank": [2, 3.6, 22.6, 21.6], "suit": [4.4, 27, 18, 12.8] }`: wo Wert und Farbe oben links auf der Karte stehen, als x, y, Breite und Höhe in Prozent der Karte. In eng liegenden Reihen zeigt der Tisch dann genau diese Zeichen vergrößert nebeneinander, statt eigene darüberzulegen.
+  Benutzt dein Set eigene Farbzeichen (Schilten, Kelche), gib `corner` immer an: Sonst legt der Tisch in engen Reihen die Zeichen des deutschen Blatts darüber.
+- Gibt es ein Set mit B D K und dasselbe mit J Q K, nenne sie `name` und `name-int`. Beim Wechsel der Sprache wechselt die App dann mit.
+- `colors: { "C": "#1f7a46", … }`: Farbe für die Eckwerte, wenn dein Set andere als Rot und Schwarz benutzt.
+- Fehlt einem Set ein Blatt, das ein Spiel braucht, zeigt die App dafür das Standardset.
+- `names` (optional): andere Farb- oder Rangnamen, z. B. fürs deutsche Blatt.
+- `suits` (optional): kleine quadratische Bilder der vier Farben für Knöpfe und Hinweise, `{ "C": "eichel.png", … }`. Ohne sie zeigt die App ihre eigenen, bei Sets mit `names` die des deutschen Blatts.
+- `letters` (optional): Buchstaben in den Ecken der Bilder, `{ "J": "B", "Q": "D", "K": "K" }`.
+
+## 6. Münzsets (`kind: "coins"`)
+
+```json
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "coins",
+  "id": "messing",
+  "version": "1.0.0",
+  "name": { "de": "Messingtaler", "en": "Brass talers" },
+  "license": "CC0-1.0",
+  "currency": { "de": "Taler", "en": "talers" },
+  "pixelated": true,
+  "coins": [ { "value": 1, "image": "1.png" }, { "value": 5, "image": "5.png" }, { "value": 25, "image": "25.png" } ]
+}
+```
+
+- Eine Münze mit `value` 1 ist Pflicht, sonst lassen sich nicht alle Beträge legen.
+- Quadratische PNGs mit durchsichtigem Hintergrund, alle gleich groß.
+- Münzen sind reines Spielgeld. Pakete mit echtem Geldeinsatz sind nicht erlaubt.
