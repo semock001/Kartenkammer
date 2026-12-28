@@ -20,7 +20,7 @@ export function runLesson({ game, manifest, brain }, lesson, { print } = {}) {
   tutor._later = (ms, fn) => { jobs.push(fn); };
   const fail = (t) => { out.push(`${lesson.id}, Schritt ${tutor.at + 1}: ${t}`); };
   try {
-    say(`\n=== ${lesson.id}: ${de(lesson.name)}\n    ${tutor.table.state.hands ? tutor.table.state.hands.map((h, s) => `${s}: ${h.map(short).join(' ')}`).join('\n    ') : ''}`); tutor.start(); let last = -1;
+    say(`\n=== ${lesson.id}: ${de(lesson.name)}\n    ${tutor.table.state.hands ? tutor.table.state.hands.map((h, s) => `${s}: ${[h].flat(3).filter(Boolean).map(short).join(' ')}`).join('\n    ') : ''}`); tutor.start(); let last = -1;
     for (let guard = 0; guard < 4000; guard++) {
       if (jobs.length) { jobs.shift()(); continue; }
       const { table } = tutor; const l = tutor.view(); const step = tutor.step; const legal = table.auto() ? [] : table.legal(0); const ids = legal.map((a) => a.id);

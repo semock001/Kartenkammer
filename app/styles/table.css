@@ -1,6 +1,6 @@
 .table { position: fixed; inset: 0; display: grid; grid-template: "bar" auto "info" auto "felt" minmax(0, 1fr) / 100%; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); overflow: hidden; overflow: clip; user-select: none; -webkit-user-select: none; }
 .t-bar { grid-area: bar; display: flex; align-items: center; gap: 4px; padding: 4px 6px 0; }
-.t-bar h1 { font-size: calc(24px * var(--z)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .t-bar .sub { font-size: calc(17px * var(--z)); color: rgba(255,255,255,.78); white-space: nowrap; }
+.t-bar h1 { font-size: calc(24px * var(--z)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .t-bar .sub { font-size: calc(17px * var(--z)); color: rgba(255,255,255,.78); white-space: nowrap; display: block; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
 .t-bar .btn { min-height: 40px; min-width: 44px; padding: 3px 10px 8px; font-size: calc(20px * var(--z)); }
 .t-bar .badge { position: absolute; top: 2px; right: 3px; min-width: 16px; padding: 0 4px; font-size: calc(14px * var(--z)); line-height: 1.15; background: var(--red); color: #fff; }
 

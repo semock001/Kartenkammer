@@ -985,6 +985,984 @@
   }
  },
  {
+  "path": "packs/games/binokel/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "binokel",
+   "version": "1.0.0",
+   "name": {
+    "de": "Binokel",
+    "en": "Binokel"
+   },
+   "author": "semock001",
+   "license": "AGPL-3.0-only",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "lessons": "lektionen.json",
+   "players": {
+    "min": 2,
+    "max": 4,
+    "usual": 3
+   },
+   "teams": {
+    "4": 2,
+    "needs": {
+     "vier": "kreuz"
+    }
+   },
+   "deck": {
+    "suits": [
+     "C",
+     "S",
+     "H",
+     "D"
+    ],
+    "ranks": [
+     "J",
+     "Q",
+     "K",
+     "T",
+     "A"
+    ],
+    "copies": 2,
+    "jokers": 0
+   },
+   "cards": {
+    "prefer": "deutsches-blatt",
+    "names": {
+     "S": {
+      "de": "Schippen",
+      "en": "Leaves"
+     },
+     "H": {
+      "de": "Herz",
+      "en": "Hearts"
+     },
+     "D": {
+      "de": "Bollen",
+      "en": "Bells"
+     }
+    }
+   },
+   "difficulty": 4,
+   "minutes": 40,
+   "category": "stich",
+   "summary": {
+    "de": "Erst melden, dann stechen: Schwabens Kartenspiel mit doppeltem Blatt.",
+    "en": "First meld, then take tricks: the Swabian game with a double deck."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "rounds": {
+    "default": 1,
+    "choices": [
+     1,
+     2,
+     4,
+     8
+    ],
+    "perPlayer": true
+   },
+   "goal": "ziel",
+   "unit": {
+    "de": "Punkte",
+    "en": "points"
+   },
+   "foul": {
+    "text": {
+     "de": "Wer eine falsche Karte spielt, verliert das Spiel für seine Seite.",
+     "en": "Playing a wrong card loses the game for your side."
+    }
+   },
+   "feats": [
+    {
+     "id": "familie",
+     "name": {
+      "de": "Trumpf-Familie",
+      "en": "Trump family"
+     },
+     "text": {
+      "de": "Melde als Spieler die Familie in Trumpf und schaff dein Gebot.",
+      "en": "As declarer, meld the family in trumps and make your bid."
+     }
+    },
+    {
+     "id": "gross",
+     "name": {
+      "de": "Große Meldung",
+      "en": "Grand meld"
+     },
+     "text": {
+      "de": "Melde einen Rundgang, einen doppelten Binokel oder acht Gleiche und bekomm die Punkte dafür.",
+      "en": "Meld a roundabout, a double Binokel or eight of a kind and score the points for it."
+     }
+    },
+    {
+     "id": "durch",
+     "name": {
+      "de": "Alles oder nichts",
+      "en": "All or nothing"
+     },
+     "text": {
+      "de": "Gewinne ein Durch oder ein Untendurch.",
+      "en": "Win a Durch or an Untendurch."
+     }
+    }
+   ],
+   "options": [
+    {
+     "id": "ziel",
+     "type": "choice",
+     "default": 1000,
+     "group": {
+      "de": "Partie",
+      "en": "Match"
+     },
+     "label": {
+      "de": "Gespielt wird bis",
+      "en": "Play to"
+     },
+     "help": {
+      "de": "Zu dritt sind 1000 Punkte üblich, im Kreuz oft 1500. Bei Turnieren wird eine feste Zahl von Runden gespielt.",
+      "en": "With three players 1000 points is usual, with two pairs often 1500. Tournaments play a fixed number of rounds."
+     },
+     "choices": [
+      {
+       "value": 500,
+       "label": {
+        "de": "500 Punkte",
+        "en": "500 points"
+       }
+      },
+      {
+       "value": 1000,
+       "label": {
+        "de": "1000 Punkte",
+        "en": "1000 points"
+       }
+      },
+      {
+       "value": 1500,
+       "label": {
+        "de": "1500 Punkte",
+        "en": "1500 points"
+       }
+      },
+      {
+       "value": 0,
+       "label": {
+        "de": "feste Rundenzahl",
+        "en": "fixed number of rounds"
+       }
+      }
+     ]
+    },
+    {
+     "id": "vier",
+     "type": "choice",
+     "default": "kreuz",
+     "group": {
+      "de": "Partie",
+      "en": "Match"
+     },
+     "label": {
+      "de": "Zu viert",
+      "en": "With four players"
+     },
+     "help": {
+      "de": "Im Kreuz spielen die Gegenübersitzenden zusammen. Sonst setzt der Geber aus, und die anderen drei spielen jeder für sich.",
+      "en": "As pairs, players facing each other are partners. Otherwise the dealer sits out and the other three play for themselves."
+     },
+     "choices": [
+      {
+       "value": "kreuz",
+       "label": {
+        "de": "Kreuzbinokel, zwei Paare",
+        "en": "two pairs"
+       }
+      },
+      {
+       "value": "aussetzen",
+       "label": {
+        "de": "Geber setzt aus",
+        "en": "dealer sits out"
+       }
+      }
+     ]
+    },
+    {
+     "id": "blatt",
+     "type": "choice",
+     "default": 40,
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Blatt",
+      "en": "Deck"
+     },
+     "help": {
+      "de": "Mit Siebenen hat jeder mehr Karten auf der Hand. Die Siebenen zählen nichts und verlieren gegen alles andere in ihrer Farbe.",
+      "en": "With sevens everyone holds more cards. Sevens are worth nothing and lose to everything else in their suit."
+     },
+     "choices": [
+      {
+       "value": 40,
+       "label": {
+        "de": "40 Karten, ohne Siebenen",
+        "en": "40 cards, no sevens"
+       }
+      },
+      {
+       "value": 48,
+       "label": {
+        "de": "48 Karten, mit Siebenen",
+        "en": "48 cards, with sevens"
+       }
+      }
+     ]
+    },
+    {
+     "id": "dabb",
+     "type": "choice",
+     "default": "normal",
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Größe des Dabbs",
+      "en": "Size of the Dabb"
+     },
+     "help": {
+      "de": "Der Dabb sind die Karten in der Mitte. Normal sind es 4, zu dritt mit Siebenen 3. Groß sind es zu dritt 7 oder mit Siebenen 6, zu viert 8. Jeder bekommt dafür weniger auf die Hand.",
+      "en": "The Dabb is the set of cards in the middle. Normally there are 4, or 3 with three players and sevens. A big one has 7, or 6 with sevens, and 8 with four players. Everyone gets fewer cards in return."
+     },
+     "choices": [
+      {
+       "value": "normal",
+       "label": {
+        "de": "normal",
+        "en": "normal"
+       }
+      },
+      {
+       "value": "gross",
+       "label": {
+        "de": "groß",
+        "en": "big"
+       }
+      }
+     ]
+    },
+    {
+     "id": "offen",
+     "type": "toggle",
+     "default": true,
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Dabb wird allen gezeigt",
+      "en": "Everybody sees the Dabb"
+     },
+     "help": {
+      "de": "Sonst sieht ihn nur der Spieler, der ihn bekommt.",
+      "en": "Otherwise only the declarer who gets it sees it."
+     }
+    },
+    {
+     "id": "mindest",
+     "type": "choice",
+     "default": 150,
+     "group": {
+      "de": "Reizen",
+      "en": "Bidding"
+     },
+     "label": {
+      "de": "Kleinstes Gebot",
+      "en": "Lowest bid"
+     },
+     "help": {
+      "de": "Hier fängt das Reizen an.",
+      "en": "This is where the bidding starts."
+     },
+     "choices": [
+      {
+       "value": 100,
+       "label": "100"
+      },
+      {
+       "value": 150,
+       "label": "150"
+      },
+      {
+       "value": 200,
+       "label": "200"
+      },
+      {
+       "value": 250,
+       "label": "250"
+      }
+     ]
+    },
+    {
+     "id": "schritt",
+     "type": "choice",
+     "default": 10,
+     "group": {
+      "de": "Reizen",
+      "en": "Bidding"
+     },
+     "label": {
+      "de": "Reizen in Schritten von",
+      "en": "Bids rise in steps of"
+     },
+     "help": {
+      "de": "Um so viel muss ein Gebot mindestens steigen. Überspringen darf man immer.",
+      "en": "A bid has to rise by at least this much. Jumping higher is always allowed."
+     },
+     "choices": [
+      {
+       "value": 10,
+       "label": "10"
+      },
+      {
+       "value": 20,
+       "label": "20"
+      },
+      {
+       "value": 50,
+       "label": "50"
+      }
+     ]
+    },
+    {
+     "id": "reizart",
+     "type": "choice",
+     "default": "reihum",
+     "group": {
+      "de": "Reizen",
+      "en": "Bidding"
+     },
+     "label": {
+      "de": "Wer reizt wann",
+      "en": "Order of bidding"
+     },
+     "help": {
+      "de": "Reihum bietet einer nach dem anderen. Zu zweit gegeneinander heißt: Erst reizen die beiden links vom Geber, wer übrig bleibt, reizt gegen den Nächsten.",
+      "en": "In turn means one player after the other. Two at a time means the two players left of the dealer bid first, and whoever is left bids against the next."
+     },
+     "choices": [
+      {
+       "value": "reihum",
+       "label": {
+        "de": "reihum",
+        "en": "in turn"
+       }
+      },
+      {
+       "value": "duell",
+       "label": {
+        "de": "zu zweit gegeneinander",
+        "en": "two at a time"
+       }
+      }
+     ]
+    },
+    {
+     "id": "passen",
+     "type": "choice",
+     "default": "neu",
+     "group": {
+      "de": "Reizen",
+      "en": "Bidding"
+     },
+     "label": {
+      "de": "Wenn alle weg sind",
+      "en": "If everyone passes"
+     },
+     "help": {
+      "de": "Will niemand spielen, wird neu gegeben, oder einer muss für das kleinste Gebot ran.",
+      "en": "If nobody wants to play, the cards are dealt again, or one player has to play for the lowest bid."
+     },
+     "choices": [
+      {
+       "value": "neu",
+       "label": {
+        "de": "neu geben",
+        "en": "deal again"
+       }
+      },
+      {
+       "value": "geber",
+       "label": {
+        "de": "der Geber muss spielen",
+        "en": "the dealer must play"
+       }
+      },
+      {
+       "value": "vorhand",
+       "label": {
+        "de": "links vom Geber muss spielen",
+        "en": "left of the dealer must play"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ab",
+     "type": "choice",
+     "default": "nach",
+     "group": {
+      "de": "Abgehen und verlieren",
+      "en": "Conceding and losing"
+     },
+     "label": {
+      "de": "Abgehen",
+      "en": "Conceding"
+     },
+     "help": {
+      "de": "Wer abgeht, gibt auf, bevor der erste Stich gespielt wird, und verliert sein Gebot nur einfach. Erlaubt ist das nach dem Melden oder schon vorher.",
+      "en": "Conceding means giving up before the first trick and losing the bid only once. It is allowed after the melds are shown, or already before that."
+     },
+     "choices": [
+      {
+       "value": "nach",
+       "label": {
+        "de": "nach dem Melden",
+        "en": "after melding"
+       }
+      },
+      {
+       "value": "vor",
+       "label": {
+        "de": "vor dem Melden",
+        "en": "before melding"
+       }
+      },
+      {
+       "value": "nie",
+       "label": {
+        "de": "gibt es nicht",
+        "en": "not allowed"
+       }
+      }
+     ]
+    },
+    {
+     "id": "abgeld",
+     "type": "choice",
+     "default": 30,
+     "group": {
+      "de": "Abgehen und verlieren",
+      "en": "Conceding and losing"
+     },
+     "needs": {
+      "ab": [
+       "nach",
+       "vor"
+      ]
+     },
+     "label": {
+      "de": "Beim Abgehen für die Gegner",
+      "en": "Opponents’ bonus for a concession"
+     },
+     "help": {
+      "de": "Geht der Spieler ab, bekommt jede gegnerische Seite ihre Meldung und so viele Punkte dazu.",
+      "en": "If the declarer concedes, each opposing side scores its meld plus this many points."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "nichts",
+        "en": "nothing"
+       }
+      },
+      {
+       "value": 30,
+       "label": "30"
+      },
+      {
+       "value": 40,
+       "label": "40"
+      },
+      {
+       "value": 50,
+       "label": "50"
+      }
+     ]
+    },
+    {
+     "id": "doppelt",
+     "type": "toggle",
+     "default": true,
+     "group": {
+      "de": "Abgehen und verlieren",
+      "en": "Conceding and losing"
+     },
+     "label": {
+      "de": "Verlorenes Gebot zählt doppelt",
+      "en": "A missed bid counts twice"
+     },
+     "help": {
+      "de": "Wer spielt und sein Gebot nicht erreicht, bekommt es doppelt abgezogen. Sonst nur einfach.",
+      "en": "If you play and miss your bid, twice its value is taken off. Otherwise only once."
+     }
+    },
+    {
+     "id": "durch",
+     "type": "choice",
+     "default": 1000,
+     "group": {
+      "de": "Sonderspiele",
+      "en": "Special games"
+     },
+     "label": {
+      "de": "Durch",
+      "en": "Durch"
+     },
+     "help": {
+      "de": "Der Spieler will allein jeden einzelnen Stich machen. Meldungen zählen nicht. Er bekommt den Wert, oder er verliert ihn.",
+      "en": "The declarer alone tries to win every single trick. Melds do not count. They score the value, or lose it."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "gibt es nicht",
+        "en": "not played"
+       }
+      },
+      {
+       "value": 500,
+       "label": {
+        "de": "500 Punkte",
+        "en": "500 points"
+       }
+      },
+      {
+       "value": 1000,
+       "label": {
+        "de": "1000 Punkte",
+        "en": "1000 points"
+       }
+      }
+     ]
+    },
+    {
+     "id": "durchtrumpf",
+     "type": "choice",
+     "default": "mit",
+     "group": {
+      "de": "Sonderspiele",
+      "en": "Special games"
+     },
+     "needs": {
+      "durch": [
+       500,
+       1000
+      ]
+     },
+     "label": {
+      "de": "Trumpf beim Durch",
+      "en": "Trumps in a Durch"
+     },
+     "help": {
+      "de": "Mit Trumpf ist ein Durch leichter. Manche Runden spielen es ohne.",
+      "en": "A Durch is easier with trumps. Some tables play it without."
+     },
+     "choices": [
+      {
+       "value": "mit",
+       "label": {
+        "de": "der Spieler wählt Trumpf",
+        "en": "declarer names trumps"
+       }
+      },
+      {
+       "value": "ohne",
+       "label": {
+        "de": "ohne Trumpf",
+        "en": "no trumps"
+       }
+      }
+     ]
+    },
+    {
+     "id": "untendurch",
+     "type": "choice",
+     "default": 500,
+     "group": {
+      "de": "Sonderspiele",
+      "en": "Special games"
+     },
+     "label": {
+      "de": "Untendurch (Bettel)",
+      "en": "Untendurch (Bettel)"
+     },
+     "help": {
+      "de": "Der Spieler darf allein keinen einzigen Stich machen. Es gibt keinen Trumpf, und Meldungen zählen nicht. Oft heißt das auch Bettel. An manchen Tischen zählt es so viel wie ein Durch.",
+      "en": "Playing alone, the declarer must not win a single trick. There are no trumps, and melds do not count. It is often called Bettel. Some tables value it as highly as a Durch."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "gibt es nicht",
+        "en": "not played"
+       }
+      },
+      {
+       "value": 500,
+       "label": {
+        "de": "500 Punkte",
+        "en": "500 points"
+       }
+      },
+      {
+       "value": 1000,
+       "label": {
+        "de": "1000 Punkte",
+        "en": "1000 points"
+       }
+      }
+     ]
+    },
+    {
+     "id": "stichzwang",
+     "type": "choice",
+     "default": "voll",
+     "group": {
+      "de": "Stiche",
+      "en": "Tricks"
+     },
+     "label": {
+      "de": "Stichzwang",
+      "en": "Duty to beat"
+     },
+     "help": {
+      "de": "Bedienen musst du immer, und ohne die Farbe musst du Trumpf spielen. Mit vollem Stichzwang musst du außerdem jeden Stich überstechen, wenn du kannst.",
+      "en": "You always have to follow suit, and without the suit you have to trump. With the full duty you must also beat every trick if you can."
+     },
+     "choices": [
+      {
+       "value": "voll",
+       "label": {
+        "de": "in jeder Farbe",
+        "en": "in every suit"
+       }
+      },
+      {
+       "value": "trumpf",
+       "label": {
+        "de": "nur bei Trumpf",
+        "en": "only in trumps"
+       }
+      },
+      {
+       "value": "nein",
+       "label": {
+        "de": "kein Überstechen nötig",
+        "en": "no need to beat"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ausspiel",
+     "type": "choice",
+     "default": "spieler",
+     "group": {
+      "de": "Stiche",
+      "en": "Tricks"
+     },
+     "label": {
+      "de": "Den ersten Stich eröffnet",
+      "en": "The first lead is made by"
+     },
+     "help": {
+      "de": "Meist kommt der Spieler selbst heraus. Vorhand ist der Platz links vom Geber.",
+      "en": "Usually the declarer leads. The alternative is the player left of the dealer."
+     },
+     "choices": [
+      {
+       "value": "spieler",
+       "label": {
+        "de": "der Spieler",
+        "en": "the declarer"
+       }
+      },
+      {
+       "value": "vorhand",
+       "label": {
+        "de": "Vorhand",
+        "en": "left of the dealer"
+       }
+      }
+     ]
+    },
+    {
+     "id": "letzter",
+     "type": "toggle",
+     "default": true,
+     "group": {
+      "de": "Stiche",
+      "en": "Tricks"
+     },
+     "label": {
+      "de": "Letzter Stich zählt 10 extra",
+      "en": "Last trick is worth 10 extra"
+     },
+     "help": {
+      "de": "Damit sind 250 statt 240 Punkte in den Stichen.",
+      "en": "This makes 250 instead of 240 points in the tricks."
+     }
+    },
+    {
+     "id": "nurstich",
+     "type": "toggle",
+     "default": true,
+     "group": {
+      "de": "Melden",
+      "en": "Melding"
+     },
+     "label": {
+      "de": "Meldung zählt nur mit Stich",
+      "en": "A meld needs a trick"
+     },
+     "help": {
+      "de": "Wer keinen einzigen Stich macht, verliert seine Meldung. Im Kreuz genügt ein Stich des Paares.",
+      "en": "If you win no trick at all, your meld is lost. In pairs one trick by either partner is enough."
+     }
+    },
+    {
+     "id": "familie",
+     "type": "choice",
+     "default": "immer",
+     "group": {
+      "de": "Melden",
+      "en": "Melding"
+     },
+     "label": {
+      "de": "Familie melden",
+      "en": "Melding a family"
+     },
+     "help": {
+      "de": "Eine Familie sind Ass, Zehn, König, Dame und Bube einer Farbe. In Trumpf zählt sie 150, sonst 100 oder gar nicht.",
+      "en": "A family is ace, ten, king, queen and jack of one suit. It counts 150 in trumps, and 100 or nothing in other suits."
+     },
+     "choices": [
+      {
+       "value": "immer",
+       "label": {
+        "de": "in jeder Farbe",
+        "en": "in every suit"
+       }
+      },
+      {
+       "value": "trumpf",
+       "label": {
+        "de": "nur in Trumpf",
+        "en": "only in trumps"
+       }
+      }
+     ]
+    },
+    {
+     "id": "familienpaar",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Melden",
+      "en": "Melding"
+     },
+     "label": {
+      "de": "Paar in der Familie zählt extra",
+      "en": "Pair inside a family counts too"
+     },
+     "help": {
+      "de": "König und Dame einer Familie bringen dann noch einmal 20 Punkte, in Trumpf 40.",
+      "en": "King and queen of a family then score another 20 points, or 40 in trumps."
+     }
+    },
+    {
+     "id": "doppelbinokel",
+     "type": "choice",
+     "default": 300,
+     "group": {
+      "de": "Melden",
+      "en": "Melding"
+     },
+     "label": {
+      "de": "Doppelter Binokel",
+      "en": "Double Binokel"
+     },
+     "help": {
+      "de": "Ein Binokel sind Pik-Dame und Karo-Bube, das zählt 40. Wer beide Karten doppelt hat, bekommt diesen Wert.",
+      "en": "A Binokel is the queen of spades with the jack of diamonds, worth 40. Holding both cards twice earns this value."
+     },
+     "choices": [
+      {
+       "value": 80,
+       "label": "80"
+      },
+      {
+       "value": 300,
+       "label": "300"
+      },
+      {
+       "value": 500,
+       "label": "500"
+      }
+     ]
+    },
+    {
+     "id": "acht",
+     "type": "choice",
+     "default": "tausend",
+     "group": {
+      "de": "Melden",
+      "en": "Melding"
+     },
+     "label": {
+      "de": "Acht Gleiche",
+      "en": "Eight of a kind"
+     },
+     "help": {
+      "de": "Gemeint sind alle acht Asse, Könige, Damen oder Buben. Abgestuft gibt es 1000, 800, 600 und 400 Punkte.",
+      "en": "This means all eight aces, kings, queens or jacks. Graded values are 1000, 800, 600 and 400 points."
+     },
+     "choices": [
+      {
+       "value": "tausend",
+       "label": {
+        "de": "immer 1000",
+        "en": "always 1000"
+       }
+      },
+      {
+       "value": "staffel",
+       "label": {
+        "de": "abgestuft",
+        "en": "graded"
+       }
+      }
+     ]
+    },
+    {
+     "id": "augen",
+     "type": "choice",
+     "default": "deutsch",
+     "group": {
+      "de": "Zählen",
+      "en": "Counting"
+     },
+     "label": {
+      "de": "Kartenwerte",
+      "en": "Card values"
+     },
+     "help": {
+      "de": "Genau: Ass 11, Zehn 10, König 4, Dame 3, Bube 2. Einfach: Ass und Zehn 10, König und Dame 5, Bube nichts. Zusammen sind es immer 240.",
+      "en": "Exact: ace 11, ten 10, king 4, queen 3, jack 2. Simple: ace and ten 10, king and queen 5, jack nothing. Either way they add up to 240."
+     },
+     "choices": [
+      {
+       "value": "deutsch",
+       "label": {
+        "de": "genau",
+        "en": "exact"
+       }
+      },
+      {
+       "value": "einfach",
+       "label": {
+        "de": "einfach",
+        "en": "simple"
+       }
+      }
+     ]
+    },
+    {
+     "id": "runden",
+     "type": "choice",
+     "default": "fuenf",
+     "group": {
+      "de": "Zählen",
+      "en": "Counting"
+     },
+     "label": {
+      "de": "Stiche auf Zehner runden",
+      "en": "Round tricks to tens"
+     },
+     "help": {
+      "de": "Die Augen aus den Stichen werden auf volle Zehner gerundet. Ab 5 oder erst ab 6 geht es nach oben.",
+      "en": "Card points from tricks are rounded to full tens. They go up from 5, or only from 6."
+     },
+     "choices": [
+      {
+       "value": "fuenf",
+       "label": {
+        "de": "ab 5 nach oben",
+        "en": "up from 5"
+       }
+      },
+      {
+       "value": "sechs",
+       "label": {
+        "de": "ab 6 nach oben",
+        "en": "up from 6"
+       }
+      },
+      {
+       "value": "genau",
+       "label": {
+        "de": "nicht runden",
+        "en": "no rounding"
+       }
+      }
+     ]
+    }
+   ],
+   "phrases": [
+    {
+     "id": "dabb",
+     "text": {
+      "de": "Der Dabb war für die Katz!",
+      "en": "That Dabb was no use at all!"
+     }
+    },
+    {
+     "id": "melden",
+     "text": {
+      "de": "Das nenn ich eine Meldung!",
+      "en": "Now that is a meld!"
+     }
+    },
+    {
+     "id": "ab",
+     "text": {
+      "de": "Geh lieber ab!",
+      "en": "You had better concede!"
+     }
+    },
+    {
+     "id": "stich",
+     "text": {
+      "de": "Der letzte Stich gehört mir!",
+      "en": "The last trick is mine!"
+     }
+    }
+   ]
+  }
+ },
+ {
   "path": "packs/games/blackjack/",
   "manifest": {
    "format": "kartenkammer/paket@1",
@@ -2746,7 +3724,7 @@
      "A"
     ],
     "copies": 1,
-    "jokers": 2
+    "jokers": 0
    },
    "difficulty": 3,
    "minutes": 25,
@@ -4027,6 +5005,887 @@
      "text": {
       "de": "Da ist ja die Dulle!",
       "en": "There is the Dulle!"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "path": "packs/games/dou-dizhu/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "dou-dizhu",
+   "version": "1.0.0",
+   "name": {
+    "de": "Dou Dizhu",
+    "en": "Dou Dizhu"
+   },
+   "author": "semock001",
+   "license": "AGPL-3.0-only",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "lessons": "lektionen.json",
+   "players": {
+    "min": 3,
+    "max": 4,
+    "usual": 3
+   },
+   "deck": {
+    "suits": [
+     "C",
+     "S",
+     "H",
+     "D"
+    ],
+    "ranks": [
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "T",
+     "J",
+     "Q",
+     "K",
+     "A"
+    ],
+    "copies": 1,
+    "jokers": 2
+   },
+   "difficulty": 3,
+   "minutes": 15,
+   "category": "ablegen",
+   "summary": {
+    "de": "Zwei gegen den Gutsherrn, mit Bomben, Raketen und langen Folgen.",
+    "en": "Two against the landlord, with bombs, rockets and long straights."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "rounds": {
+    "default": 6,
+    "choices": [
+     3,
+     6,
+     9,
+     12
+    ]
+   },
+   "goal": "ziel",
+   "unit": {
+    "de": "Punkte",
+    "en": "points"
+   },
+   "foul": {
+    "text": {
+     "de": "Wer etwas legt, das nicht geht, verliert am Ende der Runde einen Punkt.",
+     "en": "Trying to play something that is not allowed costs one point at the end of the round."
+    },
+    "points": 1
+   },
+   "feats": [
+    {
+     "id": "gutsherr",
+     "name": {
+      "de": "Gutsherr",
+      "en": "Landlord"
+     },
+     "text": {
+      "de": "Gewinne eine Runde als Gutsherr.",
+      "en": "Win a round as the landlord."
+     }
+    },
+    {
+     "id": "rakete",
+     "name": {
+      "de": "Rakete",
+      "en": "Rocket"
+     },
+     "text": {
+      "de": "Leg beide Joker als Rakete und gewinne die Runde.",
+      "en": "Play both jokers as a rocket and win the round."
+     }
+    },
+    {
+     "id": "fruehling",
+     "name": {
+      "de": "Frühling",
+      "en": "Spring"
+     },
+     "text": {
+      "de": "Gewinne mit Frühling oder Gegenfrühling.",
+      "en": "Win with spring or anti-spring."
+     }
+    }
+   ],
+   "options": [
+    {
+     "id": "bieten",
+     "type": "choice",
+     "default": "punkte",
+     "group": {
+      "de": "Bieten",
+      "en": "Bidding"
+     },
+     "label": {
+      "de": "Wer wird Gutsherr?",
+      "en": "Who becomes the landlord?"
+     },
+     "help": {
+      "de": "1, 2 oder 3: Reihum darf jeder einmal höher bieten, das höchste Gebot ist der Grundwert. Rufen und Rauben: Einer ruft, die anderen dürfen ihm den Platz rauben, und jeder Raub verdoppelt. Offene Karte: Niemand bietet. Wer die offen gegebene Karte bekommt, ist Gutsherr.",
+      "en": "1, 2 or 3: everyone gets one chance to bid higher, and the highest bid is the base value. Call and rob: one player calls, the others may rob the role, and each robbery doubles. Face-up card: nobody bids. Whoever is dealt the face-up card is the landlord."
+     },
+     "choices": [
+      {
+       "value": "punkte",
+       "label": {
+        "de": "1, 2 oder 3",
+        "en": "1, 2 or 3"
+       }
+      },
+      {
+       "value": "rauben",
+       "label": {
+        "de": "Rufen und Rauben",
+        "en": "Call and rob"
+       }
+      },
+      {
+       "value": "karte",
+       "label": {
+        "de": "Die offene Karte entscheidet",
+        "en": "The face-up card decides"
+       }
+      }
+     ]
+    },
+    {
+     "id": "anfang",
+     "type": "choice",
+     "default": "karte",
+     "group": {
+      "de": "Bieten",
+      "en": "Bidding"
+     },
+     "label": {
+      "de": "Wer bietet zuerst?",
+      "en": "Who bids first?"
+     },
+     "help": {
+      "de": "Offene Karte: Eine Karte wird offen gegeben, und wer sie bekommt, fängt an. Herz-Drei: Wer sie hat, zeigt sie und fängt an.",
+      "en": "Face-up card: one card is dealt face up, and whoever gets it starts. Three of hearts: whoever holds it shows it and starts."
+     },
+     "needs": {
+      "bieten": [
+       "punkte",
+       "rauben"
+      ]
+     },
+     "choices": [
+      {
+       "value": "karte",
+       "label": {
+        "de": "Wer die offene Karte bekommt",
+        "en": "Whoever gets the face-up card"
+       }
+      },
+      {
+       "value": "herzdrei",
+       "label": {
+        "de": "Wer die Herz-Drei hat",
+        "en": "Whoever has the three of hearts"
+       }
+      },
+      {
+       "value": "gewinner",
+       "label": {
+        "de": "Wer zuletzt gewonnen hat",
+        "en": "The last winner"
+       }
+      },
+      {
+       "value": "reihum",
+       "label": {
+        "de": "Links vom Geber",
+        "en": "Left of the dealer"
+       }
+      }
+     ]
+    },
+    {
+     "id": "niemand",
+     "type": "choice",
+     "default": "neu",
+     "group": {
+      "de": "Bieten",
+      "en": "Bidding"
+     },
+     "label": {
+      "de": "Alle passen",
+      "en": "Everyone passes"
+     },
+     "help": {
+      "de": "Entweder wird neu gegeben, oder der Erste muss für 1 Gutsherr werden.",
+      "en": "Either the cards are dealt again, or the first bidder has to be the landlord for 1."
+     },
+     "needs": {
+      "bieten": [
+       "punkte",
+       "rauben"
+      ]
+     },
+     "choices": [
+      {
+       "value": "neu",
+       "label": {
+        "de": "Neu geben",
+        "en": "Deal again"
+       }
+      },
+      {
+       "value": "muss",
+       "label": {
+        "de": "Der Erste muss",
+        "en": "The first one must"
+       }
+      }
+     ]
+    },
+    {
+     "id": "pflicht",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Bieten",
+      "en": "Bidding"
+     },
+     "label": {
+      "de": "Pflicht mit starkem Blatt",
+      "en": "Strong hands must bid"
+     },
+     "help": {
+      "de": "Wer beide Joker oder alle Zweien hat, darf nicht passen, solange noch niemand geboten hat.",
+      "en": "With both jokers or all the twos you may not pass while nobody has bid yet."
+     },
+     "needs": {
+      "bieten": [
+       "punkte",
+       "rauben"
+      ]
+     }
+    },
+    {
+     "id": "bomben",
+     "type": "choice",
+     "default": "doppelt",
+     "group": {
+      "de": "Verdoppeln",
+      "en": "Doubling"
+     },
+     "label": {
+      "de": "Bomben und Rakete",
+      "en": "Bombs and rocket"
+     },
+     "help": {
+      "de": "Was eine gelegte Bombe mit dem Wert der Runde macht. Bomben, die auf der Hand bleiben, zählen nie.",
+      "en": "What a bomb does to the value of the round when it is played. Bombs left in hand never count."
+     },
+     "choices": [
+      {
+       "value": "doppelt",
+       "label": {
+        "de": "Verdoppeln",
+        "en": "Double"
+       }
+      },
+      {
+       "value": "rakete4",
+       "label": {
+        "de": "Verdoppeln, die Rakete vervierfacht",
+        "en": "Double, the rocket quadruples"
+       }
+      },
+      {
+       "value": "plus",
+       "label": {
+        "de": "Zählen den Wert einmal dazu",
+        "en": "Add the value once more"
+       }
+      },
+      {
+       "value": "aus",
+       "label": {
+        "de": "Kein Einfluss",
+        "en": "No effect"
+       }
+      }
+     ]
+    },
+    {
+     "id": "gross",
+     "type": "choice",
+     "default": 6,
+     "group": {
+      "de": "Verdoppeln",
+      "en": "Doubling"
+     },
+     "label": {
+      "de": "Zu viert: Bomben zählen ab",
+      "en": "Four players: bombs count from"
+     },
+     "help": {
+      "de": "Mit zwei Kartenspielen gibt es viele Bomben. Kleinere schlagen zwar alles andere, verdoppeln aber nicht. Die Rakete zählt immer.",
+      "en": "With two decks there are many bombs. Smaller ones still beat everything else but do not double. The rocket always counts."
+     },
+     "needs": {
+      "bomben": [
+       "doppelt",
+       "rakete4",
+       "plus"
+      ]
+     },
+     "choices": [
+      {
+       "value": 4,
+       "label": {
+        "de": "4 Karten",
+        "en": "4 cards"
+       }
+      },
+      {
+       "value": 5,
+       "label": {
+        "de": "5 Karten",
+        "en": "5 cards"
+       }
+      },
+      {
+       "value": 6,
+       "label": {
+        "de": "6 Karten",
+        "en": "6 cards"
+       }
+      }
+     ]
+    },
+    {
+     "id": "fruehling",
+     "type": "choice",
+     "default": "beide",
+     "group": {
+      "de": "Verdoppeln",
+      "en": "Doubling"
+     },
+     "label": {
+      "de": "Frühling",
+      "en": "Spring"
+     },
+     "help": {
+      "de": "Frühling: Kein Bauer konnte auch nur eine Karte legen. Gegenfrühling: Der Gutsherr legte nur ein einziges Mal. Beides verdoppelt.",
+      "en": "Spring: no farmer could play a single card. Anti-spring: the landlord played only once. Both double the value."
+     },
+     "choices": [
+      {
+       "value": "beide",
+       "label": {
+        "de": "Frühling und Gegenfrühling",
+        "en": "Spring and anti-spring"
+       }
+      },
+      {
+       "value": "fruehling",
+       "label": {
+        "de": "Nur Frühling",
+        "en": "Spring only"
+       }
+      },
+      {
+       "value": "aus",
+       "label": {
+        "de": "Zählt nicht extra",
+        "en": "No extra"
+       }
+      }
+     ]
+    },
+    {
+     "id": "doppeln",
+     "type": "choice",
+     "default": "aus",
+     "group": {
+      "de": "Verdoppeln",
+      "en": "Doubling"
+     },
+     "label": {
+      "de": "Ansage „Verdoppeln“",
+      "en": "Announcing “double”"
+     },
+     "help": {
+      "de": "Bevor es losgeht. Erst die Bauern: Jeder darf für sich verdoppeln, und wer das tut, dem darf der Gutsherr dagegenhalten. Jeder einmal: Der Gutsherr verdoppelt gegen alle, ein Bauer nur für sich.",
+      "en": "Before play begins. Farmers first: each may double for themselves, and the landlord may redouble those who did. Everyone once: the landlord doubles against everybody, a farmer only for themselves."
+     },
+     "choices": [
+      {
+       "value": "aus",
+       "label": {
+        "de": "Keine Ansage",
+        "en": "No announcement"
+       }
+      },
+      {
+       "value": "kontra",
+       "label": {
+        "de": "Erst die Bauern, dann der Gutsherr",
+        "en": "Farmers first, then the landlord"
+       }
+      },
+      {
+       "value": "alle",
+       "label": {
+        "de": "Jeder einmal",
+        "en": "Everyone once"
+       }
+      },
+      {
+       "value": "super",
+       "label": {
+        "de": "Jeder, auch vierfach",
+        "en": "Everyone, up to four times"
+       }
+      }
+     ]
+    },
+    {
+     "id": "offen",
+     "type": "choice",
+     "default": "aus",
+     "group": {
+      "de": "Verdoppeln",
+      "en": "Doubling"
+     },
+     "label": {
+      "de": "Offenes Blatt",
+      "en": "Open hand"
+     },
+     "help": {
+      "de": "Mit offenen Karten spielen und dafür mehr gewinnen. Der Gutsherr darf nach den Zusatzkarten auflegen, das verdoppelt. Vor dem Bieten darf es jeder, das verdreifacht.",
+      "en": "Play with your cards face up and win more for it. The landlord may do so after taking the extra cards, which doubles. Before the bidding anyone may, which triples."
+     },
+     "choices": [
+      {
+       "value": "aus",
+       "label": {
+        "de": "Gibt es nicht",
+        "en": "Not allowed"
+       }
+      },
+      {
+       "value": "gutsherr",
+       "label": {
+        "de": "Der Gutsherr darf",
+        "en": "The landlord may"
+       }
+      },
+      {
+       "value": "frueh",
+       "label": {
+        "de": "Alle dürfen, schon vor dem Bieten",
+        "en": "Anyone may, even before bidding"
+       }
+      }
+     ]
+    },
+    {
+     "id": "zusatz",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Verdoppeln",
+      "en": "Doubling"
+     },
+     "label": {
+      "de": "Glückliche Zusatzkarten",
+      "en": "Lucky extra cards"
+     },
+     "help": {
+      "de": "Nur zu dritt: Ein Paar oder ein Joker unter den drei Karten verdoppelt. Eine Folge oder eine Farbe verdreifacht. Drei Gleiche, beide Joker oder eine Folge in einer Farbe vervierfachen.",
+      "en": "Three players only: a pair or a joker among the three cards doubles. A straight or one suit triples. Three of a kind, both jokers or a straight in one suit quadruple."
+     }
+    },
+    {
+     "id": "grenze",
+     "type": "choice",
+     "default": 0,
+     "group": {
+      "de": "Verdoppeln",
+      "en": "Doubling"
+     },
+     "label": {
+      "de": "Obergrenze",
+      "en": "Upper limit"
+     },
+     "help": {
+      "de": "Mehr als so oft wird der Grundwert nie gezählt, egal wie viele Bomben fallen.",
+      "en": "The base value never counts more often than this, however many bombs are played."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "Keine",
+        "en": "None"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "de": "Vierfach",
+        "en": "4 times"
+       }
+      },
+      {
+       "value": 8,
+       "label": {
+        "de": "Achtfach",
+        "en": "8 times"
+       }
+      },
+      {
+       "value": 16,
+       "label": {
+        "de": "16-fach",
+        "en": "16 times"
+       }
+      },
+      {
+       "value": 32,
+       "label": {
+        "de": "32-fach",
+        "en": "32 times"
+       }
+      },
+      {
+       "value": 64,
+       "label": {
+        "de": "64-fach",
+        "en": "64 times"
+       }
+      }
+     ]
+    },
+    {
+     "id": "drilling",
+     "type": "choice",
+     "default": "ueblich",
+     "group": {
+      "de": "Kombinationen",
+      "en": "Combinations"
+     },
+     "label": {
+      "de": "Zu einem Drilling darf",
+      "en": "A triplet may take"
+     },
+     "help": {
+      "de": "Gilt auch für Flugzeuge, je Drilling eine Beigabe. Üblich ist: zu dritt eine Karte oder ein Paar, zu viert nur ein Paar. Ohne Beigabe geht immer.",
+      "en": "Also applies to planes, one extra per triplet. The usual rule: one card or a pair with three players, only a pair with four. Playing it without extras is always fine."
+     },
+     "choices": [
+      {
+       "value": "ueblich",
+       "label": {
+        "de": "Wie üblich",
+        "en": "The usual"
+       }
+      },
+      {
+       "value": "beides",
+       "label": {
+        "de": "Eine Karte oder ein Paar",
+        "en": "One card or a pair"
+       }
+      },
+      {
+       "value": "karte",
+       "label": {
+        "de": "Nur eine Karte",
+        "en": "Only one card"
+       }
+      },
+      {
+       "value": "paar",
+       "label": {
+        "de": "Nur ein Paar",
+        "en": "Only a pair"
+       }
+      },
+      {
+       "value": "nichts",
+       "label": {
+        "de": "Nichts",
+        "en": "Nothing"
+       }
+      }
+     ]
+    },
+    {
+     "id": "vierling",
+     "type": "choice",
+     "default": "ueblich",
+     "group": {
+      "de": "Kombinationen",
+      "en": "Combinations"
+     },
+     "label": {
+      "de": "Zu einem Vierling darf",
+      "en": "Four of a kind may take"
+     },
+     "help": {
+      "de": "Mit Beigaben ist ein Vierling keine Bombe mehr. Üblich ist: zu dritt zwei Karten oder zwei Paare, zu viert nichts.",
+      "en": "With extras, four of a kind is no longer a bomb. The usual rule: two cards or two pairs with three players, nothing with four."
+     },
+     "choices": [
+      {
+       "value": "ueblich",
+       "label": {
+        "de": "Wie üblich",
+        "en": "The usual"
+       }
+      },
+      {
+       "value": "beides",
+       "label": {
+        "de": "Zwei Karten oder zwei Paare",
+        "en": "Two cards or two pairs"
+       }
+      },
+      {
+       "value": "karten",
+       "label": {
+        "de": "Nur zwei Karten",
+        "en": "Only two cards"
+       }
+      },
+      {
+       "value": "paare",
+       "label": {
+        "de": "Nur zwei Paare",
+        "en": "Only two pairs"
+       }
+      },
+      {
+       "value": "nichts",
+       "label": {
+        "de": "Nichts",
+        "en": "Nothing"
+       }
+      }
+     ]
+    },
+    {
+     "id": "verschieden",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Kombinationen",
+      "en": "Combinations"
+     },
+     "label": {
+      "de": "Beigaben müssen verschieden sein",
+      "en": "Extras must all be different"
+     },
+     "help": {
+      "de": "Sonst darf ein Paar auch als zwei einzelne Beigaben mitgehen.",
+      "en": "Otherwise a pair may also go along as two single extras."
+     }
+    },
+    {
+     "id": "jokerpaar",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Kombinationen",
+      "en": "Combinations"
+     },
+     "label": {
+      "de": "Beide Joker als Beigabe",
+      "en": "Both jokers as extras"
+     },
+     "help": {
+      "de": "Sonst darf nur eine Sorte Joker als Beigabe mitgehen, der rote oder der schwarze.",
+      "en": "Otherwise only one colour of joker may go along as an extra, red or black."
+     }
+    },
+    {
+     "id": "kette",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Kombinationen",
+      "en": "Combinations"
+     },
+     "label": {
+      "de": "Bombenketten",
+      "en": "Bomb chains"
+     },
+     "help": {
+      "de": "Zwei oder mehr Bomben hintereinander, etwa vier Fünfen und vier Sechsen, gehen zusammen. Sie schlagen jede einzelne Bombe und verdoppeln für jede.",
+      "en": "Two or more bombs in sequence, such as four fives and four sixes, may be played together. They beat any single bomb and double once for each."
+     }
+    },
+    {
+     "id": "weich",
+     "type": "choice",
+     "default": "aus",
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Weiche Karten (Laizi)",
+      "en": "Wild cards (laizi)"
+     },
+     "help": {
+      "de": "Ein ausgeloster Rang ersetzt jeden Wert von Drei bis Zwei. Eine Bombe mit weichen Karten ist schwächer als eine echte, lauter weiche Karten sind stärker. Mit zwei Rängen steht einer schon vor dem Bieten fest, und Bomben dürfen mehr als vier Karten haben.",
+      "en": "A rank drawn at random can stand for any rank from three to two. A bomb with wild cards is weaker than a natural one, a bomb of nothing but wild cards is stronger. With two ranks, one is known before the bidding, and bombs may have more than four cards."
+     },
+     "choices": [
+      {
+       "value": "aus",
+       "label": {
+        "de": "Keine",
+        "en": "None"
+       }
+      },
+      {
+       "value": "eins",
+       "label": {
+        "de": "Ein Rang",
+        "en": "One rank"
+       }
+      },
+      {
+       "value": "zwei",
+       "label": {
+        "de": "Zwei Ränge",
+        "en": "Two ranks"
+       }
+      }
+     ]
+    },
+    {
+     "id": "mischen",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Kaum gemischt",
+      "en": "Hardly shuffled"
+     },
+     "help": {
+      "de": "Gleiche Karten hängen noch zusammen, und gegeben wird in Packen. Das gibt viel mehr Bomben.",
+      "en": "Equal cards still stick together, and the cards are dealt in packets. This makes for many more bombs."
+     }
+    },
+    {
+     "id": "geheim",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Zusatzkarten bleiben geheim",
+      "en": "Extra cards stay hidden"
+     },
+     "help": {
+      "de": "Nur der Gutsherr sieht, was er dazubekommt.",
+      "en": "Only the landlord sees which cards were added."
+     }
+    },
+    {
+     "id": "ziel",
+     "type": "choice",
+     "default": 0,
+     "group": {
+      "de": "Partie",
+      "en": "Match"
+     },
+     "label": {
+      "de": "Gespielt wird",
+      "en": "The match lasts"
+     },
+     "help": {
+      "de": "Feste Rundenzahl, oder bis jemand allein vorn liegt und so viele Punkte hat.",
+      "en": "A fixed number of rounds, or until someone leads alone with this many points."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "Feste Rundenzahl",
+        "en": "A fixed number of rounds"
+       }
+      },
+      {
+       "value": 20,
+       "label": {
+        "de": "Bis 20 Punkte",
+        "en": "Until 20 points"
+       }
+      },
+      {
+       "value": 50,
+       "label": {
+        "de": "Bis 50 Punkte",
+        "en": "Until 50 points"
+       }
+      },
+      {
+       "value": 100,
+       "label": {
+        "de": "Bis 100 Punkte",
+        "en": "Until 100 points"
+       }
+      }
+     ]
+    }
+   ],
+   "phrases": [
+    {
+     "id": "rakete",
+     "text": {
+      "de": "Wer hat die Rakete?",
+      "en": "Who has the rocket?"
+     }
+    },
+    {
+     "id": "bauern",
+     "text": {
+      "de": "Bauern, zusammenhalten!",
+      "en": "Farmers, stick together!"
+     }
+    },
+    {
+     "id": "lass",
+     "text": {
+      "de": "Lass mich mal ran!",
+      "en": "Let me take this one!"
+     }
+    },
+    {
+     "id": "bombe",
+     "text": {
+      "de": "Da kommt noch eine Bombe.",
+      "en": "There is a bomb coming."
      }
     }
    ]
@@ -7935,7 +9794,7 @@
      "A"
     ],
     "copies": 2,
-    "jokers": 2
+    "jokers": 0
    },
    "difficulty": 2,
    "minutes": 20,
@@ -14179,7 +16038,7 @@
      "A"
     ],
     "copies": 1,
-    "jokers": 2
+    "jokers": 0
    },
    "difficulty": 1,
    "minutes": 5,
@@ -18746,6 +20605,601 @@
   }
  },
  {
+  "path": "packs/games/speed/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "speed",
+   "version": "1.0.0",
+   "name": {
+    "de": "Speed",
+    "en": "Speed"
+   },
+   "author": "semock001",
+   "license": "AGPL-3.0-only",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "lessons": "lektionen.json",
+   "players": [
+    2
+   ],
+   "deck": {
+    "suits": [
+     "C",
+     "S",
+     "H",
+     "D"
+    ],
+    "ranks": [
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "T",
+     "J",
+     "Q",
+     "K",
+     "A"
+    ],
+    "copies": 1,
+    "jokers": 0
+   },
+   "difficulty": 2,
+   "minutes": 5,
+   "category": "ablegen",
+   "summary": {
+    "de": "Kein Warten, kein Zug: Wer schneller ist, legt zuerst.",
+    "en": "No waiting, no turns: whoever is faster plays first."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "rounds": {
+    "default": 3,
+    "choices": [
+     1,
+     3,
+     5,
+     9
+    ]
+   },
+   "unit": {
+    "de": "Punkte",
+    "en": "points"
+   },
+   "foul": {
+    "text": {
+     "de": "Wer eine falsche Karte legt, bekommt eine verdeckte Karte des Gegners unter seinen Stapel.",
+     "en": "Playing a wrong card gets you one of your opponent’s face-down cards under your pile."
+    }
+   },
+   "feats": [
+    {
+     "id": "vier",
+     "name": {
+      "de": "Im Lauf",
+      "en": "On a roll"
+     },
+     "text": {
+      "de": "Leg vier Karten, ohne dass der andere dazwischenkommt.",
+      "en": "Play four cards without the other player getting a word in."
+     }
+    },
+    {
+     "id": "ueberrannt",
+     "name": {
+      "de": "Überrannt",
+      "en": "Runaway"
+     },
+     "text": {
+      "de": "Gewinne, während der andere noch mindestens zehn Karten hat.",
+      "en": "Win while the other player still has ten cards or more."
+     }
+    }
+   ],
+   "options": [
+    {
+     "id": "art",
+     "type": "choice",
+     "default": "speed",
+     "main": true,
+     "label": {
+      "de": "Spielart",
+      "en": "Game"
+     },
+     "help": {
+      "de": "Speed spielst du mit fünf Karten auf der Hand. Bei Spit liegen fünf Reihen offen vor dir, und wer seine leer hat, schnappt sich den kleineren Stapel in der Mitte.",
+      "en": "In Speed you hold five cards. In Spit five piles lie in front of you, and whoever clears theirs grabs the smaller pile in the middle."
+     },
+     "choices": [
+      {
+       "value": "speed",
+       "label": "Speed"
+      },
+      {
+       "value": "spit",
+       "label": "Spit"
+      }
+     ]
+    },
+    {
+     "id": "ablauf",
+     "type": "choice",
+     "default": "zugleich",
+     "main": true,
+     "label": {
+      "de": "Ablauf",
+      "en": "Play"
+     },
+     "help": {
+      "de": "Gleichzeitig: Beide legen, wann sie wollen. Abwechselnd: Jeder legt eine Karte, ganz in Ruhe. In Folgen: Wer dran ist, legt so viele Karten hintereinander, wie passen.",
+      "en": "At once: both play whenever they like. Taking turns: one card each, at your own pace. In runs: on your turn you play as many cards in a row as fit."
+     },
+     "choices": [
+      {
+       "value": "zugleich",
+       "label": {
+        "de": "Gleichzeitig",
+        "en": "At once"
+       }
+      },
+      {
+       "value": "wechsel",
+       "label": {
+        "de": "Abwechselnd",
+        "en": "Taking turns"
+       }
+      },
+      {
+       "value": "kette",
+       "label": {
+        "de": "In Folgen",
+        "en": "In runs"
+       }
+      }
+     ]
+    },
+    {
+     "id": "tempo",
+     "type": "choice",
+     "default": "normal",
+     "needs": {
+      "ablauf": "zugleich"
+     },
+     "group": {
+      "de": "Tempo",
+      "en": "Pace"
+     },
+     "label": {
+      "de": "Tempo der Gegner",
+      "en": "Speed of opponents"
+     },
+     "help": {
+      "de": "Wie schnell die KI legt. Jede Spielstärke hat dazu ihr eigenes Tempo: Leichte Gegner brauchen fast drei Sekunden je Karte, starke eine.",
+      "en": "How fast the AI plays. Each strength also has its own speed: easy opponents need almost three seconds per card, strong ones about one."
+     },
+     "choices": [
+      {
+       "value": "ruhig",
+       "label": {
+        "de": "Ruhig",
+        "en": "Relaxed"
+       }
+      },
+      {
+       "value": "normal",
+       "label": {
+        "de": "Normal",
+        "en": "Normal"
+       }
+      },
+      {
+       "value": "flott",
+       "label": {
+        "de": "Flott",
+        "en": "Brisk"
+       }
+      },
+      {
+       "value": "blitz",
+       "label": {
+        "de": "Blitzschnell",
+        "en": "Lightning"
+       }
+      }
+     ]
+    },
+    {
+     "id": "kreis",
+     "type": "toggle",
+     "default": true,
+     "group": {
+      "de": "Was passt?",
+      "en": "What fits?"
+     },
+     "label": {
+      "de": "Ass verbindet König und Zwei",
+      "en": "Ace links king and two"
+     },
+     "help": {
+      "de": "Die Werte laufen im Kreis. Ausgeschaltet passt auf einen König nur die Dame und auf ein Ass nur die Zwei.",
+      "en": "Ranks go round in a circle. Switched off, only a queen fits on a king and only a two on an ace."
+     }
+    },
+    {
+     "id": "gleich",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Was passt?",
+      "en": "What fits?"
+     },
+     "label": {
+      "de": "Gleiche Werte passen auch",
+      "en": "Equal ranks fit too"
+     },
+     "help": {
+      "de": "Auf eine Sieben darf auch eine Sieben. Damit bist du schneller fertig.",
+      "en": "A seven may go on a seven as well. That makes for quicker games."
+     }
+    },
+    {
+     "id": "joker",
+     "type": "choice",
+     "default": 0,
+     "group": {
+      "de": "Was passt?",
+      "en": "What fits?"
+     },
+     "label": {
+      "de": "Joker",
+      "en": "Jokers"
+     },
+     "help": {
+      "de": "Ein Joker passt immer, und auf einen Joker passt alles.",
+      "en": "A joker always fits, and anything fits on a joker."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "Keine",
+        "en": "None"
+       }
+      },
+      {
+       "value": 2,
+       "label": "2"
+      },
+      {
+       "value": 4,
+       "label": "4"
+      }
+     ]
+    },
+    {
+     "id": "mitte",
+     "type": "choice",
+     "default": 2,
+     "needs": {
+      "art": "speed"
+     },
+     "group": {
+      "de": "Karten bei Speed",
+      "en": "Cards in Speed"
+     },
+     "label": {
+      "de": "Stapel in der Mitte",
+      "en": "Piles in the middle"
+     },
+     "help": {
+      "de": "Mit vier offenen Stapeln passt fast immer etwas, und es wird noch hektischer.",
+      "en": "With four open piles something almost always fits, and it gets even more hectic."
+     },
+     "choices": [
+      {
+       "value": 2,
+       "label": "2"
+      },
+      {
+       "value": 4,
+       "label": "4"
+      }
+     ]
+    },
+    {
+     "id": "hand",
+     "type": "choice",
+     "default": 5,
+     "needs": {
+      "art": "speed"
+     },
+     "group": {
+      "de": "Karten bei Speed",
+      "en": "Cards in Speed"
+     },
+     "label": {
+      "de": "Karten auf der Hand",
+      "en": "Cards in hand"
+     },
+     "help": {
+      "de": "Mehr Karten heißt mehr Auswahl, aber auch mehr zu suchen.",
+      "en": "More cards mean more choice, but also more to search through."
+     },
+     "choices": [
+      {
+       "value": 4,
+       "label": "4"
+      },
+      {
+       "value": 5,
+       "label": "5"
+      },
+      {
+       "value": 6,
+       "label": "6"
+      },
+      {
+       "value": 7,
+       "label": "7"
+      }
+     ]
+    },
+    {
+     "id": "stapel",
+     "type": "choice",
+     "default": 15,
+     "needs": {
+      "art": "speed",
+      "nachschub": "mitte"
+     },
+     "group": {
+      "de": "Karten bei Speed",
+      "en": "Cards in Speed"
+     },
+     "label": {
+      "de": "Eigener Ziehstapel",
+      "en": "Your draw pile"
+     },
+     "help": {
+      "de": "So viele Karten liegen neben deiner Hand. Sind nicht genug Karten da, werden es weniger.",
+      "en": "This many cards lie next to your hand. If there are not enough cards, you get fewer."
+     },
+     "choices": [
+      {
+       "value": 10,
+       "label": "10"
+      },
+      {
+       "value": 15,
+       "label": "15"
+      },
+      {
+       "value": 18,
+       "label": "18"
+      }
+     ]
+    },
+    {
+     "id": "nachziehen",
+     "type": "choice",
+     "default": "auto",
+     "needs": {
+      "art": "speed"
+     },
+     "group": {
+      "de": "Karten bei Speed",
+      "en": "Cards in Speed"
+     },
+     "label": {
+      "de": "Nachziehen",
+      "en": "Refilling"
+     },
+     "help": {
+      "de": "Von selbst: Für jede gelegte Karte kommt sofort eine neue. Selbst ziehen: Du musst deinen Stapel antippen, eine Karte je Tipp. Am Rechner geht das mit der Leertaste.",
+      "en": "By itself: every card you play is replaced at once. Draw yourself: you have to tap your pile, one card per tap. On a computer the space bar does it."
+     },
+     "choices": [
+      {
+       "value": "auto",
+       "label": {
+        "de": "Von selbst",
+        "en": "By itself"
+       }
+      },
+      {
+       "value": "selbst",
+       "label": {
+        "de": "Selbst ziehen",
+        "en": "Draw yourself"
+       }
+      }
+     ]
+    },
+    {
+     "id": "nachschub",
+     "type": "choice",
+     "default": "mitte",
+     "needs": {
+      "art": "speed"
+     },
+     "group": {
+      "de": "Karten bei Speed",
+      "en": "Cards in Speed"
+     },
+     "label": {
+      "de": "Wenn nichts mehr geht",
+      "en": "When nobody can play"
+     },
+     "help": {
+      "de": "Neue Karten kommen von den zwei Stapeln neben der Mitte. Oder jeder deckt eine Karte von seinem eigenen Ziehstapel auf, der dann größer ist.",
+      "en": "New cards come from the piles beside the middle. Or each player turns up a card from their own draw pile, which is then bigger."
+     },
+     "choices": [
+      {
+       "value": "mitte",
+       "label": {
+        "de": "Vom Nachschub",
+        "en": "From the reserve"
+       }
+      },
+      {
+       "value": "eigen",
+       "label": {
+        "de": "Vom eigenen Stapel",
+        "en": "From your own pile"
+       }
+      }
+     ]
+    },
+    {
+     "id": "rufen",
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "art": "speed"
+     },
+     "group": {
+      "de": "Ende",
+      "en": "The end"
+     },
+     "label": {
+      "de": "Zum Schluss „Speed!“ rufen",
+      "en": "Call “Speed!” at the end"
+     },
+     "help": {
+      "de": "Bist du alle Karten los, musst du noch „Speed!“ rufen. Bis dahin spielt der andere weiter und kann dich noch überholen.",
+      "en": "Once your cards are gone you still have to call “Speed!”. Until then the other player goes on and can overtake you."
+     }
+    },
+    {
+     "id": "zusammen",
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "art": "spit"
+     },
+     "group": {
+      "de": "Reihen bei Spit",
+      "en": "Piles in Spit"
+     },
+     "label": {
+      "de": "Gleiche Karten zusammenlegen",
+      "en": "Stack equal cards"
+     },
+     "help": {
+      "de": "Liegen zwei gleiche Werte offen in deinen Reihen, darfst du sie aufeinanderlegen und deckst so eine neue Karte auf.",
+      "en": "If two of your face-up cards have the same rank, you may put one on the other and uncover a new card."
+     }
+    },
+    {
+     "id": "spitende",
+     "type": "choice",
+     "default": "alle",
+     "needs": {
+      "art": "spit"
+     },
+     "group": {
+      "de": "Ende",
+      "en": "The end"
+     },
+     "label": {
+      "de": "Wann ist Spit zu Ende?",
+      "en": "When does Spit end?"
+     },
+     "help": {
+      "de": "Üblich ist: Es wird so lange neu ausgelegt, bis jemand gar keine Karten mehr hat. Kürzer: Wer zuerst seine fünf Reihen leer hat, gewinnt die Runde.",
+      "en": "Usually you deal again and again until somebody has no cards at all. Shorter: whoever clears their five piles first wins the round."
+     },
+     "choices": [
+      {
+       "value": "alle",
+       "label": {
+        "de": "Alle Karten weg",
+        "en": "All cards gone"
+       }
+      },
+      {
+       "value": "eins",
+       "label": {
+        "de": "Reihen leer",
+        "en": "Piles cleared"
+       }
+      }
+     ]
+    },
+    {
+     "id": "wertung",
+     "type": "choice",
+     "default": "sieg",
+     "group": {
+      "de": "Ende",
+      "en": "The end"
+     },
+     "label": {
+      "de": "Punkte",
+      "en": "Points"
+     },
+     "help": {
+      "de": "Ein Punkt je Runde, oder so viele Punkte, wie der andere noch Karten hat.",
+      "en": "One point per round, or as many points as the other player has cards left."
+     },
+     "choices": [
+      {
+       "value": "sieg",
+       "label": {
+        "de": "1 je Runde",
+        "en": "1 per round"
+       }
+      },
+      {
+       "value": "rest",
+       "label": {
+        "de": "Übrige Karten",
+        "en": "Cards left"
+       }
+      }
+     ]
+    }
+   ],
+   "phrases": [
+    {
+     "id": "langsam",
+     "text": {
+      "de": "Nicht so schnell!",
+      "en": "Not so fast!"
+     }
+    },
+    {
+     "id": "meine-sieben",
+     "text": {
+      "de": "Da wollte meine Sieben hin!",
+      "en": "That is where my seven was going!"
+     }
+    },
+    {
+     "id": "puh",
+     "text": {
+      "de": "Puh, kurz durchatmen.",
+      "en": "Phew, let me catch my breath."
+     }
+    },
+    {
+     "id": "noch-eine",
+     "text": {
+      "de": "Noch eine Runde!",
+      "en": "One more round!"
+     }
+    }
+   ]
+  }
+ },
+ {
   "path": "packs/games/spider/",
   "manifest": {
    "format": "kartenkammer/paket@1",
@@ -18888,6 +21342,1201 @@
        }
       }
      ]
+    }
+   ]
+  }
+ },
+ {
+  "path": "packs/games/tarock/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "tarock",
+   "version": "1.0.0",
+   "name": {
+    "de": "Tarock (Königrufen)",
+    "en": "Tarock (Königrufen)"
+   },
+   "author": "semock001",
+   "license": "AGPL-3.0-only",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "lessons": "lektionen.json",
+   "players": [
+    4
+   ],
+   "deck": {
+    "faces": [
+     "H4",
+     "H3",
+     "H2",
+     "HA",
+     "HJ",
+     "HN",
+     "HQ",
+     "HK",
+     "D4",
+     "D3",
+     "D2",
+     "DA",
+     "DJ",
+     "DN",
+     "DQ",
+     "DK",
+     "S7",
+     "S8",
+     "S9",
+     "ST",
+     "SJ",
+     "SN",
+     "SQ",
+     "SK",
+     "C7",
+     "C8",
+     "C9",
+     "CT",
+     "CJ",
+     "CN",
+     "CQ",
+     "CK"
+    ],
+    "tarock": true,
+    "copies": 1,
+    "jokers": 0
+   },
+   "cards": {
+    "only": "tarockblatt"
+   },
+   "difficulty": 5,
+   "minutes": 40,
+   "category": "stich",
+   "summary": {
+    "de": "Ruf einen König und finde heraus, wer ihn hat. 22 Tarock sind immer Trumpf, vom kleinen Pagat bis zum Sküs.",
+    "en": "Call a king and find out who holds it. The 22 tarocks are always trumps, from the small Pagat up to the Sküs."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "rounds": {
+    "default": 1,
+    "choices": [
+     1,
+     2,
+     4,
+     8
+    ],
+    "perPlayer": true
+   },
+   "unit": {
+    "de": "Punkte",
+    "en": "points"
+   },
+   "foul": {
+    "text": {
+     "de": "Wer eine falsche Karte spielt, verliert das Spiel für seine Seite.",
+     "en": "Playing a wrong card loses the game for your side."
+    }
+   },
+   "feats": [
+    {
+     "id": "rufer",
+     "name": {
+      "de": "König gefunden",
+      "en": "King found"
+     },
+     "text": {
+      "de": "Gewinne ein Spiel mit gerufenem König, als Spieler oder als Partner.",
+      "en": "Win a contract with a called king, as declarer or as partner."
+     }
+    },
+    {
+     "id": "pagat",
+     "name": {
+      "de": "Pagat ultimo",
+      "en": "Pagat ultimo"
+     },
+     "text": {
+      "de": "Gewinne den letzten Stich mit dem Pagat, dem kleinsten Tarock.",
+      "en": "Win the last trick with the Pagat, the smallest tarock."
+     }
+    },
+    {
+     "id": "solo",
+     "name": {
+      "de": "Ganz allein",
+      "en": "All alone"
+     },
+     "text": {
+      "de": "Gewinne einen Solodreier oder ein Farbensolo: allein gegen drei und ohne Talon.",
+      "en": "Win a Solodreier or a Farbensolo: alone against three and without the talon."
+     }
+    }
+   ],
+   "options": [
+    {
+     "id": "spiele",
+     "type": "choice",
+     "default": "ueblich",
+     "main": true,
+     "label": {
+      "de": "Welche Spiele",
+      "en": "Which contracts"
+     },
+     "help": {
+      "de": "Grundspiele: Rufer, Trischaken, Bettler, Dreier und Solodreier. Üblich: dazu Solorufer, Pagat-, Uhu- und Kakadurufer, Piccolo und die offenen Spiele. Alle: dazu Sechserdreier, Zwiccolo und die Farbenspiele.",
+      "en": "Basic: Rufer, Trischaken, Bettler, Dreier and Solodreier. Usual: plus Solorufer, Pagat-, Uhu- and Kakadurufer, Piccolo and the open contracts. All: plus Sechserdreier, Zwiccolo and the colour games."
+     },
+     "choices": [
+      {
+       "value": "grund",
+       "label": {
+        "de": "Grundspiele",
+        "en": "Basic"
+       }
+      },
+      {
+       "value": "ueblich",
+       "label": {
+        "de": "Üblich",
+        "en": "Usual"
+       }
+      },
+      {
+       "value": "alle",
+       "label": {
+        "de": "Alle",
+        "en": "All"
+       }
+      },
+      {
+       "value": "eigene",
+       "label": {
+        "de": "Selbst wählen",
+        "en": "Pick your own"
+       }
+      }
+     ]
+    },
+    {
+     "id": "solorufer",
+     "type": "toggle",
+     "default": true,
+     "needs": {
+      "spiele": "eigene"
+     },
+     "group": {
+      "de": "Diese Spiele gibt es",
+      "en": "Contracts in use"
+     },
+     "label": {
+      "de": "Solorufer",
+      "en": "Solorufer"
+     },
+     "help": {
+      "de": "Ein Rufer mit Partner, aber ohne den Talon anzusehen. Er zählt mehr.",
+      "en": "A Rufer with a partner, but without looking at the talon. It is worth more."
+     }
+    },
+    {
+     "id": "vogerl",
+     "type": "toggle",
+     "default": true,
+     "needs": {
+      "spiele": "eigene"
+     },
+     "group": {
+      "de": "Diese Spiele gibt es",
+      "en": "Contracts in use"
+     },
+     "label": {
+      "de": "Vogerlspiele",
+      "en": "Bird contracts"
+     },
+     "help": {
+      "de": "Pagat-, Uhu- und Kakadurufer: ein Rufer, bei dem du Tarock 1, 2 oder 3 gleich mit ansagst. Der Vogel muss den letzten, vorletzten oder drittletzten Stich gewinnen.",
+      "en": "Pagat-, Uhu- and Kakadurufer: a Rufer in which you announce tarock 1, 2 or 3 along with it. That bird has to win the last, second-last or third-last trick."
+     }
+    },
+    {
+     "id": "solodreier",
+     "type": "toggle",
+     "default": true,
+     "needs": {
+      "spiele": "eigene"
+     },
+     "group": {
+      "de": "Diese Spiele gibt es",
+      "en": "Contracts in use"
+     },
+     "label": {
+      "de": "Solodreier",
+      "en": "Solodreier"
+     },
+     "help": {
+      "de": "Allein gegen drei und ohne Talon.",
+      "en": "Alone against three and without the talon."
+     }
+    },
+    {
+     "id": "bettler",
+     "type": "toggle",
+     "default": true,
+     "needs": {
+      "spiele": "eigene"
+     },
+     "group": {
+      "de": "Diese Spiele gibt es",
+      "en": "Contracts in use"
+     },
+     "label": {
+      "de": "Bettler",
+      "en": "Bettler"
+     },
+     "help": {
+      "de": "Allein gegen drei, und du darfst keinen Stich machen.",
+      "en": "Alone against three, and you must not win a single trick."
+     }
+    },
+    {
+     "id": "piccolo",
+     "type": "toggle",
+     "default": true,
+     "needs": {
+      "spiele": "eigene"
+     },
+     "group": {
+      "de": "Diese Spiele gibt es",
+      "en": "Contracts in use"
+     },
+     "label": {
+      "de": "Piccolo",
+      "en": "Piccolo"
+     },
+     "help": {
+      "de": "Allein gegen drei, und du musst genau einen Stich machen.",
+      "en": "Alone against three, and you must win exactly one trick."
+     }
+    },
+    {
+     "id": "zwiccolo",
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "spiele": "eigene"
+     },
+     "group": {
+      "de": "Diese Spiele gibt es",
+      "en": "Contracts in use"
+     },
+     "label": {
+      "de": "Zwiccolo",
+      "en": "Zwiccolo"
+     },
+     "help": {
+      "de": "Wie Piccolo, aber mit genau zwei Stichen.",
+      "en": "Like Piccolo, but with exactly two tricks."
+     }
+    },
+    {
+     "id": "offen",
+     "type": "toggle",
+     "default": true,
+     "needs": [
+      {
+       "spiele": "eigene",
+       "bettler": true
+      },
+      {
+       "spiele": "eigene",
+       "piccolo": true
+      },
+      {
+       "spiele": "eigene",
+       "zwiccolo": true
+      }
+     ],
+     "group": {
+      "de": "Diese Spiele gibt es",
+      "en": "Contracts in use"
+     },
+     "label": {
+      "de": "Offene Spiele",
+      "en": "Open contracts"
+     },
+     "help": {
+      "de": "Piccolo, Zwiccolo und Bettler auch mit offen aufgelegtem Blatt, für mehr Punkte.",
+      "en": "Piccolo, Zwiccolo and Bettler can also be played with the hand face up, for more points."
+     }
+    },
+    {
+     "id": "sechser",
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "spiele": "eigene"
+     },
+     "group": {
+      "de": "Diese Spiele gibt es",
+      "en": "Contracts in use"
+     },
+     "label": {
+      "de": "Sechserdreier",
+      "en": "Sechserdreier"
+     },
+     "help": {
+      "de": "Nur für die Vorhand, wenn alle passen: allein gegen drei, dafür mit dem ganzen Talon.",
+      "en": "Only for forehand, when everyone passes: alone against three, but with the whole talon."
+     }
+    },
+    {
+     "id": "farben",
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "spiele": "eigene"
+     },
+     "group": {
+      "de": "Diese Spiele gibt es",
+      "en": "Contracts in use"
+     },
+     "label": {
+      "de": "Farbenspiele",
+      "en": "Colour games"
+     },
+     "help": {
+      "de": "Farbendreier und Farbensolo: allein gegen drei, und Tarock sticht keine Farbe. Ausspielen darf man Tarock erst, wenn man nichts anderes mehr hat.",
+      "en": "Farbendreier and Farbensolo: alone against three, and tarocks do not beat the suits. You may lead tarocks only when you have nothing else."
+     }
+    },
+    {
+     "id": "vorhand",
+     "type": "choice",
+     "default": "wahl",
+     "group": {
+      "de": "Lizitieren und Talon",
+      "en": "Bidding and talon"
+     },
+     "label": {
+      "de": "Wenn alle passen",
+      "en": "When everyone passes"
+     },
+     "help": {
+      "de": "Üblich darf die Vorhand zwischen Rufer und Trischaken wählen, oder ein höheres Spiel nehmen. Beim Pflichtrufer gibt es kein Trischaken, beim Pflichttrischaken keinen Rufer.",
+      "en": "Usually forehand chooses between Rufer and Trischaken, or takes a higher contract. With the compulsory Rufer there is no Trischaken, with compulsory Trischaken no Rufer."
+     },
+     "choices": [
+      {
+       "value": "wahl",
+       "label": {
+        "de": "Vorhand wählt",
+        "en": "Forehand chooses"
+       }
+      },
+      {
+       "value": "rufer",
+       "label": {
+        "de": "Pflichtrufer",
+        "en": "Compulsory Rufer"
+       }
+      },
+      {
+       "value": "trischaken",
+       "label": {
+        "de": "Pflichttrischaken",
+        "en": "Compulsory Trischaken"
+       }
+      }
+     ]
+    },
+    {
+     "id": "zweimal",
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "vorhand": "wahl"
+     },
+     "group": {
+      "de": "Lizitieren und Talon",
+      "en": "Bidding and talon"
+     },
+     "label": {
+      "de": "Trischaken nie zweimal nacheinander",
+      "en": "Never Trischaken twice in a row"
+     },
+     "help": {
+      "de": "Direkt nach einem Trischaken darf die nächste Vorhand keins spielen.",
+      "en": "Right after a Trischaken, the next forehand may not play one."
+     }
+    },
+    {
+     "id": "halten",
+     "type": "toggle",
+     "default": true,
+     "group": {
+      "de": "Lizitieren und Talon",
+      "en": "Bidding and talon"
+     },
+     "label": {
+      "de": "Gleich hoch bieten",
+      "en": "Matching a bid"
+     },
+     "help": {
+      "de": "Wer näher an der Vorhand sitzt, darf ein Gebot mit demselben Spiel übernehmen. Aus: Jeder muss höher bieten.",
+      "en": "Whoever sits nearer to forehand may take over a bid with the same contract. Off: everyone has to bid higher."
+     }
+    },
+    {
+     "id": "aufgeben",
+     "type": "toggle",
+     "default": true,
+     "group": {
+      "de": "Lizitieren und Talon",
+      "en": "Bidding and talon"
+     },
+     "label": {
+      "de": "Aufgeben, wenn der König im Talon liegt",
+      "en": "Conceding when the king is in the talon"
+     },
+     "help": {
+      "de": "Liegt der gerufene König im Talon, hast du keinen Partner. Dann darfst du sofort aufgeben und zahlst den einfachen Wert an alle drei. Aus: Du musst allein spielen.",
+      "en": "If the called king is in the talon, you have no partner. You may then concede at once and pay all three the single value. Off: you have to play alone."
+     }
+    },
+    {
+     "id": "selbstrufen",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Lizitieren und Talon",
+      "en": "Bidding and talon"
+     },
+     "label": {
+      "de": "Eigenen König rufen",
+      "en": "Calling your own king"
+     },
+     "help": {
+      "de": "Du darfst einen König rufen, den du selbst hast. Dann spielst du heimlich allein gegen drei.",
+      "en": "You may call a king that you hold yourself. You then secretly play alone against three."
+     }
+    },
+    {
+     "id": "knapp",
+     "type": "choice",
+     "default": "2",
+     "group": {
+      "de": "Lizitieren und Talon",
+      "en": "Bidding and talon"
+     },
+     "label": {
+      "de": "Zum Gewinnen nötig",
+      "en": "Needed to win"
+     },
+     "help": {
+      "de": "Gezählt wird in Dritteln, ein Blatt ist ein Drittelpunkt. Üblich sind 35 Punkte und 2 Blatt. Manchen genügt jede Mehrheit, also schon 35 und 1 Blatt.",
+      "en": "Points are counted in thirds, one card being a third. The usual target is 35 points and 2 cards. Some accept any majority, so 35 and 1 card is enough."
+     },
+     "choices": [
+      {
+       "value": "2",
+       "label": {
+        "de": "35 und 2 Blatt",
+        "en": "35 and 2 cards"
+       }
+      },
+      {
+       "value": "1",
+       "label": {
+        "de": "35 und 1 Blatt",
+        "en": "35 and 1 card"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ausspiel",
+     "type": "choice",
+     "default": "vorhand",
+     "group": {
+      "de": "Lizitieren und Talon",
+      "en": "Bidding and talon"
+     },
+     "label": {
+      "de": "Wer spielt zuerst aus",
+      "en": "Who leads first"
+     },
+     "help": {
+      "de": "Meist beginnt immer die Vorhand. Anderswo beginnt bei allen Spielen allein gegen drei der Spieler.",
+      "en": "Mostly forehand always starts. Elsewhere the declarer starts in every contract alone against three."
+     },
+     "choices": [
+      {
+       "value": "vorhand",
+       "label": {
+        "de": "Immer die Vorhand",
+        "en": "Always forehand"
+       }
+      },
+      {
+       "value": "solist",
+       "label": {
+        "de": "Wer allein spielt",
+        "en": "A lone declarer"
+       }
+      }
+     ]
+    },
+    {
+     "id": "richtung",
+     "type": "choice",
+     "default": "gegen",
+     "group": {
+      "de": "Lizitieren und Talon",
+      "en": "Bidding and talon"
+     },
+     "label": {
+      "de": "Spielrichtung",
+      "en": "Direction of play"
+     },
+     "help": {
+      "de": "Tarock wird gegen den Uhrzeigersinn gespielt, der Nächste sitzt also rechts von dir.",
+      "en": "Tarock is played counter-clockwise, so the next player sits on your right."
+     },
+     "choices": [
+      {
+       "value": "gegen",
+       "label": {
+        "de": "gegen den Uhrzeigersinn",
+        "en": "counter-clockwise"
+       }
+      },
+      {
+       "value": "mit",
+       "label": {
+        "de": "im Uhrzeigersinn",
+        "en": "clockwise"
+       }
+      }
+     ]
+    },
+    {
+     "id": "stichzwang",
+     "type": "toggle",
+     "default": true,
+     "group": {
+      "de": "Trischaken und wenig Stiche",
+      "en": "Trischaken and low contracts"
+     },
+     "label": {
+      "de": "Stichzwang",
+      "en": "Having to beat"
+     },
+     "help": {
+      "de": "Bei Trischaken, Piccolo und Bettler musst du höher spielen, wenn du kannst. Bedienen geht trotzdem vor.",
+      "en": "In Trischaken, Piccolo and Bettler you must play higher if you can. Following suit still comes first."
+     }
+    },
+    {
+     "id": "pagatletzt",
+     "type": "toggle",
+     "default": true,
+     "group": {
+      "de": "Trischaken und wenig Stiche",
+      "en": "Trischaken and low contracts"
+     },
+     "label": {
+      "de": "Pagat nur als letztes Tarock",
+      "en": "Pagat only as the last tarock"
+     },
+     "help": {
+      "de": "Bei diesen Spielen darf der Pagat erst fallen, wenn du sonst kein Tarock mehr hast. Ausnahme ist der Kaiserstich.",
+      "en": "In these contracts the Pagat may only be played once you have no other tarock. The emperor’s trick is the exception."
+     }
+    },
+    {
+     "id": "mitgehen",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Trischaken und wenig Stiche",
+      "en": "Trischaken and low contracts"
+     },
+     "label": {
+      "de": "Piccolo und Bettler zu mehreren",
+      "en": "Several players going low"
+     },
+     "help": {
+      "de": "Hat jemand einen Piccolo oder Bettler ersteigert, dürfen andere mitgehen und selbst so ein Spiel versuchen. Jeder wird für sich abgerechnet.",
+      "en": "When someone has won the bidding with a Piccolo or Bettler, others may join in and try such a contract themselves. Each is settled separately."
+     }
+    },
+    {
+     "id": "offenab",
+     "type": "choice",
+     "default": "stich",
+     "needs": {
+      "spiele": [
+       "ueblich",
+       "alle",
+       "eigene"
+      ]
+     },
+     "group": {
+      "de": "Trischaken und wenig Stiche",
+      "en": "Trischaken and low contracts"
+     },
+     "label": {
+      "de": "Offene Spiele auflegen",
+      "en": "Showing open hands"
+     },
+     "help": {
+      "de": "Wann der Spieler bei einem offenen Spiel sein Blatt auf den Tisch legt.",
+      "en": "When the declarer of an open contract lays the hand on the table."
+     },
+     "choices": [
+      {
+       "value": "stich",
+       "label": {
+        "de": "Nach dem ersten Stich",
+        "en": "After the first trick"
+       }
+      },
+      {
+       "value": "gleich",
+       "label": {
+        "de": "Vor dem Ausspielen",
+        "en": "Before the first lead"
+       }
+      }
+     ]
+    },
+    {
+     "id": "talonstich",
+     "type": "choice",
+     "default": "sechs",
+     "needs": {
+      "vorhand": [
+       "wahl",
+       "trischaken"
+      ]
+     },
+     "group": {
+      "de": "Trischaken und wenig Stiche",
+      "en": "Trischaken and low contracts"
+     },
+     "label": {
+      "de": "Talon beim Trischaken",
+      "en": "Talon in Trischaken"
+     },
+     "help": {
+      "de": "Zu jedem der ersten sechs Stiche kommt eine Karte vom Talon. Oder der letzte Stich bekommt alle sechs.",
+      "en": "Each of the first six tricks gets one card from the talon. Or the last trick gets all six."
+     },
+     "choices": [
+      {
+       "value": "sechs",
+       "label": {
+        "de": "Erste sechs Stiche",
+        "en": "First six tricks"
+       }
+      },
+      {
+       "value": "letzter",
+       "label": {
+        "de": "Letzter Stich",
+        "en": "Last trick"
+       }
+      }
+     ]
+    },
+    {
+     "id": "vorhanddoppelt",
+     "type": "toggle",
+     "default": true,
+     "needs": {
+      "vorhand": [
+       "wahl",
+       "trischaken"
+      ]
+     },
+     "group": {
+      "de": "Trischaken und wenig Stiche",
+      "en": "Trischaken and low contracts"
+     },
+     "label": {
+      "de": "Vorhand zahlt beim Trischaken doppelt",
+      "en": "Forehand pays double in Trischaken"
+     },
+     "help": {
+      "de": "Die Vorhand hat das Trischaken ausgesucht. Verliert sie es selbst, zahlt sie das Doppelte.",
+      "en": "Forehand picked the Trischaken. If they lose it themselves, they pay double."
+     }
+    },
+    {
+     "id": "jungfer",
+     "type": "choice",
+     "default": "aus",
+     "needs": {
+      "vorhand": [
+       "wahl",
+       "trischaken"
+      ]
+     },
+     "group": {
+      "de": "Trischaken und wenig Stiche",
+      "en": "Trischaken and low contracts"
+     },
+     "label": {
+      "de": "Jungfer beim Trischaken",
+      "en": "Virgin in Trischaken"
+     },
+     "help": {
+      "de": "Jungfer heißt, wer keinen einzigen Stich bekommt. Dann zahlt der Verlierer allen das Doppelte, oder nur die Jungfer gewinnt, und zwar doppelt.",
+      "en": "Someone who takes no trick at all is called a virgin. The loser then pays everyone double, or only the virgin wins, at the double rate."
+     },
+     "choices": [
+      {
+       "value": "aus",
+       "label": {
+        "de": "Zählt nicht extra",
+        "en": "Nothing extra"
+       }
+      },
+      {
+       "value": "doppelt",
+       "label": {
+        "de": "Verlierer zahlt doppelt",
+        "en": "Loser pays double"
+       }
+      },
+      {
+       "value": "allein",
+       "label": {
+        "de": "Nur sie gewinnt",
+        "en": "Only the virgin wins"
+       }
+      }
+     ]
+    },
+    {
+     "id": "buergermeister",
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "vorhand": [
+       "wahl",
+       "trischaken"
+      ]
+     },
+     "group": {
+      "de": "Trischaken und wenig Stiche",
+      "en": "Trischaken and low contracts"
+     },
+     "label": {
+      "de": "Bürgermeister",
+      "en": "Mayor"
+     },
+     "help": {
+      "de": "Wer beim Trischaken mehr als die Hälfte der Punkte bekommt, zahlt doppelt.",
+      "en": "Whoever takes more than half the points in Trischaken pays double."
+     }
+    },
+    {
+     "id": "tarif",
+     "type": "choice",
+     "default": "ueblich",
+     "group": {
+      "de": "Tarif und Prämien",
+      "en": "Rates and bonuses"
+     },
+     "label": {
+      "de": "Tarif",
+      "en": "Rates"
+     },
+     "help": {
+      "de": "Jede Runde hat ihren eigenen Tarif. Üblich: Rufer 1, Solorufer, Piccolo und Bettler 2, Dreier 3, offene Spiele 4, Solodreier 6. Klein: Die hohen Spiele zählen weniger. Hoch: Bettler 3, Dreier 4, Solodreier 8.",
+      "en": "Every group has its own rates. Usual: Rufer 1, Solorufer, Piccolo and Bettler 2, Dreier 3, open contracts 4, Solodreier 6. Low: the big contracts count less. High: Bettler 3, Dreier 4, Solodreier 8."
+     },
+     "choices": [
+      {
+       "value": "ueblich",
+       "label": {
+        "de": "Üblich",
+        "en": "Usual"
+       }
+      },
+      {
+       "value": "klein",
+       "label": {
+        "de": "Klein",
+        "en": "Low"
+       }
+      },
+      {
+       "value": "hoch",
+       "label": {
+        "de": "Hoch",
+        "en": "High"
+       }
+      }
+     ]
+    },
+    {
+     "id": "kontra",
+     "type": "choice",
+     "default": "sub",
+     "group": {
+      "de": "Tarif und Prämien",
+      "en": "Rates and bonuses"
+     },
+     "label": {
+      "de": "Kontra",
+      "en": "Doubling"
+     },
+     "help": {
+      "de": "Vor dem Ausspielen dürfen die Gegner das Spiel und jede Ansage einzeln verdoppeln. Darauf darf die andere Seite antworten, bis zur eingestellten Stufe.",
+      "en": "Before the first lead the opponents may double the contract and each announcement separately. The other side may answer, up to the chosen step."
+     },
+     "choices": [
+      {
+       "value": "aus",
+       "label": {
+        "de": "Aus",
+        "en": "Off"
+       }
+      },
+      {
+       "value": "kontra",
+       "label": {
+        "de": "Nur Kontra",
+        "en": "Kontra only"
+       }
+      },
+      {
+       "value": "re",
+       "label": {
+        "de": "Bis Re",
+        "en": "Up to Re"
+       }
+      },
+      {
+       "value": "sub",
+       "label": {
+        "de": "Bis Subkontra",
+        "en": "Up to Subkontra"
+       }
+      },
+      {
+       "value": "mord",
+       "label": {
+        "de": "Bis Mordkontra",
+        "en": "Up to Mordkontra"
+       }
+      }
+     ]
+    },
+    {
+     "id": "still",
+     "type": "toggle",
+     "default": true,
+     "group": {
+      "de": "Tarif und Prämien",
+      "en": "Rates and bonuses"
+     },
+     "label": {
+      "de": "Prämien ohne Ansage",
+      "en": "Unannounced bonuses"
+     },
+     "help": {
+      "de": "Vögel, König ultimo, Trull und vier Könige zählen auch, wenn niemand sie angesagt hat, dann einfach. Aus: Nur Angesagtes zählt.",
+      "en": "Birds, king ultimo, Trull and four kings also count when nobody announced them, at the single rate. Off: only announcements count."
+     }
+    },
+    {
+     "id": "kaiserstich",
+     "type": "choice",
+     "default": "ja",
+     "group": {
+      "de": "Tarif und Prämien",
+      "en": "Rates and bonuses"
+     },
+     "label": {
+      "de": "Kaiserstich",
+      "en": "Emperor’s trick"
+     },
+     "help": {
+      "de": "Liegen Sküs, Mond und Pagat in einem Stich, gewinnt der kleine Pagat. Mit Prämie bringt das einen Punkt extra. Aus: Der Sküs gewinnt.",
+      "en": "When the Sküs, the Mond and the Pagat meet in one trick, the little Pagat wins it. With the bonus it earns one extra point. Off: the Sküs wins."
+     },
+     "choices": [
+      {
+       "value": "ja",
+       "label": {
+        "de": "Der Pagat gewinnt",
+        "en": "The Pagat wins"
+       }
+      },
+      {
+       "value": "praemie",
+       "label": {
+        "de": "Mit Prämie",
+        "en": "With a bonus"
+       }
+      },
+      {
+       "value": "aus",
+       "label": {
+        "de": "Aus",
+        "en": "Off"
+       }
+      }
+     ]
+    },
+    {
+     "id": "marabu",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Tarif und Prämien",
+      "en": "Rates and bonuses"
+     },
+     "label": {
+      "de": "Marabu, der vierte Vogel",
+      "en": "Marabu, the fourth bird"
+     },
+     "help": {
+      "de": "Tarock 4 im viertletzten Stich bringt 4 Punkte, angesagt 8. Gibt es Vogerlspiele, kommt der Maraburufer dazu.",
+      "en": "Tarock 4 winning the fourth-last trick earns 4 points, announced 8. With bird contracts in use there is a Maraburufer too."
+     }
+    },
+    {
+     "id": "absolut",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Tarif und Prämien",
+      "en": "Rates and bonuses"
+     },
+     "label": {
+      "de": "Absolut",
+      "en": "Absolut"
+     },
+     "help": {
+      "de": "Eine Seite, die mindestens 45 Punkte holt, bekommt einen Punkt dazu. Man kann es auch ansagen.",
+      "en": "A side that takes at least 45 points earns one extra point. It can be announced as well."
+     }
+    },
+    {
+     "id": "mondfang",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Tarif und Prämien",
+      "en": "Rates and bonuses"
+     },
+     "label": {
+      "de": "Mond fangen",
+      "en": "Capturing the Mond"
+     },
+     "help": {
+      "de": "Ein Punkt für die Seite, die den Mond (Tarock 21) der anderen fängt. Das kann der Sküs, oder der Pagat im Kaiserstich.",
+      "en": "One point for the side that captures the other side’s Mond (tarock 21). The Sküs can do it, or the Pagat in the emperor’s trick."
+     }
+    },
+    {
+     "id": "koenigsfang",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Tarif und Prämien",
+      "en": "Rates and bonuses"
+     },
+     "label": {
+      "de": "Gerufenen König fangen",
+      "en": "Capturing the called king"
+     },
+     "help": {
+      "de": "Ein Punkt für die Gegner, wenn sie den gerufenen König in einem Stich bekommen. Im letzten Stich zählt stattdessen König ultimo.",
+      "en": "One point for the opponents if they win the called king in a trick. In the last trick king ultimo counts instead."
+     }
+    },
+    {
+     "id": "radl",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Doppelte Runden",
+      "en": "Double rounds"
+     },
+     "label": {
+      "de": "Radl",
+      "en": "Radl"
+     },
+     "help": {
+      "de": "Nach besonderen Spielen zählt ein ganzes Radl doppelt, also vier Spiele. Welche Anlässe gelten, stellst du darunter ein.",
+      "en": "After special deals a whole Radl counts double, that is four deals. Choose the occasions below."
+     }
+    },
+    {
+     "id": "radlsolo",
+     "type": "toggle",
+     "default": true,
+     "needs": {
+      "radl": true
+     },
+     "group": {
+      "de": "Doppelte Runden",
+      "en": "Double rounds"
+     },
+     "label": {
+      "de": "Radl nach Solodreier und Farbensolo",
+      "en": "Radl after Solodreier and Farbensolo"
+     },
+     "help": {
+      "de": "Egal, ob gewonnen oder verloren.",
+      "en": "Won or lost."
+     }
+    },
+    {
+     "id": "radlvalat",
+     "type": "toggle",
+     "default": true,
+     "needs": {
+      "radl": true
+     },
+     "group": {
+      "de": "Doppelte Runden",
+      "en": "Double rounds"
+     },
+     "label": {
+      "de": "Radl nach Valat",
+      "en": "Radl after a Valat"
+     },
+     "help": {
+      "de": "Wenn eine Seite alle Stiche macht oder das angesagt hat.",
+      "en": "When one side wins every trick, or has announced it."
+     }
+    },
+    {
+     "id": "radlkaiser",
+     "type": "toggle",
+     "default": true,
+     "needs": {
+      "radl": true,
+      "kaiserstich": [
+       "ja",
+       "praemie"
+      ]
+     },
+     "group": {
+      "de": "Doppelte Runden",
+      "en": "Double rounds"
+     },
+     "label": {
+      "de": "Radl nach einem Kaiserstich",
+      "en": "Radl after an emperor’s trick"
+     },
+     "help": {
+      "de": "Wenn die ganze Trull in einem Stich lag.",
+      "en": "When the whole Trull was in one trick."
+     }
+    },
+    {
+     "id": "radltrischaken",
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "radl": true,
+      "vorhand": [
+       "wahl",
+       "trischaken"
+      ]
+     },
+     "group": {
+      "de": "Doppelte Runden",
+      "en": "Double rounds"
+     },
+     "label": {
+      "de": "Radl nach Trischaken",
+      "en": "Radl after Trischaken"
+     },
+     "help": {
+      "de": "Kommt oft vor. Dann wird fast die ganze Zeit doppelt gespielt.",
+      "en": "Happens often, so most of the match is played at double rate."
+     }
+    },
+    {
+     "id": "radlkontra",
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "radl": true,
+      "kontra": [
+       "kontra",
+       "re",
+       "sub",
+       "mord"
+      ]
+     },
+     "group": {
+      "de": "Doppelte Runden",
+      "en": "Double rounds"
+     },
+     "label": {
+      "de": "Radl nach gewonnenem Kontra",
+      "en": "Radl after a successful Kontra"
+     },
+     "help": {
+      "de": "Wenn die Gegner Kontra auf das Spiel gegeben haben und der Spieler verliert.",
+      "en": "When the opponents doubled the contract and the declarer loses."
+     }
+    },
+    {
+     "id": "letztesradl",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Doppelte Runden",
+      "en": "Double rounds"
+     },
+     "label": {
+      "de": "Letztes Radl doppelt",
+      "en": "Last Radl double"
+     },
+     "help": {
+      "de": "Die letzten vier Spiele der Partie zählen doppelt. Gilt ab acht Runden.",
+      "en": "The last four deals of the match count double. Applies from eight rounds on."
+     }
+    }
+   ],
+   "phrases": [
+    {
+     "id": "koenig",
+     "text": {
+      "de": "Wer hat den König?",
+      "en": "Who has the king?"
+     }
+    },
+    {
+     "id": "pagat",
+     "text": {
+      "de": "Pass auf den Pagat auf!",
+      "en": "Watch the Pagat!"
+     }
+    },
+    {
+     "id": "tarock",
+     "text": {
+      "de": "So viele Tarock hatte ich noch nie!",
+      "en": "I have never held so many tarocks!"
+     }
+    },
+    {
+     "id": "talon",
+     "text": {
+      "de": "Der Talon war ein Geschenk.",
+      "en": "That talon was a gift."
+     }
     }
    ]
   }

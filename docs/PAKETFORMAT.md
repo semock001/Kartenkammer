@@ -164,7 +164,7 @@ Zufall kommt immer aus `ctx.rng` (nie `Math.random`): `rng()` 0 bis 1, `rng.int(
 - `id`: eindeutig, frei wählbar, höchstens 60 Zeichen.
 - `card`: Die Karte wird anklickbar.
 - `label`: Beschriftung. Aktionen ohne `card` erscheinen als Knopf.
-- `icon`: Farbsymbol `C S H D`, `G` (Grand) oder `N` (Null).
+- `icon`: Farbsymbol `C S H D`, `G` (Grand) oder `N` (Null). Beim deutschen Blatt wird der Farbname im `label` mit übersetzt. Eine Zahl dahinter („Herz 140“) bleibt stehen.
 - `tone`: `gold` (Hauptaktion), `red`, `blue`, `green`, `muted` (Passen, Weiter).
 - `group`: Überschrift über zusammengehörigen Knöpfen.
 - `selected`: `true` oder `false` macht aus der Aktion einen Schalter (Knopf an/aus, Karte gewählt/nicht gewählt). Er reagiert auf den ersten Tipp.
@@ -177,7 +177,7 @@ Zufall kommt immer aus `ctx.rng` (nie `Math.random`): `rng()` 0 bis 1, `rng.int(
 - `cell: [zeile, spalte]`: Die Aktion ist ein Feld in einem Raster statt eines Knopfs, z. B. im Bietkasten beim Bridge. Dazu gehört `box` in der Ansicht (Abschnitt 3.4).
 - `info`: Text, der erklärt, was die Aktion bedeutet. Der erste Tipp zeigt ihn, erst der zweite führt sie aus. Felder in einem Raster brauchen immer zwei Tipps, auch ohne `info`.
 - `pace`: wie lange eine KI vor dieser Aktion zögert. 1 ist normal, 0.2 passt für ein bloßes „Weiter“, 2 für etwas, das alle lesen sollen. Für Menschen ändert sich nichts. Unsichtbare Zwischenschritte (Karten an- und abwählen) laufen von selbst schnell durch.
-- `big: true`: ein besonders großer Knopf, den man blind trifft. Vorlage: `packs/games/schlafmuetze`.
+- `big: true`: ein besonders großer Knopf, den man blind trifft. Vorlage: `packs/games/schlafmuetze`. An einer Aktion mit `zone` leuchtet dafür die Zone auf dem Brett.
 - `key: ' '`: Diese Taste löst die Aktion am Rechner aus, z. B. die Leertaste oder `'1'`.
 - `tap: 'one'`: Ein Tipp auf die Karte genügt, auch wenn am Handy „zweimal tippen“ eingestellt ist. Für große Karten, bei denen man sich nicht vertippt, z. B. zum Umdrehen.
 - `card` **und** `label` zusammen: Die Karte ist antippbar und es gibt einen Knopf (z. B. Ziehstapel: `card: '?stock0'`).
@@ -214,6 +214,8 @@ Mehrere Karten auswählen löst man mit einzelnen Aktionen, die an- und abwähle
 In `seats` gibt es außerdem `coins: 12`: zeigt Einsatz oder Guthaben des Sitzes mit einer Münze aus dem gewählten Münzset. Ein Abzeichen in `badges` darf neben `text` und `tone` ein `icon` haben (`C S H D G N`).
 
 In `lastTrick` darf `label` stehen (Text über den Karten) und an jeder Karte `note` (Text darunter, z. B. der verglichene Wert). Mit `quiet: true` fliegen die Karten nur zu `winner`, der Knopf „Stich“ fehlt. `big: true` an der eigenen Handzone zeigt ein oder zwei Karten groß.
+
+`sweep: true` an der eigenen Handzone: Wer mit dem Finger oder der Maus quer über mehrere Karten wischt, wählt sie alle auf einmal, und noch einmal gewischt wieder ab. Es gilt für Karten, deren Aktion `selected` hat. Dein Spiel merkt davon nichts, es bekommt jede Karte als gewöhnliches Antippen nacheinander. Vorlage: `packs/games/dou-dizhu`.
 
 `why: { 'HA.0': { de: 'Gerade genommen …', en: '…' } }` erklärt, warum eine Handkarte gerade nicht geht, sobald jemand sie antippt.
 
@@ -271,7 +273,7 @@ Pflicht sind `phase`, `prompt`, `seats` und `zones`. Der Rest ist optional. Dein
 - `owner`: Sitz, dem die Zone gehört. Ohne `owner` liegt sie in der Mitte.
 - `label`: kurzer Name.
 - `open: true` an der Hand eines Mitspielers: Sie liegt offen für alle da, etwa der Dummy beim Bridge. Der Tisch zeigt sie so breit wie möglich, und jeder Sitz darf Aktionen mit `card` auf diese Karten haben.
-- `band: { id: 't0', mine: true, label: {…} }`: Auslagen je Team. Zonen mit derselben `id` stehen zusammen als Spalten, in denen die Karten nach unten überlappen, die eigenen unten, die der Gegner oben (im Breitformat links und rechts). Zonen ohne `band` (Stapel, Ablage) liegen dazwischen. Vorlage: `packs/games/canasta`.
+- `band: { id: 't0', mine: true, label: {…} }`: Auslagen je Team. Zonen mit derselben `id` stehen zusammen als Spalten, in denen die Karten nach unten überlappen, die eigenen unten, die der Gegner oben (im Breitformat links und rechts). Zonen ohne `band` (Stapel, Ablage) liegen dazwischen. Vorlage: `packs/games/canasta`. Mit `fan: true` in `band` liegt jede Zone als kleiner Fächer da, ihr `label` steht darunter, z. B. „Familie 150“. Wird es sehr eng, fallen diese Namen weg. Vorlage: `packs/games/binokel`.
 - Viele Zonen in der Mitte (ausgelegte Reihen) ordnet die App selbst zeilenweise an und verkleinert sie, bis alles passt. Drei Angaben an einer Zone helfen dabei, sie sind alle freiwillig: `line: 2` beginnt hochkant eine neue Zeile, wenn die Zone davor eine andere Zahl hat. `step: 0.6` ist der Abstand der Karten einer `row` in Kartenbreiten. `room: 4` hält Platz für vier Karten frei, damit beim Legen nichts springt.
 - In der Phase `play` rücken Zonen ohne `owner` an den Rand, wenn es auch eine Stich-Zone gibt.
 - Ein `grid` ohne `owner` legt seine Karten in die Mitte, so groß wie möglich (Paare suchen, verdeckte Karten eines Mitspielers). `slots` nennt die Zahl der Plätze, damit sich nichts verschiebt, wenn Karten verschwinden. Die Spalten wählt der Tisch, außer `cols` steht dabei. `lift: true` lässt oben Platz für Karten mit `up`. Andere Zonen stehen darüber. Hat der Spieler keine eigene Handzone, reicht das Gitter bis unten. Gibt es viele gleiche Rückseiten anzutippen, nennt `title` an der Aktion den Platz zum Vorlesen. Vorlagen: `packs/games/schwarzer-peter`, `packs/games/paare-finden`.

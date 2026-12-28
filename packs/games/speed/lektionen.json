@@ -1,0 +1,60 @@
+{
+  "lessons": [
+    {
+      "id": "speed",
+      "name": {"de": "Speed: eins höher, eins tiefer", "en": "Speed: one up, one down"},
+      "summary": {"de": "Was passt, warum Folgen so stark sind und was passiert, wenn nichts mehr geht.", "en": "What fits, why runs are so strong and what happens when nobody can play."},
+      "minutes": 3,
+      "players": 2,
+      "dealer": 0,
+      "hands": [["H6", "S9", "D2", "CK", "H5"], ["D3", "HQ", "CT", "H8", "S3"]],
+      "rest": ["C9", "DJ", "H7", "CQ", "D6", "S7", "CA", "S4", "SK", "H2", "DT", "S5", "HJ", "C4", "D8"],
+      "stock": ["SA", "C7"],
+      "steps": [
+        {"say": {"de": "Speed kennt keine Züge: Beide legen gleichzeitig, so schnell sie können. Du hast fünf Karten auf der Hand und 15 in deinem Stapel. Wer alles los ist, gewinnt.", "en": "Speed has no turns: both play at the same time, as fast as they can. You hold five cards and have 15 in your pile. Whoever gets rid of everything wins."}, "mark": ["z0"]},
+        {"do": "los", "say": {"de": "Vor dem Start darfst du dir deine Karten in Ruhe ansehen. Tipp auf „Los!“, wenn du so weit bist.", "en": "Before the start you may look at your cards in peace. Tap “Go!” when you are ready."}},
+        {"then": ["1|los"]},
+        {"say": {"de": "In der Mitte liegen jetzt eine Sieben und ein Ass. Es passt immer, was genau eins höher oder eins niedriger ist. Die Farbe ist egal.", "en": "A seven and an ace now lie in the middle. A card fits if it is exactly one higher or one lower. Suits do not matter."}, "mark": ["m0", "m1"]},
+        {"do": "leg:H6.0", "say": {"de": "Deine Sechs passt auf die Sieben. Ein Tipp genügt.", "en": "Your six fits on the seven. One tap is enough."}, "no": {"any": {"de": "Das geht auch, aber fang hier mit der Sechs an.", "en": "That works too, but start with the six here."}}},
+        {"do": "leg:H5.0", "say": {"de": "Für die Sechs kam sofort eine neue Karte. Und auf der Sechs liegt schon der Platz für deine Fünf!", "en": "The six was replaced at once. And now there is a spot for your five!"}, "no": {"any": {"de": "Nimm die Fünf, sie passt genau auf die Sechs.", "en": "Take the five, it goes right on the six."}}},
+        {"do": "leg:C4.0", "say": {"de": "Du hast eine Vier gezogen. Weiter, solange es läuft!", "en": "You drew a four. Keep going while it runs!"}, "no": {"any": {"de": "Die Vier passt auf die Fünf.", "en": "The four fits on the five."}}},
+        {"then": ["1|leg:D3.0"], "say": {"de": "Zack, {s1} hat eine Drei auf deine Vier gelegt. Der andere wartet nicht auf dich. Schau deshalb immer auf beide Stapel.", "en": "Bang, {s1} put a three on your four. The other player does not wait for you, so always watch both piles."}, "mark": ["m0"]},
+        {"do": "leg:CK.0", "say": {"de": "Das Ass verbindet König und Zwei. Dein König darf also auf das Ass.", "en": "The ace links king and two. So your king may go on the ace."}, "no": {"any": {"de": "Probier hier den König aus.", "en": "Try the king here."}}},
+        {"then": ["1|leg:HQ.0"], "say": {"de": "{s1} legt eine Dame darauf. Sieh auf deine Hand: Du hast einen Buben und eine Neun. Kommt dazu noch eine Zehn, gibt das eine lange Folge.", "en": "{s1} puts a queen on it. Look at your hand: you have a jack and a nine. With a ten in between, that makes a long run."}, "mark": ["HJ", "S9", "D8"]},
+        {"do": "leg:HJ.0", "say": {"de": "Leg den Buben auf die Dame.", "en": "Play the jack on the queen."}, "no": {"any": {"de": "Der Bube bringt dich auf die lange Folge. Nimm ihn zuerst.", "en": "The jack starts your long run. Take it first."}}},
+        {"do": "leg:DT.0", "say": {"de": "Da ist die Zehn! Jetzt zählt jede Zehntelsekunde.", "en": "There is the ten! Now every tenth of a second counts."}, "no": {"any": {"de": "Die Zehn auf den Buben!", "en": "The ten on the jack!"}}},
+        {"do": "leg:S9.0", "say": {"de": "Neun!", "en": "Nine!"}, "no": {"any": {"de": "Jetzt die Neun.", "en": "Now the nine."}}},
+        {"do": "leg:D8.0", "say": {"de": "Acht! Vier Karten in einem Rutsch. So gewinnt man Speed: nicht nur die nächste Karte sehen, sondern die übernächste gleich mit.", "en": "Eight! Four cards in one go. That is how you win at Speed: do not just see the next card, see the one after it too."}, "no": {"any": {"de": "Die Acht passt noch auf die Neun.", "en": "The eight still fits on the nine."}}},
+        {"say": {"de": "Kann keiner mehr legen, wird von den beiden Stapeln am Rand je eine neue Karte aufgedeckt, und es geht sofort weiter.", "en": "When nobody can play, a new card is turned up from each of the two piles at the sides, and it goes straight on."}, "mark": ["b0", "b1"]},
+        {"free": {"de": "Jetzt gilt es! Ab hier legt {s1} jederzeit, noch ganz gemütlich. Spiel deine Karten herunter.", "en": "This is it! From here on {s1} plays at any time, still at a leisurely pace. Play all your cards."}, "level": 1},
+        {"end": {"de": "Geschafft! Zu hektisch? Stell bei den Hausregeln „Tempo der Gegner“ auf „Ruhig“ oder spiel „Abwechselnd“, dann hast du alle Zeit der Welt.", "en": "Done! Too hectic? Set “Speed of opponents” to “Relaxed” in the house rules, or play “Taking turns” and take all the time you want."}}
+      ]
+    },
+    {
+      "id": "spit",
+      "name": {"de": "Spit: fünf Reihen", "en": "Spit: five piles"},
+      "summary": {"de": "Die Schwester von Speed: offene Reihen, freie Plätze und der Griff nach dem kleineren Stapel.", "en": "Speed’s sister: open piles, free spaces and the grab for the smaller pile."},
+      "minutes": 3,
+      "players": 2,
+      "dealer": 0,
+      "options": {"art": "spit", "spitende": "eins"},
+      "hands": [["H5", "C9", "S6", "D4", "HK", "D8", "S2", "CJ", "H3", "CQ", "DA", "S7", "C4", "HT", "D2"], ["HJ", "C3", "S8", "H9", "D5", "C6", "SA", "D7", "ST", "H2", "HQ", "C8", "D9", "S3", "DK"]],
+      "rest": ["C2", "C5", "S9", "DT", "DQ", "HA", "H4", "C7", "D6", "SJ", "H7", "H6", "CT", "S5", "D3", "DJ", "SQ", "H8", "CK", "CA", "S4", "SK"],
+      "steps": [
+        {"say": {"de": "Bei Spit gehört jedem das halbe Kartenspiel. Vor dir liegen fünf Reihen mit einer bis fünf Karten, nur die oberste ist offen. Die sollen alle weg.", "en": "In Spit each player owns half the deck. In front of you lie five piles of one to five cards, with only the top card face up. They all have to go."}, "mark": ["h0.0", "h0.1", "h0.2", "h0.3", "h0.4"]},
+        {"do": "los", "say": {"de": "Der Rest liegt verdeckt daneben. Auf „Los!“ deckt jeder davon eine Karte in der Mitte auf.", "en": "The rest lies face down beside them. On “Go!” each of you turns up one of those cards in the middle."}},
+        {"then": ["1|los"]},
+        {"do": "leg:S6.0", "say": {"de": "Gelegt wird wie bei Speed: eins höher oder eins niedriger. Deine Sechs passt auf die Sieben.", "en": "You play as in Speed: one higher or one lower. Your six fits on the seven."}, "no": {"any": {"de": "Fang hier mit der Sechs an.", "en": "Start with the six here."}}},
+        {"do": "leg:H5.0", "say": {"de": "Unter der Sechs kam eine Neun zum Vorschein. Jetzt die Fünf auf die Sechs!", "en": "A nine appeared under the six. Now the five on the six!"}, "no": {"any": {"de": "Die Fünf passt auf die Sechs und macht einen Platz frei.", "en": "The five fits on the six and clears a space."}}},
+        {"do": "rueck:D2.0", "say": {"de": "Die erste Reihe ist leer. Auf einen freien Platz darfst du eine offene Karte legen. Tipp auf die Zwei: Darunter liegen die meisten Karten.", "en": "Your first pile is empty. You may move a face-up card to a free space. Tap the two, it covers the most cards."}, "no": {"any": {"de": "Hol erst die Zwei von der langen Reihe.", "en": "Take the two off the long pile first."}}},
+        {"do": "leg:CQ.0", "say": {"de": "Eine Zehn ist aufgetaucht. Und deine Dame passt auf den König.", "en": "A ten has appeared. And your queen fits on the king."}, "no": {"any": {"de": "Nimm die Dame, der König wartet.", "en": "Take the queen, the king is waiting."}}},
+        {"then": ["1|leg:HJ.0"], "say": {"de": "{s1} legt einen Buben. Bei Spit siehst du auch die offenen Karten des anderen und weißt, was er gleich legen kann.", "en": "{s1} plays a jack. In Spit you also see the other player’s face-up cards, so you know what they can play next."}, "mark": ["sitz1"]},
+        {"do": "leg:HT.0", "say": {"de": "Deine Zehn auf den Buben!", "en": "Your ten on the jack!"}, "no": {"any": {"de": "Die Zehn passt auf den Buben. Nimm sie zuerst.", "en": "The ten fits on the jack. Take it first."}}},
+        {"do": "leg:C4.0", "say": {"de": "Und die Vier darunter passt auf die Fünf.", "en": "And the four below it fits on the five."}, "no": {"any": {"de": "Die Vier kommt auf die Fünf.", "en": "The four goes on the five."}}},
+        {"ask": {"de": "Hat jemand alle Reihen leer, schnappt sich jeder einen Stapel aus der Mitte. Damit wird neu ausgelegt. Welchen willst du?", "en": "Once someone has cleared all their piles, each of you grabs a pile from the middle and deals again with it. Which one do you want?"}, "mark": ["m0", "m1"], "answers": [{"text": {"de": "Den kleineren", "en": "The smaller one"}, "right": true, "say": {"de": "Genau. Du willst ja Karten loswerden. Wer am Ende gar keine mehr hat, gewinnt.", "en": "Right. You want to get rid of cards. Whoever has none left at the end wins."}}, {"text": {"de": "Den größeren", "en": "The bigger one"}, "say": {"de": "Dann hättest du mehr Karten als vorher. Bei Spit will man sie loswerden.", "en": "Then you would have more cards than before. In Spit you want to get rid of them."}}]},
+        {"free": {"de": "Spiel die Reihen herunter, {s1} spielt jetzt mit. In dieser Übung gewinnt, wer seine Reihen zuerst leer hat.", "en": "Clear your piles, {s1} now plays along. In this exercise, whoever clears theirs first wins."}, "level": 1},
+        {"end": {"de": "Das war Spit. In einer richtigen Partie wird so oft neu ausgelegt, bis jemand keine einzige Karte mehr hat.", "en": "That was Spit. In a real game you deal again and again until somebody has not a single card left."}}
+      ]
+    }
+  ]
+}
