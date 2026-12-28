@@ -162,3 +162,29 @@ test('Die Lektionen laufen, und die Zahlen darin stimmen', () => {
   const a = setup(['S3 D5 H2', 'DJ SK C3'], { talon: 'H4 C2 S6 S4 S7 S2 HK C5 D7 D6 C4 DA' }); play(a, 'D5 DJ SK S3 C4 C3 DA H2'); assert.deepEqual(a.state.eyes, [25, 12]);
   const b = setup(lessons[1].hands.map((h) => h.join(' ')), { trump: 'H', caller: 0, called: 'H3', turn: 3 }); play(b, 'D2 DK D4 D3 D5 C4 C5 CK C3 H5 HA H3 S7 S4 D6'); assert.equal(b.state.eyes[0] + b.state.eyes[1], 49);
 });
+
+/* ---------------------------------------------------------------- Profi (Stufe 4) */
+/** Feste Zahl von Verteilungen und Runden statt Uhr, damit ein voller Rechner nichts ändert. Fehler im Gehirn fängt think() ab, deshalb werden sie hier gesammelt. */
+const profi = makeBrain(kit); Object.assign(profi._lab.PROFI, { rounds: 200, most: 60 }); const failed = [];
+const steady = { top: 4, choose(x) { try { const id = profi.choose(x); if (!x.legal.some((a) => a.id === id)) failed.push(`unerlaubt: ${id}`); return id; } catch (e) { failed.push(e.stack); throw e; } } };
+const pro = (t, seat = t.turns()[0], seed = 5) => think(t, seat, steady, 4, makeRng(seed), { ms: 60000 });
+
+test('Profi: spielt in jeder Spielart erlaubt zu Ende', () => {
+  for (const [players, options] of [[2, {}], [3, {}], [4, { bedienen: 'immer' }], [5, {}]]) {
+    const t = new Table({ game, manifest, players, options, rounds: 1, single: true, seed: 11 }); let steps = 0;
+    while (!t.roundOver) { assert.ok(steps++ < 600, 'hängt'); if (t.auto()) { t.runAuto(); continue; } const s = t.turns()[0]; t.act(s, pro(t, s, steps)); } assert.deepEqual(failed, [], JSON.stringify(options));
+  }
+});
+
+test('Profi: hält die Zeit ein', (ctx) => {
+  // Eine erfundene Uhr, die bei jedem Blick weiterläuft: So hängt nichts daran, wie schnell der Rechner ist.
+  let clock = 0; ctx.mock.method(performance, 'now', () => (clock += 0.5)); const own = makeBrain(kit); const t = new Table({ game, manifest, players: 2, rounds: 1, single: true, seed: 12 }); const rng = makeRng(3); let steps = 0;
+  while (!t.roundOver && steps++ < 60) { if (t.auto()) { t.runAuto(); continue; } const s = t.turns()[0]; const from = clock; const id = think(t, s, own, 4, rng, { ms: 40 }); assert.ok(clock - from <= 44, `${id}: ${clock - from}`); t.act(s, id); }
+});
+
+test('Profi: trumpft fette Stiche, lässt leere liegen, gibt dem Partner Augen und rechnet das Ende genau', () => {
+  const talon = 'H4 C5 C6 D4 D5 D6 S4 S5 S6 C7 D7 S7'; const fat = setup(['SA C2', 'H2 D2 C4'], { talon }); play(fat, 'SA'); assert.equal(pro(fat), 'karte:H2.0'); const leer = setup(['S2 C2', 'HA D2 CA'], { talon }); play(leer, 'S2'); assert.equal(pro(leer), 'karte:D2.0');
+  const last = setup(['D3 D2 C2', 'S5 S6 H5', 'SK H6 S4', 'C4 C5 D7'], { talon: 'H4 C6 C7 D4', turn: 1 }); play(last, 'S5 SK D7'); assert.equal(pro(last), 'karte:D3.0', 'der Partner führt, nach dir kommt niemand mehr');
+  // Ein Trumpfstich ist noch offen: Die hohe Drei wartet, bis der letzte fremde Trumpf gefallen ist
+  const end = setup(['H7 C3 D4', 'HK CA D2'], { trump: 'H', eyes: [48, 45] }); end.state.winners = Array(17).fill(0); const id = pro(end); assert.equal(id, think(end, 0, brain, 3, makeRng(1)), 'am Ende gibt es nur eine beste Karte');
+});

@@ -261,3 +261,30 @@ test('Die Lektionen laufen, und die Zahlen darin stimmen', () => {
   const { lessons } = JSON.parse(read('lektionen.json')); for (const l of lessons) assert.deepEqual(runLesson({ game, manifest, brain }, l), []);
   const out = []; runLesson({ game, manifest, brain }, lessons[0], { print: (x) => out.push(x) }); assert.match(out.join('\n'), /\[145,17,145,17\]/); out.length = 0; runLesson({ game, manifest, brain }, lessons[1], { print: (x) => out.push(x) }); assert.match(out.join('\n'), /76 : 86/);
 });
+
+/* ---------------------------------------------------------------- Profi (Stufe 4) */
+/** Feste Zahl von Verteilungen und Runden statt Uhr, damit ein voller Rechner nichts ändert. Fehler im Gehirn fängt think() ab, deshalb werden sie hier gesammelt. */
+const profi = makeBrain(kit); Object.assign(profi._lab.PROFI, { rounds: 300, most: 60 }); const failed = [];
+const steady = { top: 4, choose(x) { try { const id = profi.choose(x); if (!x.legal.some((a) => a.id === id)) failed.push(`unerlaubt: ${id}`); return id; } catch (e) { failed.push(e.stack); throw e; } } };
+const pro = (t, seat = t.turns()[0], seed = 5) => think(t, seat, steady, 4, makeRng(seed), { ms: 60000 });
+
+test('Profi: spielt in jeder Spielart erlaubt zu Ende', () => {
+  for (const [players, options] of [[4, {}], [4, { art: 'modern', muss: true }], [4, { art: 'coinche' }], [4, { art: 'bulgarisch' }], [4, { art: 'bela' }], [3, {}], [2, {}]]) {
+    const t = new Table({ game, manifest, players, options, rounds: 1, single: true, seed: 11 }); let steps = 0;
+    while (!t.roundOver) { assert.ok(steps++ < 600, 'hängt'); if (t.auto()) { t.runAuto(); continue; } const s = t.turns()[0]; t.act(s, pro(t, s, steps)); } assert.deepEqual(failed, [], JSON.stringify(options));
+  }
+});
+
+test('Profi: hält die Zeit ein', (ctx) => {
+  // Eine erfundene Uhr, die bei jedem Blick weiterläuft: So hängt nichts daran, wie schnell der Rechner ist.
+  let clock = 0; ctx.mock.method(performance, 'now', () => (clock += 0.5)); const own = makeBrain(kit); const t = new Table({ game, manifest, players: 4, rounds: 1, single: true, seed: 12 }); const rng = makeRng(3); let steps = 0;
+  while (!t.roundOver && steps++ < 60) { if (t.auto()) { t.runAuto(); continue; } const s = t.turns()[0]; const from = clock; const id = think(t, s, own, 4, rng, { ms: 40 }); assert.ok(clock - from <= 44, `${id}: ${clock - from}`); t.act(s, id); }
+});
+
+test('Profi: klare Lagen und das Passen', () => {
+  const last = setup(['CK C8 S7', 'C7 D8 D9', 'CA S8 D7', 'C9 SA S9'], { first: 1, taker: 1 }); play(last, 'C7 CA C9'); assert.equal(pro(last), 'karte:CK.0', 'der Stich gehört dem Partner: Punkte dazulegen');
+  const save = setup(['HJ C7 S8 D8', 'CA DT S9 D9', 'C8 CT D7 S7', 'CK SA DA SK'], { first: 1, trump: 'H', taker: 1 }); play(save, 'CA'); assert.equal(pro(save), 'karte:C8.0', 'dem Gegner keine Zehn schenken');
+  const deal = (hand, up) => { const t = newTable(); const all = [...t.state.hands.flat(), t.state.up, ...t.state.stock].filter(Boolean); const mine = ids(hand); const rest = all.filter((c) => !mine.includes(c) && c !== `${up}.0`); t.state.hands = [mine, rest.splice(0, 5), rest.splice(0, 5), rest.splice(0, 5)]; t.state.up = `${up}.0`; t.state.stock = rest; return t; };
+  assert.equal(pro(deal('HJ HA HK SA CA', 'H9')), 'nehmen'); assert.equal(pro(deal('S7 S8 C9 D8 DQ', 'H7')), 'passe');
+  assert.equal(pro(deal('SJ S9 SA HA CA', 'D7')), 'passe', 'im zweiten Durchgang wartet Pik');
+});

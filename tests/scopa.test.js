@@ -162,3 +162,30 @@ test('Lektionen: laufen durch und bleiben kurz', () => {
   const file = read('lektionen.json'); assert.deepEqual(checkLessons(file), []); assert.equal(file.lessons.length, 3); for (const l of file.lessons) assert.deepEqual(runLesson({ game, manifest, brain }, l), []);
   for (const l of file.lessons) for (const s of l.steps) for (const x of [s.say, s.ask, s.free, s.end].filter(Boolean)) for (const lang of ['de', 'en']) assert.ok(x[lang].length <= 175, `${l.id}: ${x[lang].length} ${x[lang]}`);
 });
+
+/* ---------------------------------------------------------------- Profi (Stufe 4) */
+/** Feste Zahl von Verteilungen und Runden statt Uhr, damit ein voller Rechner nichts ändert. Fehler im Gehirn fängt think() ab, deshalb werden sie hier gesammelt. */
+const profi = makeBrain(kit); Object.assign(profi._lab.PROFI, { rounds: 200, most: 60 }); const failed = [];
+const steady = { top: 4, choose(x) { try { const id = profi.choose(x); if (!x.legal.some((a) => a.id === id)) failed.push(`unerlaubt: ${id}`); return id; } catch (e) { failed.push(e.stack); throw e; } } };
+const pro = (t, seat = t.turns()[0], seed = 5) => think(t, seat, steady, 4, makeRng(seed), { ms: 60000 });
+
+test('Profi: spielt in jeder Spielart erlaubt zu Ende', () => {
+  for (const [players, options] of [[4, {}], [2, { ass: 'nimmt' }], [3, { pflicht: true }], [6, {}], [4, { spielart: 'scopone' }], [4, { spielart: 'quindici' }], [2, { spielart: 'cirulla' }]]) {
+    const t = new Table({ game, manifest, players, options, rounds: 1, single: true, seed: 11 }); let steps = 0;
+    while (!t.roundOver) { assert.ok(steps++ < 600, 'hängt'); if (t.auto()) { t.runAuto(); continue; } const s = t.turns()[0]; t.act(s, pro(t, s, steps)); } assert.deepEqual(failed, [], JSON.stringify(options));
+  }
+});
+
+test('Profi: hält die Zeit ein', (ctx) => {
+  // Eine erfundene Uhr, die bei jedem Blick weiterläuft: So hängt nichts daran, wie schnell der Rechner ist.
+  let clock = 0; ctx.mock.method(performance, 'now', () => (clock += 0.5)); const own = makeBrain(kit); const t = new Table({ game, manifest, players: 4, rounds: 1, single: true, seed: 12 }); const rng = makeRng(3); let steps = 0;
+  while (!t.roundOver && steps++ < 70) { if (t.auto()) { t.runAuto(); continue; } const s = t.turns()[0]; const from = clock; const id = think(t, s, own, 4, rng, { ms: 40 }); assert.ok(clock - from <= 44, `${id}: ${clock - from}`); t.act(s, id); }
+});
+
+test('Profi: nimmt die Scopa, gibt keine her und lässt die Karo-Sieben nicht liegen', () => {
+  const play = (t) => { const seat = t.state.turn; for (let i = 0; i < 5 && t.state.phase === 'spiel' && t.state.turn === seat; i++) t.act(seat, pro(t, seat)); return t.state; };
+  const rest = (used) => deck.map((c) => c.slice(0, 2)).filter((c) => !used.split(' ').includes(c)).join(' ');
+  let s = play(setup({ hands: ['C7 H2', 'S5 C6'], table: 'D7 S7', stock: rest('C7 H2 S5 C6 D7 S7') })); assert.deepEqual(s.take.cards, ['D7.0'], 'von zwei Siebenen die in Karo');
+  s = play(setup({ hands: ['C5 HK S2', 'S9 C6 HQ'.replace('S9', 'SJ')], table: 'D3 S2'.replace('S2', 'H2'), stock: rest('C5 HK S2 SJ C6 HQ D3 H2') })); assert.equal(s.take?.sweep, true, '3 und 2 mit der 5: leer gefegt');
+  s = play(setup({ hands: ['H3 HK', 'SJ C6'], table: 'D5', stock: '', piles: [rest('H3 HK SJ C6 D5'), ''] })); assert.equal(s.table.at(-1), 'HK.0', 'nicht die 3 zur 5, denn der Bube steht drüben');
+});
