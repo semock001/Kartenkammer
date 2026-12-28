@@ -84,7 +84,7 @@ function finished(eyes, options, change = {}) {
 test('paket.json: gültig, alte Vorgaben unverändert, neue Regeln aus', () => {
   assert.deepEqual(validateManifest(manifest), []);
   const old = { neunen: true, dullen: true, zweiteDulle: false, schweinchen: false, karlchen: true, bock: false };
-  const today = { bockherz: true, bocknull: true, schwarzesau: 'aus' };
+  const today = { bockherz: true, bocknull: true, schwarzesau: 'aus', schweinwann: 'gleich', schmeissanlass: 'wenig', armuttausch: 'frei', klaerfrist: 3, soloaufspiel: 'vorhand', mischsolo: 'aus', solodullen: true, gegenalte: true, ansagewert: 2, fristen: 'ddv', bockstapel: 'hinten' };
   for (const o of manifest.options) assert.equal(o.default, { ...old, ...today }[o.id] ?? false, o.id);
   assert.deepEqual(roundChoices(manifest, 4), { default: 4, choices: [4, 8, 12, 24] });
   assert.deepEqual(playerCounts(manifest), [4, 5]);
@@ -380,9 +380,181 @@ test('Königssolo: Nur die Könige sind Trumpf', () => {
   assert.equal(win('C9 CJ CQ DQ'), 2);
 });
 
+test('Schweinchen: erst das zweite, oder nur mit Ansage vor der eigenen ersten Karte', () => {
+  const hands = ['DA DA C9', 'HT DK S9', 'D9 HT S9', 'D9 CQ SA'];
+  const both = go(playing(hands, { schweinchen: true }), 'DA HT D9 D9');
+  assert.deepEqual([both.winners[0], types(both)], [0, []], 'sonst sticht schon das erste');
+  const second = go(playing(hands, { schweinchen: true, schweinwann: 'zweites' }), 'DA HT D9 D9');
+  assert.deepEqual([second.winners[0], second.pigs], [1, 0]);
+  assert.deepEqual(second.bonus.map((b) => [b.type, b.seat, b.from]), [['fuchs', 1, 0]], 'das erste ist noch ein Fuchs');
+  assert.ok(said().includes('Schweinchen!'));
+  go(second, 'DK HT CQ DA');
+  assert.equal(second.winners[1], 0, 'das zweite ist der höchste Trumpf'); assert.equal(second.bonus.length, 1);
+
+  const on = { schweinchen: true, schweinwann: 'ansage' };
+  const late = playing(hands, on);
+  assert.ok(game.legal(late, 0).some((a) => a.id === 'schweinchen'));
+  go(late, 'DA HT D9 D9');
+  assert.deepEqual([late.winners[0], late.pigs, types(late)], [1, null, ['fuchs']], 'nicht angesagt, also Fuchs');
+  assert.ok(!game.legal(late, 0).some((a) => a.id === 'schweinchen'), 'jetzt ist es zu spät');
+  const told = playing(hands, on); act(told, 0, 'schweinchen'); go(told, 'DA HT D9 D9');
+  assert.deepEqual([told.winners[0], types(told)], [0, []]);
+  const waiting = playing(['C9 C9', 'S9 S9', 'H9 H9', 'DA DA'], on);
+  assert.ok(game.legal(waiting, 3).some((a) => a.id === 'schweinchen'), 'auch bevor man an der Reihe ist');
+});
+
+test('Hyperschweinchen: Nach den Superschweinchen stehen beide Karo-Könige ganz oben', () => {
+  const on = { schweinchen: true, superschweinchen: true };
+  const hands = ['HT CJ C9', 'DA DA C9', 'D9 D9 HA', 'DK DK SA'];
+  const s = go(playing(hands, { ...on, hyperschweinchen: true }), 'HT DA D9 DK');
+  assert.equal(s.winners[0], 3);
+  assert.deepEqual(said().slice(0, 3), ['Schweinchen!', 'Superschweinchen!', 'Hyperschweinchen!']);
+  assert.ok(game.view(s, 0).seats[3].badges.some((b) => b.text.de === 'Hyperschweinchen'));
+  assert.equal(go(playing(hands, on), 'HT DA D9 DK').winners[0], 2);
+  assert.equal(setup({ hyperschweinchen: true }).opt.hyperschweinchen, false, 'allein ergibt es keinen Sinn');
+});
+
+/* ------------------------------------------------------------------ */
+/* Soli                                                                 */
+/* ------------------------------------------------------------------ */
+test('Gemischtes Solo und Köhler: Damen vor Buben, Könige vor Damen', () => {
+  const offers = (options) => game.legal(Object.assign(setup(options), { choosing: 'solo' }), 0).map((a) => a.id).filter((id) => ['solo:M', 'solo:O', 'solo:X'].includes(id));
+  assert.deepEqual([offers({}), offers({ mischsolo: 'db' }), offers({ mischsolo: 'dbk', nullsolo: true })], [[], ['solo:M'], ['solo:M', 'solo:O', 'solo:X']]);
+  const win = (solo, trick) => go(playing(trick.split(' ').map((f) => `${f} S9`), { mischsolo: 'dbk' }, { type: 'solo', solo, seat: 0 }), trick).winners[0];
+  assert.equal(win('M', 'CJ DQ HT DK'), 1, 'die kleinste Dame schlägt den größten Buben');
+  assert.equal(win('M', 'HA HT HK DJ'), 3, 'Herz-Zehn und König sind Fehl');
+  assert.equal(win('O', 'CQ DK CA HK'), 3, 'Köhler: Könige stechen Damen');
+  assert.equal(win('O', 'CQ CJ HQ SQ'), 0);
+  const s = playing(['CQ', 'S9', 'S9', 'D9'], { mischsolo: 'db' }, { type: 'solo', solo: 'M', seat: 0 });
+  assert.equal(game.view(s, 0).facts.find((x) => x.label.de === 'Trumpf').value.de, 'Damen und Buben');
+});
+
+test('Nullsolo: kein Stich, fester Wert, endet beim ersten Stich des Alleinspielers', () => {
+  const X = { type: 'solo', solo: 'X', seat: 0 };
+  const good = ['C9 S9', 'CK SK', 'CA SA', 'CT ST'];
+  const won = go(playing(good, { nullsolo: true }, X), 'C9 CK CA CT SA ST S9 SK');
+  assert.equal(won.phase, 'end');
+  assert.deepEqual(game.result(won).points, [9, -3, -3, -3], '1 gewonnen und 2 fürs Nullsolo, dreifach');
+  assert.equal(game.result(won).title.de, 'Nullsolo gewonnen, kein Stich');
+  const lost = go(playing(['CA S9', 'CK SK', 'C9 SA', 'CT ST'], { nullsolo: true }, X), 'CA CK C9 CT');
+  assert.deepEqual([lost.phase, lost.winners.length], ['end', 1], 'der erste Stich genügt');
+  assert.deepEqual(game.result(lost).points, [-9, 3, 3, 3]);
+  // Re und Kontra gehen, Absagen nicht
+  const called = playing(good, { nullsolo: true }, X); act(called, 0, 'sagen:re'); act(called, 1, 'sagen:kontra');
+  assert.ok(!game.legal(called, 0).some((a) => a.id.startsWith('sagen')));
+  assert.deepEqual(game.result(go(called, 'C9 CK CA CT SA ST S9 SK')).points, [21, -7, -7, -7], '3 und zweimal 2');
+  const twice = playing(good, { nullsolo: true, verdoppeln: true }, X); act(twice, 0, 'sagen:re');
+  assert.deepEqual(game.result(go(twice, 'C9 CK CA CT SA ST S9 SK')).points, [18, -6, -6, -6]);
+  // Reihenfolge wie im Fleischlosen, kein Trumpf
+  assert.equal(go(playing(['CK S9', 'CT S9', 'CQ S9', 'HT S9'], { nullsolo: true }, { ...X, seat: 3 }), 'CK CT CQ HT').winners[0], 1);
+  // Mitten in der Schwarzen Sau gibt es kein Nullsolo mehr
+  const sow = Object.assign(playing(good, { nullsolo: true, schwarzesau: 'immer' }, { type: 'sau', seat: 0, solo: null, clarified: 1 }), { phase: 'sau' });
+  assert.ok(!game.legal(sow, 0).some((a) => a.id === 'solo:X'));
+});
+
+test('Farbsolo ohne Dullen: Die Herz-Zehn ist dann gewöhnliches Herz', () => {
+  const win = (solo, trick, options) => go(playing(trick.split(' ').map((f) => `${f} S9`), options, solo ? { type: 'solo', solo, seat: 0 } : undefined), trick).winners[0];
+  const off = { solodullen: false };
+  assert.deepEqual([win('C', 'HA HT HK SA', {}), win('C', 'HA HT HK SA', off)], [1, 0]);
+  assert.deepEqual([win('D', 'DK HT D9 DJ', {}), win('D', 'DK HT D9 DJ', off)], [1, 3], 'auch im Karosolo');
+  assert.deepEqual([win('H', 'HK HT HA HJ', {}), win('H', 'HK HT HA H9', off)], [1, 2], 'im Herzsolo steht sie unter dem Ass');
+  assert.equal(win(null, 'DK HT D9 DJ', off), 1, 'im Normalspiel bleibt sie der höchste Trumpf');
+});
+
+test('Solo-Aufspiel: links vom Geber oder der Alleinspieler', () => {
+  const lead = (options) => { const s = setup(options); bids(s, ['gesund', 'gesund']); act(s, 2, 'solo'); act(s, 2, 'solo:Q'); bids(s, ['gesund']); return game.turn(s); };
+  assert.deepEqual([lead({}), lead({ soloaufspiel: 'solist' })], [0, 2]);
+});
+
+test('Schmeißen aus weiteren Anlässen', () => {
+  const label = (hand, schmeissanlass, options = {}) => { const s = setup({ schmeissen: true, schmeissanlass, ...options }); s.hands[0] = cards([hand])[0]; return game.legal(s, 0).find((a) => a.id === 'schmeissen')?.label.de ?? null; };
+  const rows = [['CA CT SA ST HA DA DT SK CK HK DK CQ', '93 Augen', 'augen'], ['C9 C9 S9 S9 CJ CJ SJ SJ HJ HJ CQ SQ', '18 Augen', 'augen'], ['CA CA SA SA HA CQ SQ CJ D9 DJ DK DQ', '5 Asse', 'alles'],
+    ['C9 C9 S9 S9 CK CK SK SK CQ SQ CJ DA', '8 Könige und Neunen', 'alles'], ['CQ SQ CJ CA CT CK C9 SA SK S9 HA HK', 'nur drei Trümpfe', 'alles']];
+  for (const [hand, why, from] of rows) {
+    assert.equal(label(hand, 'wenig'), null, why);
+    assert.equal(label(hand, 'augen'), from === 'augen' ? `Neu geben (${why})` : null);
+    assert.equal(label(hand, 'alles'), `Neu geben (${why})`);
+  }
+  assert.equal(label(rows[4][0], 'alles', { armut: true }), null, 'dafür gibt es die Armut');
+});
+
+test('Armut ohne Trumpf zurück, solange genug Fehl da ist', () => {
+  const taken = (hand, options) => { const s = setup({ armut: true, ...options }); s.hands = full([POOR, hand, '', '']); bids(s, ['armut', 'gesund', 'gesund', 'gesund']); act(s, 0, 'hinlegen'); act(s, 1, 'nehmen'); return s; };
+  const back = (s) => game.legal(s, 1).filter((a) => a.id.startsWith('wahl:')).map((a) => kit.face(a.card)).sort();
+  const strong = 'HT HT CQ SQ SQ HJ CJ CJ DA DT CT ST';
+  assert.ok(back(taken(strong)).includes('CQ'));
+  const two = taken(strong, { armuttausch: 'fehl' });
+  assert.ok(back(two).includes('CQ'), 'mit nur zwei Fehlkarten muss ein Trumpf mit');
+  const three = taken('HT HT CQ SQ SQ HJ CJ CJ DA CK CT ST', { armuttausch: 'fehl' });
+  assert.deepEqual(back(three), ['CK', 'CT', 'ST']);
+  assert.match(game.view(three, 1).why[three.hands[1].find((c) => kit.face(c) === 'CQ')].de, /nicht zurück/);
+  for (const c of ['CK', 'CT', 'ST']) act(three, 1, game.legal(three, 1).find((a) => a.card && kit.face(a.card) === c).id);
+  act(three, 1, 'zurueckgeben');
+  assert.equal(three.game.trumps, 0);
+});
+
 /* ------------------------------------------------------------------ */
 /* Ansagen, Bock, Hochzeit                                              */
 /* ------------------------------------------------------------------ */
+test('Hochzeit nur bis zum zweiten Stich', () => {
+  const hands = ['HT HT CQ CQ', 'DK DK CK CK', 'DT DT SK SK', 'C9 C9 S9 S9'];
+  const wed = () => ({ type: 'hochzeit', seat: 0, partner: null, clarified: 0 });
+  const two = 'HT DK DT C9 HT DK DT C9';
+  assert.equal(go(playing(hands, {}, wed(), 12), two).game.clarified, 0);
+  const s = go(playing(hands, { klaerfrist: 2 }, wed(), 12), two);
+  assert.deepEqual([s.game.clarified, s.game.partner], [2, null]);
+  assert.ok(said().includes('Dann spiele ich allein!'));
+  assert.match(game.view(playing(hands, { klaerfrist: 2 }, wed(), 12), 1).facts.find((x) => x.label.de === 'Partner').value.de, /1 bis 2/);
+});
+
+test('Herzdurchlauf: ein Sonderpunkt, wenn alle vier Herz bedienen', () => {
+  const hands = ['HA C9', 'HK C9', 'H9 S9', 'HK S9'];
+  assert.deepEqual(types(go(playing(hands, { herzdurchlauf: true }), 'HA HK H9 HK')), ['herz']);
+  assert.ok(said().includes('Herzstich!'));
+  assert.deepEqual(types(go(playing(hands, {}), 'HA HK H9 HK')), []);
+  assert.deepEqual(types(go(playing(['HA C9', 'HK C9', 'HT S9', 'HK S9'], { herzdurchlauf: true }), 'HA HK HT HK')), [], 'die Dulle ist Trumpf');
+  const r = settle(130, { bonus: [{ type: 'herz', party: 're' }] });
+  assert.equal(r.value, 2); assert.equal(r.items.at(-1).label.de, 'Herzstich durchgelaufen (Re)');
+});
+
+test('Punkt gegen die Alten und Wert der Ansagen', () => {
+  assert.deepEqual([settle(100).value, settle(100, { noOld: true }).value], [2, 1]);
+  assert.deepEqual([settle(130, { re: 0 }).value, settle(130, { re: 0, callWorth: 1 }).value, settle(130, { re: 0, callWorth: 0 }).value], [3, 2, 1]);
+  assert.ok(!settle(130, { re: 0, callWorth: 0 }).items.some((i) => /angesagt/.test(i.label.de)));
+  assert.equal(settle(160, { re: 1, callWorth: 0 }).value, 3, 'gewonnen, unter 90 und „keine 90“ zählen weiter');
+  const calls = { calls: { re: { level: 0 }, kontra: null } };
+  assert.deepEqual(finished([100, 50, 40, 50], { gegenalte: false, ansagewert: 1 }, { ...calls }).points, [2, -2, 2, -2]);
+  assert.deepEqual(finished([50, 100, 40, 50], { gegenalte: false }).points, [-1, 1, -1, 1]);
+  assert.equal(setup({ verdoppeln: true, ansagewert: 1 }).opt.callWorth, 0, 'wer verdoppelt, zählt keine Punkte dazu');
+});
+
+test('Fristen: Turnier, streng und locker', () => {
+  const lines = (options, size = 12) => { const s = playing(['', '', '', ''], options, { type: 'normal' }, size); return [0, 1, 2, 3, 4].map((l) => game.deadline(s, l)); };
+  assert.deepEqual(lines({}), [11, 10, 9, 8, 7]);
+  assert.deepEqual(lines({ fristen: 'streng' }), [12, 11, 10, 9, 8]);
+  assert.deepEqual(lines({ fristen: 'locker' }), [11, 9, 6, 3, 1]);
+  assert.deepEqual(lines({ fristen: 'locker', neunen: false }, 10), [9, 8, 5, 3, 1]);
+  const nine = 'CQ D9 DJ C9 S9 H9 CK SK HK';
+  const can = (fristen) => { const s = playing([nine, nine, '', ''], { fristen }, { type: 'normal' }, 12); s.calls.re = { level: 0, late: false }; return game.legal(s, 0).some((a) => a.id === 'sagen:90'); };
+  assert.deepEqual([can('ddv'), can('locker')], [false, true], 'mit neun Karten');
+  const s = playing([`${nine} CA SA`, '', '', ''], { fristen: 'streng' }, { type: 'normal' }, 12);
+  assert.ok(!game.legal(s, 0).some((a) => a.id === 'sagen:re'), 'nach der ersten Karte ist es zu spät');
+});
+
+test('Bock nach verlorenem Solo, doppelter Bock', () => {
+  const solo = { game: { type: 'solo', solo: 'Q', seat: 0 } };
+  assert.equal(finished([100, 50, 34, 56], { bock: true }, solo).carry, null);
+  assert.deepEqual(finished([100, 50, 34, 56], { bock: true, bocksolo: true }, solo).carry, { bock: 4 });
+  assert.equal(finished([140, 40, 30, 30], { bock: true, bocksolo: true }, solo).carry, null, 'gewonnen');
+  const run = (change, bockstapel = 'doppelt') => finished([100, 50, 34, 56], { bock: true, bockstapel }, { hearts: true, ...change }).carry;
+  assert.deepEqual(run({ bock: 3 }, 'hinten'), { bock: 6 });
+  assert.deepEqual(run({ bock: 0 }), { bock: 4 });
+  assert.deepEqual(run({ bock: 3 }), { twin: 2, bock: 4 }, 'zwei Spiele vierfach, zwei doppelt');
+  assert.deepEqual(run({ bock: 3, twin: 2 }), { twin: 2, bock: 5 }, 'mehr als vierfach gibt es nicht, der Rest hängt sich an');
+  const plain = finished([100, 50, 34, 56], { bock: true }).points[0];
+  assert.deepEqual([finished([100, 50, 34, 56], { bock: true }, { bock: 2 }).points[0], finished([100, 50, 34, 56], { bock: true, bockstapel: 'doppelt' }, { bock: 2, twin: 1 }).points[0]], [plain * 2, plain * 4]);
+});
+
 test('Pflichtansage: 30 Augen im ersten Stich', () => {
   const hands = ['CA CQ D9', 'CA CJ D9', 'CT CQ DJ', 'CK SA SA'];
   const s = go(playing(hands, { pflichtansage: true }, undefined, 12), 'CA CA CT CK');
@@ -598,10 +770,11 @@ test('Viele Partien mit zufälligen Regeln: Ansicht, Stichprobe und Punkte stimm
         const g = s.game;
         seen[g.type] = (seen[g.type] || 0) + 1;
         assert.equal(kit.sum(t.result.points), 0);
-        assert.equal(kit.sum(s.eyes), 240);
+        if (g.solo === 'X') seen.null = (seen.null || 0) + 1; else assert.equal(kit.sum(s.eyes), 240);
+        for (const k of ['pigs', 'supers', 'hypers']) if (s[k] !== null) seen[k] = (seen[k] || 0) + 1;
         const own = t.state.sits ? t.state.sits.map((x) => t.result.points[x]) : t.result.points;
         brain._lab.build(s, 0, false, null);
-        for (const p of SEATS) assert.equal(brain._lab.mine(p, level(s.calls.re), level(s.calls.kontra)) * (s.bock ? 2 : 1) + 0, own[p], `Partie ${i}, ${g.type}, ${JSON.stringify(t.options)}`);
+        for (const p of SEATS) assert.equal(brain._lab.mine(p, level(s.calls.re), level(s.calls.kontra)) * (s.bock ? (s.twin ? 4 : 2) : 1) + 0, own[p], `Partie ${i}, ${g.type}, ${JSON.stringify(t.options)}`);
         if (t.over) break;
         t.nextRound(); continue;
       }
@@ -620,6 +793,7 @@ test('Viele Partien mit zufälligen Regeln: Ansicht, Stichprobe und Punkte stimm
       t.act(seat, curious(t.legal(seat), rng));
     }
   }
+  for (const type of ['null', 'pigs', 'supers']) assert.ok(seen[type] >= 3, `${type}: ${seen[type]}`);
   for (const type of ['normal', 'solo', 'hochzeit', 'armut', 'genscher', 'sau']) assert.ok(seen[type] >= 10, `${type}: ${seen[type]}`);
 });
 
@@ -737,4 +911,24 @@ test('KI: Genscher holt den Spieler mit den vielen Augen, Schwarze Sau wählt de
     const id = brain.choose({ view: game.view(s, 0), legal: game.legal(s, 0), seat: 0, level, rng, game, sample: () => kit.clone(s) });
     assert.equal(id, 'solo:Q', `Stufe ${level}: vier Damen auf der Hand`);
   }
+});
+
+test('KI: Nullsolo nur mit sicheren kleinen Karten, und die Gegner lassen dem Alleinspieler den Stich', () => {
+  const low = seated(full(['C9 C9 CJ S9 S9 SJ H9 H9 HJ D9 D9 DJ', '', '', '']), { nullsolo: true });
+  for (const level of [2, 3]) assert.deepEqual(answer(low, 0, level), ['solo'], `Stufe ${level}`);
+  low.act(0, 'solo'); assert.deepEqual(answer(low, 0, 3), ['solo:X']);
+  const usual = seated(full(['CQ SQ HQ DQ CJ SJ HT DA CA SA C9 S9', '', '', '']), { nullsolo: true });
+  usual.act(0, 'solo'); assert.notDeepEqual(answer(usual, 0, 3), ['solo:X']);
+  // Sitz 0 spielt allein und hat den König gelegt. Sitz 3 sitzt hinter ihm und bleibt darunter.
+  const s = playing(['CK SA', 'CQ S9', 'CJ SK', 'CA C9'], { nullsolo: true }, { type: 'solo', solo: 'X', seat: 0 });
+  s.turn = 0; for (const f of ['CK', 'CQ', 'CJ']) game.apply(s, s.turn, game.legal(s, s.turn).find((a) => a.card && kit.face(a.card) === f).id, ctx());
+  for (const level of [2, 3]) assert.equal(brain.choose({ view: game.view(s, 3), legal: game.legal(s, 3), seat: 3, level, rng: makeRng(level), game, sample: () => game.determinize(s, 3, makeRng(level)) }), 'karte:C9.0', `Stufe ${level}`);
+});
+
+test('KI: sagt Schweinchen rechtzeitig an und spielt im Köhler mit', () => {
+  const t = seated(full(['DA DA CQ SQ HJ CJ C9 S9 CA SA HK DK', '', '', '']), { schweinchen: true, schweinwann: 'ansage' });
+  for (const x of SEATS) t.act(x, 'gesund');
+  assert.deepEqual(answer(t, 0, 3), ['schweinchen']);
+  const court = seated(full(['CK CK SK SK HK CQ CQ SQ SQ CJ CJ CA', '', '', '']), { mischsolo: 'dbk' });
+  assert.deepEqual(answer(court, 0, 3), ['solo']); court.act(0, 'solo'); assert.deepEqual(answer(court, 0, 3), ['solo:O']);
 });

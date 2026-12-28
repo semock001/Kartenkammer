@@ -1,5 +1,5 @@
 /*
- * Rommé mit 110 Karten, je nach Hausregel mit weniger Jokern.
+ * Rommé mit 110 Karten, je nach Hausregel mit weniger Jokern und einem oder drei Kartenspielen.
  *
  * state.phase:  draw (ziehen) → play (auslegen, anlegen, abwerfen) → draw … → end
  *               Mit der Hausregel „Klopfen“ kommt nach dem Griff zum Stapel klopfen dazwischen: Die
@@ -29,11 +29,12 @@ export default (kit) => {
 
   const isJoker = (card) => card[0] === 'X';
   const pos = (card) => kit.RANKS.indexOf(card[1]) + 2;                             // 2 bis 14, Ass ist 14
-  const value = (p) => (p === 1 ? 1 : p === 14 ? 11 : p > 10 ? 10 : p);
+  /** Punkte eines Kartenwerts. Das Ass zählt unten (1) eins und oben (14) elf, mit der Hausregel ace: 'elf' oder 'eins' immer dasselbe. */
+  const value = (p, ace) => (p === 1 ? (ace === 'elf' ? 11 : 1) : p === 14 ? (ace === 'eins' ? 1 : 11) : p > 10 ? 10 : p);
   const at = (q) => (q > 14 ? q - 13 : q < 2 ? q + 13 : q);                          // Platz in einer Reihe → Kartenwert, auch um die Ecke
   const isWild = (card, how) => isJoker(card) || (!!how?.twos && card[1] === '2');  // kann für andere Karten stehen
   const look = (card) => (isJoker(card) ? 'X' : kit.face(card));
-  const cost = (card, how) => (isWild(card, how) ? how?.price ?? JOKER : value(pos(card)));   // was eine Karte auf der Hand kostet
+  const cost = (card, how) => (isWild(card, how) ? how?.price ?? JOKER : value(pos(card), how?.ace));   // was eine Karte auf der Hand kostet
   const costs = (hand, how) => kit.sum(hand, (c) => cost(c, how));
   const natural = (cards, how) => cards.filter((c) => !isWild(c, how));
 
@@ -47,7 +48,8 @@ export default (kit) => {
    *   all    keine Karte darf übrig bleiben
    *   must   diese Karte muss dabei sein
    * how sind die Hausregeln: twos (Zweien sind auch Joker), apart (keine zwei Joker nebeneinander),
-   * corner (Reihen laufen über das Ass hinweg), real (Joker sind gerade nicht erlaubt).
+   * corner (Reihen laufen über das Ass hinweg), real (Joker sind gerade nicht erlaubt),
+   * single (höchstens ein Joker je Kombination), dupes (gleiche Farben im Satz), ace (was das Ass zählt).
    * Regel für Joker: In jeder Kombination liegen mehr echte Karten als Joker.
    *
    * Liefert { melds, points, cards } oder null. Karten werden der Reihe nach verplant (Farbe,
@@ -56,7 +58,7 @@ export default (kit) => {
    * sind für diesen Versuch echte Zweien. Alle Versuche teilen sich das Gedächtnis, das kostet kaum mehr.
    */
   function solve(cards, goal, how = {}) {
-    const { twos, apart, corner, real } = how;
+    const { twos, apart, corner, real, single, dupes, ace } = how; const val = (p) => value(p, ace);
     const have = new Uint8Array(64); const pool = {}; const jokers = [];
     const list = cards.slice().sort();
     if (goal.must) { list.splice(list.indexOf(goal.must), 1); list.unshift(goal.must); }
@@ -104,12 +106,12 @@ export default (kit) => {
 
       // Reihen, in denen t die niedrigste echte Karte ist (davor Joker und das Ass, um die Ecke auch König, Dame …)
       let same = 1; for (let q = 2; q <= 14; q++) same += have[base + q];
-      const most = Math.min(free, same - 1); const last = corner ? 99 : 14;
+      const most = Math.min(free, same - 1, single ? 1 : 99); const last = corner ? 99 : 14;
       // Eine Zwei, die auch Joker sein kann, zählt beim Sparen wie ein Joker, auch wenn sie als echte Zwei liegt.
       const up = (from, q, n, j, pts, sum, w, gap) => {
         if (n + j >= 3 && n > j) attempt('run', from, n, j, pts, sum, w);
         if (q > last || n + j === LONG) return;
-        const r = q > 14 ? q - 13 : q; const v = value(r); const x = base + r; const odd = twos && r === 2;
+        const r = q > 14 ? q - 13 : q; const v = val(r); const x = base + r; const odd = twos && r === 2;
         if (have[x]) {
           have[x] -= 1; taken.push(x);
           up(from, q + 1, n + 1, j, pts + v, sum + (odd ? 0 : v), odd ? w + 1 : w, false);
@@ -122,23 +124,34 @@ export default (kit) => {
         const turn = q < 0 ? 13 : 0;
         up(q + 1 + turn, p + 1 + turn, n, j, pts, sum, w, false);
         if (q < (corner ? -11 : 1) || n + j === LONG) return;
-        const r = q === 1 ? 14 : q < 1 ? q + 13 : q; const v = q === 1 ? 1 : value(r) + (q === 0 ? 10 : 0); const x = base + r;
+        const r = q === 1 ? 14 : q < 1 ? q + 13 : q; const v = q === 1 ? val(1) : val(r) + (q === 0 ? val(14) - val(1) : 0); const x = base + r;
         if (have[x]) {
           have[x] -= 1; front.push(x);
-          down(q - 1, n + 1, j, pts + v, sum + value(r), w, false);
+          down(q - 1, n + 1, j, pts + v, sum + val(r), w, false);
           front.pop(); have[x] += 1;
         }
         if (j < most && !(apart && gap)) { front.push(0); down(q - 1, n, j + 1, pts + v, sum, w + 1, true); front.pop(); }
       };
-      down(p - 1, 1, 0, value(p), two ? 0 : value(p), two ? 1 : 0, false);
+      down(p - 1, 1, 0, val(p), two ? 0 : val(p), two ? 1 : 0, false);
 
       // Sätze: t und gleiche Werte aus späteren Farben, dazu höchstens ein Joker
       const others = []; for (let x = t + 16; x < 64; x += 16) if (have[x]) others.push(x);
-      for (let m = 1; m < 1 << others.length; m++) {
+      const asSet = () => {
+        const n = taken.length + 1; const sum = two ? 0 : n * val(p); const w = two ? n : 0;
+        if (n > 2) attempt('set', p, n, 0, n * val(p), sum, w);
+        if (n < 4 && free) { taken.push(0); attempt('set', p, n, 1, (n + 1) * val(p), sum, w + 1); taken.pop(); }
+      };
+      // Hausregel: Dieselbe Farbe darf doppelt im Satz liegen, mehr als vier Karten hat er trotzdem nicht
+      const grow = (i) => {
+        for (let k = i; k < same4.length && taken.length < 3; k++) {
+          if (!have[same4[k]]) continue;
+          have[same4[k]] -= 1; taken.push(same4[k]); asSet(); grow(k); taken.pop(); have[same4[k]] += 1;
+        }
+      };
+      const same4 = dupes ? [t, ...others] : null; if (dupes) grow(0);
+      else for (let m = 1; m < 1 << others.length; m++) {
         for (let i = 0; i < others.length; i++) if (m >> i & 1) { have[others[i]] -= 1; taken.push(others[i]); }
-        const n = taken.length + 1; const sum = two ? 0 : n * value(p); const w = two ? n : 0;
-        if (n > 2) attempt('set', p, n, 0, n * value(p), sum, w);
-        if (n < 4 && free) { taken.push(0); attempt('set', p, n, 1, (n + 1) * value(p), sum, w + 1); taken.pop(); }
+        asSet();
         for (const x of taken) have[x] += 1;
         taken.length = 0;
       }
@@ -192,7 +205,7 @@ export default (kit) => {
   // Dieselbe Hand wird in legal() und view() oft hintereinander gefragt: Ergebnisse kurz merken.
   const cache = new Map();
   function plan(cards, goal, must = null, how = {}) {
-    const key = `${goal.name}${+!!how.twos}${+!!how.apart}${+!!how.corner}${+!!how.real}${must || ''}|${cards.slice().sort().join()}`;
+    const key = `${goal.name}${+!!how.twos}${+!!how.apart}${+!!how.corner}${+!!how.real}${+!!how.single}${+!!how.dupes}${how.ace || ''}${must || ''}|${cards.slice().sort().join()}`;
     let found = cache.get(key);
     if (found === undefined) {
       if (cache.size > 600) cache.clear();
@@ -207,17 +220,19 @@ export default (kit) => {
   /* Anlegen, Joker tauschen, umbauen                                   */
   /* ---------------------------------------------------------------- */
   /** Liegt die Karte auf Platz i als sie selbst? Eine Zwei kann mit der Hausregel auch als Joker daliegen. */
-  function genuine(meld, i, card = meld.cards[i]) {
+  function genuine(meld, i, card = meld.cards[i], how = null) {
     if (isJoker(card)) return false;
     if (meld.kind === 'run') return card[0] === meld.suit && pos(card) === at(meld.from + i);
+    if (how?.dupes) return pos(card) === meld.rank;
     return pos(card) === meld.rank && !meld.cards.some((c, k) => (card === meld.cards[i] ? k < i : k !== i) && c[0] === card[0] && pos(c) === meld.rank);
   }
-  const standsIn = (meld, i, how) => isWild(meld.cards[i], how) && !genuine(meld, i);
+  const standsIn = (meld, i, how) => isWild(meld.cards[i], how) && !genuine(meld, i, undefined, how);
 
   /** Stimmt die Kombination? Mehr echte Karten als Joker, und mit der Hausregel nie zwei Joker nebeneinander. */
   function sound(meld, how) {
     const n = meld.cards.length; const odd = meld.cards.map((_, i) => standsIn(meld, i, how));
-    if (n < 3 || n > (meld.kind === 'set' ? 4 : LONG) || odd.filter(Boolean).length * 2 >= n) return false;
+    const jokers = odd.filter(Boolean).length;
+    if (n < 3 || n > (meld.kind === 'set' ? 4 : LONG) || jokers * 2 >= n || (how?.single && jokers > 1)) return false;
     return !(how?.apart && meld.kind === 'run' && odd.some((x, i) => x && odd[i + 1]));
   }
 
@@ -226,7 +241,7 @@ export default (kit) => {
     if (!cards.length) return null;
     if (meld.kind === 'set') {
       const next = { ...meld, cards: [...meld.cards, ...cards] };
-      return cards.every((c, i) => isWild(c, how) || genuine(next, meld.cards.length + i)) && sound(next, how) ? next : null;
+      return cards.every((c, i) => isWild(c, how) || genuine(next, meld.cards.length + i, undefined, how)) && sound(next, how) ? next : null;
     }
     const n = meld.cards.length + cards.length;
     if (n > LONG || cards.some((c) => !isWild(c, how) && c[0] !== meld.suit)) return null;
@@ -250,7 +265,7 @@ export default (kit) => {
 
   /** Karte gegen einen Joker der Auslage: { meld, joker } oder null. */
   function swap(meld, card, how = {}) {
-    const i = isJoker(card) ? -1 : meld.cards.findIndex((_, k) => standsIn(meld, k, how) && genuine(meld, k, card));
+    const i = isJoker(card) ? -1 : meld.cards.findIndex((_, k) => standsIn(meld, k, how) && genuine(meld, k, card, how));
     if (i < 0) return null;
     const cards = meld.cards.slice(); const [joker] = cards.splice(i, 1, card);
     return { meld: { ...meld, cards }, joker };
@@ -286,6 +301,22 @@ export default (kit) => {
   const drop = (list, cards) => list.filter((c) => !cards.includes(c));
   /** Darf dieser Sitz in diesem Zug schon auslegen? */
   const may = (state, seat) => !state.rules.wait || state.out[seat] || state.turns >= state.hands.length;
+  /** Darf dieser Sitz an diese Auslage anlegen? Je nach Hausregel erst im nächsten Zug, nur an eigene oder gar nicht. */
+  function canAdd(state, seat, meld) {
+    const { add } = state.rules;
+    if (!state.out[seat] || add === 'nie') return false;
+    if (add === 'naechste') return state.turns > (state.outAt?.[seat] ?? -1);
+    return add !== 'eigene' || meld.by === seat;
+  }
+  /** Welche Handkarten dürfen auf die Ablage? Die eben genommene nur, wenn sonst nichts geht. Joker kann eine Hausregel verbieten. */
+  function tossable(state, seat) {
+    const hand = state.hands[seat]; const { toss } = state.rules;
+    const free = toss === 'verboten' || (toss === 'schluss' && hand.length === 1) ? hand.filter((c) => !isJoker(c)) : hand;
+    const rest = free.filter((c) => c !== state.taken);
+    return rest.length ? rest : free;
+  }
+  /** Hausregel: Ein abgeworfener Joker bleibt liegen, und was darunter liegt, auch. */
+  const locked = (state, haul) => state.rules.toss === 'sperrt' && haul.some(isJoker);
   /** Hausregeln für solve(): Vor der ersten Auslage können Joker verboten sein. */
   const how = (state, seat) => (state.rules.pure && !state.out[seat] ? { ...state.rules, real: true } : state.rules);
   /** Gewählte Karten, die von der Hand kommen. Der Rest liegt auf dem Tisch. */
@@ -308,7 +339,8 @@ export default (kit) => {
 
   /** Darf der Sitz die offene Karte nehmen? */
   function open(state, seat) {
-    if (!state.pile.length) return false;
+    if (!state.pile.length || locked(state, [top(state)])) return false;
+    if (state.out[seat] && state.rules.now) return lands(state, seat, [top(state)]);
     if (state.out[seat] || state.rules.free) return true;
     if (!may(state, seat)) return false;
     const p = lay([...state.hands[seat], top(state)], MOST, top(state), how(state, seat));
@@ -318,8 +350,13 @@ export default (kit) => {
   /** Tief in die Ablage greifen: Kommt die Karte, über der noch k andere liegen, sofort auf den Tisch? */
   function reach(state, seat, k) {
     if (!state.rules.deep || k < 1 || k >= Math.min(DEEP, state.pile.length) || !may(state, seat)) return false;
-    const h = how(state, seat); const haul = state.pile.slice(-(k + 1)); const [card] = haul; const all = [...state.hands[seat], ...haul];
-    if (state.out[seat] && state.melds.some((m) => extend(m, [card], h) || (state.rules.swap && !state.rules.back && swap(m, card, h)))) return true;
+    const haul = state.pile.slice(-(k + 1));
+    return !locked(state, haul) && lands(state, seat, haul);
+  }
+  /** Käme die unterste Karte aus haul sofort auf den Tisch, wenn der Sitz alle nimmt? */
+  function lands(state, seat, haul) {
+    const h = how(state, seat); const [card] = haul; const all = [...state.hands[seat], ...haul];
+    if (state.out[seat] && state.melds.some((m) => (canAdd(state, seat, m) && extend(m, [card], h)) || (state.rules.swap && !state.rules.back && swap(m, card, h)))) return true;
     // Erst nur die Nachbarn ansehen, das geht schnell und schließt fast alles aus.
     const far = (c) => { const d = Math.abs(pos(c) - pos(card)); return Math.min(d, 13 - d); };
     const near = isWild(card, h) ? all : all.filter((c) => isWild(c, h) || c[1] === card[1] || (c[0] === card[0] && far(c) < 3));
@@ -367,7 +404,7 @@ export default (kit) => {
     const all = rules.last && mine.length >= state.hands[seat].length;                 // die letzte Karte wird abgeworfen
     for (const m of state.melds) {
       if (!table.includes(m)) continue;                                                // von hier wird gerade etwas weggenommen
-      const trade = rules.swap && pick.length === 1 && !!swap(m, pick[0], rules); const add = !all && !!extend(m, pick, rules);
+      const trade = rules.swap && pick.length === 1 && !!swap(m, pick[0], rules); const add = !all && canAdd(state, seat, m) && !!extend(m, pick, rules);
       if (add && (!trade || rules.back)) fits.push({ m, trade: false });               // muss der Joker gleich wieder hin, ist Anlegen manchmal besser
       if (trade) fits.push({ m, trade: true, both: add && rules.back });
     }
@@ -389,7 +426,7 @@ export default (kit) => {
     const loose = natural([...pick.slice(k), card], rules);
     const together = loose.every((c) => c[0] === loose[0][0]) || loose.every((c) => c[1] === loose[0][1]);
     const twins = new Set(loose.map(kit.face)).size < loose.length;
-    state.pick = (together && !twins) || plan([...pick, card], EXACT, null, rules) ? [...pick, card] : [...pick.slice(0, k), card];
+    state.pick = (together && (!twins || rules.dupes)) || plan([...pick, card], EXACT, null, rules) ? [...pick, card] : [...pick.slice(0, k), card];
   }
 
   function finish(state, seat, ctx) {
@@ -409,7 +446,7 @@ export default (kit) => {
     state.pick = []; state.must = null; state.taken = null; state.fresh = null; state.haul = null; state.swaps = [];
     state.fresher = !state.out[state.turn];
     if (!state.stock.length) {
-      if (state.mixes >= MIXES || state.pile.length < 2) { state.dry = true; finish(state, null, ctx); return; }
+      if (state.mixes >= (state.rules.mixes ?? MIXES) || state.pile.length < 2) { state.dry = true; finish(state, null, ctx); return; }
       const card = state.pile.pop();
       state.stock = kit.shuffle(state.pile, ctx.rng);
       state.pile = [card]; state.mixes += 1;
@@ -422,7 +459,7 @@ export default (kit) => {
   function useful(state, seat, card) {
     const h = how(state, seat);
     if (isWild(card, h)) return true;
-    if (state.out[seat] && state.melds.some((m) => extend(m, [card], h) || (state.rules.swap && swap(m, card, h)))) return true;
+    if (state.out[seat] && state.melds.some((m) => (canAdd(state, seat, m) && extend(m, [card], h)) || (state.rules.swap && swap(m, card, h)))) return true;
     return !!plan([...state.hands[seat], card], BEST, null, h)?.cards.includes(card);
   }
   const fine = (state) => state.rules.fine || 1;                                        // Strafkarten beim Klopfen
@@ -431,7 +468,7 @@ export default (kit) => {
   /** Alle außer dem, der dran ist, und dem, der die Karte abgelegt hat, in Spielrichtung. */
   function knockers(state) {
     const card = state.pile.at(-1); const n = state.hands.length; const { rules } = state;
-    if (!rules.knock || !card || state.stock.length < 1 + fine(state)) return [];
+    if (!rules.knock || !card || locked(state, [card]) || state.stock.length < 1 + fine(state)) return [];
     return state.hands.map((_, i) => (state.turn + i) % n).slice(1).filter((i) => i !== state.from && chances(state, i) > 0 && (!rules.down || state.out[i]) && (rules.all || useful(state, i, card)));
   }
   function drawCard(state) { state.fresh = state.stock.pop(); state.hands[state.turn].push(state.fresh); state.phase = 'play'; }
@@ -481,8 +518,11 @@ export default (kit) => {
   return {
     setup(ctx) {
       const o = ctx.options; const { deck: def } = ctx.manifest;
-      const deck = kit.shuffle(kit.buildDeck({ ...def, jokers: o.joker / def.copies }), ctx.rng);
-      const hands = Array.from({ length: ctx.players }, () => deck.splice(0, 13)); const first = (ctx.dealer + 1) % ctx.players;
+      const decks = o.decks === 3 || (o.decks === 1 && ctx.players < 4) ? o.decks : def.copies;          // ein Kartenspiel reicht nur bis zu dritt
+      const jokers = Array.from({ length: o.joker }, (_, i) => `X${(i % 3) + 1}.${Math.floor(i / 3)}`);
+      const all = decks === def.copies ? kit.buildDeck({ ...def, jokers: o.joker / def.copies }) : kit.buildDeck({ ...def, copies: decks, jokers: 0 }).concat(jokers);
+      const deck = kit.shuffle(all, ctx.rng); const size = [10, 11].includes(o.karten) ? o.karten : 13;
+      const hands = Array.from({ length: ctx.players }, () => deck.splice(0, size)); const first = (ctx.dealer + 1) % ctx.players;
       if (o.vierzehn) hands[first].push(deck.pop());                                  // er zieht nicht und wirft gleich eine ab
       const sort = ctx.carry?.sort?.length === ctx.players ? ctx.carry.sort : hands.map(() => 0);
       ctx.emit({ type: 'deal' });
@@ -506,7 +546,17 @@ export default (kit) => {
           start: o.vierzehn,                      // der Erste beginnt mit 14 Karten
           knock: o.klopfen, all: o.klopfimmer, down: o.klopferst, limit: o.klopflimit, fine: o.klopfstrafe,
           grand: o.hand, minus: o.minus,
+          // Was hier steht, fehlt in älteren Spielständen. Ohne Angabe gilt die übliche Regel.
+          decks,                                  // Zahl der Kartenspiele
+          single: !!o.jokereins,                  // höchstens ein Joker je Kombination
+          dupes: !!o.gleichfarben,                // gleiche Farben im Satz
+          ace: ['elf', 'eins'].includes(o.asswert) ? o.asswert : null,
+          add: ['naechste', 'eigene', 'nie'].includes(o.anlegen) ? o.anlegen : 'sofort',
+          now: !!o.ablagesofort && !o.ablage,     // die offene Karte muss immer gleich auf den Tisch
+          toss: ['schluss', 'verboten', 'sperrt'].includes(o.jokerabwurf) ? o.jokerabwurf : 'frei',
+          mixes: o.stapelleer === 'ende' ? 0 : MIXES, bare: !!o.nichtsliegt,
         },
+        outAt: hands.map(() => null),             // in welchem Zug jeder ausgelegt hat
         from: null,                               // wer die offene Karte abgelegt hat
         ask: [], heard: [], prize: null,          // wer noch gefragt wird, ob er klopft, wer es getan hat und was der Schnellste bekam
         knocks: hands.map(() => 0),               // wie oft jeder in dieser Runde eine Karte erklopft hat
@@ -560,7 +610,8 @@ export default (kit) => {
       });
       if (state.must) actions.push({ id: 'zurueck', label: { de: 'Zurücklegen', en: 'Put back' }, tone: 'muted' });
       else if (debts(state).length) actions.push({ id: 'ruecktausch', label: { de: 'Tausch zurück', en: 'Undo the swap' }, tone: 'muted', undo: true });
-      else if (pick.length === 1 && hand.includes(pick[0]) && (pick[0] !== state.taken || hand.length === 1)) actions.push({ id: 'abwerfen', label: { de: 'Abwerfen', en: 'Discard' }, tone: 'red', zone: 'pile' });
+      else if (pick.length === 1 && tossable(state, seat).includes(pick[0])) actions.push({ id: 'abwerfen', label: { de: 'Abwerfen', en: 'Discard' }, tone: 'red', zone: 'pile' });
+      if (!state.must && !debts(state).length && !tossable(state, seat).length) actions.push({ id: 'behalten', label: { de: 'Joker behalten', en: 'Keep the joker' }, tone: 'muted' });
       if (!good && pick.length > 1) actions.push({ id: 'leeren', label: { de: 'Auswahl weg', en: 'Clear' }, tone: 'muted', quiet: true });
       actions.push(sorting);
       return actions;
@@ -595,7 +646,7 @@ export default (kit) => {
         const card = state.pile.pop();
         hand.push(card); state.known[seat].push(card);
         state.fresh = card; state.taken = card; state.phase = 'play';
-        if (!state.out[seat] && !state.rules.free) state.must = card;
+        if ((!state.out[seat] || state.rules.now) && !state.rules.free) state.must = card;
         return;
       }
       if (verb === 'tief') {
@@ -620,6 +671,12 @@ export default (kit) => {
         return;
       }
 
+      if (verb === 'behalten') {                  // nur noch Joker, und die dürfen nicht auf die Ablage
+        ctx.emit({ type: 'say', sound: 'pass', seat, text: { de: 'Den Joker behalte ich', en: 'I keep the joker' } });
+        pass(state, ctx);
+        return;
+      }
+
       const gone = state.pick;                    // ab hier verlassen Karten die Hand
       const mine = own(state, seat); const rob = mine.length < gone.length;
       if (rob) {                                  // Räuber-Rommé: Karten vom Tisch gehören dazu, was übrig bleibt, kann sich teilen
@@ -631,9 +688,10 @@ export default (kit) => {
       const meld = arg && state.melds.find((m) => m.id === arg);
       if (verb === 'auslegen') {
         const p = fit(state, seat);
-        for (const m of p.melds) { state.count += 1; state.melds.push({ id: `m${state.count}`, ...m, cards: m.cards.slice() }); }
+        for (const m of p.melds) { state.count += 1; state.melds.push({ id: `m${state.count}`, ...m, cards: m.cards.slice(), ...(state.rules.add === 'eigene' ? { by: seat } : {}) }); }
         if (!state.out[seat]) ctx.emit({ type: 'say', sound: 'meld', seat, text: { de: `Ich lege aus: ${p.points} Punkte`, en: `Laying down ${p.points} points` } });
         ctx.emit({ type: 'flip' });
+        if (!state.out[seat] && state.outAt) state.outAt[seat] = state.turns;
         state.out[seat] = true;
       } else if (verb === 'an') {
         Object.assign(meld, extend(meld, gone, state.rules));
@@ -664,9 +722,11 @@ export default (kit) => {
     /** Wer Schluss macht, bekommt von jedem, was der noch auf der Hand hat. */
     result(state) {
       if (state.phase !== 'end') return null;
-      const { winner, rules } = state; const { minus } = rules; const owe = state.hands.map((h) => costs(h, rules));
+      const { winner, rules } = state; const { minus } = rules;
       const f = state.grand && rules.grand ? 2 : 1;
-      const line = (h, i) => ({ label: { de: `{s${i}}: ${h.length} ${h.length === 1 ? 'Karte' : 'Karten'}`, en: `{s${i}}: ${h.length} ${h.length === 1 ? 'card' : 'cards'}` }, value: `${winner === null || minus ? '−' : ''}${owe[i]}` });
+      const bare = (i) => !!rules.bare && f === 1 && winner !== null && i !== winner && !state.out[i];     // noch gar nichts ausgelegt: zahlt doppelt
+      const owe = state.hands.map((h, i) => costs(h, rules) * (bare(i) ? 2 : 1));
+      const line = (h, i) => ({ label: { de: `{s${i}}: ${h.length} ${h.length === 1 ? 'Karte' : 'Karten'}${bare(i) ? ', nichts ausgelegt × 2' : ''}`, en: `{s${i}}: ${h.length} ${h.length === 1 ? 'card' : 'cards'}${bare(i) ? ', nothing laid down × 2' : ''}` }, value: `${winner === null || minus ? '−' : ''}${owe[i]}` });
       const lines = state.hands.map((h, i) => (i === winner ? null : line(h, i))).filter(Boolean);
       const carry = { sort: state.sort };
       if (winner === null) {
@@ -677,7 +737,7 @@ export default (kit) => {
         };
       }
       const sum = kit.sum(owe) * f;
-      const feats = [kit.sum(owe) >= 100 && 'hundert', state.out.every((x, i) => i === winner || !x) && 'zuerst', state.grand && 'hand'].filter(Boolean);   // besondere Erfolge (paket.json, feats)
+      const feats = [kit.sum(state.hands, (h) => costs(h, rules)) >= 100 && 'hundert', state.out.every((x, i) => i === winner || !x) && 'zuerst', state.grand && 'hand'].filter(Boolean);   // besondere Erfolge (paket.json, feats)
       if (f > 1) lines.push({ label: { de: 'Hand-Rommé, alles in einem Zug', en: 'Hand rummy, all in one turn' }, value: '× 2' });
       return {
         points: owe.map((n, i) => (i !== winner ? -n * f : minus ? 0 : sum)), winners: [winner], lines, carry, ...(feats.length ? { feats: owe.map((_, i) => (i === winner ? feats : [])) } : {}),
@@ -761,7 +821,7 @@ export default (kit) => {
       solve, extend, swap, lift, sound, costs, isWild, EXACT, RICH, BEST, MOST, FULL,
       /** Alles fest auf die Hausregeln einer Runde eingestellt. real: Joker sind gerade nicht erlaubt (erste Auslage). */
       by: (rules) => ({
-        rules, EXACT, BEST, MOST, FULL, ready, may, debts, chances, isJoker, pos,
+        rules, EXACT, BEST, MOST, FULL, ready, may, debts, chances, isJoker, pos, canAdd, tossable,
         isWild: (card) => isWild(card, rules), cost: (card) => cost(card, rules),
         solve: (cards, goal, real) => solve(cards, goal, real ? { ...rules, real } : rules),
         lay: (cards, goal, must, real) => lay(cards, goal, must, real ? { ...rules, real } : rules),
@@ -810,12 +870,14 @@ export default (kit) => {
     if (pick.length === 1) {
       const card = cardName(pick[0]);
       if (debts(state).length) return { de: `${card.de}: auslegen oder anlegen`, en: `${card.en}: lay down or add` };
-      if (pick[0] === state.taken && state.hands[seat].length > 1) return { de: 'Gerade genommen, darf nicht zurück', en: 'Just taken, cannot go back yet' };
+      if (!tossable(state, seat).includes(pick[0]) && isJoker(pick[0])) return { de: 'Joker darfst du hier nicht abwerfen', en: 'Jokers may not be discarded here' };
+      if (pick[0] === state.taken && !tossable(state, seat).includes(pick[0])) return { de: 'Gerade genommen, darf nicht zurück', en: 'Just taken, cannot go back yet' };
       return { de: `${card.de}: abwerfen oder ergänzen`, en: `${card.en}: discard or add` };
     }
     if (pick.length) return { de: 'Da fehlt noch etwas dazu', en: 'Not a complete meld yet' };
     if (debts(state).length) return { de: 'Der Joker muss noch auf den Tisch', en: 'The joker still has to go down' };
-    if (rules.start && !state.turns) return { de: 'Du beginnst mit 14 Karten: Wirf eine ab', en: 'You start with 14 cards: discard one' };
+    if (rules.start && !state.turns) return { de: `Du beginnst mit ${state.hands[seat].length} Karten: Wirf eine ab`, en: `You start with ${state.hands[seat].length} cards: discard one` };
+    if (!tossable(state, seat).length) return { de: 'Nur noch Joker: Leg an oder behalte ihn', en: 'Only jokers left: add one or keep it' };
     return may(state, seat) ? { de: 'Tipp Karten an: auslegen oder abwerfen', en: 'Tap cards: lay down or discard' } : { de: 'Wirf eine Karte ab', en: 'Discard a card' };
   }
 
@@ -830,23 +892,28 @@ export default (kit) => {
     if (state.phase === 'draw') {
       if (reachable(state, seat).length) return { de: 'Eine tiefere Karte der Ablage muss sofort auf den Tisch. Was darüber liegt, nimmst du mit auf die Hand.', en: 'A deeper discard has to go on the table at once. Everything above it goes into your hand.' };
       if (!out && !rules.free && open(state, seat)) return { de: 'Die offene Karte darfst du jetzt nehmen, weil du damit gleich auslegen kannst.', en: 'You may take the open card now because it lets you lay down at once.' };
+      if (out && rules.now) return { de: 'Die offene Karte darfst du nur nehmen, wenn sie sofort auf den Tisch kommt.', en: 'You may take the open card only if it goes on the table at once.' };
       if (out) return { de: 'Nimm die offene Karte, wenn sie gleich auf den Tisch kann oder eine Lücke schließt.', en: 'Take the open card if it can go down at once or closes a gap.' };
       return { de: 'Satz: gleicher Wert, verschiedene Farben. Reihe: mindestens drei in Folge, eine Farbe.', en: 'Set: same rank, different suits. Run: at least three in a row of one suit.' };
     }
     if (state.must) return { de: 'Die genommene Karte muss mit auf den Tisch. Sonst leg sie einfach zurück.', en: 'The card you took has to go down too. If not, just put it back.' };
     if (debts(state).length) return { de: 'Leg den Joker aus oder an. Findest du keinen Platz, gib ihn zurück und nimm deine Karte wieder.', en: 'Lay the joker down or add it somewhere. If there is no place for it, return it and take your card back.' };
+    if (!tossable(state, seat).length) return { de: 'Joker dürfen hier nicht auf die Ablage. Passt er nirgends, bleibt er auf deiner Hand, und der Nächste ist dran.', en: 'Jokers may not be discarded here. If it fits nowhere, it stays in your hand and the next player goes on.' };
     if (!may(state, seat)) return { de: 'Im ersten Zug legt noch niemand aus. Wirf ab, was zu nichts passt.', en: 'Nobody lays down in the first turn. Discard what fits nothing.' };
     const table = own(state, seat).length < pick.length;
-    if (chosen(state, seat)) return table ? { de: 'Alle Kombinationen bleiben gültig, und du wirst Karten los. Reihen dürfen sich dabei teilen.', en: 'Every meld stays valid and you get rid of cards. Runs may split along the way.' } : { de: 'Was auf dem Tisch liegt, kostet dich nichts mehr. Andere dürfen aber daran anlegen.', en: 'Cards on the table cost you nothing. But others may add to them.' };
+    const add = rules.add || 'sofort'; const ace = rules.ace === 'eins' ? 1 : 11;
+    if (chosen(state, seat)) return table ? { de: 'Alle Kombinationen bleiben gültig, und du wirst Karten los. Reihen dürfen sich dabei teilen.', en: 'Every meld stays valid and you get rid of cards. Runs may split along the way.' } : { de: 'Was auf dem Tisch liegt, kostet dich nichts mehr.' + (add === 'nie' || add === 'eigene' ? '' : ' Andere dürfen aber daran anlegen.'), en: 'Cards on the table cost you nothing.' + (add === 'nie' || add === 'eigene' ? '' : ' But others may add to them.') };
     if (table) return { de: 'Wähl alle Karten der neuen Kombination. Was sonst auf dem Tisch bleibt, muss gültig sein.', en: 'Pick every card of the new meld. Whatever else stays on the table has to be valid.' };
     if (out && pick.length === 1 && targets(state, seat).some((x) => x.trade)) return rules.back ? { de: 'Den Joker musst du in diesem Zug gleich wieder auslegen oder anlegen.', en: 'You have to put the joker back on the table in this same turn.' } : { de: 'Die echte Karte geht auf den Tisch, der Joker kommt auf deine Hand.', en: 'The real card goes to the table and the joker into your hand.' };
     if (pick.length === 1 && isJoker(pick[0])) return { de: `Ein Joker ersetzt jede Karte. Am Ende auf der Hand kostet er ${price} Punkte.`, en: `A joker stands for any card. Left in your hand, it costs ${price} points.` };
     if (pick.length === 1 && isWild(pick[0], rules)) return { de: `Zweien ersetzen hier jede Karte. Am Ende auf der Hand kostet eine ${price} Punkte.`, en: `Twos stand for any card here. Left in your hand, one costs ${price} points.` };
     if (ready(state, seat)) return { de: '„Fertige wählen“ sucht deine Sätze und Reihen heraus. Dann „Auslegen“ antippen.', en: '“Pick melds” finds your sets and runs. Then tap “Lay down”.' };
     if (out && rules.rob && pick.length < 2) return { de: 'Karten auf dem Tisch darfst du mitbenutzen. Wähl sie zuerst, dann die passenden aus deiner Hand.', en: 'You may use cards on the table. Pick those first, then matching ones from your hand.' };
-    if (out && pick.length < 2) return { de: 'Einzelne Karten darfst du auch an fremde Reihen und Sätze anlegen.', en: 'You may add single cards to anyone’s sets and runs.' };
-    if (!out && rules.pure && pick.length !== 1) return { de: `Die erste Auslage geht nur ohne Joker${min ? ` und braucht ${min} Punkte: Bilder 10, Ass 11` : ''}.`, en: `Your first melds may not use jokers${min ? ` and need ${min} points: court cards 10, aces 11` : ''}.` };
-    if (!out && min && pick.length !== 1) return { de: `Die erste Auslage braucht ${min} Punkte: Bilder 10, Ass 11, Zahlen nach Wert.`, en: `Your first melds need ${min} points: court cards 10, aces 11, numbers at face value.` };
+    if (out && pick.length < 2 && add === 'eigene') return { de: 'Einzelne Karten darfst du nur an deine eigenen Reihen und Sätze anlegen.', en: 'You may add single cards only to your own sets and runs.' };
+    if (out && pick.length < 2 && add === 'naechste' && state.turns <= (state.outAt?.[seat] ?? -1)) return { de: 'Anlegen darfst du erst ab deinem nächsten Zug. Wirf jetzt eine Karte ab.', en: 'You may add to melds from your next turn on. Now discard a card.' };
+    if (out && pick.length < 2 && add !== 'nie') return { de: 'Einzelne Karten darfst du auch an fremde Reihen und Sätze anlegen.', en: 'You may add single cards to anyone’s sets and runs.' };
+    if (!out && rules.pure && pick.length !== 1) return { de: `Die erste Auslage geht nur ohne Joker${min ? ` und braucht ${min} Punkte: Bilder 10, Ass ${ace}` : ''}.`, en: `Your first melds may not use jokers${min ? ` and need ${min} points: court cards 10, aces ${ace}` : ''}.` };
+    if (!out && min && pick.length !== 1) return { de: `Die erste Auslage braucht ${min} Punkte: Bilder 10, Ass ${ace}, Zahlen nach Wert.`, en: `Your first melds need ${min} points: court cards 10, aces ${ace}, numbers at face value.` };
     return { de: 'Wirf ab, was zu nichts passt. Hohe Karten zuerst, die kosten am meisten.', en: 'Discard what fits nothing. High cards first, they cost the most.' };
   }
 
@@ -856,7 +923,7 @@ export default (kit) => {
     const hand = state.hands[seat];
     if (verb === 'klopfen') return fine(state) > 1 ? { de: 'sie ist mehr wert, als die Strafkarten kosten', en: 'it is worth more than the penalty cards cost' } : { de: 'sie ist mehr wert, als die Strafkarte kostet', en: 'it is worth more than the penalty card costs' };
     if (verb === 'lassen') return fine(state) > 1 ? { de: 'die Strafkarten wiegen schwerer', en: 'the penalty cards weigh more' } : { de: 'die Strafkarte wiegt schwerer', en: 'the penalty card weighs more' };
-    if (verb === 'stapel') return open(state, seat) ? { de: 'die offene Karte hilft dir gerade nicht', en: 'the open card does not help you now' } : { de: 'die offene Karte ist noch tabu', en: 'the open card is off limits for now' };
+    if (verb === 'stapel') return open(state, seat) ? { de: 'die offene Karte hilft dir gerade nicht', en: 'the open card does not help you now' } : state.out[seat] ? { de: 'die offene Karte darfst du nicht nehmen', en: 'you may not take the open card' } : { de: 'die offene Karte ist noch tabu', en: 'the open card is off limits for now' };
     if (verb === 'ablage') return state.out[seat] || rules.free ? { de: 'sie passt zu deinen Karten', en: 'it fits your cards' } : { de: 'damit kannst du sofort auslegen', en: 'it lets you lay down at once' };
     if (verb === 'tief') return { de: `${cardName(card).de} kann sofort auf den Tisch`, en: `the ${cardName(card).en} can go on the table at once` };
     if (verb === 'fertige') { const p = ready(state, seat); return p.cards.length >= hand.length - 1 ? { de: 'damit machst du Schluss', en: 'that lets you go out' } : { de: `damit gehen ${p.cards.length} Karten auf den Tisch`, en: `that puts ${p.cards.length} cards on the table` }; }
@@ -869,13 +936,14 @@ export default (kit) => {
     if (verb === 'tausch') return rules.back ? { de: 'für den Joker findest du gleich einen Platz', en: 'you have a place for the joker right away' } : { de: 'ein Joker hilft dir überall weiter', en: 'a joker helps you anywhere' };
     if (verb === 'ruecktausch') return { de: 'für den Joker ist gerade kein Platz', en: 'there is no place for the joker right now' };
     if (verb === 'abwerfen') return { de: 'diese Karte bringt dir am wenigsten', en: 'this card is worth the least to you' };
+    if (verb === 'behalten') return { de: 'der Joker passt gerade nirgends', en: 'there is no place for the joker right now' };
     if (verb === 'leeren') return { de: 'mit anderen Karten geht mehr', en: 'other cards will do more' };
     if (verb === 'zurueck') return { de: 'ziehen lohnt sich mehr', en: 'drawing is better' };
     if (verb !== 'wahl') return null;
     if (state.pick.includes(card)) return { de: 'lieber wieder abwählen', en: 'better to deselect it' };
     if (!hand.includes(card)) return { de: 'passt in eine eigene Kombination', en: 'it fits a meld of your own' };
     if (state.out[seat] && rules.swap && state.melds.some((m) => swap(m, card, rules))) return { de: 'holt dir einen Joker', en: 'wins you a joker' };
-    if (state.out[seat] && state.melds.some((m) => extend(m, [card], rules))) return { de: 'passt an eine Auslage', en: 'fits onto the table' };
+    if (state.out[seat] && state.melds.some((m) => canAdd(state, seat, m) && extend(m, [card], rules))) return { de: 'passt an eine Auslage', en: 'fits onto the table' };
     return plan(hand, FULL, null, rules)?.cards.includes(card) ? { de: 'gehört in eine Kombination', en: 'belongs in a meld' } : { de: 'passt zu nichts', en: 'fits nothing' };
   }
 };

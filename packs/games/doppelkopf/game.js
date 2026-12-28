@@ -11,6 +11,8 @@
  *   Schwarze Sau: play → sau (Solo wählen) → play
  *   Genscher:     state.game.type 'genscher' hält fest, wer ab wann mit wem spielt
  *   Pflichtsolo:  state.pflicht, über carry von Runde zu Runde weitergereicht
+ *   Nullsolo:     endet mit dem ersten Stich des Alleinspielers, Augen zählen nicht
+ *   Schweinchen:  state.pigs, state.supers und state.hypers nennen den Sitz, sobald sie angesagt sind
  * Zu fünft setzt der Geber aus. Das regelt die Hülle ganz unten, innen sitzen immer vier.
  */
 export default (kit) => {
@@ -20,13 +22,16 @@ export default (kit) => {
   const SUIT_POWER = { C: 3, S: 2, H: 1, D: 0 };
   const FEHL_POWER = { 9: 0, J: 1, Q: 2, K: 3, T: 4, A: 5 };
   const SOLOS = ['Q', 'J', 'C', 'S', 'H', 'D', 'N'];
-  const SOLOS_KING = ['Q', 'J', 'K', 'C', 'S', 'H', 'D', 'N'];
   const SOLO_NAME = {
     Q: { de: 'Damensolo', en: 'Queens solo' }, J: { de: 'Bubensolo', en: 'Jacks solo' },
     C: { de: 'Kreuzsolo', en: 'Clubs solo' }, S: { de: 'Piksolo', en: 'Spades solo' },
     H: { de: 'Herzsolo', en: 'Hearts solo' }, D: { de: 'Karosolo', en: 'Diamonds solo' },
     N: { de: 'Fleischlos', en: 'No trumps' }, K: { de: 'Königssolo', en: 'Kings solo' },
+    M: { de: 'Damen-Buben-Solo', en: 'Queens and jacks solo' }, O: { de: 'Köhler', en: 'Köhler' }, X: { de: 'Nullsolo', en: 'Null solo' },
   };
+  /** Trumpfarten aus Bildern: Diese Ränge sind Trumpf, der erste ist der höchste. */
+  const COURTS = { Q: 'Q', J: 'J', K: 'K', M: 'QJ', O: 'KQJ' };
+  const noTrumps = (m) => m === 'N' || m === 'X';
   const PARTY = { re: { de: 'Re', en: 'Re' }, kontra: { de: 'Kontra', en: 'Kontra' } };
   /** Absagen. Stufe 1 bis 4; die Gegenpartei muss unter limit bleiben. */
   const LEVELS = [
@@ -57,46 +62,69 @@ export default (kit) => {
       genscher: on('genscher'), schwarzesau: ['bock', 'immer'].includes(o.schwarzesau) && !(o.schwarzesau === 'bock' && !o.bock) ? o.schwarzesau : 'aus',
       verdoppeln: on('verdoppeln'), pflichtansage: on('pflichtansage'), feigheit: on('feigheit'),
       bock: !!o.bock, bockherz: o.bockherz !== false, bocknull: o.bocknull !== false, bock120: on('bock120'), bockansage: on('bockansage'),
+      // Was hier steht, fehlt in älteren Spielständen. Ohne Angabe gilt die übliche Regel.
+      pigMode: o.schweinchen && ['zweites', 'ansage'].includes(o.schweinwann) ? o.schweinwann : 'gleich',
+      hyperschweinchen: !!o.schweinchen && on('superschweinchen') && on('hyperschweinchen'), bareSolo: dullen && o.solodullen === false,
+      mischsolo: ['db', 'dbk'].includes(o.mischsolo) ? o.mischsolo : 'aus', nullsolo: on('nullsolo'), soloLead: o.soloaufspiel === 'solist',
+      throwMore: on('schmeissen') && ['augen', 'alles'].includes(o.schmeissanlass) ? o.schmeissanlass : 'wenig', poorPlain: on('armut') && o.armuttausch === 'fehl',
+      clearBy: o.klaerfrist === 2 ? 2 : 3, herzdurchlauf: on('herzdurchlauf'), noOld: o.gegenalte === false,
+      callWorth: on('verdoppeln') ? 0 : [0, 1].includes(o.ansagewert) ? o.ansagewert : 2, fristen: ['streng', 'locker'].includes(o.fristen) ? o.fristen : 'ddv',
+      bocksolo: on('bocksolo'), bocktwice: o.bockstapel === 'doppelt',
     };
   }
-  const solosOf = (state) => (state.opt.koenigssolo ? SOLOS_KING : SOLOS);
+  /** Alle Soli, die gerade zur Wahl stehen. Mitten in der Schwarzen Sau gibt es kein Nullsolo, da sind schon Stiche gefallen. */
+  const solosOf = ({ opt, phase }) => {
+    const list = opt.koenigssolo ? ['Q', 'J', 'K', ...SOLOS.slice(2)] : SOLOS.slice();
+    if (['db', 'dbk'].includes(opt.mischsolo)) list.push('M');
+    if (opt.mischsolo === 'dbk') list.push('O');
+    if (opt.nullsolo && phase !== 'sau') list.push('X');
+    return list;
+  };
 
   /* ---------------------------------------------------------------- */
   /* Karten: Trumpf, Stärke, Bedienen                                  */
   /* ---------------------------------------------------------------- */
-  /** Trumpfart: 'D' im Normalspiel, sonst die des Solos ('Q','J','K','C','S','H','D','N'). Nach der Schwarzen Sau wechselt sie mitten im Spiel. */
+  /** Trumpfart: 'D' im Normalspiel, sonst die des Solos ('Q','J','K','M','O','C','S','H','D','N','X'). Nach der Schwarzen Sau wechselt sie mitten im Spiel. */
   const mode = (state) => (state.game && state.game.solo ? state.game.solo : 'D');
   /** Superschweinchen: die Karo-Neunen, ohne Neunen im Spiel die Karo-Zehnen. */
   const superFace = (opt) => (opt.neunen ? 'D9' : 'DT');
 
-  /** Trumpfstärke, -1 = kein Trumpf. pigs: Karo-Asse sind Schweinchen, supers: dazu gibt es Superschweinchen. */
-  function trumpPower(card, m, opt, pigs, supers) {
+  /** Sind die Herz-Zehnen gerade Trumpf? Mit einer Hausregel gilt das im Farbsolo nicht. */
+  const dullenOn = (state) => state.opt.dullen && !(state.opt.bareSolo && state.game && state.game.solo);
+
+  /**
+   * Trumpfstärke, -1 = kein Trumpf. pigs: Karo-Asse sind Schweinchen, supers: dazu gibt es
+   * Superschweinchen, hypers: und darüber die Karo-Könige als Hyperschweinchen.
+   */
+  function trumpPower(card, m, opt, pigs, supers, hypers, dullen = opt.dullen) {
     const s = card[0];
     const r = card[1];
-    if (m === 'N') return -1;
-    if (m === 'Q' || m === 'J' || m === 'K') return r === m ? 80 + SUIT_POWER[s] : -1;
-    if (s === 'H' && r === 'T' && opt.dullen) return 100;
+    if (noTrumps(m)) return -1;
+    if (COURTS[m]) { const i = COURTS[m].indexOf(r); return i < 0 ? -1 : 80 - i * 10 + SUIT_POWER[s]; }
+    if (s === 'H' && r === 'T' && dullen) return 100;
+    if (hypers && m === 'D' && s === 'D' && r === 'K') return 130;
     if (pigs && m === 'D' && s === 'D' && r === 'A') return 110;
     if (supers && m === 'D' && face(card) === superFace(opt)) return 120;
     if (r === 'Q') return 90 + SUIT_POWER[s];
     if (r === 'J') return 80 + SUIT_POWER[s];
     return s === m ? 70 + FEHL_POWER[r] : -1;
   }
-  const isTrump = (card, state) => trumpPower(card, mode(state), state.opt, false) >= 0;
+  const isTrump = (card, state) => trumpPower(card, mode(state), state.opt, false, false, false, dullenOn(state)) >= 0;
   /** Farbgruppe zum Bedienen: 'T' oder die Fehlfarbe. */
   const group = (card, state) => (isTrump(card, state) ? 'T' : suit(card));
 
   function trickWinner(state, trick) {
     const m = mode(state);
     const pigs = state.pigs !== null;
+    const dullen = dullenOn(state);
     const strength = (card, lead) => {
-      const t = trumpPower(card, m, state.opt, pigs, state.supers !== null);
+      const t = trumpPower(card, m, state.opt, pigs, state.supers !== null, state.hypers != null, dullen);
       if (t >= 0) return t;
       return !isTrump(lead, state) && suit(card) === suit(lead) ? FEHL_POWER[rank(card)] : -1;
     };
     // Im letzten Stich kann nach Hausregel doch die erste Dulle gelten
     const second = state.opt.zweiteDulle && !(state.opt.letztedulle && state.winners.length === state.size - 1);
-    const later = (card) => second && face(card) === 'HT' && trumpPower(card, m, state.opt, pigs) === 100;
+    const later = (card) => second && face(card) === 'HT' && trumpPower(card, m, state.opt, pigs, false, false, dullen) === 100;
     return trick[kit.trickWinner(trick.map((x) => x.card), strength, later)].seat;
   }
 
@@ -112,9 +140,11 @@ export default (kit) => {
   function sortHand(state, seat) {
     const hand = state.hands[seat];
     const m = mode(state);
-    const pigs = state.pigs === seat || holdsPiglets(state, seat);
+    const pigs = state.pigs === seat || (pigMode(state) === 'gleich' && holdsPiglets(state, seat));
     const supers = state.supers === seat || holdsSupers(state, seat);
-    const power = (c) => trumpPower(c, m, state.opt, pigs, supers);
+    const hypers = state.hypers === seat || holdsHypers(state, seat);
+    const dullen = dullenOn(state);
+    const power = (c) => trumpPower(c, m, state.opt, pigs, supers, hypers, dullen);
     const trumps = hand.filter((c) => isTrump(c, state)).sort((a, b) => power(b) - power(a) || (a < b ? -1 : 1));
     const by = (s) => hand.filter((c) => !isTrump(c, state) && suit(c) === s).sort((a, b) => FEHL_POWER[rank(b)] - FEHL_POWER[rank(a)] || (a < b ? -1 : 1));
     const black = ['C', 'S'].map(by).filter((l) => l.length);
@@ -136,6 +166,12 @@ export default (kit) => {
   const heldQueens = (state, seat) => state.hands[seat].filter(isQueen).length + played(state, seat, isQueen);
   /** Beide Karo-Asse auf der Hand, und die Regel gilt in diesem Spiel. */
   const holdsPiglets = (state, seat) => state.opt.schweinchen && mode(state) === 'D' && state.hands[seat].filter(isFox).length === 2;
+  /** Wann werden zwei Karo-Asse zu Schweinchen? 'gleich', 'zweites' (nur das zweite) oder 'ansage' (vor der eigenen ersten Karte) */
+  const pigMode = (state) => state.opt.pigMode || 'gleich';
+  /** Darf dieser Sitz seine Schweinchen jetzt ansagen? Danach ist es zu spät. */
+  const canPig = (state, seat) => pigMode(state) === 'ansage' && state.phase === 'play' && state.pigs === null && state.trick.length < 4 && holdsPiglets(state, seat) && !played(state, seat, () => true);
+  /** Beide Karo-Könige auf der Hand, und Superschweinchen sind schon angesagt. */
+  const holdsHypers = (state, seat) => !!state.opt.hyperschweinchen && state.supers !== null && mode(state) === 'D' && state.hands[seat].filter(isKingD).length === 2;
   /** Beide Karo-Neunen (ohne Neunen: Zehnen) auf der Hand, und Schweinchen sind schon angesagt. */
   const holdsSupers = (state, seat) => state.opt.superschweinchen && state.pigs !== null && mode(state) === 'D' && state.hands[seat].filter((c) => face(c) === superFace(state.opt)).length === 2;
 
@@ -219,11 +255,14 @@ export default (kit) => {
   /* ---------------------------------------------------------------- */
   /* An- und Absagen                                                   */
   /* ---------------------------------------------------------------- */
+  /** Hausregel mit lockeren Fristen: so viele Karten braucht man noch, mit Neunen und ohne. */
+  const EASY = { 12: [11, 9, 6, 3, 1], 10: [9, 8, 5, 3, 1] };
   /** Mindestzahl Handkarten für Re/Kontra (0) und die Absagen (1 bis 4). */
   function deadline(state, level) {
     const g = state.game.from || state.game;
     const shift = (g.type === 'hochzeit' || g.type === 'sau') && g.clarified ? g.clarified - 1 : 0;
-    return state.size - 1 - shift - level;
+    if (state.opt.fristen === 'locker') return Math.max(1, EASY[state.size][level] - shift);
+    return state.size - (state.opt.fristen === 'streng' ? 0 : 1) - shift - level;
   }
 
   /** Nächste erlaubte Ansage eines Sitzes: 0 = Re/Kontra, 1 bis 4 = Absage, null = keine. */
@@ -240,7 +279,7 @@ export default (kit) => {
       return theirs && n >= deadline(state, theirs.level) - 1 ? 0 : null;
     }
     // Nach einer verspäteten Erwiderung sind keine eigenen Absagen mehr möglich.
-    if (mine.late || mine.level === 4) return null;
+    if (mine.late || mine.level === 4 || state.game.solo === 'X') return null;   // beim Nullsolo gibt es nichts abzusagen
     return n >= deadline(state, mine.level + 1) ? mine.level + 1 : null;
   }
 
@@ -295,13 +334,16 @@ export default (kit) => {
 
   /**
    * Abrechnung eines Spiels nach DDV 7.2.
-   * r: { eyes, tricks, calls, bonus: [{ type, party }], solo: Sitz|null, bock, verdoppeln, feigheit }
+   * r: { eyes, tricks, calls, bonus: [{ type, party }], solo: Sitz|null, bock, verdoppeln, feigheit,
+   *      callWorth: Punkte für Re und Kontra (sonst 2), noOld: kein Punkt gegen die Alten, nullsolo }
    * Ergebnis: winner ('re'|'kontra'|null), items (Rechenweg), value aus Sicht der
    * Siegerpartei (ohne Sieger: aus Sicht von Re), coward: Partei, die nach der Regel „Feigheit“ verliert.
    */
+  const NULL_WORTH = 3;
   function settle(r) {
-    const re = reached(r, 're');
-    let winner = re ? 're' : reached(r, 'kontra') ? 'kontra' : null;
+    const { callWorth = 2 } = r;
+    const re = r.nullsolo ? r.tricks.re === 0 : reached(r, 're');
+    let winner = re ? 're' : r.nullsolo || reached(r, 'kontra') ? 'kontra' : null;
     let coward = null;
     if (r.feigheit && winner && r.solo === null) {
       // Leiter: Sieg, unter 90, unter 60, unter 30, schwarz. Mehr als zwei Stufen über der eigenen Ansage ist feige.
@@ -313,7 +355,17 @@ export default (kit) => {
     const add = (party, value, de, en) => items.push({ party, value, label: { de, en } });
 
     if (winner) add(winner, 1, 'Gewonnen', 'Game won');
-    if (winner === 'kontra' && r.solo === null) add('kontra', 1, 'Gegen die Alten', 'Against the old ladies');
+    if (winner === 'kontra' && r.solo === null && !r.noOld) add('kontra', 1, 'Gegen die Alten', 'Against the old ladies');
+
+    if (r.nullsolo) {   // fester Wert, Augen und Stufen zählen nicht
+      add(winner, NULL_WORTH - 1, 'Nullsolo', 'Null solo');
+      for (const party of ['re', 'kontra']) {
+        if (r.calls[party]) items.push({ party: winner, value: callWorth, ...(r.verdoppeln ? { times: 2 } : null), label: { de: `${PARTY[party].de} angesagt`, en: `${PARTY[party].en} announced` } });
+      }
+      let value = 0;
+      for (const i of items) value = i.times ? value * i.times : value + i.value;
+      return { winner, items: items.filter((i) => i.times || i.value), side: winner, value, coward: null };
+    }
 
     // Gespielte Stufen. Mit Sieger zählen sie für ihn, ohne Sieger für die Partei, die sie geschafft hat.
     for (const party of ['re', 'kontra']) {
@@ -329,7 +381,7 @@ export default (kit) => {
         const call = r.calls[party];
         if (!call) continue;
         const who = PARTY[party];
-        if (!r.verdoppeln) add(winner, 2, `${who.de} angesagt`, `${who.en} announced`);
+        if (!r.verdoppeln && callWorth) add(winner, callWorth, `${who.de} angesagt`, `${who.en} announced`);
         for (let l = 1; l <= call.level; l++) add(winner, 1, `${who.de}: „${LEVELS[l].name.de}“ abgesagt`, `${who.en}: “${LEVELS[l].name.en}” announced`);
       }
     }
@@ -353,6 +405,7 @@ export default (kit) => {
         karlchenfang: { de: 'Karlchen gefangen', en: 'Charlie caught' },
         fuchsend: { de: 'Fuchs macht den letzten Stich', en: 'Fox wins the last trick' },
         dullenfang: { de: 'Dulle gefangen', en: 'Dulle caught' },
+        herz: { de: 'Herzstich durchgelaufen', en: 'Hearts all the way round' },
       };
       for (const b of r.bonus) add(b.party, 1, `${text[b.type].de} (${PARTY[b.party].de})`, `${text[b.type].en} (${PARTY[b.party].en})`);
     }
@@ -372,7 +425,7 @@ export default (kit) => {
       if (b.from !== undefined && re[b.from] === re[b.seat]) continue; // beim Partner gelandet
       bonus.push({ type: b.type, party });
     }
-    return { eyes: by(state.eyes), tricks: by(state.tricks), calls: state.calls, bonus, solo: soloist(state), bock: state.bock > 0, verdoppeln: state.opt.verdoppeln, feigheit: state.opt.feigheit };
+    return { eyes: by(state.eyes), tricks: by(state.tricks), calls: state.calls, bonus, solo: soloist(state), bock: state.bock > 0, verdoppeln: state.opt.verdoppeln, feigheit: state.opt.feigheit, callWorth: state.opt.callWorth ?? 2, noOld: !!state.opt.noOld, nullsolo: state.game.solo === 'X' };
   }
 
   /**
@@ -385,8 +438,8 @@ export default (kit) => {
     let value = 2;
     for (const p of ['re', 'kontra']) {
       if (!r.calls[p] || open) continue;
-      value = r.verdoppeln ? value * 2 : value + 2;
-      items.push({ party: winner, value: 2, ...(r.verdoppeln ? { times: 2 } : null), label: { de: `${PARTY[p].de} angesagt`, en: `${PARTY[p].en} announced` } });
+      value = r.verdoppeln ? value * 2 : value + r.callWorth;
+      if (r.verdoppeln || r.callWorth) items.push({ party: winner, value: r.callWorth || 2, ...(r.verdoppeln ? { times: 2 } : null), label: { de: `${PARTY[p].de} angesagt`, en: `${PARTY[p].en} announced` } });
     }
     return { winner, items, side: winner, value, coward: null, open };
   }
@@ -395,6 +448,7 @@ export default (kit) => {
   const BONUS_CALL = {
     fuchs: { de: 'Fuchs gefangen!', en: 'Fox caught!' }, doppelkopf: { de: 'Doppelkopf!', en: 'Doppelkopf!' }, karlchen: { de: 'Karlchen!', en: 'Charlie!' },
     karlchenfang: { de: 'Karlchen gefangen!', en: 'Charlie caught!' }, fuchsend: { de: 'Fuchs am End!', en: 'Fox at the end!' }, dullenfang: { de: 'Dulle gefangen!', en: 'Dulle caught!' },
+    herz: { de: 'Herzstich!', en: 'Hearts trick!' },
   };
   function announceBonus(state, ctx) {
     if (state.game.type === 'solo' || state.game.type === 'sau') return;
@@ -424,7 +478,7 @@ export default (kit) => {
       turn: first, lead: first, bids: [null, null, null, null], choosing: false, forced: false, game: null,
       trick: [], log: [], winners: [], eyes: [0, 0, 0, 0], tricks: [0, 0, 0, 0],
       calls: { re: null, kontra: null }, said: [null, null, null, null], saidAt: [null, null, null, null], last: [null, null, null, null],
-      pigs: null, supers: null, bonus: [], hearts: false, armut: null, must: null,
+      pigs: null, supers: null, hypers: null, bonus: [], hearts: false, armut: null, must: null,
     };
   }
   /** Neu geben in derselben Runde, der Geber bleibt. */
@@ -449,6 +503,18 @@ export default (kit) => {
     if (nines >= 5) return { de: `${nines} Neunen`, en: `${nines} nines` };
     if (kings >= 5) return { de: `${kings} Könige`, en: `${kings} kings` };
     if (full >= 8) return { de: `${full} Volle`, en: `${full} aces and tens` };
+    const { throwMore } = state.opt;
+    if (throwMore === 'augen' || throwMore === 'alles') {
+      const points = sum(hand, eyes);
+      if (points >= 90 || points <= 30) return { de: `${points} Augen`, en: `${points} card points` };
+    }
+    if (throwMore === 'alles') {
+      const aces = n((r) => r === 'A');
+      const trumps = trumpsOf(state, hand).length;
+      if (aces >= 5) return { de: `${aces} Asse`, en: `${aces} aces` };
+      if (nines + kings >= 8) return { de: `${nines + kings} Könige und Neunen`, en: `${nines + kings} kings and nines` };
+      if (trumps <= 3 && !state.opt.armut) return { de: `nur ${NUMBER[trumps].de} ${trumps > 1 ? 'Trümpfe' : 'Trumpf'}`, en: `only ${NUMBER[trumps].en} trump${trumps === 1 ? '' : 's'}` };
+    }
     const low = hand.every((c) => trumpPower(c, 'D', state.opt, false) < 80) && !holdsPiglets(state, seat);
     return low ? { de: 'kein hoher Trumpf', en: 'no high trump' } : null;
   }
@@ -462,6 +528,7 @@ export default (kit) => {
       state.game.duty = true;
       state.lead = seat;   // Im Pflichtsolo spielt der Alleinspieler selbst aus
     }
+    if (state.opt.soloLead) state.lead = seat;   // nach Hausregel in jedem Solo
     say(ctx, seat, 'announce', `${SOLO_NAME[solo].de}`, `${SOLO_NAME[solo].en}`);
   }
 
@@ -503,10 +570,12 @@ export default (kit) => {
   /* ---------------------------------------------------------------- */
   /* Armut                                                             */
   /* ---------------------------------------------------------------- */
+  /** Hausregel: Zurück gehen nur Fehlkarten, solange noch drei davon da sind. */
+  const keepsTrumps = (state, seat) => !!state.opt.poorPlain && state.phase === 'armut-tauschen' && state.hands[seat].filter((c) => !isTrump(c, state)).length >= 3;
   /** Karten zum Hinlegen oder Zurückgeben auswählen, immer genau drei. */
   function pickActions(state, seat, done) {
     const { pick } = state.armut;
-    const fixed = state.phase === 'armut-legen' ? (c) => isTrump(c, state) : () => false;   // Trümpfe gehen immer mit
+    const fixed = state.phase === 'armut-legen' ? (c) => isTrump(c, state) : keepsTrumps(state, seat) ? (c) => isTrump(c, state) && !pick.includes(c) : () => false;   // Trümpfe gehen immer mit
     const list = sortHand(state, seat).filter((c) => !fixed(c) && (pick.length < 3 || pick.includes(c))).map((card) => ({ id: `wahl:${card}`, card, selected: pick.includes(card) }));
     if (pick.length === 3) list.push({ ...done, tone: 'gold' });
     return list;
@@ -555,12 +624,15 @@ export default (kit) => {
   /* Karte ausspielen, Genscher                                        */
   /* ---------------------------------------------------------------- */
   function playCard(state, seat, card, ctx) {
-    if (isFox(card) && state.pigs === null && holdsPiglets(state, seat)) {
+    if (isFox(card) && state.pigs === null && pigMode(state) === 'gleich' && holdsPiglets(state, seat)) {
       state.pigs = seat;
       ctx.emit({ type: 'say', sound: 'fire', seat, text: { de: 'Schweinchen!', en: 'Piglets!' } });
     } else if (face(card) === superFace(state.opt) && state.supers === null && holdsSupers(state, seat)) {
       state.supers = seat;
       say(ctx, seat, 'fire', 'Superschweinchen!', 'Super piglets!');
+    } else if (isKingD(card) && state.hypers == null && holdsHypers(state, seat)) {
+      state.hypers = seat;
+      say(ctx, seat, 'fire', 'Hyperschweinchen!', 'Hyper piglets!');
     }
     state.hands[seat] = state.hands[seat].filter((c) => c !== card);
     state.trick.push({ seat, card });
@@ -634,21 +706,25 @@ export default (kit) => {
     if (phase === 'sau') return { de: 'Zähl deine Restkarten: Nimm die Trumpfart, von der du am meisten hohe Karten hast. Was du bisher gewonnen hast, zählt mit.', en: 'Look at your remaining cards: choose the trumps you hold most high cards of. What you have won so far still counts.' };
     if (phase !== 'play') return null;
     if (state.choosing) return { de: 'Nimm jemanden, der schon viele Augen hat. Seine Stiche zählen dann für euch.', en: 'Take someone who already has many card points. Their tricks then count for the two of you.' };
+    if (canPig(state, seat)) return { de: 'Du hast beide Karo-Asse. Sag jetzt Schweinchen an, nach deiner ersten Karte bleiben sie gewöhnliche Füchse.', en: 'You hold both aces of diamonds. Announce piglets now. After your first card they stay ordinary foxes.' };
+    if (pigMode(state) === 'zweites' && state.pigs === null && holdsPiglets(state, seat) && !trick.length) return { de: 'Dein erstes Karo-Ass ist noch ein Fuchs. Ist der Stich vorbei, wird dein zweites zum höchsten Trumpf.', en: 'Your first ace of diamonds is still a fox. Once its trick is over, your second becomes the highest trump.' };
     if (canSwap(state, seat)) return { de: 'Du hast beide Karo-Könige. Mit „Genscher“ darfst du dir jetzt einen neuen Partner aussuchen.', en: 'You hold both kings of diamonds. With “Genscher” you may now choose a new partner.' };
     const m = mode(state);
     if (game.type === 'sau' && game.seat === null) return { de: 'Lass dir nicht den Stich mit der zweiten Pik-Dame geben. Wer ihn bekommt, spielt ab da allein gegen drei.', en: 'Do not get stuck with the trick containing the second queen of spades. Whoever takes it plays alone against three from then on.' };
     if (!trick.length) {
+      if (m === 'X') return seat === game.seat ? { de: 'Im Nullsolo darfst du keinen Stich bekommen. Spiel kleine Karten aus, auf die noch jemand etwas Höheres hat.', en: 'In a null solo you must not take a trick. Lead low cards that somebody can still beat.' } : { de: `{s${game.seat}} darf keinen Stich bekommen. Spielt kleine Karten in Farben, die dort noch liegen.`, en: `{s${game.seat}} must not take a trick. Lead low cards in suits they still hold.` };
       if (game.type === 'solo' || game.type === 'sau') return seat === game.seat ? { de: 'Spiel deine höchsten Karten zuerst, solange sie sicher stechen.', en: 'Lead your highest cards first while they are safe.' } : { de: 'Ihr seid zu dritt gegen einen. Gebt euren Partnern Augen.', en: 'You are three against one. Give your partners card points.' };
       if (game.type === 'armut') return partyOf(state, seat) === 're' ? { de: 'Ihr spielt zu zweit gegen die beiden anderen. Zieh Trumpf, solange du die hohen hast.', en: 'The two of you play against the other two. Draw trumps while you hold the high ones.' } : { de: 'Einer der Gegner hat kaum Trumpf. Fehl, das er bedienen muss, bringt euch Augen.', en: 'One opponent has hardly any trumps. Plain suits they must follow bring you points.' };
       return state.winners.length < 3 ? { de: 'Asse in Kreuz, Pik und Herz früh spielen. Später sticht sie jemand mit Trumpf.', en: 'Play aces of clubs, spades and hearts early. Later someone will trump them.' } : { de: 'Achte darauf, wer wem Augen gibt. So erkennst du deinen Partner.', en: 'Watch who gives points to whom. That reveals your partner.' };
     }
     const g = group(trick[0].card, state);
     const must = state.hands[seat].some((c) => group(c, state) === g);
-    if (g === 'T' && m === 'D') return { de: state.opt.dullen ? 'Trumpf von oben: Herz-10, Damen, Buben, dann Karo. Bei gleichen Karten gewinnt die erste.' : 'Trumpf von oben: Damen, Buben, dann Karo. Bei gleichen Karten gewinnt die erste.', en: state.opt.dullen ? 'Trumps from the top: ten of hearts, queens, jacks, then diamonds. Of equal cards the first wins.' : 'Trumps from the top: queens, jacks, then diamonds. Of equal cards the first wins.' };
+    if (g === 'T' && m === 'D') return { de: dullenOn(state) ? 'Trumpf von oben: Herz-10, Damen, Buben, dann Karo. Bei gleichen Karten gewinnt die erste.' : 'Trumpf von oben: Damen, Buben, dann Karo. Bei gleichen Karten gewinnt die erste.', en: dullenOn(state) ? 'Trumps from the top: ten of hearts, queens, jacks, then diamonds. Of equal cards the first wins.' : 'Trumps from the top: queens, jacks, then diamonds. Of equal cards the first wins.' };
+    if (m === 'X') return seat === game.seat ? { de: 'Bleib unter der höchsten Karte im Stich. Bekommst du auch nur einen Stich, ist das Solo verloren.', en: 'Stay below the highest card in the trick. If you take a single trick, the solo is lost.' } : { de: `Spielt so niedrig, dass {s${game.seat}} den Stich nehmen muss. Ein einziger genügt euch.`, en: `Play low so that {s${game.seat}} has to take the trick. A single one is enough for you.` };
     if (!must && m === 'N') return { de: 'Ohne Trumpf kannst du hier nicht stechen. Wirf ab, was du nicht brauchst.', en: 'Without trumps you cannot win this trick. Throw away what you do not need.' };
     if (!must) return { de: 'Mit Trumpf gewinnst du den Stich, wenn niemand höher trumpft.', en: 'A trump wins the trick unless someone trumps higher.' };
-    if ('QJKN'.includes(m)) return { de: `Bedienen heißt: dieselbe Farbe legen. ${m === 'N' ? 'Trumpf gibt es nicht.' : `Trumpf sind ${trumpName(m).de}.`}`, en: `You must follow suit. ${m === 'N' ? 'There are no trumps.' : `Trumps are ${trumpName(m).en}.`}` };
-    return { de: `Bedienen heißt: dieselbe Farbe legen. Damen${state.opt.dullen ? ', Buben und Herz-10' : ' und Buben'} zählen als Trumpf.`, en: `You must follow suit. Queens${state.opt.dullen ? ', jacks and the ten of hearts' : ' and jacks'} count as trumps.` };
+    if (COURTS[m] || m === 'N') return { de: `Bedienen heißt: dieselbe Farbe legen. ${m === 'N' ? 'Trumpf gibt es nicht.' : `Trumpf sind ${trumpName(m).de}.`}`, en: `You must follow suit. ${m === 'N' ? 'There are no trumps.' : `Trumps are ${trumpName(m).en}.`}` };
+    return { de: `Bedienen heißt: dieselbe Farbe legen. Damen${dullenOn(state) ? ', Buben und Herz-10' : ' und Buben'} zählen als Trumpf.`, en: `You must follow suit. Queens${dullenOn(state) ? ', jacks and the ten of hearts' : ' and jacks'} count as trumps.` };
   }
 
   /** Begründet einen Tipp in einem halben Satz. */
@@ -664,10 +740,12 @@ export default (kit) => {
     if (verb === 'wahl') return state.phase === 'armut-legen' ? { de: 'die brauchst du am wenigsten', en: 'you need it least' } : { de: 'so wirst du schwache Farben los', en: 'this clears out weak suits' };
     if (verb === 'hinlegen' || verb === 'zurueckgeben') return { de: 'die Auswahl passt', en: 'the selection is fine' };
     if (verb === 'genscher' || verb === 'partner') return { de: 'mit einem neuen Partner steht ihr besser', en: 'you are better off with a new partner' };
+    if (verb === 'schweinchen') return { de: 'damit hast du die zwei höchsten Trümpfe', en: 'this gives you the two highest trumps' };
     if (verb === 'sagen') return { de: 'du stehst gut, das bringt Extrapunkte', en: 'you are doing well, this earns extra points' };
     if (verb !== 'karte') return null;
     const { trick } = state;
     if (!trick.length) {
+      if (state.game.solo === 'X') return { de: 'niedrig ist hier richtig', en: 'low is right here' };
       if (!isTrump(card, state) && rank(card) === 'A') return { de: 'das Ass bringt früh sichere Augen', en: 'the ace brings safe points early' };
       return isTrump(card, state) ? { de: 'so ziehst du Trumpf', en: 'this draws trumps' } : { de: 'damit gibst du wenig preis', en: 'this gives little away' };
     }
@@ -675,6 +753,7 @@ export default (kit) => {
     const w = trickWinner(state, all);
     const pts = sum(all, (x) => eyes(x.card));
     if (state.game.type === 'sau' && state.game.seat === null && w !== seat && isBlackLady(card)) return { de: 'so bist du die Pik-Dame los', en: 'this gets rid of the queen of spades' };
+    if (state.game.solo === 'X') return w === state.game.seat && w !== seat ? { de: 'so behält der Alleinspieler den Stich', en: 'this leaves the trick with the soloist' } : seat !== state.game.seat ? { de: 'hohe Karten wirst du hier gut los', en: 'a good moment to get rid of high cards' } : w === seat ? { de: 'anders geht es nicht', en: 'there is no other way' } : { de: 'damit bleibst du unter dem Stich', en: 'this keeps you below the trick' };
     if (w === seat) return trick.length === 3 ? { de: `damit holst du ${pts} Augen`, en: `this wins ${pts} card points` } : { de: 'damit liegst du vorn', en: 'this puts you ahead' };
     const known = publicParties(state);
     if (known[w] && known[w] === partyOf(state, seat) && eyes(card) >= 3) return { de: 'dein Partner liegt vorn, gib ihm Augen', en: 'your partner is winning, add card points' };
@@ -688,9 +767,9 @@ export default (kit) => {
     return names[g.type] || { de: 'Normalspiel', en: 'Normal game' };
   }
   /** Trumpf in Worten, für die Eckdaten. */
-  const trumpName = (m) => ({ N: { de: 'keiner', en: 'none' }, Q: { de: 'nur Damen', en: 'queens only' }, J: { de: 'nur Buben', en: 'jacks only' }, K: { de: 'nur Könige', en: 'kings only' } }[m] || SUIT_NAMES[m]);
-  /** Knöpfe für alle Soli. Die Farbsoli stehen in einer eigenen Gruppe, sonst wird die Reihe im Querformat zu lang. */
-  const soloActions = (state, group_) => solosOf(state).filter((s) => 'QJKN'.includes(s)).concat(['C', 'S', 'H', 'D']).map((s) => ({ id: `solo:${s}`, label: SOLO_NAME[s], icon: 'QJK'.includes(s) ? undefined : s, group: 'CSHD'.includes(s) ? { de: 'Farbsolo', en: 'Suit solo' } : group_ }));
+  const trumpName = (m) => ({ N: { de: 'keiner', en: 'none' }, Q: { de: 'nur Damen', en: 'queens only' }, J: { de: 'nur Buben', en: 'jacks only' }, K: { de: 'nur Könige', en: 'kings only' }, X: { de: 'keiner', en: 'none' }, M: { de: 'Damen und Buben', en: 'queens and jacks' }, O: { de: 'Könige, Damen und Buben', en: 'kings, queens and jacks' } }[m] || SUIT_NAMES[m]);
+  /** Knöpfe für alle Soli. Die Farbsoli und die aus Hausregeln stehen in eigenen Gruppen, sonst wird die Reihe im Querformat zu lang. */
+  const soloActions = (state, group_) => solosOf(state).filter((s) => !'CSHD'.includes(s)).concat(['C', 'S', 'H', 'D']).map((s) => ({ id: `solo:${s}`, label: SOLO_NAME[s], icon: COURTS[s] || s === 'X' ? undefined : s, group: 'CSHD'.includes(s) ? { de: 'Farbsolo', en: 'Suit solo' } : 'MOX'.includes(s) ? { de: 'Weitere', en: 'More' } : group_ }));
 
   /* ---------------------------------------------------------------- */
   /* Das Spiel zu viert                                                */
@@ -711,6 +790,7 @@ export default (kit) => {
       const state = {
         dealer: ctx.dealer, first, size: cards.length / 4, around, opt, ...dealt(cards, first),
         bock: opt.bock && carry.bock ? carry.bock : 0,
+        twin: opt.bocktwice && carry.twin ? carry.twin : 0,       // so viele der nächsten Bockspiele zählen vierfach
         sau: opt.schwarzesau === 'bock' && carry.sau ? carry.sau : 0,
         pflicht: null,
       };
@@ -767,6 +847,7 @@ export default (kit) => {
         return SEATS.filter((s) => s !== seat).map((s) => ({ id: `partner:${s}`, label: { de: `{s${s}}`, en: `{s${s}}` }, tone: 'gold', group: g })).concat(back);
       }
       const cards = seat === state.turn ? playable(state, seat).map((card) => ({ id: `karte:${card}`, card })) : [];
+      if (canPig(state, seat)) cards.push({ id: 'schweinchen', label: { de: 'Schweinchen ansagen', en: 'Announce piglets' }, tone: 'green', quiet: true });
       if (seat === state.turn && canSwap(state, seat)) cards.push({ id: 'genscher', label: { de: 'Genscher …', en: 'Genscher …' }, tone: 'blue', quiet: true });
       return cards.concat(callAction(state, seat));
     },
@@ -806,6 +887,7 @@ export default (kit) => {
         return;
       }
 
+      if (verb === 'schweinchen') { state.pigs = seat; say(ctx, seat, 'fire', 'Schweinchen!', 'Piglets!'); return; }
       if (verb === 'genscher') { state.choosing = 'genscher'; return; }
       if (verb === 'zurueck') { state.choosing = false; return; }
       if (verb === 'partner') { state.choosing = false; applySwap(state, seat, Number(arg), ctx); return; }
@@ -850,7 +932,9 @@ export default (kit) => {
         if (done && state.opt.karlchen && face(best) === 'CJ') note('karlchen');
         if (done && state.opt.karlchenfang) for (const x of lost) if (face(x.card) === 'CJ') note('karlchenfang', x.seat);
         if (done && state.opt.fuchsend && fox && isFox(best)) note('fuchsend');
-        if (trick.every((x) => suit(x.card) === 'H' && !isTrump(x.card, state))) state.hearts = true;
+        if (trick.every((x) => suit(x.card) === 'H' && !isTrump(x.card, state))) { state.hearts = true; if (state.opt.herzdurchlauf) note('herz'); }
+        // Hausregel: Das erste Karo-Ass war noch ein Fuchs, erst das zweite wird zum Schweinchen
+        if (pigMode(state) === 'zweites' && fox) for (const x of trick) if (isFox(x.card) && state.hands[x.seat].some(isFox)) { state.pigs = x.seat; say(ctx, x.seat, 'fire', 'Schweinchen!', 'Piglets!'); }
 
         state.trick = [];
         state.turn = winner;
@@ -862,8 +946,8 @@ export default (kit) => {
             game.partner = winner;
             game.clarified = nr;
             ctx.emit({ type: 'say', sound: 'pair', seat: winner, text: { de: 'Wir spielen zusammen!', en: 'We are partners!' } });
-          } else if (nr === 3) {
-            game.clarified = 3;
+          } else if (nr === (state.opt.clearBy || 3)) {
+            game.clarified = nr;
             ctx.emit({ type: 'say', seat: game.seat, text: { de: 'Dann spiele ich allein!', en: 'Then I play alone!' } });
           }
         }
@@ -874,7 +958,7 @@ export default (kit) => {
           if (!done) state.phase = 'sau';
         }
         if (nr === 1 && gain >= 30 && state.opt.pflichtansage) forceCall(state, winner, ctx);
-        if (done) state.phase = 'end';
+        if (done || (game.solo === 'X' && winner === game.seat)) state.phase = 'end';
         if (!unsettled(state)) announceBonus(state, ctx);
       }
     },
@@ -890,7 +974,7 @@ export default (kit) => {
       const { winner, items, side, value, coward, open } = foul === null ? settle(r) : fouled(state, r);
       const party = (s) => (open ? (s === foul ? 're' : 'kontra') : partyOf(state, s));
       if (open) r.solo = foul;
-      const factor = r.bock ? 2 : 1;
+      const factor = r.bock ? (state.twin ? 4 : 2) : 1;
       const points = SEATS.map((s) => {
         const sign = party(s) === side ? 1 : -1;
         return sign * value * factor * (s === r.solo ? 3 : 1) || 0;
@@ -898,7 +982,7 @@ export default (kit) => {
       const lines = items.map((i) => ({ label: winner ? i.label : { de: `${PARTY[i.party].de}: ${i.label.de}`, en: `${PARTY[i.party].en}: ${i.label.en}` }, value: i.times ? `× ${i.times}` : i.party === side ? `+${i.value}` : `−${i.value}` }));
       if (!items.length) lines.push({ label: { de: 'Keine Punkte', en: 'No points' }, value: '0' });
       if (r.solo !== null) lines.push({ label: open ? { de: 'Zahlt an alle drei', en: 'Paid to all three' } : { de: 'Der Alleinspieler zählt dreifach', en: 'The soloist counts triple' }, value: '× 3' });
-      if (r.bock) lines.push({ label: { de: 'Bockrunde', en: 'Bock round' }, value: '× 2' });
+      if (r.bock) lines.push(state.twin ? { label: { de: 'Doppelte Bockrunde', en: 'Double Bock round' }, value: '× 4' } : { label: { de: 'Bockrunde', en: 'Bock round' }, value: '× 2' });
 
       const g = state.game;
       const notes = [];
@@ -910,7 +994,8 @@ export default (kit) => {
       } else if (r.solo !== null) {
         const name = g.type === 'solo' ? SOLO_NAME[g.solo] : g.type === 'sau' ? { de: 'Schwarze Sau', en: 'Black Sow' } : g.type === 'normal' ? { de: 'Stilles Solo', en: 'Silent solo' } : { de: 'Hochzeit ohne Partner', en: 'Marriage without a partner' };
         const won = winner === 're';
-        title = { de: `${name.de} ${won ? 'gewonnen' : 'verloren'} mit ${r.eyes.re} zu ${r.eyes.kontra}`, en: `${name.en} ${won ? 'won' : 'lost'}, ${r.eyes.re} to ${r.eyes.kontra}` };
+        if (r.nullsolo) title = won ? { de: 'Nullsolo gewonnen, kein Stich', en: 'Null solo won, not a single trick' } : { de: 'Nullsolo verloren, ein Stich ging an den Alleinspieler', en: 'Null solo lost, the soloist took a trick' };
+        else title = { de: `${name.de} ${won ? 'gewonnen' : 'verloren'} mit ${r.eyes.re} zu ${r.eyes.kontra}`, en: `${name.en} ${won ? 'won' : 'lost'}, ${r.eyes.re} to ${r.eyes.kontra}` };
       } else {
         notes.push({ de: `Re: ${pair(state, 're')}. Kontra: ${pair(state, 'kontra')}.`, en: `Re: ${pair(state, 're')}. Kontra: ${pair(state, 'kontra')}.` });
         title = { de: `${PARTY[winner].de} gewinnt mit ${r.eyes[winner]} zu ${r.eyes[other(winner)]}`, en: `${PARTY[winner].en} wins, ${r.eyes[winner]} to ${r.eyes[other(winner)]}` };
@@ -937,8 +1022,16 @@ export default (kit) => {
       const carry = {};
       if (opt.bock) {
         const lostCall = ['re', 'kontra'].some((p) => state.calls[p] && winner !== p);
-        const trigger = foul === null && r.solo === null && ((opt.bockherz && state.hearts) || (opt.bocknull && value === 0) || (opt.bock120 && r.eyes.re === 120) || (opt.bockansage && lostCall));
-        const left = Math.max(0, state.bock - 1) + (trigger ? state.around : 0);
+        const trigger = foul === null && r.solo !== null ? !!opt.bocksolo && winner === 'kontra' : foul === null && ((opt.bockherz && state.hearts) || (opt.bocknull && value === 0) || (opt.bock120 && r.eyes.re === 120) || (opt.bockansage && lostCall));
+        let left = Math.max(0, state.bock - 1);
+        let twin = Math.max(0, (state.twin || 0) - 1);
+        if (trigger && opt.bocktwice) {
+          // Die neue Runde legt sich über die laufende: Was schon doppelt zählt, zählt vierfach, mehr gibt es nicht. Der Rest hängt sich hinten an.
+          const over = Math.min(twin, state.around);
+          twin = Math.max(twin, Math.min(left, state.around));
+          left = Math.max(left, state.around) + over;
+        } else if (trigger) left += state.around;
+        if (twin) carry.twin = twin;
         if (trigger) lines.push({ label: { de: 'Die nächsten Spiele zählen doppelt', en: 'The next deals count double' }, value: `${left}` });
         if (left) carry.bock = left;
         if (opt.schwarzesau === 'bock') {
@@ -967,6 +1060,7 @@ export default (kit) => {
       const both = seat >= 0 && heldQueens(state, seat) === 2;
       const secret = both && game && game.type === 'normal';
       const a = state.armut;
+      const clearBy = state.opt.clearBy || 3;
       const laid = phase === 'armut-fragen' ? a.cards : [];   // liegen in der Mitte, nicht mehr im Blatt
       const count = (s) => state.hands[s].length - (a && s === a.seat ? laid.length : 0);
       const waiting = game && unsettled(state);
@@ -987,7 +1081,7 @@ export default (kit) => {
       if (phase === 'vorbehalt') {
         if (state.forced) prompt = me ? { de: 'Dein Pflichtsolo ist dran. Was soll Trumpf sein?', en: 'Your compulsory solo is due. What should be trumps?' } : { de: `Pflichtsolo: {s${active}} wählt den Trumpf`, en: `Compulsory solo: {s${active}} chooses the trumps` };
         else if (!me) prompt = { de: `{s${active}} prüft das Blatt`, en: `{s${active}} checks their hand` };
-        else if (state.choosing === 'hochzeit') prompt = { de: 'Hochzeit: Welcher Stich soll den Partner bestimmen? Er muss unter den ersten drei sein', en: 'Marriage: which trick decides your partner? It must be one of the first three' };
+        else if (state.choosing === 'hochzeit') prompt = { de: 'Hochzeit: Welcher Stich soll den Partner bestimmen? Er muss unter den ersten ' + NUMBER[clearBy].de + ' sein', en: 'Marriage: which trick decides your partner? It must be one of the first ' + NUMBER[clearBy].en };
         else if (state.choosing) prompt = { de: 'Im Solo spielst du allein gegen drei. Was soll Trumpf sein?', en: 'In a solo you play alone against three. What should be trumps?' };
         else if (misdeal(state, seat) && isPoor(state, seat)) prompt = { de: 'Ein mageres Blatt. Du kannst Armut anmelden oder neu geben lassen', en: 'A poor hand. You can announce poverty or ask for a new deal' };
         else if (misdeal(state, seat)) prompt = { de: 'Ein mageres Blatt. Du darfst neu geben lassen', en: 'A poor hand. You may ask for a new deal' };
@@ -1025,6 +1119,8 @@ export default (kit) => {
         if (must) prompt = { de: `Du bist dran: ${what.de} bedienen`, en: `Your turn: follow ${what.en}` };
         else if (canRuff) prompt = { de: `Kein ${what.de}: Stich mit Trumpf oder wirf ab`, en: `No ${what.en}: take it with a trump or discard` };
         else prompt = { de: `Kein ${what.de}: Du darfst jede Karte spielen`, en: `No ${what.en}: play any card` };
+      } else if (me && game.solo === 'X') {
+        prompt = seat === game.seat ? { de: 'Du spielst aus. Kein Stich darf an dich gehen', en: 'You lead. No trick may go to you' } : { de: `Du spielst aus. {s${game.seat}} soll einen Stich bekommen`, en: `You lead. Make {s${game.seat}} take a trick` };
       } else if (me) {
         const ace = state.winners.length < 3 && mode(state) === 'D' && state.hands[seat].some((c) => rank(c) === 'A' && !isTrump(c, state));
         if (state.must && state.must.seat === seat && state.winners.length === 1) {
@@ -1061,6 +1157,7 @@ export default (kit) => {
           }
           if (state.pigs === s) badges.push({ text: { de: 'Schweinchen', en: 'Piglets' }, tone: 'green' });
           if (state.supers === s) badges.push({ text: { de: 'Superschweinchen', en: 'Super piglets' }, tone: 'green' });
+          if (state.hypers === s) badges.push({ text: { de: 'Hyperschweinchen', en: 'Hyper piglets' }, tone: 'green' });
         }
         return { cards: count(s), tricks: state.tricks[s], points: state.eyes[s], badges };
       });
@@ -1070,7 +1167,7 @@ export default (kit) => {
       if (game) {
         facts.push({ label: { de: 'Spiel', en: 'Game' }, value: gameName(game) });
         const m = mode(state);
-        if (phase !== 'sau') facts.push({ label: { de: 'Trumpf', en: 'Trumps' }, value: trumpName(m), ...('QJK'.includes(m) ? {} : { icon: m }) });
+        if (phase !== 'sau') facts.push({ label: { de: 'Trumpf', en: 'Trumps' }, value: trumpName(m), ...(COURTS[m] ? {} : { icon: m === 'X' ? 'N' : m }) });
       }
       const open = SEATS.filter((s) => owesSolo(state, s));
       if (open.length) facts.push({ label: { de: 'Pflichtsolo offen', en: 'Solo still due' }, value: open.map((s) => `{s${s}}`).join(', ') });
@@ -1081,7 +1178,7 @@ export default (kit) => {
             : own === 're' && (!game || game.type === 'normal') ? { de: 'Re (Kreuz-Dame)', en: 'Re (queen of clubs)' } : PARTY[own];
         facts.push({ label: { de: 'Deine Partei', en: 'Your side' }, value: team });
       }
-      if (game && game.type === 'hochzeit' && !game.clarified) facts.push({ label: { de: 'Partner', en: 'Partner' }, value: game.by ? { de: `${CLEAR[game.by].de}, Stich 1 bis 3`, en: `${CLEAR[game.by].en}, tricks 1 to 3` } : { de: 'wird in Stich 1 bis 3 gefunden', en: 'found in tricks 1 to 3' } });
+      if (game && game.type === 'hochzeit' && !game.clarified) facts.push({ label: { de: 'Partner', en: 'Partner' }, value: game.by ? { de: `${CLEAR[game.by].de}, Stich 1 bis ${clearBy}`, en: `${CLEAR[game.by].en}, tricks 1 to ${clearBy}` } : { de: `wird in Stich 1 bis ${clearBy} gefunden`, en: `found in tricks 1 to ${clearBy}` } });
       if (game && game.type === 'sau' && game.seat === null) {
         const n = state.log.filter((x) => isBlackLady(x.card)).length;
         facts.push({ label: { de: 'Pik-Damen gespielt', en: 'Queens of spades played' }, value: { de: `${n} von 2`, en: `${n} of 2` } });
@@ -1092,9 +1189,14 @@ export default (kit) => {
         const c = calls[party];
         if (c) facts.push({ label: { de: `${PARTY[party].de} sagt`, en: `${PARTY[party].en} says` }, value: c.level ? { de: `${PARTY[party].de}, ${LEVELS[c.level].name.de}`, en: `${PARTY[party].en}, ${LEVELS[c.level].name.en}` } : PARTY[party] });
       }
-      if (seat >= 0 && state.pigs === null && holdsPiglets(state, seat)) facts.push({ label: { de: 'Schweinchen', en: 'Piglets' }, value: { de: 'Deine Karo-Asse sind die höchsten Trümpfe', en: 'Your aces of diamonds are the highest trumps' } });
+      if (seat >= 0 && state.pigs === null && holdsPiglets(state, seat)) {
+        const late = pigMode(state) === 'zweites';
+        if (pigMode(state) === 'gleich') facts.push({ label: { de: 'Schweinchen', en: 'Piglets' }, value: { de: 'Deine Karo-Asse sind die höchsten Trümpfe', en: 'Your aces of diamonds are the highest trumps' } });
+        else if (late || canPig(state, seat) || phase === 'vorbehalt') facts.push({ label: { de: 'Schweinchen', en: 'Piglets' }, value: late ? { de: 'dein zweites Karo-Ass', en: 'your second ace of diamonds' } : phase === 'play' ? { de: 'jetzt ansagen', en: 'announce now' } : { de: 'du hast beide', en: 'you hold both' } });
+      }
       if (seat >= 0 && holdsSupers(state, seat)) facts.push({ label: { de: 'Superschweinchen', en: 'Super piglets' }, value: { de: `Deine Karo-${state.opt.neunen ? 'Neunen' : 'Zehnen'} stechen jetzt alles`, en: `Your ${state.opt.neunen ? 'nines' : 'tens'} of diamonds now beat everything` } });
-      if (state.bock) facts.push({ label: { de: 'Bockrunde', en: 'Bock round' }, value: { de: `noch ${state.bock}`, en: `${state.bock} left` } });
+      if (seat >= 0 && holdsHypers(state, seat)) facts.push({ label: { de: 'Hyperschweinchen', en: 'Hyper piglets' }, value: { de: 'deine Karo-Könige', en: 'your kings of diamonds' } });
+      if (state.bock) facts.push({ label: { de: 'Bockrunde', en: 'Bock round' }, value: state.twin ? { de: `noch ${state.bock}, jetzt × 4`, en: `${state.bock} left, now × 4` } : { de: `noch ${state.bock}`, en: `${state.bock} left` } });
       if (state.sau) facts.push({ label: { de: 'Schwarze Sau', en: 'Black Sow' }, value: state.bock ? { de: 'nach der Bockrunde', en: 'after the Bock round' } : { de: `noch ${state.sau}`, en: `${state.sau} left` } });
 
       /* Was das Spiel nach heutigem Stand mindestens wert ist */
@@ -1102,9 +1204,9 @@ export default (kit) => {
       if (game) {
         const twice = state.opt.verdoppeln;
         const said = ['re', 'kontra'].filter((p) => calls[p]).length;
-        const left = 1 + sum(['re', 'kontra'], (p) => (calls[p] ? (twice ? 0 : 2) + calls[p].level : 0));
+        const left = 1 + sum(['re', 'kontra'], (p) => (calls[p] ? (twice ? 0 : state.opt.callWorth ?? 2) + calls[p].level : 0)) + (game.solo === 'X' ? NULL_WORTH - 1 : 0);
         const triple = alone !== null || secret || game.type === 'sau';   // Am Ende der Schwarzen Sau steht immer ein Alleinspieler
-        const right = (triple ? 3 : 1) * (state.bock ? 2 : 1) * (twice ? 2 ** said : 1);
+        const right = (triple ? 3 : 1) * (state.bock ? (state.twin ? 4 : 2) : 1) * (twice ? 2 ** said : 1);
         score = {
           left, right, op: '×', total: left * right,
           leftLabel: { de: 'Spielpunkte', en: 'Game points' },
@@ -1113,7 +1215,7 @@ export default (kit) => {
       }
 
       /* Augen der Parteien erst, wenn alle Parteien offen liegen */
-      const meters = !game || !all ? [] : ['re', 'kontra'].map((p) => ({
+      const meters = !game || !all || game.solo === 'X' ? [] : ['re', 'kontra'].map((p) => ({
         label: { de: `Augen ${PARTY[p].de}`, en: `${PARTY[p].en} points` },
         value: sum(SEATS, (s) => (known[s] === p ? state.eyes[s] : 0)), max: 240, goal: goal(calls, p),
       }));
@@ -1121,6 +1223,7 @@ export default (kit) => {
       const n = state.winners.length;
       return {
         phase, prompt, tip: me ? tip(state, seat) : null, seats, zones, facts, score, meters,
+        ...(phase === 'armut-tauschen' && me && keepsTrumps(state, seat) ? { why: Object.fromEntries(trumpsOf(state, state.hands[seat]).map((c) => [c, { de: 'Trümpfe dürfen nicht zurück', en: 'Trumps may not go back' }])) } : {}),
         ...(phase === 'armut-legen' && me ? { why: Object.fromEntries(trumpsOf(state, state.hands[seat]).map((c) => [c, { de: 'Deine Trümpfe gehen immer mit', en: 'Your trumps always go along' }])) } : {}),
         lastTrick: n ? { winner: state.winners[n - 1], cards: state.log.slice((n - 1) * 4, n * 4).map((x) => show(x.card, { by: x.seat })) } : null,
       };
@@ -1151,25 +1254,34 @@ export default (kit) => {
       // Wer darf welche Karte haben?
       const noFox = {};
       if (g && s.opt.schweinchen && mode(s) === 'D' && s.pigs === null) {
-        const first = s.log.find((x) => isFox(x.card));
-        if (first) noFox[first.seat] = true;
+        const first = s.log.findIndex((x) => isFox(x.card));
+        // Mit Ansagepflicht sagt ein einzelnes Karo-Ass nichts aus. Wird erst das zweite zum Schweinchen, zeigt es sich nach dem Stich.
+        if (first >= 0 && (pigMode(s) === 'gleich' || (pigMode(s) === 'zweites' && first < s.winners.length * 4))) noFox[s.log[first].seat] = true;
       }
       // Wer nach der Ansage der Schweinchen eine einzelne Karo-Neun legt, hatte nur die eine.
       const isSuper = (c) => face(c) === superFace(s.opt);
       const noSuper = {};
       if (g && s.opt.superschweinchen && s.pigs !== null && s.supers === null) {
-        const from = s.log.findIndex((x) => isFox(x.card));
+        let from = s.log.findIndex((x) => isFox(x.card));
+        if (pigMode(s) === 'zweites') from += 3 - (from % 4);   // zum Schweinchen wird das zweite erst nach dem Stich
         const first = s.log.findIndex((x) => isSuper(x.card));
         if (first > from) noSuper[s.log[first].seat] = true;
       }
+      const noHyper = {};
+      if (g && s.opt.hyperschweinchen && s.supers !== null && s.hypers == null) {
+        const from = s.log.findIndex((x) => isSuper(x.card) && x.seat === s.supers);
+        const first = s.log.findIndex((x) => isKingD(x.card));
+        if (first > from) noHyper[s.log[first].seat] = true;
+      }
       const noQueen = {};
       if (normal) for (const o of others) if (known[o] === 'kontra') noQueen[o] = true;
-      const allowed = (card, o) => !(g && gone[o][group(card, s)]) && !(before && before[o][group(card, plain)]) && !(noQueen[o] && isQueen(card)) && !(noFox[o] && isFox(card)) && !(noSuper[o] && isSuper(card));
+      const allowed = (card, o) => !(g && gone[o][group(card, s)]) && !(before && before[o][group(card, plain)]) && !(noQueen[o] && isQueen(card)) && !(noFox[o] && isFox(card)) && !(noSuper[o] && isSuper(card)) && !(noHyper[o] && isKingD(card));
 
       // Karten, deren Besitzer seat kennt: angesagte Schweinchen, der zweite Karo-König nach einem Genscher, getauschte Armutskarten
       const sure = new Map();
       if (s.pigs !== null && s.pigs !== seat) for (const c of pool) if (isFox(c)) sure.set(c, s.pigs);
       if (s.supers !== null && s.supers !== seat) for (const c of pool) if (isSuper(c)) sure.set(c, s.supers);
+      if (s.hypers != null && s.hypers !== seat) for (const c of pool) if (isKingD(c)) sure.set(c, s.hypers);
       if (g && g.type === 'genscher' && g.seat !== seat) for (const c of pool) if (isKingD(c)) sure.set(c, g.seat);
       const a = s.armut;
       const poor = a && a.seat !== seat ? a.seat : null;
@@ -1374,6 +1486,8 @@ export default (kit) => {
   const pickTable = (state) => (state.sits ? five : table);
   return {
     settle,
+    /** Für die KI: bis zu wie vielen Handkarten diese Ansage noch geht. */
+    deadline,
     setup: (ctx) => (ctx.players === 5 ? five : table).setup(ctx),
     ...Object.fromEntries(['turn', 'auto', 'legal', 'apply', 'foul', 'explain', 'result', 'view', 'determinize'].map((fn) => [fn, (state, ...rest) => pickTable(state)[fn](state, ...rest)])),
   };
