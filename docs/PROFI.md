@@ -17,8 +17,8 @@ So liest du die Tabelle: **Vorsprung** sind die Punkte je Runde mehr als „Star
 | Skat | +2,0 | +1,6 | 4,2 (Siege) | reizt etwas mutiger. In Punkten noch nicht sicher (2,5) |
 | Schnapsen | +0,06 | +2,8 | 4,5 (Siege) | zu dritt wie „Stark“ |
 | Sechsundsechzig | +0,06 | +4,0 | 6,2 (Siege) | |
-| Hearts | +1,4 | | 6,5 | versucht öfter vergeblich den Durchmarsch |
-| Spades | +16 | | 6,1 | |
+| Hearts | +1,0 | +2,1 | 4,1 | versucht öfter vergeblich den Durchmarsch |
+| Spades | +16 | | 6,1 | zu zweit wie „Stark“ |
 | Whist | +0,5 | | 15 | auch Bid, Minnesota und Norwegisch. Knockout ist fast nur Glück |
 | Oh Hell | +0,5 | | 5 | |
 | Euchre | +0,07 | | 3,7 | viel Glück. Zu dritt wie „Stark“ |
