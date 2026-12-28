@@ -319,7 +319,7 @@ Mit `ctx.emit(...)` gibst du dem Tisch Leben. Alle sehen dasselbe, also keine Ge
 
 ```js
 ctx.emit({ type: 'say', seat: 1, text: { de: 'Achtzehn', en: 'Eighteen' } });   // Sprechblase
-ctx.emit({ type: 'trick', seat: 2, value: 21 });                               // Stich gewonnen, Augen fliegen hoch (halbe sind erlaubt: 4.5 steht als 4½ da, auch in meters)
+ctx.emit({ type: 'trick', seat: 2, value: 21 });                               // Stich gewonnen, Augen fliegen hoch (halbe sind erlaubt: 4.5 steht als 4,5 da, auch in meters)
 ctx.emit({ type: 'bonus', seat: 2, text: { de: 'Fuchs gefangen', en: 'Fox caught' }, value: 1 });
 ctx.emit({ type: 'bonus', seat: 2, text: 'Pişti!', value: 10, big: true });    // dasselbe, und der Tisch bebt kurz
 ctx.emit({ type: 'deal' });                                                    // Kartengeben

@@ -26,8 +26,8 @@ import { corner, layoutTableau, runOf, showAims, hideAims, dropAction, dropZone,
 
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 const clamp = (a, x, b) => Math.max(a, Math.min(b, x));
-/** Augen, die auch halbe sein dürfen (Tarot): 4.5 wird „4½“. */
-const halves = (n) => (Math.abs(n % 1) === 0.5 ? `${Math.trunc(n) || ''}½` : String(n));
+/** Augen dürfen auch halbe sein (Tarot): 4.5 steht je nach Sprache als „4,5“ da. */
+const halves = (n) => (typeof n === 'number' && !Number.isInteger(n) ? num(n) : String(n));
 
 export class TableView {
   constructor(app, session) {

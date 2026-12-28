@@ -15,7 +15,7 @@ Im Spiel sind 91 Augen. Wie viele der Spieler davon braucht, hängt von seinen *
 
 - In den Farben gilt von oben: König, Dame, Reiter, Bube, 10, 9 und so weiter. Das Ass ist die kleinste Karte.
 - Bei den Trümpfen gewinnt die höhere Zahl.
-- Es zählen: Bout und König je 4½ Augen, Dame 3½, Reiter 2½, Bube 1½, jede andere Karte ½.
+- Es zählen: Bout und König je 4,5 Augen, Dame 3,5, Reiter 2,5, Bube 1,5, jede andere Karte 0,5.
 
 ## So läuft es
 

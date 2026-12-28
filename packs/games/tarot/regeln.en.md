@@ -15,7 +15,7 @@ There are 91 points in the deck. How many of them the declarer needs depends on 
 
 - The suits rank king, queen, knight, jack, 10, 9 and so on. The ace is the lowest card.
 - Among trumps the higher number wins.
-- Points: each bout and king 4½, queen 3½, knight 2½, jack 1½, every other card ½.
+- Points: each bout and king 4.5, queen 3.5, knight 2.5, jack 1.5, every other card 0.5.
 
 ## How it goes
 

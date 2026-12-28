@@ -130,9 +130,9 @@ export default (kit) => {
    */
   const NAMES = ['later', 'king', 'queen', 'court', 'step', 'again', 'trump', 'fade', 'flat', 'petit', 'hope', 'hopeT', 'excuse', 'late', 'mate', 'blank', 'leadT', 'leadTop', 'leadLong', 'hunt', 'suit', 'again2', 'foeVoid', 'mateVoid', 'trust', 'called'];
   const START = {
-    spieler: [2.25, 0.42, 0.62, 0.78, 0.04, 0.1, 33.55, 0.35, 5.21, 16, 0.4, 0.63, 4.61, 0.29, 0.36, 1, -1.19, 1.86, 0.02, 0.84, 2.12, 0, 2, 0.6, 0.5, 0],
-    partner: [2, 0.7, 0.5, 0.4, -0.09, 0.1, 12.11, 0.36, 2, 12.53, 0.4, 0.05, 8, 0.4, 0.95, 0.07, 0, 2, -0.81, 0, 0.37, 0, -0.71, 2, 0.45, -0.09],
-    gegner: [0, 1, 0.73, 0.4, -0.32, 0.08, 13.39, 0.58, 1.73, 8.3, 0.78, 0.05, 5.78, 1.02, 0.77, 2.14, -5.85, 5.95, 0.77, 1, 1.51, 0, 3.74, 0.73, 0.77, 0.2],
+    spieler: [2.71, 0.42, 0.65, 0.78, 0.04, 0.1, 33.55, 0.35, 5.21, 16, 0.4, 0.63, 4.61, 0.29, 0.5, 1, -1.19, 1.86, 0.02, 1.43, 2.12, 0.27, 2, 0.6, 0.5, 0],
+    partner: [2, 0.52, 0.5, 0.4, -0.09, 0.1, 12.11, 0.36, 2, 12.53, 0.4, 0.05, 8, 0.4, 0.95, 0.07, 0, 1.11, -0.81, 0, 0.37, 0, -0.71, 2, 0.45, 0.38],
+    gegner: [0, 1.04, 0.73, 0.4, -0.32, 0.08, 13.39, 0.58, 2.49, 8.3, 0.78, 0.05, 5.78, 1.02, 0.77, 2.14, -5.85, 7.57, 1.25, 0.14, 1.51, 0, 3.74, 0.73, 0.77, -0.32],
   };
   const pack = (list) => { const w = {}; NAMES.forEach((n, i) => { w[n] = list[i]; }); w.fall = Float64Array.from({ length: 32 }, (_, n) => w.trump * Math.exp(-w.fade * n) + w.flat); return w; };
   const RULES = { spieler: pack(START.spieler), partner: pack(START.partner), gegner: pack(START.gegner) };
@@ -274,8 +274,8 @@ export default (kit) => {
     const t = m[T]; const n = count(t & ~1); let s = (t & 1 ? 8 : 0) + (t >> 21 & 1 ? 10 : 0) + (t & 2 ? (n > 5 ? 9 : n > 4 ? 7 : n > 3 ? 4 : 0) : 0) + n * 2 + count(t & 0x3f0000) * 2;
     for (let g = 0; g < 4; g++) { const x = m[g]; const k = x >> 13 & 1; const q = x >> 12 & 1; s += (k ? (q ? 10 : 6) : q ? 3 : 0) + (x >> 11 & 1) * 2 + (x >> 10 & 1); const c = count(x); s += !c ? 5 : c === 1 ? 3 : c > 4 ? (c - 4) * 4 : 0; } return s;
   }
-  /** Ab welcher Stärke geboten wird, je Spielerzahl: Petite, Garde, Garde sans, Garde contre. */
-  const BAR = { 3: [44, 52, 76, 90], 4: [40, 47, 70, 84], 5: [35, 40, 62, 78] }; const SOFT = 5;
+  /** Ab welcher Stärke meist geboten wird, je Spielerzahl: Petite, Garde, Garde sans, Garde contre. An tausenden eigenen Geboten gemessen. */
+  const BAR = { 3: [58, 62.5, 74, 81], 4: [46, 49.5, 64, 70], 5: [29, 34, 47, 51] }; const SOFT = 4.6;
   const odds = (s, level) => { const b = BAR[N]; const x = level > 3 ? 200 : level % 1 ? (b[0] + b[1]) / 2 : b[level]; return 1 / (1 + Math.exp((x - s) / SOFT)); };
   /** Wie gut passt das Blatt eines Sitzes zu dem, was er geboten, gerufen und abgelegt hat? (Logarithmus) */
   function fitOf(p) {
@@ -305,13 +305,13 @@ export default (kit) => {
   function hands() { for (let p = 0; p < N; p++) for (let g = 0; g < 5; g++) H[p * 5 + g] = p === c0.me ? c0.own[g] | was[p * 5 + g] : cur[p * 5 + g] | was[p * 5 + g]; }
   function blankPetit() { safe = -1; if (c0.shy) for (let p = 0; p < N; p++) if ((H[p * 5 + T]) === 2) safe = p; }
 
-  /** So streng lassen Karten der anderen auf ihr Blatt schließen. */
-  const BELIEF = { heat: 9, prior: 0.05 };
+  /** heat, secret: So streng lassen Karten der anderen auf ihr Blatt schließen, secret gilt, solange der Partner geheim ist (kleiner ist strenger) · prior, shrink: Gewicht der Faustregeln, groß bei wenigen Stichproben */
+  const BELIEF = { heat: 30, secret: 18, prior: 0.05, shrink: 2 };
   /** Baut die Welt zur aktuellen Verteilung auf und spielt den Verlauf nach. Rückgabe: wie gut die Karten der anderen dazu passen. */
   function replay(judging) {
     hands(); blankPetit(); begin(c0.first, c0.down || listOf(cur, N * 5), c0.ownAside); let sum = 0;
     for (const [p, c] of c0.log) {
-      if (judging && p !== c0.me) { const n = weigh(p); if (n > 1) { let hi = -1e9; let all = 0; let own = -1; for (let k = 0; k < n; k++) if (marks[k] > hi) hi = marks[k]; for (let k = 0; k < n; k++) { const v = Math.exp((marks[k] - hi) / BELIEF.heat); all += v; if (cands[k] === c) own = v; } if (own < 0) { own = Math.exp(Math.min(0, judge(p, c) - hi) / BELIEF.heat); all += own; } sum += Math.log(0.85 * own / all + 0.15 / n); } }
+      if (judging && p !== c0.me) { const heat = secret ? BELIEF.secret : BELIEF.heat; const n = weigh(p); if (n > 1) { let hi = -1e9; let all = 0; let own = -1; for (let k = 0; k < n; k++) if (marks[k] > hi) hi = marks[k]; for (let k = 0; k < n; k++) { const v = Math.exp((marks[k] - hi) / heat); all += v; if (cands[k] === c) own = v; } if (own < 0) { own = Math.exp(Math.min(0, judge(p, c) - hi) / heat); all += own; } sum += Math.log(0.85 * own / all + 0.15 / n); } }
       play(p, c);
     }
     return sum;
@@ -346,7 +346,7 @@ export default (kit) => {
       if (list.length > 2 && (k + 1) % cutAt === 0) { list.sort((a, b) => b.sum / b.w - a.sum / a.w); const lead = list[0].sum / list[0].w; list = list.filter((o, j) => j < 2 || lead - o.sum / o.w < 14 * f * cutAt / (k + 1)); }
       if ((k & 3) === 3 && now() > until) break;
     }
-    const score = (o) => o.sum / o.w + f * BELIEF.prior * o.hint; return list.sort((a, b) => score(b) - score(a));
+    const trust = f * (BELIEF.prior + BELIEF.shrink / (10 + list[0].w)); const score = (o) => o.sum / o.w + trust * o.hint; return list.sort((a, b) => score(b) - score(a));
   }
 
   /* ---------------------------------------------------------------- */
@@ -371,15 +371,15 @@ export default (kit) => {
     rules = old; for (const x of [seen.with, seen.sans, seen.contre]) { x[0] /= seen.n; x[1] /= seen.n; } return seen;
   }
   /** Wie viele Punkte ein Spiel erwarten lassen muss (je Verteidiger beim Faktor 1), damit es sich lohnt. */
-  const LEAST = { petite: -6, garde: 3, sans: 9, contre: 11 };
+  const LEAST = { petite: -10, garde: 1.5, sans: 9, contre: 11 };
   function bestBid(st, seat, game, sample, skill, rng, until, can) {
     prepare(st, seat, game); let want = null;
-    if (!skill.sims) { const s = strength(c0.own) + (rng() + rng() - 1) * 14; const b = BAR[N]; want = s > b[3] + 6 ? 'contre' : s > b[2] + 4 ? 'sans' : s > b[1] ? 'garde' : s > b[0] ? 'petite' : null; if (want === 'petite' && !can('petite')) want = null; } else {
-      const f = forecast(sample, skill.sims, rng, until, strength(c0.own) > BAR[N][2] - 18); const [a, wa] = f.with; const flat = st.opt.wertung === 'sockel'; const add = flat ? { petite: 0, garde: 25, sans: 75, contre: 125 } : null;
+    if (!skill.sims) { const s = strength(c0.own) + (rng() + rng() - 1) * 14; const b = BAR[N]; want = s > b[3] + 8 ? 'contre' : s > b[2] + 6 ? 'sans' : s > b[1] ? 'garde' : s > b[0] ? 'petite' : null; if (want === 'petite' && !can('petite')) want = null; } else {
+      const f = forecast(sample, skill.sims, rng, until, strength(c0.own) > BAR[N][2] - 18); const [a] = f.with; const flat = st.opt.wertung === 'sockel'; const add = flat ? { petite: 0, garde: 25, sans: 75, contre: 125 } : null;
       // Beim festen Sockel wächst nur der Sockel mit dem Gebot, sonst alles
       const worth = (x, bid) => (flat ? x[0] + add[bid] * (2 * x[1] - 1) : x[0] * { petite: 1, garde: 2, sans: 4, contre: 6 }[bid]);
-      if (a > LEAST.petite) want = 'petite'; if (a > LEAST.garde && wa > 0.5) want = 'garde'; const g = worth(f.with, 'garde'); const s = worth(f.sans, 'sans'); const c = worth(f.contre, 'contre');
-      if (f.sans[0] > LEAST.sans && s > g) want = 'sans'; if (f.contre[0] > LEAST.contre && c > Math.max(g, s)) want = 'contre'; if (want === 'petite' && !can('petite')) want = can('pousse') && a > -1 ? 'pousse' : a > LEAST.garde - 3 && wa > 0.5 && can('garde') && st.opt.gebote === 'ohne' ? 'garde' : null;
+      if (a > LEAST.petite - skill.dare) want = 'petite'; if (a > LEAST.garde - skill.dare / 2) want = 'garde'; const g = worth(f.with, 'garde'); const s = worth(f.sans, 'sans'); const c = worth(f.contre, 'contre');
+      if (f.sans[0] > LEAST.sans && s > g) want = 'sans'; if (f.contre[0] > LEAST.contre && c > Math.max(g, s)) want = 'contre'; if (want === 'petite' && !can('petite')) want = can('pousse') && a > -1 ? 'pousse' : a > LEAST.garde - 3 && can('garde') && st.opt.gebote === 'ohne' ? 'garde' : null;
     }
     if (want === 'garde' && !can('garde')) want = null; return want;
   }
@@ -410,12 +410,12 @@ export default (kit) => {
 
   /**
    * ms: Zeitgrenze · tries, keep: gezogene und behaltene Verteilungen · sims: Proberunden beim Bieten · cuts: Vorschläge beim Ablegen ·
-   * show: nötige Siegchance für die Poignée
+   * show: nötige Siegchance für die Poignée · dare: So viel wagemutiger wird geboten
    */
   const SKILL = {
     1: { level: 1, ms: 40, show: 2 },
-    2: { level: 2, ms: 60, tries: 14, keep: 14, sims: 60, cuts: 3, show: 0.75 },
-    3: { level: 3, ms: 140, tries: 500, keep: 160, sims: 400, cuts: 40, show: 0.6 },
+    2: { level: 2, ms: 60, tries: 8, keep: 8, sims: 40, cuts: 2, show: 0.75, dare: 5 },
+    3: { level: 3, ms: 125, tries: 600, keep: 200, sims: 400, cuts: 40, show: 0.6, dare: 0 },
   };
 
   return {

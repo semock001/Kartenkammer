@@ -24,7 +24,7 @@ export default (kit) => {
   const height = (c) => (c[0] === 'T' ? tarock(c) : RANKS.indexOf(c[1]));
   /** Wert in halben Augen. */
   const worth = (c) => (c[0] === 'T' ? (BOUTS.includes(c) ? 9 : 1) : { K: 9, Q: 7, N: 5, J: 3 }[c[1]] || 1);
-  const half = (n) => (n % 2 ? `${n > 1 ? Math.floor(n / 2) : ''}½` : String(n / 2));
+  const half = (n) => ({ de: String(n / 2).replace('.', ','), en: String(n / 2) });
   const low = (text) => text.toLowerCase();
   const cardText = (c) => (c === EXCUSE ? { de: 'Excuse', en: 'excuse' } : c[0] === 'T' ? { de: `Trumpf ${tarock(c)}`, en: `trump ${tarock(c)}` } : { de: `${SUIT_NAMES[c[0]].de}-${RANK_NAMES[c[1]].de}`, en: `${low(RANK_NAMES[c[1]].en)} of ${low(SUIT_NAMES[c[0]].en)}` });
   const listText = (cards) => { const l = cards.map(cardText); return { de: l.map((x) => x.de).join(', '), en: l.map((x) => x.en).join(', ') }; };
@@ -138,15 +138,14 @@ export default (kit) => {
     lines.push({ label: bouts ? { de: `Nötig mit ${bouts.de}`, en: `Needed with ${bouts.en}` } : { de: 'Nötig ohne Bout', en: 'Needed without a bout' }, value: String(NEED[r.bouts]) });
     lines.push({ label: diff === exact ? { de: 'Sockel und Abstand', en: 'Base and difference' } : { de: `Sockel und Abstand (${exact}, gerundet)`, en: `Base and difference (${exact}, rounded)` }, value: `${base} + ${diff}` });
     let value = (base + diff) * f * s; if (f > 1) lines.push({ label: NAME[r.bid], value: `× ${f}` });
-    if (f > 1 || !won) lines.push({ label: won ? { de: 'Gewonnen', en: 'Won' } : { de: 'Verloren', en: 'Lost' }, value: plus(value) });
-    const extra = (k, label) => { value += k; lines.push({ label, value: plus(k) }); };
+    const extra = (k, label) => { if (!lines.some((l) => l.sum)) lines.push({ sum: true, label: won ? { de: 'Gewonnen', en: 'Won' } : { de: 'Verloren', en: 'Lost' }, value: plus(value) }); value += k; lines.push({ label, value: plus(k) }); };
     if (r.petit) extra(r.petit * 10 * (o.petitbout === 'fest' ? 1 : f), r.petit > 0 ? { de: 'Petit au bout', en: 'Petit au bout' } : { de: 'Petit au bout der Gegner', en: 'Petit au bout for the defenders' });
     for (const k of r.poignees || []) extra(s * (20 + 10 * k) * (o.poigneemal ? f : 1), HANDFUL[k]);
     if (o.chelem !== 'ohne') {
       if (r.slam === 'ja' && r.angesagt) extra(400, { de: 'Chelem, angesagt', en: 'Slam, announced' }); else if (r.angesagt) extra(-200, { de: 'Angesagter Chelem verfehlt', en: 'Announced slam missed' });
       else if (r.slam === 'ja' && o.chelem !== 'angesagt') extra(200, { de: 'Chelem: alle Stiche', en: 'Slam: every trick' }); if (r.slam === 'gegen' && o.chelem === 'alle') extra(-200, { de: 'Chelem der Verteidiger', en: 'Slam by the defenders' });
     }
-    return { won, value, lines, need };
+    return { won, value, need, lines: lines.map(({ label, value: v }) => ({ label, value: v })) };
   }
 
   /* ---------------------------------------------------------------- */
@@ -281,8 +280,11 @@ export default (kit) => {
     }
     if (phase === 'offen') return { de: `${mine ? 'Du zeigst' : `${s(game.seat)} zeigt`} abgelegte Trümpfe: ${state.open.map(tarock).join(', ')}`, en: `${mine ? 'You show' : `${s(game.seat)} shows`} trumps put aside: ${state.open.map(tarock).join(', ')}` };
     if (phase === 'ansage') return mine ? { de: `${NAME[game.bid]}: Der Hund bleibt zu. Willst du alle Stiche ansagen?`, en: `${NAME[game.bid]}: the dog stays closed. Will you announce every trick?` } : { de: `${s(game.seat)} spielt ${NAME[game.bid]}`, en: `${s(game.seat)} plays ${NAME[game.bid]}` };
-    if (state.zeigt !== null) { const x = state.poignees.at(-1); return x.seat === seat ? { de: `Du zeigst ${x.cards.length} Trümpfe`, en: `You show ${x.cards.length} trumps` } : { de: `${s(x.seat)} zeigt ${x.cards.length} Trümpfe${x.cards.includes(EXCUSE) ? ', mehr sind es nicht' : ''}`, en: `${s(x.seat)} shows ${x.cards.length} trumps${x.cards.includes(EXCUSE) ? ' and has no more' : ''}` }; }
-    if (trick.length === state.n) { const w = trickWinner(state, trick); const k = half(sum(trick, (x) => worth(x.card))); return w === seat ? { de: `Dein Stich mit ${k} Augen`, en: `Your trick, ${k} points` } : { de: `Stich für ${s(w)}: ${k} Augen`, en: `${s(w)} takes the trick, ${k} points` }; }
+    if (state.zeigt !== null) {
+      const x = state.poignees.at(-1); const full = x.cards.includes(EXCUSE); const l = trumpsIn(x.cards).map(tarock).sort((a, b) => a - b).join(', ');
+      return x.seat === seat ? { de: `Du zeigst ${x.cards.length} Trümpfe`, en: `You show ${x.cards.length} trumps` } : { de: `${s(x.seat)} zeigt ${l}${full ? ' und die Excuse, mehr Trümpfe sind es nicht' : ''}`, en: `${s(x.seat)} shows ${l}${full ? ' and the excuse, there are no more trumps' : ''}` };
+    }
+    if (trick.length === state.n) { const w = trickWinner(state, trick); const k = half(sum(trick, (x) => worth(x.card))); return w === seat ? { de: `Dein Stich mit ${k.de} Augen`, en: `Your trick, ${k.en} points` } : { de: `Stich für ${s(w)}: ${k.de} Augen`, en: `${s(w)} takes the trick, ${k.en} points` }; }
     if (!me) return { de: `${s(t)} ist dran`, en: `${s(t)} to play` };
     const lead = leadOf(state, trick); const hand = state.hands[seat];
     if (!trick.length) return state.called && state.opt.entame && !state.log.length ? { de: `Du spielst aus. ${suitText(state.called[0]).de} ist im ersten Stich tabu`, en: `You lead. ${SUIT_NAMES[state.called[0]].en} are off limits in the first trick` } : { de: 'Du spielst aus', en: 'You lead' };
@@ -399,7 +401,7 @@ export default (kit) => {
     },
 
     auto(state) {
-      const { phase } = state; if (phase === 'neu') return { id: 'neu', delay: 2800 }; if (phase === 'hund') return { id: 'aufnehmen', delay: 3000 }; if (phase === 'offen') return { id: 'weiter', delay: 2600 };
+      const { phase } = state; if (phase === 'neu') return { id: 'neu', delay: state.sec === null ? 1900 : 3200 }; if (phase === 'hund') return { id: 'aufnehmen', delay: 3000 }; if (phase === 'offen') return { id: 'weiter', delay: 2600 };
       if (phase !== 'play') return null; return state.zeigt !== null ? { id: 'gezeigt', delay: 3600 } : state.trick.length === state.n ? { id: 'einsammeln', delay: 1300 } : null;
     },
 
@@ -472,7 +474,7 @@ export default (kit) => {
       const { won, value, lines } = settle(opt, { bid: game.bid, ...t, poignees: foul === null ? state.poignees.map((x) => x.i) : [], slam, angesagt: foul === null && state.slam });
       const share = mate === null ? n - 1 : 2; const points = state.hands.map((_, i) => (!state.order.includes(i) ? 0 : i === game.seat ? share * value : i === mate ? value : -value));
       if (foul !== null) lines.splice(0, 2, { label: { de: `{s${foul}} hat falsch gespielt`, en: `{s${foul}} played a wrong card` }, value: '✗' });
-      lines.push({ label: value >= 0 ? { de: 'Zusammen von jedem Verteidiger', en: 'In total from each defender' } : { de: 'Zusammen an jeden Verteidiger', en: 'In total to each defender' }, value: String(Math.abs(value)) });
+      lines.push({ label: value >= 0 ? { de: 'Von jedem Verteidiger', en: 'From each defender' } : { de: 'An jeden Verteidiger', en: 'To each defender' }, value: String(Math.abs(value)) });
       lines.push({ label: mate === null ? { de: `${s(game.seat)} gegen ${NUM.de[n - 1]}`, en: `${s(game.seat)} against ${NUM.en[n - 1]}` } : { de: `${s(game.seat)} doppelt, Partner ${s(mate)} einfach`, en: `${s(game.seat)} twice, partner ${s(mate)} once` }, value: `× ${share}` });
       for (const x of foul === null ? state.misere : []) { lines.push({ label: { de: `Misère von ${s(x.seat)}: 10 von jedem`, en: `Misère by ${s(x.seat)}: 10 from everyone` }, value: plus(10 * (n - 1)) }); for (const i of state.order) points[i] += i === x.seat ? 10 * (n - 1) : -10; }
       const name = NAME[game.bid]; const notes = [];
@@ -482,7 +484,7 @@ export default (kit) => {
       }
       const out = {
         points, winners: state.order.filter((i) => mine[i] === won), totalSeat: game.seat, total: plus(points[game.seat]), lines, notes, nextDealer: before(state),
-        title: foul !== null ? { de: `${name} ${won ? 'gewonnen' : 'verloren'} durch ein Foul`, en: `${name} ${won ? 'won' : 'lost'} by a foul` } : { de: `${name} ${won ? 'gewonnen' : 'verloren'} mit ${half(t.pts)} Augen`, en: `${name} ${won ? 'won' : 'lost'} with ${half(t.pts)} points` },
+        title: foul !== null ? { de: `${name} ${won ? 'gewonnen' : 'verloren'} durch ein Foul`, en: `${name} ${won ? 'won' : 'lost'} by a foul` } : { de: `${name} ${won ? 'gewonnen' : 'verloren'} mit ${half(t.pts).de} Augen`, en: `${name} ${won ? 'won' : 'lost'} with ${half(t.pts).en} points` },
       };
       const aside = state.hands.map((_, i) => i).filter((i) => !state.order.includes(i)); if (aside.length) out.aside = aside;
       if (foul === null) { const feats = state.hands.map((_, i) => [i === game.seat && won && 'spieler', state.order.includes(i) && t.petit === (mine[i] ? 1 : -1) && state.log.some((x) => x.card === PETIT && x.seat === i) && 'petit', i === game.seat && won && !picksUp(game.bid) && 'ohnehund'].filter(Boolean)); if (feats.some((f) => f.length)) out.feats = feats; }
@@ -505,7 +507,7 @@ export default (kit) => {
       if (phase === 'play' || phase === 'end') zones.push({ id: 'stich', kind: 'trick', cards: trick.map((x) => show(x.card, { by: x.seat })) });
 
       const seats = state.hands.map((hand, i) => {
-        const badges = []; const x = { cards: hand.length, tricks: state.winners.filter((w) => w === i).length, badges };
+        const badges = []; const x = { cards: hand.length, badges }; if (phase === 'play' || phase === 'end') x.tricks = state.winners.filter((w) => w === i).length;
         if (!state.order.includes(i)) { badges.push({ text: { de: 'Setzt aus', en: 'Sits out' }, tone: 'muted' }); return x; }
         if (!game) { if (state.bids[i]) badges.push(state.bids[i] === 'pass' ? { text: { de: 'Passe', en: 'Pass' }, tone: 'muted' } : { text: NAME[state.bids[i]], tone: 'gold' }); } else if (i === game.seat) badges.push({ text: { de: 'Spieler', en: 'Declarer' }, tone: 'gold' });
         else if (known[i] === true) badges.push({ text: i === seat && !settled(state) ? { de: 'Du bist Partner', en: 'You are the partner' } : { de: 'Partner', en: 'Partner' }, tone: 'gold' });
@@ -523,7 +525,7 @@ export default (kit) => {
         const own = seat === game.seat && phase !== 'bieten';
         if ((phase === 'play' || phase === 'end') && open) {
           // Das Abgelegte kennt nur der Spieler, bei Garde sans und contre niemand
-          const t = tally(state, phase === 'end' || (own && picksUp(game.bid))); const hold = own ? BOUTS.filter((c) => state.hands[seat].includes(c)).length : 0; const b = Math.min(3, t.bouts + hold); const need = NEED[b];
+          const t = tally(state, phase === 'end' || (own && picksUp(game.bid))); const hold = own ? BOUTS.filter((c) => state.hands[seat].includes(c) || trick.some((x) => x.card === c && x.seat === seat)).length : 0; const b = Math.min(3, t.bouts + hold); const need = NEED[b];
           facts.push({ label: { de: 'Nötig', en: 'Needed' }, value: { de: `${need} (${b === 1 ? '1 Bout' : `${b} Bouts`})`, en: `${need} (${b === 1 ? '1 bout' : `${b} bouts`})` } });
           meters = [{ label: own && picksUp(game.bid) ? { de: 'Du mit Abgelegtem', en: 'You with cards aside' } : own ? { de: 'Du ohne Hund', en: 'You without the dog' } : { de: 'Spielerseite in Stichen', en: 'Declarer’s tricks' }, value: t.pts / 2, max: 91, goal: need, mine: mine && known[seat] === true }];
         }
