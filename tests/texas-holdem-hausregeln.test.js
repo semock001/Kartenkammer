@@ -180,6 +180,8 @@ test('Fünf Karten ziehen: höchstens drei, vier nur mit einem Ass. Reicht der S
 
 test('Fünf Karten ziehen mit festem Limit: Nach dem Tausch gilt das Doppelte', () => { const t = newTable(2, { art: 'ziehen', limit: 'fest' }); assert.deepEqual(raises(t, 0), [4]); run(t, 'mit schieben tauschen tauschen'); assert.deepEqual(raises(t, 1), [4]); const u = newTable(2, { art: 'ziehen', limit: 'fest', tauschrunden: 3 }); run(u, 'mit schieben tauschen tauschen'); assert.deepEqual(raises(u, 1), [2]); });
 
+test('Fünf Karten ziehen, bis einer alles hat: Die Blinds steigen schon ab Blatt 11', () => { const t = newTable(2, { art: 'ziehen', steigen: 0, blaetter: 0 }); const seen = []; for (let k = 1; k <= 19; k++) { seen.push(t.state.big); t.state.coins.fill(300); run(t, 'raus'); settle(t); t.act(t.turns()[0], 'weiter'); } assert.deepEqual([seen[0], seen[9], seen[10], seen[13], seen[14], seen[18]], [2, 2, 4, 4, 6, 10]); });
+
 test('Buben oder besser: Nur wer ein Paar Buben hat, darf eröffnen. Sonst bleibt der Topf, und es gibt neue Karten', () => {
   const t = rig(newTable(3, { art: 'ziehen', oeffnen: 'buben' }), ['HT DT C7 D4 S2', 'HJ DJ H9 S5 D3', 'CA DK C5 S8 H3'], ''); assert.deepEqual(t.state.put, [1, 1, 1], 'alle zahlen, Blinds gibt es nicht'); assert.deepEqual(t.turns(), [1]); assert.ok(raises(t, 1).length); run(t, 'schieben'); assert.deepEqual(ids(t, 2), ['schieben']); assert.match(t.view(2).prompt.de, /Paar Buben/); run(t, 'schieben'); assert.deepEqual(ids(t, 0), ['schieben']); run(t, 'schieben');
   assert.equal(t.state.phase, 'neu'); t.runAuto(); assert.deepEqual(t.state.put, [2, 2, 2]); assert.equal(owned(t.state), 600); assert.deepEqual(t.turns(), [1]);
