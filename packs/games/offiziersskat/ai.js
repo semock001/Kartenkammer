@@ -187,7 +187,7 @@ export default (kit) => {
     }
     ({ GRP, EYE, WORTH, OVER, GM, bitOf } = decks[key]);
   }
-  const open_ = new Int32Array(2); const buried = new Int32Array(2); const below = new Int8Array(32); let hero = 0; let est_ = 0; let work = 0; let bell = 0;
+  const open_ = new Int32Array(2); const buried = new Int32Array(2); const real = new Int8Array(32); const blank = new Int8Array(32).fill(-1); let below = real; let hero = 0; let est_ = 0; let work = 0; let bell = 0;
   const CELLS = 1 << 17; const cellA = new Int32Array(CELLS); const cellB = new Int32Array(CELLS); const cellTag = new Int32Array(CELLS); const cellVal = new Float64Array(CELLS); const cellMove = new Int8Array(CELLS); let world = 1;
   const LATE = { late: true }; const PLY = Array.from({ length: 40 }, () => new Int8Array(16)); const RATE = Array.from({ length: 40 }, () => new Float64Array(16));
   const sortIn = (list, rate, n, c, r) => { let k = n; while (k > 0 && rate[k - 1] < r) { list[k] = list[k - 1]; rate[k] = rate[k - 1]; k--; } list[k] = c; rate[k] = r; };
@@ -234,7 +234,7 @@ export default (kit) => {
   }
   /** Legt eine Verteilung in den Rechner. Liefert die ausgespielte Karte des anderen oder -1. */
   function lay(state, me) {
-    hero = me; world = (world + 1) & 0x3fffff; below.fill(-1); est_ = 0; open_[0] = open_[1] = buried[0] = buried[1] = 0; const led = state.trick.length ? bitOf[state.trick[0].card] : -1; const from = state.trick.length ? state.trick[0].seat : -1;
+    hero = me; world = (world + 1) & 0x3fffff; below = real; below.fill(-1); est_ = 0; open_[0] = open_[1] = buried[0] = buried[1] = 0; const led = state.trick.length ? bitOf[state.trick[0].card] : -1; const from = state.trick.length ? state.trick[0].seat : -1;
     for (const s of [0, 1]) {
       const put = (c) => { if (c) est_ += (s === me ? 1 : -1) * WORTH[bitOf[c]]; };
       for (const x of state.slots[s]) { put(x.top); put(x.under); if (x.under) buried[s] |= 1 << bitOf[x.under]; if (x.top) { open_[s] |= 1 << bitOf[x.top]; if (x.under) below[bitOf[x.top]] = bitOf[x.under]; } else if (x.under && s === from) below[led] = bitOf[x.under]; }
@@ -247,25 +247,51 @@ export default (kit) => {
     if (state.opt?.augen) return eyes; const mine = me === state.declarer; const d = mine ? eyes : 120 - eyes; const s = (x) => 1 / (1 + Math.exp(-(d - x) / blur)); const low = state.simple ? 1 : 2; const f = state.simple ? 1 : low;
     const v = s(60.5) * (1 + s(89.5)) - (1 - s(60.5)) * f * (1 + (1 - s(30.5))); return (mine ? v : -v) + eyes * 0.004;
   }
-  const PRO = { blur: 1, fade: 0.4, quick: 2, fore: true };
+  /**
+   * Was unter den Karten liegt, weiß am Tisch niemand. Wer jede Verteilung mit offenen Karten ausrechnet, plant mit Karten, die noch keiner
+   * kennt. Solange viel verdeckt ist, spielt Profi deshalb jede Verteilung ehrlich zu Ende: Beide denken depth Karten weit, aber nur mit
+   * dem, was gerade offen liegt. Umgedreht wird erst, wenn der Stich vorbei ist. first: Diese Karte ist schon entschieden. Liefert die Augen von hero.
+   */
+  function honest(s, led, first, depth) {
+    let got = 0; let c = led;
+    while (c >= 0 || open_[s]) {
+      const o = 1 - s; const sign = s === hero ? 1 : -1;
+      if (c < 0) { c = first >= 0 ? first : planLead(s, depth); first = -1; open_[s] ^= 1 << c; est_ -= sign * WORTH[c]; s = o; continue; }
+      let r = first; first = -1; if (r < 0) r = planReply(s, c, depth); open_[s] ^= 1 << r; est_ -= sign * WORTH[r]; const w = (GRP[r] === GRP[c] ? r > c : GRP[r] === 4) ? s : o; if (w === hero) got += EYE[c] + EYE[r];
+      if (real[r] >= 0) { open_[s] |= 1 << real[r]; real[r] = -1; } if (real[c] >= 0) { open_[o] |= 1 << real[c]; real[c] = -1; } c = -1; s = w;
+    }
+    return got;
+  }
+  function planLead(s, depth) {
+    const mine = open_[s]; if (!(mine & (mine - 1))) return top(mine); const sign = s === hero ? 1 : -1; below = blank; let best = -1; let high = -1e9;
+    for (let m = mine; m;) { const x = top(m); m ^= 1 << x; const w = sign * WORTH[x]; open_[s] ^= 1 << x; est_ -= w; const v = sign * answer(1 - s, x, -1e9, 1e9, depth - 1, 1); open_[s] ^= 1 << x; est_ += w; if (v > high) { high = v; best = x; } }
+    below = real; return best;
+  }
+  function planReply(s, c, depth) {
+    const can = open_[s] & GM[GRP[c]] || open_[s]; if (!(can & (can - 1))) return top(can); const sign = s === hero ? 1 : -1; const o = 1 - s; below = blank; let best = -1; let high = -1e9;
+    for (let m = can; m;) { const x = top(m); m ^= 1 << x; const w = (GRP[x] === GRP[c] ? x > c : GRP[x] === 4) ? s : o; const e = sign * WORTH[x]; open_[s] ^= 1 << x; est_ -= e; const v = sign * ((EYE[x] + EYE[c]) * (w === hero ? 1 : -1) + outplay(w, -1e9, 1e9, depth - 1, 1)); open_[s] ^= 1 << x; est_ += e; if (v > high) { high = v; best = x; } }
+    below = real; return best;
+  }
+  const PRO = { blur: 1, fade: 0.4, quick: 2, fore: true, honest: 18, plan: 3 };
   function proPlay({ sample, seat, legal, ms }, state, P) {
     const until = clock() + ms; sortDeck(state.trump, state.opt?.jacks !== false); const cards = legal.map((a) => a.card); const hidden = state.slots.flat().some((x) => x.under) || !!state.hand?.[1 - seat].length;
     let left = 0; for (const s of [0, 1]) left += allCards(state, s).length; const sums = cards.map(() => 0); let mass = 0; let n = 0; let depth = left <= 16 ? 31 : 8 + (left & 1); let goal = 0; for (const x of state.trick) goal += kit.eyes(x.card); for (const s of [0, 1]) for (const c of allCards(state, s)) goal += eyes(c);
-    const row = new Float64Array(cards.length); let live = cards.map((_, i) => i); const rows = [];
+    const open = hidden && left > P.honest; const row = new Float64Array(cards.length); let live = cards.map((_, i) => i); const rows = [];
     for (; n < (P.fix || (left <= 14 ? 400 : 4000)); n++) {
       const start = clock(); bell = n < 1 ? until + 60 : until; if (n && start > until) break; const one = n ? sample() : state; const led = lay(one, seat); const keep = [open_[0], open_[1], est_, below.slice()];
       try {
-        for (const i of live) { const b = bitOf[cards[i]]; const v = led >= 0 ? reply_(seat, b, led, depth) : lead_(seat, b, depth); const d = left - 1 - depth; row[i] = verdict(one, seat, one.eyes[seat] + (goal + v) / 2, P.blur + (d > 0 ? P.fade * d : 0)); }
-      } catch (e) { open_[0] = keep[0]; open_[1] = keep[1]; est_ = keep[2]; below.set(keep[3]); if (e !== LATE) throw e; break; }
-      const took = P.fix ? 1e9 : clock() - start; if (n < 3 && depth < 31 && hidden && took < ms / 80) { depth = depth + 2 >= left ? 31 : depth + 2; n = -1; if (depth) { sums.fill(0); mass = 0; rows.length = 0; continue; } }
-      if (depth < 31 && !hidden) { live.forEach((i) => { sums[i] = row[i]; }); mass = 1; depth = depth + 2 >= left ? 31 : depth + 2; continue; }   // alles offen: immer tiefer
+        if (open) for (const i of live) { row[i] = verdict(one, seat, one.eyes[seat] + honest(seat, led, bitOf[cards[i]], P.plan), 1); open_[0] = keep[0]; open_[1] = keep[1]; est_ = keep[2]; real.set(keep[3]); }
+        else for (const i of live) { const b = bitOf[cards[i]]; const v = led >= 0 ? reply_(seat, b, led, depth) : lead_(seat, b, depth); const d = left - 1 - depth; row[i] = verdict(one, seat, one.eyes[seat] + (goal + v) / 2, P.blur + (d > 0 ? P.fade * d : 0)); }
+      } catch (e) { open_[0] = keep[0]; open_[1] = keep[1]; est_ = keep[2]; below = real; below.set(keep[3]); if (e !== LATE) throw e; break; }
+      const took = P.fix ? 1e9 : clock() - start; if (!open && n < 3 && depth < 31 && hidden && took < ms / 80) { depth = depth + 2 >= left ? 31 : depth + 2; n = -1; if (depth) { sums.fill(0); mass = 0; rows.length = 0; continue; } }
+      if (!open && depth < 31 && !hidden) { live.forEach((i) => { sums[i] = row[i]; }); mass = 1; depth = depth + 2 >= left ? 31 : depth + 2; continue; }   // alles offen: immer tiefer
       for (const i of live) sums[i] += row[i]; mass++; rows.push(row.slice()); if (!hidden) break;
       if (rows.length >= 12 && rows.length % 6 === 0) {
         const lead = live.reduce((a, b) => (sums[b] > sums[a] ? b : a));
         live = live.filter((i) => { if (i === lead) return true; let m = 0; for (const r of rows) m += r[lead] - r[i]; m /= rows.length; let v = 0; for (const r of rows) v += (r[lead] - r[i] - m) ** 2; return m <= 2.6 * Math.sqrt(v / (rows.length - 1) / rows.length); }); if (live.length < 2) break;
       }
     }
-    globalThis.PROBE?.(left, mass, depth); if (!mass) return null;
+    globalThis.PROBE?.(`${open ? 'e' : 'd'}${left}`, mass); if (!mass) return null;
     return cards[live.reduce((a, b) => (sums[b] > sums[a] ? b : a))];
   }
   function lead_(s, c, depth) { const w = WORTH[c]; open_[s] ^= 1 << c; est_ -= w; const v = answer(1 - s, c, -1e9, 1e9, depth, 1); open_[s] ^= 1 << c; est_ += w; return v; }
