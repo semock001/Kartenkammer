@@ -2,7 +2,7 @@
 
 # Hausregeln
 
-Alle Hausregeln, die wir für unsere 48 Spiele kennen und die sich als Einstellung einbauen lassen. 672 von 819 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
+Alle Hausregeln, die wir für unsere 50 Spiele kennen und die sich als Einstellung einbauen lassen. 714 von 861 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
 
 Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die Nummern bleiben gleich, neue Regeln kommen immer unten dazu.
 
@@ -57,6 +57,8 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Euchre](#euchre) | 16 | 0 | 0 |
 | [Scopa](#scopa) | 20 | 0 | 0 |
 | [Katz und Maus](#katz-und-maus) | 18 | 0 | 0 |
+| [Whist](#whist) | 23 | 0 | 0 |
+| [Französisches Tarot](#tarot) | 19 | 0 | 0 |
 | [Baccarat](#baccarat) | 21 | 0 | 0 |
 | [Pişti](#pisti) | 10 | 0 | 0 |
 | [Briscola](#briscola) | 14 | 0 | 0 |
@@ -1018,6 +1020,60 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 16 | Sieg eines Paares | Ein Paar gewinnt, wenn beide Vorräte leer sind oder schon einer. | selten | ✔ einstellbar, Vorgabe: Beide leer |
 | 17 | Punkte für übrige Karten | Der Sieger bekommt die übrigen Vorratskarten der Gegner und fünf Punkte, oder nur einen Punkt je Sieg. | öfter | ✔ einstellbar, Vorgabe: Übrige Karten + 5 |
 | 18 | Punktziel | Gespielt wird bis 25, 50 oder 100 Punkte statt über feste Runden. | selten | ✔ einstellbar, Vorgabe: Feste Runden |
+
+<a id="whist"></a>
+## Whist
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Spielart | Klassisch, Bid Whist, Minnesota, Norwegisch, Knockout oder Deutsches Whist zu zweit. | häufig | ✔ einstellbar, Vorgabe: Klassisch |
+| 2 | Kurz oder lang | Ein Spiel geht bis 5, 7, 9 oder 10 Punkte. | häufig | ✔ einstellbar, Vorgabe: 5 Punkte, kurz |
+| 3 | Rubber | Zwei gewonnene Spiele entscheiden, dazu gibt es Punkte je nach Rückstand der Gegner. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 4 | Honneurs | Drei hohe Trümpfe in einem Paar bringen zwei Punkte, alle vier bringen vier. | häufig | ✔ einstellbar, Vorgabe: zählen nicht |
+| 5 | Trumpf bestimmen | Letzte Karte des Gebers, der Reihe nach, gezogen oder ganz ohne Trumpf. | häufig | ✔ einstellbar, Vorgabe: letzte Karte des Gebers |
+| 6 | Punktziel beim Bid Whist | 5, 7, 11 oder 21 Punkte. | öfter | ✔ einstellbar, Vorgabe: 7 Punkte |
+| 7 | Raus im Minus | Bei Minus sieben ist die Partie ebenso vorbei wie bei Plus sieben. | öfter | ✔ einstellbar, Vorgabe: an |
+| 8 | Joker beim Bid Whist | 54 Karten mit zwei Jokern oder 52 ohne. | öfter | ✔ einstellbar, Vorgabe: mit zwei Jokern |
+| 9 | Gute oder schlechte Asse | Beim Tiefspiel ist das Ass entweder die beste oder die schlechteste Karte. | öfter | ✔ einstellbar, Vorgabe: an |
+| 10 | Blinde zeigen | Alle sehen die Karten, die der Bieter aufnimmt. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 11 | Kleinstes Gebot | Bieten beginnt bei drei oder bei vier. | öfter | ✔ einstellbar, Vorgabe: drei |
+| 12 | Geber muss | Passen alle anderen, muss der Geber bieten. | öfter | ✔ einstellbar, Vorgabe: an |
+| 13 | Tief schlägt hoch | Ein Tiefgebot übertrifft ein Hochgebot mit derselben Zahl. | öfter | ✔ einstellbar, Vorgabe: gleich viel wert |
+| 14 | Ohne Trumpf doppelt | Ein Gebot ohne Trumpf zählt doppelt. | öfter | ✔ einstellbar, Vorgabe: zählen doppelt |
+| 15 | Boston | Alle 13 Stiche zählen doppelt oder gewinnen die ganze Partie. | öfter | ✔ einstellbar, Vorgabe: wie gewohnt |
+| 16 | Punktziel beim Minnesota Whist | 7 oder 13 Punkte. | öfter | ✔ einstellbar, Vorgabe: 13 Punkte |
+| 17 | Punktziel beim Norwegischen Whist | 25 oder 50 Punkte. | öfter | ✔ einstellbar, Vorgabe: 50 Punkte |
+| 18 | Strafe für hoch | Verliert, wer hoch angesagt hat, zählen die Stiche der Gegner doppelt. | öfter | ✔ einstellbar, Vorgabe: Gegner zählen doppelt |
+| 19 | Startkarten | Die erste Runde hat fünf, sechs oder sieben Karten. | öfter | ✔ einstellbar, Vorgabe: sieben |
+| 20 | Hundeleben | Wer zuerst ohne Stich bleibt, bekommt noch eine letzte Karte. | häufig | ✔ einstellbar, Vorgabe: nur für die Ersten, die es trifft |
+| 21 | Trumpf beim Knockout | Der Beste der letzten Runde wählt, oder es wird immer eine Karte aufgedeckt. | öfter | ✔ einstellbar, Vorgabe: wählt der Stärkste |
+| 22 | Länge beim Deutschen Whist | Ein Spiel oder mehrere bis 7 oder 13 Punkte. | selten | ✔ einstellbar, Vorgabe: ein einziges Spiel |
+| 23 | Alle Stiche zählen | Auch die Stiche beim Kartenholen zählen mit. | selten | ✔ einstellbar, Vorgabe: nur die zweite Hälfte |
+
+<a id="tarot"></a>
+## Französisches Tarot
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Ohne Petite | Das kleinste Gebot entfällt, geboten wird ab der Garde. | häufig | ✔ einstellbar, Vorgabe: Petite, Garde, Garde sans, Garde contre |
+| 2 | Mit Pousse | Das alte Gebot zwischen Petite und Garde, hier zweifach, die Garde dann dreifach. | selten | ✔ bei „Gebote“ |
+| 3 | Der Geber muss spielen | Haben alle vor ihm gepasst, darf der Geber nicht mehr passen. | öfter | ✔ einstellbar, Vorgabe: neu geben |
+| 4 | Petit sec | Ist die 1 der einzige Trumpf, wird neu gegeben, der Spieler entscheidet, oder sie ist unfangbar. | häufig | ✔ einstellbar, Vorgabe: es wird neu gegeben |
+| 5 | Trümpfe offen ablegen | Trümpfe darf man immer ablegen, solange man sie zeigt. | selten | ✔ einstellbar, Vorgabe: nur im Notfall |
+| 6 | Excuse im letzten Stich | Sie geht verloren oder bleibt auch dann beim Besitzer. | öfter | ✔ einstellbar, Vorgabe: geht verloren |
+| 7 | Petit au bout | Die 1 im letzten Stich bringt 10 mal Gebot, immer 10 oder nichts. | häufig | ✔ einstellbar, Vorgabe: 10 mal Gebot |
+| 8 | Größe der Poignée | Je nach Spielerzahl, immer 10, 13 und 15, oder gar nicht. | öfter | ✔ einstellbar, Vorgabe: je nach Spielerzahl |
+| 9 | Poignée mal Gebot | Die Punkte für gezeigte Trümpfe werden mit dem Gebot malgenommen. | selten | ✔ einstellbar, Vorgabe: aus |
+| 10 | Misère | Wer keinen Trumpf oder kein Bild hat, bekommt 10 Punkte von jedem. | häufig | ✔ einstellbar, Vorgabe: gibt es nicht |
+| 11 | Regeln für den Chelem | Alle Stiche zählen für beide Seiten, nur für den Spieler, nur mit Ansage oder gar nicht. | öfter | ✔ einstellbar, Vorgabe: für beide Seiten |
+| 12 | Wer Chelem ansagt, spielt aus | Sonst beginnt immer der Spieler nach dem Geber. | öfter | ✔ einstellbar, Vorgabe: an |
+| 13 | Zu fünft setzt der Geber aus | Die anderen vier spielen wie zu viert, niemand ruft einen König. | öfter | ✔ einstellbar, Vorgabe: König rufen |
+| 14 | Großer Hund zu fünft | Jeder bekommt 14 Karten, 8 liegen im Hund. | selten | ✔ einstellbar, Vorgabe: 3 Karten |
+| 15 | Dame rufen bei vier Königen | Wer alle Könige hat, ruft eine Dame. Sonst spielt er allein gegen vier. | häufig | ✔ einstellbar, Vorgabe: ruft eine Dame |
+| 16 | Rufen nach dem Hund | Der Spieler sieht den Hund, bevor er seinen Partner ruft. | selten | ✔ einstellbar, Vorgabe: vor dem Hund |
+| 17 | Gerufene Farbe im ersten Stich tabu | Sie darf nur mit dem gerufenen König selbst ausgespielt werden. | häufig | ✔ einstellbar, Vorgabe: an |
+| 18 | Fester Sockel je Gebot | 25, 50, 100 oder 150 Punkte plus Abstand, statt alles malzunehmen. | öfter | ✔ einstellbar, Vorgabe: malnehmen |
+| 19 | Abstand runden | Auf Fünfer oder Zehner, damit das Aufschreiben leichter geht. | öfter | ✔ einstellbar, Vorgabe: genau zählen |
 
 <a id="baccarat"></a>
 ## Baccarat

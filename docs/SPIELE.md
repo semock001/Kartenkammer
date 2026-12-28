@@ -17,62 +17,62 @@ Die Tage sind Schätzungen in Personentagen für jemanden, der das Paketformat u
 | L | 7 bis 12 |
 | XL | ab 13 |
 
-Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 48 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 2 sind zusammen auf 16 Personentage geschätzt.
+Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). Alle 50 Spiele sind spielbar.
 
 ## Übersicht
 
 | Platz | Spiel | Karten | Spieler | Schwierigkeit | Aufwand | Tage |
 |---:|---|---:|---|---:|---|---:|
-| 1 | [Skat](#skat) ★ | 32 | 3 oder 4 | 4 | L | 12 |
-| 2 | [Mau-Mau](#mau-mau) ★ | 32 | 2–5 | 1 | S | 2 |
-| 3 | [Rommé](#romme) ★ | 110 | 2–6 | 2 | L | 9 |
-| 4 | [Solitär](#solitaer) ★ | 52 | 1 | 2 | M | 5 |
-| 5 | [Doppelkopf](#doppelkopf) ★ | 48 | 4 oder 5 | 4 | XL | 14 |
-| 6 | [Poker](#texas-holdem) ★ | 52 | 2–8 | 3 | L | 8 |
-| 7 | [Schafkopf](#schafkopf) ★ | 32 | 4 | 4 | L | 10 |
-| 8 | [Canasta](#canasta) ★ | 108 | 2–4 | 3 | L | 8 |
-| 9 | [Schwimmen](#schwimmen) ★ | 32 | 2–8 | 1 | S | 3 |
-| 10 | [Blackjack](#blackjack) ★ | 312 | 1–7 | 2 | S | 3 |
-| 11 | [Präsident](#praesident) ★ | 52 | 3–7 | 2 | M | 4 |
-| 12 | [Bauernskat](#offiziersskat) ★ | 32 | 2 | 2 | M | 5 |
-| 13 | [Schwarzer Peter](#schwarzer-peter) ★ | 32 | 2–6 | 1 | S | 2 |
-| 14 | [Spider](#spider) ★ | 104 | 1 | 3 | S | 3 |
-| 15 | [Bridge](#bridge) ★ | 52 | 4 | 5 | XL | 20 |
-| 16 | [Jass (Schieber)](#jass) ★ | 36 | 4 | 4 | L | 9 |
-| 17 | [Quartett](#quartett) ★ | 32 | 2–5 | 1 | S | 3 |
-| 18 | [Schnapsen](#schnapsen) ★ | 20 | 2 | 3 | M | 5 |
-| 19 | [Lügen](#luegen) ★ | 52 | 3–8 | 1 | S | 3 |
-| 20 | [Sechsundsechzig](#sechsundsechzig) ★ | 24 | 2 | 2 | S | 2 |
-| 21 | [Watten](#watten) ★ | 32 | 2–4 | 3 | M | 6 |
-| 22 | [Gin Rommé](#gin-rummy) ★ | 52 | 2 | 2 | S | 3 |
-| 23 | [FreeCell](#freecell) ★ | 52 | 1 | 3 | S | 2 |
-| 24 | [Hearts](#hearts) ★ | 52 | 3–5 | 3 | M | 5 |
-| 25 | [Krieg](#krieg) ★ | 52 | 2 | 1 | S | 1 |
-| 26 | [Durak](#durak) ★ | 36 | 2–6 | 2 | M | 5 |
-| 27 | [Binokel](#binokel) ★ | 40 | 2–4 | 4 | L | 10 |
-| 28 | [Tarock (Königrufen)](#tarock) ★ | 54 | 4 | 5 | XL | 20 |
-| 29 | [Siebzehn und Vier](#siebzehn-und-vier) ★ | 32 | 2–7 | 1 | S | 2 |
-| 30 | [Go Fish](#go-fish) ★ | 52 | 2–6 | 1 | S | 2 |
-| 31 | [Spades](#spades) ★ | 52 | 2–4 | 3 | M | 5 |
-| 32 | [Paare finden](#paare-finden) ★ | 52 | 1–6 | 1 | S | 2 |
-| 33 | [Belote](#belote) ★ | 32 | 2–4 | 3 | M | 6 |
-| 34 | [Pyramide](#pyramide) ★ | 52 | 1 | 2 | S | 2 |
-| 35 | [Dou Dizhu](#dou-dizhu) ★ | 54 | 3 oder 4 | 3 | L | 8 |
-| 36 | [Schlafmütze](#schlafmuetze) ★ | 52 | 3–8 | 1 | M | 5 |
-| 37 | [Oh Hell](#oh-hell) ★ | 52 | 3–7 | 2 | S | 3 |
-| 38 | [Cribbage](#cribbage) ★ | 52 | 2–4 | 3 | M | 6 |
-| 39 | [Euchre](#euchre) ★ | 24 | 2, 3, 4 oder 6 | 3 | M | 4 |
-| 40 | [Scopa](#scopa) ★ | 40 | 2, 3, 4 oder 6 | 2 | S | 3 |
-| 41 | [Katz und Maus](#katz-und-maus) ★ | 104 | 2–4 | 2 | M | 5 |
-| 42 | [Whist](#whist) | 52 | 4 | 3 | S | 3 |
+| 1 | [Skat](#skat) | 32 | 3 oder 4 | 4 | L | 12 |
+| 2 | [Mau-Mau](#mau-mau) | 32 | 2–5 | 1 | S | 2 |
+| 3 | [Rommé](#romme) | 110 | 2–6 | 2 | L | 9 |
+| 4 | [Solitär](#solitaer) | 52 | 1 | 2 | M | 5 |
+| 5 | [Doppelkopf](#doppelkopf) | 48 | 4 oder 5 | 4 | XL | 14 |
+| 6 | [Poker](#texas-holdem) | 52 | 2–8 | 3 | L | 8 |
+| 7 | [Schafkopf](#schafkopf) | 32 | 4 | 4 | L | 10 |
+| 8 | [Canasta](#canasta) | 108 | 2–4 | 3 | L | 8 |
+| 9 | [Schwimmen](#schwimmen) | 32 | 2–8 | 1 | S | 3 |
+| 10 | [Blackjack](#blackjack) | 312 | 1–7 | 2 | S | 3 |
+| 11 | [Präsident](#praesident) | 52 | 3–7 | 2 | M | 4 |
+| 12 | [Bauernskat](#offiziersskat) | 32 | 2 | 2 | M | 5 |
+| 13 | [Schwarzer Peter](#schwarzer-peter) | 32 | 2–6 | 1 | S | 2 |
+| 14 | [Spider](#spider) | 104 | 1 | 3 | S | 3 |
+| 15 | [Bridge](#bridge) | 52 | 4 | 5 | XL | 20 |
+| 16 | [Jass (Schieber)](#jass) | 36 | 4 | 4 | L | 9 |
+| 17 | [Quartett](#quartett) | 32 | 2–5 | 1 | S | 3 |
+| 18 | [Schnapsen](#schnapsen) | 20 | 2 | 3 | M | 5 |
+| 19 | [Lügen](#luegen) | 52 | 3–8 | 1 | S | 3 |
+| 20 | [Sechsundsechzig](#sechsundsechzig) | 24 | 2 | 2 | S | 2 |
+| 21 | [Watten](#watten) | 32 | 2–4 | 3 | M | 6 |
+| 22 | [Gin Rommé](#gin-rummy) | 52 | 2 | 2 | S | 3 |
+| 23 | [FreeCell](#freecell) | 52 | 1 | 3 | S | 2 |
+| 24 | [Hearts](#hearts) | 52 | 3–5 | 3 | M | 5 |
+| 25 | [Krieg](#krieg) | 52 | 2 | 1 | S | 1 |
+| 26 | [Durak](#durak) | 36 | 2–6 | 2 | M | 5 |
+| 27 | [Binokel](#binokel) | 40 | 2–4 | 4 | L | 10 |
+| 28 | [Tarock (Königrufen)](#tarock) | 54 | 4 | 5 | XL | 20 |
+| 29 | [Siebzehn und Vier](#siebzehn-und-vier) | 32 | 2–7 | 1 | S | 2 |
+| 30 | [Go Fish](#go-fish) | 52 | 2–6 | 1 | S | 2 |
+| 31 | [Spades](#spades) | 52 | 2–4 | 3 | M | 5 |
+| 32 | [Paare finden](#paare-finden) | 52 | 1–6 | 1 | S | 2 |
+| 33 | [Belote](#belote) | 32 | 2–4 | 3 | M | 6 |
+| 34 | [Pyramide](#pyramide) | 52 | 1 | 2 | S | 2 |
+| 35 | [Dou Dizhu](#dou-dizhu) | 54 | 3 oder 4 | 3 | L | 8 |
+| 36 | [Schlafmütze](#schlafmuetze) | 52 | 3–8 | 1 | M | 5 |
+| 37 | [Oh Hell](#oh-hell) | 52 | 3–7 | 2 | S | 3 |
+| 38 | [Cribbage](#cribbage) | 52 | 2–4 | 3 | M | 6 |
+| 39 | [Euchre](#euchre) | 24 | 2, 3, 4 oder 6 | 3 | M | 4 |
+| 40 | [Scopa](#scopa) | 40 | 2, 3, 4 oder 6 | 2 | S | 3 |
+| 41 | [Katz und Maus](#katz-und-maus) | 104 | 2–4 | 2 | M | 5 |
+| 42 | [Whist](#whist) | 52 | 2–7 | 3 | S | 3 |
 | 43 | [Französisches Tarot](#tarot) | 78 | 3–5 | 4 | XL | 13 |
-| 44 | [Baccarat](#baccarat) ★ | 416 | 1–7 | 1 | S | 2 |
-| 45 | [Pişti](#pisti) ★ | 52 | 2–4 | 1 | S | 2 |
-| 46 | [Briscola](#briscola) ★ | 40 | 2–5 | 2 | S | 2 |
-| 47 | [Palace](#palace) ★ | 52 | 2–6 | 2 | M | 4 |
-| 48 | [Speed](#speed) ★ | 52 | 2 | 2 | M | 6 |
-| 49 | [Fan Tan](#fan-tan) ★ | 52 | 3–8 | 1 | S | 2 |
-| 50 | [Pikett](#piquet) ★ | 32 | 2 | 4 | L | 7 |
+| 44 | [Baccarat](#baccarat) | 416 | 1–7 | 1 | S | 2 |
+| 45 | [Pişti](#pisti) | 52 | 2–4 | 1 | S | 2 |
+| 46 | [Briscola](#briscola) | 40 | 2–5 | 2 | S | 2 |
+| 47 | [Palace](#palace) | 52 | 2–6 | 2 | M | 4 |
+| 48 | [Speed](#speed) | 52 | 2 | 2 | M | 6 |
+| 49 | [Fan Tan](#fan-tan) | 52 | 3–8 | 1 | S | 2 |
+| 50 | [Pikett](#piquet) | 32 | 2 | 4 | L | 7 |
 
 ## Alle Spiele im Einzelnen
 
@@ -774,10 +774,11 @@ Eine Patience zu zweit, bei der du dem anderen gern im Weg stehst.
 
 Der Urahn von Bridge: keine Gebote, nur gutes Stichspiel zu viert.
 
+- **Stand:** spielbar
 - **Art:** Stichspiel
 - **Karten:** 52
 - **Blatt:** 52 Blatt, französisch
-- **Spieler:** 4, etwa 25 Minuten, Schwierigkeit 3 von 5
+- **Spieler:** 2–7, etwa 25 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** England, 18. Jahrhundert
 - **Aufwand:** S, 3 Tage
   - Regeln: Das einfachste Stichspiel mit Trumpf und Partnern. Gute Vorlage für andere Stichspiele.
@@ -789,6 +790,7 @@ Der Urahn von Bridge: keine Gebote, nur gutes Stichspiel zu viert.
 
 78 Karten, ein Hund auf dem Tisch und keine Wahrsagerei weit und breit.
 
+- **Stand:** spielbar
 - **Art:** Stichspiel
 - **Englisch:** French Tarot
 - **Auch bekannt als oder nah verwandt:** Tarot

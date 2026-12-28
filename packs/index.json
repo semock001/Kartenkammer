@@ -24762,6 +24762,884 @@
   }
  },
  {
+  "path": "packs/games/tarot/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "tarot",
+   "version": "1.0.0",
+   "name": {
+    "de": "Französisches Tarot",
+    "en": "French Tarot"
+   },
+   "author": "semock001",
+   "license": "AGPL-3.0-only",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "lessons": "lektionen.json",
+   "players": [
+    3,
+    4,
+    5
+   ],
+   "usual": 4,
+   "deck": {
+    "suits": [
+     "C",
+     "S",
+     "H",
+     "D"
+    ],
+    "ranks": [
+     "A",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "T",
+     "J",
+     "N",
+     "Q",
+     "K"
+    ],
+    "copies": 1,
+    "jokers": 0,
+    "tarock": true
+   },
+   "cards": {
+    "only": "tarockblatt",
+    "titles": {
+     "T0": {
+      "de": "Excuse",
+      "en": "Excuse"
+     },
+     "T1": {
+      "de": "Trumpf 1, das Petit",
+      "en": "Trump 1, the petit"
+     },
+     "T2": {
+      "de": "Trumpf 2",
+      "en": "Trump 2"
+     },
+     "T3": {
+      "de": "Trumpf 3",
+      "en": "Trump 3"
+     },
+     "T4": {
+      "de": "Trumpf 4",
+      "en": "Trump 4"
+     },
+     "T5": {
+      "de": "Trumpf 5",
+      "en": "Trump 5"
+     },
+     "T6": {
+      "de": "Trumpf 6",
+      "en": "Trump 6"
+     },
+     "T7": {
+      "de": "Trumpf 7",
+      "en": "Trump 7"
+     },
+     "T8": {
+      "de": "Trumpf 8",
+      "en": "Trump 8"
+     },
+     "T9": {
+      "de": "Trumpf 9",
+      "en": "Trump 9"
+     },
+     "T10": {
+      "de": "Trumpf 10",
+      "en": "Trump 10"
+     },
+     "T11": {
+      "de": "Trumpf 11",
+      "en": "Trump 11"
+     },
+     "T12": {
+      "de": "Trumpf 12",
+      "en": "Trump 12"
+     },
+     "T13": {
+      "de": "Trumpf 13",
+      "en": "Trump 13"
+     },
+     "T14": {
+      "de": "Trumpf 14",
+      "en": "Trump 14"
+     },
+     "T15": {
+      "de": "Trumpf 15",
+      "en": "Trump 15"
+     },
+     "T16": {
+      "de": "Trumpf 16",
+      "en": "Trump 16"
+     },
+     "T17": {
+      "de": "Trumpf 17",
+      "en": "Trump 17"
+     },
+     "T18": {
+      "de": "Trumpf 18",
+      "en": "Trump 18"
+     },
+     "T19": {
+      "de": "Trumpf 19",
+      "en": "Trump 19"
+     },
+     "T20": {
+      "de": "Trumpf 20",
+      "en": "Trump 20"
+     },
+     "T21": {
+      "de": "Trumpf 21",
+      "en": "Trump 21"
+     }
+    }
+   },
+   "difficulty": 4,
+   "minutes": 40,
+   "category": "stich",
+   "summary": {
+    "de": "78 Karten, ein Hund auf dem Tisch und keine Wahrsagerei weit und breit.",
+    "en": "78 cards, a dog on the table and not a fortune teller in sight."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "rounds": {
+    "default": 1,
+    "choices": [
+     1,
+     2,
+     3,
+     4,
+     6
+    ],
+    "perPlayer": true
+   },
+   "unit": {
+    "de": "Punkte",
+    "en": "points"
+   },
+   "foul": {
+    "text": {
+     "de": "Wer eine falsche Karte spielt, verliert das Spiel für seine Seite.",
+     "en": "Playing a wrong card loses the deal for your side."
+    }
+   },
+   "feats": [
+    {
+     "id": "spieler",
+     "name": {
+      "de": "Einer gegen alle",
+      "en": "One against all"
+     },
+     "text": {
+      "de": "Gewinne ein Spiel als Spieler.",
+      "en": "Win a deal as the declarer."
+     }
+    },
+    {
+     "id": "petit",
+     "name": {
+      "de": "Petit au bout",
+      "en": "Petit au bout"
+     },
+     "text": {
+      "de": "Bring deine Trumpf-1 im letzten Stich nach Hause.",
+      "en": "Bring your trump 1 home in the very last trick."
+     }
+    },
+    {
+     "id": "ohnehund",
+     "name": {
+      "de": "Ohne Hund",
+      "en": "Without the dog"
+     },
+     "text": {
+      "de": "Gewinne eine Garde sans oder eine Garde contre als Spieler.",
+      "en": "Win a garde sans or a garde contre as the declarer."
+     }
+    }
+   ],
+   "options": [
+    {
+     "id": "gebote",
+     "type": "choice",
+     "default": "alle",
+     "group": {
+      "de": "Bieten",
+      "en": "Bidding"
+     },
+     "label": {
+      "de": "Gebote",
+      "en": "Bids"
+     },
+     "help": {
+      "de": "Üblich sind vier Gebote. Viele Runden streichen die Petite, weil sie zu wenig einbringt. Früher gab es dazwischen noch die Pousse. Hier zählt sie zweifach und die Garde dann dreifach, das handhabt aber jede Runde anders.",
+      "en": "Four bids are usual. Many groups drop the petite because it is worth so little. In the past there was also the pousse in between. Here it counts double and the garde then triple, though every group does this differently."
+     },
+     "choices": [
+      {
+       "value": "alle",
+       "label": {
+        "de": "Petite, Garde, Garde sans, Garde contre",
+        "en": "Petite, garde, garde sans, garde contre"
+       }
+      },
+      {
+       "value": "ohne",
+       "label": {
+        "de": "ohne Petite",
+        "en": "no petite"
+       }
+      },
+      {
+       "value": "pousse",
+       "label": {
+        "de": "mit Pousse",
+        "en": "with pousse"
+       }
+      }
+     ]
+    },
+    {
+     "id": "passen",
+     "type": "choice",
+     "default": "neu",
+     "group": {
+      "de": "Bieten",
+      "en": "Bidding"
+     },
+     "label": {
+      "de": "Alle passen",
+      "en": "Everyone passes"
+     },
+     "help": {
+      "de": "Üblich ist: Der Nächste gibt neu. Mit der Hausregel darf der Geber als Letzter nicht mehr passen, wenn noch niemand geboten hat.",
+      "en": "Usually the next dealer deals again. With the house rule the dealer, who speaks last, may not pass if nobody has bid yet."
+     },
+     "choices": [
+      {
+       "value": "neu",
+       "label": {
+        "de": "neu geben",
+        "en": "deal again"
+       }
+      },
+      {
+       "value": "muss",
+       "label": {
+        "de": "der Geber muss spielen",
+        "en": "the dealer must play"
+       }
+      }
+     ]
+    },
+    {
+     "id": "petitsec",
+     "type": "choice",
+     "default": "neu",
+     "group": {
+      "de": "Bieten",
+      "en": "Bidding"
+     },
+     "label": {
+      "de": "Petit sec: die 1 als einziger Trumpf",
+      "en": "Petit sec: the 1 as the only trump"
+     },
+     "help": {
+      "de": "Wer als einzigen Trumpf die 1 hat und auch keine Excuse, kann sie nicht retten. Üblich wird dann neu gegeben. Manche lassen ihn selbst entscheiden, manche machen die 1 unfangbar: Er spielt sie wie eine Excuse. Oder ihr nehmt keine Rücksicht.",
+      "en": "Anyone whose only trump is the 1, without the excuse, cannot save it. Usually the cards are dealt again. Some let the player decide, some make the 1 safe: it is played like an excuse. Or you show no mercy."
+     },
+     "choices": [
+      {
+       "value": "neu",
+       "label": {
+        "de": "es wird neu gegeben",
+        "en": "deal again"
+       }
+      },
+      {
+       "value": "darf",
+       "label": {
+        "de": "der Spieler darf neu geben lassen",
+        "en": "the player may ask for a new deal"
+       }
+      },
+      {
+       "value": "schutz",
+       "label": {
+        "de": "die 1 ist unfangbar",
+        "en": "the 1 cannot be captured"
+       }
+      },
+      {
+       "value": "spielen",
+       "label": {
+        "de": "ganz normal spielen",
+        "en": "just play"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ablegen",
+     "type": "choice",
+     "default": "not",
+     "group": {
+      "de": "Hund und Excuse",
+      "en": "Dog and excuse"
+     },
+     "label": {
+      "de": "Trümpfe ablegen",
+      "en": "Putting trumps aside"
+     },
+     "help": {
+      "de": "Könige und Bouts darf man nie ablegen. Trümpfe üblich nur, wenn sonst nichts mehr da ist. Abgelegte Trümpfe sieht immer der ganze Tisch.",
+      "en": "Kings and bouts may never be put aside. Trumps usually only when nothing else is left. The whole table always sees trumps put aside."
+     },
+     "choices": [
+      {
+       "value": "not",
+       "label": {
+        "de": "nur im Notfall",
+        "en": "only if you have to"
+       }
+      },
+      {
+       "value": "frei",
+       "label": {
+        "de": "immer erlaubt, aber offen",
+        "en": "always allowed, but shown"
+       }
+      }
+     ]
+    },
+    {
+     "id": "excuse",
+     "type": "choice",
+     "default": "verloren",
+     "group": {
+      "de": "Hund und Excuse",
+      "en": "Dog and excuse"
+     },
+     "label": {
+      "de": "Excuse im letzten Stich",
+      "en": "Excuse in the last trick"
+     },
+     "help": {
+      "de": "Üblich geht sie im letzten Stich an den, der den Stich gewinnt. Manche Runden lassen sie auch dann beim Besitzer. Wer alle anderen Stiche gemacht hat, gewinnt mit ihr sogar den letzten.",
+      "en": "Usually it goes to whoever wins the last trick. Some groups let the owner keep it even then. A side that has won every other trick even wins the last one with it."
+     },
+     "choices": [
+      {
+       "value": "verloren",
+       "label": {
+        "de": "geht verloren",
+        "en": "is lost"
+       }
+      },
+      {
+       "value": "behalten",
+       "label": {
+        "de": "bleibt beim Besitzer",
+        "en": "stays with its owner"
+       }
+      }
+     ]
+    },
+    {
+     "id": "petitbout",
+     "type": "choice",
+     "default": "mal",
+     "group": {
+      "de": "Zuschläge",
+      "en": "Bonuses"
+     },
+     "label": {
+      "de": "Petit au bout",
+      "en": "Petit au bout"
+     },
+     "help": {
+      "de": "Liegt die Trumpf-1 im letzten Stich, bekommt die Seite, die ihn gewinnt, 10 Punkte. Üblich werden sie mit dem Gebot malgenommen.",
+      "en": "If the trump 1 is in the last trick, the side that wins it gets 10 points. Usually they are multiplied by the bid."
+     },
+     "choices": [
+      {
+       "value": "mal",
+       "label": {
+        "de": "10 mal Gebot",
+        "en": "10 times the bid"
+       }
+      },
+      {
+       "value": "fest",
+       "label": {
+        "de": "immer 10",
+        "en": "always 10"
+       }
+      },
+      {
+       "value": "ohne",
+       "label": {
+        "de": "zählt nichts extra",
+        "en": "no bonus"
+       }
+      }
+     ]
+    },
+    {
+     "id": "poignee",
+     "type": "choice",
+     "default": "ueblich",
+     "group": {
+      "de": "Zuschläge",
+      "en": "Bonuses"
+     },
+     "label": {
+      "de": "Poignée: viele Trümpfe zeigen",
+      "en": "Handful: showing many trumps"
+     },
+     "help": {
+      "de": "Vor der eigenen ersten Karte darf man viele Trümpfe zeigen: 20 Punkte einfach, 30 doppelt, 40 dreifach. Die Punkte bekommt die Seite, die das Spiel gewinnt. Nötig sind zu viert 10, 13 oder 15, zu dritt 13, 15 oder 18, zu fünft 8, 10 oder 13.",
+      "en": "Before playing your first card you may show many trumps: 20 points for a single handful, 30 double, 40 triple. The points go to the side that wins the deal. You need 10, 13 or 15 with four players, 13, 15 or 18 with three and 8, 10 or 13 with five."
+     },
+     "choices": [
+      {
+       "value": "ueblich",
+       "label": {
+        "de": "je nach Spielerzahl",
+        "en": "depending on the players"
+       }
+      },
+      {
+       "value": "gleich",
+       "label": {
+        "de": "immer 10, 13 und 15",
+        "en": "always 10, 13 and 15"
+       }
+      },
+      {
+       "value": "ohne",
+       "label": {
+        "de": "gibt es nicht",
+        "en": "not allowed"
+       }
+      }
+     ]
+    },
+    {
+     "id": "poigneemal",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Zuschläge",
+      "en": "Bonuses"
+     },
+     "needs": {
+      "poignee": [
+       "ueblich",
+       "gleich"
+      ],
+      "wertung": "faktor"
+     },
+     "label": {
+      "de": "Poignée mal Gebot",
+      "en": "Handful times the bid"
+     },
+     "help": {
+      "de": "Die Punkte der Poignée werden mit dem Gebot malgenommen.",
+      "en": "The points for a handful are multiplied by the bid."
+     }
+    },
+    {
+     "id": "misere",
+     "type": "choice",
+     "default": "ohne",
+     "group": {
+      "de": "Zuschläge",
+      "en": "Bonuses"
+     },
+     "label": {
+      "de": "Misère: ein ganz schwaches Blatt",
+      "en": "Misère: a very weak hand"
+     },
+     "help": {
+      "de": "Wer keinen Trumpf oder kein Bild hat, darf das vor seiner ersten Karte ansagen und bekommt 10 Punkte von jedem. Für „kein Trumpf“ darf man auch die Excuse nicht haben. Bilder sind König, Dame, Reiter und Bube.",
+      "en": "If you hold no trumps or no court cards, you may say so before playing your first card and get 10 points from everyone. For “no trumps” you must not hold the excuse either. Court cards are king, queen, knight and jack."
+     },
+     "choices": [
+      {
+       "value": "ohne",
+       "label": {
+        "de": "gibt es nicht",
+        "en": "not allowed"
+       }
+      },
+      {
+       "value": "trumpf",
+       "label": {
+        "de": "ohne Trumpf",
+        "en": "no trumps"
+       }
+      },
+      {
+       "value": "bild",
+       "label": {
+        "de": "ohne Bild",
+        "en": "no court cards"
+       }
+      },
+      {
+       "value": "beide",
+       "label": {
+        "de": "beides",
+        "en": "both"
+       }
+      }
+     ]
+    },
+    {
+     "id": "chelem",
+     "type": "choice",
+     "default": "alle",
+     "group": {
+      "de": "Zuschläge",
+      "en": "Bonuses"
+     },
+     "label": {
+      "de": "Chelem: alle Stiche",
+      "en": "Slam: every trick"
+     },
+     "help": {
+      "de": "Üblich: 400 Punkte, wenn der Spieler ihn ansagt und schafft, −200, wenn er ihn verfehlt, 200 ohne Ansage. Machen die Verteidiger alle Stiche, bekommt jeder von ihnen 200.",
+      "en": "Usually 400 points if the declarer announces and makes it, −200 if it fails and 200 without an announcement. If the defenders win every trick, each of them gets 200."
+     },
+     "choices": [
+      {
+       "value": "alle",
+       "label": {
+        "de": "für beide Seiten",
+        "en": "for both sides"
+       }
+      },
+      {
+       "value": "spieler",
+       "label": {
+        "de": "nur für die Spielerseite",
+        "en": "only for the declaring side"
+       }
+      },
+      {
+       "value": "angesagt",
+       "label": {
+        "de": "nur mit Ansage",
+        "en": "only if announced"
+       }
+      },
+      {
+       "value": "ohne",
+       "label": {
+        "de": "zählt nichts extra",
+        "en": "no bonus"
+       }
+      }
+     ]
+    },
+    {
+     "id": "chelemvor",
+     "type": "toggle",
+     "default": true,
+     "group": {
+      "de": "Zuschläge",
+      "en": "Bonuses"
+     },
+     "needs": {
+      "chelem": [
+       "alle",
+       "spieler",
+       "angesagt"
+      ]
+     },
+     "label": {
+      "de": "Wer Chelem ansagt, spielt aus",
+      "en": "Announcing a slam gives the lead"
+     },
+     "help": {
+      "de": "Sonst beginnt immer der Spieler nach dem Geber.",
+      "en": "Otherwise the player after the dealer always leads first."
+     }
+    },
+    {
+     "id": "fuenf",
+     "type": "choice",
+     "default": "ruf",
+     "group": {
+      "de": "Zu fünft",
+      "en": "With five players"
+     },
+     "label": {
+      "de": "Spielweise zu fünft",
+      "en": "How to play with five"
+     },
+     "help": {
+      "de": "Üblich ruft der Spieler einen König und bekommt so einen geheimen Partner. Oder der Geber setzt aus, und die anderen spielen wie zu viert.",
+      "en": "Usually the declarer calls a king and gets a secret partner that way. Or the dealer sits out and the others play as with four."
+     },
+     "choices": [
+      {
+       "value": "ruf",
+       "label": {
+        "de": "König rufen",
+        "en": "call a king"
+       }
+      },
+      {
+       "value": "aussetzen",
+       "label": {
+        "de": "der Geber setzt aus",
+        "en": "the dealer sits out"
+       }
+      }
+     ]
+    },
+    {
+     "id": "hund5",
+     "type": "choice",
+     "default": "drei",
+     "group": {
+      "de": "Zu fünft",
+      "en": "With five players"
+     },
+     "needs": {
+      "fuenf": "ruf"
+     },
+     "label": {
+      "de": "Hund zu fünft",
+      "en": "Dog with five players"
+     },
+     "help": {
+      "de": "Üblich bekommt jeder 15 Karten, und 3 liegen im Hund. Mit dem großen Hund sind es 14 und 8, dann hilft er dem Spieler viel mehr.",
+      "en": "Usually everyone gets 15 cards and 3 go to the dog. With the big dog it is 14 and 8, which helps the declarer a lot more."
+     },
+     "choices": [
+      {
+       "value": "drei",
+       "label": {
+        "de": "3 Karten",
+        "en": "3 cards"
+       }
+      },
+      {
+       "value": "acht",
+       "label": {
+        "de": "8 Karten",
+        "en": "8 cards"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ruf",
+     "type": "choice",
+     "default": "dame",
+     "group": {
+      "de": "Zu fünft",
+      "en": "With five players"
+     },
+     "needs": {
+      "fuenf": "ruf"
+     },
+     "label": {
+      "de": "Wer alle vier Könige hat",
+      "en": "Holding all four kings"
+     },
+     "help": {
+      "de": "Üblich darf er dann eine Dame rufen, und wenn er auch alle Damen hat, einen Reiter. Sonst muss er einen eigenen König rufen und spielt allein gegen vier.",
+      "en": "Usually you may then call a queen, and if you also hold every queen, a knight. Otherwise you have to call a king of your own and play alone against four."
+     },
+     "choices": [
+      {
+       "value": "dame",
+       "label": {
+        "de": "ruft eine Dame",
+        "en": "calls a queen"
+       }
+      },
+      {
+       "value": "koenig",
+       "label": {
+        "de": "spielt allein",
+        "en": "plays alone"
+       }
+      }
+     ]
+    },
+    {
+     "id": "rufzeit",
+     "type": "choice",
+     "default": "vor",
+     "group": {
+      "de": "Zu fünft",
+      "en": "With five players"
+     },
+     "needs": {
+      "fuenf": "ruf"
+     },
+     "label": {
+      "de": "Der König wird gerufen",
+      "en": "The king is called"
+     },
+     "help": {
+      "de": "Üblich vor dem Aufdecken des Hunds. Liegt der gerufene König dann darin, spielt der Spieler allein gegen vier.",
+      "en": "Usually before the dog is turned up. If the called king turns out to be in it, the declarer plays alone against four."
+     },
+     "choices": [
+      {
+       "value": "vor",
+       "label": {
+        "de": "vor dem Hund",
+        "en": "before the dog"
+       }
+      },
+      {
+       "value": "nach",
+       "label": {
+        "de": "nach dem Hund",
+        "en": "after the dog"
+       }
+      }
+     ]
+    },
+    {
+     "id": "entame",
+     "type": "toggle",
+     "default": true,
+     "group": {
+      "de": "Zu fünft",
+      "en": "With five players"
+     },
+     "needs": {
+      "fuenf": "ruf"
+     },
+     "label": {
+      "de": "Gerufene Farbe im ersten Stich tabu",
+      "en": "Called suit barred from the first lead"
+     },
+     "help": {
+      "de": "Zum ersten Stich darf niemand die gerufene Farbe ausspielen, außer mit der gerufenen Karte selbst.",
+      "en": "Nobody may lead the called suit to the first trick, except with the called card itself."
+     }
+    },
+    {
+     "id": "wertung",
+     "type": "choice",
+     "default": "faktor",
+     "group": {
+      "de": "Abrechnung",
+      "en": "Scoring"
+     },
+     "label": {
+      "de": "So zählt das Gebot",
+      "en": "How the bid counts"
+     },
+     "help": {
+      "de": "Üblich: 25 Punkte plus der Abstand zum Ziel, mal 1, 2, 4 oder 6. Nach alter Art steht für jedes Gebot ein fester Sockel, und der Abstand kommt einfach dazu: Petite 25, Garde 50, Garde sans 100, Garde contre 150, eine Pousse 40.",
+      "en": "Usually 25 points plus the distance from the target, times 1, 2, 4 or 6. The old way gives each bid a fixed base and simply adds the distance: petite 25, garde 50, garde sans 100, garde contre 150, a pousse 40."
+     },
+     "choices": [
+      {
+       "value": "faktor",
+       "label": {
+        "de": "malnehmen",
+        "en": "multiply"
+       }
+      },
+      {
+       "value": "sockel",
+       "label": {
+        "de": "fester Sockel",
+        "en": "fixed base"
+       }
+      }
+     ]
+    },
+    {
+     "id": "rundung",
+     "type": "choice",
+     "default": 0,
+     "group": {
+      "de": "Abrechnung",
+      "en": "Scoring"
+     },
+     "label": {
+      "de": "Abstand runden",
+      "en": "Rounding the distance"
+     },
+     "help": {
+      "de": "Zum leichteren Aufschreiben runden manche Runden den Abstand zum Ziel auf Fünfer oder Zehner.",
+      "en": "To make writing easier, some groups round the distance from the target to fives or tens."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "genau zählen",
+        "en": "count exactly"
+       }
+      },
+      {
+       "value": 5,
+       "label": {
+        "de": "auf Fünfer",
+        "en": "to fives"
+       }
+      },
+      {
+       "value": 10,
+       "label": {
+        "de": "auf Zehner",
+        "en": "to tens"
+       }
+      }
+     ]
+    }
+   ],
+   "phrases": [
+    {
+     "id": "hund",
+     "text": {
+      "de": "Braver Hund!",
+      "en": "Good dog!"
+     }
+    },
+    {
+     "id": "petit",
+     "text": {
+      "de": "Wo steckt das Petit?",
+      "en": "Where is the petit hiding?"
+     }
+    },
+    {
+     "id": "stark",
+     "text": {
+      "de": "Da war Musik drin!",
+      "en": "That was a lively one!"
+     }
+    }
+   ]
+  }
+ },
+ {
   "path": "packs/games/texas-holdem/",
   "manifest": {
    "format": "kartenkammer/paket@1",
@@ -26041,6 +26919,1009 @@
       "de": "Der eine Stich hat gefehlt.",
       "en": "One trick short."
      }
+    }
+   ]
+  }
+ },
+ {
+  "path": "packs/games/whist/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "whist",
+   "version": "1.0.0",
+   "name": {
+    "de": "Whist",
+    "en": "Whist"
+   },
+   "author": "semock001",
+   "license": "AGPL-3.0-only",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "lessons": "lektionen.json",
+   "players": {
+    "min": 2,
+    "max": 7,
+    "usual": 4
+   },
+   "teams": [
+    {
+     "needs": {
+      "art": [
+       "knockout",
+       "deutsch"
+      ]
+     }
+    },
+    {
+     "4": 2
+    }
+   ],
+   "deck": {
+    "suits": [
+     "C",
+     "S",
+     "H",
+     "D"
+    ],
+    "ranks": [
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "T",
+     "J",
+     "Q",
+     "K",
+     "A"
+    ],
+    "copies": 1,
+    "jokers": 0
+   },
+   "difficulty": 3,
+   "minutes": 25,
+   "category": "stich",
+   "summary": {
+    "de": "Der Urvater von Bridge und Spades: 13 Stiche, ein Partner und eine Karte, die den Trumpf verrät.",
+    "en": "The forefather of Bridge and Spades: 13 tricks, a partner and one card that gives away the trumps."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "rounds": {
+    "default": 99
+   },
+   "goal": "ziel",
+   "unit": {
+    "de": "Punkte",
+    "en": "points"
+   },
+   "foul": {
+    "text": {
+     "de": "Wer eine falsche Karte spielt, beendet die Runde. Die andere Seite bekommt drei Punkte, beim Knockout scheidet man aus.",
+     "en": "Playing a wrong card ends the round. The other side scores three points, and in Knockout you are out."
+    }
+   },
+   "feats": [
+    {
+     "id": "neun",
+     "name": {
+      "de": "Mehr als genug",
+      "en": "More than enough"
+     },
+     "text": {
+      "de": "Hol mit deinem Partner mindestens neun Stiche.",
+      "en": "Take at least nine tricks with your partner."
+     }
+    },
+    {
+     "id": "ko",
+     "name": {
+      "de": "Letzter am Tisch",
+      "en": "Last one standing"
+     },
+     "text": {
+      "de": "Gewinn ein Knockout Whist mit mindestens drei Spielern.",
+      "en": "Win a game of Knockout Whist with at least three players."
+     }
+    },
+    {
+     "id": "schlem",
+     "name": {
+      "de": "Kein Stich für euch",
+      "en": "Nothing for you"
+     },
+     "text": {
+      "de": "Hol mit deinem Partner alle 13 Stiche.",
+      "en": "Take all 13 tricks with your partner."
+     }
+    }
+   ],
+   "options": [
+    {
+     "id": "art",
+     "type": "choice",
+     "main": true,
+     "default": "klassisch",
+     "label": {
+      "de": "Spielart",
+      "en": "Variant"
+     },
+     "help": {
+      "de": "Alle Spielarten haben denselben Kern: bedienen, stechen, Stiche zählen. Klassisch spielt ihr zu zweit gegen zwei. Bid Whist hat Gebote und verdeckte Karten, Minnesota und Norwegen kennen keinen Trumpf. Beim Knockout scheidet aus, wer keinen Stich bekommt. Das Deutsche Whist ist für zwei.",
+      "en": "All variants share the same core: follow suit, trump, count tricks. Classic is two against two. Bid Whist has bidding and a face-down kitty, Minnesota and Norwegian have no trumps. In Knockout you are out if you take no trick. German Whist is for two players."
+     },
+     "choices": [
+      {
+       "value": "klassisch",
+       "label": {
+        "de": "Klassisch",
+        "en": "Classic"
+       },
+       "players": [
+        4
+       ]
+      },
+      {
+       "value": "bid",
+       "label": {
+        "de": "Bid Whist",
+        "en": "Bid Whist"
+       },
+       "players": [
+        4
+       ]
+      },
+      {
+       "value": "minnesota",
+       "label": {
+        "de": "Minnesota",
+        "en": "Minnesota"
+       },
+       "players": [
+        4
+       ]
+      },
+      {
+       "value": "norwegisch",
+       "label": {
+        "de": "Norwegisch",
+        "en": "Norwegian"
+       },
+       "players": [
+        4
+       ]
+      },
+      {
+       "value": "knockout",
+       "label": {
+        "de": "Knockout",
+        "en": "Knockout"
+       },
+       "players": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ]
+      },
+      {
+       "value": "deutsch",
+       "label": {
+        "de": "Deutsch, zu zweit",
+        "en": "German, for two"
+       },
+       "players": [
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ziel",
+     "type": "choice",
+     "default": 5,
+     "label": {
+      "de": "Gespielt wird bis",
+      "en": "Play to"
+     },
+     "help": {
+      "de": "Fünf Punkte ist die kurze Partie, neun oder zehn die alte lange. In den USA spielt man oft bis sieben.",
+      "en": "Five points is the short game, nine or ten the old long one. In the USA seven is common."
+     },
+     "group": {
+      "de": "Partie",
+      "en": "The game"
+     },
+     "needs": {
+      "art": "klassisch"
+     },
+     "choices": [
+      {
+       "value": 5,
+       "label": {
+        "de": "5 Punkte, kurz",
+        "en": "5 points, short"
+       }
+      },
+      {
+       "value": 7,
+       "label": {
+        "de": "7 Punkte",
+        "en": "7 points"
+       }
+      },
+      {
+       "value": 9,
+       "label": {
+        "de": "9 Punkte",
+        "en": "9 points"
+       }
+      },
+      {
+       "value": 10,
+       "label": {
+        "de": "10 Punkte, lang",
+        "en": "10 points, long"
+       }
+      }
+     ]
+    },
+    {
+     "id": "rubber",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Rubber: zwei gewonnene Spiele",
+      "en": "Rubber: two games won"
+     },
+     "help": {
+      "de": "Die Partie gewinnt, wer als Erster zwei Spiele holt. Ein Spiel zählt drei Punkte, wenn die Gegner noch bei null stehen, zwei, wenn sie weniger als die Hälfte haben, sonst einen. Der Rubber bringt zwei dazu.",
+      "en": "The match goes to the first side to win two games. A game is worth three points if the opponents have none, two if they have less than half, otherwise one. The rubber adds two more."
+     },
+     "group": {
+      "de": "Partie",
+      "en": "The game"
+     },
+     "needs": {
+      "art": "klassisch"
+     }
+    },
+    {
+     "id": "honneurs",
+     "type": "choice",
+     "default": "nein",
+     "label": {
+      "de": "Honneurs",
+      "en": "Honours"
+     },
+     "help": {
+      "de": "Honneurs sind Ass, König, Dame und Bube der Trumpffarbe. Hat ein Paar drei davon bekommen, zählt das zwei Punkte, alle vier zählen vier. Nach alter Regel zählen sie nicht mehr, wenn dem Paar nur noch ein Punkt fehlt.",
+      "en": "Honours are the ace, king, queen and jack of trumps. A pair dealt three of them scores two points, all four score four. By the old rule they no longer count when the pair needs just one more point."
+     },
+     "group": {
+      "de": "Abrechnung",
+      "en": "Scoring"
+     },
+     "needs": {
+      "art": "klassisch"
+     },
+     "choices": [
+      {
+       "value": "nein",
+       "label": {
+        "de": "zählen nicht",
+        "en": "do not count"
+       }
+      },
+      {
+       "value": "ja",
+       "label": {
+        "de": "zählen immer",
+        "en": "always count"
+       }
+      },
+      {
+       "value": "grenze",
+       "label": {
+        "de": "nicht kurz vor dem Ziel",
+        "en": "not close to the end"
+       }
+      }
+     ]
+    },
+    {
+     "id": "trumpf",
+     "type": "choice",
+     "default": "letzte",
+     "label": {
+      "de": "Trumpf bestimmen",
+      "en": "Choosing trumps"
+     },
+     "help": {
+      "de": "Üblich zeigt der Geber seine letzte Karte, ihre Farbe ist Trumpf. In Whistrunden wechselt der Trumpf der Reihe nach: Herz, Kreuz, Karo, Pik, manchmal danach eine Runde ohne.",
+      "en": "Usually the dealer shows their last card, and its suit is trumps. At whist drives trumps go round in order: hearts, clubs, diamonds, spades, sometimes followed by a round without."
+     },
+     "group": {
+      "de": "Karten und Trumpf",
+      "en": "Cards and trumps"
+     },
+     "needs": {
+      "art": "klassisch"
+     },
+     "choices": [
+      {
+       "value": "letzte",
+       "label": {
+        "de": "letzte Karte des Gebers",
+        "en": "dealer’s last card"
+       }
+      },
+      {
+       "value": "reihum",
+       "label": {
+        "de": "der Reihe nach",
+        "en": "in fixed order"
+       }
+      },
+      {
+       "value": "reihumohne",
+       "label": {
+        "de": "der Reihe nach, auch ohne",
+        "en": "in order, plus none"
+       }
+      },
+      {
+       "value": "ziehen",
+       "label": {
+        "de": "wird gezogen",
+        "en": "drawn at random"
+       }
+      },
+      {
+       "value": "ohne",
+       "label": {
+        "de": "ohne Trumpf",
+        "en": "no trumps"
+       }
+      }
+     ]
+    },
+    {
+     "id": "zielbid",
+     "type": "choice",
+     "default": 7,
+     "label": {
+      "de": "Gespielt wird bis",
+      "en": "Play to"
+     },
+     "help": {
+      "de": "Beim Bid Whist sind fünf oder sieben Punkte üblich, für einen langen Abend auch elf oder 21.",
+      "en": "In Bid Whist five or seven points is common, eleven or 21 for a long evening."
+     },
+     "group": {
+      "de": "Partie",
+      "en": "The game"
+     },
+     "needs": {
+      "art": "bid"
+     },
+     "choices": [
+      {
+       "value": 5,
+       "label": {
+        "de": "5 Punkte",
+        "en": "5 points"
+       }
+      },
+      {
+       "value": 7,
+       "label": {
+        "de": "7 Punkte",
+        "en": "7 points"
+       }
+      },
+      {
+       "value": 11,
+       "label": {
+        "de": "11 Punkte",
+        "en": "11 points"
+       }
+      },
+      {
+       "value": 21,
+       "label": {
+        "de": "21 Punkte",
+        "en": "21 points"
+       }
+      }
+     ]
+    },
+    {
+     "id": "minusende",
+     "type": "toggle",
+     "default": true,
+     "label": {
+      "de": "Zu viele Minuspunkte: verloren",
+      "en": "Too far below zero: lost"
+     },
+     "help": {
+      "de": "Wer so weit unter null fällt, wie das Ziel darüber liegt, hat die Partie sofort verloren.",
+      "en": "A side that falls as far below zero as the target is above it loses the game at once."
+     },
+     "group": {
+      "de": "Partie",
+      "en": "The game"
+     },
+     "needs": {
+      "art": "bid"
+     }
+    },
+    {
+     "id": "bidblatt",
+     "type": "choice",
+     "default": "joker",
+     "label": {
+      "de": "Blatt beim Bid Whist",
+      "en": "Pack for Bid Whist"
+     },
+     "help": {
+      "de": "Mit zwei Jokern liegen sechs Karten verdeckt, ohne Joker vier. Die Joker sind die beiden höchsten Trümpfe. Ohne Trumpf sind sie wertlos.",
+      "en": "With two jokers there are six face-down cards, without them four. The jokers are the two highest trumps. At no trumps they are worthless."
+     },
+     "group": {
+      "de": "Karten und Trumpf",
+      "en": "Cards and trumps"
+     },
+     "needs": {
+      "art": "bid"
+     },
+     "choices": [
+      {
+       "value": "joker",
+       "label": {
+        "de": "mit zwei Jokern",
+        "en": "with two jokers"
+       }
+      },
+      {
+       "value": "ohne",
+       "label": {
+        "de": "ohne Joker",
+        "en": "without jokers"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ass",
+     "type": "toggle",
+     "default": true,
+     "label": {
+      "de": "Ass auch beim Tiefspiel hoch",
+      "en": "Ace stays high in low games"
+     },
+     "help": {
+      "de": "Bei tief gewinnen die kleinen Karten. Entweder bleibt das Ass davor die beste Karte, oder es wird zur schlechtesten.",
+      "en": "In a low game the small cards win. Either the ace still beats them all, or it becomes the worst card."
+     },
+     "group": {
+      "de": "Karten und Trumpf",
+      "en": "Cards and trumps"
+     },
+     "needs": {
+      "art": "bid"
+     }
+    },
+    {
+     "id": "kitzeigen",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Blinde offen zeigen",
+      "en": "Show the kitty"
+     },
+     "help": {
+      "de": "Die verdeckten Karten werden allen gezeigt, bevor der Gewinner sie aufnimmt.",
+      "en": "The face-down cards are shown to everyone before the winner picks them up."
+     },
+     "group": {
+      "de": "Karten und Trumpf",
+      "en": "Cards and trumps"
+     },
+     "needs": {
+      "art": "bid"
+     }
+    },
+    {
+     "id": "mindestgebot",
+     "type": "choice",
+     "default": 3,
+     "label": {
+      "de": "Kleinstes Gebot",
+      "en": "Lowest bid"
+     },
+     "help": {
+      "de": "Drei bedeutet neun Stiche, vier bedeutet zehn.",
+      "en": "Three means nine tricks, four means ten."
+     },
+     "group": {
+      "de": "Bieten",
+      "en": "Bidding"
+     },
+     "needs": {
+      "art": "bid"
+     },
+     "choices": [
+      {
+       "value": 3,
+       "label": {
+        "de": "drei",
+        "en": "three"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "de": "vier",
+        "en": "four"
+       }
+      }
+     ]
+    },
+    {
+     "id": "gebermuss",
+     "type": "toggle",
+     "default": true,
+     "label": {
+      "de": "Der Geber muss bieten",
+      "en": "Dealer must bid"
+     },
+     "help": {
+      "de": "Passen die drei anderen, muss der Geber etwas bieten. Ist das aus, wird dann neu gegeben.",
+      "en": "If the other three pass, the dealer has to make a bid. If this is off, the cards are dealt again instead."
+     },
+     "group": {
+      "de": "Bieten",
+      "en": "Bidding"
+     },
+     "needs": {
+      "art": "bid"
+     }
+    },
+    {
+     "id": "rang",
+     "type": "choice",
+     "default": "gleich",
+     "label": {
+      "de": "Hoch und tief",
+      "en": "High and low"
+     },
+     "help": {
+      "de": "Entweder sind hoch und tief bei gleicher Zahl gleich viel wert, und man muss die Zahl erhöhen. Oder tief übertrifft hoch.",
+      "en": "Either high and low are worth the same at the same number, so you have to raise the number. Or low beats high."
+     },
+     "group": {
+      "de": "Bieten",
+      "en": "Bidding"
+     },
+     "needs": {
+      "art": "bid"
+     },
+     "choices": [
+      {
+       "value": "gleich",
+       "label": {
+        "de": "gleich viel wert",
+        "en": "equal"
+       }
+      },
+      {
+       "value": "tief",
+       "label": {
+        "de": "tief übertrifft hoch",
+        "en": "low beats high"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ohnewert",
+     "type": "choice",
+     "default": "doppelt",
+     "label": {
+      "de": "Gebote ohne Trumpf",
+      "en": "No trump bids"
+     },
+     "help": {
+      "de": "Meistens zählen sie doppelt, gewonnen wie verloren.",
+      "en": "They usually count double, won or lost."
+     },
+     "group": {
+      "de": "Abrechnung",
+      "en": "Scoring"
+     },
+     "needs": {
+      "art": "bid"
+     },
+     "choices": [
+      {
+       "value": "doppelt",
+       "label": {
+        "de": "zählen doppelt",
+        "en": "count double"
+       }
+      },
+      {
+       "value": "einfach",
+       "label": {
+        "de": "zählen einfach",
+        "en": "count single"
+       }
+      }
+     ]
+    },
+    {
+     "id": "alle",
+     "type": "choice",
+     "default": "normal",
+     "label": {
+      "de": "Alle 13 Stiche",
+      "en": "All 13 tricks"
+     },
+     "help": {
+      "de": "Holt das bietende Paar jeden Stich, kann das mehr bringen. Manche beenden damit sogar die Partie.",
+      "en": "If the bidding pair takes every trick, it can be worth more. Some even end the game with it."
+     },
+     "group": {
+      "de": "Abrechnung",
+      "en": "Scoring"
+     },
+     "needs": {
+      "art": "bid"
+     },
+     "choices": [
+      {
+       "value": "normal",
+       "label": {
+        "de": "wie gewohnt",
+        "en": "as usual"
+       }
+      },
+      {
+       "value": "doppelt",
+       "label": {
+        "de": "doppelt",
+        "en": "double"
+       }
+      },
+      {
+       "value": "sieg",
+       "label": {
+        "de": "Partie gewonnen",
+        "en": "game won"
+       }
+      }
+     ]
+    },
+    {
+     "id": "zielminnesota",
+     "type": "choice",
+     "default": 13,
+     "label": {
+      "de": "Gespielt wird bis",
+      "en": "Play to"
+     },
+     "help": {
+      "de": "Üblich sind 13 Punkte, sieben für eine kurze Partie.",
+      "en": "13 points is usual, seven for a short game."
+     },
+     "group": {
+      "de": "Partie",
+      "en": "The game"
+     },
+     "needs": {
+      "art": "minnesota"
+     },
+     "choices": [
+      {
+       "value": 7,
+       "label": {
+        "de": "7 Punkte",
+        "en": "7 points"
+       }
+      },
+      {
+       "value": 13,
+       "label": {
+        "de": "13 Punkte",
+        "en": "13 points"
+       }
+      }
+     ]
+    },
+    {
+     "id": "zielnorwegen",
+     "type": "choice",
+     "default": 50,
+     "label": {
+      "de": "Gespielt wird bis",
+      "en": "Play to"
+     },
+     "help": {
+      "de": "Hier gibt es mehr Punkte je Stich, deshalb liegt das Ziel höher.",
+      "en": "Each trick is worth more here, so the target is higher."
+     },
+     "group": {
+      "de": "Partie",
+      "en": "The game"
+     },
+     "needs": {
+      "art": "norwegisch"
+     },
+     "choices": [
+      {
+       "value": 25,
+       "label": {
+        "de": "25 Punkte",
+        "en": "25 points"
+       }
+      },
+      {
+       "value": 50,
+       "label": {
+        "de": "50 Punkte",
+        "en": "50 points"
+       }
+      }
+     ]
+    },
+    {
+     "id": "gegenwert",
+     "type": "choice",
+     "default": "doppelt",
+     "label": {
+      "de": "Hoch angesagt und verloren",
+      "en": "Called high and lost"
+     },
+     "help": {
+      "de": "Schafft das Paar, das hoch angesagt hat, keine sieben Stiche, bekommen die Gegner je Stich über sechs meistens doppelt so viel.",
+      "en": "If the pair that called high fails to take seven tricks, the opponents usually score double for each trick above six."
+     },
+     "group": {
+      "de": "Abrechnung",
+      "en": "Scoring"
+     },
+     "needs": {
+      "art": [
+       "minnesota",
+       "norwegisch"
+      ]
+     },
+     "choices": [
+      {
+       "value": "doppelt",
+       "label": {
+        "de": "Gegner zählen doppelt",
+        "en": "opponents score double"
+       }
+      },
+      {
+       "value": "einfach",
+       "label": {
+        "de": "Gegner zählen einfach",
+        "en": "opponents score single"
+       }
+      }
+     ]
+    },
+    {
+     "id": "knockkarten",
+     "type": "choice",
+     "default": 7,
+     "label": {
+      "de": "Karten in der ersten Runde",
+      "en": "Cards in the first round"
+     },
+     "help": {
+      "de": "Danach gibt es jede Runde eine Karte weniger. Mit einer einzigen Karte ist es reines Glück.",
+      "en": "After that there is one card fewer every round. With a single card it is pure luck."
+     },
+     "group": {
+      "de": "Ausscheiden",
+      "en": "Knocking out"
+     },
+     "needs": {
+      "art": "knockout"
+     },
+     "choices": [
+      {
+       "value": 5,
+       "label": {
+        "de": "fünf",
+        "en": "five"
+       }
+      },
+      {
+       "value": 6,
+       "label": {
+        "de": "sechs",
+        "en": "six"
+       }
+      },
+      {
+       "value": 7,
+       "label": {
+        "de": "sieben",
+        "en": "seven"
+       }
+      }
+     ]
+    },
+    {
+     "id": "gnade",
+     "type": "choice",
+     "default": "erster",
+     "label": {
+      "de": "Gnadenkarte",
+      "en": "Last chance card"
+     },
+     "help": {
+      "de": "Wer keinen Stich bekommt, darf noch einmal mitspielen, mit nur einer Karte. Er sucht sich aus, in welchem Stich er sie legt. Gewinnt er ihn, ist er wieder ganz dabei. Im Englischen heißt das „dog’s life“.",
+      "en": "Whoever takes no trick may play on once more, with a single card. They choose the trick in which to play it. If it wins, they are fully back in the game. This is known as a dog’s life."
+     },
+     "group": {
+      "de": "Ausscheiden",
+      "en": "Knocking out"
+     },
+     "needs": {
+      "art": "knockout"
+     },
+     "choices": [
+      {
+       "value": "erster",
+       "label": {
+        "de": "nur für die Ersten, die es trifft",
+        "en": "only for the first to fail"
+       }
+      },
+      {
+       "value": "jeder",
+       "label": {
+        "de": "einmal für jeden",
+        "en": "once for everyone"
+       }
+      },
+      {
+       "value": "nie",
+       "label": {
+        "de": "gibt es nicht",
+        "en": "none"
+       }
+      }
+     ]
+    },
+    {
+     "id": "knocktrumpf",
+     "type": "choice",
+     "default": "sieger",
+     "label": {
+      "de": "Trumpf in jeder Runde",
+      "en": "Trumps in every round"
+     },
+     "help": {
+      "de": "Üblich wählt den Trumpf, wer in der letzten Runde die meisten Stiche hatte. Manche decken stattdessen immer eine Karte auf.",
+      "en": "Usually whoever took the most tricks in the last round chooses trumps. Some always turn up a card instead."
+     },
+     "group": {
+      "de": "Ausscheiden",
+      "en": "Knocking out"
+     },
+     "needs": {
+      "art": "knockout"
+     },
+     "choices": [
+      {
+       "value": "sieger",
+       "label": {
+        "de": "wählt der Stärkste",
+        "en": "chosen by the best player"
+       }
+      },
+      {
+       "value": "aufdecken",
+       "label": {
+        "de": "wird aufgedeckt",
+        "en": "turned up"
+       }
+      }
+     ]
+    },
+    {
+     "id": "zieldeutsch",
+     "type": "choice",
+     "default": 0,
+     "label": {
+      "de": "Gespielt wird",
+      "en": "The game lasts"
+     },
+     "help": {
+      "de": "Ein einzelnes Spiel dauert etwa zehn Minuten. Bis sieben Punkte sind es meistens drei bis vier.",
+      "en": "A single game takes about ten minutes. Playing to seven points usually takes three or four."
+     },
+     "group": {
+      "de": "Partie",
+      "en": "The game"
+     },
+     "needs": {
+      "art": "deutsch"
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "ein einziges Spiel",
+        "en": "a single game"
+       }
+      },
+      {
+       "value": 7,
+       "label": {
+        "de": "bis 7 Punkte",
+        "en": "to 7 points"
+       }
+      },
+      {
+       "value": 13,
+       "label": {
+        "de": "bis 13 Punkte",
+        "en": "to 13 points"
+       }
+      }
+     ]
+    },
+    {
+     "id": "deutschzaehlt",
+     "type": "choice",
+     "default": "zweite",
+     "label": {
+      "de": "Welche Stiche zählen?",
+      "en": "Which tricks count?"
+     },
+     "help": {
+      "de": "Üblich dient die erste Hälfte nur dazu, gute Karten zu sammeln. Manche zählen alle 26 Stiche.",
+      "en": "Usually the first half is only for collecting good cards. Some count all 26 tricks."
+     },
+     "group": {
+      "de": "Abrechnung",
+      "en": "Scoring"
+     },
+     "needs": {
+      "art": "deutsch"
+     },
+     "choices": [
+      {
+       "value": "zweite",
+       "label": {
+        "de": "nur die zweite Hälfte",
+        "en": "only the second half"
+       }
+      },
+      {
+       "value": "alle",
+       "label": {
+        "de": "alle 26",
+        "en": "all 26"
+       }
+      }
+     ]
     }
    ]
   }
