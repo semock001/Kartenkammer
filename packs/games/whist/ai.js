@@ -4,6 +4,9 @@
  *  Karten spielen: Monte-Carlo-Baumsuche. Vor jedem Durchgang wandern verdeckte Karten zwischen den anderen hin und her,
  *  den Rest spielt sie nach Faustregeln (habit) zu Ende. Jeder denkt dabei an seine eigene Seite.
  *  Bieten, Trumpf wählen, hoch oder tief: Sie spielt jede Möglichkeit in denselben gedachten Verteilungen durch.
+ *  Stufe 4 („Profi“) hat eine gelernte Spielweise (gauge): eine Tabelle, die jede Karte nach dem bewertet, was der Sitz sieht. Damit
+ *  spielen alle in den gedachten Partien, auch beim Bieten. Damit prüft sie, welche Verteilungen zu den gelegten Karten passen (guesses),
+ *  und sucht weiter (deep): Jede erlaubte Karte bekommt dieselben Verteilungen, das macht den Vergleich ruhig.
  *
  * Karten sind Zahlen: Gruppe × 16 + Höhe, Gruppen C S H D und X (Joker ohne Trumpf). Höher gewinnt immer, auch beim
  * Tiefspiel, denn die Höhe hängt von der Reihenfolge am Tisch ab (book). Eine Hand sind fünf Bitmuster.

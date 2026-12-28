@@ -9,6 +9,9 @@
  *  2. Der Löser rechnet für jede erlaubte Karte aus, ob der Kontrakt damit noch geht, wenn alle fehlerlos spielen.
  *  3. Wo mehrere Karten gleich gut sind, entscheiden die Faustregeln (feel): Zweiter klein, Dritter hoch, Farbe des Partners zurück.
  *
+ * Stufe 4 („Profi“) denkt beim Reizen jeden Ruf, der in Frage kommt, in gedachten Verteilungen zu Ende (auction) und weicht vom System nur
+ * ab, wenn es sich deutlich lohnt und den Partner nicht belügt. Beim Spielen verwirft sie Verteilungen, mit denen jemand anders gereizt hätte (fits).
+ *
  * Im Rechenkern sitzt der Alleinspieler immer auf Platz 0, der Dummy auf 2. Farben 0 Treff, 1 Karo, 2 Coeur, 3 Pik, 4 ohne Trumpf.
  * Ein Blatt sind vier Bitmuster zu 13 Bits, die Zwei ist Bit 0, das Ass Bit 12.
  */

@@ -5,6 +5,9 @@
  *  anderen dann vermutlich (wish)? Wer schon gepasst hat, bekommt in Gedanken kein starkes Blatt.
  *  Karten spielen: Monte-Carlo-Baumsuche. Vor jedem Durchgang wandern verdeckte Karten zwischen den anderen und den
  *  verdeckten Karten hin und her, den Rest spielt sie nach Faustregeln (habit) zu Ende.
+ *  Stufe 4 („Profi“) hat eine gelernte Spielweise (gauge): eine Tabelle, die jede Karte nach dem bewertet, was der Sitz sieht. Damit
+ *  spielen alle in den gedachten Partien. Verteilungen wiegt sie danach, wie gut sie erklären, was jeder beim Trumpf gesagt (spoken) und
+ *  bisher gelegt hat (guesses), und sucht weiter (deep): Jede erlaubte Karte bekommt dieselben Verteilungen.
  *
  * Karten sind Zahlen: Gruppe × 12 + Höhe, Gruppen C S H D und X (der Benny ohne Trumpf). Welche Zahl eine Karte hat, hängt
  * vom Trumpf ab, denn die beiden Buben wandern (book). Eine Hand sind fünf Bitmuster.

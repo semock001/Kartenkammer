@@ -8,6 +8,7 @@ import makeBrain from '../packs/games/oh-hell/ai.js';
 
 const manifest = JSON.parse(readFileSync(new URL('../packs/games/oh-hell/paket.json', import.meta.url)));
 const game = makeGame(kit); const brain = makeBrain(kit); const lab = brain._lab; const base = defaultOptions(manifest);
+Object.assign(lab.SKILL[2], { ms: 1e6, bidMs: 1e6 }); Object.assign(lab.SKILL[3], { rounds: 1200, ms: 1e6, bid: 120, bidMs: 1e6 });   // feste Zahl von Durchgängen: Auch auf einem vollen Rechner kommt dasselbe heraus
 const table = (options = {}, { players = 4, seed = 1, dealer = players - 1, round = 1, totals, carry } = {}) => { const t = new Table({ game, manifest, players, options: { ...base, ...options }, seed, dealer }); if (round > 1 || totals || carry) { t.round = round - 1; t.totals = totals || t.totals; t.carry = carry || null; t._startRound(); } return t; };
 const ids = (text) => text.split(' ').filter(Boolean).map((c) => `${c}.0`);
 const short = (list) => list.map((a) => (a.card || a.id).replace('.0', '')).join(' ');
@@ -149,7 +150,7 @@ test('KI: nimmt den nötigen Stich, duckt sich danach und liest die Stirn der an
   const rng = makeRng(1); const ask = (t, level) => think(t, t.turns()[0], brain, level, rng);
   for (const level of [2, 3, 4]) {
     let t = lage(['C5 S9', 'C9 S4', 'C2 D4', 'CA C3'], { count: 3, bids: [2, 1, 1, 1], tricks: [1, 1, 1, 0] }); go(t, 'C5 C9 C2'); assert.equal(ask(t, level), 'play:CA.0', `Stufe ${level}: Stich nehmen`);
-    t = lage(['CJ S9', 'C9 S4', 'C2 D4', 'CA C3'], { count: 3, bids: [2, 1, 1, 0], tricks: [1, 1, 1, 0] }); go(t, 'CJ C9 C2'); assert.equal(ask(t, level), 'play:C3.0', `Stufe ${level}: ducken`);
+    t = lage(['CJ S9', 'C9 S4', 'C2 D4', 'CA C3'], { count: 3, bids: [2, 1, 1, 0], tricks: [1, 1, 1, 0] }); t.state.rest = ids('S5 S6 S7 D5 D6 D7 D8 D9 DT'); go(t, 'CJ C9 C2'); assert.equal(ask(t, level), 'play:C3.0', `Stufe ${level}: ducken`);
     const s = table({ einzeln: 'stirn', haken: 'nie' }); Object.assign(s.state, { trump: 'H', up: 'H3.0', hands: [['D9.0'], ['HA.0'], ['S4.0'], ['C7.0']] }); assert.equal(ask(s, level), 'bid:0', 'das Trumpf-Ass liegt offen'); s.state.hands[1] = ['C2.0']; assert.equal(ask(s, level), 'bid:1', 'niemand hat Trumpf');
   }
   const t = table({ verlauf: 'runter', meist: 5, haken: 'nie' }); t.state.trump = 'H'; t.state.up = 'H2.0'; const want = ids('HA HK HQ HJ SA'); const rest = [...t.state.hands.flat(), ...t.state.rest].filter((c) => !want.includes(c) && c !== 'H2.0'); t.state.hands = [want, rest.slice(0, 5), rest.slice(5, 10), rest.slice(10, 15)]; t.state.rest = rest.slice(15); assert.ok(Number(ask(t, 3).slice(4)) >= 4);

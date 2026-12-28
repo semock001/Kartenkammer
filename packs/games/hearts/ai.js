@@ -5,6 +5,11 @@
  * seinen eigenen Vorteil, in Partnerschaft an den seiner Seite. Stufe 3 sucht länger und prüft außerdem,
  * ob sich ein Durchmarsch lohnt.
  *
+ * Stufe 4 („Profi“) hat eine gelernte Spielweise (rate): eine Tabelle, die jede Karte nach dem bewertet, was der Sitz sieht. Damit
+ * spielen alle in den gedachten Partien, damit prüft sie, welche Verteilungen zu dem passen, was die anderen bisher gelegt haben
+ * (guesses), und damit sucht sie weiter (deep): Jede erlaubte Karte bekommt dieselben Verteilungen, das macht den Vergleich ruhig.
+ * Beim Weitergeben schlagen gelernte Werte für die behaltenen Karten vor (plans), Durchspielen prüft nach (present).
+ *
  * Karten sind Zahlen: Farbe × 26 + Höhe × 2 + Exemplar (Höhe: Zwei 0 bis Ass 12), Farben C S H D.
  * Eine Hand sind vier Bitmuster mit zwei Bits je Höhe, weil am großen Tisch jede Karte doppelt da ist.
  */

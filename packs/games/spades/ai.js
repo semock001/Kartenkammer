@@ -5,6 +5,10 @@
  * Jeder im Baum denkt an seine eigene Seite, Partner helfen sich also, auch beim Nil.
  * Angesagt wird genauso: Jede denkbare Zahl wird in denselben Verteilungen durchgespielt.
  *
+ * Stufe 4 („Profi“) hat eine gelernte Spielweise (gauge): eine Tabelle, die jede Karte nach dem bewertet, was der Sitz sieht. Damit
+ * spielen alle in den gedachten Partien, auch beim Ansagen. Damit prüft sie, welche Verteilungen zu Ansagen und gelegten Karten passen
+ * (guesses), und sucht weiter (deep): Jede erlaubte Karte bekommt dieselben Verteilungen, das macht den Vergleich ruhig.
+ *
  * Karten sind Zahlen: Farbe × 20 + Höhe, Farben C S H D, Trumpf ist immer S. Eine Hand sind vier Bitmuster.
  */
 export default (kit) => {

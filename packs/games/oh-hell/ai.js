@@ -4,6 +4,10 @@
  * passen, bleiben eher liegen. Den Rest spielt sie nach Faustregeln zu Ende, in denen jeder seine Zahl treffen will.
  * Beim Ansagen spielt sie jede denkbare Zahl in denselben Verteilungen durch.
  *
+ * Stufe 4 („Profi“) hat eine gelernte Spielweise (gauge): eine Tabelle, die jede Karte nach dem bewertet, was der Sitz sieht. Damit
+ * spielen alle in den gedachten Partien, auch beim Ansagen. Damit prüft sie, welche Verteilungen zu Ansagen und gelegten Karten passen
+ * (guesses), und sucht weiter (deep): Jede erlaubte Karte bekommt dieselben Verteilungen, das macht den Vergleich ruhig.
+ *
  * Was eine Karte wert ist, schätzt sie nicht, sie misst es: Vor jeder Runde spielt sie ein paar hundert zufällige
  * Blätter durch und merkt sich, wie oft jede Karte ihren Stich macht (chances). Das passt für jede Spielerzahl und Hausregel.
  *
