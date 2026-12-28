@@ -329,7 +329,7 @@ zones: [
 - `step: 1.07` an einer `row`: Abstand der Karten in Kartenbreiten, sonst 0,34. `glance: true`: Werden die Karten sehr klein, zeigen sie nur noch Wert und Farbe, dafür groß. Vorlage: der offene Stapel in `packs/games/solitaer`.
 - `board.plates: [null, { at: [0, 0], width: 2, wide: [0, 0], wideWidth: 2 }]`: Bretter für mehrere Spieler. Je Sitz steht dort, wo sein Schild liegt und wie viele Kartenbreiten es hat, der eigene Eintrag ist `null`. Zonen mit `owner` gehören dann diesem Sitz. Vorlagen: `packs/games/katz-und-maus` und `packs/games/speed`.
 - `level: 3`: Ebene der Zone. Höhere liegen über niedrigeren, z. B. die Reihen einer Pyramide.
-- `board.pair: true`: Paare suchen. Antippen wählt eine Karte und zeigt ihre Partner, der zweite Tipp nimmt beide. Je Paar gibt es zwei Aktionen, eine von jeder Karte zur Zone der anderen. Eine Karte mit einer Aktion ohne `zone` geht sofort weg. Vorlage: `packs/games/pyramide`.
+- `board.pair: true`: Paare suchen. Antippen wählt eine Karte und zeigt ihre Partner, der zweite Tipp nimmt beide. Je Paar gibt es zwei Aktionen, eine von jeder Karte zur Zone der anderen. Eine Karte mit einer Aktion ohne `zone` geht sofort weg. Führt eine Aktion zu einem leeren Platz (freie Zelle), leuchtet er und lässt sich antippen. Vorlage: `packs/games/pyramide`.
 - `board.why`: `{ 'H7.0': { de: 'Dafür passt gerade keine Reihe', en: '…' } }`. Diesen Satz zeigt der Tisch, wenn jemand eine Karte antippt, die gerade nicht geht.
 - `board.colors: true`: Rot und Schwarz sind wichtig. Bei Kartensets mit anderen Farben erklärt der Tisch dann, was als rot zählt.
 

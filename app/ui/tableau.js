@@ -54,8 +54,9 @@ export function layoutTableau(t, deal) {
       end = { x, y: cy };
     } else if (z.kind === 'row') {
       const step = cw * (z.step || 0.34); z.cards.forEach((c, i) => put(c, i, dir === 'right' ? x + i * step : x - (n - 1 - i) * step, y));
+      if (z.step && dir === 'right' && n) end = { x: x + (n - 1) * step, y };   // auch die letzte Karte gehört zum Feld
     } else z.cards.forEach((c, i) => put(c, i, x, y, i === n - 1 && z.count > n ? { cnt: z.badge || z.count } : null));
-    t.zoneBox.set(z.id, { x, y: (y + end.y) / 2, w: cw, h: ch + end.y - y, end });
+    t.zoneBox.set(z.id, { x: (x + end.x) / 2, y: (y + end.y) / 2, w: cw + end.x - x, h: ch + end.y - y, end });
     if (z.empty !== undefined) {
       const e = z.empty || {}; const slot = h(`span.slot${t.lesson && t.pointed.has(z.id) ? '.point' : ''}`, { style: { left: `${x}px`, top: `${y}px`, ...(s === 1 ? {} : { transform: `scale(${s})` }) }, 'aria-hidden': 'true' }, e.icon ? suitIcon(e.icon) : e.text ? h('b', t.text(e.text)) : null);
       t.labels.push(slot); t.layer.prepend(slot);

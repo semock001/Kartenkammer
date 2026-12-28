@@ -33,7 +33,22 @@ Tap a card and its partners light up. Tap the partner and both are gone. You can
 
 - 10 for each card from the pyramid
 - Up to 500 more if you win: 500 minus four per move. Turning up and undoing count as moves too.
-- With two passes everything counts 1.25 times, with one pass 1.5 times.
+- With two passes everything counts 1.25 times, with one pass 1.5 times, with as many as you like 0.75 times.
+
+## Giza
+
+There is no stock here. The other 24 cards lie open in eight rows of three. You may pair the front card of a row with a free card of the pyramid or with the front card of another row. Since you see everything, this is pure thinking. The rows of three may be left over.
+
+## House rules
+
+- **Through the stock:** once, twice, three times or as often as you like.
+- **Three cards at a time:** only the top one is free.
+- **Two open cards at the stock:** the next card of the stock is playable too, even together with the open one.
+- **Rows in the pyramid:** five, six, seven or eight.
+- **Card and lid together:** if only its partner is left on top of a card, both go together.
+- **One free cell:** one card may wait there. In the end the cell must be empty too.
+- **Everything must go:** you only win once the stock is empty too, or all rows of three in Giza. Every card counts, and points are worth 1.5 times.
+- **Only solvable pyramids:** without this about every second one works out under the usual rules, but barely one in fifty with a single pass.
 
 ## Tips for beginners
 

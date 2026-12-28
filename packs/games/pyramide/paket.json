@@ -68,54 +68,30 @@
     { "id": "blind", "name": { "de": "Blindflug", "en": "Flying blind" }, "text": { "de": "Räum die Pyramide ab, ohne den Stapel umzudrehen und ohne einen Zug zurückzunehmen.", "en": "Clear the pyramid without turning the stock over and without undoing a move." } }
   ],
   "options": [
-    {
-      "id": "runden",
-      "type": "choice",
-      "default": 3,
-      "label": {
-        "de": "Durch den Stapel",
-        "en": "Through the stock"
-      },
-      "help": {
-        "de": "So oft darfst du den Stapel durchgehen. Weniger ist deutlich schwerer, dafür zählen alle Punkte mehr.",
-        "en": "How often you may go through the stock. Fewer is much harder, but all points count for more."
-      },
-      "choices": [
-        {
-          "value": 3,
-          "label": {
-            "de": "dreimal",
-            "en": "three times"
-          }
-        },
-        {
-          "value": 2,
-          "label": {
-            "de": "zweimal",
-            "en": "twice"
-          }
-        },
-        {
-          "value": 1,
-          "label": {
-            "de": "einmal",
-            "en": "once"
-          }
-        }
-      ]
-    },
-    {
-      "id": "loesbar",
-      "type": "toggle",
-      "default": true,
-      "label": {
-        "de": "Nur lösbare Pyramiden",
-        "en": "Only solvable pyramids"
-      },
-      "help": {
-        "de": "Vor dem Geben wird geprüft, ob es einen Weg zum Gewinn gibt.",
-        "en": "Before dealing, the game checks that there is a way to win."
-      }
-    }
+    {"id": "art", "type": "choice", "main": true, "default": "klassisch", "label": {"de": "Spielweise", "en": "Layout"}, "help": {"de": "Beim Giza gibt es keinen Stapel. Die übrigen 24 Karten liegen offen in acht Dreierreihen, von denen du immer die vorderste benutzen darfst. Nichts bleibt verborgen.", "en": "In Giza there is no stock. The other 24 cards lie open in eight rows of three, and you may always use the front one. Nothing is hidden."}, "choices": [
+      {"value": "klassisch", "label": {"de": "Mit Stapel", "en": "With a stock"}},
+      {"value": "giza", "label": {"de": "Giza, alles offen", "en": "Giza, all open"}}
+    ]},
+    {"id": "runden", "type": "choice", "default": 3, "group": {"de": "Stapel", "en": "Stock"}, "needs": {"art": "klassisch"}, "label": {"de": "Durch den Stapel", "en": "Through the stock"}, "help": {"de": "So oft darfst du den Stapel durchgehen. Weniger ist deutlich schwerer, dafür zählen alle Punkte mehr. Beliebig oft zählt nur dreiviertel.", "en": "How often you may go through the stock. Fewer is much harder, but all points count for more. As often as you like counts only three quarters."}, "choices": [
+      {"value": 3, "label": {"de": "dreimal", "en": "three times"}},
+      {"value": 2, "label": {"de": "zweimal", "en": "twice"}},
+      {"value": 1, "label": {"de": "einmal", "en": "once"}},
+      {"value": 0, "label": {"de": "beliebig oft", "en": "as often as you like"}}
+    ]},
+    {"id": "ziehen", "type": "choice", "default": 1, "group": {"de": "Stapel", "en": "Stock"}, "needs": {"art": "klassisch"}, "label": {"de": "Vom Stapel aufdecken", "en": "Turn up from the stock"}, "help": {"de": "Bei drei Karten auf einmal ist nur die oberste frei. Das ist deutlich schwerer.", "en": "With three cards at a time only the top one is free. That is much harder."}, "choices": [
+      {"value": 1, "label": {"de": "eine Karte", "en": "one card"}},
+      {"value": 3, "label": {"de": "drei Karten", "en": "three cards"}}
+    ]},
+    {"id": "zwei", "type": "toggle", "default": false, "group": {"de": "Stapel", "en": "Stock"}, "needs": {"art": "klassisch"}, "label": {"de": "Zwei offene Karten am Stapel", "en": "Two open cards at the stock"}, "help": {"de": "Auch die nächste Karte des Stapels liegt offen und ist spielbar. Ergeben die beiden zusammen 13, dürfen sie miteinander weg.", "en": "The next card of the stock is open and playable too. If the two add up to 13, they may go together."}},
+    {"id": "loesbar", "type": "toggle", "default": true, "label": {"de": "Nur lösbare Pyramiden", "en": "Only solvable pyramids"}, "help": {"de": "Vor dem Geben wird geprüft, ob es einen Weg zum Gewinn gibt. Bei sehr strengen Regeln, etwa drei Karten und nur einem Durchgang, findet sich oft keiner. Dann steht es am Anfang da.", "en": "Before dealing, the game checks that there is a way to win. With very strict rules, such as three cards and a single pass, there is often none to be found. You are told at the start if so."}, "group": {"de": "Stapel", "en": "Stock"}},
+    {"id": "reihen", "type": "choice", "default": 7, "group": {"de": "Beim Abräumen", "en": "Clearing"}, "needs": {"art": "klassisch"}, "label": {"de": "Reihen der Pyramide", "en": "Rows in the pyramid"}, "help": {"de": "Je kleiner die Pyramide, desto mehr Karten stecken im Stapel. Mit acht Reihen bleiben dort nur 16.", "en": "The smaller the pyramid, the more cards are in the stock. With eight rows only 16 are left there."}, "choices": [
+      {"value": 7, "label": {"de": "sieben", "en": "seven"}},
+      {"value": 6, "label": {"de": "sechs", "en": "six"}},
+      {"value": 5, "label": {"de": "fünf", "en": "five"}},
+      {"value": 8, "label": {"de": "acht", "en": "eight"}}
+    ]},
+    {"id": "deckel", "type": "toggle", "default": false, "group": {"de": "Beim Abräumen", "en": "Clearing"}, "label": {"de": "Karte und Deckel zusammen", "en": "Card and lid together"}, "help": {"de": "Liegt auf einer Karte nur noch eine einzige und ergeben die beiden 13, gehen sie zusammen weg.", "en": "If only one card is left on top of another and the two add up to 13, they go together."}},
+    {"id": "zelle", "type": "toggle", "default": false, "group": {"de": "Beim Abräumen", "en": "Clearing"}, "label": {"de": "Eine freie Zelle", "en": "One free cell"}, "help": {"de": "Eine freie Karte darf dort warten, bis ihr Partner kommt. Das hilft sehr. Am Ende muss auch die Zelle leer sein.", "en": "A free card may wait there until its partner turns up. That helps a lot. In the end the cell must be empty too."}},
+    {"id": "alles", "type": "toggle", "default": false, "group": {"de": "Beim Abräumen", "en": "Clearing"}, "label": {"de": "Alles muss weg", "en": "Everything must go"}, "help": {"de": "Gewonnen hast du erst, wenn auch der Stapel leer ist. Alle Karten zählen, und die Punkte gelten anderthalbfach.", "en": "You only win once the stock is empty too. Every card counts, and points are worth one and a half times."}}
   ]
 }
