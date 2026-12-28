@@ -181,6 +181,16 @@ Klappt das Zertifikat nicht, steht der Grund in `docker compose logs caddy`. Mei
 
 Ohne Docker geht dasselbe mit einem installierten Caddy: `caddy reverse-proxy --from karten.example.de --to localhost:8787` und dazu `KK_TRUST_PROXY=1 HOST=127.0.0.1 npm start`.
 
+#### Beispiel: gemieteter Server mit Proxmox und pfSense
+
+Ausgangslage: Der Spielserver läuft mit Docker in einer VM, davor steht pfSense mit der öffentlichen Adresse. Zum Ausprobieren genügt eine Weiterleitung von Port 8787, dann läuft das Spiel unter `http://<öffentliche-adresse>:8787`, aber unverschlüsselt. Die App auf GitHub Pages und die Android-App können sich damit nicht verbinden, sie verlangen HTTPS. So kommst du dorthin:
+
+1. **Domain:** A-Eintrag `karten.example.de` auf die öffentliche Adresse.
+2. **Erst prüfen:** Ist die Oberfläche von pfSense selbst von außen über 443 erreichbar? Dann unter **System → Advanced → Admin Access** einen anderen Port einstellen und freigeben, sonst sperrst du dich im nächsten Schritt aus.
+3. **Weiterleiten:** **Firewall → NAT → Port Forward → Add**: Interface WAN, Protokoll TCP, Ziel „WAN address“, Port 443, Redirect target IP = interne Adresse der VM, Port 443. Dasselbe mit Port 80, den braucht Caddy für das Zertifikat. Die Firewall-Regel dazu legt pfSense selbst an.
+4. **In der VM:** `docker-compose.yml` holen (Abschnitt 2), `.env` wie oben anlegen, `docker compose --profile https up -d`. Lief vorher ein einzelner Container aus `docker run`, entfernst du ihn zuerst mit `docker rm -f kartenkammer`. Er benutzt einen anderen Datenordner, Namen und Wertungen fangen also neu an.
+5. **Prüfen:** `https://karten.example.de/health`. Danach die Weiterleitung von 8787 löschen.
+
 ### B: Cloudflare Tunnel
 
 Ein kleines Programm baut von innen eine Verbindung zu Cloudflare auf. Dein Router bleibt zu.
