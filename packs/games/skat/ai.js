@@ -15,14 +15,16 @@
  * Ramsch), eine Suche nach der besten Kartenverteilung (Revolution) und eine
  * Rechnung, ob ein Spiel noch zu drehen ist (Schenken).
  *
+ * Stufe 4 („Profi“) rechnet mit denselben Bausteinen, aber mit gewichteten Verteilungen: Zu jeder fragt
+ * sie, ob der Alleinspieler damit dieses Spiel genannt und ob die anderen damit so gereizt und gespielt
+ * hätten. In den ersten Stichen sucht sie in einem gemeinsamen Baum über alle Verteilungen und spielt den
+ * Rest nach einer gelernten Spielweise durch. Beim eigenen Reizen und Drücken zählt mit, wer schon gepasst oder mitgereizt hat.
+ *
  * Die KI liest ausschließlich ihr eigenes Blatt und öffentliche Angaben. Alles
  * andere in einer Stichprobe ist ausgewürfelt.
  */
 export default (kit) => {
-  /** Uhr für alle Zeitgrenzen. Mit der Stellschraube fix steht sie still: Dann zählen feste Stückzahlen, und gleiche Lagen ergeben gleiche Züge (Tests, Messungen). */
-  // TAPE-ANFANG (nur zum Lernen, kommt vor der Übergabe wieder heraus)
-  const tape = []; const record = (x) => { tape.push(x); if (tape.length >= 50) { process.getBuiltinModule('fs').writeSync(2, `DATA ${tape.join('|')}\n`); tape.length = 0; } }; const sign = (n) => String.fromCharCode(65 + n);
-  // TAPE-ENDE
+  /** Uhr für alle Zeitgrenzen. In den Tests steht sie still (PROFI.fix): Dann zählen feste Stückzahlen, und gleiche Lagen ergeben gleiche Züge. */
   let frozen = false; const clock = () => (frozen ? 0 : performance.now());
   /** Stufe 4 bekommt ihre Bedenkzeit vom Tisch, und die kann kürzer sein als die Zeiten von Stufe 3, die sie mitbenutzt. */
   let cap = 0; const most = (ms) => (cap ? Math.min(ms, cap * 0.6) : ms);
@@ -939,25 +941,8 @@ export default (kit) => {
     return steps;
   }
 
-  /**
-   * Wie sehr läge es nahe, in dieser Lage die Karte b zu spielen (in Augen)? Nur mit dem, was der Spieler selbst sieht.
-   * h: sein Blatt, gone: was schon gefallen ist, x: der Schritt aus storyOf()
-   */
-  const READ = { heat: 2.8, doubt: 0.13, games: 15, trump: 3.5, rank: 0.2, ace: 0.6, ten: 2.5, top: 1.6, own: 2.2, away: -1, low: 0.15, third: 0.47 };
-  function urge(p, b, h, gone, x, d) {
-    const g = GR[b]; const alone = p === d; const over = GM[g] & ~((2 << b) - 1) & ~gone & ~h;
-    if (!x.k) {
-      if (g === 0) return (alone ? READ.own : READ.away) + (over ? 0 : READ.top) - EY[b] * READ.low;
-      return over ? -EY[b] * READ.low : READ.top + EY[b] * 0.3;
-    }
-    const takes = g === GR[x.best] ? b > x.best : g === 0; const holder = takes ? p : x.who; let ours = alone ? (holder === p ? 1 : 0) : holder === d ? 0 : 1;
-    if (x.k === 1) {
-      const r = (p + 1) % 3; const foe = alone || r === d; const best = takes ? b : x.best; const beat = GM[GR[best]] & ~((2 << best) - 1) & ~gone & ~h;
-      if (foe) { if (ours) ours = beat ? 1 - READ.third : GR[best] ? 0.85 : 1; } else if (!ours) ours = beat ? READ.third : GR[best] ? 0.15 : 0;
-    }
-    const keep = g === 0 ? READ.trump + READ.rank * (b - 4) : EY[b] === 11 ? READ.ace : EY[b] === 10 ? READ.ten : 0;
-    return (x.pot + EY[b]) * (2 * ours - 1) - keep;
-  }
+  /** heat, nul: wie streng Züge auf das Blatt schließen lassen, sonst und beim Null · doubt: Rest an Zweifel · games: dasselbe für die Spielwahl, in Punkten */
+  const READ = { heat: 1.3, nul: 2.8, doubt: 0.13, games: 15 };
   /** Null: Der Alleinspieler wirft die höchste Karte weg, die noch unter dem Stich bleibt. Bei den Gegnern lässt sich wenig schließen. */
   function nullUrge(p, b, h, x, d) {
     if (p !== d) return x.k && x.who === d && GR[b] === x.g ? (b > x.best ? -14 : 0) : 0;
@@ -966,13 +951,13 @@ export default (kit) => {
   }
   const hands = new Int32Array(3);
   /** Logarithmus der Chance, dass alle anderen mit diesen Anfangsblättern (in hands) so gespielt hätten. */
-  function playFits(steps, seat, d, nul, laid = 0) {
-    let sum = 0; let gone = 0;
-    if (GELERNT.length && P.learned && !nul && steps.length) {
+  function playFits(steps, seat, d, nul, laid) {
+    let sum = 0;
+    if (!nul && steps.length) {
       dawn(steps[0].p, laid);
       for (const { p, c } of steps) {
         const n = p === seat ? 0 : gauge(p);
-        if (n > 1) { let high = -1e9; for (let i = 0; i < n; i++) if (taste[i] > high) high = taste[i]; let all = 0; let own = 0; for (let i = 0; i < n; i++) { const v = Math.exp((taste[i] - high) / P.read); all += v; if (pickC[i] === c) own = v; } sum += Math.log((1 - READ.doubt) * own / all + READ.doubt / n); }
+        if (n > 1) { let high = -1e9; for (let i = 0; i < n; i++) if (taste[i] > high) high = taste[i]; let all = 0; let own = 0; for (let i = 0; i < n; i++) { const v = Math.exp((taste[i] - high) / READ.heat); all += v; if (pickC[i] === c) own = v; } sum += Math.log((1 - READ.doubt) * own / all + READ.doubt / n); }
         lay(p, c);
       }
       return sum;
@@ -983,11 +968,11 @@ export default (kit) => {
         const can = x.k && h & GM[x.g] || h;
         if (can & (can - 1)) {
           let all = 0; let own = 0; let n = 0;
-          for (let m = can; m; m &= m - 1) { const b = top(m & -m); const v = Math.exp((nul ? nullUrge(p, b, h, x, d) : urge(p, b, h, gone, x, d)) / READ.heat); all += v; n++; if (b === c) own = v; }
+          for (let m = can; m; m &= m - 1) { const b = top(m & -m); const v = Math.exp(nullUrge(p, b, h, x, d) / READ.nul); all += v; n++; if (b === c) own = v; }
           sum += Math.log((1 - READ.doubt) * own / all + READ.doubt / n);
         }
       }
-      hands[p] = h & ~(1 << c); gone |= 1 << c;
+      hands[p] = h & ~(1 << c);
     }
     return sum;
   }
@@ -1003,11 +988,11 @@ export default (kit) => {
   const L1 = room(18 * 3 * 2 * 4); const L2 = room(2 * 5 * 5 * 5 * 3 * 2); const L3 = room(2 * 5 * 4 * 3 * 2 * 3); const L4 = room(2 * 3 * 6 * 2 * 3 * 2); const L5 = room(3 * 3 * 4 * 3 * 5); const L6 = room(6 * 5 * 4 * 3 * 2); const L7 = room(18 * 4 * 5 * 3);
   const F1 = room(2 * 2 * 4 * 6 * 5 * 2); const F2 = room(18 * 2 * 2 * 4 * 2); const F3 = room(2 * 5 * 4 * 5 * 2 * 2); const F4 = room(6 * 2 * 4 * 5 * 2); const F5 = room(18 * 3 * 4 * 2 * 2); const F6 = room(5 * 2 * 2 * 4 * 6); const F7 = room(6 * 5 * 5 * 3 * 2);
   const V1 = room(3 * 2 * 4 * 6 * 5); const V2 = room(3 * 4 * 6 * 5 * 3); const V3 = room(18 * 3 * 2 * 4 * 2); const V4 = room(3 * 5 * 4 * 5 * 2); const V5 = room(3 * 4 * 5 * 2 * 4); const V6 = room(18 * 3 * 4 * 2); const V7 = room(4 * 6 * 3 * 5 * 3);
-  const TAB = GELERNT.length ? Float32Array.from(atob(GELERNT[1]), (x) => (x.charCodeAt(0) << 24 >> 24) * GELERNT[0]) : new Float32Array(TOP);
+  const TAB = Float32Array.from(atob(GELERNT[1]), (x) => (x.charCodeAt(0) << 24 >> 24) * GELERNT[0]);
   const pickC = new Uint8Array(12); const rows = new Int32Array(12 * NT); const taste = new Float64Array(12); const EC = [0, 0, 1, 2, 3, 0, 0, 0, 0, 0, 4, 5]; const five = (n) => (n > 4 ? 4 : n > 2 ? 3 : n);
   const cardKind = (b) => { const g = GR[b]; if (g) { const r = b - 4 - 7 * g; return 11 + r; } return shifts[0] ? (b > 6 ? b - 7 : 4 + b) : b; };     // Buben 0 bis 3, Trumpffarbe 4 bis 10, Fehl 11 bis 17
   // Laufende gedachte Partie: Blätter in hands, dazu was alle sehen
-  let gone_ = 0; let known_ = 0; let ks = 0; let gs = 0; let bs = 0; let ws = 0; let ps = 0; let turn_ = 0; const none_ = new Uint8Array(3); const led_ = new Uint8Array(5); let lay_ = 0;
+  let gone_ = 0; let known_ = 0; let ks = 0; let gs = 0; let bs = 0; let ws = 0; let ps = 0; let turn_ = 0; const none_ = new Uint8Array(3); const led_ = new Uint8Array(5);
   function dawn(first, laid) { gone_ = 0; known_ = laid; ks = 0; ps = 0; turn_ = first; none_.fill(0); led_.fill(0); }
   /** p spielt b. Liefert -1 oder, wenn der Stich voll ist, seine Augen; der Gewinner steht dann in turn_. */
   function lay(p, b) {
@@ -1018,9 +1003,9 @@ export default (kit) => {
   /** Alle erlaubten Karten von p mit der Neigung zu jeder. Sieht nur, was p sieht. Liefert die Anzahl. */
   function gauge(p) {
     const h = hands[p]; const can = ks && h & GM[gs] || h; let n = 0; for (let m = can; m;) { const b = 31 - Math.clz32(m); m ^= 1 << b; pickC[n++] = b; } if (n < 2) { taste[0] = 0; return n; }
-    const d = solo; const alone = p === d; const role = alone ? 0 : (d - p + 3) % 3; const grand = shifts[0] ? 0 : 1; const all = ALL32 & ~gone_ & ~h & ~(alone ? known_ : 0); const cards = bitCount(h); const phase = cards > 8 ? 0 : cards > 5 ? 1 : cards > 2 ? 2 : 3; const tc = five(bitCount(h & GM[0])); const lt = bitCount(all & GM[0]); const left = lt > 5 ? 3 : lt > 2 ? 2 : lt ? 1 : 0;
+    const d = solo; const alone = p === d; const role = alone ? 0 : (d - p + 3) % 3; const grand = shifts[0] ? 0 : 1; const all = ~gone_ & ~h & ~(alone ? known_ : 0); const cards = bitCount(h); const phase = cards > 8 ? 0 : cards > 5 ? 1 : cards > 2 ? 2 : 3; const tc = five(bitCount(h & GM[0])); const lt = bitCount(all & GM[0]); const left = lt > 5 ? 3 : lt > 2 ? 2 : lt ? 1 : 0;
     if (!ks) {
-      lay_ = 0; const q1 = p === 2 ? 0 : p + 1; const q2 = p === 0 ? 2 : p - 1;
+      const q1 = p === 2 ? 0 : p + 1; const q2 = p === 0 ? 2 : p - 1;
       for (let i = 0; i < n; i++) {
         const b = pickC[i]; const g = GR[b]; const tr = g ? 0 : 1; const c = cardKind(b); const ec = EC[EY[b]]; const hb = five(bitCount(all & GM[g] & ~((2 << b) - 1))); const own = five(bitCount(h & GM[g])); const o = five(bitCount(all & GM[g])); const h3 = hb > 2 ? 2 : hb; const run = led_[g] > 2 ? 2 : led_[g]; let mv = 0; let fv = 0;
         if (!tr) for (const q of [q1, q2]) if (none_[q] >> g & 1) { if (!alone && q !== d) mv = none_[q] & 1 ? 0 : 1; else if (!(none_[q] & 1)) fv++; }
@@ -1030,14 +1015,13 @@ export default (kit) => {
     } else {
       const hold = alone ? 0 : ws === d ? 0 : 1; const r = p === 2 ? 0 : p + 1; const after = ks === 2 ? 0 : alone ? 1 : r === d ? 2 : 3; const pt = ps < 4 ? 0 : ps < 8 ? 1 : ps < 12 ? 2 : ps < 18 ? 3 : 4; const trL = gs ? 0 : 1; const bt = five(bitCount(all & GM[GR[bs]] & ~((2 << bs) - 1)));
       if (h & GM[gs]) {
-        lay_ = 1; let hw = -1; let lw = -1; let hl = -1; let ll = -1; for (let i = 0; i < n; i++) { const b = pickC[i]; if (GR[b] === GR[bs] ? b > bs : GR[b] === 0) { if (hw < 0) hw = i; lw = i; } else { if (hl < 0) hl = i; ll = i; } }
+        let hw = -1; let lw = -1; let hl = -1; let ll = -1; for (let i = 0; i < n; i++) { const b = pickC[i]; if (GR[b] === GR[bs] ? b > bs : GR[b] === 0) { if (hw < 0) hw = i; lw = i; } else { if (hl < 0) hl = i; ll = i; } }
         for (let i = 0; i < n; i++) {
           const b = pickC[i]; const g = GR[b]; const w = g === GR[bs] ? (b > bs ? 1 : 0) : g ? 0 : 1; const c = cardKind(b); const ec = EC[EY[b]]; const hb = five(bitCount(all & GM[g] & ~((2 << b) - 1))); const own = five(bitCount(h & GM[g])); const line = w ? (i === lw ? 0 : i === hw ? 2 : 1) : i === ll ? 3 : i === hl ? 5 : 4; const k = i * NT;
           rows[k] = F1 + ((((hold * 2 + w) * 4 + after) * 6 + ec) * 5 + pt) * 2 + trL; rows[k + 1] = F2 + (((c * 2 + w) * 2 + hold) * 4 + after) * 2 + grand; rows[k + 2] = F3 + ((((w * 5 + hb) * 4 + after) * 5 + pt) * 2 + hold) * 2 + trL; rows[k + 3] = F4 + (((line * 2 + hold) * 4 + after) * 5 + pt) * 2 + trL;
           rows[k + 4] = F5 + (((c * 3 + role) * 4 + phase) * 2 + w) * 2 + grand; rows[k + 5] = F6 + (((bt * 2 + w) * 2 + hold) * 4 + after) * 6 + ec; rows[k + 6] = F7 + (((line * 5 + own) * 5 + tc) * 3 + role) * 2 + grand;
         }
       } else {
-        lay_ = 2;
         for (let i = 0; i < n; i++) {
           const b = pickC[i]; const g = GR[b]; const type = g ? 2 : GR[bs] === 0 && b < bs ? 1 : 0; const c = cardKind(b); const ec = EC[EY[b]]; const hb = five(bitCount(all & GM[g] & ~((2 << b) - 1))); const own = bitCount(h & GM[g]); const len = own > 3 ? 3 : own - 1; const o = bitCount(all & GM[g]); const o4 = o > 4 ? 3 : o > 2 ? 2 : o ? 1 : 0; const k = i * NT;
           rows[k] = V1 + (((type * 2 + hold) * 4 + after) * 6 + ec) * 5 + pt; rows[k + 1] = V2 + (((type * 4 + len) * 6 + ec) * 5 + tc) * 3 + role; rows[k + 2] = V3 + (((c * 3 + type) * 2 + hold) * 4 + after) * 2 + grand; rows[k + 3] = V4 + (((type * 5 + hb) * 4 + after) * 5 + pt) * 2 + hold;
@@ -1047,7 +1031,6 @@ export default (kit) => {
     }
     for (let i = 0, k = 0; i < n; i++) { let v = 0; for (let j = 0; j < NT; j++) v += TAB[rows[k++]]; taste[i] = v; } return n;
   }
-  const ALL32 = -1;
 
   /** Zieht Verteilungen und gewichtet sie. Gleiche Verteilungen werden zusammengelegt. Liefert [{ h: [a, b, c], skat, s, w }], die wahrscheinlichsten zuerst. */
   function imagine(sample, seat, s0, steps, count, rng, until) {
@@ -1070,77 +1053,13 @@ export default (kit) => {
   }
 
   /* ---------------- Kartenspiel ---------------- */
-  /*
-   * Stufe 3 rechnet jede Verteilung mit offenen Karten bis zum Schluss und tut dabei so, als wüsste sie schon beim nächsten
-   * eigenen Zug, welche es ist. Hier bleibt dieser nächste Zug (in den letzten Stichen jeder weitere) noch blind: Verteilungen,
-   * die bis dahin gleich aussehen, müssen dieselbe Karte bekommen.
-   */
-  let goalOf_ = 0; let slack = 12;      // Augen, ab denen gewonnen ist, und wie weit daneben noch gezählt wird
-  const worthOf = (v, target) => (v >= target ? 1 : 0) + 0.2 * Math.max(-1, Math.min(1, (v - target) / (slack + 1)));
-  /** Augen für den Alleinspieler ab hier, wenn alle alles sehen. trick: was schon liegt, p: wer dran ist. */
-  function openValue(p, trick, rest, alpha, beta, left) {
-    if (left === 0) return 0; if (!trick.length) return leadCard(p, rest, alpha, beta, left, 0);
-    const g = GR[trick[0].b]; const max = p === solo; const can = H[p] & GM[g] || H[p]; let best = max ? -1 : 999; const foreign = ((H[0] | H[1] | H[2]) & ~H[p]) | trick.reduce((m, x) => m | 1 << x.b, 0); let prev = -1;
-    for (let m = can; m;) {
-      const b = top(m); m ^= 1 << b; if (twin(prev, b, foreign)) { prev = b; continue; } prev = b;
-      const v = valueOf(p, b, trick, rest, alpha, beta, left); if (max ? v > best : v < best) best = v; if (max) { if (v > alpha) alpha = v; } else if (v < beta) beta = v; if (alpha >= beta) break;
-    }
-    return best;
-  }
-  /** Null: Muss der Alleinspieler ab hier noch einen Stich nehmen? */
-  function openNull(p, trick, left) {
-    if (left === 0) return false; if (!trick.length) return nullLead(p, left, 0);
-    const mine = p === solo; const can = H[p] & GM[GR[trick[0].b]] || H[p]; for (let m = can; m; m &= m - 1) if (nullValueOf(p, top(m & -m), trick, left) !== mine) return !mine; return mine;
-  }
-
-  /** Eine Lage je Verteilung: Blätter, Stich, wer dran ist, was der Alleinspieler seit Beginn der Rechnung geholt hat. */
-  const stage = (h, trick, turn, got, rest, left, target, w, key) => ({ h, trick, turn, got, rest, left, target, w, key });
-  function put_(x) { H[0] = x.h[0]; H[1] = x.h[1]; H[2] = x.h[2]; }
-  /** Dieselbe Lage, nachdem der Sitz am Zug b gespielt hat. note: Haben die anderen (nicht ich) gespielt, unterscheidet das die Lagen. */
-  function step(x, b, note, nul) {
-    const h = x.h.slice(); h[x.turn] &= ~(1 << b); const trick = x.trick.concat({ p: x.turn, b }); const key = note ? `${x.key}.${b}` : x.key;
-    if (trick.length < 3) return stage(h, trick, (x.turn + 1) % 3, x.got, x.rest, x.left, x.target, x.w, key);
-    let { p, b: high } = trick[0]; let eyes = EY[high]; for (let k = 1; k < 3; k++) { const y = trick[k]; eyes += EY[y.b]; if (nul ? higher(y.b, high) : GR[y.b] === GR[high] ? y.b > high : GR[y.b] === 0) { p = y.p; high = y.b; } }
-    return stage(h, [], p, x.got + (nul ? (p === solo ? 1 : 0) : p === solo ? eyes : 0), x.rest - eyes, x.left - 1, x.target, x.w, key);
-  }
-  const canPlay = (x) => (x.trick.length && x.h[x.turn] & GM[GR[x.trick[0].b]]) || x.h[x.turn];
-  /** Wert der Lage, wenn ab hier alle alles sehen. */
-  function seen(x, nul) {
-    put_(x); if (nul) return x.got || openNull(x.turn, x.trick, x.left) ? 0 : 1;
-    const t = x.target - x.got; return worthOf(x.got + (x.left ? openValue(x.turn, x.trick, x.rest, t - 1 - slack, t + slack, x.left) : 0), x.target);
-  }
-  /** Die Karte, die der Sitz am Zug mit Blick in alle Karten nähme. Bei Gleichstand die naheliegende. */
-  function reply(x, nul, d) {
-    const can = canPlay(x); if (!(can & (can - 1))) return top(can);
-    const mine = x.turn === solo; let best = -1; let high = -1e9; const all = x.h[0] | x.h[1] | x.h[2]; let prev = -1; const foreign = (all & ~x.h[x.turn]) | x.trick.reduce((m, y) => m | 1 << y.b, 0);
-    let hold = -1; let pot = 0; let who = -1; for (const y of x.trick) { if (hold < 0 || (nul ? higher(y.b, hold) : GR[y.b] === GR[hold] ? y.b > hold : GR[y.b] === 0)) { hold = y.b; who = y.p; } pot += EY[y.b]; }
-    const at = { k: x.trick.length, g: x.trick.length ? GR[x.trick[0].b] : 0, best: hold, who, pot }; const gone = ~all & FULL & ~x.trick.reduce((m, y) => m | 1 << y.b, 0);
-    for (let m = can; m;) {
-      const b = top(m); m ^= 1 << b; if (prev >= 0 && !EY[prev] && !EY[b] && twin(prev, b, foreign)) { prev = b; continue; } prev = b;
-      const v = (mine ? 1 : -1) * seen(step(x, b, false, nul), nul) * 100 + (nul ? nullUrge(x.turn, b, x.h[x.turn], at, d) : urge(x.turn, b, x.h[x.turn], gone, at, d)) * 0.01;
-      if (v > high) { high = v; best = b; }
-    }
-    return best;
-  }
-  const FULL = -1;
-  /** Mittlerer Wert je Karte. list: Lagen, in denen ich dran bin und die für mich gleich aussehen. deep: So viele eigene Züge bleiben noch blind. */
-  function blind(list, seat, cards, deep, nul, d, out) {
-    const sign = seat === solo ? 1 : -1; let best = -1e9;
-    for (let i = 0; i < cards.length; i++) {
-      const b = cards[i]; let sum = 0;
-      if (deep <= 0 || list.length < 2) for (const x of list) sum += x.w * sign * seen(step(x, b, false, nul), nul);
-      else {
-        const groups = new Map();
-        for (const x of list) {
-          let y = step(x, b, false, nul); y.key = ''; while (y.left && y.turn !== seat && !(nul && y.got)) y = step(y, reply(y, nul, d), true, nul);
-          if (!y.left || (nul && y.got)) { sum += x.w * sign * (nul ? (y.got ? 0 : 1) : worthOf(y.got, y.target)); continue; }
-          const g = groups.get(y.key); if (g) g.push(y); else groups.set(y.key, [y]);
-        }
-        for (const g of groups.values()) { const can = canPlay(g[0]); const next = []; for (let m = can; m; m &= m - 1) next.push(top(m & -m)); sum += blind(g, seat, next, deep - 1, nul, d, null); }
-      }
-      if (out) out[i] = sum; if (sum > best) best = sum;
-    }
-    return best;
+  /** So weit neben der Gewinngrenze wird noch gezählt. */
+  const SLACK = 12;
+  const worthOf = (v, target) => (v >= target ? 1 : 0) + 0.2 * Math.max(-1, Math.min(1, (v - target) / (SLACK + 1)));
+  /** Wert einer Karte für den Alleinspieler, wenn ab hier alle alles sehen. x: { h: Blätter, rest: Augen im Spiel, target: so viele braucht er noch } */
+  function openWorth(x, seat, b, trick, left, nul) {
+    H[0] = x.h[0]; H[1] = x.h[1]; H[2] = x.h[2]; if (nul) return nullValueOf(seat, b, trick, left) ? 0 : 1;
+    return worthOf(valueOf(seat, b, trick, x.rest, x.target - 1 - SLACK, x.target + SLACK, left), x.target);
   }
 
   /* ---------------- Suchbaum über alle Verteilungen ---------------- */
@@ -1154,15 +1073,15 @@ export default (kit) => {
   function pickWise(p, luck) {
     const n = gauge(p); if (n < 2) return pickC[0]; let high = taste[0]; for (let i = 1; i < n; i++) if (taste[i] > high) high = taste[i]; let all = 0; for (let i = 0; i < n; i++) all += taste[i] = Math.exp((taste[i] - high) / luck); let x = roll() * all; for (let i = 0; i < n; i++) { x -= taste[i]; if (x < 0) return pickC[i]; } return pickC[0];
   }
-  /** Liefert je Karte in bits [Besuche, Mittel]. lots: gewichtete Lagen wie in proCard. */
-  function tree(lots, steps, first, seat, bits, until, rng) {
+  /** Liefert die Karte (Nummer in bits), die der Baum am häufigsten besucht hat. lots: gewichtete Verteilungen aus proCard, cards: Karten je Hand. */
+  function tree(lots, cards, steps, first, seat, bits, until, rng) {
     if (!kid) { kid = new Int32Array(NODES * 32); seen_ = new Int32Array(NODES); won_ = new Float64Array(NODES); sum_ = new Float64Array(NODES); } kid.fill(0, 0, made * 32); seen_.fill(0, 0, made); won_.fill(0, 0, made); sum_.fill(0, 0, made); made = 1; seed_ = (rng() * 2 ** 32) | 0;
     hands.fill(-1); dawn(first, 0); for (const x of steps) lay(x.p, x.c); const at = [gone_, ks, gs, bs, ws, ps, turn_]; const none0 = none_.slice(); const led0 = led_.slice();
     // Ziehen mit Gewicht, gleichmäßig gestaffelt
     let all = 0; for (const x of lots) all += x.w; const order = []; const each = all / 400; let c = 0; let y = rng() * each; for (const x of lots) { c += x.w; while (y < c && order.length < 400) { order.push(x); y += each; } } kit.shuffle(order, rng);
     let only = 0; for (const b of bits) only |= 1 << b; let k = 0; const { c: wide, warm, luck, tail, fresh } = P;
     for (; P.fix ? k < P.fix * 4000 : (k & 15) !== 15 || clock() < until; k++) {
-      const w = order[k % order.length]; hands[0] = w.h[0]; hands[1] = w.h[1]; hands[2] = w.h[2]; [gone_, ks, gs, bs, ws, ps, turn_] = at; none_.set(none0); led_.set(led0); known_ = w.laid; let got = 0; let rest = w.rest; let left = w.left; let node = 0; let depth = 0; let grown = false;
+      const w = order[k % order.length]; hands[0] = w.h[0]; hands[1] = w.h[1]; hands[2] = w.h[2]; [gone_, ks, gs, bs, ws, ps, turn_] = at; none_.set(none0); led_.set(led0); known_ = w.laid; let got = 0; let rest = w.rest; let left = cards; let node = 0; let depth = 0; let grown = false;
       while (left && !(grown && ks === 0 && left <= tail)) {
         const p = turn_; let b;
         if (grown) b = pickWise(p, luck); else {
@@ -1176,50 +1095,52 @@ export default (kit) => {
         }
         const e = lay(p, b); if (e >= 0) { left--; rest -= e; if (turn_ === solo) got += e; }
       }
-      if (left) { H[0] = hands[0]; H[1] = hands[1]; H[2] = hands[2]; const t = w.target - got; got += leadCard(turn_, rest, t - 1 - slack, t + slack, left, 0); }
+      if (left) { H[0] = hands[0]; H[1] = hands[1]; H[2] = hands[2]; const t = w.target - got; got += leadCard(turn_, rest, t - 1 - SLACK, t + SLACK, left, 0); }
       const v = worthOf(got, w.target); seen_[0]++; sum_[0] += v; for (let i = 0; i < depth; i++) { const q = path[i]; seen_[q]++; sum_[q] += v; won_[q] += mover[i] === solo ? v : -v; }
     }
-    globalThis.PROBE?.(`baum${lots[0].left}`, k); return bits.map((b) => { const q = kid[b]; return q ? [seen_[q], won_[q] / seen_[q]] : [0, 0]; });
+    let best = 0; const visits = (i) => { const q = kid[bits[i]]; return q ? seen_[q] : 0; }; for (let i = 1; i < bits.length; i++) if (visits(i) > visits(best)) best = i; return best;
   }
-  const PRO = { look: 1, courage: -36, alone: -30, tries: 90, shy: 0.16, foe: 0.25, plans: 9, prior: 8, bids: true, learned: true, read: 1.3, tree: 8, c: 0.5, warm: 1.5, luck: 0.7, tail: 3, fresh: 0.05 };
-  let P = PRO;
+
+  /**
+   * Stellschrauben von Stufe 4. courage: ab diesem Erwartungswert wird gereizt, alone: dasselbe, wenn die anderen schon gepasst haben ·
+   * tries: so viele Skats beim Reizen · shy, foe: was Passen und Mitreizen der anderen für meine Gewinnchance heißt · plans: so viele
+   * Drückungen werden nachgerechnet · prior: Gewicht der Blattbewertung dabei, in Verteilungen ·
+   * tree: ab so vielen Karten je Hand entscheidet der Suchbaum, darunter die Rechnung mit offenen Karten · c, fresh, warm: Neugier, Abschlag
+   * für Unerprobtes und wie stark die gelernte Neigung lenkt · luck: Zufall beim Durchspielen · tail: so viele Karten werden ausgerechnet
+   */
+  const PROFI = { courage: -36, alone: -30, tries: 90, shy: 0.16, foe: 0.25, plans: 9, prior: 8, tree: 8, c: 0.5, fresh: 0.05, warm: 1.5, luck: 0.7, tail: 3 };
+  let P = PROFI;
   function proCard({ seat, cards: all, sample, rng, ms }) {
     const from = clock(); const until = from + ms; const s0 = sample(); const cards = spitzeCards(s0, seat, all); if (cards.length === 1) return cards[0];
     const { game, declarer: d } = s0; const nul = game === 'N'; const left = s0.hands[seat].length; prepare(game, d, false, left <= 6);
     const known = !!s0.swap && seat !== d; const bits = cards.map((c) => bit[c[0] + c[1]]); const trick = s0.trick.map((x) => ({ p: x.seat, b: bit[x.card[0] + x.card[1]] }));
-    const tries = known ? 1 : Math.ceil((left >= 9 ? 240 : left >= 7 ? 500 : 900) * (P.fix || 1)); let worlds;
-    if (P.plain) { worlds = []; for (let i = 0; i < 160; i++) { const s = likely(sample, seat, rng, 5); worlds.push({ h: s.hands.map(maskOf), s, w: 1 }); if (clock() > from + ms * 0.3) break; } } else worlds = imagine(sample, seat, s0, storyOf(s0), tries, rng, from + ms * 0.35);
-    const lots = worlds.map((x) => {
-      const { s } = x; const rest = eyesOf(s.hands[0]) + eyesOf(s.hands[1]) + eyesOf(s.hands[2]) + eyesOf(s.trick.map((y) => y.card)); let target = 0;
-      if (!nul) {
-        const now = s.eyes[d] + eyesOf(s.skat); let goal = 61;
-        if (s.ann.schneider || s.gift?.must) goal = 90; else if (BASE[game] * (run(s.played[d].concat(s.hands[d], s.skat), game) + 1 + (s.hand ? 1 : 0) + (s.ann.spitze ? 1 : 0)) < s.bid.value) goal = 90;
-        if (now >= goal) goal = 90; else if (now + rest < goal) goal = 31; target = goal - now;
-      }
-      return stage(x.h, trick, seat, 0, rest, left, target, x.w, '');
-    });
-    slack = 12; deadline = clock() + Math.max(20, until - clock()); const n = cards.length; const total = new Float64Array(n); let weight = 0; const look = left <= 8 ? P.look : 0;
-    if (GELERNT.length && !nul && !known && left >= P.tree && worlds.length > 1) {
-      lots.forEach((x, i) => { x.laid = maskOf(worlds[i].s.skat); }); const steps = storyOf(s0);
-      try { const found = tree(lots, steps, steps.length ? steps[0].p : seat, seat, bits, until, rng); let best = 0; found.forEach((x, i) => { if (x[0] > found[best][0]) best = i; }); return cards[best]; } catch (e) { if (e !== STOP) throw e; }
+    const tries = known ? 1 : Math.ceil((left >= 9 ? 240 : left >= 7 ? 500 : 900) * (P.fix || 1)); const worlds = imagine(sample, seat, s0, storyOf(s0), tries, rng, from + ms * 0.35);
+    for (const x of worlds) {
+      const { s } = x; x.rest = eyesOf(s.hands[0]) + eyesOf(s.hands[1]) + eyesOf(s.hands[2]) + eyesOf(s.trick.map((y) => y.card)); x.target = 0; if (nul) continue;
+      const now = s.eyes[d] + eyesOf(s.skat); let goal = 61;
+      if (s.ann.schneider || s.gift?.must) goal = 90; else if (BASE[game] * (run(s.played[d].concat(s.hands[d], s.skat), game) + 1 + (s.hand ? 1 : 0) + (s.ann.spitze ? 1 : 0)) < s.bid.value) goal = 90;
+      if (now >= goal) goal = 90; else if (now + x.rest < goal) goal = 31; x.target = goal - now;
     }
-    // In Portionen: Jede ist eine gewichtete Auswahl, damit jederzeit Schluss sein darf.
-    const part = left >= 9 ? 8 : left >= 7 ? 40 : 120; const parts = Math.max(1, Math.ceil(lots.length / part)); let live = bits.map((_, i) => i); let done = 0; const rows = [];
+    deadline = clock() + Math.max(20, until - clock()); const n = cards.length; const total = new Float64Array(n); let weight = 0; const sign = seat === d ? 1 : -1;
+    if (!nul && !known && left >= P.tree && worlds.length > 1) {
+      for (const x of worlds) x.laid = maskOf(x.s.skat); const steps = storyOf(s0);
+      try { return cards[tree(worlds, left, steps, steps.length ? steps[0].p : seat, seat, bits, until, rng)]; } catch (e) { if (e !== STOP) throw e; }
+    }
+    // In Portionen: Jede ist eine gewichtete Auswahl, damit jederzeit Schluss sein darf. Karten, die sichtlich zurückliegen, scheiden aus.
+    const part = left >= 9 ? 8 : left >= 7 ? 40 : 120; const parts = Math.max(1, Math.ceil(worlds.length / part)); let live = bits.map((_, i) => i); let done = 0; const rows = [];
     try {
       for (let k = 0; k < parts; k++) {
-        const some = lots.filter((_, i) => i % parts === k); if (!some.length) break; const row = new Float64Array(live.length); blind(some, seat, live.map((i) => bits[i]), look, nul, d, row);
-        let w = 0; for (const x of some) w += x.w; live.forEach((i, j) => { total[i] += row[j]; }); weight += w; done++; rows.push([w, live.slice(), row]);
+        const some = worlds.filter((_, i) => i % parts === k); if (!some.length) break; const row = new Float64Array(n); for (const i of live) for (const x of some) row[i] += x.w * sign * openWorth(x, seat, bits[i], trick, left, nul);
+        let w = 0; for (const x of some) w += x.w; for (const i of live) total[i] += row[i]; weight += w; done++; rows.push([w, row]);
         if (clock() > until) break;
         if (done >= 3 && live.length > 1) {
           const lead = live.reduce((a, b) => (total[b] > total[a] ? b : a));
-          live = live.filter((i) => { if (i === lead) return true; let m = 0; const ds = rows.filter((r) => r[1].includes(i)).map((r) => (r[2][r[1].indexOf(lead)] - r[2][r[1].indexOf(i)]) / r[0]); for (const x of ds) m += x; m /= ds.length; let v = 0; for (const x of ds) v += (x - m) ** 2; return m < 0.02 || m < 2.5 * Math.sqrt(v / (ds.length - 1) / ds.length); });
+          live = live.filter((i) => { if (i === lead) return true; let m = 0; const ds = rows.map((r) => (r[1][lead] - r[1][i]) / r[0]); for (const x of ds) m += x; m /= ds.length; let v = 0; for (const x of ds) v += (x - m) ** 2; return m < 0.02 || m < 2.5 * Math.sqrt(v / (ds.length - 1) / ds.length); });
           for (let i = 0; i < n; i++) if (!live.includes(i)) total[i] = -1e9; if (live.length === 1) break;
         }
       }
     } catch (e) { if (e !== STOP) throw e; }
-    if (!done) return playCard({ seat, cards, sample, rng, level: 3, spent: 300 });
-    globalThis.PROBE?.(left, seat === d, done * part, clock() - from);
-    if (P.tape) { const num = (c) => sign('CSHD'.indexOf(c[0]) * 8 + '789TJQKA'.indexOf(c[1])); const s = lots.length ? worlds[0].s : s0; const list = bits.map((_, i) => { let v = 0; let w = 0; for (const [m, on, row] of rows) { const j = on.indexOf(i); if (j >= 0) { v += row[j]; w += m; } } return `${num(cards[i])}${Math.round(1000 * v / w)}:${rows.filter((r) => r[1].includes(i)).length}`; }); record(`${[seat, game, d, s0.dealer, s0.hand ? 1 : 0, s0.ann.ouvert ? 1 : 0].join()};${[0, 1, 2].map((p) => s.played[p].concat(s.hands[p]).map(num).join('')).join('')}${s.skat.map(num).join('')};${s0.played.map((l) => l.length).join()};${list.join()}`); }
+    if (!done) return playCard({ seat, cards, sample, rng, level: 3, spent: 300 }); 
     const mine = seat === d;
     if (trick.length === 2 && !nul) for (let i = 0; i < n; i++) { let { p, b } = trick[0]; for (const x of [trick[1], { p: seat, b: bits[i] }]) if (GR[x.b] === GR[b] ? x.b > b : GR[x.b] === 0) { p = x.p; b = x.b; } total[i] += weight * SURE * EY[bits[i]] * (mine === (p === d) ? 1 : -1); }
     if (s0.ann.spitze && !mine) for (let i = 0; i < n; i++) if (GR[bits[i]] === 0) total[i] -= weight * 0.06;
@@ -1268,7 +1189,7 @@ export default (kit) => {
         if (clock() > until) break;
         if (n === 3 || n === 7 || n === 15 || n === 31) { list.forEach(rate); list.sort((o, q) => q.ev - o.ev); list = list.slice(0, Math.max(n < 8 ? 4 : 2, Math.ceil(list.length / 2))).filter((o) => o.ev > list[0].ev - 45); if (list.length < 2) break; byGame(); }
       }
-      list.forEach(rate); globalThis.PROBE?.('plan', n); let top_ = list.reduce((o, q) => (q.ev > o.ev ? q : o));
+      list.forEach(rate); let top_ = list.reduce((o, q) => (q.ev > o.ev ? q : o));
       // Null offen, wenn es auch mit offenen Karten hält
       for (const o of list) if (o.game === 'N' && !o.open) { const q = (o.p * o.p * 4 + o.wins) / (4 + o.n); const ev = expected(q, NV[2], s.seeger); if (ev > top_.ev) top_ = { ...o, p: q, ev, ouvert: true }; }
       return top_;
@@ -1284,19 +1205,19 @@ export default (kit) => {
 
   const TRIES = { 1: 22, 2: 22, 3: 66 };
 
-  function wantsBid(s, seat, value, level, rng, pro = false) {
+  function wantsBid(s, seat, value, level, rng) {
     const ten = s.hands[seat].slice().sort();
     const first = isFirst(s, seat);
     // Laune: Schwächere Spieler schätzen ihr Blatt mal zu gut, mal zu schlecht ein.
     const mood = remember(`mood|${level}|${ten.join()}`, () => (level === 1 ? (rng() - 0.5) * 40 : level === 2 ? (rng() - 0.5) * 60 : 0));
-    const w = worth(ten, value, first, s.seeger, pro ? P.tries : TRIES[level], rng);
+    const w = worth(ten, value, first, s.seeger, TRIES[level], rng);
     const h = level > 1 ? worthHand(ten, value, first, s.seeger).ev : -1e9;
-    return Math.max(w, h) + mood > (pro ? P.courage : COURAGE[level]);
+    return Math.max(w, h) + mood > COURAGE[level];
   }
 
   /** Spielplan nach dem Aufnehmen: Spiel und zwei Karten zum Drücken. */
   function makePlan(s, seat, level, rng) {
-    if (level > 3) return planWell(s, seat, rng, P.planMs ?? P.ms);
+    if (level > 3) return planWell(s, seat, rng, P.ms);
     const twelve = s.hands[seat].concat(s.skat).sort();
     return remember(`plan|${level}|${s.bid.value}|${twelve.join()}`, () => {
       const first = isFirst(s, seat);
@@ -1751,7 +1672,7 @@ export default (kit) => {
 
   function choose(input) {
     const { legal, seat, rng, sample } = input;
-    const level = input.level === 1 || input.level > 2 ? Math.min(3, input.level) : 2; const pro = input.level > 3; if (pro) P = { ...PRO, ms: input.ms ?? 400, ...input.options?.probe?.[input.level] };
+    const level = input.level === 1 || input.level > 2 ? Math.min(3, input.level) : 2; const pro = input.level > 3; if (pro) P = { ...PROFI, ms: input.ms ?? 400 };
     let s = sample(); frozen = false; cap = pro ? P.ms : 0; if (pro && P.fix) { freeze(rng, [seat, legal.map((a) => a.id), s.hands[seat], s.trick, s.played[seat], s.eyes, s.bid, s.pick]); s = sample(); }
     useRules(s);
     const has = (id) => legal.some((a) => a.id === id);
@@ -1762,17 +1683,17 @@ export default (kit) => {
         const next = legal.find((a) => verb(a) === 'bid' || verb(a) === 'hold');
         if (!next) return 'pass';
         const value = Number(next.id.split(':')[1]);
-        return (pro && P.bids ? bidWell(s, seat, value, rng) : wantsBid(s, seat, value, level, rng, pro)) ? next.id : 'pass';
+        return (pro ? bidWell(s, seat, value, rng) : wantsBid(s, seat, value, level, rng)) ? next.id : 'pass';
       }
       case 'skat':
         return handPlan(s, seat, level, rng) ? 'handspiel' : 'skat';
       case 'druecken': {
         // Liegen schon zwei Karten bereit, bleibt es dabei (auch wenn ein Mensch sie gewählt hat).
         if (s.pick.length === 2) return 'druecken';
-        return `wahl:${makePlan(s, seat, pro && P.bids ? 4 : level, rng).laid.find((c) => !s.pick.includes(c))}`;
+        return `wahl:${makePlan(s, seat, pro ? 4 : level, rng).laid.find((c) => !s.pick.includes(c))}`;
       }
       case 'ansage': {
-        const plan = { ...(s.instead ? grandPlan(s, seat, level, rng) || { game: 'G' } : (s.hand && handPlan(s, seat, level, rng)) || announcement(s, seat, pro && P.bids ? 4 : level, rng)) };
+        const plan = { ...(s.instead ? grandPlan(s, seat, level, rng) || { game: 'G' } : (s.hand && handPlan(s, seat, level, rng)) || announcement(s, seat, pro ? 4 : level, rng)) };
         const { draft } = s;
         plan.spitze = draft.game === plan.game && has('zusatz:spitze') && wantsSpitze(s, seat, plan, level, rng);
         if (draft.game !== plan.game) return has(`spiel:${plan.game}`) ? `spiel:${plan.game}` : draft.game ? 'ansagen' : 'spiel:G';
@@ -1828,6 +1749,7 @@ export default (kit) => {
 
   return {
     top: 4,
+    _lab: { PROFI },
     choose(input) {
       const s = input.sample();
       if (!s.sits) return choose(input);
