@@ -3826,6 +3826,12 @@
     "de": "Aufdecken, vergleichen, einkassieren. Mehr muss man nicht können.",
     "en": "Turn up, compare, collect. That is all you need to know."
    },
+   "foul": {
+    "text": {
+     "de": "Hier kannst du nichts falsch machen.",
+     "en": "There is nothing you can get wrong here."
+    }
+   },
    "rules": {
     "de": "regeln.de.md",
     "en": "regeln.en.md"
@@ -7475,6 +7481,12 @@
     "de": "Paare ablegen und bloß nicht auf dem Pik-Buben sitzen bleiben.",
     "en": "Discard your pairs and do not get stuck with the jack of spades."
    },
+   "foul": {
+    "text": {
+     "de": "Hier kannst du nichts falsch machen.",
+     "en": "There is nothing you can get wrong here."
+    }
+   },
    "rules": {
     "de": "regeln.de.md",
     "en": "regeln.en.md"
@@ -8148,6 +8160,12 @@
    "summary": {
     "de": "Fege den Tisch leer und schnapp dir die goldene Sieben.",
     "en": "Sweep the table clean and grab the golden seven."
+   },
+   "foul": {
+    "text": {
+     "de": "Ein falscher Versuch kostet nichts, aber alle sehen ihn.",
+     "en": "A wrong try costs nothing, but everybody sees it."
+    }
    },
    "rules": {
     "de": "regeln.de.md",

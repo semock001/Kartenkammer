@@ -18,6 +18,7 @@
     "de": "Aufdecken, vergleichen, einkassieren. Mehr muss man nicht können.",
     "en": "Turn up, compare, collect. That is all you need to know."
   },
+  "foul": {"text": {"de": "Hier kannst du nichts falsch machen.", "en": "There is nothing you can get wrong here."}},
   "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
   "rounds": { "default": 1, "choices": [1, 3, 5] },
   "unit": { "de": "Punkte", "en": "points" },

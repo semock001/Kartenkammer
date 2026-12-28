@@ -2,7 +2,7 @@
 
 # Hausregeln
 
-Alle Hausregeln, die wir für unsere 28 Spiele kennen und die sich als Einstellung einbauen lassen. 246 von 393 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
+Alle Hausregeln, die wir für unsere 29 Spiele kennen und die sich als Einstellung einbauen lassen. 257 von 404 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
 
 Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die Nummern bleiben gleich, neue Regeln kommen immer unten dazu.
 
@@ -41,6 +41,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Krieg](#krieg) | 13 | 0 | 0 |
 | [Durak](#durak) | 23 | 0 | 0 |
 | [Siebzehn und Vier](#siebzehn-und-vier) | 4 | 8 | 6 |
+| [Go Fish](#go-fish) | 11 | 0 | 0 |
 | [Pyramide](#pyramide) | 2 | 4 | 0 |
 | [Schlafmütze](#schlafmuetze) | 13 | 0 | 0 |
 | [Scopa](#scopa) | 20 | 0 | 0 |
@@ -563,6 +564,23 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 10 | Bank zieht nach festen Regeln | Bis 16 zieht sie, ab 17 bleibt sie stehen. | öfter | offen, klein |
 | 11 | Karte kaufen | Vor jeder weiteren Karte darfst du deinen Einsatz erhöhen. | öfter | offen, mittel |
 | 12 | Um die ganze Bank | Einer spielt um alles, was die Bank hat. Die anderen setzen aus. | öfter | offen, mittel |
+
+<a id="go-fish"></a>
+## Go Fish
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Paare statt Vierlinge | Schon zwei gleiche Karten zählen, das ist leichter und geht schneller. | häufig | ✔ einstellbar, Vorgabe: vier gleiche |
+| 2 | Größe des Blatts | Mit 32 oder 52 Karten. | öfter | ✔ einstellbar, Vorgabe: 52 Karten |
+| 3 | Karten am Anfang | Sieben, ab vier Personen fünf, oder immer fünf oder sieben. | häufig | ✔ einstellbar, Vorgabe: wie üblich |
+| 4 | Was man auf eine Frage bekommt | Alle Karten mit dem Wert, nur eine davon, oder man fragt nach einer bestimmten Karte. | öfter | ✔ einstellbar, Vorgabe: alle Karten davon |
+| 5 | Weiterfragen | Nach einem Treffer fragt man gleich noch einmal. | häufig | ✔ einstellbar, Vorgabe: an |
+| 6 | Wer nach dem Angeln fragt | Der linke Nachbar oder die Person, die gefragt wurde. | öfter | ✔ einstellbar, Vorgabe: wer links sitzt |
+| 7 | Selbst angeln | Man tippt die Karte im Teich selbst an. | häufig | ✔ einstellbar, Vorgabe: an |
+| 8 | Glücksfang | Wer genau die gefragte Karte angelt, fragt noch einmal. | häufig | ✔ einstellbar, Vorgabe: an |
+| 9 | Leere Hand | Eine neue Karte ziehen, so viele wie am Anfang, oder fertig sein. | häufig | ✔ einstellbar, Vorgabe: zieht eine neue |
+| 10 | Ende der Runde | Wenn alles gesammelt ist, der Teich leer ist oder jemand keine Karten mehr hat. | häufig | ✔ einstellbar, Vorgabe: wenn alles gesammelt ist |
+| 11 | Punkte | Ein Punkt je Vierling oder Paar, oder nach dem Wert der Karten. | selten | ✔ einstellbar, Vorgabe: einen je Vierling oder Paar |
 
 <a id="pyramide"></a>
 ## Pyramide

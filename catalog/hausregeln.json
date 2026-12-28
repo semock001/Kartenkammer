@@ -405,6 +405,19 @@
       {"name": "Karte kaufen", "spread": 2, "size": "mittel", "text": "Vor jeder weiteren Karte darfst du deinen Einsatz erhöhen."},
       {"name": "Um die ganze Bank", "spread": 2, "size": "mittel", "text": "Einer spielt um alles, was die Bank hat. Die anderen setzen aus."}
     ],
+    "go-fish": [
+      {"name": "Paare statt Vierlinge", "spread": 3, "option": "sammeln", "text": "Schon zwei gleiche Karten zählen, das ist leichter und geht schneller."},
+      {"name": "Größe des Blatts", "spread": 2, "option": "blatt", "text": "Mit 32 oder 52 Karten."},
+      {"name": "Karten am Anfang", "spread": 3, "option": "start", "text": "Sieben, ab vier Personen fünf, oder immer fünf oder sieben."},
+      {"name": "Was man auf eine Frage bekommt", "spread": 2, "option": "frage", "text": "Alle Karten mit dem Wert, nur eine davon, oder man fragt nach einer bestimmten Karte."},
+      {"name": "Weiterfragen", "spread": 3, "option": "weiter", "text": "Nach einem Treffer fragt man gleich noch einmal."},
+      {"name": "Wer nach dem Angeln fragt", "spread": 2, "option": "danach", "text": "Der linke Nachbar oder die Person, die gefragt wurde."},
+      {"name": "Selbst angeln", "spread": 3, "option": "angeln", "text": "Man tippt die Karte im Teich selbst an."},
+      {"name": "Glücksfang", "spread": 3, "option": "glueck", "text": "Wer genau die gefragte Karte angelt, fragt noch einmal."},
+      {"name": "Leere Hand", "spread": 3, "option": "leer", "text": "Eine neue Karte ziehen, so viele wie am Anfang, oder fertig sein."},
+      {"name": "Ende der Runde", "spread": 3, "option": "ende", "text": "Wenn alles gesammelt ist, der Teich leer ist oder jemand keine Karten mehr hat."},
+      {"name": "Punkte", "spread": 1, "option": "wertung", "text": "Ein Punkt je Vierling oder Paar, oder nach dem Wert der Karten."}
+    ],
     "pyramide": [
       {"name": "Durch den Stapel", "spread": 3, "option": "runden", "text": "Dreimal, zweimal oder einmal."},
       {"name": "Nur lösbare Pyramiden", "spread": 1, "option": "loesbar", "text": "Jede gegebene Pyramide hat sicher einen Weg."},

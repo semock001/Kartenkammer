@@ -24,6 +24,7 @@
     "de": "Fege den Tisch leer und schnapp dir die goldene Sieben.",
     "en": "Sweep the table clean and grab the golden seven."
   },
+  "foul": {"text": {"de": "Ein falscher Versuch kostet nichts, aber alle sehen ihn.", "en": "A wrong try costs nothing, but everybody sees it."}},
   "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
   "rounds": { "default": 1, "choices": [1, 2, 4] },
   "goal": "ziel",
