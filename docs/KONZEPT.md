@@ -83,13 +83,14 @@ Der Server schickt jedem Platz nur, was dieser sehen darf. Verdeckte Karten verl
 
 Die mitgelieferten Inhalte benutzen dasselbe Format wie fremde. So bleibt es vollständig, und jedes mitgelieferte Paket ist zugleich ein Beispiel. `tools/pruefen.mjs` prüft ein Paket und nennt Fehler im Klartext.
 
-### KI in drei Stufen
+### KI in vier Stufen
 
-Alle Stufen sehen nur, was ein Mensch auf diesem Platz sehen würde. Die KI schummelt nie, auch nicht auf der starken Stufe.
+Alle Stufen sehen nur, was ein Mensch auf diesem Platz sehen würde. Die KI schummelt nie, auch nicht auf der höchsten Stufe.
 
 1. **Leicht:** befolgt einfache Faustregeln, übersieht einiges und ist freundlich zu Einsteigern.
 2. **Mittel:** spielt solide und merkt sich das Wichtigste.
 3. **Stark:** verteilt die unbekannten Karten viele Male zufällig, rechnet jeden Zug darin durch und nimmt den besten.
+4. **Profi:** hat für fast jedes Spiel einen eigenen Rechenweg, schließt aus gespielten Karten und Ansagen auf fremde Blätter und denkt bis zu gut einer Sekunde nach. Wie viel stärker sie ist, steht je Spiel in [PROFI.md](PROFI.md), auch wo sie es nicht ist.
 
 Bringt ein Spiel keinen eigenen Kopf mit, springt eine allgemeine KI ein, die mit solchen Stichproben arbeitet. Dafür muss das Spiel die Funktion `determinize` anbieten. Ob die Stufen sich wirklich unterscheiden, wird gemessen: Die höhere Stufe muss in vielen Runden gegen die niedrigere klar vorn liegen.
 
