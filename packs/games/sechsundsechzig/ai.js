@@ -513,7 +513,7 @@ export default (kit) => {
       globalThis.PROBE?.('baum', k); for (const o of tried) { const q = kid[o.i]; o.v = q ? seen_[q] : 0; } return Math.max(1, k);
     }
     function choose(at, state) {
-      const { legal, seat, game, level = 2 } = at; const L = level > 3 ? { ...LEVEL[3], worlds: 1200, tree: true, tail: 2, c: 1.5, shy: 0.2, ms: (at.ms ?? 400) * 0.95, ...at.options?.probe?.[level] } : LEVEL[level] || LEVEL[2]; const until = now() + L.ms; const has = (id) => legal.some((a) => a.id === id);
+      const { legal, seat, game, level = 2 } = at; const L = level > 3 ? { ...LEVEL[3], worlds: 1200, tree: false, tail: 2, c: 1.5, shy: 0.2, ms: (at.ms ?? 400) * 0.95, ...at.options?.probe?.[level] } : LEVEL[level] || LEVEL[2]; const until = now() + L.ms; const has = (id) => legal.some((a) => a.id === id);
       if (has('melden') && game.points(state, seat) >= GOAL) return 'melden'; if (has('weiter')) return 'weiter';
       if (state.phase === 'rufen') return call(at, state, L, until); if (state.phase === 'ablegen') return lay(at, state, L, until); if (state.phase === 'ansage') return talk(at, state, L, until);
       const wins = !state.self && legal.find((a) => a.card && state.tricks[seat] && game.pairValue(state, seat, a.card) && game.points(state, seat) + game.pairValue(state, seat, a.card) >= GOAL); if (wins) return wins.id;
@@ -522,7 +522,7 @@ export default (kit) => {
     return { choose };
   })();
 
-  const PRO = { rounds: 1e6, room: LARGE, read: true, learned: true };
+  const PRO = { rounds: 1e6, room: LARGE, read: true, learned: true, curious: 3 };
   return {
     top: 4,
     choose(at) {

@@ -1181,7 +1181,7 @@ export default (kit) => {
     }
     globalThis.PROBE?.(`baum${lots[0].left}`, k); return bits.map((b) => { const q = kid[b]; return q ? [seen_[q], won_[q] / seen_[q]] : [0, 0]; });
   }
-  const PRO = { look: 1, courage: -24, alone: 0, tries: 90, shy: 0.16, foe: 0.25, plans: 9, prior: 8, bids: true, learned: true, read: 1.3, tree: 99, c: 0.5, warm: 1.5, luck: 0.7, tail: 3, fresh: 0.05 };
+  const PRO = { look: 1, courage: -36, alone: -30, tries: 90, shy: 0.16, foe: 0.25, plans: 9, prior: 8, bids: true, learned: true, read: 1.3, tree: 99, c: 0.5, warm: 1.5, luck: 0.7, tail: 3, fresh: 0.05 };
   let P = PRO;
   function proCard({ seat, cards: all, sample, rng, ms }) {
     const from = clock(); const until = from + ms; const s0 = sample(); const cards = spitzeCards(s0, seat, all); if (cards.length === 1) return cards[0];
