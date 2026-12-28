@@ -58,7 +58,7 @@ function complete(state, size = 110) {
 function secret(table, rng = makeRng(5)) {
   for (let s = 0; s < table.players; s++) {
     const other = game.determinize(clone(table.state), s, rng);
-    assert.deepEqual(game.view(other, s), game.view(table.state, s)); assert.deepEqual(game.legal(other, s), game.legal(table.state, s)); complete(other, table.state.rules.jokers + 104);
+    assert.deepEqual(game.view(other, s), game.view(table.state, s)); assert.deepEqual(game.legal(other, s), game.legal(table.state, s)); complete(other, table.state.rules.jokers + 52 * table.state.rules.decks);
     if (s !== table.state.turn) for (const x of other.swaps) for (const c of x.hand) assert.ok(other.hands[other.turn].includes(c) || other.melds.some((m) => m.cards.includes(c)), 'auch gemerkte Hände sind neu gemischt');
   }
 }
@@ -70,7 +70,8 @@ test('Alle neuen Regeln sind aus oder stehen auf dem Wert von früher', () => {
   const d = defaultOptions(manifest);
   assert.deepEqual([d.erst, d.ablage, d.tausch, d.klopfen, d.hand], [40, false, true, false, true]);
   assert.deepEqual([d.joker, d.jokerwert, d.ziel, d.klopflimit, d.klopfstrafe], [6, 20, 0, 0, 1]);
-  for (const id of ['erstohne', 'runde2', 'ecke', 'schlussabwurf', 'raeuber', 'jokersofort', 'jokerpaar', 'zweien', 'tief', 'vierzehn', 'klopfimmer', 'klopferst', 'minus']) assert.equal(d[id], false, id);
+  assert.deepEqual([d.karten, d.decks, d.anlegen, d.jokerabwurf, d.stapelleer, d.asswert], [13, 2, 'sofort', 'frei', 'mischen', 'beides']);
+  for (const id of ['erstohne', 'runde2', 'ecke', 'schlussabwurf', 'raeuber', 'jokersofort', 'jokerpaar', 'zweien', 'tief', 'vierzehn', 'klopfimmer', 'klopferst', 'minus', 'gleichfarben', 'jokereins', 'ablagesofort', 'nichtsliegt']) assert.equal(d[id], false, id);
   const groups = manifest.options.map((o) => o.group.de); assert.equal(new Set(groups).size, groups.filter((g, i) => g !== groups[i - 1]).length, 'jede Überschrift kommt nur einmal');
   for (const o of manifest.options) for (const lang of ['de', 'en']) { assert.ok(o.label[lang].length <= 40, o.id); assert.ok(o.help[lang].endsWith('.'), o.id); assert.ok(!/ [–—] /.test(o.help[lang]), o.id); }
   assert.equal(cleanOptions(manifest, { klopfimmer: true, klopfstrafe: 2 }).klopfstrafe, 1, 'ohne Klopfen gibt es keine Klopfregeln');
@@ -130,21 +131,21 @@ test('Zweien als Joker: Auslegen, Tauschen, Kosten', () => {
 });
 
 test('Zerlegen mit allen Hausregeln: Vergleich mit stumpfem Ausprobieren', () => {
-  const at = (q) => (q > 14 ? q - 13 : q === 1 ? 14 : q); const pos = (c) => kit.RANKS.indexOf(c[1]) + 2; const val = (q) => (q === 1 ? 1 : at(q) === 14 ? 11 : Math.min(10, at(q)));
+  const at = (q) => (q > 14 ? q - 13 : q === 1 ? 14 : q); const pos = (c) => kit.RANKS.indexOf(c[1]) + 2; const val = (q, ace) => (q === 1 ? (ace === 'elf' ? 11 : 1) : at(q) === 14 ? (ace === 'eins' ? 1 : 11) : Math.min(10, at(q)));
   // Eigener Richter, der nichts von solve() weiß: alle Karten in eine Kombination, beste Punktzahl oder null
   const judge = (list, how) => {
     const n = list.length; const wild = (c) => c[0] === 'X' || (how.twos && c[1] === '2'); let best = null;
     if (n < 5) for (let r = 2; r <= 14; r++) {
-      const real = list.filter((c) => c[0] !== 'X' && pos(c) === r); const rest = list.filter((c) => !real.includes(c)); const twins = real.length - new Set(real.map((c) => c[0])).size;
-      if (rest.every(wild) && (!twins || (how.twos && r === 2)) && (rest.length + twins) * 2 < n) best = Math.max(best ?? 0, n * val(r));
+      const real = list.filter((c) => c[0] !== 'X' && pos(c) === r); const rest = list.filter((c) => !real.includes(c)); const twins = how.dupes ? 0 : real.length - new Set(real.map((c) => c[0])).size;
+      if (rest.every(wild) && (!twins || (how.twos && r === 2)) && (rest.length + twins) * 2 < n && !(how.single && rest.length + twins > 1)) best = Math.max(best ?? 0, n * val(r, how.ace));
     }
     for (const s of kit.SUITS) for (let from = 1; from <= 13; from++) {
       if (!how.corner && from + n - 1 > 14) continue;
       const go = (i, left, w, gap, pts) => {
-        if (i === n) { if (w * 2 < n) best = Math.max(best ?? 0, pts); return; }
+        if (i === n) { if (w * 2 < n && !(how.single && w > 1)) best = Math.max(best ?? 0, pts); return; }
         for (const c of left) {
           const rest = left.filter((x) => x !== c);
-          if (c[0] === s && pos(c) === at(from + i)) go(i + 1, rest, w, false, pts + val(from + i)); else if (wild(c) && !(how.apart && gap) && (w + 1) * 2 < n) go(i + 1, rest, w + 1, true, pts + val(from + i));
+          if (c[0] === s && pos(c) === at(from + i)) go(i + 1, rest, w, false, pts + val(from + i, how.ace)); else if (wild(c) && !(how.apart && gap) && (w + 1) * 2 < n) go(i + 1, rest, w + 1, true, pts + val(from + i, how.ace));
         }
       };
       go(0, list, 0, false, 0);
@@ -152,7 +153,7 @@ test('Zerlegen mit allen Hausregeln: Vergleich mit stumpfem Ausprobieren', () =>
     return best;
   };
   const rng = makeRng(31); const small = DECK.filter((c) => c[0] === 'X' || ('SH'.includes(c[0]) && '23QKA'.includes(c[1])) || (c[0] === 'D' && '2A'.includes(c[1])));
-  for (const how of [{ apart: true }, { corner: true }, { twos: true }, { twos: true, corner: true, apart: true }]) for (let n = 0; n < 14; n++) {
+  for (const how of [{ apart: true }, { corner: true }, { twos: true }, { twos: true, corner: true, apart: true }, { single: true }, { dupes: true }, { ace: 'elf' }, { ace: 'eins', corner: true }, { dupes: true, single: true, twos: true, corner: true, ace: 'elf' }]) for (let n = 0; n < 14; n++) {
     const hand = kit.shuffle(small, rng).slice(0, 7); const full = (1 << hand.length) - 1; const melds = [];
     for (let m = 1; m <= full; m++) { const list = hand.filter((_, i) => m >> i & 1); const p = list.length > 2 ? judge(list, how) : null; if (p !== null) melds.push([m, p]); }
     const best = (free, all) => { if (!free) return 0; const low = free & -free; let v = all ? -Infinity : best(free & ~low, all); for (const [m, p] of melds) if ((m & free) === m && m & low) v = Math.max(v, p + best(free & ~m, all)); return v; };
@@ -337,6 +338,80 @@ test('Nur Minuspunkte und Punktziel', () => {
 /* ------------------------------------------------------------------ */
 /* KI und ganze Partien                                                 */
 /* ------------------------------------------------------------------ */
+test('Nur ein Joker je Kombination, gleiche Farben im Satz, Wert des Asses', () => {
+  const one = { single: true };
+  assert.equal(points('S5 S6 S7 X X', one), null); assert.equal(points('S5 S6 S7 X X'), 35); assert.equal(points('S5 S6 S7 X', one), 26);
+  assert.equal(points('S5 S6 X H9 D9 X', one), 18 + 27, 'zwei Kombinationen mit je einem');
+  assert.equal(extend(meld('S7 S8 S9 X', one), cards('X', new Set(cards('S7 S8 S9 X'))), one), null); assert.ok(extend(meld('S7 S8 S9', one), cards('X'), one));
+  const two = { dupes: true };
+  assert.equal(points('S8 S8 H8'), null); assert.equal(points('S8 S8 H8', two), 24); assert.equal(points('S8 S8 H8 H8', two), 32); assert.equal(points('S8 S8 H8 H8 C8', two), null, 'mehr als vier liegen nie');
+  assert.equal(points('S8 S8 X', two), 24); assert.equal(points('S8 S8 S9', two), null);
+  const m = meld('S8 H8 C8'); const twin = cards('S8', new Set(cards('S8'))); assert.equal(extend(m, twin), null); assert.equal(faces(extend(m, twin, two).cards), 'C8 S8 H8 S8');
+  assert.equal(faces(swap(meld('S8 H8 X', two), twin[0], two).meld.cards.slice().sort()), 'H8 S8 S8', 'auch die zweite Pik-Acht holt den Joker');
+  assert.equal(points('SA S2 S3', { ace: 'elf' }), 16); assert.equal(points('SQ SK SA', { ace: 'eins' }), 21); assert.equal(points('SA HA CA', { ace: 'eins' }), 3); assert.equal(points('SA S2 S3', { ace: 'eins' }), 6);
+  assert.deepEqual([undefined, 'elf', 'eins'].map((ace) => costs(cards('SA HK'), { ace })), [21, 21, 11]);
+  const t = setup({ hands: ['S8 S8 H8 D4', 'C3'], out: [true], options: { gleichfarben: true } }); pick(t, 'S8 S8 H8'); t.act(0, 'auslegen'); assert.deepEqual(table0(t), ['S8 S8 H8']);
+});
+
+test('Zahl der Karten und der Kartenspiele', () => {
+  const start = (options, players = 3) => { const t = new Table({ game, manifest, players, options: cleanOptions(manifest, options), rounds: 1, seed: 9 }); const s = t.state; return { hands: s.hands.map((h) => h.length), all: s.hands.flat().length + s.stock.length + s.pile.length, ids: [...s.hands.flat(), ...s.stock, ...s.pile] }; };
+  assert.deepEqual(start({ karten: 10 }).hands, [10, 10, 10]); assert.deepEqual(start({ karten: 11, vierzehn: true }).hands.sort(), [11, 11, 12]);
+  assert.equal(start({}).all, 110); assert.equal(start({ decks: 1, joker: 4 }).all, 56); assert.equal(start({ decks: 3, joker: 2 }).all, 158);
+  for (const options of [{ decks: 1, joker: 6 }, { decks: 3, joker: 4 }]) { const { ids: list, all } = start(options); assert.equal(new Set(list).size, all); assert.ok(list.filter((c) => c[0] === 'X').every((c) => ['X1', 'X2', 'X3'].includes(kit.face(c)))); }
+  assert.deepEqual(playerCounts(manifest, { decks: 1 }), [2, 3]); assert.deepEqual(playerCounts(manifest, { decks: 3 }), [2, 3, 4, 5, 6]);
+  assert.equal(start({ decks: 1 }, 5).all, 110, 'für fünf reicht ein Kartenspiel nicht');
+});
+
+test('Anlegen: erst im nächsten Zug, nur an eigene Auslagen oder gar nicht', () => {
+  const add = (options, change = {}) => { const t = setup({ hands: ['S6 D4 C9', 'C3 C4'], melds: ['S7 S8 S9'], out: [true, true], options }); Object.assign(t.state, change.state); Object.assign(t.state.melds[0], change.meld); pick(t, 'S6'); return has(t, 'an'); };
+  assert.equal(add({}), true); assert.equal(add({ anlegen: 'nie' }), false);
+  assert.equal(add({ anlegen: 'eigene' }, { meld: { by: 1 } }), false); assert.equal(add({ anlegen: 'eigene' }, { meld: { by: 0 } }), true);
+  assert.equal(add({ anlegen: 'naechste' }, { state: { outAt: [20, 3] } }), false, 'in diesem Zug ausgelegt'); assert.equal(add({ anlegen: 'naechste' }, { state: { outAt: [18, 3] } }), true);
+  // Von Anfang an gespielt: auslegen merkt sich den Zug und den Besitzer
+  const t = setup({ hands: ['HK HQ HJ HT S6 D4', 'C3 C4'], melds: ['S7 S8 S9'], options: { anlegen: 'naechste' } });
+  pick(t, 'HK HQ HJ HT'); t.act(0, 'auslegen'); pick(t, 'S6'); assert.ok(!has(t, 'an')); assert.match(t.view(0).tip.de, /./);
+  pick(t, 'D4'); t.act(0, 'abwerfen'); t.act(1, 'stapel'); pick(t, 'C3'); t.act(1, 'abwerfen'); t.act(0, 'stapel'); pick(t, 'S6'); assert.ok(has(t, 'an'), 'einen Zug später');
+  const own = setup({ hands: ['HK HQ HJ HT H9 D4', 'C3 C4'], options: { anlegen: 'eigene' } }); pick(own, 'HK HQ HJ HT'); own.act(0, 'auslegen'); assert.equal(own.state.melds[0].by, 0); pick(own, 'H9'); assert.ok(has(own, 'an'));
+  // Der Joker lässt sich trotzdem holen
+  const swapOnly = setup({ hands: ['S8 D4 C9', 'C3 C4'], melds: ['S7 X S9'], out: [true], options: { anlegen: 'nie' } }); pick(swapOnly, 'S8'); assert.ok(has(swapOnly, 'tausch') && !has(swapOnly, 'an'));
+});
+
+test('Die offene Karte muss immer gleich auf den Tisch', () => {
+  const draw = (hand, options, melds = ['S7 S8 S9']) => setup({ hands: [hand, 'C3 C4'], pile: 'C2 ST', melds, out: [true], options, phase: 'draw' });
+  assert.ok(has(draw('D4 C9', {}), 'ablage')); assert.ok(has(draw('D4 C9', { ablagesofort: true }), 'ablage'), 'sie passt an die Reihe');
+  assert.ok(!has(draw('D4 C9', { ablagesofort: true }, ['H7 H8 H9']), 'ablage')); assert.ok(has(draw('D4 HT CT', { ablagesofort: true }, ['H7 H8 H9']), 'ablage'), 'sie ergibt einen Satz');
+  assert.ok(!has(draw('D4 C9', { ablagesofort: true, anlegen: 'nie' }), 'ablage'));
+  const t = draw('D4 C9', { ablagesofort: true }); t.act(0, 'ablage'); assert.equal(kit.face(t.state.must), 'ST'); pick(t, 'D4'); assert.ok(!has(t, 'abwerfen')); assert.ok(has(t, 'zurueck'));
+  pick(t, 'ST'); act(t, 'an'); assert.equal(t.state.must, null); assert.deepEqual(table0(t), ['S7 S8 S9 ST']);
+  assert.equal(cleanOptions(manifest, { ablage: true, ablagesofort: true }).ablagesofort, false);
+});
+
+test('Joker abwerfen: verboten, nicht zum Schluss oder gesperrt', () => {
+  const may = (hand, options) => { const t = setup({ hands: [hand, 'C3 C4'], out: [true, true], options }); pick(t, 'X'); return has(t, 'abwerfen'); };
+  assert.deepEqual(['frei', 'schluss', 'verboten', 'sperrt'].map((jokerabwurf) => may('X D4', { jokerabwurf })), [true, true, false, true]);
+  assert.deepEqual(['frei', 'schluss', 'verboten', 'sperrt'].map((jokerabwurf) => may('X', { jokerabwurf })), [true, false, false, true]);
+  // Nur noch ein Joker und kein Platz dafür: behalten, der Nächste ist dran
+  const t = setup({ hands: ['X', 'C3 C4'], out: [true, true], options: { jokerabwurf: 'verboten' } });
+  assert.match(prompt(t), /Nur noch Joker/); t.act(0, 'behalten'); assert.deepEqual([t.state.turn, t.state.phase, t.roundOver], [1, 'draw', false]); assert.equal(t.state.hands[0].length, 1);
+  assert.ok(!has(setup({ hands: ['X D4', 'C3 C4'], out: [true], options: { jokerabwurf: 'verboten' } }), 'behalten'));
+  // Eben genommen und daneben nur ein Joker: Dann darf die genommene Karte doch zurück auf die Ablage
+  const stuck = setup({ hands: ['X', 'C3 C4'], pile: 'C2 HK', out: [true, true], phase: 'draw', options: { jokerabwurf: 'verboten', ablage: true } }); stuck.act(0, 'ablage'); pick(stuck, 'HK'); assert.ok(has(stuck, 'abwerfen'));
+  // Gesperrt: Niemand nimmt ihn, auch nicht beim tiefen Griff und nicht durch Klopfen
+  const top = (jokerabwurf) => setup({ hands: ['S7 S8 D4', 'C3 C4', 'H3 H4'], pile: 'S9 X', out: [true, true, true], phase: 'draw', options: { jokerabwurf, tief: true, klopfen: true } });
+  assert.ok(has(top('frei'), 'ablage') && has(top('frei'), 'tief')); assert.ok(!has(top('sperrt'), 'ablage') && !has(top('sperrt'), 'tief'));
+  const knock = top('sperrt'); knock.act(0, 'stapel'); assert.equal(knock.state.phase, 'play'); const free = top('frei'); free.act(0, 'stapel'); assert.equal(free.state.phase, 'klopfen');
+});
+
+test('Stapel leer beendet die Runde, und wer nichts ausgelegt hat, zahlt doppelt', () => {
+  const empty = (options) => { const t = setup({ hands: ['HK D4', 'C3 C5'], pile: 'C6 C7 C8 C9', phase: 'draw', options }); const s = t.state; s.melds = [{ id: 'm1', kind: 'run', suit: 'S', from: 2, cards: s.stock.splice(0, s.stock.length - 1) }]; t.act(0, 'stapel'); pick(t, 'HK'); t.act(0, 'abwerfen'); return t; };
+  assert.equal(empty({}).roundOver, false); const over = empty({ stapelleer: 'ende' }); assert.equal(over.roundOver, true); assert.deepEqual(over.result.winners, []);
+  const pay = (options, out) => { const t = setup({ hands: ['D4', 'HK C5', 'H9'], out, options }); pick(t, 'D4'); t.act(0, 'abwerfen'); return t.result; };
+  assert.deepEqual(pay({}, [true, false, true]).points, [24, -15, -9]);
+  const twice = pay({ nichtsliegt: true }, [true, false, true]); assert.deepEqual(twice.points, [39, -30, -9]); assert.match(twice.lines[0].label.de, /nichts ausgelegt × 2/); assert.ok(!/ausgelegt/.test(twice.lines[1].label.de));
+  assert.deepEqual(pay({ nichtsliegt: true, minus: true }, [true, false, true]).points, [0, -30, -9]);
+  const hand = setup({ hands: ['HK HQ HJ HT D4', 'C5'], options: { nichtsliegt: true } }); pick(hand, 'HK HQ HJ HT'); hand.act(0, 'auslegen'); pick(hand, 'D4'); hand.act(0, 'abwerfen'); assert.deepEqual(hand.result.points, [10, -10], 'Hand-Rommé verdoppelt schon, vierfach gibt es nicht');
+});
+
 /** Spielt den Zug von Sitz 0 mit der KI, bis der Nächste dran ist. Liefert die Aktionen ohne das Auswählen. */
 function turn(table, level = 3) {
   const list = []; const rng = makeRng(1);
@@ -352,6 +427,12 @@ test('KI benutzt die Regeln mit Verstand', () => {
   t = setup({ hands: ['ST SJ SQ D4', 'C3 C4 C9'], out, options: { schlussabwurf: true } }); turn(t); assert.equal(t.state.winner, 0);
   t = setup({ hands: ['S7 S8 HK DK', 'C3 C4 C9'], pile: 'S9 CK D6', out, phase: 'draw', options: { tief: true } }); assert.equal(turn(t)[0], 'tief', 'Neun und König passen');
   t = setup({ hands: ['S7 S8 D3', 'C3', 'H3 H4 H5'], pile: 'S9 CQ DJ HT CT HQ', out, phase: 'draw', options: { tief: true } }); assert.notEqual(turn(t)[0], 'tief', 'fünf hohe Karten dafür wären zu teuer');
+  // Joker dürfen nicht auf die Ablage: Sie macht mit der echten Karte Schluss und legt den Joker vorher an
+  t = setup({ hands: ['X D4', 'C3 C4 C9'], melds: ['S7 S8 S9'], out, options: { jokerabwurf: 'schluss' } }); assert.deepEqual(turn(t), ['an', 'abwerfen']); assert.equal(t.state.winner, 0);
+  t = setup({ hands: ['X', 'C3 C4 C9'], out, options: { jokerabwurf: 'verboten' } }); assert.deepEqual(turn(t), ['behalten']);
+  t = setup({ hands: ['X D4 HK', 'C3 C4 C9'], out, options: { jokerabwurf: 'verboten' } }); turn(t); assert.equal(kit.face(t.state.pile.at(-1)), 'HK');
+  t = setup({ hands: ['S6 D4 CK', 'C3 C4 C9'], melds: ['S7 S8 S9'], out, options: { anlegen: 'nie' } }); assert.deepEqual(turn(t), ['abwerfen']);
+  t = setup({ hands: ['D4 CK HQ', 'C3 C4 C9'], pile: 'C2 ST', melds: ['S7 S8 S9'], out, phase: 'draw', options: { ablagesofort: true } }); assert.deepEqual(turn(t), ['ablage', 'an', 'abwerfen'], 'so wird die Hand kleiner statt gleich groß zu bleiben');
 });
 
 const randomOptions = (rng) => { const o = {}; for (const x of manifest.options) o[x.id] = x.type === 'toggle' ? rng() < 0.5 : rng.pick(x.choices).value; return o; };
@@ -365,7 +446,7 @@ test('KI: Runden mit zufälligen Hausregeln auf allen Stufen', () => {
       const id = brain.choose({ legal, seat, level: 1 + (seat + n) % 3, rng, game, options, sample: () => t.sample(seat, rng) }); slow = Math.max(slow, performance.now() - start);
       assert.ok(legal.some((a) => a.id === id), `${id} ist nicht erlaubt, ${where}`); const why = game.explain(t.state, seat, id); assert.ok(why?.de && why.en, `${id} ohne Grund, ${where}`);
       if (steps % 9 === 0) secret(t, rng);
-      t.act(seat, id); complete(t.state, 104 + options.joker); assert.ok(t.state.melds.every((m) => sound(m, t.state.rules)), where); steps += 1; assert.ok(steps < 1300, where);
+      t.act(seat, id); complete(t.state, 52 * t.state.rules.decks + options.joker); assert.ok(t.state.melds.every((m) => sound(m, t.state.rules)), where); steps += 1; assert.ok(steps < 1300, where);
     }
     assert.equal(t.result.points.length, players); if (!options.minus && t.result.winners.length) assert.equal(kit.sum(t.result.points), 0, where);
   }
@@ -380,7 +461,7 @@ test('Zufällige Züge mit zufälligen Hausregeln: keine Sackgasse, nichts verra
       const seat = rng.pick(t.turns()); const legal = t.legal(seat); assert.ok(legal.some((a) => a.id !== 'sortieren'), `Sitz ${seat} kann nichts tun: ${JSON.stringify(options)}`);
       assert.equal(new Set(legal.map((a) => a.id)).size, legal.length); if (steps % 40 === 0) secret(t, rng);
       const go = legal.filter((a) => !a.id.startsWith('wahl') && a.id !== 'sortieren' && a.id !== 'leeren');                 // öfter etwas Echtes tun, sonst passiert nie etwas
-      t.act(seat, rng.pick(go.length && rng() < 0.6 ? go : legal).id); complete(t.state, 104 + options.joker); steps += 1; assert.ok(steps < 4000);
+      t.act(seat, rng.pick(go.length && rng() < 0.6 ? go : legal).id); complete(t.state, 52 * t.state.rules.decks + options.joker); steps += 1; assert.ok(steps < 4000);
     }
   }
 });

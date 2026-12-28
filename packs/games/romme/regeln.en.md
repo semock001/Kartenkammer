@@ -26,7 +26,7 @@ Before that, you may take the open card only if you use it in these melds right 
 
 ## Adding cards and swapping jokers
 
-After that, you may add matching cards to any meld, even other players’. If you hold the real card for a joker on the table, trade it and keep the joker.
+After that, add matching cards to any meld, even other players’. If you hold the real card for a joker on the table, trade it and keep the joker.
 
 ## Going out and scoring
 
@@ -36,17 +36,15 @@ When the stock runs out, the discards are shuffled. The third time, the round en
 
 ## House rules
 
-You can set the points for the first meld, number and price of jokers, joker swaps, hand rummy and a target score. Also:
+Each setting explains itself. In short:
 
-- **First meld without jokers** and **No laying down in the first turn**
-- **Runs around the corner:** king, ace, two is a run.
-- **Discard your last card** to go out.
-- **Robber’s rummy:** after your first meld you may reuse cards on the table together with your own. Every meld must be valid afterwards.
-- **Play a swapped joker at once:** if you cannot, undo the swap.
-- **No two jokers side by side** in a run.
-- **Twos are jokers too:** in their own place they are real cards.
-- **Discard pile always open:** take the open card at any time.
-- **Dig into the discard pile:** take one of the last eight cards, if it goes on the table at once, and all above it.
-- **The first player gets 14 cards** and does not draw at first.
-- **Knocking:** if the next player does not want the open card, the first in playing order to knock gets it plus a penalty card. You are asked if it helps at once. Options: always ask, only after laying down, three times at most, two penalty cards.
-- **Minus points only:** the winner scores nothing.
+- **First melds:** a different number of points, no jokers, or only from the second turn.
+- **Adding cards:** only from your next turn, only to your own melds, or not at all. Then going out takes another whole meld, so never keep just one card.
+- **Melds:** runs around the corner (king, ace, two) or the same suit twice in a set.
+- **Robber’s rummy:** after your first meld you may reuse cards on the table. All must stay valid.
+- **Jokers:** number and price, one per meld, never side by side, play swapped ones at once, twos as jokers. Discarding them can be forbidden. If only jokers are left, you keep them and play moves on.
+- **Cards:** 10, 11 or 13 each, one to three decks, an extra card for the first player.
+- **Open card:** always free, or only if it goes down at once. Digging takes one of the last eight plus everything above.
+- **Knocking:** if the next player declines the open card, the first to knock in playing order gets it plus a penalty card.
+- **The end:** only by discarding. An empty stock can end the round.
+- **Scoring:** target score, minus points only, aces always 11 or always 1, double if you have laid nothing down.
