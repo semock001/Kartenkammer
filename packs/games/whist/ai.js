@@ -206,8 +206,9 @@ export default (kit) => {
 
   const SKILL = { 1: { deals: 14, bidMs: 40, noise: 0.4, plans: 1 }, 2: { rounds: 130, ms: 90, deals: 60, bidMs: 60, noise: 0, plans: 1 }, 3: { rounds: 9000, ms: 110, deals: 900, bidMs: 110, noise: 0, plans: 5 } };
   return {
-    choose({ seat, level = 2, rng, legal, sample, game }) {
-      if (legal.length === 1) return legal[0].id; const state = sample(); const skill = SKILL[level] || SKILL[2]; const ids = legal.map((a) => a.id); const can = (id) => ids.includes(id); const { phase } = state;
+    top: 4,
+    choose({ seat, level = 2, rng, legal, sample, game, ms = 1200 }) {
+      if (legal.length === 1) return legal[0].id; const state = sample(); const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.85, bidMs: ms * 0.85, rounds: 60000, bid: 9000, deals: 9000 } : SKILL[level] || SKILL[2]; const ids = legal.map((a) => a.id); const can = (id) => ids.includes(id); const { phase } = state;
       if (phase === 'bieten') return bidding(state, seat, game, ids, rng, skill); if (phase === 'wahl' || phase === 'ansage') return highLow(state, seat, game, rng, skill);
       if (phase === 'trumpf') { if (state.art === 'knockout') return `trumpf:${pickTrump(state, seat, game, rng, skill)}`; const list = chances(state, seat, game, modesFor(state, state.hands[seat], game, [state.bid.kind], true), rng, skill.bidMs, skill.deals); const top = list.map((x) => ({ x, v: worth(state, seat, state.bid, x.hist) })).sort((a, b) => b.v - a.v)[0].x.mode; return top.trump ? `trumpf:${top.trump}` : `richtung:${top.tief ? 'tief' : 'hoch'}`; }
       if (phase === 'ablegen') { const plan = discard(state, seat, game, skill.plans); const wahl = state.wahl[seat]; const wrong = wahl.find((c) => !plan.includes(c)); if (wrong) return `wahl:${wrong}`; const more = plan.find((c) => !wahl.includes(c)); return more ? `wahl:${more}` : 'weg'; }

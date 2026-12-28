@@ -133,8 +133,9 @@ export default (kit) => {
 
   const SKILL = { 1: {}, 2: { rounds: 40, ms: 50, deals: 14, bidMs: 40 }, 3: { rounds: 5000, ms: 100, deals: 900, bidMs: 110 } };
   return {
-    choose({ seat, level = 2, rng, legal, sample, game }) {
-      if (legal.length === 1) return legal[0].id; const state = sample(); const skill = SKILL[level] || SKILL[2]; const can = (id) => legal.some((a) => a.id === id); const { phase, mode } = state;
+    top: 4,
+    choose({ seat, level = 2, rng, legal, sample, game, ms = 1200 }) {
+      if (legal.length === 1) return legal[0].id; const state = sample(); const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.85, bidMs: ms * 0.85, rounds: 60000, bid: 9000, deals: 9000 } : SKILL[level] || SKILL[2]; const can = (id) => legal.some((a) => a.id === id); const { phase, mode } = state;
       const masks = (hand, m) => { const { num } = book(game, m); const x = new Int32Array(Q); for (const id of hand) x[G[num[id]]] |= 1 << H[num[id]]; return x; };
       if (phase === 'tausch') return can('neu') ? 'neu' : legal.find((a) => a.id.startsWith('unten')).id;
       if (phase === 'ablegen' || (phase === 'beste' && seat === state.maker)) { if (level === 1 && rng() < 0.3) return rng.pick(legal).id; const m = masks(state.hands[seat], mode); const c = drop(m, 0, trumpOf(mode)); const { num } = book(game, mode); return `leg:${state.hands[seat].find((id) => num[id] === c)}`; }

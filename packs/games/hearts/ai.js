@@ -252,7 +252,7 @@ export default (kit) => {
     let strong = 0; for (let s = 0; s < 4; s++) { let x = w.own[s]; for (let h = 12; h >= 0 && x & (3 << (2 * h)); h--) strong += 1; } const lows = []; for (let s = 0; s < 4; s++) for (let x = w.own[s]; x; x &= x - 1) lows.push(s * 26 + low(x));
     const order = (c) => ((c % 26) >> 1) + (((c / 26) | 0) === H ? -6 : 0); if (strong >= 4 && !w.nomoon) tries.push({ cards: lows.sort((a, b) => order(a) - order(b)).slice(0, size), v: 0, shooter: seat });
     const g = fresh(w); const { n } = w; const sum = tries.map(() => 0); const stop = performance.now() + ms; let k = 0;
-    for (; k < 110 && (k < 30 || performance.now() < stop); k++) {
+    for (; k < (ms > 320 ? 400 : 110) && (k < 30 || performance.now() < stop); k++) {
       const seed = Math.floor(rng() * 2 ** 31);
       tries.forEach((t, i) => {
         const dice = kit.makeRng(seed); deal(w, dice, g); const { hand } = g; const gifts = [];
@@ -282,13 +282,14 @@ export default (kit) => {
 
   let memo = null;   // die einmal gewählten Karten, bis sie abgegeben sind
   return {
-    choose({ seat, level = 2, rng, legal, sample, game }) {
+    top: 4,
+    choose({ seat, level = 2, rng, legal, sample, game, ms = 1200 }) {
       const state = sample(); if (state.phase === 'mond') return `mond:${level === 1 ? rng.pick(['andere', 'selbst']) : reward(state, seat, game)}`;
       if (legal.length === 1) return legal[0].id;
       if (state.phase === 'geben' || state.phase === 'melden') {
         const giving = state.phase === 'geben'; const size = state.zahl || 3; const key = `${state.phase}|${seat}|${level}|${state.hands[seat].join()}`; const dice = kit.makeRng([...key].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, 7));   // jeder Tipp wird neu gefragt, auch von einem anderen Rechen-Thread: gleiche Lage, gleiche Wahl
         if (memo?.key !== key) {
-          const want = () => { if (!giving) return level === 1 ? state.hands[seat].filter((c) => game.showable(state.rules, c) && dice() < 0.25) : expose(state, seat, game, dice, level > 2 ? 90 : 24); const w = world(state, seat, game); return level > 2 ? gift(state, seat, w, dice, 320, game) : burden(w.own, 0, w).map((x) => ({ c: name(x.c), v: x.v + (level === 1 ? dice() * 9 : 0) })).sort((a, b) => b.v - a.v).slice(0, size).map((x) => x.c); };
+          const want = () => { if (!giving) return level === 1 ? state.hands[seat].filter((c) => game.showable(state.rules, c) && dice() < 0.25) : expose(state, seat, game, dice, level > 2 ? 90 : 24); const w = world(state, seat, game); return level > 2 ? gift(state, seat, w, dice, level > 3 ? ms * 0.9 : 320, game) : burden(w.own, 0, w).map((x) => ({ c: name(x.c), v: x.v + (level === 1 ? dice() * 9 : 0) })).sort((a, b) => b.v - a.v).slice(0, size).map((x) => x.c); };
           memo = { key, want: want() };
         }
         const have = state.wahl[seat]; const { want } = memo; const verb = giving ? 'wahl' : 'zeig'; const wrong = have.find((c) => !want.includes(c)); if (wrong && (level > 2 || !giving || have.length === size)) return `${verb}:${wrong}`;
@@ -297,9 +298,9 @@ export default (kit) => {
       const w = world(state, seat, game); const id = (f) => legal.find((a) => a.card.startsWith(`${SUITS[(f / 13) | 0]}${RANKS[f % 13]}`))?.id ?? legal[0].id;
       if (level === 1) { if (rng() < 0.22) return rng.pick(legal).id; const g = fresh(w); deal(w, rng, g); const x = `play:${name(habit(g, rng))}`; return legal.some((a) => a.id === x) ? x : legal[0].id; }
       if (level === 2) { const { face } = search(w, rng, { rounds: 160, ms: 110 }); return id(face); }
-      let plan = search(w, rng, { rounds: 5000, ms: 230 }); const mine = kit.sum(w.got, (x) => x) === 0 ? 0 : w.got.reduce((a, x, i) => a + (w.side[i] === w.side[seat] ? x : 0), 0); const others = w.got.some((x, i) => x && w.side[i] !== w.side[seat]);
+      let plan = search(w, rng, { rounds: level > 3 ? 50000 : 5000, ms: level > 3 ? ms * 0.6 : 230 }); const mine = kit.sum(w.got, (x) => x) === 0 ? 0 : w.got.reduce((a, x, i) => a + (w.side[i] === w.side[seat] ? x : 0), 0); const others = w.got.some((x, i) => x && w.side[i] !== w.side[seat]);
       let strong = 0; for (let s = 0; s < 4; s++) { const o = w.all[s] & ~w.own[s]; for (let x = w.own[s]; x; x &= x - 1) if (!(o & ~below((low(x) >> 1) + 1))) strong += 1; }
-      if (!others && !w.nomoon && (mine >= 4 * w.unit || strong >= 3)) { const bold = search(w, rng, { rounds: 2500, ms: 110, shooter: seat }); if (bold.face >= 0 && bold.mean > plan.mean + 0.02) plan = bold; }
+      if (!others && !w.nomoon && (mine >= 4 * w.unit || strong >= 3)) { const bold = search(w, rng, { rounds: level > 3 ? 20000 : 2500, ms: level > 3 ? ms * 0.3 : 110, shooter: seat }); if (bold.face >= 0 && bold.mean > plan.mean + 0.02) plan = bold; }
       return id(plan.face);
     },
   };

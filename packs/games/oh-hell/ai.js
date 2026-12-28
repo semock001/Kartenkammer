@@ -154,8 +154,9 @@ export default (kit) => {
 
   const SKILL = { 1: { bid: 10, bidMs: 15 }, 2: { rounds: 60, ms: 60, bid: 24, bidMs: 40 }, 3: { rounds: 9000, ms: 110, bid: 1200, bidMs: 110 } };
   return {
-    choose({ seat, level = 2, rng, legal, sample, game }) {
-      if (legal.length === 1) return legal[0].id; const state = sample(); const skill = SKILL[level] || SKILL[2]; const w = world(state, seat, game); ready(w, state, rng, level > 1 ? 260 : 60); if (level < 3) w.fit.fill(false);   // aus fremden Ansagen auf die Blätter zu schließen, kann nur die stärkste Stufe
+    top: 4,
+    choose({ seat, level = 2, rng, legal, sample, game, ms = 1200 }) {
+      if (legal.length === 1) return legal[0].id; const state = sample(); const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.85, bidMs: ms * 0.85, rounds: 60000, bid: 9000, deals: 9000 } : SKILL[level] || SKILL[2]; const w = world(state, seat, game); ready(w, state, rng, level > 1 ? 260 : 60); if (level < 3) w.fit.fill(false);   // aus fremden Ansagen auf die Blätter zu schließen, kann nur die stärkste Stufe
       const can = (id) => legal.some((a) => a.id === id);
       if (state.phase === 'trumpf') { const r = trial(w, state, [0, 1, 2, 3, -1], rng, skill.bidMs, skill.bid, 'trumpf')[0].x; return `trumpf:${r < 0 ? 'N' : SUITS[r]}`; }
       if (state.phase === 'reizen') {

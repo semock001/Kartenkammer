@@ -234,15 +234,15 @@ export default (kit) => {
     const out = []; const all = [0, 1, 2, 3].map((s) => w.hands[s] | w.hands[4 + s] | w.hands[8 + s] | w.hands[12 + s]); for (const t of w.trick) all[(t.c / 13) | 0] |= 1 << t.c % 13;
     for (const c of cards.slice().sort((a, b) => b - a)) { const g = out.at(-1); if (g && ((g.at(-1) / 13) | 0) === ((c / 13) | 0)) { const s = (c / 13) | 0; const between = all[s] & ((1 << g.at(-1) % 13) - 1) & ~((2 << c % 13) - 1); if (!between) { g.push(c); continue; } } out.push([c]); } return out;
   }
-  function playCard(state, seat, game, level, rng, legal) {
+  function playCard(state, seat, game, level, rng, legal, time) {
     const w = world(state, seat, game, level > 2); const c = state.contract; trump = c.strain; const p = (state.turn - c.seat + 4) & 3; const cards = legal.filter((a) => a.card).map((a) => num(a.card)); const lists = groups(w, p, cards); const best = lists.map((g) => g.map((x) => [x, feel(w, p, x)]).sort((a, b) => b[1] - a[1])[0]); const id = (x) => `karte:${nameOf(x)}`;
     if (level === 1) { if (rng() < 0.12) return rng.pick(cards.map(id)); return id(best.map(([x, v]) => [x, v + rng() * 0.7]).sort((a, b) => b[1] - a[1])[0][0]); }
     if (best.length === 1) return id(best[0][0]);
-    const left = 13 - ((state.log.length / 4) | 0); const goal = game.goalOf(c) - game.tricksOf(state, c.seat % 2); const sign = p % 2 ? -1 : 1; const start = performance.now(); const ms = level > 2 ? 120 : 45; const most = level > 2 ? 60 : 5; const sum = best.map(() => 0); let tries = 0; let done = 0;
+    const left = 13 - ((state.log.length / 4) | 0); const goal = game.goalOf(c) - game.tricksOf(state, c.seat % 2); const sign = p % 2 ? -1 : 1; const start = performance.now(); const ms = level > 3 ? time * 0.7 : level > 2 ? 120 : 45; const most = level > 3 ? 200 : level > 2 ? 60 : 5; const sum = best.map(() => 0); let tries = 0; let done = 0;
     // Früh im Spiel nur die besten Einfälle prüfen, die dafür öfter. Bei wenigen Verteilungen wird der Rechnung unten nur halb geglaubt (done + 3).
     const opening = !w.log.length; const wide = opening ? 4 : left > 11 ? 5 : left > 10 ? 7 : 13; const field = best.map((b, i) => [b[1], i]).sort((a, b) => b[0] - a[0]).slice(0, wide).map((x) => x[1]); let aim = goal > 0 && goal <= left ? goal : null; let guess = goal <= 0 ? Math.ceil(left / 2) : Math.floor(left / 2);
     stir(w, rng, level > 2 ? 500 : 0); const seen = field.map(() => []);
-    while (done < most && tries < 200) {
+    while (done < most && tries < 400) {
       const now = performance.now() - start; if (tries && (now > ms || (done > 9 && done % 4 === 0 && clear(seen)))) break; tries++; if (tries > 1) stir(w, rng, level > 2 ? 90 : 40);
       const need = aim ?? Math.min(left, Math.max(1, guess)); limit = (left > 11 ? 26000 : 60000) * field.length; nodes = 0; stop = start + ms * 1.35;
       try {
@@ -276,10 +276,11 @@ export default (kit) => {
 
   return {
     stats,
-    choose({ seat, level = 2, rng, legal, sample, game }) {
+    top: 4,
+    choose({ seat, level = 2, rng, legal, sample, game, ms = 1200 }) {
       if (legal.length === 1) return legal[0].id; const state = sample(); if (!state) return legal[0].id;
       if (state.phase === 'ansage') return call(state, seat, game, level, rng, legal); if (state.phase === 'kontrakt') return choose(state, seat, game, level, rng, legal);
-      if (state.frage) return 'ja'; const own = legal.filter((a) => a.card); if (!own.length) return legal[0].id; if (own.length === 1) return own[0].id; return playCard(state, seat, game, level, rng, own);
+      if (state.frage) return 'ja'; const own = legal.filter((a) => a.card); if (!own.length) return legal[0].id; if (own.length === 1) return own[0].id; return playCard(state, seat, game, level, rng, own, ms);
     },
   };
 };

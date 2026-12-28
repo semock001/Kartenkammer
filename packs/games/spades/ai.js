@@ -239,8 +239,9 @@ export default (kit) => {
   let memo = null;   // die einmal ausgesuchten Karten, bis sie abgegeben sind
   const SKILL = { 1: { bid: 14, bidMs: 15 }, 2: { rounds: 170, ms: 90, bid: 90, bidMs: 60 }, 3: { rounds: 9000, ms: 115, bid: 900, bidMs: 120 } };
   return {
-    choose({ seat, level = 2, rng, legal, sample, game }) {
-      if (legal.length === 1) return legal[0].id; const state = sample(); const skill = SKILL[level] || SKILL[2]; const can = (id) => legal.some((a) => a.id === id); const { rules, phase } = state;
+    top: 4,
+    choose({ seat, level = 2, rng, legal, sample, game, ms = 1200 }) {
+      if (legal.length === 1) return legal[0].id; const state = sample(); const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.85, bidMs: ms * 0.85, rounds: 60000, bid: 9000, deals: 9000 } : SKILL[level] || SKILL[2]; const can = (id) => legal.some((a) => a.id === id); const { rules, phase } = state;
       if (phase === 'ziehen') { const { num } = book(game, rules); const rest = [...state.stock, ...state.hands[1 - seat]]; const mean = kit.sum(rest, (c) => price(num[c])) / Math.max(1, rest.length); return price(num[state.offen]) + (level === 1 ? (rng() - 0.5) * 0.5 : 0) >= mean ? 'behalten' : 'weg'; }
       const w = world(state, seat, game); const id = (c) => `play:${w.name[c]}`;
       if (phase === 'karten') {
