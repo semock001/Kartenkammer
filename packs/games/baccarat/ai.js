@@ -6,12 +6,17 @@
  * Stufe 2  sucht Muster im Verlauf und setzt mal mit, mal gegen die Serie. Das hilft nichts, kostet aber auch nicht viel.
  * Stufe 3  rechnet: Sie nimmt die Wette, die im Schnitt am wenigsten kostet, setzt klein und merkt sich, welche Karten
  *          schon weg sind. Ist der Schlitten halb leer, zählt sie die Chancen mit den übrigen Karten genau aus.
+ * Stufe 4  Profi: zählt von der ersten Karte an mit und kennt den Preis jeder Wette. Weil am Ende vorn liegt, wer die meisten
+ *          Münzen hat, und keine Wette auf Dauer etwas bringt, setzt sie wie im Turnier: Sie rechnet für jeden Einsatz aus, wie oft
+ *          sie damit nach dem letzten Coup Erste ist. Wer zurückliegt, setzt groß, wer führt, hält sich zurück.
  *
  * Chemin de Fer: Stufe 1 zieht nach Gefühl, Stufe 2 nach der üblichen Tabelle, Stufe 3 rechnet als Bank aus, womit sie
- * gegen alle möglichen Blätter von Punto öfter gewinnt. Mit fünf mischt sie Ziehen und Bleiben so, dass die Bank nichts lernt.
+ * gegen alle möglichen Blätter von Punto öfter gewinnt. Stufe 4 hält und wechselt die Bank
+ * außerdem nach dem Stand am Tisch. Mit fünf mischt sie Ziehen und Bleiben so, dass die Bank nichts lernt.
  * Alles beruht auf offenen Karten. Verdecktes aus sample() ist gewürfelt und zählt hier nur als Menge.
  */
-export default (kit) => {
+export default (kit, tune) => {
+  const P = { weit: 14, muenze: 0.0002, voll: 300, ...tune };
   const DRAW_FIVE = 9 / 11;                                         // so oft zieht ein perfekter Punto mit fünf
   const worth = (card) => { const r = kit.rank(card); return r === 'A' ? 1 : Number(r) || 0; };
   const split = (stack) => stack.match(/.{4}/g) || [];
@@ -78,10 +83,10 @@ export default (kit) => {
     for (const f of fields) if (f !== 'punto' && f !== 'banco' && ev[f] > 0.02) want[f] = 20;   // kommt nur vor, wenn der Schlitten gerade günstig ist
     return want;
   }
-  function stake({ state, legal, seat, level, game }) {
+  function stake({ state, legal, seat, level, game, frame }) {
     const can = (id) => legal.some((a) => a.id === id); const chips = legal.filter((a) => a.id.startsWith('chip:')).map((a) => Number(a.id.slice(5)));
     const bets = state.bets[seat]; const placed = Object.keys(bets); const same = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.keys(a).every((f) => a[f] === b[f]);
-    const fields = [...new Set(game.view(state, seat).fields.rows.flat().map((f) => f.id))]; const want = plan({ state, seat, level, chips, fields, odds: game.odds });
+    const fields = [...new Set(game.view(state, seat).fields.rows.flat().map((f) => f.id))]; const want = level === 4 ? plan4({ state, seat, fields, odds: game.odds, frame }) : plan({ state, seat, level, chips, fields, odds: game.odds });
     if (can('wieder') && same(want, state.last[seat])) return 'wieder';
     if (placed.some((f) => bets[f] > (want[f] || 0))) return 'fertig';   // Tipp für jemanden, der schon selbst gesetzt hat
     const next = Object.keys(want).find((f) => (bets[f] || 0) < want[f] && can(`auf:${f}`)); if (!next) return placed.length ? 'fertig' : 'aussetzen';
@@ -90,15 +95,82 @@ export default (kit) => {
   }
 
   /* ---------------------------------------------------------------- */
+  /* Profi: Wie oft bin ich am Ende vorn?                               */
+  /* ---------------------------------------------------------------- */
+  const COUP = [[1, 0.4462], [0, 0.0952], [-1, 0.4586]];             // Punto gewinnt, Gleichstand, Banco gewinnt
+  /** Verteilung, was n Münzen auf diesem Feld bringen: [[Vielfaches, Wahrscheinlichkeit]…]. Paare zählt sie nicht mit, die lohnen nie. */
+  function odds4(state, f, odds, list) { const sum = new Map(); for (const r of list) { const k = odds.bets[f].win(r, 100, state.o) / 100; sum.set(k, (sum.get(k) || 0) + r.w); } return [...sum]; }
+  /**
+   * Turnierrechnung. later: so viele Coups folgen noch, scores: Stand aller, stakes: so viel setzen die anderen gewöhnlich,
+   * moves: was ich in jedem späteren Coup setzen kann, [[Einsatz, Verteilung]…]. Liefert (Stände) => Aussicht auf Platz eins.
+   */
+  function race({ later, seat, scores, stakes, moves, most }) {
+    const unit = later ? Math.max(5, most / 40) : 1; const far = Math.ceil(((later + 1.5) * most + 200) / unit); const size = 2 * far + 1; const clip = (i) => (i < 0 ? 0 : i >= size ? size - 1 : i); const mid = scores[seat];
+    const at = (a, x) => { const y = x / unit + far; const i = Math.floor(y); if (i < 0) return a[0]; if (i >= size - 1) return a[size - 1]; return a[i] + (a[i + 1] - a[i]) * (y - i); };
+    const noise = scores.map((_, s) => { if (s === seat) return null; let a = new Float64Array(size); a[far] = 1; for (let c = 0; c < later; c++) { const b = new Float64Array(size); for (const [k, p] of COUP) { const d = Math.round(k * stakes[s] / unit); for (let i = 0; i < size; i++) if (a[i]) b[clip(i + d)] += a[i] * p; } a = b; } return a; });
+    const memo = new Map();
+    return (now) => {
+      const key = now.map((x, s) => (s === seat ? 0 : x)).join(); let v = memo.get(key);
+      if (!v) {
+        v = new Float64Array(size).fill(1); now.forEach((x, s) => { if (s === seat) return; const d = Math.round((x - mid) / unit); let below = 0; const p = new Float64Array(size); for (let i = 0; i < size; i++) p[clip(i + d)] += noise[s][i]; for (let i = 0; i < size; i++) { v[i] *= below + p[i] / 2; below += p[i]; } });
+        for (let i = 0; i < size; i++) v[i] += (i - far) * unit * P.muenze;
+        for (let c = 0; c < later; c++) { const w = v.slice(); for (const [n, list] of moves) for (let i = 0; i < size; i++) { let x = 0; for (const [k, p] of list) x += p * at(v, (i - far) * unit + k * n); if (x > w[i]) w[i] = x; } v = w; }
+        memo.set(key, v);
+      }
+      return at(v, now[seat] - mid);
+    };
+  }
+  const table = (state, seat, frame) => { const total = frame?.totals || []; return state.coins.map((c, s) => (total[s] || 0) + c - state.debt[s] - state.base[s] + (s === state.bank ? state.pot : 0) + (state.put?.[s] && ['wahlP', 'wahlB'].includes(state.phase) ? state.put[s] : 0)); };
+  const coupsLeft = (state, frame) => Math.min(P.weit, state.coups - state.coup + Math.max(0, (frame?.rounds || 1) - (frame?.round || 1)) * state.coups);
+  const sizes = (most) => [...new Set([20, 40, 60, 100, 140, 200, 300, 500].filter((n) => n <= most))];
+
+  /** Was will Stufe 4 in diesem Coup setzen? { feld: münzen } */
+  function plan4({ state, seat, fields, odds, frame }) {
+    const cards = split(state.stock + state.burnt); const o = state.o; const most = Math.min(o.grenze || 500, Math.floor(state.coins[seat] / 20) * 20); const counted = o.schnitt && state.cut !== 3 && cards.length < P.voll;
+    const list = outcomes(counted ? count(cards) : [16, 4, 4, 4, 4, 4, 4, 4, 4, 4].map((n) => n * o.spiele), odds.bankDraws); const open = fields.filter((f) => !['paar', 'perfekt', 'ppaar', 'bpaar'].includes(f)).map((f) => [f, odds4(state, f, odds, list)]); const ev = (l) => kit.sum(l, ([k, p]) => k * p);
+    const main = open.filter(([f]) => f === 'punto' || f === 'banco').reduce((a, b) => (ev(b[1]) > ev(a[1]) ? b : a));
+    if (state.coins.length === 1) { const plus = ev(main[1]); return { [main[0]]: plus > 0 ? Math.max(20, Math.min(most, Math.floor(state.coins[0] / 6 / 20) * 20)) : 20 }; }   // allein zählt nur der Schnitt
+    const scores = table(state, seat, frame); const later = coupsLeft(state, frame); const usual = (s) => Math.min(500, kit.sum(Object.values(state.last[s])) || 40); const tie = open.find(([f]) => f === 'gleich');
+    const look = race({ later, seat, scores, stakes: scores.map((_, s) => usual(s)), most, moves: [...sizes(most).map((n) => [n, main[1]]), ...(tie ? [[Math.min(most, 100), tie[1]], [most, tie[1]]] : [])] });
+    // Die anderen setzen in diesem Coup auch: Punto oder Banco, jeder für sich. Gerechnet wird mit dem Ersten unter ihnen.
+    const rivals = scores.map((_, s) => s).filter((s) => s !== seat); const lead = rivals.reduce((a, s) => (scores[s] > scores[a] ? s : a)); let best = null; let top = -1;
+    const value = (n, l) => { let x = 0; for (const [k, p] of l) for (const [j, q] of COUP) { const now = scores.slice(); now[seat] += k * n; now[lead] += j * usual(lead); x += p * q * look(now); } return x; };
+    for (const [f, l] of open) for (const n of sizes(most)) { const v = value(n, l) - (f === main[0] ? 0 : 0.004); if (v > top + 1e-4) { top = v; best = { [f]: n }; } }   // ausgefallene Felder nur, wenn sie wirklich helfen
+    return value(0, [[0, 1]]) > top + 0.01 ? {} : best;
+  }
+
+  /** Chemin de Fer: Bank halten oder dagegen setzen, je nachdem, was die Aussicht auf Platz eins hebt. Liefert den Wert für Gewinn, Gleichstand und Verlust um n. */
+  function view4({ state, seat, frame }) {
+    const scores = table(state, seat, frame); const most = state.o.grenze || 500; const later = coupsLeft(state, frame); const list = COUP;
+    return { scores, look: race({ later, seat, scores, stakes: scores.map(() => 60), most, moves: sizes(most).map((n) => [n, list]) }) };
+  }
+  function hold4(all) {
+    const { state, legal, seat } = all; const { scores, look } = view4(all); const rake = state.o.abgabe ? 0.95 : 1; const n = scores.length; const rivals = scores.map((_, s) => s).filter((s) => s !== seat); let best = legal[0].id; let top = -1;
+    for (const a of legal) {
+      const pot = a.id === 'halten' ? state.pot : a.id === 'abgeben' ? 0 : Number(a.id.slice(5)); let v = 0;
+      if (!pot) v = look(scores) + 0.001; else for (const [c, q] of [[pot, 0.5], [Math.min(pot, 40 * (n - 1)), 0.5]]) for (const [k, p] of COUP) { const now = scores.slice(); now[seat] += k > 0 ? -c : k < 0 ? c * rake : 0; for (const s of rivals) now[s] += k * c / rivals.length; v += p * q * look(now); }
+      if (v > top) { top = v; best = a.id; }
+    }
+    return best;
+  }
+  function against4(all) {
+    const { state, legal, seat } = all; const { scores, look } = view4(all); const rake = state.o.abgabe && state.bank >= 0 ? 0.95 : 1; let best = 'passe'; let top = -1;
+    for (const a of legal) { const n = a.id === 'banco' ? state.pot : a.id === 'passe' ? 0 : Number(a.id.slice(8)); let v = n ? 0 : 0.002; for (const [k, p] of COUP) { const now = scores.slice(); now[seat] += k * n; if (state.bank >= 0) now[state.bank] -= k > 0 ? n : k * n * rake; v += p * look(now); } if (v > top) { top = v; best = a.id; } }
+    return best;
+  }
+
+  /* ---------------------------------------------------------------- */
   /* Chemin de Fer                                                      */
   /* ---------------------------------------------------------------- */
-  function holdBank({ state, legal, seat, level, rng }) {
+  function holdBank(all) {
+    const { state, legal, seat, level, rng } = all; if (level === 4 && state.coins.length > 1) return hold4(all);
     const news = legal.filter((a) => a.id.startsWith('bank:')).map((a) => a.id); const rich = state.coins[seat] + state.pot;
     if (!news.length) { const limit = level === 1 ? 2 : level === 2 ? 0.35 : state.o.abgabe ? 0.2 : 0.45; return level === 1 ? (rng() < 0.8 ? 'halten' : 'abgeben') : state.pot > rich * limit ? 'abgeben' : 'halten'; }
     if (level === 1) return rng.pick(news);
     const most = rich * (level === 2 ? 0.12 : state.o.abgabe ? 0.06 : 0.2); return news.filter((id) => Number(id.slice(5)) <= most).at(-1) || news[0];
   }
-  function against({ state, legal, seat, level, rng }) {
+  function against(all) {
+    const { state, legal, seat, level, rng } = all; if (level === 4 && state.coins.length > 1) return against4(all);
     const some = legal.filter((a) => a.id.startsWith('dagegen:')).map((a) => a.id); const can = legal.some((a) => a.id === 'banco'); const share = state.pot / Math.max(1, state.coins[seat]);
     if (level === 1) { const x = rng(); return can && x < 0.3 ? 'banco' : x > 0.9 || !some.length ? (can && x < 0.6 ? 'banco' : 'passe') : rng.pick(some); }
     if (can && (share <= (level === 2 ? 0.1 : 0.05) || !some.length) && rng() < 0.7) return 'banco';
@@ -111,7 +183,7 @@ export default (kit) => {
     return p < 5 || (p === 5 && rng() < (level === 2 ? 0.5 : DRAW_FIVE)) ? 'karte' : 'bleibt';
   }
   /** Zieht die Bank besser? Verglichen wird über alle Blätter, die Punto nach seinem Zug noch haben kann. */
-  function bankGain(state) {
+  function bankGain(state, pay = Math.sign) {
     const b = kit.sum(state.banco, worth) % 10; const third = state.punto.length > 2 ? worth(state.punto[2]) : null; const { punto5 } = state.o;
     const pool = [...split(state.stock + state.burnt), ...state.punto.slice(0, 2)]; const n = count(pool); const size = pool.length; let gain = 0;
     const five = punto5 === 'zieht' ? 1 : DRAW_FIVE; const slip = punto5 === 'frei' ? 0.05 : 0;                                     // wer frei wählen darf, greift auch mal daneben
@@ -119,21 +191,28 @@ export default (kit) => {
       const p = (x + y) % 10; const ways = n[x] * (n[y] - (x === y ? 1 : 0)); if (p > 7 || ways <= 0) continue;
       const draws = p < 5 ? 1 - slip : p === 5 ? five : slip; const w = ways * (third === null ? 1 - draws : draws); if (!w) continue;
       n[x] -= 1; n[y] -= 1; const end = (p + (third || 0)) % 10; let drawn = 0;
-      for (let e = 0; e < 10; e++) drawn += n[e] * Math.sign((b + e) % 10 - end);
-      gain += w * (drawn / (size - 2) - Math.sign(b - end)); n[x] += 1; n[y] += 1;
+      for (let e = 0; e < 10; e++) drawn += n[e] * pay((b + e) % 10 - end);
+      gain += w * (drawn / (size - 2) - pay(b - end)); n[x] += 1; n[y] += 1;
     }
     return gain;
   }
-  function playBank({ state, level, rng, game }) {
+  function playBank(all) {
+    const { state, level, rng, game } = all;
     const b = kit.sum(state.banco, worth) % 10; const third = state.punto.length > 2 ? worth(state.punto[2]) : null;
     if (level === 1) return b < 5 || rng() < (b === 5 ? 0.7 : 0.2) ? 'karte' : 'bleibt';
-    return (level === 2 ? game.odds.bankDraws(b, third) : bankGain(state) > 0) ? 'karte' : 'bleibt';
+    return (level === 2 ? game.odds.bankDraws(b, third) : bankGain(state, level === 4 && state.coins.length > 1 ? result4(all) : undefined) > 0) ? 'karte' : 'bleibt';
   }
 
+  /** Was Gewinn, Gleichstand und Verlust dieses Coups für die Bank am Ende wert sind. */
+  function result4(all) { const { state, seat } = all; const { scores, look } = view4(all); const rake = state.o.abgabe ? 0.95 : 1; const u = [-1, 0, 1].map((k) => { const now = scores.slice(); now[seat] += k > 0 ? state.cover * rake : k * state.cover; state.put.forEach((n, s) => { now[s] -= k * n; }); return look(now); }); return (d) => u[Math.sign(d) + 1]; }
+
   return {
-    choose({ legal, seat, level, rng, game, sample }) {
+    top: 4,
+    plan4, race,                                                    // für die Tests
+
+    choose({ legal, seat, level, rng, game, sample, frame }) {
       if (legal.length === 1) return legal[0].id;
-      const all = { state: sample(), legal, seat, level, rng, game };
+      const all = { state: sample(), legal, seat, level, rng, game, frame };
       switch (all.state.phase) {
         case 'setzen': return stake(all);
         case 'halten': return holdBank(all);
