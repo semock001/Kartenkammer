@@ -64,7 +64,7 @@ export default (kit) => {
     state.more = null; const l = active(state); if (!l.length) return; let next = state.turn;
     do next = (next + 1) % state.n; while (!l.includes(next)); state.turn = next;
   }
-  function lay(state, card) { const s = suit(card); state.laid[s].push(rank(card)); if (!state.start) state.start = rank(card); state.must = null; state.known = state.known.filter((x) => x.card !== card); }
+  function lay(state, card) { const s = suit(card); state.spur = [...(state.spur || []), { p: state.turn, c: card.slice(0, 2) }]; state.laid[s].push(rank(card)); if (!state.start) state.start = rank(card); state.must = null; state.known = state.known.filter((x) => x.card !== card); }
   /** Ist die Runde vorbei? Sonst kommt der Nächste dran. */
   function settle(state, ctx) {
     const l = active(state); const done = l.length < 2 || SUITS.every((s) => full(state, s)) || (state.opt.score !== 'platz' && state.out.length > 0); if (!done) return false;   // liegt alles, sind höchstens noch Joker übrig
