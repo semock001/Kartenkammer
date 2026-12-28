@@ -288,4 +288,7 @@ test('Profi: macht 31, klopft mit einem starken Blatt sofort und gibt es nicht w
     const last = setup(['HA H7 C8', 'S7 D8 S9', 'C9 D7 SQ'], 'HT S8 D9', {}, { more: { knocker: 2, last: [0, 1], zug: 3 } }); assert.equal(move4(last, seed), 'hand:C8.0 tisch:HT.0', 'nach dem Klopfen zählt nur noch das Blatt selbst');
   }
 });
+test('Profi: tauscht nicht endlos hin und her, nur um nicht zu schieben', () => {
+  for (const seed of [1, 2, 3]) assert.match(move4(setup(['H9 DJ D9', 'DQ HQ HT'], 'SA SJ H8', {}, { more: { zug: 12 } }), seed), /^(schieben|klopfen)$/);
+});
 test('Profi: hält sich an die Uhr', () => { const t = setup(['HA C7 S8', 'S7 D8 S9', 'C8 D7 SQ'], 'HQ C9 D9'); const start = performance.now(); ask4(t, makeBrain(kit), 1, 40); assert.ok(performance.now() - start < 1500); });
