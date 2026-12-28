@@ -58,19 +58,19 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 33 | [Belote](#belote) ★ | 32 | 2–4 | 3 | M | 6 |
 | 34 | [Pyramide](#pyramide) ★ | 52 | 1 | 2 | S | 2 |
 | 35 | [Dou Dizhu](#dou-dizhu) ★ | 54 | 3 oder 4 | 3 | L | 8 |
-| 36 | [Schlafmütze](#schlafmuetze) ★ | 54 | 3–8 | 1 | M | 5 |
+| 36 | [Schlafmütze](#schlafmuetze) ★ | 52 | 3–8 | 1 | M | 5 |
 | 37 | [Oh Hell](#oh-hell) ★ | 52 | 3–7 | 2 | S | 3 |
 | 38 | [Cribbage](#cribbage) ★ | 52 | 2–4 | 3 | M | 6 |
 | 39 | [Euchre](#euchre) ★ | 24 | 2, 3, 4 oder 6 | 3 | M | 4 |
 | 40 | [Scopa](#scopa) ★ | 40 | 2, 3, 4 oder 6 | 2 | S | 3 |
-| 41 | [Katz und Maus](#katz-und-maus) ★ | 108 | 2–4 | 2 | M | 5 |
+| 41 | [Katz und Maus](#katz-und-maus) ★ | 104 | 2–4 | 2 | M | 5 |
 | 42 | [Whist](#whist) | 52 | 4 | 3 | S | 3 |
 | 43 | [Französisches Tarot](#tarot) | 78 | 3–5 | 4 | XL | 13 |
 | 44 | [Baccarat](#baccarat) | 416 | 1–7 | 1 | S | 2 |
 | 45 | [Pişti](#pisti) ★ | 52 | 2–4 | 1 | S | 2 |
 | 46 | [Briscola](#briscola) ★ | 40 | 2–5 | 2 | S | 2 |
 | 47 | [Palace](#palace) ★ | 52 | 2–6 | 2 | M | 4 |
-| 48 | [Speed](#speed) ★ | 56 | 2 | 2 | M | 6 |
+| 48 | [Speed](#speed) ★ | 52 | 2 | 2 | M | 6 |
 | 49 | [Fan Tan](#fan-tan) | 52 | 3–8 | 1 | S | 2 |
 | 50 | [Pikett](#piquet) | 32 | 2 | 4 | L | 7 |
 
@@ -678,7 +678,7 @@ Vier Gleiche, Finger an die Nase, und einer merkt es garantiert zu spät.
 - **Art:** Familienspiel
 - **Englisch:** Pig
 - **Auch bekannt als oder nah verwandt:** Pig, Spoons, Löffeln
-- **Karten:** 54
+- **Karten:** 52
 - **Blatt:** Je Person ein Vierling, zu acht also 32 Karten
 - **Spieler:** 3–8, etwa 5 Minuten, Schwierigkeit 1 von 5
 - **Aufwand:** M, 5 Tage
@@ -761,7 +761,7 @@ Eine Patience zu zweit, bei der du dem anderen gern im Weg stehst.
 - **Art:** Ablegespiel
 - **Englisch:** Spite and Malice
 - **Auch bekannt als oder nah verwandt:** Spite and Malice, Cat and Mouse
-- **Karten:** 108
+- **Karten:** 104
 - **Blatt:** 2 × 52 Blatt
 - **Spieler:** 2–4, etwa 20 Minuten, Schwierigkeit 2 von 5
 - **Aufwand:** M, 5 Tage
@@ -874,7 +874,7 @@ Kein Warten, kein Zug: Wer schneller ist, legt zuerst.
 - **Stand:** spielbar
 - **Art:** Ablegespiel
 - **Auch bekannt als oder nah verwandt:** Spit
-- **Karten:** 56
+- **Karten:** 52
 - **Blatt:** 52 Blatt, französisch
 - **Spieler:** 2, etwa 5 Minuten, Schwierigkeit 2 von 5
 - **Aufwand:** M, 6 Tage

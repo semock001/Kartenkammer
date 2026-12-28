@@ -9794,7 +9794,7 @@
      "A"
     ],
     "copies": 2,
-    "jokers": 2
+    "jokers": 0
    },
    "difficulty": 2,
    "minutes": 20,
@@ -16038,7 +16038,7 @@
      "A"
     ],
     "copies": 1,
-    "jokers": 2
+    "jokers": 0
    },
    "difficulty": 1,
    "minutes": 5,
@@ -20646,7 +20646,7 @@
      "A"
     ],
     "copies": 1,
-    "jokers": 4
+    "jokers": 0
    },
    "difficulty": 2,
    "minutes": 5,
