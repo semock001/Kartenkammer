@@ -14,9 +14,9 @@ export default (kit) => {
   const SUITS = 'CSHD'; const RANKS = '789TJQKA'; const WELI = 32;
   const CARDS = Array.from({ length: 33 }, (_, c) => (c === WELI ? 'D6.0' : `${SUITS[c >> 3]}${RANKS[c & 7]}.0`)); const CODE = Object.fromEntries(CARDS.map((id, c) => [id, c]));
   const suitOf = (c) => (c === WELI ? 3 : c >> 3);
-  const LIMIT = { 1: 30, 2: 60, 3: 105, 4: 300 };        // Rechenzeit je Zug in ms
-  const DRAWS = { 1: 12, 2: 60, 3: 260, 4: 1200 };        // gemischte Verteilungen
-  const WORLDS = { 1: 3, 2: 8, 3: 70, 4: 300 };        // davon durchgerechnete
+  const LIMIT = { 1: 30, 2: 60, 3: 105 };        // Rechenzeit je Zug in ms
+  const DRAWS = { 1: 12, 2: 60, 3: 260 };        // gemischte Verteilungen
+  const WORLDS = { 1: 3, 2: 8, 3: 70 };        // davon durchgerechnete
 
   /* ---------------------------------------------------------------- */
   /* Tabellen je Schlag und Trumpffarbe                                 */
@@ -227,7 +227,7 @@ const folds = (q, nth) => { const [floor, at, steep] = HABIT.fold[Math.min(1, nt
    * tree: Anteil der Zeit für die Baumsuche · c: Neugier · sure: so viele Standardfehler werden vom Mittel abgezogen, bevor die beste Karte gewinnt ·
    * high, freq, edge: Erhöhen ab dieser Aussicht, so oft, bei so viel erwartetem Vorteil · bluff, trick: Was ein Bluff im Schnitt kosten darf, wie oft er gemacht wird
    */
-  const PROFI = { tree: 0.5, c: 0.5, sure: 1, high: 0.79, freq: 0.65, edge: 0.18, bluff: -0.12, trick: 0.25, fold: 0.17, stay: 0.12, back: 0.6, rounds: 1e7 }; const START = { ...PROFI };
+  const PROFI = { tree: 0.5, c: 0.5, sure: 1, high: 0.79, freq: 0.65, edge: 0.18, bluff: -0.12, trick: 0.25, fold: 0.17, stay: 0.12, back: 0.6, most: 1200, rounds: 1e7 }; const START = { ...PROFI };
   const NODES = 40000; const kids = new Int32Array(NODES * 33); const visits = new Int32Array(NODES); const gains = new Float64Array(NODES); const could = new Int32Array(NODES); let used = 1;
   /**
    * Wer am Zug ist, entscheidet nach dem, was offen liegt, und nicht nach den Karten der anderen: Alle Verteilungen teilen sich einen Baum.
@@ -337,7 +337,7 @@ const folds = (q, nth) => { const [floor, at, steep] = HABIT.fold[Math.min(1, nt
 
     top: 4,
     choose({ legal, seat, level, rng, game: g, sample, ms = 1200, options: ask }) {
-      if (legal.length === 1) return legal[0].id; if (level > 3) { LIMIT[level] = ms * 0.9; DRAWS[level] = DRAWS[4]; WORLDS[level] = WORLDS[4]; Object.assign(PROFI, START, ask?.probe?.[level]); }
+      if (legal.length === 1) return legal[0].id; if (level > 3) { LIMIT[level] = ms * 0.9; Object.assign(PROFI, START, ask?.probe?.[level]); DRAWS[level] = PROFI.most; WORLDS[level] = PROFI.most >> 2; }
       const start = performance.now(); const end = start + LIMIT[level]; const state = sample(); useRules(g, state.opt); const ctx = { state, legal, seat, level, rng, end };
       Object.assign(ctx, imagine(sample, seat, level, start + LIMIT[level] * 0.45));
       if (state.phase === 'nennen' || state.phase === 'schoener') {

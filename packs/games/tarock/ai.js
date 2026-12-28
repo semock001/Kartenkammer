@@ -552,7 +552,7 @@ export default (kit) => {
    */
   function ponder(me, worlds, until, rng) {
     if (!kids) { kids = new Int32Array(NODES * WIDE); seen = new Int32Array(NODES); won = new Float64Array(NODES); } kids.fill(0, 0, used * WIDE); seen.fill(0, 0, used); won.fill(0, 0, used); used = 1;
-    const bag = []; for (const k of worlds) for (let i = 0; i < heavy[k] && bag.length < 4000; i++) bag.push(k); mixed(bag, rng); const { c, tau, floor, first, noise } = PROFI; const tail = G.kind === 0 || (G.kind === 1 && chief() === 1) ? PROFI.tail : 0;
+    const bag = []; for (const k of worlds) for (let i = 0; i < heavy[k] && bag.length < 4000; i++) bag.push(k); mixed(bag, rng); S.set(slots[bag[0]]); assign(); if (weighAll(me) === 1) return opts[0]; const { c, tau, floor, first, noise } = PROFI; const tail = G.kind === 0 || (G.kind === 1 && chief() === 1) ? PROFI.tail : 0;
     // Wie weit streut das Ergebnis? Daran misst sich, was ein großer Unterschied ist.
     const mean = [0, 0, 0, 0]; const square = [0, 0, 0, 0]; const tries = 24; for (let i = 0; i < tries; i++) { S.set(slots[bag[i % bag.length]]); assign(); reward(runOut(tail, noise * 2, rng)); for (let p = 0; p < 4; p++) { mean[p] += val[p] / tries; square[p] += val[p] * val[p] / tries; } }
     for (let p = 0; p < 4; p++) unit[p] = 0.4 / Math.max(0.3 * G.value, Math.sqrt(Math.max(0, square[p] - mean[p] * mean[p])));

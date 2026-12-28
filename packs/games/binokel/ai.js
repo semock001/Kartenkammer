@@ -551,6 +551,6 @@ export default (kit) => {
       return pick(explore(state, me, rng, skill, until)[0]);
     },
     /** Nur für Tests und zum Einstellen der Gewichte. */
-    _lab: { PROFI, solve, setDeal: () => { deal++; }, ponder, rough, design, oddIdeas, cardsIn, table, contract, fresh, finish, settle, meldOf, maskOf, plan, runRound, setTable, load, legal, L, H, pay, RULES, NAMES, play, pts, step, SKILL, auction, state: () => ({ who, tn, left, broken, made, reach }) },
+    _lab: { PROFI, solve, nextDeal: () => { deal++; }, ponder, rough, design, oddIdeas, cardsIn, table, contract, fresh, finish, settle, meldOf, maskOf, plan, runRound, setTable, load, legal, L, H, pay, RULES, NAMES, play, pts, step, SKILL, auction, state: () => ({ who, tn, left, broken, made, reach }) },
   };
 };

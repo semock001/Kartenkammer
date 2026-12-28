@@ -562,8 +562,9 @@ flat: { own: [0, 0.47, 16.8, 1.17, 26.7, 4, 1, 4, 6, -18, 16.8, 6, -6], foes: [1
       const idOf = (i) => `karte:${CARD[T.back[i]]}`; let worlds;
       const both = [0, 0]; state.decl.forEach((v, s) => { both[side[s]] += v; });
       if (state.n === 2) {
-        const few = state.slots.flat().filter((x) => x.under).length; const many = few ? (level > 2 ? skill.ms : 12) : 1; worlds = [];
+        const few = state.slots.flat().filter((x) => x.under).length; const many = few ? (level > 3 ? Math.min(PROFI.most, 800) : level > 2 ? 120 : 12) : 1; worlds = [];
         for (let k = 0; k < (level === 1 ? 1 : many); k++) {
+          if (level > 3 && k > 23 && (k & 7) === 0 && now() > until - skill.ms * 0.7) break;
           const s = k ? sample() : state; begin(s.hands.map(maskOf), state.log.length ? 0 : state.turn, s.slots.flat().filter((x) => x.under && x.top).map((x) => [CODE[x.top], CODE[x.under]]));
           setTable(s); belows[k] = under.slice(); heavy[k] = 1; save(slots[k]); worlds.push(k);
         }

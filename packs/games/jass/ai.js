@@ -474,6 +474,6 @@ export default (kit) => {
       const { card } = search(sample, state, rng, skill); return id(card);
     },
     /** Nur für Tests und Messungen */
-    _lab: { PROFI, solve, settleExact, setDeal: () => { deal += 1; }, setTurn: (x) => { T = x; }, ponder, search, contract, fresh, copy, moves, L, play, habit, finishGame, RULES, num, cardOf, V, SEARCH, LEVEL },
+    _lab: { PROFI, solve, settleExact, nextDeal: () => { deal += 1; }, ponder, search, contract, fresh, copy, moves, L, play, habit, finishGame, RULES, num, cardOf, V, SEARCH, LEVEL },
   };
 };

@@ -161,7 +161,7 @@ export default (kit) => {
    * tail: ab so vielen Karten (Hände und Stapel) wird jede gedachte Runde genau zu Ende gerechnet · sure: so viele Standardfehler werden vom Mittel abgezogen, bevor der beste Zug gewinnt ·
    * margin: um so viele Standardfehler muss er vor dem Vorschlag der Faustregel liegen
    */
-  const PROFI = { c: 0.5, tau: 5, floor: 0.05, first: 0.05, noise: 3, tail: 6, sure: 1, margin: 1, rounds: 1e7 }; const START = { ...PROFI };
+  const PROFI = { c: 0.5, tau: 5, floor: 0.05, first: 0.05, noise: 3, tail: 6, sure: 1, margin: 1, most: 600, rounds: 1e7 }; const START = { ...PROFI };
   const NODES = 60000; let kids = null; let seen = null; let won = null; let used = 1; const prior = new Float64Array(40); const val = new Float64Array(5); const unit = new Float64Array(5);
   /** Zu Ende spielen und das Ergebnis je Sitz in val schreiben. */
   function runOut(noise, rng, tail) {
@@ -200,29 +200,31 @@ export default (kit) => {
   }
 
   /** Siegchance, wenn seat die Karte vom Rang r in Farbe s ruft und goal Augen braucht. */
-  function chanceOf(seat, deals, s, r, goal) {
-    let ok = 0; const card = s * 10 + r;
+  function chanceOf(seat, deals, s, r, goal, until = Infinity) {
+    let ok = 0; let k = 0; const card = s * 10 + r;
     for (const d of deals) {
+      if (k >= 40 && (k & 7) === 0 && now() > until) break; k++;
       n = 5; T = s; follow = d.follow; need = goal; caller = seat; calledCard = card; hand.set(d.hand); cnt.fill(8); gone.fill(0); eyes.fill(0); left = 0; up = -1; tn = 0; best = 0; pot = 0; shown = false; leader = d.first;
       for (let p = 0; p < 5; p++) side[p] = p === seat || hand[p * 4 + s] >> r & 1 ? 0 : 1; finish(); let e = 0; for (let p = 0; p < 5; p++) if (!side[p]) e += eyes[p]; if (e >= goal) ok++;
     }
-    return ok / deals.length;
+    return ok / k;
   }
   function dealsFor(state, mix, tries) { const out = []; for (let k = 0; k < tries; k++) { mix(); out.push({ hand: hand.slice(), first: state.first, follow }); } return out; }
 
   return {
     top: 4,
     choose({ legal, seat, level = 2, rng, sample, game, ms = 1200, options: ask }) {
-      const has = (id) => legal.some((a) => a.id === id); const state = sample(); const ladder = game.LADDER[state.opt.leiter]; const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.9, worlds: 20000, tries: ms } : SKILL[level] || SKILL[2];
+      const has = (id) => legal.some((a) => a.id === id); const state = sample(); const ladder = game.LADDER[state.opt.leiter]; const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.9, worlds: 20000, tries: Math.min(PROFI.most, ms) } : SKILL[level] || SKILL[2];
       if (has('tauschen') && (level > 1 || rng() < 0.7)) return 'tauschen';
       if (has('zeichen') && (level > 1 || rng() < 0.7)) return 'zeichen';
 
+      const until = level > 3 ? now() + skill.ms : Infinity;
       if (state.phase === 'ruf') {
         const deals = dealsFor(state, dealer(game, state, seat, sample, ladder, rng), skill.tries); const own = state.hands[seat]; const steps = game.ladderOf(state); const first = state.bid === null ? 0 : state.bid + 1; const noise = () => (level === 1 ? (rng() - 0.5) * 0.3 : 0);
         // So hoch wie möglich rufen: Je tiefer die Karte, desto schwächer der Partner
         for (let i = first; i < Math.min(steps.length, first + 4); i++) {
           if (!has(`ruf:${i}`)) break; let good = 0;
-          for (let s = 0; s < 4; s++) { if (own.includes(`${SUITS[s]}${steps[i].rank}.0`) || own.filter((c) => c[0] === SUITS[s]).length < 2) continue; good = Math.max(good, chanceOf(seat, deals, s, ladder.indexOf(steps[i].rank), steps[i].need) + noise()); }
+          for (let s = 0; s < 4; s++) { if (own.includes(`${SUITS[s]}${steps[i].rank}.0`) || own.filter((c) => c[0] === SUITS[s]).length < 2) continue; good = Math.max(good, chanceOf(seat, deals, s, ladder.indexOf(steps[i].rank), steps[i].need, until) + noise()); }
           if (good > skill.call) return `ruf:${i}`;
         }
         return 'passe';
@@ -231,7 +233,7 @@ export default (kit) => {
         const r = ladder.indexOf(state.wanted); let good = 'farbe:C'; let high = -9;
         if (state.log.length) { const count = (s) => state.hands[seat].filter((c) => c[0] === s).reduce((a, c) => a + 2 + ladder.indexOf(c[1]), 0) - (state.hands[seat].includes(`${s}${state.wanted}.0`) ? 12 : 0); for (const s of SUITS) if (count(s) > high) { high = count(s); good = `farbe:${s}`; } return good; }
         const deals = dealsFor(state, dealer(game, state, seat, sample, ladder, rng), skill.tries * 2);
-        for (let s = 0; s < 4; s++) { const alone = state.hands[seat].includes(`${SUITS[s]}${state.wanted}.0`); const x = (chanceOf(seat, deals, s, r, state.need) - 0.5) * (alone ? 2 : 1); if (x > high) { high = x; good = `farbe:${SUITS[s]}`; } }
+        for (let s = 0; s < 4; s++) { const alone = state.hands[seat].includes(`${SUITS[s]}${state.wanted}.0`); const x = (chanceOf(seat, deals, s, r, state.need, until) - 0.5) * (alone ? 2 : 1); if (x > high) { high = x; good = `farbe:${SUITS[s]}`; } }
         return good;
       }
 
