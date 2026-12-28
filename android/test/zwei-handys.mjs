@@ -46,7 +46,9 @@ class Phone {
     }
   }
   note(text) { if (/navigator\.vibrate|\/health/.test(text)) return; this.console.push(text); say(`${this.name}:`, text.slice(0, 400)); }
-  call(method, params = {}) { const id = ++this.nr; return new Promise((ok, fail) => { const t = setTimeout(() => fail(new Error(`${this.name}: ${method} antwortet nicht`)), 75000); this.waiting.set(id, (m) => { clearTimeout(t); ok(m); }); this.ws.send(JSON.stringify({ id, method, params })); }); }
+  /** Was steht gerade vorn? Android friert Apps im Hintergrund ein, dann antwortet die Seite nicht. */
+  wake() { try { say(this.name, 'antwortet nicht. Vorn:', this.sh('dumpsys activity activities | grep -m2 -E "ResumedActivity|mFocusedApp"; dumpsys window | grep -m1 mCurrentFocus; dumpsys power | grep -m1 mWakefulness; pidof ' + APP + ' || true').replace(/\s+/g, ' ')); this.shot(`stumm-${Date.now() % 1e5}`); this.sh('input keyevent KEYCODE_WAKEUP; am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true'); this.start(); } catch (e) { say(this.name, String(e).slice(0, 200)); } }
+  call(method, params = {}) { const id = ++this.nr; return new Promise((ok, fail) => { const hurry = setTimeout(() => this.wake(), 15000); const t = setTimeout(() => fail(new Error(`${this.name}: ${method} antwortet nicht`)), 75000); this.waiting.set(id, (m) => { clearTimeout(t); clearTimeout(hurry); ok(m); }); this.ws.send(JSON.stringify({ id, method, params })); }); }
   async eval(expression) {
     const { result } = await this.call('Runtime.evaluate', { expression: `(async () => (${expression}))()`, awaitPromise: true, returnByValue: true });
     if (result.exceptionDetails) throw new Error(`${this.name}: ${result.exceptionDetails.exception?.description || result.exceptionDetails.text}\n${expression}`);
