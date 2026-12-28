@@ -6,7 +6,7 @@ let rt; let game; let manifest; let runner; let tutor; let me = 0; let tipped = 
 const brains = {};
 
 const send = (msg) => self.postMessage(msg);
-const load = async (url) => (await import(url)).default(rt.kit);
+const load = async (url) => rt.wake((await import(url)).default);
 
 function update({ events }) {
   const table = runner.table; const due = runner.deadline(me);

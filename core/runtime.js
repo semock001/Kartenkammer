@@ -144,7 +144,7 @@ export function t(text, lang = 'de') {
 export const kit = Object.freeze({
   version: RUNTIME_VERSION,
   SUITS, RANKS, SUIT_NAMES, RANK_NAMES,
-  makeRng, buildDeck, shuffle, face, suit, rank, eyes, tarock, cardName, show, hide, trickWinner, clone, sum, t,
+  makeRng, buildDeck, shuffle, face, suit, rank, eyes, tarock, cardName, show, hide, trickWinner, clone, sum, t, foresee,
 });
 
 /* ------------------------------------------------------------------ */
@@ -431,29 +431,78 @@ export function usualPlayers(manifest, options) { const counts = playerCounts(ma
 /* ------------------------------------------------------------------ */
 /* KI                                                                   */
 /* ------------------------------------------------------------------ */
+/** So lange darf „Profi“ (Stufe 4) an einem Zug überlegen, in ms. Der Server gibt weniger. */
+export const PROFI_MS = 1200;
+
+/* Zu jedem Gehirn die Fabrik, aus der es kommt: Für gedachte Partien braucht „Profi“ ein zweites, dessen Gedächtnis mit dem Tisch nichts zu tun hat. */
+const factories = new WeakMap(); const twins = new WeakMap();
+/** Macht aus dem Modul eines Pakets (export default (kit) => …) ein Spiel oder ein Gehirn. */
+export function wake(factory) { const made = factory(kit); if (made && typeof made === 'object') factories.set(made, factory); return made; }
+function twinOf(brain) { if (!twins.has(brain)) { const f = factories.get(brain); twins.set(brain, f ? f(kit) : brain); } return twins.get(brain); }
+
 /**
  * Fragt ein KI-Gehirn nach einem Zug. Das Gehirn sieht nur, was der Sitz sieht.
  * Liefert immer eine gültige Aktions-ID, auch wenn das Gehirn Unsinn antwortet.
+ * Stufe 4 („Profi“): Kennt das Gehirn sie selbst (top: 4), entscheidet es allein. Sonst denkt foresee() für es voraus.
  */
-export function think(table, seat, brain, level = 2, rng = makeRng(Math.floor(Math.random() * 2 ** 32))) {
+export function think(table, seat, brain, level = 2, rng = makeRng(Math.floor(Math.random() * 2 ** 32)), { ms = PROFI_MS } = {}) {
   const legal = table.legal(seat);
   if (legal.length === 0) return null;
   if (legal.length === 1) return legal[0].id;
   let choice = null;
+  // game ist eine Kopie: Ein Gehirn kann determinize() nicht austauschen, um an die echte Verteilung zu kommen.
+  const input = {
+    seat, level, rng, legal, ms, view: table.view(seat), game: Object.freeze({ ...table.game }), options: table.options, sample: () => table.sample(seat, rng),
+    frame: { players: table.players, dealer: table.dealer, round: table.round, rounds: table.rounds, goal: table.goal, teams: table.teams, totals: table.totals.slice() },
+  };
   try {
-    choice = brain.choose({
-      seat, level, rng, legal,
-      view: table.view(seat),
-      // Kopie: Ein Gehirn kann determinize() nicht austauschen, um an die echte Verteilung zu kommen.
-      game: Object.freeze({ ...table.game }),
-      options: table.options,
-      sample: () => table.sample(seat, rng),
-    });
+    choice = level < 4 || brain.top >= 4 ? brain.choose(input) : foresee(input, { brain });
   } catch (error) {
     if (typeof console !== 'undefined') console.warn('KI-Fehler, Ersatzzug:', error);
   }
   if (legal.some((a) => a.id === choice)) return choice;
   return fallbackBrain.choose({ seat, level: 1, rng, legal, game: table.game, options: table.options, sample: () => table.sample(seat, rng) });
+}
+
+/**
+ * Vordenken: spielt jeden Zug, der in Frage kommt, in vielen gedachten Verteilungen bis zum Ende der Runde durch und nimmt den besten.
+ * Alle Züge bekommen dieselben Verteilungen, damit der Vergleich nicht am Glück hängt. Wer deutlich zurückliegt, scheidet aus.
+ * Die Mitspieler denkt es sich vernünftig: Jeder zieht nach dem, was er selbst sehen kann. Geschummelt wird nicht, sample() kennt nur die Sicht des Sitzes.
+ *   input    was choose() bekommt
+ *   base     der Zug, der gilt, solange kein anderer sichtlich besser ist (sonst die Wahl von Stufe 3)
+ *   ids      nur diese Aktionen prüfen (sonst alle erlaubten, ohne Endgültiges wie „Aufgeben“)
+ *   policy   ({ seat, legal, level, rng, game, options, sample, view }) => id, so ziehen alle in der gedachten Partie (sonst Stufe 2 des Gehirns)
+ *   value    (state, seat, result) => Zahl, was ein Ende wert ist. result ist null, wenn nach steps Schritten noch keins erreicht ist (sonst Punkte minus Schnitt der Gegner)
+ *   ms, most Zeit und Höchstzahl der Verteilungen; margin: so viele Standardfehler muss ein Zug vor base liegen
+ */
+export function foresee(input, { brain, base, ids, policy, value, ms = input.ms ?? PROFI_MS, steps = 500, most = 3000, least = 8, margin = 0.6 } = {}) {
+  const { game, options, seat, legal, rng, sample, frame = {} } = input; const until = Date.now() + ms; const mind = brain && twinOf(brain);
+  base ??= mind ? brain.choose({ ...input, level: 3 }) : legal[0].id; if (!game?.determinize) return base;
+  const list = [...new Set([base, ...(ids || legal.filter((a) => !a.confirm).map((a) => a.id))])].filter((id) => legal.some((a) => a.id === id)); if (list.length < 2) return base;
+  policy ||= mind ? (x) => mind.choose(x) : (x) => x.legal[Math.floor(rng() * x.legal.length)].id;
+  value ||= (state, me, result) => { if (!result) return 0; const foes = result.points.filter((_, i) => i !== me && !(frame.teams && frame.teams[i] === frame.teams[me])); return result.points[me] - sum(foes) / Math.max(1, foes.length); };
+  const play = (world, id, salt) => {
+    const state = clone(world); const dice = makeRng(salt); const ctx = { ...frame, options, rng: dice, now: 0, lag: 0, time: 0, emit() {} }; game.apply(state, seat, id, ctx);
+    for (let n = 0; n < steps; n++) {
+      const result = game.result(state); if (result) return value(state, seat, result);
+      const auto = game.auto?.(state); if (auto) { game.apply(state, null, auto.id, ctx); continue; }
+      let who = game.turn(state); if (Array.isArray(who)) who = who[0]; if (who == null) break;
+      const can = game.legal(state, who); if (!can.length) break; let move = can[0].id;
+      if (can.length > 1) { try { move = policy({ seat: who, level: 2, rng: dice, legal: can, game, options, frame, sample: () => game.determinize(state, who, dice), get view() { return game.view(state, who); } }); } catch { move = null; } if (!can.some((a) => a.id === move)) move = can[Math.floor(dice() * can.length)].id; }
+      game.apply(state, who, move, ctx);
+    }
+    return value(state, seat, game.result(state) || null);
+  };
+  let arms = list.map((id) => ({ id, got: [] })); let n = 0;
+  const lead = () => arms.reduce((a, b) => (sum(b.got) > sum(a.got) ? b : a)); const gap = (a, b) => { const d = a.got.map((x, i) => x - b.got[i]); const m = sum(d) / d.length; return { m, se: Math.sqrt(sum(d.map((x) => (x - m) ** 2)) / Math.max(1, d.length - 1) / d.length) }; };
+  search: while (n < most && arms.length > 1) {
+    const world = sample(); if (!world) break; const salt = Math.floor(rng() * 2 ** 31); const row = [];
+    for (const arm of arms) { if (Date.now() > until) break search; row.push(play(world, arm.id, salt)); }
+    arms.forEach((arm, i) => arm.got.push(row[i])); n += 1;
+    if (n >= least && n % 4 === 0) { const top = lead(); arms = arms.filter((arm) => { if (arm === top) return true; const g = gap(top, arm); return g.m < 2.3 * g.se || (g.se === 0 && g.m === 0 && n < 24); }); }
+  }
+  if (n < 2) return base; const top = lead(); const own = arms.find((a) => a.id === base); if (!own || top === own) return top.id;
+  const g = gap(top, own); return g.m > margin * g.se && g.m > 0 ? top.id : base;
 }
 
 /**
@@ -513,7 +562,7 @@ export function playout(game, state, rng, maxSteps = 600, options = {}) {
  */
 export const fallbackBrain = {
   choose({ seat, legal, rng, level = 2, game, options = {}, sample }) {
-    const budget = [0, 4, 24, 80][level] ?? 24;
+    const budget = [0, 4, 24, 80, 200][level] ?? 24;
     if (!game?.determinize || budget === 0) return legal[Math.floor(rng() * legal.length)].id;
     const score = new Float64Array(legal.length);
     const ctx = { rng, options, emit() {} };
@@ -864,7 +913,7 @@ export function validateManifest(m, lang = 'de') {
     if (need(Array.isArray(m.characters) && m.characters.length > 0, '"characters": mindestens eine Figur.', '"characters": at least one character.')) {
       for (const c of m.characters) {
         if (!need(c && typeof c.id === 'string' && isText(c.name), 'Jede Figur braucht "id" und "name".', 'Every character needs "id" and "name".')) continue;
-        need([1, 2, 3].includes(c.level), `Figur "${c.id}": level 1, 2 oder 3.`, `Character "${c.id}": level 1, 2 or 3.`);
+        need([1, 2, 3, 4].includes(c.level), `Figur "${c.id}": level 1, 2, 3 oder 4.`, `Character "${c.id}": level 1, 2, 3 or 4.`);
         need(c.portrait === undefined || isImage(c.portrait), `Figur "${c.id}": portrait muss ein Bild sein (PNG, JPG, WebP, GIF).`, `Character "${c.id}": portrait must be an image (PNG, JPG, WebP, GIF).`);
         need(c.lines === undefined || (c.lines && typeof c.lines === 'object' && Object.values(c.lines).every((l) => isList(l, isText))), `Figur "${c.id}": lines enthält je Anlass eine Liste von Sätzen.`, `Character "${c.id}": lines holds a list of sentences per occasion.`);
       }

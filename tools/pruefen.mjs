@@ -8,7 +8,7 @@ import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { kit, validateManifest, checkLessons, Table, playerCounts, makeRng, think, defaultOptions, face, clone, LiveClock } from '../core/runtime.js';
+import { kit, wake, validateManifest, checkLessons, Table, playerCounts, makeRng, think, defaultOptions, face, clone, LiveClock } from '../core/runtime.js';
 
 const args = process.argv.slice(2);
 const dir = args.find((a) => !a.startsWith('--') && !/^\d+$/.test(a));
@@ -26,7 +26,7 @@ export async function loadPack(folder) {
     if (syntax.status) { const line = /\[stdin\]:(\d+)|:(\d+)\n/.exec(syntax.stderr); throw new Error(`${file}${line ? `, Zeile ${line[1] || line[2]}` : ''}: ${/SyntaxError: .*/.exec(syntax.stderr)?.[0] || 'Syntaxfehler'}`); }
     const made = (await import(pathToFileURL(full).href)).default;
     if (typeof made !== 'function') throw new Error(`${file}: Es fehlt „export default (kit) => ({ … })“.`);
-    return made(kit);
+    return wake(made);
   };
   return {
     manifest,

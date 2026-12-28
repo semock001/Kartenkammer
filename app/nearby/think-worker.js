@@ -1,8 +1,8 @@
 /* Rechnet KI-Züge für den Gastgeber. Bekommt einen Tisch als Momentaufnahme, liefert die ID einer Aktion. */
-import { Table, think, fallbackBrain, kit } from '../../core/runtime.js';
+import { Table, think, fallbackBrain, wake } from '../../core/runtime.js';
 
 const modules = new Map();
-const load = (url) => { if (!modules.has(url)) modules.set(url, import(url).then((m) => m.default(kit))); return modules.get(url); };
+const load = (url) => { if (!modules.has(url)) modules.set(url, import(url).then((m) => wake(m.default))); return modules.get(url); };
 
 onmessage = async ({ data: { id, gameFile, brainFile, manifest, snapshot, seat, level } }) => {
   let action = null;

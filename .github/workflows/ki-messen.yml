@@ -1,0 +1,46 @@
+name: KI messen
+# Misst auf Knopfdruck, wie stark eine Stufe der KI gegen eine andere ist (tools/messen.mjs). Das Ergebnis steht in der Zusammenfassung des Laufs.
+on:
+  workflow_dispatch:
+    inputs:
+      spiele: { description: 'Spiele, mit Komma getrennt, oder alle', default: 'alle' }
+      a: { description: 'Stufe A', default: '4' }
+      b: { description: 'Stufe B', default: '3' }
+      ms: { description: 'Bedenkzeit von Profi je Zug in ms', default: '400' }
+      runden: { description: 'Runden höchstens', default: '2000' }
+      minuten: { description: 'Minuten je Spiel höchstens', default: '15' }
+      mehr: { description: 'Weitere Angaben, z. B. --spieler 2', default: '' }
+permissions:
+  contents: read
+run-name: 'KI messen: ${{ inputs.spiele }} (${{ inputs.a }} gegen ${{ inputs.b }}, ${{ inputs.ms }} ms) ${{ inputs.mehr }}'
+jobs:
+  liste:
+    runs-on: ubuntu-latest
+    outputs: { spiele: '${{ steps.x.outputs.spiele }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - id: x
+        env: { WUNSCH: '${{ inputs.spiele }}' }
+        run: |
+          node -e '
+            const fs = require("fs"); const all = fs.readdirSync("packs/games").filter((id) => { const p = JSON.parse(fs.readFileSync(`packs/games/${id}/paket.json`)).players; return Array.isArray(p) ? p.some((n) => n > 1) : p.max > 1; });
+            const want = process.env.WUNSCH === "alle" ? all : process.env.WUNSCH.split(",").map((x) => x.trim()).filter((x) => all.includes(x));
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `spiele=${JSON.stringify(want)}\n`);'
+  messen:
+    needs: liste
+    if: needs.liste.outputs.spiele != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: { spiel: '${{ fromJSON(needs.liste.outputs.spiele) }}' }
+    name: ${{ matrix.spiel }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - env: { SPIEL: '${{ matrix.spiel }}', A: '${{ inputs.a }}', B: '${{ inputs.b }}', MS: '${{ inputs.ms }}', RUNDEN: '${{ inputs.runden }}', MINUTEN: '${{ inputs.minuten }}', MEHR: '${{ inputs.mehr }}' }
+        run: |
+          eval "set -- $MEHR"
+          node tools/messen.mjs "$SPIEL" --a "$A" --b "$B" --ms "$MS" --runden "$RUNDEN" --minuten "$MINUTEN" "$@" | tee ergebnis.txt
+          sed 's/^/    /' ergebnis.txt >> "$GITHUB_STEP_SUMMARY"

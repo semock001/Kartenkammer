@@ -8,7 +8,7 @@
 import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { kit, validateManifest, playerCounts, defaultOptions, Table } from '../core/runtime.js';
+import { wake, validateManifest, playerCounts, defaultOptions, Table } from '../core/runtime.js';
 
 const GAME_FUNCTIONS = ['setup', 'turn', 'legal', 'apply', 'view', 'result'];
 
@@ -23,7 +23,7 @@ const SPARE_CHARACTERS = [
 export async function loadModule(file) {
   const factory = (await import(pathToFileURL(file).href)).default;
   if (typeof factory !== 'function') throw new Error(`${path.basename(file)} exportiert keine Funktion (export default (kit) => …).`);
-  return factory(kit);
+  return wake(factory);
 }
 
 /** Alle Ordner mit einer paket.json, höchstens vier Ebenen tief. */
