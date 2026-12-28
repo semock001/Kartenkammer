@@ -229,6 +229,21 @@ log: { title: { de: 'Reizung', en: 'The bidding' }, first: 2, live: true, cells:
 
 `seats[i].on: true` hebt ein Schild hervor, obwohl ein anderer für diesen Sitz spielt (der Dummy beim Bridge).
 
+**Punktebrett:** `track` zeigt den Spielstand auf einem Holzbrett mit Löchern, auf dem jede Seite zwei Stifte hat (Cribbage). Es passt zu jedem Wettlauf bis zu einem festen Ziel.
+
+```js
+track: {
+  goal: 121,                                                        // Loch, an dem Schluss ist
+  pegs: [{ seat: 0, at: 57, back: 49, tone: 'red' }, { seat: 1, at: 63, back: 63, label: { de: 'Die anderen', en: 'The others' } }],
+  marks: [{ at: 91, text: { de: 'Skunk-Linie', en: 'Skunk line' } }],
+}
+```
+
+- `pegs`: ein Eintrag je Spieler oder Team, höchstens fünf. `at` ist der vordere Stift, `back` der hintere, also der Stand vor den letzten Punkten. Steigt `at` und steht `back` da, wo vorher `at` stand, springt der hintere Stift Loch für Loch über den vorderen. Ohne `back` stehen beide zusammen.
+- Den Namen nimmt der Tisch von `seat`. `label` ersetzt ihn, z. B. für Teams. `tone` ist `red`, `blue`, `green`, `gold` oder `muted`.
+- `marks` (optional): Striche vor dem genannten Loch.
+- Die App legt das Brett am Handy über den Tisch, im Breitformat in die Seitenspalte, und verteilt die Löcher so auf Reihen, dass sie möglichst groß sind. Am besten geht `goal - 1` durch 30 teilbar auf. Vorgelesen werden Ziel, Namen und Punkte. Vorlage: `packs/games/cribbage`.
+
 `counts: true` schreibt den Gegnern immer dazu, wie viele Karten sie noch haben. Sonst geschieht das nur an vollen Tischen.
 
 `idle: true` heißt: Dieser Sitz hat in der laufenden Runde nichts mehr zu tun (ausgeschieden, setzt aus). Gegen die KI bekommt er dann einen Knopf zum Vorspulen. `idle: 'turn'` ist die kleine Form davon: Gerade spielen nur andere. Vorgespult wird, bis man wieder dran ist oder `idle` verschwindet, z. B. weil man etwas gefragt wird. `idle: 'over'` heißt: für die ganze Partie fertig, dann gibt es zusätzlich „Zur Abrechnung“.
@@ -252,10 +267,10 @@ Pflicht sind `phase`, `prompt`, `seats` und `zones`. Der Rest ist optional. Dein
 - `label`: kurzer Name.
 - `open: true` an der Hand eines Mitspielers: Sie liegt offen für alle da, etwa der Dummy beim Bridge. Der Tisch zeigt sie so breit wie möglich, und jeder Sitz darf Aktionen mit `card` auf diese Karten haben.
 - `band: { id: 't0', mine: true, label: {…} }`: Auslagen je Team. Zonen mit derselben `id` stehen zusammen als Spalten, in denen die Karten nach unten überlappen, die eigenen unten, die der Gegner oben (im Breitformat links und rechts). Zonen ohne `band` (Stapel, Ablage) liegen dazwischen. Vorlage: `packs/games/canasta`.
-- Viele Zonen in der Mitte (ausgelegte Reihen) ordnet die App selbst zeilenweise an und verkleinert sie, bis alles passt.
+- Viele Zonen in der Mitte (ausgelegte Reihen) ordnet die App selbst zeilenweise an und verkleinert sie, bis alles passt. Drei Angaben an einer Zone helfen dabei, sie sind alle freiwillig: `line: 2` beginnt hochkant eine neue Zeile, wenn die Zone davor eine andere Zahl hat. `step: 0.6` ist der Abstand der Karten einer `row` in Kartenbreiten. `room: 4` hält Platz für vier Karten frei, damit beim Legen nichts springt.
 - In der Phase `play` rücken Zonen ohne `owner` an den Rand, wenn es auch eine Stich-Zone gibt.
 - Ein `grid` ohne `owner` legt seine Karten in die Mitte, so groß wie möglich (Paare suchen, verdeckte Karten eines Mitspielers). `slots` nennt die Zahl der Plätze, damit sich nichts verschiebt, wenn Karten verschwinden. Die Spalten wählt der Tisch, außer `cols` steht dabei. `lift: true` lässt oben Platz für Karten mit `up`. Andere Zonen stehen darüber. Hat der Spieler keine eigene Handzone, reicht das Gitter bis unten. Vorlage: `packs/games/schwarzer-peter`.
-- Karten: `{ id, face, by, slot, under, dim, mark, set, turned, up, from }`. `face: null` heißt verdeckt. `set: 1` (bis 4) zieht einen farbigen Strich über Karten, die zusammengehören, z. B. eine fertige Reihe in der Hand. `turned: true` legt eine Karte quer unter den Stapel, z. B. die offene Trumpfkarte. `from` nennt die Zone, aus der eine neue Karte kommt. `up: true` lässt die Karte ein Stück nach oben herausgucken. `dim` blendet ab, `mark` ist ein kurzer Hinweis (z. B. `'!'`). Mit `mark: { rank: 'J' }` steht dort der Buchstabe, den das gewählte Kartenset für diesen Rang benutzt.
+- Karten: `{ id, face, by, slot, under, dim, mark, tone, set, turned, up, from }`. `face: null` heißt verdeckt. `set: 1` (bis 4) zieht einen farbigen Strich über Karten, die zusammengehören, z. B. eine fertige Reihe in der Hand. `turned: true` legt eine Karte quer unter den Stapel, z. B. die offene Trumpfkarte. `from` nennt die Zone, aus der eine neue Karte kommt. `up: true` lässt die Karte ein Stück nach oben herausgucken. `dim` blendet ab, `mark` ist ein kurzer Hinweis (z. B. `'!'`). `tone` färbt das Schildchen (`blue`, `green`, `gold`, `muted`, sonst rot). Mit `mark: { rank: 'J' }` steht dort der Buchstabe, den das gewählte Kartenset für diesen Rang benutzt.
 - **Verdeckte Karten nie mit echter ID ausgeben.** Nimm `kit.hide(anzahl, prefix)`.
 
 Liegt eine Karte mit derselben `id` plötzlich in einer anderen Zone, fliegt sie dorthin. Um Animationen musst du dich nicht kümmern.
@@ -310,7 +325,7 @@ ctx.emit({ type: 'cheer', faces: ['CK', 'HK'] });                              /
 
 **Eigene Töne:** `say` und `bonus` klingen mit `sound` anders, z. B. `{ type: 'say', seat, sound: 'knock', text: { de: 'Ich klopfe!', en: 'I knock!' } }`. Nur ein Ton ohne Blase geht mit `{ type: 'sound', name: 'pass' }`. Es gibt:
 
-- Ansagen: `knock` (Klopfen), `slide` (Schieben), `pass`, `bid` (Reizen), `announce` (Ansage), `double` (Kontra), `redouble` (Re), `pair` (Paar), `close` (Zudrehen), `swap` (Tauschen), `last` (letzte Karte), `done` (fertig), `fire` (Feuer), `lie` (gelogen), `truth` (stimmt), `bust` (überkauft), `stake` (Einsatz)
+- Ansagen: `knock` (Klopfen), `slide` (Schieben), `pass`, `bid` (Reizen), `announce` (Ansage), `double` (Kontra), `redouble` (Re), `pair` (Paar), `close` (Zudrehen), `swap` (Tauschen), `last` (letzte Karte), `done` (fertig), `fire` (Feuer), `lie` (gelogen), `truth` (stimmt), `bust` (überkauft), `stake` (Einsatz), `peg` (Stift ins Holzbrett)
 - Karten: `card`, `draw`, `take`, `meld`, `home`, `sweep`, `undo`, `deal`, `flip`, `trick`, `big`. Ziehen, Legen, Auslegen und Ablegen klingen von selbst, sobald sich Karten bewegen.
 
 Anhören kannst du alle in den Einstellungen unter „Töne anhören“. Unbekannte Namen werden überhört.
@@ -335,6 +350,7 @@ Anhören kannst du alle in den Einstellungen unter „Töne anhören“. Unbekan
   carry: null,                        // optional: an setup() der nächsten Runde
   nextDealer: 1,                      // optional: sonst wandert der Geber weiter
   matchOver: false,                   // optional: true beendet die Partie vorzeitig, false lässt sie trotz erreichtem Punktziel weitergehen
+  reset: false,                       // optional, mit matchOver: false: Nur ein Satz ist zu Ende, in der nächsten Runde beginnen alle wieder bei null
   pay: 25,                            // optional: Taler für die Partie, sonst zählt der Abstand zu den Mitspielern. Auch eine Liste je Sitz
 }
 ```
