@@ -30,7 +30,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 5 | [Doppelkopf](#doppelkopf) | 48 | 4 oder 5 | 4 | XL | 14 |
 | 6 | [Poker](#texas-holdem) | 52 | 2–8 | 3 | L | 8 |
 | 7 | [Schafkopf](#schafkopf) | 32 | 2–4 | 4 | L | 10 |
-| 8 | [Canasta](#canasta) | 108 | 2–4 | 3 | L | 8 |
+| 8 | [Canasta](#canasta) | 108 | 2, 3, 4 oder 6 | 3 | L | 8 |
 | 9 | [Schwimmen](#schwimmen) | 32 | 2–8 | 1 | S | 3 |
 | 10 | [Blackjack](#blackjack) | 312 | 1–7 | 2 | S | 3 |
 | 11 | [Präsident](#praesident) | 52 | 3–8 | 2 | M | 4 |
@@ -203,7 +203,7 @@ Sieben gleiche Karten, zwei Teams und ein Ablagestapel, den alle haben wollen.
 - **Art:** Sammelspiel
 - **Karten:** 108
 - **Blatt:** 2 × 52 Blatt und 4 Joker
-- **Spieler:** 2–4, etwa 60 Minuten, Schwierigkeit 3 von 5
+- **Spieler:** 2, 3, 4 oder 6, etwa 60 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** Uruguay, 1939
 - **Aufwand:** L, 8 Tage
   - Regeln: Viele Einzelheiten: eingefrorener Stapel, Erstmeldung nach Punktestand, rote und schwarze Dreien, verdecktes Ausmachen, Varianten zu zweit und zu dritt.
