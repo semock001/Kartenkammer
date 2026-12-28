@@ -121,7 +121,7 @@ test('KI Profi: gültige Züge in allen Fassungen, zieht den letzten Trumpf zuer
   // Herz ist Trumpf, der andere hat nur noch die Sieben. Wer zuerst das Kreuz-Ass spielt, verliert es an sie.
   const end_ = table({ trumpf: 'acht', kontra: false, probe: { 4: { fix: 20 } } }); end_.act(0, 'trump:H'); const lay = (seat, cards) => { end_.state.slots[seat] = c(cards).map((top) => ({ top, under: null, open: true })); }; lay(0, 'HA CA'); lay(1, 'H7 S9'); end_.state.turn = 0; end_.state.eyes = [45, 53];
   for (let i = 1; i < 6; i++) assert.equal(think(end_, 0, brain, 4, makeRng(i)), 'play:HA.0');
-  // Als Zweiter: Die blanke Zehn mitnehmen, aber mit dem kleinsten Trumpf, der reicht
-  lay(0, 'CT H9 DT'); lay(1, 'HJ H8 S9'); end_.act(0, 'play:CT.0'); for (let i = 1; i < 6; i++) assert.equal(think(end_, 1, brain, 4, makeRng(i)), 'play:H8.0');
+  // Der wertlose Stich darf weg, der letzte Trumpf wartet auf das Ass
+  lay(0, 'C8 SA'); lay(1, 'HJ S7'); end_.act(0, 'play:C8.0'); for (let i = 1; i < 6; i++) assert.equal(think(end_, 1, brain, 4, makeRng(i)), 'play:S7.0');
   const slow = table({}, 5); while (slow.auto()) slow.runAuto(); const from = performance.now(); think(slow, 0, brain, 4, makeRng(1), { ms: 60 }); assert.ok(performance.now() - from < 2500);
 });
