@@ -20,7 +20,7 @@ export default (kit) => {
   const DEALS = 12;                       // Notbremse bei Spit: so oft wird neu ausgelegt
   /** Bedenkzeiten der KI in Millisekunden, je Stärke. */
   const TEMPO = { ruhig: 1.8, normal: 1, flott: 0.75, blitz: 0.55 };
-  const LEGEN = [2800, 1800, 1100]; const MERKEN = [900, 600, 380]; const ZIEHEN = [900, 550, 330]; const KLOPFEN = [2000, 1300, 850];
+  const LEGEN = [2800, 1800, 1100, 780]; const MERKEN = [900, 600, 380, 290]; const ZIEHEN = [900, 550, 330, 250]; const KLOPFEN = [2000, 1300, 850, 640];   // Stufe 4: so flink wie ein geübter Mensch, nicht flinker
 
   const joker = (c) => c[0] === 'X';
   const val = (c) => VALUE[rank(c)];

@@ -4,8 +4,12 @@
  *   2  am liebsten eine, nach der gleich noch eine passt
  *   3  die längste Folge, die sie im Blatt sieht. Bei Spit achtet sie auch darauf, was der andere danach legen könnte
  * Beim Spiel mit abwechselnden Zügen spielen 2 und 3 jede Karte in vielen gedachten Verteilungen zu Ende.
+ *   4  Profi: spielt jede Karte in Hunderten gedachter Partien zu Ende, in Echtzeit auch mit der Uhr im Kopf: Wer ist wann so
+ *      weit, und wem macht die Karte den Weg frei? Gerechnet wird in einem kleinen Nachbau aus Zahlen, denn in Echtzeit bleiben
+ *      dafür keine 100 ms. Muss der andere beim abwechselnden Spiel aussetzen, weiß sie, was er alles nicht hat.
  */
-export default () => {
+export default (_, tune) => {
+  const P = { ich: 760, er: 950, sehen: 0.36, folge: 1, tief: 0.3, sperre: 0.25, wirr: 0.9, live: 70, ruhe: 700, ...tune };   // ich, er: ms je Karte in der gedachten Partie, sehen: Anteil davon, um Neues zu bemerken
   /* ---------------------------------------------------------------- */
   /* Spiel mit abwechselnden Zügen: viele zufällige Verteilungen zu Ende spielen. Gerechnet wird nur mit Werten, 0 ist ein Joker. */
   /* ---------------------------------------------------------------- */
@@ -52,8 +56,111 @@ export default () => {
     return list[score.indexOf(Math.max(...score))];
   }
 
+  /* ---------------------------------------------------------------- */
+  /* Profi: der kleine Nachbau. Je Sitz acht Plätze zu 48 Karten, Werte 1 bis 13, 0 ist ein Joker, 15 heißt leer. */
+  /* ---------------------------------------------------------------- */
+  const NONE = 15; const DEEP = 48; const LONG = 120;
+  /** Eine leere Welt. at[] sind die Karten der Plätze, len[] ihre Zahl, top[] die oberste, z und r die verdeckten Stapel, m die Mitte. */
+  const empty = () => ({ at: new Int8Array(16 * DEEP), len: new Int8Array(16), top: new Int8Array(16), z: [new Int8Array(LONG), new Int8Array(LONG)], zn: [0, 0], r: Array.from({ length: 4 }, () => new Int8Array(LONG)), rn: [0, 0, 0, 0], m: new Int8Array(4), mn: [0, 0, 0, 0], old: new Int8Array(LONG), on: 0, left: [0, 0] });
+  const copy = (a, b) => { a.at.set(b.at); a.len.set(b.len); a.top.set(b.top); a.m.set(b.m); for (const s of [0, 1]) { a.zn[s] = b.zn[s]; a.left[s] = b.left[s]; a.z[s].set(b.z[s]); } for (let j = 0; j < 4; j++) { a.rn[j] = b.rn[j]; a.mn[j] = b.mn[j]; if (b.rn[j]) a.r[j].set(b.r[j]); } a.old.set(b.old); a.on = b.on; };
+  const base = empty(); const work = empty();
+
+  /** Alles, was die gedachten Partien brauchen: die Regeln als Tabelle und je Topf die Karten, die man nicht kennt. */
+  function model(state, seat, game) {
+    const spit = state.art === 'spit'; const v = (c) => (game.joker(c) ? 0 : game.val(c)); const fit = new Uint8Array(256);
+    for (let a = 0; a < 14; a++) for (let b = 0; b < 14; b++) { const d = Math.abs(a - b); fit[a * 16 + b] = !a || !b || d === 1 || (state.kreis && d === 12) || (state.gleich && !d) ? 1 : 0; }
+    const pots = []; const rows = state.hands.map((h) => h.map((p) => p.map(v))); const sum = (l) => l.reduce((a, b) => a + b, 0);
+    if (spit) { const side = (x) => [...state.hands[x].flatMap((p) => p.slice(0, -1)), ...state.zieh[x]].map(v); if (state.lage > 1) pots.push(side(0), side(1)); else pots.push([...side(0), ...side(1)]); } else pots.push([...state.hands[1 - seat].flat(), ...state.zieh.flat(), ...state.reserve.flat()].map(v));
+    const turn = state.ablauf === 'zugleich' ? null : state.ablauf; const stuck = turn && state.dran !== seat && !state.selbst ? state.mitte.map((l) => (l.length ? v(game.last(l)) : NONE)) : null;   // der andere wäre dran und kann nicht: Dann passt keine seiner Karten
+    return { spit, fit, pots, rows, turn, stuck, seat, slots: state.hands[0].length, piles: state.mitte.length, zn: state.zieh.map((l) => l.length), rn: state.reserve.map((l) => l.length), mid: state.mitte.map((l) => l.map(v)), own: spit || state.eigen, kurz: state.kurz, rest: state.wertung === 'rest', selbst: state.selbst, size: sum(state.hands.map((h) => sum(h.map((p) => p.length)))) };
+  }
+  function mix(list, rng) { for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const x = list[i]; list[i] = list[j]; list[j] = x; } }
+  /** Legt die unbekannten Karten neu aus. */
+  function deal(M, w, rng) {
+    for (const p of M.pots) mix(p, rng); const at = M.pots.map((p) => p.length); const take = (s) => { const i = M.pots.length > 1 ? s : 0; at[i] -= 1; return M.pots[i][at[i]]; };
+    if (M.stuck) { const p = M.pots[0]; let k = p.length - 1; const n = M.rows[1 - M.seat].reduce((a, r) => a + r.length, 0); if (!M.spit) for (let i = 0; i < n; i++, k--) { let j = k; while (j >= 0 && M.stuck.some((t) => M.fit[p[j] * 16 + t])) j -= 1; if (j < 0) break; const x = p[k]; p[k] = p[j]; p[j] = x; } }
+    w.top.fill(NONE); w.len.fill(0); w.left[0] = 0; w.left[1] = 0;
+    for (const s of [1 - M.seat, M.seat]) M.rows[s].forEach((row, k) => { const o = s * 8 + k; w.len[o] = row.length; w.left[s] += row.length; for (let d = 0; d < row.length; d++) w.at[o * DEEP + d] = (M.spit ? d === row.length - 1 : s === M.seat) ? row[d] : take(s); if (row.length) w.top[o] = w.at[o * DEEP + row.length - 1]; });
+    for (const s of [0, 1]) { w.zn[s] = M.zn[s]; for (let i = 0; i < M.zn[s]; i++) w.z[s][i] = take(s); }
+    for (let j = 0; j < 4; j++) { w.rn[j] = M.rn[j] || 0; for (let i = 0; i < w.rn[j]; i++) w.r[j][i] = take(0); }
+    w.on = 0; w.m.fill(NONE); M.mid.forEach((l, j) => { w.mn[j] = l.length; l.forEach((x, i) => { if (i < l.length - 1) w.old[w.on++] = x; else w.m[j] = x; }); });
+  }
+  /** Legt die oberste Karte von Platz o auf Stapel j. */
+  function put(M, w, s, o, j) {
+    if (w.m[j] !== NONE) w.old[w.on++] = w.m[j]; w.m[j] = w.top[o]; w.mn[j] += 1; w.len[o] -= 1; w.left[s] -= 1;
+    if (!M.spit && w.zn[s]) { w.at[o * DEEP] = w.z[s][--w.zn[s]]; w.len[o] = 1; w.left[s] += 1; }
+    w.top[o] = w.len[o] ? w.at[o * DEEP + w.len[o] - 1] : NONE;
+  }
+  function shift(w, o, to) { w.at[to * DEEP + w.len[to]] = w.top[o]; w.len[to] += 1; w.top[to] = w.top[o]; w.len[o] -= 1; w.top[o] = w.len[o] ? w.at[o * DEEP + w.len[o] - 1] : NONE; }
+  let pickO = -1; let pickJ = -1;
+  /** Die Karte, nach der man selbst am besten weiterkommt. Liefert false, wenn nichts passt. */
+  function pick(M, w, s, rng) {
+    const { fit } = M; const from = s * 8; const to = from + M.slots; const n = M.piles; let best = -1e9; pickO = -1;
+    for (let o = from; o < to; o++) {
+      const c = w.top[o]; if (c === NONE) continue;
+      for (let j = 0; j < n; j++) {
+        if (!fit[c * 16 + w.m[j]]) continue; let more = 0;
+        for (let x = from; x < to; x++) { const d = w.top[x]; if (x === o || d === NONE) continue; if (fit[d * 16 + c]) { more += 1; continue; } for (let i = 0; i < n; i++) if (i !== j && fit[d * 16 + w.m[i]]) { more += 1; break; } }
+        const v = (more ? 1 + more * 0.3 : 0) * P.folge + (M.spit ? w.len[o] * P.tief : 0) - (c ? 0 : 1) + rng() * P.wirr; if (v > best) { best = v; pickO = o; pickJ = j; }
+      }
+    }
+    return pickO >= 0;
+  }
+  /** Spit: ein freier Platz und darunter etwas aufzudecken. */
+  function gap(M, w, s) { if (!M.spit) return false; const from = s * 8; let free = -1; let big = -1; for (let o = from; o < from + M.slots; o++) if (!w.len[o]) free = o; else if (w.len[o] > 1 && (big < 0 || w.len[o] > w.len[big])) big = o; if (free < 0 || big < 0) return false; pickO = big; pickJ = -1 - free; return true; }
+  function flip(M, w, rng) {
+    let any = false; const drop = (j, c) => { if (w.m[j] !== NONE) w.old[w.on++] = w.m[j]; w.m[j] = c; w.mn[j] += 1; any = true; }; const full = () => w.rn[0] + w.rn[1] + w.rn[2] + w.rn[3] > 0;
+    if (M.own && !full()) for (let j = 0; j < M.piles; j++) if (w.zn[j % 2]) drop(j, w.z[j % 2][--w.zn[j % 2]]);
+    if (any || M.spit) return any;
+    if (!full()) { for (let j = 0; j < M.piles; j++) { if (w.m[j] !== NONE) w.old[w.on++] = w.m[j]; w.m[j] = NONE; w.mn[j] = 0; } for (let i = w.on - 1; i > 0; i--) { const k = Math.floor(rng() * (i + 1)); const x = w.old[i]; w.old[i] = w.old[k]; w.old[k] = x; } for (let i = 0; i < w.on; i++) { const j = i % M.piles; w.r[j][w.rn[j]++] = w.old[i]; } w.on = 0; }
+    for (let j = 0; j < M.piles; j++) if (w.rn[j]) drop(j, w.r[j][--w.rn[j]]);
+    return any;
+  }
+  /** Was ein Ende wert ist, von 0 (verloren) bis 1 (gewonnen). Bei Spit bis zum letzten Stapel zählt, wer mit wie vielen Karten in die nächste Auslage geht. */
+  function worth(M, w, winner) {
+    const me = M.seat; const all = (s) => w.left[s] + w.zn[s];
+    if (M.spit && !M.kurz) { const small = Math.min(w.mn[0], w.mn[1]); const big = Math.max(w.mn[0], w.mn[1]); const mine = all(me) + (winner === me ? small : winner < 0 ? (small + big) / 2 : big); const his = all(1 - me) + (winner === me ? big : winner < 0 ? (small + big) / 2 : small); if (!mine) return 1; if (!his) return 0; return 0.5 + 0.48 * Math.tanh((his - mine) / 14); }
+    const d = M.spit ? w.left[1 - me] - w.left[me] : all(1 - me) - all(me); const win = winner === me ? 1 : winner >= 0 ? 0 : d > 0 ? 1 : d < 0 ? 0 : 0.5;
+    return M.rest ? 0.5 + (win > 0.5 ? Math.max(1, d) : win < 0.5 ? Math.min(-1, d) : 0) / 40 : win * 0.97 + 0.015 + Math.max(-15, Math.min(15, d)) / 1000;
+  }
+  const spread = (rng) => 0.6 + rng() * 0.9;                                    // so streuen die Zeiten in etwa
+  /** Spielt die Welt zu Ende. In Echtzeit legt, wessen Wecker zuerst klingelt, sonst geht es reihum. turn: wer als Nächstes dran ist. */
+  function run(M, w, turn, rng) {
+    const me = M.seat; const over = (s) => !w.left[s] && (M.spit || !w.zn[s]); let flips = 0; let now = 0; const speed = [0, 0]; speed[me] = P.ich; speed[1 - me] = P.er; let a = speed[0] * spread(rng) * (me ? 0.5 : 1); let b = speed[1] * spread(rng) * (me ? 1 : 0.5); let s = turn;
+    if (over(me)) return worth(M, w, me);
+    for (let n = 0; n < 260; n++) {
+      let ok = false;
+      if (M.turn) { for (let t = 0; t < 2 && !ok; t++) { if (t) s = 1 - s; ok = pick(M, w, s, rng) || gap(M, w, s); } } else {
+        s = a <= b ? 0 : 1; ok = pick(M, w, s, rng) || gap(M, w, s); if (!ok) { s = 1 - s; ok = pick(M, w, s, rng) || gap(M, w, s); }
+      }
+      if (!ok) { if (++flips > 24 || !flip(M, w, rng)) return worth(M, w, -1); now = Math.max(now, Math.min(a, b)) + 900; a = now + speed[0] * P.sehen * spread(rng); b = now + speed[1] * P.sehen * spread(rng); continue; }
+      const moved = pickJ >= 0; if (moved) { put(M, w, s, pickO, pickJ); flips = 0; if (over(s)) return worth(M, w, s); } else shift(w, pickO, -1 - pickJ);
+      if (M.turn) { if (M.turn === 'wechsel' && moved) s = 1 - s; continue; }
+      const t = s ? b : a; now = Math.max(now, t); const next = now + speed[s] * spread(rng); const see = now + speed[1 - s] * P.sehen * spread(rng); if (s) { b = next; if (moved) a = Math.max(a, see); } else { a = next; if (moved) b = Math.max(b, see); }
+    }
+    return worth(M, w, -1);
+  }
+  /** Profi: alle Karten in denselben gedachten Partien. Wer deutlich zurückliegt, scheidet aus. */
+  function master(state, seat, legal, game, rng, ms) {
+    const M = model(state, seat, game); const end = performance.now() + (M.turn ? Math.min(P.ruhe, ms * 0.9) : Math.min(P.live, ms * 0.9)); const most = P.most || 20000; const v = (c) => (game.joker(c) ? 0 : game.val(c)); const twice = new Set();
+    let arms = []; for (const a of legal) {
+      const [kind, rest] = a.id.split(':'); if (kind === 'genug') { arms.push({ id: a.id, turn: 1 - seat, go() {} }); continue; } if (kind !== 'leg' && kind !== 'rueck') continue;
+      const [c, to] = rest.split('>m'); const o = seat * 8 + state.hands[seat].findIndex((p) => game.last(p) === c); const j = kind === 'rueck' ? seat * 8 + Number(a.zone.split('.')[1]) : to === undefined ? game.target(state, seat, c) : Number(to);
+      const mark = M.spit || kind === 'rueck' ? a.id : `${v(c)}>${M.mid[j].at(-1)}`; if (twice.has(mark)) continue; twice.add(mark);     // gleicher Wert auf gleichen Wert: einmal genügt
+      arms.push(kind === 'rueck' ? { id: a.id, turn: seat, go: (w) => shift(w, o, j) } : { id: a.id, turn: M.turn === 'wechsel' ? 1 - seat : seat, go: (w) => put(M, w, seat, o, j) });
+    }
+    if (arms.length < 2) return arms[0]?.id; for (const x of arms) { x.sum = 0; x.sq = 0; }
+    for (let n = 1; n <= most && arms.length > 1; n++) {
+      if ((n & 3) === 0 && performance.now() > end) break; deal(M, base, rng);
+      for (const x of arms) { copy(work, base); x.go(work); const got = run(M, work, x.turn, rng); x.sum += got; x.sq += got * got; }
+      if (n >= 48 && n % 16 === 0) { const top = arms.reduce((p, q) => (q.sum > p.sum ? q : p)); const err = (x) => (x.sq / n - (x.sum / n) ** 2) / n; arms = arms.filter((x) => x === top || (top.sum - x.sum) / n < 3 * Math.sqrt(err(x) + err(top) + 1e-9)); }
+    }
+    return arms.reduce((p, q) => (q.sum > p.sum ? q : p)).id;
+  }
+
   return {
-    choose({ legal, seat, level, rng, game, sample }) {
+    top: 4,
+    choose({ legal, seat, level, rng, game, sample, ms = 1200 }) {
       const state = sample(); const other = 1 - seat; const lay = legal.filter((a) => a.id.startsWith('leg:')); const has = (id) => legal.find((a) => a.id === id);
       for (const id of ['los', 'rufen']) if (has(id)) return id;
       const grab = legal.filter((a) => a.id.startsWith('klopf:')); if (grab.length) { const small = grab.reduce((a, b) => (state.mitte[b.id.slice(6)].length < state.mitte[a.id.slice(6)].length ? b : a)); return (level === 1 && rng() < 0.3 ? rng.pick(grab) : small).id; }
@@ -61,6 +168,7 @@ export default () => {
       const move = legal.filter((a) => a.id.startsWith('rueck:'));
       if (!lay.length) return (move[0] || legal.find((a) => a.id !== 'nichts') || legal[0]).id;
       if (level === 1) return rng.pick(lay.filter((a) => !a.drag)).id;
+      if (level === 4) return master(state, seat, legal, game, rng, ms) || lay[0].id;
       if (state.ablauf !== 'zugleich') return ponder(state, seat, legal.filter((a) => a.id.startsWith('leg:') || a.id === 'genug'), level, game, sample, rng).id;
 
       const spit = state.art === 'spit'; const mine = state.hands[seat].map((p) => p.slice()); const top = state.mitte.map(game.last);
