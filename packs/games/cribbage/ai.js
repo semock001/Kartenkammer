@@ -11,6 +11,11 @@
  * eigene Karte darin zu Ende. Stufe 2 wägt sofortige Punkte gegen die Gefahr der nächsten Karte ab. Stufe 1 übersieht
  * manches, denkt nicht an die Krippe und verzählt sich.
  *
+ * Stufe 4 rechnet zu zweit mit sechs Karten beides genau. Ablegen: die Hand über alle Starter, die Krippe über alle Ablagen des
+ * anderen und alle Starter, das Anlegen aus einer Tabelle für jedes Blatt. Anlegen: Sie zählt alle Blätter auf, die der andere haben
+ * kann, gewichtet sie danach, wie gern man so ein Blatt behält und wie gut die schon gelegten Karten dazu passen, und rechnet jede
+ * Folge bis zur letzten Karte durch. Kurz vor dem Ziel und in den anderen Spielarten spielt sie wie Stufe 3, nur viel öfter.
+ *
  * Karten sind Zahlen: Farbe × 13 + Höhe (Ass 0 … König 12), beim Anlegen zählt nur die Höhe.
  */
 export default (kit) => {
