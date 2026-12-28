@@ -74,35 +74,6 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 49 | [Fan Tan](#fan-tan) | 52 | 3–8 | 1 | S | 2 |
 | 50 | [Pikett](#piquet) | 32 | 2 | 4 | L | 7 |
 
-## Die nächsten zehn Spiele
-
-Empfohlen nach Nutzen und Aufwand: zuerst, was viele kennen und wenig kostet, dann Spiele, deren Bausteine weitere Spiele billiger machen.
-
-1. **Jass (Schieber)** (L, 9 Tage): Der Einstieg in die Schweiz. Stiche, Teams und Trumpfwahl sind aus Doppelkopf und Schafkopf bekannt, neu sind Weis und das Schieben.
-2. **Durak** (M, 5 Tage): In Osteuropa das Volksspiel schlechthin. Angriff und Abwehr sind neu, Trumpf und Ablegen gibt es schon.
-3. **Watten** (M, 6 Tage): Bayern, Tirol und Südtirol warten darauf. Baut auf Schafkopf auf, neu sind das geheime Ansagen und das Bieten auf Punkte.
-4. **Spades** (M, 5 Tage): In den USA so verbreitet wie Skat hier. Stiche, Teams und Punktziel sind da, neu ist das Ansagen der Stichzahl.
-5. **Binokel** (L, 10 Tage): Das schwäbische Nationalspiel. Paare ansagen gibt es seit Schnapsen, neu sind Reizen und Melden.
-6. **Baccarat** (S, 2 Tage): Schnell gebaut: Tisch, Einsätze und Karten zählen kommen von Blackjack.
-7. **Schwarzer Peter** (S, 2 Tage): Das erste Buch für Kinder: ohne Vorwissen, schnell gebaut, auch zu zweit mit den Großeltern.
-8. **Oh Hell** (S, 3 Tage): Jeder sagt an, wie viele Stiche er holt, und jede Runde wird kürzer. Kommt nach Spades fast von selbst.
-9. **Go Fish** (S, 2 Tage): Das zweite Buch für Kinder. Fragen, Nachziehstapel und Merkzettel gibt es seit Quartett, es fehlt fast nur noch das eigene Buch.
-10. **Belote** (M, 6 Tage): Frankreichs Nationalspiel. Trumpf, Teams und Ansagen sind nach Jass schon da, neu ist fast nur die Rangfolge.
-
-Zusammen sind das etwa 50 Personentage.
-
-## Fehlende Bausteine
-
-Diese Fähigkeiten hat das Paketformat in Version 1 noch nicht oder nur über Umwege. Gezählt ist, wie viele der 50 Spiele sie brauchen.
-
-| Baustein | Spiele | Was fehlt |
-|---|---:|---|
-| Mehrfachauswahl | 4 | Reihen und gemischte Kombinationen zusammen spielen, mit Vorschlägen für gültige. Gleiche Karten auf einmal gehen seit Präsident (`cards` an der Aktion). |
-| Echtzeit | 2 | Alle spielen gleichzeitig ohne Reihenfolge. Braucht ein eigenes Tempo für die KI und einen fairen Ausgleich der Verbindungszeiten. |
-| Tarockblatt | 2 | Kartenkürzel über die vier Farben und zwei Joker hinaus: nummerierte Trümpfe, Reiter, Sküs und Excuse. |
-| Bietkasten | 1 | Viele Gebote als kompaktes Feld, dazu der Verlauf der Reizung. |
-| Punktebrett | 1 | Ein Steckbrett als eigene Anzeige. |
-
 ## Alle Spiele im Einzelnen
 
 <a id="skat"></a>
@@ -121,7 +92,6 @@ Einer gegen zwei, und zwei verdeckte Karten können alles ändern.
   - Regeln: Reizen, Skataufnahme, Handspiel, Null mit eigener Kartenreihenfolge, Spitzen, Schneider, Schwarz, Kontra und Re, Überreizen. Viele Sonderfälle, die Tests brauchen.
   - KI: Anspruchsvoll: Blattbewertung fürs Reizen, Drücken und ein Gegenspiel, in dem zwei Köpfe ohne Absprache zusammenarbeiten.
   - Oberfläche: Reizknöpfe, zwei Karten zum Drücken auswählen, Ansagen in Gruppen, gut lesbare Abrechnung.
-  - Fehlende Bausteine: keine
 
 <a id="mau-mau"></a>
 ### 2. Mau-Mau
@@ -138,7 +108,6 @@ Karten loswerden, Sieben kontern und das letzte Wort nicht vergessen.
   - Regeln: Wenige Regeln. Aufwand machen nur die Hausregeln als Optionen: Sieben stapeln, Bube auf Bube, Ziehen bis es passt.
   - KI: Einfach. Die allgemeine KI reicht zum Start, wenn das Spiel determinize anbietet.
   - Oberfläche: Ablage und Stapel sind vorhanden. Dazu kommt die Farbwahl nach dem Buben und das „Mau“ als Sprechblase.
-  - Fehlende Bausteine: keine
 
 <a id="romme"></a>
 ### 3. Rommé
@@ -156,7 +125,6 @@ Sätze und Reihen sammeln, auslegen, anlegen und im richtigen Moment fertig sein
   - Regeln: Gültige Kombinationen mit Jokern erkennen, Erstauslage berechnen, Anlegen und Jokertausch. Ass oben oder unten muss eindeutig geregelt sein.
   - KI: Mittel: beste Zerlegung der Hand suchen, Ablage mit Blick auf die Auslagen der anderen wählen.
   - Oberfläche: Hand mit 14 und mehr Karten sortieren, mehrere Karten zusammen auslegen, viele kleine Auslagen auf dem Handy lesbar halten.
-  - Fehlende Bausteine: keine
 
 <a id="solitaer"></a>
 ### 4. Solitär
@@ -174,7 +142,6 @@ Vier Farben, sieben Reihen und immer noch eine Runde.
   - Regeln: Einfach und gut prüfbar. Wer nur lösbare Ausgangslagen anbieten will, braucht zusätzlich ein Suchprogramm.
   - KI: Keine Gegner. Sinnvoll sind ein Tippgeber und das automatische Ablegen am Ende.
   - Oberfläche: Sieben lange Reihen auf schmalen Bildschirmen, ganze Folgen ziehen, Rücknahme. Diese Bausteine nützen danach allen Patiencen.
-  - Fehlende Bausteine: keine
 
 <a id="doppelkopf"></a>
 ### 5. Doppelkopf
@@ -192,7 +159,6 @@ Zwei gegen zwei, nur weiß am Anfang niemand, wer zu wem gehört.
   - Regeln: Doppelte Karten, geheime Parteien, Hochzeit, mehrere Soloarten, Ansagen mit Fristen, Sonderpunkte. Viele Hausregeln als Optionen.
   - KI: Anspruchsvoll: Der Kopf muss schätzen, wer sein Partner ist, und darf sich selbst nicht vorschnell verraten.
   - Oberfläche: Zwölf Handkarten, Ansagen auch außerhalb des eigenen Zugs, Anzeige der Parteien erst, wenn sie bekannt sind.
-  - Fehlende Bausteine: keine
 
 <a id="texas-holdem"></a>
 ### 6. Poker
@@ -210,7 +176,6 @@ Texas Hold'em: zwei eigene Karten, fünf für alle und ein Gesicht, das nichts v
   - Regeln: Handvergleich ist überschaubar. Aufwendig sind Setzrunden, Nebentöpfe, Mindest-Erhöhungen und das Ausscheiden.
   - KI: Schwierig: Gewinnchancen lassen sich ausrechnen, glaubwürdiges Bluffen und das Lesen der Gegner nicht so leicht.
   - Oberfläche: Münzstapel vor jedem Platz, Topf in der Mitte, Auswahl der Einsatzhöhe mit Maus und Finger. Hinweis auf Spielgeld ohne Wert.
-  - Fehlende Bausteine: keine
 
 <a id="schafkopf"></a>
 ### 7. Schafkopf
@@ -228,7 +193,6 @@ Ruf ein Ass und finde heraus, wer es in der Hand hält.
   - Regeln: Rufspiel mit Sonderregeln fürs gerufene Ass, Davonlaufen, Wenz, Solo, Laufende, Stoß. Kurze Karte mit 24 Blatt als Option.
   - KI: Anspruchsvoll, aber gut aus Skat und Doppelkopf ableitbar: verdeckte Partnerschaft und Trumpfzählung.
   - Oberfläche: Kommt mit den vorhandenen Bausteinen aus. Bayerische Farbnamen müssen aus dem Kartenset übernommen werden.
-  - Fehlende Bausteine: keine
 
 <a id="canasta"></a>
 ### 8. Canasta
@@ -245,7 +209,6 @@ Sieben gleiche Karten, zwei Teams und ein Ablagestapel, den alle haben wollen.
   - Regeln: Viele Einzelheiten: eingefrorener Stapel, Erstmeldung nach Punktestand, rote und schwarze Dreien, verdecktes Ausmachen, Varianten zu zweit und zu dritt.
   - KI: Mittel bis schwer: Entscheidung über den Ablagestapel, Rücksicht auf das Team, richtiger Zeitpunkt zum Ausmachen.
   - Oberfläche: Große Hände, zwei Teamauslagen, mehrere Karten in einem Zug. Baut auf den Bausteinen von Rommé auf.
-  - Fehlende Bausteine: Mehrfachauswahl
 
 <a id="schwimmen"></a>
 ### 9. Schwimmen
@@ -264,7 +227,6 @@ Drei Karten, drei Leben und die Kunst, rechtzeitig zuzumachen.
   - Regeln: Kurz und eindeutig. Zu regeln sind die Startkarten des Gebers, Gleichstand und die Variante mit 32 Punkten für Feuer.
   - KI: Einfach: erwarteten Wert der Tauschmöglichkeiten schätzen und einen Zeitpunkt zum Zumachen wählen.
   - Oberfläche: Eine Karte tauschen heißt zwei Karten antippen. Leben als Marken am Platz zeigen, bis zu acht Plätze unterbringen.
-  - Fehlende Bausteine: keine
 
 <a id="blackjack"></a>
 ### 10. Blackjack
@@ -282,7 +244,6 @@ Näher an 21 als die Bank, aber keinen Punkt darüber.
   - Regeln: Klein. Zu klären sind Teilen, Verdoppeln nach dem Teilen und das Mischen der sechs Blätter.
   - KI: Einfach: Für Mitspieler gibt es eine bekannte Grundstrategie, die Bank folgt festen Regeln.
   - Oberfläche: Einsatz mit Münzen legen, geteilte Blätter nebeneinander zeigen. Die Bank ist kein Sitz und braucht eine eigene Zone.
-  - Fehlende Bausteine: keine
 
 <a id="praesident"></a>
 ### 11. Präsident
@@ -300,7 +261,6 @@ Heute Präsident, morgen Bettler. Die Rangordnung entscheidet den Kartentausch.
   - Regeln: Fertig. Tausch, Beginn, Passen und Vierlinge sind Hausregeln, auch die Revolution.
   - KI: Fertig. Die starke Stufe spielt jede Möglichkeit in vielen denkbaren Verteilungen bis zum Ende durch.
   - Oberfläche: Fertig. Paare und Drillinge gehen mit einem oder zwei Tipps, der Rang steht am Platz.
-  - Fehlende Bausteine: keine
 
 <a id="offiziersskat"></a>
 ### 12. Bauernskat
@@ -318,7 +278,6 @@ Skat für zwei, die Hälfte des Blatts liegt offen auf dem Tisch.
   - Regeln: Kleiner Regelkern, dazu Kontra und Re, Schneider, Schwarz und Buben, die erst im Lauf des Spiels auftauchen.
   - KI: Gut machbar: Die Hälfte der Karten ist bekannt, der Rest lässt sich in Stichproben durchrechnen.
   - Oberfläche: Zwei Raster mit je acht Plätzen und Karten, die unter anderen liegen. Dafür gibt es die Zone „grid“.
-  - Fehlende Bausteine: keine
 
 <a id="schwarzer-peter"></a>
 ### 13. Schwarzer Peter
@@ -335,7 +294,6 @@ Paare ablegen und bloß nicht auf dem Pik-Buben sitzen bleiben.
   - Regeln: Sehr wenige Regeln. Die gezogene Karte darf nur der ziehende und der abgebende Spieler sehen.
   - KI: Kaum nötig, das Ziehen ist Zufall. Reizvoll sind passende Sprüche der Figuren.
   - Oberfläche: Beim Nachbarn eine verdeckte Karte antippen. Paare können von selbst abgelegt werden.
-  - Fehlende Bausteine: keine
 
 <a id="spider"></a>
 ### 14. Spider
@@ -353,7 +311,6 @@ Zehn Reihen, 104 Karten und ein Netz, das du selbst entwirren musst.
   - Regeln: Kurz. Die Farbzahl (eine, zwei, vier) ist eine Option. Setzt die Patience-Bausteine aus Klondike voraus, sonst kommen etwa drei Tage dazu.
   - KI: Keine Gegner. Ein Tippgeber, der sinnvolle Züge vorschlägt, reicht.
   - Oberfläche: Zehn Reihen sind auf dem Handy eng: Karten müssen stark überlappen, bei langen Reihen noch stärker.
-  - Fehlende Bausteine: keine
 
 <a id="bridge"></a>
 ### 15. Bridge
@@ -371,7 +328,6 @@ Erst mit dem Partner eine Sprache finden, dann jeden Stich verdienen.
   - Regeln: Spielregeln einfach, Reizung mit Kontra und Rekontra sowie die Abrechnung mit Gefahrenlage umfangreich.
   - KI: Sehr schwer: Die Gebote müssen nach einem gemeinsamen System gewählt und verstanden werden. Das Ausspielen ist mit Stichproben beherrschbar.
   - Oberfläche: Bietkasten mit 35 Geboten, Verlauf der Reizung, offene Hand des Partners, die ein anderer spielt. Erklärung der Gebote für Einsteiger.
-  - Fehlende Bausteine: Bietkasten
 
 <a id="jass"></a>
 ### 16. Jass (Schieber)
@@ -388,7 +344,6 @@ Das Schweizer Nationalspiel: Trumpf wählen oder zum Partner schieben.
   - Regeln: Eigene Trumpfordnung, besondere Bedienregeln (Untertrumpfen, Buur), Weisen mit Vergleich, Stöck, Faktoren je Spielart.
   - KI: Mittel bis schwer: Trumpfwahl bewerten und ein Teamspiel ohne Absprache führen.
   - Oberfläche: Mit den vorhandenen Bausteinen machbar. Schweizer Farben brauchen ein eigenes Kartenset, Weisen eine kurze Anzeige.
-  - Fehlende Bausteine: keine
 
 <a id="quartett"></a>
 ### 17. Quartett
@@ -406,7 +361,6 @@ Frag nach dem richtigen Monster und merk dir, wer wonach gefragt hat.
   - Regeln: Kurz und eindeutig.
   - KI: Mittel: Der Kopf muss sich gestellte Fragen merken. Auf leichter Stufe darf er vergessen, das wirkt menschlich.
   - Oberfläche: Auswahl in drei Schritten: Gruppe, Karte, Person. Die Frage erscheint als Sprechblase. Dazu ein eigenes Blatt mit 32 Monstern.
-  - Fehlende Bausteine: keine
 
 <a id="schnapsen"></a>
 ### 18. Schnapsen
@@ -424,7 +378,6 @@ Zwanzig Karten, zwei Köpfe und ein Rennen bis 66.
   - Regeln: Fertig, mit Tauschen, Zudrehen, 20 und 40 und Bummerl bis 7. Auf Wunsch zählt jeder selbst mit.
   - KI: Fertig. Die starke Stufe durchsucht viele denkbare Verteilungen, bei leerem Talon rechnet sie genau.
   - Oberfläche: Fertig. Die Trumpfkarte liegt quer unter dem Talon, Paare sind an den Karten markiert.
-  - Fehlende Bausteine: keine
 
 <a id="luegen"></a>
 ### 19. Lügen
@@ -442,7 +395,6 @@ Verdeckt legen, laut behaupten und hoffen, dass niemand nachschaut.
   - Regeln: Wenig. Zu regeln ist, ob nur der Nächste zweifeln darf oder alle, und ob Vierlinge abgelegt werden.
   - KI: Mittel: Wahrscheinlichkeit einer Lüge schätzen und selbst glaubwürdig lügen.
   - Oberfläche: Karten auswählen, Wert nennen, bestätigen. Kurzes Aufdecken mit Spannung.
-  - Fehlende Bausteine: keine
 
 <a id="sechsundsechzig"></a>
 ### 20. Sechsundsechzig
@@ -461,7 +413,6 @@ Ein Duell um 66 Augen, bei dem der richtige Moment mehr zählt als das Blatt.
   - Regeln: Fertig. Gleicher Regelkern wie Schnapsen, dazu Neunen, letzter Stich mit 10 Augen und Paare nur bei offenem Talon.
   - KI: Fertig. Derselbe Kopf wie beim Schnapsen.
   - Oberfläche: Fertig. Gleiche Oberfläche wie Schnapsen.
-  - Fehlende Bausteine: keine
 
 <a id="watten"></a>
 ### 21. Watten
@@ -478,7 +429,6 @@ Drei Stiche genügen, und oft gewinnt, wer am überzeugendsten erhöht.
   - Regeln: Kartenreihenfolge und Erhöhen sind schnell gebaut. Schwieriger ist die Festlegung auf eine Hausregel, dazu die Ansage „Trumpf oder Kritisch“.
   - KI: Mittel: fünf Karten sind schnell durchgerechnet, das Erhöhen und Aufgeben braucht aber Gefühl für Bluffs.
   - Oberfläche: Wahl von Schlag und Farbe durch zwei Personen, Knöpfe fürs Erhöhen. Zeichen zwischen Partnern bleiben im Online-Spiel weg.
-  - Fehlende Bausteine: keine
 
 <a id="gin-rummy"></a>
 ### 22. Gin Rommé
@@ -497,7 +447,6 @@ Rommé im Duell: heimlich sammeln und im besten Moment klopfen.
   - Regeln: Fertig, mit Gin, Big Gin, Unterbieten und Oklahoma als Hausregel. Das Anlegen übernimmt der Tisch.
   - KI: Fertig. Sie bewertet jede mögliche nächste Karte und schätzt vor dem Klopfen, ob Weiterspielen mehr bringt.
   - Oberfläche: Fertig. Die Hand ordnet sich selbst, farbige Striche zeigen fertige Kombinationen.
-  - Fehlende Bausteine: keine
 
 <a id="freecell"></a>
 ### 23. FreeCell
@@ -514,7 +463,6 @@ Alles liegt offen. Wenn es nicht aufgeht, liegt es an dir.
   - Regeln: Fertig. Gegeben wird nach Spielnummern, die Karten entsprechen den bekannten Nummern anderer Programme.
   - KI: Fertig. Ein Löser findet zu fast jeder Stellung einen ganzen Weg und führt Schritt für Schritt dorthin.
   - Oberfläche: Fertig. Acht Reihen, Zellen und Ablagen passen auch auf schmale Handys.
-  - Fehlende Bausteine: keine
 
 <a id="hearts"></a>
 ### 24. Hearts
@@ -532,7 +480,6 @@ Stiche sind hier selten ein Geschenk, schon gar nicht mit der Pik-Dame.
   - Regeln: Klar und gut dokumentiert. Dazu die Varianten für drei und fünf Personen und das gleichzeitige Weitergeben.
   - KI: Mittel: Stiche vermeiden ist einfach, einen Durchmarsch erkennen und verhindern schwerer.
   - Oberfläche: Drei Karten zum Weitergeben auswählen, alle gleichzeitig. Strafpunkte sichtbar mitzählen.
-  - Fehlende Bausteine: keine
 
 <a id="krieg"></a>
 ### 25. Krieg
@@ -549,7 +496,6 @@ Aufdecken, vergleichen, einkassieren. Mehr muss man nicht können.
   - Regeln: Winzig. Wichtig ist nur eine Obergrenze, damit die Runde sicher endet.
   - KI: Nicht nötig, es gibt keine Entscheidungen.
   - Oberfläche: Zwei Stapel und ein Knopf. Damit es Freude macht, braucht es Tempo und eine schöne Zuspitzung beim Gleichstand.
-  - Fehlende Bausteine: keine
 
 <a id="durak"></a>
 ### 26. Durak
@@ -566,7 +512,6 @@ Es gibt keinen Gewinner, nur einen, der am Ende noch Karten hat.
   - Regeln: Mittel: mehrere Angreifer zugleich, Obergrenzen beim Nachlegen, Reihenfolge beim Auffüllen. Variante mit Weiterschieben als Option.
   - KI: Mittel: Trümpfe sparen, gefallene Karten merken, das Endspiel durchrechnen.
   - Oberfläche: Paare aus Angriff und Abwehr übereinander zeigen. Nachlegen dürfen mehrere, deshalb braucht es einen Knopf „fertig“.
-  - Fehlende Bausteine: keine
 
 <a id="binokel"></a>
 ### 27. Binokel
@@ -582,7 +527,6 @@ Erst melden, dann stechen: Schwabens Kartenspiel mit doppeltem Blatt.
   - Regeln: Meldungen automatisch und eindeutig erkennen, Reizen, Drücken, Stichzwang. Regionale Unterschiede bei Kartenzahl und Punkten.
   - KI: Schwer: Beim Reizen muss der Kopf Meldungen und spätere Stiche zusammen schätzen.
   - Oberfläche: Gefundene Meldungen anzeigen und bestätigen lassen. Zwölf und mehr Handkarten mit Doppelten übersichtlich halten.
-  - Fehlende Bausteine: keine
 
 <a id="tarock"></a>
 ### 28. Tarock (Königrufen)
@@ -599,7 +543,6 @@ Ruf einen König und hoffe, dass er auf deiner Seite steht.
   - Regeln: Sehr viele Spiele und Ansagen, eigene Zählweise in Drittelpunkten, verdeckte Partnerschaft. Zuerst eine kleine Auswahl umsetzen.
   - KI: Sehr schwer: Lizitieren über viele Spielarten, Partnersuche und Pagatspiel.
   - Oberfläche: Eigenes Kartenset mit 54 Bildern. Lange Liste möglicher Ansagen übersichtlich gruppieren.
-  - Fehlende Bausteine: Tarockblatt
 
 <a id="siebzehn-und-vier"></a>
 ### 29. Siebzehn und Vier
@@ -617,7 +560,6 @@ Die deutsche Kneipenschwester von Blackjack, mit 32 Karten und strenger Bank.
   - Regeln: Sehr kurz. Zu regeln sind Bankwechsel, zwei Asse und die Höhe der Einsätze.
   - KI: Einfach: Die Chance, sich zu überkaufen, lässt sich aus 32 Karten direkt ausrechnen.
   - Oberfläche: Wie Blackjack, nur ohne Teilen. Die Bank ist hier ein Sitz am Tisch.
-  - Fehlende Bausteine: keine
 
 <a id="go-fish"></a>
 ### 30. Go Fish
@@ -633,7 +575,6 @@ Hast du Siebenen? Nein? Dann geh fischen.
   - Regeln: Sehr kurz. Zu regeln ist nur, was bei leerer Hand und leerem Teich passiert.
   - KI: Einfach: gestellte Fragen merken und die beste Nachfrage wählen, auf leichter Stufe mit Vergessen.
   - Oberfläche: Wie Quartett: erst Person, dann Wert. Große Knöpfe, weil Kinder mitspielen.
-  - Fehlende Bausteine: keine
 
 <a id="spades"></a>
 ### 31. Spades
@@ -649,7 +590,6 @@ Pik sticht immer. Sag vorher, wie viele Stiche ihr schafft.
   - Regeln: Klar und kurz. Optionen für Nil, überzählige Stiche und verdeckte Ansagen.
   - KI: Mittel: Stiche gut vorhersagen, dann gemeinsam mit dem Partner genau treffen.
   - Oberfläche: Ansage über 14 Knöpfe, Teamstand und überzählige Stiche immer sichtbar.
-  - Fehlende Bausteine: keine
 
 <a id="paare-finden"></a>
 ### 32. Paare finden
@@ -666,7 +606,6 @@ Zwei Karten umdrehen und sich merken, wo die anderen lagen.
   - Regeln: Winzig. Ein kurzer automatischer Schritt dreht falsche Karten wieder um.
   - KI: Einfach: ein Gedächtnis, das je nach Stufe mehr oder weniger vergisst.
   - Oberfläche: Die Zone „grid“ passt. 52 Karten müssen auf dem Handy noch groß genug zum Antippen sein.
-  - Fehlende Bausteine: keine
 
 <a id="belote"></a>
 ### 33. Belote
@@ -682,7 +621,6 @@ Frankreichs Stammtischspiel: Der Bube regiert, aber nur im Trumpf.
   - Regeln: Eigene Trumpfordnung und strenge Pflichten beim Stechen. Ansagen von Folgen und Vierlingen als Option.
   - KI: Mittel: verwandt mit Jass. Trumpfannahme bewerten, dann Teamspiel mit Stichproben.
   - Oberfläche: Vorhandene Bausteine reichen. Hinweis zeigen, warum eine Karte gerade nicht erlaubt ist.
-  - Fehlende Bausteine: keine
 
 <a id="pyramide"></a>
 ### 34. Pyramide
@@ -700,7 +638,6 @@ Immer zwei Karten, immer 13. Trag die Pyramide Stein für Stein ab.
   - Regeln: Fertig. Ein bis drei Durchgänge als Hausregel, weniger zählt mehr.
   - KI: Fertig. Ein Löser prüft vor dem Geben, ob die Pyramide aufgeht, und gibt daraus Tipps.
   - Oberfläche: Fertig. Zwei Karten nacheinander antippen oder aufeinander ziehen.
-  - Fehlende Bausteine: keine
 
 <a id="dou-dizhu"></a>
 ### 35. Dou Dizhu
@@ -718,7 +655,6 @@ Zwei gegen den Gutsherrn, mit Bomben, Raketen und langen Straßen.
   - Regeln: Viele Kombinationen, die erkannt und verglichen werden müssen. Der Rest ist kurz.
   - KI: Schwer: Sehr viele mögliche Züge. Die Hand muss klug zerlegt werden, zwei Köpfe spielen zusammen.
   - Oberfläche: Bis zu 20 Handkarten, mehrere Karten in einem Zug, Vorschläge für gültige Kombinationen.
-  - Fehlende Bausteine: Mehrfachauswahl
 
 <a id="schlafmuetze"></a>
 ### 36. Schlafmütze
@@ -735,7 +671,6 @@ Vier Gleiche, Finger an die Nase, und einer merkt es garantiert zu spät.
   - Regeln: Winzig, aber alle handeln gleichzeitig.
   - KI: Einfach. Figuren brauchen glaubwürdige Reaktionszeiten je nach Stufe.
   - Oberfläche: Der Reiz ist die Reaktion. Online muss die Verzögerung der Verbindung fair ausgeglichen werden.
-  - Fehlende Bausteine: Echtzeit
 
 <a id="oh-hell"></a>
 ### 37. Oh Hell
@@ -752,7 +687,6 @@ Sag genau, wie viele Stiche du machst. Einer zu viel ist auch daneben.
   - Regeln: Kurz. Die wechselnde Kartenzahl läuft über die Rundennummer. Wertung als Option.
   - KI: Mittel: Stiche vorhersagen und das Spiel danach auf Gewinnen oder Vermeiden ausrichten. Stichproben helfen gut.
   - Oberfläche: Knöpfe für die Ansage, am Platz „angesagt / gemacht“ zeigen. Vorhandene Bausteine reichen.
-  - Fehlende Bausteine: keine
 
 <a id="cribbage"></a>
 ### 38. Cribbage
@@ -769,7 +703,6 @@ Fünfzehn für zwei: ein Wettlauf auf dem Holzbrett, seit Jahrhunderten.
   - Regeln: Zwei Zählweisen, die im Spiel und die danach. Beide lassen sich sehr gut mit Tests absichern.
   - KI: Mittel: Die beste Ablage in die Crib lässt sich ausrechnen, das Ausspielen mit Stichproben.
   - Oberfläche: Das Steckbrett ist das Herz des Spiels und braucht eine eigene Anzeige. Zählschritte langsam vorführen.
-  - Fehlende Bausteine: Punktebrett
 
 <a id="euchre"></a>
 ### 39. Euchre
@@ -785,7 +718,6 @@ Fünf Karten, fünf Stiche und zwei Buben, die alles schlagen.
   - Regeln: Kurz. Der zweite Bube, der die Farbe wechselt, ist die einzige Falle.
   - KI: Mittel: Trumpfannahme bewerten, fünf Karten sind schnell durchgerechnet.
   - Oberfläche: Vorhandene Bausteine reichen. Beim Alleinspiel setzt der Partner sichtbar aus.
-  - Fehlende Bausteine: keine
 
 <a id="scopa"></a>
 ### 40. Scopa
@@ -801,7 +733,6 @@ Fege den Tisch leer und schnapp dir die goldene Sieben.
   - Regeln: Kurz. Alle möglichen Summen finden und die Primiera berechnen.
   - KI: Einfach bis mittel: Karten zählen, dem Gegner keine Scopa überlassen.
   - Oberfläche: Gibt es mehrere Möglichkeiten zu nehmen, muss man wählen können. Ein Set mit italienischen Farben wäre schön, ist aber nicht nötig.
-  - Fehlende Bausteine: keine
 
 <a id="katz-und-maus"></a>
 ### 41. Katz und Maus
@@ -818,7 +749,6 @@ Eine Patience zu zweit, bei der du dem anderen gern im Weg stehst.
   - Regeln: Überschaubar. Viele Karten sind im Umlauf, fertige Stapel werden wieder eingemischt.
   - KI: Mittel: Lange Zugfolgen suchen und den Gegner blockieren.
   - Oberfläche: Elf Stapel und zwei Vorräte zugleich. Ablagestapel sollten ihre Karten versetzt zeigen, damit man plant.
-  - Fehlende Bausteine: keine
 
 <a id="whist"></a>
 ### 42. Whist
@@ -834,7 +764,6 @@ Der Urahn von Bridge: keine Gebote, nur gutes Stichspiel zu viert.
   - Regeln: Das einfachste Stichspiel mit Trumpf und Partnern. Gute Vorlage für andere Stichspiele.
   - KI: Mittel: Stichproben genügen für ordentliches Spiel.
   - Oberfläche: Vorhandene Bausteine reichen vollständig.
-  - Fehlende Bausteine: keine
 
 <a id="tarot"></a>
 ### 43. Französisches Tarot
@@ -852,7 +781,6 @@ Der Urahn von Bridge: keine Gebote, nur gutes Stichspiel zu viert.
   - Regeln: Halbe Punkte, Excuse mit Ausgleichskarte, Trumpfpflicht, vier Gebote, Poignée und Petit au bout. Zu fünft mit gerufenem König.
   - KI: Schwer: Bieten nach Bouts und Trumpflänge, langes Stichspiel mit 78 Karten.
   - Oberfläche: Eigenes Kartenset mit 78 Bildern. 18 Handkarten auf dem Handy brauchen eine zweizeilige Hand.
-  - Fehlende Bausteine: Tarockblatt
 
 <a id="baccarat"></a>
 ### 44. Baccarat
@@ -869,7 +797,6 @@ Punto oder Banco? Neun ist das Maß aller Dinge.
   - Regeln: Winzig. Die Ziehregel der Bank ist eine feste Tabelle.
   - KI: Nicht nötig, Figuren setzen einfach nach ihrem Charakter.
   - Oberfläche: Drei Felder zum Setzen, zwei Blätter in der Mitte, schöne Dramaturgie beim Aufdecken.
-  - Fehlende Bausteine: keine
 
 <a id="pisti"></a>
 ### 45. Pişti
@@ -886,7 +813,6 @@ Gleicher Wert nimmt den Stapel. Liegt nur eine Karte da, ruft alles Pişti!
   - Regeln: Sehr kurz. Nur die Sonderfälle bei der letzten Karte und beim Buben beachten.
   - KI: Einfach: gefallene Karten zählen, Buben aufsparen. Stichproben reichen.
   - Oberfläche: Ein Stapel in der Mitte und ein kräftiger Effekt für den Pişti.
-  - Fehlende Bausteine: keine
 
 <a id="briscola"></a>
 ### 46. Briscola
@@ -902,7 +828,6 @@ Drei Karten auf der Hand, Trumpf auf dem Tisch und nichts muss bedient werden.
   - Regeln: Kurz und ohne Bedienpflicht, dadurch sehr wenige Sonderfälle.
   - KI: Einfach bis mittel: Trümpfe sparen, Asse und Dreien heimbringen, das Endspiel ausrechnen.
   - Oberfläche: Offene Trumpfkarte unter dem Stapel, sonst vorhandene Bausteine.
-  - Fehlende Bausteine: keine
 
 <a id="palace"></a>
 ### 47. Palace
@@ -918,7 +843,6 @@ Erst die Hand, dann die offenen, dann die Karten, die niemand kennt.
   - Regeln: Kurz, aber drei Spielphasen und mehrere Sonderkarten, die je nach Runde anders gelten.
   - KI: Einfach bis mittel: Sonderkarten sparen und beim Tausch am Anfang gut wählen.
   - Oberfläche: Offene über verdeckten Karten zeigt die Zone „grid“ mit „under“. Mehrere gleiche Karten auf einmal legen.
-  - Fehlende Bausteine: Mehrfachauswahl
 
 <a id="speed"></a>
 ### 48. Speed
@@ -934,7 +858,6 @@ Kein Warten, kein Zug: Wer schneller ist, legt zuerst.
   - Regeln: Winzig, aber ohne Reihenfolge der Züge.
   - KI: Einfach. Entscheidend ist ein menschliches Tempo je nach Stufe.
   - Oberfläche: Sehr schnelle Bedienung mit einem Tipp. Online zählt jede Zehntelsekunde, deshalb zuerst nur gegen die KI anbieten.
-  - Fehlende Bausteine: Echtzeit
 
 <a id="fan-tan"></a>
 ### 49. Fan Tan
@@ -951,7 +874,6 @@ Die Sieben macht den Anfang, und gemeine Leute halten die Acht zurück.
   - Regeln: Sehr kurz. Startregel und Strafpunkte als Option.
   - KI: Einfach bis mittel: abwägen, welche Reihen man öffnet. Die allgemeine KI reicht zum Start.
   - Oberfläche: Vier Reihen mit bis zu 13 Karten, die als „grid“ mit festen Plätzen gut passen.
-  - Fehlende Bausteine: keine
 
 <a id="piquet"></a>
 ### 50. Pikett
@@ -969,4 +891,3 @@ Fünfhundert Jahre alt und noch immer eines der feinsten Duelle.
   - Regeln: Viele Zählregeln und eine feste Reihenfolge beim Ansagen. Gut dokumentiert, gut testbar.
   - KI: Schwer: Was man wegtauscht, entscheidet das Spiel. Stichproben über den Talon helfen.
   - Oberfläche: Dialog aus Ansage und Antwort verständlich führen, bis zu fünf Karten zum Tauschen auswählen.
-  - Fehlende Bausteine: Mehrfachauswahl

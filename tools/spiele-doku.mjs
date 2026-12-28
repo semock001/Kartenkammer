@@ -4,14 +4,15 @@
  *   node tools/spiele-doku.mjs            schreibt die Datei
  *   node tools/spiele-doku.mjs --pruefen  meldet nur, ob sie aktuell ist (Rückgabewert 1 = veraltet)
  */
+import { existsSync, readdirSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const KATALOG = fileURLToPath(new URL('../catalog/games.json', import.meta.url));
 const ZIEL = fileURLToPath(new URL('../docs/SPIELE.md', import.meta.url));
 
-/** Spiele der ersten Version. Kommt eines dazu, hier ergänzen. */
-export const ERSTE_VERSION = ['skat', 'doppelkopf', 'offiziersskat', 'mau-mau', 'romme', 'schwimmen', 'siebzehn-und-vier', 'luegen', 'solitaer', 'spider', 'blackjack', 'schafkopf', 'freecell', 'pyramide', 'praesident', 'schnapsen', 'sechsundsechzig', 'gin-rummy', 'hearts', 'canasta', 'quartett', 'texas-holdem'];
+/** Alle Spiele, für die es ein Paket gibt. */
+export const SPIELBAR = readdirSync(new URL('../packs/games/', import.meta.url)).filter((id) => existsSync(new URL(`../packs/games/${id}/paket.json`, import.meta.url))).sort();
 
 export const KATEGORIEN = {
   stich: 'Stichspiel', ablegen: 'Ablegespiel', sammeln: 'Sammelspiel',
@@ -19,29 +20,6 @@ export const KATEGORIEN = {
 };
 
 export const GROESSEN = { S: [1, 3], M: [4, 6], L: [7, 12], XL: [13, Infinity] };
-
-/** Bausteine, die dem Paketformat in Version 1 fehlen. Jeder Eintrag in effort.needs muss hier stehen. */
-export const BAUSTEINE = {
-  'Mehrfachauswahl': 'Reihen und gemischte Kombinationen zusammen spielen, mit Vorschlägen für gültige. Gleiche Karten auf einmal gehen seit Präsident (`cards` an der Aktion).',
-  'Echtzeit': 'Alle spielen gleichzeitig ohne Reihenfolge. Braucht ein eigenes Tempo für die KI und einen fairen Ausgleich der Verbindungszeiten.',
-  'Tarockblatt': 'Kartenkürzel über die vier Farben und zwei Joker hinaus: nummerierte Trümpfe, Reiter, Sküs und Excuse.',
-  'Bietkasten': 'Viele Gebote als kompaktes Feld, dazu der Verlauf der Reizung.',
-  'Punktebrett': 'Ein Steckbrett als eigene Anzeige.',
-};
-
-/** Empfohlene nächste Spiele: erst Nutzen, dann Aufwand, dann was darauf aufbaut. */
-export const NAECHSTE = [
-  ['jass', 'Der Einstieg in die Schweiz. Stiche, Teams und Trumpfwahl sind aus Doppelkopf und Schafkopf bekannt, neu sind Weis und das Schieben.'],
-  ['durak', 'In Osteuropa das Volksspiel schlechthin. Angriff und Abwehr sind neu, Trumpf und Ablegen gibt es schon.'],
-  ['watten', 'Bayern, Tirol und Südtirol warten darauf. Baut auf Schafkopf auf, neu sind das geheime Ansagen und das Bieten auf Punkte.'],
-  ['spades', 'In den USA so verbreitet wie Skat hier. Stiche, Teams und Punktziel sind da, neu ist das Ansagen der Stichzahl.'],
-  ['binokel', 'Das schwäbische Nationalspiel. Paare ansagen gibt es seit Schnapsen, neu sind Reizen und Melden.'],
-  ['baccarat', 'Schnell gebaut: Tisch, Einsätze und Karten zählen kommen von Blackjack.'],
-  ['schwarzer-peter', 'Das erste Buch für Kinder: ohne Vorwissen, schnell gebaut, auch zu zweit mit den Großeltern.'],
-  ['oh-hell', 'Jeder sagt an, wie viele Stiche er holt, und jede Runde wird kürzer. Kommt nach Spades fast von selbst.'],
-  ['go-fish', 'Das zweite Buch für Kinder. Fragen, Nachziehstapel und Merkzettel gibt es seit Quartett, es fehlt fast nur noch das eigene Buch.'],
-  ['belote', 'Frankreichs Nationalspiel. Trumpf, Teams und Ansagen sind nach Jass schon da, neu ist fast nur die Rangfolge.'],
-];
 
 const zahl = (n) => n.toLocaleString('de-DE');
 const zelle = (text) => String(text).replaceAll('|', '\\|');
@@ -60,7 +38,7 @@ const tage = (n) => (n === 1 ? '1 Tag' : `${zahl(n)} Tage`);
 
 export function render(games) {
   const byId = new Map(games.map((g) => [g.id, g]));
-  const offen = games.filter((g) => !ERSTE_VERSION.includes(g.id));
+  const offen = games.filter((g) => !SPIELBAR.includes(g.id));
   const summe = offen.reduce((n, g) => n + g.effort.days, 0);
   const out = [];
   const p = (...lines) => out.push(...lines, '');
@@ -73,33 +51,18 @@ export function render(games) {
   p('## So liest du die Schätzung');
   p('Die Tage sind Schätzungen in Personentagen für jemanden, der das Paketformat und JavaScript gut kennt. Darin stecken Regeln, KI, Oberfläche, Texte in zwei Sprachen und Tests. Gemessen ist davon nichts. Neue Bausteine kosten beim ersten Spiel, das sie braucht, eher etwas mehr und danach fast nichts mehr. Baut eine Schätzung auf einem anderen Spiel auf, steht es dabei.');
   p('| Größe | Personentage |', '|---|---|', ...Object.entries(GROESSEN).map(([k, [a, b]]) => `| ${k} | ${b === Infinity ? `ab ${a}` : `${a} bis ${b}`} |`));
-  p(`Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). ${ERSTE_VERSION.length} Spiele sind schon spielbar und mit ★ markiert. Die übrigen ${offen.length} sind zusammen auf ${zahl(summe)} Personentage geschätzt.`);
+  p(`Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). ${offen.length ? `${SPIELBAR.length} Spiele sind schon spielbar und mit ★ markiert. Die übrigen ${offen.length} sind zusammen auf ${zahl(summe)} Personentage geschätzt.` : 'Alle 50 Spiele sind spielbar.'}`);
 
   p('## Übersicht');
   p('| Platz | Spiel | Karten | Spieler | Schwierigkeit | Aufwand | Tage |', '|---:|---|---:|---|---:|---|---:|',
-    ...games.map((g) => `| ${g.place} | ${verweis(g)}${ERSTE_VERSION.includes(g.id) ? ' ★' : ''} | ${g.cards} | ${spieler(g.players)} | ${g.difficulty} | ${g.effort.size} | ${zahl(g.effort.days)} |`));
-
-  p('## Die nächsten zehn Spiele');
-  p('Empfohlen nach Nutzen und Aufwand: zuerst, was viele kennen und wenig kostet, dann Spiele, deren Bausteine weitere Spiele billiger machen.');
-  p(...NAECHSTE.map(([id, warum], i) => {
-    const g = byId.get(id);
-    return `${i + 1}. **${g.name.de}** (${g.effort.size}, ${tage(g.effort.days)}): ${warum}`;
-  }));
-  p(`Zusammen sind das etwa ${zahl(NAECHSTE.reduce((n, [id]) => n + byId.get(id).effort.days, 0))} Personentage.`);
-
-  p('## Fehlende Bausteine');
-  p('Diese Fähigkeiten hat das Paketformat in Version 1 noch nicht oder nur über Umwege. Gezählt ist, wie viele der 50 Spiele sie brauchen.');
-  const bedarf = Object.entries(BAUSTEINE)
-    .map(([name, text]) => ({ name, text, n: games.filter((g) => g.effort.needs.includes(name)).length }))
-    .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, 'de'));
-  p('| Baustein | Spiele | Was fehlt |', '|---|---:|---|', ...bedarf.map((b) => `| ${b.name} | ${b.n} | ${zelle(b.text)} |`));
+    ...games.map((g) => `| ${g.place} | ${verweis(g)}${offen.length && SPIELBAR.includes(g.id) ? ' ★' : ''} | ${g.cards} | ${spieler(g.players)} | ${g.difficulty} | ${g.effort.size} | ${zahl(g.effort.days)} |`));
 
   p('## Alle Spiele im Einzelnen');
   for (const g of games) {
     p(anker(g), `### ${g.place}. ${g.name.de}`);
     p(g.summary.de);
     const zeilen = [];
-    if (ERSTE_VERSION.includes(g.id)) zeilen.push('- **Stand:** spielbar');
+    if (SPIELBAR.includes(g.id)) zeilen.push('- **Stand:** spielbar');
     zeilen.push(`- **Art:** ${KATEGORIEN[g.category]}`);
     if (g.name.en !== g.name.de) zeilen.push(`- **Englisch:** ${g.name.en}`);
     if (g.aka.length) zeilen.push(`- **Auch bekannt als oder nah verwandt:** ${g.aka.join(', ')}`);
@@ -110,7 +73,6 @@ export function render(games) {
     zeilen.push(`  - Regeln: ${g.effort.rules.de}`);
     zeilen.push(`  - KI: ${g.effort.ai.de}`);
     zeilen.push(`  - Oberfläche: ${g.effort.ui.de}`);
-    zeilen.push(`  - Fehlende Bausteine: ${g.effort.needs.length ? g.effort.needs.join(', ') : 'keine'}`);
     p(...zeilen);
   }
   return `${out.join('\n').trimEnd()}\n`;

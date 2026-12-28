@@ -44,7 +44,7 @@ export function render({ daten, spiele, manifeste }) {
   p('<!-- Erzeugt von tools/hausregeln-doku.mjs aus catalog/hausregeln.json. Nicht von Hand ändern. -->');
   p('# Hausregeln');
   const drin = alle.reduce((n, [, r]) => n + r.length - offen(r).length, 0); const summe = alle.reduce((n, [, r]) => n + r.length, 0);
-  p(`Alle Hausregeln, die wir für unsere ${alle.length} Spiele kennen und die sich als Einstellung einbauen lassen. ${drin} von ${summe} gibt es schon, sie sind mit ✔ markiert. Die übrigen ${summe - drin} sind Vorschläge.`);
+  p(`Alle Hausregeln, die wir für unsere ${alle.length} Spiele kennen und die sich als Einstellung einbauen lassen. ${drin === summe ? `Alle ${summe} sind eingebaut.` : `${drin} von ${summe} gibt es schon, sie sind mit ✔ markiert. Die übrigen ${summe - drin} sind Vorschläge.`}`);
   p('Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die Nummern bleiben gleich, neue Regeln kommen immer unten dazu.');
   p('**Verbreitung** ist unsere Einschätzung, gezählt hat das niemand. **Aufwand** heißt:');
   p(...Object.entries(AUFWAND).map(([k, t]) => `- **${k}:** ${t}`));
@@ -53,8 +53,8 @@ export function render({ daten, spiele, manifeste }) {
   p('| Spiel | eingebaut | offen | davon klein |', '|---|---:|---:|---:|', ...alle.map(([id, r]) => `| [${zelle(name[id])}](#${id}) | ${r.length - offen(r).length} | ${offen(r).length} | ${offen(r).filter((x) => x.size === 'klein').length} |`));
 
   const next = daten.next.filter((n) => offen(daten.games[n.game]).some((r) => r.name === n.name));
-  p('## Womit wir anfangen würden');
-  p('| Spiel | Nr. | Hausregel | Aufwand | Warum |', '|---|---:|---|---|---|', ...next.map((n) => `| ${zelle(name[n.game])} | ${zahl(n.game, n.name)} | ${zelle(n.name)} | ${daten.games[n.game].find((r) => r.name === n.name).size} | ${zelle(n.why)} |`));
+  if (next.length) p('## Womit wir anfangen würden');
+  if (next.length) p('| Spiel | Nr. | Hausregel | Aufwand | Warum |', '|---|---:|---|---|---|', ...next.map((n) => `| ${zelle(name[n.game])} | ${zahl(n.game, n.name)} | ${zelle(n.name)} | ${daten.games[n.game].find((r) => r.name === n.name).size} | ${zelle(n.why)} |`));
 
   for (const [id, regeln] of alle) {
     p(`<a id="${id}"></a>`, `## ${name[id]}`);

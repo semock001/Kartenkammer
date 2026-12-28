@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { BAUSTEINE, ERSTE_VERSION, GROESSEN, KATEGORIEN, NAECHSTE, render, spieler } from '../tools/spiele-doku.mjs';
+import { GROESSEN, KATEGORIEN, SPIELBAR, render, spieler } from '../tools/spiele-doku.mjs';
 
 const lesen = (datei) => readFile(new URL(`../${datei}`, import.meta.url), 'utf8');
 const games = JSON.parse(await lesen('catalog/games.json'));
@@ -76,13 +76,11 @@ test('Aufwand ist vollständig, Größe und Tage passen zusammen', () => {
     text(ai.de, `${g.id}.effort.ai.de`);
     text(ui.de, `${g.id}.effort.ui.de`);
     assert.ok(Array.isArray(needs), `${g.id}.effort.needs`);
-    for (const n of needs) assert.ok(n in BAUSTEINE, `${g.id}: Baustein „${n}“ ist nicht erklärt`);
   }
-  for (const n of Object.keys(BAUSTEINE)) assert.ok(games.some((g) => g.effort.needs.includes(n)), `Baustein „${n}“ braucht niemand`);
 });
 
 test('Angaben zu den spielbaren Spielen passen zu ihren Paketen', async () => {
-  for (const id of ERSTE_VERSION) {
+  for (const id of SPIELBAR) {
     const g = games.find((x) => x.id === id);
     const paket = JSON.parse(await lesen(`packs/games/${id}/paket.json`));
     assert.equal(g.name.de, paket.name.de);
@@ -90,13 +88,8 @@ test('Angaben zu den spielbaren Spielen passen zu ihren Paketen', async () => {
     assert.deepEqual(g.players, zahlen);
     assert.equal(g.category, paket.category);
     assert.equal(g.difficulty, paket.difficulty);
-    assert.equal(g.cards, paket.deck.suits.length * paket.deck.ranks.length * paket.deck.copies + paket.deck.jokers * paket.deck.copies);
+    assert.equal(g.cards, paket.deck.suits.length * paket.deck.ranks.length * paket.deck.copies + paket.deck.jokers * paket.deck.copies + (paket.deck.tarock ? 22 : 0));
   }
-});
-
-test('Empfehlung nennt zehn verschiedene, noch offene Spiele', () => {
-  assert.equal(new Set(NAECHSTE.map(([id]) => id)).size, 10);
-  for (const [id] of NAECHSTE) assert.ok(ids.includes(id) && !ERSTE_VERSION.includes(id), id);
 });
 
 test('Spielerzahlen werden lesbar geschrieben', () => {
