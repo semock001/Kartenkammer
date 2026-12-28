@@ -2,7 +2,7 @@
 
 # Hausregeln
 
-Alle Hausregeln, die wir für unsere 50 Spiele kennen und die sich als Einstellung einbauen lassen. 987 von 1027 gibt es schon, sie sind mit ✔ markiert. Die übrigen 40 sind Vorschläge.
+Alle Hausregeln, die wir für unsere 50 Spiele kennen und die sich als Einstellung einbauen lassen. Alle 1061 sind eingebaut.
 
 Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die Nummern bleiben gleich, neue Regeln kommen immer unten dazu.
 
@@ -19,7 +19,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Skat](#skat) | 31 | 0 | 0 |
 | [Mau-Mau](#mau-mau) | 31 | 0 | 0 |
 | [Rommé](#romme) | 35 | 0 | 0 |
-| [Solitär](#solitaer) | 2 | 5 | 3 |
+| [Solitär](#solitaer) | 12 | 0 | 0 |
 | [Doppelkopf](#doppelkopf) | 45 | 0 | 0 |
 | [Poker](#texas-holdem) | 29 | 0 | 0 |
 | [Schafkopf](#schafkopf) | 36 | 0 | 0 |
@@ -27,18 +27,18 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Schwimmen](#schwimmen) | 20 | 0 | 0 |
 | [Blackjack](#blackjack) | 21 | 0 | 0 |
 | [Präsident](#praesident) | 22 | 0 | 0 |
-| [Bauernskat](#offiziersskat) | 2 | 5 | 3 |
+| [Bauernskat](#offiziersskat) | 15 | 0 | 0 |
 | [Schwarzer Peter](#schwarzer-peter) | 11 | 0 | 0 |
-| [Spider](#spider) | 1 | 4 | 3 |
+| [Spider](#spider) | 9 | 0 | 0 |
 | [Bridge](#bridge) | 22 | 0 | 0 |
 | [Jass (Schieber)](#jass) | 34 | 0 | 0 |
-| [Quartett](#quartett) | 12 | 9 | 4 |
+| [Quartett](#quartett) | 25 | 0 | 0 |
 | [Schnapsen](#schnapsen) | 21 | 0 | 0 |
 | [Lügen](#luegen) | 16 | 0 | 0 |
 | [Sechsundsechzig](#sechsundsechzig) | 16 | 0 | 0 |
 | [Watten](#watten) | 19 | 0 | 0 |
-| [Gin Rommé](#gin-rummy) | 2 | 9 | 7 |
-| [FreeCell](#freecell) | 3 | 4 | 0 |
+| [Gin Rommé](#gin-rummy) | 17 | 0 | 0 |
+| [FreeCell](#freecell) | 11 | 0 | 0 |
 | [Hearts](#hearts) | 22 | 0 | 0 |
 | [Krieg](#krieg) | 13 | 0 | 0 |
 | [Durak](#durak) | 23 | 0 | 0 |
@@ -49,7 +49,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Spades](#spades) | 38 | 0 | 0 |
 | [Paare finden](#paare-finden) | 9 | 0 | 0 |
 | [Belote](#belote) | 32 | 0 | 0 |
-| [Pyramide](#pyramide) | 2 | 4 | 0 |
+| [Pyramide](#pyramide) | 9 | 0 | 0 |
 | [Dou Dizhu](#dou-dizhu) | 20 | 0 | 0 |
 | [Schlafmütze](#schlafmuetze) | 13 | 0 | 0 |
 | [Oh Hell](#oh-hell) | 18 | 0 | 0 |
@@ -187,13 +187,18 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 
 | Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
 |---:|---|---|---|---|
-| 1 | Vom Stapel aufdecken | Eine oder drei Karten. | häufig | ✔ einstellbar, Vorgabe: eine Karte |
+| 1 | Vom Stapel aufdecken | Eine oder drei Karten, oder in jedem Durchgang eine weniger. | häufig | ✔ einstellbar, Vorgabe: eine Karte |
 | 2 | Nur lösbare Spiele | Jedes gegebene Spiel hat sicher einen Weg. | selten | ✔ einstellbar, Vorgabe: an |
-| 3 | Durchgänge begrenzen | Ein- oder dreimal durch den Stapel. Heute beliebig oft. | häufig | offen, klein |
-| 4 | Vegas-Wertung | Das Spiel kostet 52 Spielmünzen, jede abgelegte Karte bringt fünf. | häufig | offen, klein |
-| 5 | Auf Zeit | Schnelles Spielen bringt mehr Punkte. | häufig | offen, mittel |
-| 6 | Nichts zurückholen | Abgelegte Karten bleiben auf den Ablagen. | öfter | offen, klein |
-| 7 | Leere Reihe für jede Karte | Nicht nur Könige dürfen hinein. Der Löser muss das mitlernen. | öfter | offen, mittel |
+| 3 | Durchgänge begrenzen | Beliebig oft, drei-, zwei- oder nur einmal durch den Stapel. | häufig | ✔ einstellbar, Vorgabe: beliebig oft |
+| 4 | Vegas-Wertung | Das Spiel kostet 52 Spielmünzen, jede abgelegte Karte bringt fünf. | häufig | ✔ einstellbar, Vorgabe: in Punkten |
+| 5 | Auf Zeit | Schnelles Spielen bringt mehr Punkte. Im Menü steht die Uhr. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 6 | Nichts zurückholen | Abgelegte Karten bleiben auf den Ablagen. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 7 | Leere Reihe für jede Karte | Nicht nur Könige dürfen hinein. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 8 | Neun Reihen oder zwei Kartenspiele | Mehr Karten auf dem Tisch, mit 104 Karten auch acht Ablagen. | öfter | ✔ einstellbar, Vorgabe: Klassisch |
+| 9 | Anders anlegen | Rot auf Rot und Schwarz auf Schwarz, auf jedes andere oder nur auf dasselbe Farbzeichen. | öfter | ✔ einstellbar, Vorgabe: Rot und Schwarz im Wechsel |
+| 10 | Nur ganze Folgen bewegen | Von einer offenen Folge darf man keinen Teil abtrennen. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 11 | Alle Karten offen | Die Reihen liegen offen, auf Wunsch auch der Stapel. | öfter | ✔ einstellbar, Vorgabe: nur die vorderen |
+| 12 | Spiele hintereinander | Bei Vegas läuft der Münzstand über ein bis zehn Spiele weiter. | öfter | ✔ einstellbar, Vorgabe: 3 |
 
 <a id="doppelkopf"></a>
 ## Doppelkopf
@@ -449,12 +454,20 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
 |---:|---|---|---|---|
 | 1 | Kontra und Re | Beide dürfen den Wert verdoppeln. | öfter | ✔ einstellbar, Vorgabe: an |
-| 2 | Abrechnung | Skatwerte oder einfach 1, 2 oder 3 Punkte. | häufig | ✔ einstellbar, Vorgabe: Skatwerte |
-| 3 | Trumpf nach allen offenen Karten | Der Ansager sieht alle acht statt nur vier. | häufig | offen, klein |
-| 4 | Augen als Punkte | Aufgeschrieben wird, wie viele Augen jeder geholt hat. | öfter | offen, klein |
-| 5 | Mit Handkarten | Ein Teil der Karten bleibt auf der Hand, nur der Rest liegt auf dem Tisch. | öfter | offen, mittel |
-| 6 | Null | Wer es ansagt, darf keinen Stich machen. | selten | offen, mittel |
-| 7 | Trumpf aufdecken statt ansagen | Die Farbe einer umgedrehten Karte ist Trumpf. | selten | offen, klein |
+| 2 | Abrechnung | Skatwerte, einfach 1, 2 oder 3 Punkte, oder jeder schreibt seine Augen auf. | häufig | ✔ einstellbar, Vorgabe: Skatwerte |
+| 3 | Trumpf nach allen offenen Karten | Trumpf wird nach vier Karten bestimmt, wenn alles offen liegt, durch eine umgedrehte Karte oder durch Reizen. | häufig | ✔ einstellbar, Vorgabe: nach den ersten vier Karten |
+| 4 | Augen als Punkte | Aufgeschrieben wird, wie viele Augen jeder geholt hat. | öfter | ✔ bei „Abrechnung“ |
+| 5 | Mit Handkarten | Ein Teil der Karten bleibt auf der Hand, nur der Rest liegt auf dem Tisch. | öfter | ✔ einstellbar, Vorgabe: alles auf dem Tisch |
+| 6 | Null | Wer es ansagt, darf keinen Stich machen. | selten | ✔ einstellbar, Vorgabe: aus |
+| 7 | Trumpf aufdecken statt ansagen | Die Farbe einer umgedrehten Karte ist Trumpf. | selten | ✔ bei „Trumpf wird bestimmt“ |
+| 8 | Reizen | Beide bieten Skatwerte, und wer mehr verspricht, wählt Trumpf. | selten | ✔ bei „Trumpf wird bestimmt“ |
+| 9 | Ohne Grand | Trumpf ist immer eine Farbe. | öfter | ✔ einstellbar, Vorgabe: an |
+| 10 | Buben als normale Karten | Die Buben gehören zu ihrer Farbe und sind nicht immer Trumpf. | selten | ✔ einstellbar, Vorgabe: sind immer Trumpf |
+| 11 | Sofort aufdecken | Die Karte darunter wird gleich umgedreht und nicht erst nach dem Stich. | öfter | ✔ einstellbar, Vorgabe: nach dem Stich |
+| 12 | Verlorene Spiele | Sie kosten das Doppelte, den einfachen Wert oder zählen für den anderen. | öfter | ✔ einstellbar, Vorgabe: kostet das Doppelte |
+| 13 | 60 zu 60 | Haben beide gleich viele Augen, gewinnt niemand. | selten | ✔ einstellbar, Vorgabe: aus |
+| 14 | Gespielt wird bis | Bis zu einem Punktestand statt über feste Runden. | öfter | ✔ einstellbar, Vorgabe: feste Rundenzahl |
+| 15 | Wer als Nächster gibt | Abwechselnd, der Verlierer oder der Gewinner. | selten | ✔ einstellbar, Vorgabe: immer der andere |
 
 <a id="schwarzer-peter"></a>
 ## Schwarzer Peter
@@ -479,10 +492,14 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
 |---:|---|---|---|---|
 | 1 | Farben im Spiel | Eine, zwei oder vier. | häufig | ✔ einstellbar, Vorgabe: eine, leicht |
-| 2 | Geben trotz leerer Reihe | Neue Karten kommen auch, wenn eine Reihe leer ist. | häufig | offen, klein |
-| 3 | Fertige Folgen selbst abräumen | Du entscheidest, wann eine Folge den Tisch verlässt. | selten | offen, klein |
-| 4 | Lockeres Spider | Folgen lassen sich auch mit gemischten Farben bewegen. | öfter | offen, klein |
-| 5 | Kleines Spider | Nur ein Kartenspiel und sieben Reihen. | selten | offen, mittel |
+| 2 | Geben trotz leerer Reihe | Neue Karten kommen auch, wenn eine Reihe leer ist. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 3 | Fertige Folgen selbst abräumen | Du entscheidest, wann eine Folge den Tisch verlässt. | selten | ✔ einstellbar, Vorgabe: an |
+| 4 | Lockeres Spider | Folgen lassen sich auch mit gemischten Farben bewegen. | öfter | ✔ einstellbar, Vorgabe: nur in einer Farbe |
+| 5 | Kleines Spider | Nur ein Kartenspiel und sieben Reihen, oder gleich der Skorpion. | selten | ✔ einstellbar, Vorgabe: Großes Spider |
+| 6 | Skorpion | Jede offene Karte wandert mit allem, was auf ihr liegt, aber nur auf dieselbe Farbe. | öfter | ✔ bei Kleines Spider |
+| 7 | Skorpion: leere Reihe für jede Karte | Nicht nur Könige dürfen hinein. | selten | ✔ einstellbar, Vorgabe: aus |
+| 8 | Nur lösbare Spiele | Kleines Spider und Skorpion werden vorher durchgerechnet. | selten | ✔ einstellbar, Vorgabe: an |
+| 9 | Alle Karten offen | Auch die unteren Karten der Reihen liegen offen. | selten | ✔ einstellbar, Vorgabe: aus |
 
 <a id="bridge"></a>
 ## Bridge
@@ -557,27 +574,31 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 
 | Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
 |---:|---|---|---|---|
-| 1 | Was wird gespielt? | Quartette sammeln oder Trumpf-Quartett mit Werten. | häufig | ✔ einstellbar, Vorgabe: Quartette sammeln |
+| 1 | Was wird gespielt? | Quartette sammeln, blind ziehen für Kleine oder Trumpf-Quartett mit Werten. | häufig | ✔ einstellbar, Vorgabe: Quartette sammeln |
 | 2 | Karten im Spiel | 32 oder für eine kürzere Runde 24 Karten. | öfter | ✔ einstellbar, Vorgabe: 32 (A bis H) |
-| 3 | Gefragt wird nach | Nach einer bestimmten Karte oder nur nach der Gruppe. Dann gibt es alles, was die Person davon hat. | häufig | ✔ einstellbar, Vorgabe: einer bestimmten Karte |
+| 3 | Gefragt wird nach | Nach einer bestimmten Karte oder nach der Gruppe. Dann gibt es alles oder nur eine Karte, die die gefragte Person aussucht. | häufig | ✔ einstellbar, Vorgabe: einer bestimmten Karte |
 | 4 | Nach einem Treffer weiterfragen | Sonst ist nach jeder Frage jemand anderes dran. | häufig | ✔ einstellbar, Vorgabe: an |
 | 5 | Nach einem Nein fragt | Wer gefragt wurde oder wer links sitzt. | häufig | ✔ einstellbar, Vorgabe: wer gefragt wurde |
 | 6 | Quartette selbst ansagen | Wer es vor der nächsten Frage vergisst, ist den Zug los. | öfter | ✔ einstellbar, Vorgabe: aus |
 | 7 | Mit Nachziehstapel | Nicht alle Karten werden verteilt, nach einem Nein wird gezogen. Zu zweit immer. | öfter | ✔ einstellbar, Vorgabe: aus |
-| 8 | Nach jeder Gruppe fragen | Man darf auch nach Gruppen fragen, von denen man selbst nichts hat. | öfter | offen, mittel |
-| 9 | Glück beim Ziehen | Zieht man vom Stapel genau die gefragte Karte, darf man weiterfragen. | öfter | offen, klein |
-| 10 | Nur eine Karte je Gruppe | Wird nach der Gruppe gefragt, sucht die gefragte Person eine einzige Karte aus. | öfter | offen, mittel |
-| 11 | Bitte und danke | Wer beim Fragen das Zauberwort vergisst, bekommt die Karte nicht. | öfter | offen, mittel |
-| 12 | Karte blind ziehen | Für kleine Kinder: Statt zu fragen, zieht man reihum eine verdeckte Karte. | öfter | offen, mittel |
+| 8 | Nach jeder Gruppe fragen | Man darf auch nach Gruppen fragen, von denen man selbst nichts hat. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 9 | Glück beim Ziehen | Zieht man vom Stapel genau die gefragte Karte, darf man weiterfragen. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 10 | Nur eine Karte je Gruppe | Wird nach der Gruppe gefragt, sucht die gefragte Person eine einzige Karte aus. | öfter | ✔ bei „Gefragt wird nach“ |
+| 11 | Bitte und danke | Wer beim Fragen das Zauberwort vergisst, bekommt die Karte nicht. | öfter | ✔ einstellbar, Vorgabe: muss nicht sein |
+| 12 | Karte blind ziehen | Für kleine Kinder: Statt zu fragen, zieht man reihum eine verdeckte Karte. | öfter | ✔ bei „Was wird gespielt?“ |
 | 13 | Bei Gleichstand | Trumpf: Alle spielen um den Haufen, nur die Gleichen stechen, oder der Ansager gewinnt. | häufig | ✔ einstellbar, Vorgabe: spielen alle weiter |
-| 14 | Schluss nach | Trumpf: 15, 25 oder 50 Stiche. | öfter | ✔ einstellbar, Vorgabe: 25 Stichen |
-| 15 | Den nächsten Wert nennt | Trumpf: Einer nach dem anderen oder immer, wer den Stich gewinnt. | öfter | ✔ einstellbar, Vorgabe: einer nach dem anderen |
+| 14 | Schluss nach | Trumpf: 15, 25 oder 50 Stiche oder erst, wenn einer alle Karten hat. | öfter | ✔ einstellbar, Vorgabe: 25 Stichen |
+| 15 | Den nächsten Wert nennt | Trumpf: Einer nach dem anderen, wer den Stich gewinnt oder wer den schlechtesten Wert hatte. | öfter | ✔ einstellbar, Vorgabe: einer nach dem anderen |
 | 16 | Beim Mief gewinnt der kleinste Wert | Trumpf: Ein Wert, bei dem weniger mehr ist. | öfter | ✔ einstellbar, Vorgabe: an |
 | 17 | Nie zweimal derselbe Wert | Trumpf: Der Wert vom letzten Stich ist gesperrt. | selten | ✔ einstellbar, Vorgabe: aus |
-| 18 | Ein Monster schlägt alle | Trumpf: Eine Karte gewinnt immer, nur nicht gegen die Karten mit der Nummer 1. | öfter | offen, klein |
-| 19 | Der Verlierer sagt an | Trumpf: Den nächsten Wert nennt, wer den kleinsten hatte. | selten | offen, klein |
-| 20 | Zwei Werte auf einmal | Trumpf: Man nennt zwei Werte und muss in beiden vorn liegen. | selten | offen, mittel |
-| 21 | Bis einer alle Karten hat | Trumpf: Ohne Obergrenze. Das kann sehr lange dauern. | häufig | offen, klein |
+| 18 | Ein Monster schlägt alle | Trumpf: Eine Karte gewinnt immer, nur nicht gegen die Karten mit der Nummer 1. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 19 | Der Verlierer sagt an | Trumpf: Den nächsten Wert nennt, wer den schlechtesten hatte. | selten | ✔ bei „Den nächsten Wert nennt“ |
+| 20 | Zwei Werte auf einmal | Trumpf: Man nennt zwei Werte und muss in beiden vorn liegen. | selten | ✔ einstellbar, Vorgabe: aus |
+| 21 | Bis einer alle Karten hat | Trumpf: Ohne Obergrenze. Das kann sehr lange dauern. | häufig | ✔ bei „Schluss nach“ |
+| 22 | Bluffen | Man darf nach einer Karte fragen, die man selbst hat, und führt so die anderen in die Irre. | selten | ✔ einstellbar, Vorgabe: aus |
+| 23 | Schluss mit der ersten leeren Hand | Hat jemand keine Karten mehr, zählen offene Gruppen nicht mehr. | öfter | ✔ einstellbar, Vorgabe: wenn alle Quartette liegen |
+| 24 | Drei Karten zur Auswahl | Trumpf: Jeder hält drei Karten und sucht aus, womit er antritt. | öfter | ✔ einstellbar, Vorgabe: nur die oberste Karte |
+| 25 | Gewonnene Karten zur Seite | Trumpf: Jede Karte spielt nur einmal mit, wer am Ende die meisten hat, gewinnt. | öfter | ✔ einstellbar, Vorgabe: unter den eigenen Stapel |
 
 <a id="schnapsen"></a>
 ## Schnapsen
@@ -680,30 +701,40 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 
 | Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
 |---:|---|---|---|---|
-| 1 | Gespielt wird bis | 50, 100 oder 200 Punkte. | häufig | ✔ einstellbar, Vorgabe: 100 Punkte |
+| 1 | Gespielt wird bis | 50 bis 500 Punkte. | häufig | ✔ einstellbar, Vorgabe: 100 Punkte |
 | 2 | Oklahoma | Die erste offene Karte bestimmt, mit wie vielen Punkten man klopfen darf. | häufig | ✔ einstellbar, Vorgabe: aus |
-| 3 | Klassische Zuschläge | 20 Punkte für Gin und 10 für zu frühes Klopfen. Heute sind es je 25. | häufig | offen, klein |
-| 4 | Zuschlag je Runde | 20 oder 25 Punkte für jede gewonnene Runde und 100 für die Partie. | häufig | offen, klein |
-| 5 | Zu null doppelt | Hat der Verlierer keinen Punkt, zählt die Partie doppelt. | öfter | offen, klein |
-| 6 | Nur mit Gin | Klopfen gibt es nicht, alles muss passen. | öfter | offen, klein |
-| 7 | Ass auch oben | Dame, König, Ass gilt als Reihe. | öfter | offen, klein |
-| 8 | Elf Karten zum Start | Wer nicht gibt, bekommt elf Karten und wirft gleich eine ab. | öfter | offen, klein |
-| 9 | Verlierer gibt | Heute wird abwechselnd gegeben. | öfter | offen, klein |
-| 10 | Hollywood | Jede Runde zählt für drei Partien gleichzeitig. | selten | offen, mittel |
-| 11 | Zu dritt oder zu viert | Einer setzt aus, oder zwei Paare spielen gegeneinander. | selten | offen, mittel |
+| 3 | Klassische Zuschläge | 20 Punkte für Gin und 10 für zu frühes Klopfen. Heute sind es je 25. | häufig | ✔ einstellbar, Vorgabe: 25 Punkte |
+| 4 | Zuschlag je Runde | 20 oder 25 Punkte für jede gewonnene Runde und 100 für die Partie. | häufig | ✔ einstellbar, Vorgabe: keiner |
+| 5 | Zu null doppelt | Hat der Verlierer keinen Punkt, zählt die Partie doppelt. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 6 | Nur mit Gin | Klopfen darf man mit höchstens 10, 7 oder 5 Punkten, oder gar nicht, dann muss alles passen. | öfter | ✔ einstellbar, Vorgabe: höchstens 10 Punkten |
+| 7 | Ass auch oben | Dame, König, Ass gilt als Reihe, auf Wunsch sogar König, Ass, Zwei. | öfter | ✔ einstellbar, Vorgabe: nur unten: Ass, 2, 3 |
+| 8 | Elf Karten zum Start | Wer nicht gibt, bekommt elf Karten und wirft gleich eine ab, oder er zieht ohne Angebot los. | öfter | ✔ einstellbar, Vorgabe: darf jeder die offene Karte nehmen |
+| 9 | Verlierer gibt | Abwechselnd, der Verlierer oder der Gewinner. | öfter | ✔ einstellbar, Vorgabe: der Nächste |
+| 10 | Hollywood | Jede Runde zählt für drei Partien gleichzeitig. | selten | ✔ einstellbar, Vorgabe: eine Partie |
+| 11 | Zu dritt oder zu viert | Einer setzt aus, oder zwei Paare spielen gegeneinander. | selten | ✔ Zu dritt setzt einer aus, zu viert spielen zwei Paare |
+| 12 | Zuschlag fürs Unterbieten | 25, 20 oder klassisch 10 Punkte, wenn der andere gleich viel oder weniger übrig hat. | häufig | ✔ einstellbar, Vorgabe: 25 Punkte |
+| 13 | Big Gin | Passen alle elf Karten, gibt es 31 oder 50 Punkte, oder es zählt wie Gin. | häufig | ✔ einstellbar, Vorgabe: 31 Punkte |
+| 14 | Extra-Kästen | Gin, Big Gin und Unterbieten zählen am Ende wie mehrere gewonnene Runden. | selten | ✔ einstellbar, Vorgabe: aus |
+| 15 | Oklahoma: Ass erlaubt Klopfen mit 1 | Liegt ein Ass, muss nicht alles passen, ein Punkt darf übrig bleiben. | selten | ✔ einstellbar, Vorgabe: nur Gin |
+| 16 | Oklahoma: Pik zählt doppelt | Ist die erste offene Karte ein Pik, zählt die Runde doppelt. | öfter | ✔ einstellbar, Vorgabe: an |
+| 17 | Übriges Ass zählt 15 | Passt das Ass auch oben, kostet es übrig oft 15 statt 1. | selten | ✔ einstellbar, Vorgabe: 1 Punkt |
 
 <a id="freecell"></a>
 ## FreeCell
 
 | Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
 |---:|---|---|---|---|
-| 1 | Freie Zellen | Vier, drei oder zwei. | öfter | ✔ einstellbar, Vorgabe: vier |
+| 1 | Freie Zellen | Eine bis sechs. | öfter | ✔ einstellbar, Vorgabe: vier |
 | 2 | Sichere Karten ablegen | Karten, die niemand mehr braucht, gehen von selbst. | öfter | ✔ einstellbar, Vorgabe: an |
 | 3 | Spielnummer | Dasselbe Spiel wie bei Freunden. | öfter | ✔ einstellbar, Vorgabe: frei wählbar |
-| 4 | Baker’s Game | Angelegt wird in derselben Farbe. Deutlich schwerer. | öfter | offen, mittel |
-| 5 | Leere Reihe nur für Könige | Der Löser muss das mitlernen. | selten | offen, mittel |
-| 6 | Eight Off | Acht Zellen, dafür in derselben Farbe anlegen. | selten | offen, mittel |
-| 7 | Zwei Kartenspiele | 104 Karten auf zehn Reihen. | selten | offen, mittel |
+| 4 | Baker’s Game | Angelegt wird in derselben Farbe. Deutlich schwerer. | öfter | ✔ einstellbar, Vorgabe: FreeCell |
+| 5 | Leere Reihe nur für Könige | Leere Reihen helfen dann auch beim Verschieben nicht. | selten | ✔ einstellbar, Vorgabe: jede Karte |
+| 6 | Eight Off | Acht Zellen, dafür in derselben Farbe anlegen. | selten | ✔ bei Baker’s Game |
+| 7 | Zwei Kartenspiele | 104 Karten auf zehn Reihen. | selten | ✔ bei Baker’s Game |
+| 8 | Seahaven | Zehn kurze Reihen, in derselben Farbe anlegen, nur Könige ins Leere. | selten | ✔ bei Baker’s Game |
+| 9 | Pinguin | Der Wert der ersten Karte bestimmt, womit die Ablagen beginnen. | selten | ✔ bei Baker’s Game |
+| 10 | Folgen jeder Länge bewegen | Richtig liegende Folgen ziehen immer am Stück um. | selten | ✔ einstellbar, Vorgabe: aus |
+| 11 | Von der Ablage zurückholen | Die oberste Karte einer Ablage darf zurück in eine Reihe. | selten | ✔ einstellbar, Vorgabe: aus |
 
 <a id="hearts"></a>
 ## Hearts
@@ -999,12 +1030,15 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 
 | Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
 |---:|---|---|---|---|
-| 1 | Durch den Stapel | Dreimal, zweimal oder einmal. | häufig | ✔ einstellbar, Vorgabe: dreimal |
+| 1 | Durch den Stapel | Dreimal, zweimal, einmal oder beliebig oft. | häufig | ✔ einstellbar, Vorgabe: dreimal |
 | 2 | Nur lösbare Pyramiden | Jede gegebene Pyramide hat sicher einen Weg. | selten | ✔ einstellbar, Vorgabe: an |
-| 3 | Karte und Deckel zusammen | Ergibt eine Karte mit der letzten, die auf ihr liegt, 13, gehen beide weg. | öfter | offen, mittel |
-| 4 | Eine freie Zelle | Eine Karte darf zwischendurch parken. | öfter | offen, mittel |
-| 5 | Zwei offene Karten am Stapel | Auch die nächste Karte des Stapels ist spielbar. | öfter | offen, mittel |
-| 6 | Alles muss weg | Gewonnen hast du erst, wenn auch der Stapel leer ist. | selten | offen, mittel |
+| 3 | Karte und Deckel zusammen | Ergibt eine Karte mit der letzten, die auf ihr liegt, 13, gehen beide weg. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 4 | Eine freie Zelle | Eine Karte darf zwischendurch parken. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 5 | Zwei offene Karten am Stapel | Auch die nächste Karte des Stapels ist spielbar. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 6 | Alles muss weg | Gewonnen hast du erst, wenn auch der Stapel leer ist. | selten | ✔ einstellbar, Vorgabe: aus |
+| 7 | Giza | Kein Stapel, dafür acht offene Dreierreihen. | öfter | ✔ einstellbar, Vorgabe: Mit Stapel |
+| 8 | Drei Karten auf einmal | Vom Stapel werden drei aufgedeckt, nur die oberste ist frei. | öfter | ✔ einstellbar, Vorgabe: eine Karte |
+| 9 | Zahl der Reihen | Fünf, sechs, sieben oder acht. | selten | ✔ einstellbar, Vorgabe: sieben |
 
 <a id="dou-dizhu"></a>
 ## Dou Dizhu

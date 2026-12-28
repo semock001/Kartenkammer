@@ -1065,7 +1065,9 @@
     ],
     "category": "sammeln",
     "players": [
-      2
+      2,
+      3,
+      4
     ],
     "cards": 52,
     "deck": {

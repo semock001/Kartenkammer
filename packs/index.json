@@ -11129,9 +11129,14 @@
    "entry": "game.js",
    "ai": "ai.js",
    "lessons": "lektionen.json",
-   "players": [
-    2
-   ],
+   "players": {
+    "min": 2,
+    "max": 4,
+    "usual": 2
+   },
+   "teams": {
+    "4": 2
+   },
    "deck": {
     "suits": [
      "C",
@@ -11220,12 +11225,54 @@
    ],
    "options": [
     {
+     "id": "art",
+     "type": "choice",
+     "default": "einzeln",
+     "main": true,
+     "group": {
+      "de": "Partie",
+      "en": "The game"
+     },
+     "label": {
+      "de": "Wie viele Partien zugleich?",
+      "en": "How many games at once?"
+     },
+     "help": {
+      "de": "Bei Hollywood laufen drei Partien nebeneinander. Dein erster Sieg zählt nur in der ersten, der zweite in den ersten beiden und jeder weitere in allen. Schluss ist, wenn alle drei fertig sind.",
+      "en": "In Hollywood three games run side by side. Your first win only counts in the first, the second in the first two, and every other one in all of them. It ends when all three are over."
+     },
+     "choices": [
+      {
+       "value": "einzeln",
+       "label": {
+        "de": "eine Partie",
+        "en": "one game"
+       }
+      },
+      {
+       "value": "hollywood",
+       "label": {
+        "de": "Hollywood",
+        "en": "Hollywood"
+       }
+      }
+     ]
+    },
+    {
      "id": "ziel",
      "type": "choice",
      "default": 100,
+     "group": {
+      "de": "Partie",
+      "en": "The game"
+     },
      "label": {
       "de": "Gespielt wird bis",
       "en": "Play to"
+     },
+     "help": {
+      "de": "Wer zuerst so viele Punkte hat, gewinnt die Partie.",
+      "en": "Whoever gets this many points first wins the game."
      },
      "choices": [
       {
@@ -11243,10 +11290,208 @@
        }
       },
       {
+       "value": 150,
+       "label": {
+        "de": "150 Punkte",
+        "en": "150 points"
+       }
+      },
+      {
        "value": 200,
        "label": {
         "de": "200 Punkte",
         "en": "200 points"
+       }
+      },
+      {
+       "value": 250,
+       "label": {
+        "de": "250 Punkte",
+        "en": "250 points"
+       }
+      },
+      {
+       "value": 300,
+       "label": {
+        "de": "300 Punkte",
+        "en": "300 points"
+       }
+      },
+      {
+       "value": 500,
+       "label": {
+        "de": "500 Punkte",
+        "en": "500 points"
+       }
+      }
+     ]
+    },
+    {
+     "id": "boxen",
+     "type": "choice",
+     "default": 0,
+     "group": {
+      "de": "Partie",
+      "en": "The game"
+     },
+     "label": {
+      "de": "Zuschlag je gewonnener Runde",
+      "en": "Bonus for every round won"
+     },
+     "help": {
+      "de": "Er kommt erst am Ende der Partie dazu, zusammen mit 100 Punkten für den Sieger. Oft heißt er Kasten.",
+      "en": "It is only added when the game is over, together with 100 points for the winner. It is often called a box."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "keiner",
+        "en": "none"
+       }
+      },
+      {
+       "value": 20,
+       "label": {
+        "de": "20 Punkte, dazu 100 für die Partie",
+        "en": "20 points, plus 100 for the game"
+       }
+      },
+      {
+       "value": 25,
+       "label": {
+        "de": "25 Punkte, dazu 100 für die Partie",
+        "en": "25 points, plus 100 for the game"
+       }
+      }
+     ]
+    },
+    {
+     "id": "kaesten",
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "boxen": [
+       20,
+       25
+      ]
+     },
+     "group": {
+      "de": "Partie",
+      "en": "The game"
+     },
+     "label": {
+      "de": "Extra-Kästen",
+      "en": "Extra boxes"
+     },
+     "help": {
+      "de": "Gin zählt am Ende wie drei gewonnene Runden, Big Gin wie vier und Unterbieten wie zwei.",
+      "en": "In the end gin counts like three rounds won, big gin like four and an undercut like two."
+     }
+    },
+    {
+     "id": "zunull",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Partie",
+      "en": "The game"
+     },
+     "label": {
+      "de": "Zu null zählt doppelt",
+      "en": "A shutout counts double"
+     },
+     "help": {
+      "de": "Hat am Ende niemand sonst einen Punkt, wird das Ergebnis des Siegers verdoppelt.",
+      "en": "If nobody else has scored a single point, the winner’s result is doubled."
+     }
+    },
+    {
+     "id": "geber",
+     "type": "choice",
+     "default": "abwechselnd",
+     "group": {
+      "de": "Partie",
+      "en": "The game"
+     },
+     "label": {
+      "de": "Die nächste Runde gibt",
+      "en": "The next dealer is"
+     },
+     "help": {
+      "de": "Zu dritt setzt der Geber aus. Ohne eigene Wahl ist das, wer verloren hat.",
+      "en": "With three players the dealer sits out. Unless you choose otherwise, that is whoever lost."
+     },
+     "choices": [
+      {
+       "value": "abwechselnd",
+       "label": {
+        "de": "der Nächste",
+        "en": "the next player"
+       }
+      },
+      {
+       "value": "verlierer",
+       "label": {
+        "de": "wer verloren hat",
+        "en": "whoever lost"
+       }
+      },
+      {
+       "value": "gewinner",
+       "label": {
+        "de": "wer gewonnen hat",
+        "en": "whoever won"
+       }
+      }
+     ]
+    },
+    {
+     "id": "klopfen",
+     "type": "choice",
+     "default": 10,
+     "needs": {
+      "oklahoma": false
+     },
+     "group": {
+      "de": "Klopfen",
+      "en": "Knocking"
+     },
+     "label": {
+      "de": "Klopfen darf man mit",
+      "en": "You may knock with"
+     },
+     "help": {
+      "de": "Nur mit Gin heißt auch Straight Gin: Die Runde endet erst, wenn jemand gar nichts mehr übrig hat.",
+      "en": "Gin only is also called Straight Gin: the round goes on until somebody has nothing left over."
+     },
+     "choices": [
+      {
+       "value": 10,
+       "label": {
+        "de": "höchstens 10 Punkten",
+        "en": "10 points or less"
+       }
+      },
+      {
+       "value": 7,
+       "label": {
+        "de": "höchstens 7 Punkten",
+        "en": "7 points or less"
+       }
+      },
+      {
+       "value": 5,
+       "label": {
+        "de": "höchstens 5 Punkten",
+        "en": "5 points or less"
+       }
+      },
+      {
+       "value": 0,
+       "label": {
+        "de": "nur mit Gin",
+        "en": "gin only"
        }
       }
      ]
@@ -11255,14 +11500,306 @@
      "id": "oklahoma",
      "type": "toggle",
      "default": false,
+     "group": {
+      "de": "Klopfen",
+      "en": "Knocking"
+     },
      "label": {
       "de": "Oklahoma: Die erste Karte entscheidet",
       "en": "Oklahoma: the first card decides"
      },
      "help": {
-      "de": "Der Wert der ersten offenen Karte ist die Grenze zum Klopfen, bei einem Ass zählt nur Gin. Ist sie ein Pik, zählt die Runde doppelt.",
-      "en": "The value of the first open card is the knocking limit; with an ace only gin counts. If it is a spade, the round counts double."
+      "de": "Der Wert der ersten offenen Karte ist die Grenze zum Klopfen.",
+      "en": "The value of the first open card is the knocking limit."
      }
+    },
+    {
+     "id": "oklaass",
+     "type": "choice",
+     "default": "gin",
+     "needs": {
+      "oklahoma": true
+     },
+     "group": {
+      "de": "Klopfen",
+      "en": "Knocking"
+     },
+     "label": {
+      "de": "Oklahoma: Liegt ein Ass, zählt",
+      "en": "Oklahoma: with an ace"
+     },
+     "help": {
+      "de": "Entweder muss alles passen, oder ein einziger Punkt darf übrig bleiben.",
+      "en": "Either everything has to fit, or a single point may be left over."
+     },
+     "choices": [
+      {
+       "value": "gin",
+       "label": {
+        "de": "nur Gin",
+        "en": "only gin counts"
+       }
+      },
+      {
+       "value": "eins",
+       "label": {
+        "de": "Klopfen mit 1",
+        "en": "you may knock with 1"
+       }
+      }
+     ]
+    },
+    {
+     "id": "oklapik",
+     "type": "toggle",
+     "default": true,
+     "needs": {
+      "oklahoma": true
+     },
+     "group": {
+      "de": "Klopfen",
+      "en": "Knocking"
+     },
+     "label": {
+      "de": "Oklahoma: Pik zählt doppelt",
+      "en": "Oklahoma: spades count double"
+     },
+     "help": {
+      "de": "Ist die erste offene Karte ein Pik, zählt die Runde doppelt.",
+      "en": "If the first open card is a spade, the round counts double."
+     }
+    },
+    {
+     "id": "gin",
+     "type": "choice",
+     "default": 25,
+     "group": {
+      "de": "Zuschläge",
+      "en": "Bonuses"
+     },
+     "label": {
+      "de": "Zuschlag für Gin",
+      "en": "Bonus for gin"
+     },
+     "help": {
+      "de": "Früher waren 20 Punkte üblich, heute meistens 25.",
+      "en": "It used to be 20 points, today it is mostly 25."
+     },
+     "choices": [
+      {
+       "value": 25,
+       "label": {
+        "de": "25 Punkte",
+        "en": "25 points"
+       }
+      },
+      {
+       "value": 20,
+       "label": {
+        "de": "20 Punkte",
+        "en": "20 points"
+       }
+      }
+     ]
+    },
+    {
+     "id": "unter",
+     "type": "choice",
+     "default": 25,
+     "group": {
+      "de": "Zuschläge",
+      "en": "Bonuses"
+     },
+     "label": {
+      "de": "Zuschlag fürs Unterbieten",
+      "en": "Bonus for an undercut"
+     },
+     "help": {
+      "de": "Ihn bekommt, wer nach dem Klopfen gleich viel oder weniger übrig hat. Klassisch sind 10 Punkte.",
+      "en": "It goes to the player who has the same or less left over after a knock. The classic bonus is 10 points."
+     },
+     "choices": [
+      {
+       "value": 25,
+       "label": {
+        "de": "25 Punkte",
+        "en": "25 points"
+       }
+      },
+      {
+       "value": 20,
+       "label": {
+        "de": "20 Punkte",
+        "en": "20 points"
+       }
+      },
+      {
+       "value": 10,
+       "label": {
+        "de": "10 Punkte",
+        "en": "10 points"
+       }
+      }
+     ]
+    },
+    {
+     "id": "gross",
+     "type": "choice",
+     "default": 31,
+     "group": {
+      "de": "Zuschläge",
+      "en": "Bonuses"
+     },
+     "label": {
+      "de": "Big Gin mit elf Karten",
+      "en": "Big gin with eleven cards"
+     },
+     "help": {
+      "de": "Passen nach dem Ziehen sogar alle elf Karten, gibt es mehr als für Gin.",
+      "en": "If all eleven cards fit after drawing, you get more than for gin."
+     },
+     "choices": [
+      {
+       "value": 31,
+       "label": {
+        "de": "31 Punkte",
+        "en": "31 points"
+       }
+      },
+      {
+       "value": 50,
+       "label": {
+        "de": "50 Punkte",
+        "en": "50 points"
+       }
+      },
+      {
+       "value": 0,
+       "label": {
+        "de": "zählt wie Gin",
+        "en": "counts like gin"
+       }
+      }
+     ]
+    },
+    {
+     "id": "start",
+     "type": "choice",
+     "default": "angebot",
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Zu Beginn",
+      "en": "At the start"
+     },
+     "help": {
+      "de": "Mit elf Karten wirft der Erste gleich eine ab, ohne zu ziehen, und es wird keine Karte aufgedeckt.",
+      "en": "With eleven cards the first player discards one right away without drawing, and no card is turned up."
+     },
+     "choices": [
+      {
+       "value": "angebot",
+       "label": {
+        "de": "darf jeder die offene Karte nehmen",
+        "en": "both may take the open card"
+       }
+      },
+      {
+       "value": "frei",
+       "label": {
+        "de": "zieht der Erste, woher er will",
+        "en": "the first player draws freely"
+       }
+      },
+      {
+       "value": "elf",
+       "label": {
+        "de": "bekommt der Erste elf Karten",
+        "en": "the first player gets eleven cards"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ass",
+     "type": "choice",
+     "default": "unten",
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Das Ass in Reihen",
+      "en": "Aces in runs"
+     },
+     "help": {
+      "de": "Oben heißt: Auch Dame, König, Ass ist eine Reihe. Rundherum geht sogar König, Ass, Zwei.",
+      "en": "High means that queen, king, ace is a run as well. Round the corner even allows king, ace, two."
+     },
+     "choices": [
+      {
+       "value": "unten",
+       "label": {
+        "de": "nur unten: Ass, 2, 3",
+        "en": "low only: ace, 2, 3"
+       }
+      },
+      {
+       "value": "oben",
+       "label": {
+        "de": "unten oder oben",
+        "en": "low or high"
+       }
+      },
+      {
+       "value": "rund",
+       "label": {
+        "de": "auch rundherum",
+        "en": "round the corner too"
+       }
+      }
+     ]
+    },
+    {
+     "id": "asswert",
+     "type": "choice",
+     "default": 1,
+     "needs": {
+      "ass": [
+       "oben",
+       "rund"
+      ]
+     },
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Ein übriges Ass zählt",
+      "en": "An ace left over counts"
+     },
+     "help": {
+      "de": "Weil es in mehr Reihen passt, zählt es oft 15 statt 1.",
+      "en": "As it fits into more runs, it often counts 15 instead of 1."
+     },
+     "choices": [
+      {
+       "value": 1,
+       "label": {
+        "de": "1 Punkt",
+        "en": "1 point"
+       }
+      },
+      {
+       "value": 15,
+       "label": {
+        "de": "15 Punkte",
+        "en": "15 points"
+       }
+      }
+     ]
     }
    ]
   }
@@ -16898,6 +17435,7 @@
      8
     ]
    },
+   "goal": "ziel",
    "unit": {
     "de": "Punkte",
     "en": "points"
@@ -16945,25 +17483,218 @@
    ],
    "options": [
     {
+     "id": "karten",
+     "type": "choice",
+     "default": "tisch",
+     "main": true,
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Wo liegen die Karten?",
+      "en": "Where are the cards?"
+     },
+     "help": {
+      "de": "Mit Handkarten hält jeder acht Karten auf der Hand, die der andere nicht sieht. Nur die anderen acht liegen auf vier Plätzen auf dem Tisch.",
+      "en": "With hand cards each player holds eight cards that the other cannot see. Only the other eight lie on four spots on the table."
+     },
+     "choices": [
+      {
+       "value": "tisch",
+       "label": {
+        "de": "alles auf dem Tisch",
+        "en": "all on the table"
+       }
+      },
+      {
+       "value": "hand",
+       "label": {
+        "de": "mit Handkarten",
+        "en": "with hand cards"
+       }
+      }
+     ]
+    },
+    {
+     "id": "aufdecken",
+     "type": "choice",
+     "default": "stich",
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Die Karte darunter wird aufgedeckt",
+      "en": "The card underneath is turned up"
+     },
+     "help": {
+      "de": "Sofort heißt: Der andere sieht sie schon, bevor er zugibt.",
+      "en": "At once means the other player sees it before playing to the trick."
+     },
+     "choices": [
+      {
+       "value": "stich",
+       "label": {
+        "de": "nach dem Stich",
+        "en": "after the trick"
+       }
+      },
+      {
+       "value": "sofort",
+       "label": {
+        "de": "sofort",
+        "en": "at once"
+       }
+      }
+     ]
+    },
+    {
+     "id": "trumpf",
+     "type": "choice",
+     "default": "vier",
+     "group": {
+      "de": "Ansage",
+      "en": "Choosing trumps"
+     },
+     "label": {
+      "de": "Trumpf wird bestimmt",
+      "en": "Trumps are chosen"
+     },
+     "help": {
+      "de": "Beim Reizen bietet der Geber Skatwerte ab 18, der andere hält oder gibt auf. Wer das letzte Wort hat, wählt Trumpf und muss den Wert erreichen.",
+      "en": "When bidding, the dealer names Skat values from 18 up, and the other player holds or gives in. The last to speak chooses trumps and has to reach that value."
+     },
+     "choices": [
+      {
+       "value": "vier",
+       "label": {
+        "de": "nach den ersten vier Karten",
+        "en": "after the first four cards"
+       }
+      },
+      {
+       "value": "acht",
+       "label": {
+        "de": "wenn alles offen liegt",
+        "en": "once everything is face up"
+       }
+      },
+      {
+       "value": "karte",
+       "label": {
+        "de": "durch eine umgedrehte Karte",
+        "en": "by turning up a card"
+       }
+      },
+      {
+       "value": "reizen",
+       "label": {
+        "de": "durch Reizen",
+        "en": "by bidding"
+       }
+      }
+     ]
+    },
+    {
+     "id": "grand",
+     "type": "toggle",
+     "default": true,
+     "group": {
+      "de": "Ansage",
+      "en": "Choosing trumps"
+     },
+     "label": {
+      "de": "Grand ist erlaubt",
+      "en": "Grand is allowed"
+     },
+     "help": {
+      "de": "Beim Grand sind nur die vier Buben Trumpf. Er zählt 24.",
+      "en": "In a grand only the four jacks are trumps. It is worth 24."
+     }
+    },
+    {
+     "id": "nullspiel",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Ansage",
+      "en": "Choosing trumps"
+     },
+     "label": {
+      "de": "Null ist erlaubt",
+      "en": "Null is allowed"
+     },
+     "help": {
+      "de": "Ohne Trumpf, die Zehn steht unter dem Buben. Wer Null ansagt, darf keinen einzigen Stich machen. Bei 16 Stichen gelingt das fast nie. Es zählt 23, einfach gerechnet 3.",
+      "en": "No trumps, and the ten ranks below the jack. Whoever calls null must not win a single trick. With 16 tricks that hardly ever works. It is worth 23, or 3 in simple scoring."
+     }
+    },
+    {
+     "id": "buben",
+     "type": "choice",
+     "default": "trumpf",
+     "group": {
+      "de": "Ansage",
+      "en": "Choosing trumps"
+     },
+     "label": {
+      "de": "Die vier Buben",
+      "en": "The four jacks"
+     },
+     "help": {
+      "de": "Als normale Karten stehen sie zwischen Dame und Neun ihrer Farbe. Ein Grand hat dann gar keinen Trumpf, und die Stufen zählen ab dem Trumpf-Ass.",
+      "en": "As ordinary cards they rank between the queen and nine of their suit. A grand then has no trumps at all, and the multiplier is counted from the ace of trumps down."
+     },
+     "choices": [
+      {
+       "value": "trumpf",
+       "label": {
+        "de": "sind immer Trumpf",
+        "en": "are always trumps"
+       }
+      },
+      {
+       "value": "farbe",
+       "label": {
+        "de": "sind normale Karten",
+        "en": "are ordinary cards"
+       }
+      }
+     ]
+    },
+    {
      "id": "kontra",
      "type": "toggle",
      "default": true,
+     "group": {
+      "de": "Ansage",
+      "en": "Choosing trumps"
+     },
      "label": {
       "de": "Kontra und Re",
       "en": "Double and redouble"
      },
      "help": {
-      "de": "Der Geber darf den Spielwert verdoppeln, der Ansager darf zurück verdoppeln.",
-      "en": "The dealer may double the stakes, the declarer may redouble."
+      "de": "Der Gegner darf den Spielwert verdoppeln, der Ansager darf zurück verdoppeln.",
+      "en": "The opponent may double the stakes, the declarer may redouble."
      }
     },
     {
      "id": "wertung",
      "type": "choice",
      "default": "skat",
+     "group": {
+      "de": "Abrechnung",
+      "en": "Scoring"
+     },
      "label": {
       "de": "Abrechnung",
       "en": "Scoring"
+     },
+     "help": {
+      "de": "Skatwerte: Grundwert mal Stufen. Einfach: 1 Punkt, mit Schneider 2, mit Schwarz 3. Augen: Beide schreiben auf, was sie geholt haben.",
+      "en": "Skat values: base value times multiplier. Simple: 1 point, 2 with Schneider, 3 with Schwarz. Card points: both write down what they won."
      },
      "choices": [
       {
@@ -16978,6 +17709,174 @@
        "label": {
         "de": "Einfach (1, 2 oder 3)",
         "en": "Simple (1, 2 or 3)"
+       }
+      },
+      {
+       "value": "augen",
+       "label": {
+        "de": "Augen als Punkte",
+        "en": "Card points as points"
+       }
+      }
+     ]
+    },
+    {
+     "id": "verloren",
+     "type": "choice",
+     "default": "doppelt",
+     "needs": {
+      "wertung": "skat"
+     },
+     "group": {
+      "de": "Abrechnung",
+      "en": "Scoring"
+     },
+     "label": {
+      "de": "Ein verlorenes Spiel",
+      "en": "A lost game"
+     },
+     "help": {
+      "de": "Verliert der Ansager, bekommt er Minuspunkte oder der andere den Spielwert.",
+      "en": "If the declarer loses, they lose points or the other player scores the value."
+     },
+     "choices": [
+      {
+       "value": "doppelt",
+       "label": {
+        "de": "kostet das Doppelte",
+        "en": "costs twice its value"
+       }
+      },
+      {
+       "value": "einfach",
+       "label": {
+        "de": "kostet den einfachen Wert",
+        "en": "costs its value once"
+       }
+      },
+      {
+       "value": "gegner",
+       "label": {
+        "de": "zählt für den anderen",
+        "en": "scores for the other player"
+       }
+      }
+     ]
+    },
+    {
+     "id": "remis",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Abrechnung",
+      "en": "Scoring"
+     },
+     "label": {
+      "de": "60 zu 60 ist unentschieden",
+      "en": "60 to 60 is a draw"
+     },
+     "help": {
+      "de": "Sonst verliert der Ansager, weil er 61 Augen braucht.",
+      "en": "Otherwise the declarer loses, because 61 are needed."
+     }
+    },
+    {
+     "id": "ziel",
+     "type": "choice",
+     "default": 0,
+     "group": {
+      "de": "Abrechnung",
+      "en": "Scoring"
+     },
+     "label": {
+      "de": "Gespielt wird bis",
+      "en": "Play to"
+     },
+     "help": {
+      "de": "Zu 10 Punkten passt die einfache Abrechnung, zu 500 passen Skatwerte oder Augen.",
+      "en": "10 points go well with simple scoring, 500 with Skat values or card points."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "feste Rundenzahl",
+        "en": "a fixed number of rounds"
+       }
+      },
+      {
+       "value": 10,
+       "label": {
+        "de": "10 Punkte",
+        "en": "10 points"
+       }
+      },
+      {
+       "value": 100,
+       "label": {
+        "de": "100 Punkte",
+        "en": "100 points"
+       }
+      },
+      {
+       "value": 300,
+       "label": {
+        "de": "300 Punkte",
+        "en": "300 points"
+       }
+      },
+      {
+       "value": 500,
+       "label": {
+        "de": "500 Punkte",
+        "en": "500 points"
+       }
+      },
+      {
+       "value": 1000,
+       "label": {
+        "de": "1000 Punkte",
+        "en": "1000 points"
+       }
+      }
+     ]
+    },
+    {
+     "id": "geber",
+     "type": "choice",
+     "default": "abwechselnd",
+     "group": {
+      "de": "Abrechnung",
+      "en": "Scoring"
+     },
+     "label": {
+      "de": "Die nächste Runde gibt",
+      "en": "The next dealer is"
+     },
+     "help": {
+      "de": "Wer nicht gibt, sagt Trumpf an. Beim Reizen darf er zuerst halten.",
+      "en": "The player who does not deal chooses trumps, or gets to hold when bidding."
+     },
+     "choices": [
+      {
+       "value": "abwechselnd",
+       "label": {
+        "de": "immer der andere",
+        "en": "always the other player"
+       }
+      },
+      {
+       "value": "verlierer",
+       "label": {
+        "de": "wer verloren hat",
+        "en": "whoever lost"
+       }
+      },
+      {
+       "value": "gewinner",
+       "label": {
+        "de": "wer gewonnen hat",
+        "en": "whoever won"
        }
       }
      ]
@@ -21380,8 +22279,8 @@
       "en": "Which game?"
      },
      "help": {
-      "de": "Beim Sammeln fragt ihr einander nach Karten. Beim Trumpf-Quartett vergleicht ihr die Werte der obersten Karte.",
-      "en": "When collecting you ask each other for cards. In Top Values you compare the values of your top cards."
+      "de": "Beim Sammeln fragt ihr einander nach Karten. Beim Ziehen zieht ihr reihum blind, das geht schon mit kleinen Kindern. Beim Trumpf-Quartett vergleicht ihr die Werte der obersten Karte.",
+      "en": "When collecting you ask each other for cards. When drawing you take unseen cards in turn, which works with small children too. In Top Values you compare the values of your top cards."
      },
      "choices": [
       {
@@ -21389,6 +22288,13 @@
        "label": {
         "de": "Quartette sammeln",
         "en": "Collecting"
+       }
+      },
+      {
+       "value": "ziehen",
+       "label": {
+        "de": "Quartette ziehen",
+        "en": "Drawing"
        }
       },
       {
@@ -21441,16 +22347,16 @@
       "art": "sammeln"
      },
      "group": {
-      "de": "Quartette sammeln",
-      "en": "Collecting"
+      "de": "Sammeln: Fragen",
+      "en": "Collecting: questions"
      },
      "label": {
       "de": "Gefragt wird nach",
       "en": "You ask for"
      },
      "help": {
-      "de": "Bei einer ganzen Gruppe bekommst du alle Karten, die die andere Person davon hat. Das ist leichter.",
-      "en": "If you ask for a whole group you get every card of it that the other player holds. That is easier."
+      "de": "Bei einer ganzen Gruppe bekommst du alle Karten, die die andere Person davon hat. Gibt es nur eine, sucht die gefragte Person sie aus.",
+      "en": "If you ask for a whole group you get every card of it that the other player holds. If you get only one, the other player picks it."
      },
      "choices": [
       {
@@ -21466,8 +22372,56 @@
         "de": "einer ganzen Gruppe",
         "en": "a whole group"
        }
+      },
+      {
+       "value": "eine",
+       "label": {
+        "de": "einer Gruppe, es gibt nur eine Karte",
+        "en": "a group, but you get only one card"
+       }
       }
      ]
+    },
+    {
+     "id": "jede",
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "art": "sammeln"
+     },
+     "group": {
+      "de": "Sammeln: Fragen",
+      "en": "Collecting: questions"
+     },
+     "label": {
+      "de": "Nach jeder Gruppe fragen",
+      "en": "Ask for any group"
+     },
+     "help": {
+      "de": "Du darfst auch nach Gruppen fragen, von denen du selbst nichts hast. Eine Frage verrät dann viel weniger.",
+      "en": "You may also ask for groups of which you hold nothing. A question then gives away much less."
+     }
+    },
+    {
+     "id": "bluff",
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "art": "sammeln",
+      "frage": "karte"
+     },
+     "group": {
+      "de": "Sammeln: Fragen",
+      "en": "Collecting: questions"
+     },
+     "label": {
+      "de": "Bluffen ist erlaubt",
+      "en": "Bluffing is allowed"
+     },
+     "help": {
+      "de": "Du darfst nach einer Karte fragen, die du selbst hast. Das führt die anderen in die Irre, kostet aber den Zug.",
+      "en": "You may ask for a card you hold yourself. That misleads the others, but it costs you the turn."
+     }
     },
     {
      "id": "weiter",
@@ -21477,8 +22431,8 @@
       "art": "sammeln"
      },
      "group": {
-      "de": "Quartette sammeln",
-      "en": "Collecting"
+      "de": "Sammeln: Fragen",
+      "en": "Collecting: questions"
      },
      "label": {
       "de": "Nach einem Treffer weiterfragen",
@@ -21497,8 +22451,8 @@
       "art": "sammeln"
      },
      "group": {
-      "de": "Quartette sammeln",
-      "en": "Collecting"
+      "de": "Sammeln: Fragen",
+      "en": "Collecting: questions"
      },
      "label": {
       "de": "Nach einem Nein fragt",
@@ -21526,6 +22480,49 @@
      ]
     },
     {
+     "id": "zauber",
+     "type": "choice",
+     "default": "aus",
+     "needs": {
+      "art": "sammeln"
+     },
+     "group": {
+      "de": "Sammeln: Fragen",
+      "en": "Collecting: questions"
+     },
+     "label": {
+      "de": "Bitte und danke",
+      "en": "Please and thank you"
+     },
+     "help": {
+      "de": "Tippst du vor der Frage nicht auf „Bitte“, bekommst du nichts. Ohne „Danke“ vor der nächsten Frage wandert die Karte zurück.",
+      "en": "If you do not tap “Please” before the question, you get nothing. Without “Thank you” before your next question the card goes back."
+     },
+     "choices": [
+      {
+       "value": "aus",
+       "label": {
+        "de": "muss nicht sein",
+        "en": "not needed"
+       }
+      },
+      {
+       "value": "bitte",
+       "label": {
+        "de": "Bitte ist Pflicht",
+        "en": "please is a must"
+       }
+      },
+      {
+       "value": "beides",
+       "label": {
+        "de": "Bitte und Danke sind Pflicht",
+        "en": "both are a must"
+       }
+      }
+     ]
+    },
+    {
      "id": "ansagen",
      "type": "toggle",
      "default": false,
@@ -21533,8 +22530,8 @@
       "art": "sammeln"
      },
      "group": {
-      "de": "Quartette sammeln",
-      "en": "Collecting"
+      "de": "Sammeln: Ablauf",
+      "en": "Collecting: the game"
      },
      "label": {
       "de": "Quartette selbst ansagen",
@@ -21553,8 +22550,8 @@
       "art": "sammeln"
      },
      "group": {
-      "de": "Quartette sammeln",
-      "en": "Collecting"
+      "de": "Sammeln: Ablauf",
+      "en": "Collecting: the game"
      },
      "label": {
       "de": "Mit Nachziehstapel",
@@ -21566,6 +22563,270 @@
      }
     },
     {
+     "id": "glueck",
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "art": "sammeln"
+     },
+     "group": {
+      "de": "Sammeln: Ablauf",
+      "en": "Collecting: the game"
+     },
+     "label": {
+      "de": "Glück beim Ziehen",
+      "en": "Lucky draw"
+     },
+     "help": {
+      "de": "Ziehst du nach einem Nein genau das vom Stapel, wonach du gefragt hast, zeigst du es und fragst weiter. Einen Stapel gibt es zu zweit immer, sonst mit der Regel darüber.",
+      "en": "If you draw exactly what you asked for after a no, you show it and ask again. With two players there is always a stock, otherwise only with the rule above."
+     }
+    },
+    {
+     "id": "ende",
+     "type": "choice",
+     "default": "alle",
+     "needs": {
+      "art": [
+       "sammeln",
+       "ziehen"
+      ]
+     },
+     "group": {
+      "de": "Sammeln: Ablauf",
+      "en": "Collecting: the game"
+     },
+     "label": {
+      "de": "Schluss ist",
+      "en": "The round ends"
+     },
+     "help": {
+      "de": "Hat jemand keine Karten mehr, zählen offene Gruppen für niemanden.",
+      "en": "Once somebody has run out of cards, open groups count for nobody."
+     },
+     "choices": [
+      {
+       "value": "alle",
+       "label": {
+        "de": "wenn alle Quartette liegen",
+        "en": "when all quartets are down"
+       }
+      },
+      {
+       "value": "leer",
+       "label": {
+        "de": "wenn jemand keine Karten mehr hat",
+        "en": "when somebody runs out of cards"
+       }
+      }
+     ]
+    },
+    {
+     "id": "auswahl",
+     "type": "choice",
+     "default": 1,
+     "needs": {
+      "art": "trumpf"
+     },
+     "group": {
+      "de": "Trumpf: Karten",
+      "en": "Top Values: cards"
+     },
+     "label": {
+      "de": "Auf der Hand hat jeder",
+      "en": "Everyone holds"
+     },
+     "help": {
+      "de": "Mit drei Karten sucht der Ansager Karte und Wert aus. Danach legt jeder andere eine seiner drei Karten verdeckt dagegen.",
+      "en": "With three cards the caller picks a card and a value. Then everyone else puts one of their three cards against it, face down."
+     },
+     "choices": [
+      {
+       "value": 1,
+       "label": {
+        "de": "nur die oberste Karte",
+        "en": "just the top card"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "de": "drei Karten zur Auswahl",
+        "en": "three cards to choose from"
+       }
+      }
+     ]
+    },
+    {
+     "id": "gewinn",
+     "type": "choice",
+     "default": "stapel",
+     "needs": {
+      "art": "trumpf"
+     },
+     "group": {
+      "de": "Trumpf: Karten",
+      "en": "Top Values: cards"
+     },
+     "label": {
+      "de": "Gewonnene Karten kommen",
+      "en": "Cards you win go"
+     },
+     "help": {
+      "de": "Zur Seite heißt: Jede Karte spielt nur einmal mit, und nach einem Durchgang ist Schluss.",
+      "en": "Aside means every card is played only once, and the round ends when the stacks are used up."
+     },
+     "choices": [
+      {
+       "value": "stapel",
+       "label": {
+        "de": "unter den eigenen Stapel",
+        "en": "under your own stack"
+       }
+      },
+      {
+       "value": "beiseite",
+       "label": {
+        "de": "zur Seite",
+        "en": "aside"
+       }
+      }
+     ]
+    },
+    {
+     "id": "schluss",
+     "type": "choice",
+     "default": 25,
+     "needs": {
+      "art": "trumpf"
+     },
+     "group": {
+      "de": "Trumpf: Karten",
+      "en": "Top Values: cards"
+     },
+     "label": {
+      "de": "Schluss nach",
+      "en": "The round ends after"
+     },
+     "help": {
+      "de": "Dann gewinnt, wer die meisten Karten hat. Hat jemand vorher alle, ist gleich Schluss. Ohne Obergrenze kann es sehr lange dauern. Erst nach 300 Stichen ist Schluss, mit drei Karten zur Auswahl nach 150.",
+      "en": "Whoever has the most cards then wins. If somebody gets them all, it ends at once. Without a limit it can take very long. It only stops after 300 tricks, or 150 with three cards to choose from."
+     },
+     "choices": [
+      {
+       "value": 15,
+       "label": {
+        "de": "15 Stichen",
+        "en": "15 tricks"
+       }
+      },
+      {
+       "value": 25,
+       "label": {
+        "de": "25 Stichen",
+        "en": "25 tricks"
+       }
+      },
+      {
+       "value": 50,
+       "label": {
+        "de": "50 Stichen",
+        "en": "50 tricks"
+       }
+      },
+      {
+       "value": 0,
+       "label": {
+        "de": "wenn einer alle Karten hat",
+        "en": "when somebody has every card"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ansage",
+     "type": "choice",
+     "default": "reihum",
+     "needs": {
+      "art": "trumpf"
+     },
+     "group": {
+      "de": "Trumpf: Ansagen",
+      "en": "Top Values: naming"
+     },
+     "label": {
+      "de": "Den nächsten Wert nennt",
+      "en": "The next value is named by"
+     },
+     "help": {
+      "de": "Nennt ihn immer der Sieger, kann es passieren, dass jemand die ganze Runde nie dran ist.",
+      "en": "If the winner always names it, somebody may never get to choose all round."
+     },
+     "choices": [
+      {
+       "value": "reihum",
+       "label": {
+        "de": "einer nach dem anderen",
+        "en": "everyone in turn"
+       }
+      },
+      {
+       "value": "gewinner",
+       "label": {
+        "de": "wer den Stich gewinnt",
+        "en": "whoever wins the trick"
+       }
+      },
+      {
+       "value": "verlierer",
+       "label": {
+        "de": "wer den schlechtesten Wert hatte",
+        "en": "whoever had the worst value"
+       }
+      }
+     ]
+    },
+    {
+     "id": "zwei",
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "art": "trumpf"
+     },
+     "group": {
+      "de": "Trumpf: Ansagen",
+      "en": "Top Values: naming"
+     },
+     "label": {
+      "de": "Zwei Werte auf einmal",
+      "en": "Two values at once"
+     },
+     "help": {
+      "de": "Du nennst zwei Werte. Den Stich bekommt nur, wer in beiden vorn liegt. Schafft das niemand, bleiben die Karten liegen.",
+      "en": "You name two values. Only a player who leads in both wins the trick. If nobody does, the cards stay on the table."
+     }
+    },
+    {
+     "id": "wechsel",
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "art": "trumpf"
+     },
+     "group": {
+      "de": "Trumpf: Ansagen",
+      "en": "Top Values: naming"
+     },
+     "label": {
+      "de": "Nie zweimal derselbe Wert",
+      "en": "Never the same value twice"
+     },
+     "help": {
+      "de": "Der Wert vom letzten Stich ist für die nächste Ansage gesperrt.",
+      "en": "The value used in the last trick is blocked for the next one."
+     }
+    },
+    {
      "id": "gleich",
      "type": "choice",
      "default": "haufen",
@@ -21573,8 +22834,8 @@
       "art": "trumpf"
      },
      "group": {
-      "de": "Trumpf-Quartett",
-      "en": "Top Values"
+      "de": "Trumpf: Wer gewinnt",
+      "en": "Top Values: who wins"
      },
      "label": {
       "de": "Bei Gleichstand",
@@ -21609,85 +22870,6 @@
      ]
     },
     {
-     "id": "schluss",
-     "type": "choice",
-     "default": 25,
-     "needs": {
-      "art": "trumpf"
-     },
-     "group": {
-      "de": "Trumpf-Quartett",
-      "en": "Top Values"
-     },
-     "label": {
-      "de": "Schluss nach",
-      "en": "The round ends after"
-     },
-     "help": {
-      "de": "Dann gewinnt, wer die meisten Karten hat. Hat jemand vorher alle, ist gleich Schluss.",
-      "en": "Whoever has the most cards then wins. If somebody gets them all, it ends at once."
-     },
-     "choices": [
-      {
-       "value": 15,
-       "label": {
-        "de": "15 Stichen",
-        "en": "15 tricks"
-       }
-      },
-      {
-       "value": 25,
-       "label": {
-        "de": "25 Stichen",
-        "en": "25 tricks"
-       }
-      },
-      {
-       "value": 50,
-       "label": {
-        "de": "50 Stichen",
-        "en": "50 tricks"
-       }
-      }
-     ]
-    },
-    {
-     "id": "ansage",
-     "type": "choice",
-     "default": "reihum",
-     "needs": {
-      "art": "trumpf"
-     },
-     "group": {
-      "de": "Trumpf-Quartett",
-      "en": "Top Values"
-     },
-     "label": {
-      "de": "Den nächsten Wert nennt",
-      "en": "The next value is named by"
-     },
-     "help": {
-      "de": "Nennt ihn immer der Sieger, kann es passieren, dass jemand die ganze Runde nie dran ist.",
-      "en": "If the winner always names it, somebody may never get to choose all round."
-     },
-     "choices": [
-      {
-       "value": "reihum",
-       "label": {
-        "de": "einer nach dem anderen",
-        "en": "everyone in turn"
-       }
-      },
-      {
-       "value": "gewinner",
-       "label": {
-        "de": "wer den Stich gewinnt",
-        "en": "whoever wins the trick"
-       }
-      }
-     ]
-    },
-    {
      "id": "mief",
      "type": "toggle",
      "default": true,
@@ -21695,8 +22877,8 @@
       "art": "trumpf"
      },
      "group": {
-      "de": "Trumpf-Quartett",
-      "en": "Top Values"
+      "de": "Trumpf: Wer gewinnt",
+      "en": "Top Values: who wins"
      },
      "label": {
       "de": "Beim Mief gewinnt der kleinste Wert",
@@ -21708,23 +22890,23 @@
      }
     },
     {
-     "id": "wechsel",
+     "id": "monster",
      "type": "toggle",
      "default": false,
      "needs": {
       "art": "trumpf"
      },
      "group": {
-      "de": "Trumpf-Quartett",
-      "en": "Top Values"
+      "de": "Trumpf: Wer gewinnt",
+      "en": "Top Values: who wins"
      },
      "label": {
-      "de": "Nie zweimal derselbe Wert",
-      "en": "Never the same value twice"
+      "de": "Ein Monster schlägt alle",
+      "en": "One monster beats them all"
      },
      "help": {
-      "de": "Der Wert vom letzten Stich ist für die nächste Ansage gesperrt.",
-      "en": "The value used in the last trick is blocked for the next one."
+      "de": "Leselotte (C3) gewinnt jeden Stich, egal welcher Wert gefragt ist. Nur die Karten mit der Nummer 1 sind stärker als sie.",
+      "en": "Leselotte (C3) wins every trick, whatever value is named. Only the cards with number 1 are stronger."
      }
     }
    ],

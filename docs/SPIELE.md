@@ -44,7 +44,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 19 | [Lügen](#luegen) | 52 | 3–8 | 1 | S | 3 |
 | 20 | [Sechsundsechzig](#sechsundsechzig) | 24 | 2–4 | 2 | S | 2 |
 | 21 | [Watten](#watten) | 32 | 2–4 | 3 | M | 6 |
-| 22 | [Gin Rommé](#gin-rummy) | 52 | 2 | 2 | S | 3 |
+| 22 | [Gin Rommé](#gin-rummy) | 52 | 2–4 | 2 | S | 3 |
 | 23 | [FreeCell](#freecell) | 52 | 1 | 3 | S | 2 |
 | 24 | [Hearts](#hearts) | 52 | 3–8 | 3 | M | 5 |
 | 25 | [Krieg](#krieg) | 52 | 2 | 1 | S | 1 |
@@ -445,7 +445,7 @@ Rommé im Duell: heimlich sammeln und im besten Moment klopfen.
 - **Auch bekannt als oder nah verwandt:** Gin
 - **Karten:** 52
 - **Blatt:** 52 Blatt, französisch
-- **Spieler:** 2, etwa 15 Minuten, Schwierigkeit 2 von 5
+- **Spieler:** 2–4, etwa 15 Minuten, Schwierigkeit 2 von 5
 - **Herkunft:** New York, 1909
 - **Aufwand:** S, 3 Tage
   - Regeln: Fertig, mit Gin, Big Gin, Unterbieten und Oklahoma als Hausregel. Das Anlegen übernimmt der Tisch.

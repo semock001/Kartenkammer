@@ -105,13 +105,18 @@
       {"name": "Mehr echte Karten als Joker", "spread": 3, "builtin": "gilt immer", "text": "In jeder Kombination liegen mehr echte Karten als Joker."}
     ],
     "solitaer": [
-      {"name": "Vom Stapel aufdecken", "spread": 3, "option": "ziehen", "text": "Eine oder drei Karten."},
+      {"name": "Vom Stapel aufdecken", "spread": 3, "option": "ziehen", "text": "Eine oder drei Karten, oder in jedem Durchgang eine weniger."},
       {"name": "Nur lösbare Spiele", "spread": 1, "option": "loesbar", "text": "Jedes gegebene Spiel hat sicher einen Weg."},
-      {"name": "Durchgänge begrenzen", "spread": 3, "size": "klein", "text": "Ein- oder dreimal durch den Stapel. Heute beliebig oft."},
-      {"name": "Vegas-Wertung", "spread": 3, "size": "klein", "text": "Das Spiel kostet 52 Spielmünzen, jede abgelegte Karte bringt fünf."},
-      {"name": "Auf Zeit", "spread": 3, "size": "mittel", "text": "Schnelles Spielen bringt mehr Punkte."},
-      {"name": "Nichts zurückholen", "spread": 2, "size": "klein", "text": "Abgelegte Karten bleiben auf den Ablagen."},
-      {"name": "Leere Reihe für jede Karte", "spread": 2, "size": "mittel", "text": "Nicht nur Könige dürfen hinein. Der Löser muss das mitlernen."}
+      {"name": "Durchgänge begrenzen", "spread": 3, "option": "durchgaenge", "text": "Beliebig oft, drei-, zwei- oder nur einmal durch den Stapel."},
+      {"name": "Vegas-Wertung", "spread": 3, "option": "wertung", "text": "Das Spiel kostet 52 Spielmünzen, jede abgelegte Karte bringt fünf."},
+      {"name": "Auf Zeit", "spread": 3, "option": "zeit", "text": "Schnelles Spielen bringt mehr Punkte. Im Menü steht die Uhr."},
+      {"name": "Nichts zurückholen", "spread": 2, "option": "fest", "text": "Abgelegte Karten bleiben auf den Ablagen."},
+      {"name": "Leere Reihe für jede Karte", "spread": 2, "option": "leer", "text": "Nicht nur Könige dürfen hinein."},
+      {"name": "Neun Reihen oder zwei Kartenspiele", "spread": 2, "option": "art", "text": "Mehr Karten auf dem Tisch, mit 104 Karten auch acht Ablagen."},
+      {"name": "Anders anlegen", "spread": 2, "option": "anlegen", "text": "Rot auf Rot und Schwarz auf Schwarz, auf jedes andere oder nur auf dasselbe Farbzeichen."},
+      {"name": "Nur ganze Folgen bewegen", "spread": 2, "option": "ganz", "text": "Von einer offenen Folge darf man keinen Teil abtrennen."},
+      {"name": "Alle Karten offen", "spread": 2, "option": "offen", "text": "Die Reihen liegen offen, auf Wunsch auch der Stapel."},
+      {"name": "Spiele hintereinander", "spread": 2, "option": "spiele", "text": "Bei Vegas läuft der Münzstand über ein bis zehn Spiele weiter."}
     ],
     "doppelkopf": [
       {"name": "Mit Neunen", "spread": 3, "option": "neunen", "text": "48 oder 40 Karten."},
@@ -335,12 +340,20 @@
     ],
     "offiziersskat": [
       {"name": "Kontra und Re", "spread": 2, "option": "kontra", "text": "Beide dürfen den Wert verdoppeln."},
-      {"name": "Abrechnung", "spread": 3, "option": "wertung", "text": "Skatwerte oder einfach 1, 2 oder 3 Punkte."},
-      {"name": "Trumpf nach allen offenen Karten", "spread": 3, "size": "klein", "text": "Der Ansager sieht alle acht statt nur vier."},
-      {"name": "Augen als Punkte", "spread": 2, "size": "klein", "text": "Aufgeschrieben wird, wie viele Augen jeder geholt hat."},
-      {"name": "Mit Handkarten", "spread": 2, "size": "mittel", "text": "Ein Teil der Karten bleibt auf der Hand, nur der Rest liegt auf dem Tisch."},
-      {"name": "Null", "spread": 1, "size": "mittel", "text": "Wer es ansagt, darf keinen Stich machen."},
-      {"name": "Trumpf aufdecken statt ansagen", "spread": 1, "size": "klein", "text": "Die Farbe einer umgedrehten Karte ist Trumpf."}
+      {"name": "Abrechnung", "spread": 3, "option": "wertung", "text": "Skatwerte, einfach 1, 2 oder 3 Punkte, oder jeder schreibt seine Augen auf."},
+      {"name": "Trumpf nach allen offenen Karten", "spread": 3, "option": "trumpf", "text": "Trumpf wird nach vier Karten bestimmt, wenn alles offen liegt, durch eine umgedrehte Karte oder durch Reizen."},
+      {"name": "Augen als Punkte", "spread": 2, "builtin": "bei „Abrechnung“", "text": "Aufgeschrieben wird, wie viele Augen jeder geholt hat."},
+      {"name": "Mit Handkarten", "spread": 2, "option": "karten", "text": "Ein Teil der Karten bleibt auf der Hand, nur der Rest liegt auf dem Tisch."},
+      {"name": "Null", "spread": 1, "option": "nullspiel", "text": "Wer es ansagt, darf keinen Stich machen."},
+      {"name": "Trumpf aufdecken statt ansagen", "spread": 1, "builtin": "bei „Trumpf wird bestimmt“", "text": "Die Farbe einer umgedrehten Karte ist Trumpf."},
+      {"name": "Reizen", "spread": 1, "builtin": "bei „Trumpf wird bestimmt“", "text": "Beide bieten Skatwerte, und wer mehr verspricht, wählt Trumpf."},
+      {"name": "Ohne Grand", "spread": 2, "option": "grand", "text": "Trumpf ist immer eine Farbe."},
+      {"name": "Buben als normale Karten", "spread": 1, "option": "buben", "text": "Die Buben gehören zu ihrer Farbe und sind nicht immer Trumpf."},
+      {"name": "Sofort aufdecken", "spread": 2, "option": "aufdecken", "text": "Die Karte darunter wird gleich umgedreht und nicht erst nach dem Stich."},
+      {"name": "Verlorene Spiele", "spread": 2, "option": "verloren", "text": "Sie kosten das Doppelte, den einfachen Wert oder zählen für den anderen."},
+      {"name": "60 zu 60", "spread": 1, "option": "remis", "text": "Haben beide gleich viele Augen, gewinnt niemand."},
+      {"name": "Gespielt wird bis", "spread": 2, "option": "ziel", "text": "Bis zu einem Punktestand statt über feste Runden."},
+      {"name": "Wer als Nächster gibt", "spread": 1, "option": "geber", "text": "Abwechselnd, der Verlierer oder der Gewinner."}
     ],
     "schwarzer-peter": [
       {"name": "Ein anderer Schwarzer Peter", "spread": 3, "option": "peter", "text": "Pik-Dame, Herz-Dame, ein oder zwei Joker, oder eine geheime Karte fehlt."},
@@ -357,10 +370,14 @@
     ],
     "spider": [
       {"name": "Farben im Spiel", "spread": 3, "option": "farben", "text": "Eine, zwei oder vier."},
-      {"name": "Geben trotz leerer Reihe", "spread": 3, "size": "klein", "text": "Neue Karten kommen auch, wenn eine Reihe leer ist."},
-      {"name": "Fertige Folgen selbst abräumen", "spread": 1, "size": "klein", "text": "Du entscheidest, wann eine Folge den Tisch verlässt."},
-      {"name": "Lockeres Spider", "spread": 2, "size": "klein", "text": "Folgen lassen sich auch mit gemischten Farben bewegen."},
-      {"name": "Kleines Spider", "spread": 1, "size": "mittel", "text": "Nur ein Kartenspiel und sieben Reihen."}
+      {"name": "Geben trotz leerer Reihe", "spread": 3, "option": "luecken", "text": "Neue Karten kommen auch, wenn eine Reihe leer ist."},
+      {"name": "Fertige Folgen selbst abräumen", "spread": 1, "option": "selbst", "text": "Du entscheidest, wann eine Folge den Tisch verlässt."},
+      {"name": "Lockeres Spider", "spread": 2, "option": "bewegen", "text": "Folgen lassen sich auch mit gemischten Farben bewegen."},
+      {"name": "Kleines Spider", "spread": 1, "option": "art", "text": "Nur ein Kartenspiel und sieben Reihen, oder gleich der Skorpion."},
+      {"name": "Skorpion", "spread": 2, "builtin": "bei Kleines Spider", "text": "Jede offene Karte wandert mit allem, was auf ihr liegt, aber nur auf dieselbe Farbe."},
+      {"name": "Skorpion: leere Reihe für jede Karte", "spread": 1, "option": "jede", "text": "Nicht nur Könige dürfen hinein."},
+      {"name": "Nur lösbare Spiele", "spread": 1, "option": "loesbar", "text": "Kleines Spider und Skorpion werden vorher durchgerechnet."},
+      {"name": "Alle Karten offen", "spread": 1, "option": "offen", "text": "Auch die unteren Karten der Reihen liegen offen."}
     ],
     "bridge": [
       {"name": "Turnierwertung", "spread": 3, "option": "wertung", "text": "Jede Austeilung wird für sich gezählt, mit Prämien für Teilkontrakt, Vollspiel und Schlemm."},
@@ -423,27 +440,31 @@
       {"name": "Gebote verdoppeln", "spread": 3, "option": "doppeln", "text": "In Sidi Barrani dürfen die Gegner das Gebot verdoppeln, und die andere Seite noch einmal."}
     ],
     "quartett": [
-      {"name": "Was wird gespielt?", "spread": 3, "option": "art", "text": "Quartette sammeln oder Trumpf-Quartett mit Werten."},
+      {"name": "Was wird gespielt?", "spread": 3, "option": "art", "text": "Quartette sammeln, blind ziehen für Kleine oder Trumpf-Quartett mit Werten."},
       {"name": "Karten im Spiel", "spread": 2, "option": "karten", "text": "32 oder für eine kürzere Runde 24 Karten."},
-      {"name": "Gefragt wird nach", "spread": 3, "option": "frage", "text": "Nach einer bestimmten Karte oder nur nach der Gruppe. Dann gibt es alles, was die Person davon hat."},
+      {"name": "Gefragt wird nach", "spread": 3, "option": "frage", "text": "Nach einer bestimmten Karte oder nach der Gruppe. Dann gibt es alles oder nur eine Karte, die die gefragte Person aussucht."},
       {"name": "Nach einem Treffer weiterfragen", "spread": 3, "option": "weiter", "text": "Sonst ist nach jeder Frage jemand anderes dran."},
       {"name": "Nach einem Nein fragt", "spread": 3, "option": "danach", "text": "Wer gefragt wurde oder wer links sitzt."},
       {"name": "Quartette selbst ansagen", "spread": 2, "option": "ansagen", "text": "Wer es vor der nächsten Frage vergisst, ist den Zug los."},
       {"name": "Mit Nachziehstapel", "spread": 2, "option": "stapel", "text": "Nicht alle Karten werden verteilt, nach einem Nein wird gezogen. Zu zweit immer."},
-      {"name": "Nach jeder Gruppe fragen", "spread": 2, "size": "mittel", "text": "Man darf auch nach Gruppen fragen, von denen man selbst nichts hat."},
-      {"name": "Glück beim Ziehen", "spread": 2, "size": "klein", "text": "Zieht man vom Stapel genau die gefragte Karte, darf man weiterfragen."},
-      {"name": "Nur eine Karte je Gruppe", "spread": 2, "size": "mittel", "text": "Wird nach der Gruppe gefragt, sucht die gefragte Person eine einzige Karte aus."},
-      {"name": "Bitte und danke", "spread": 2, "size": "mittel", "text": "Wer beim Fragen das Zauberwort vergisst, bekommt die Karte nicht."},
-      {"name": "Karte blind ziehen", "spread": 2, "size": "mittel", "text": "Für kleine Kinder: Statt zu fragen, zieht man reihum eine verdeckte Karte."},
+      {"name": "Nach jeder Gruppe fragen", "spread": 2, "option": "jede", "text": "Man darf auch nach Gruppen fragen, von denen man selbst nichts hat."},
+      {"name": "Glück beim Ziehen", "spread": 2, "option": "glueck", "text": "Zieht man vom Stapel genau die gefragte Karte, darf man weiterfragen."},
+      {"name": "Nur eine Karte je Gruppe", "spread": 2, "builtin": "bei „Gefragt wird nach“", "text": "Wird nach der Gruppe gefragt, sucht die gefragte Person eine einzige Karte aus."},
+      {"name": "Bitte und danke", "spread": 2, "option": "zauber", "text": "Wer beim Fragen das Zauberwort vergisst, bekommt die Karte nicht."},
+      {"name": "Karte blind ziehen", "spread": 2, "builtin": "bei „Was wird gespielt?“", "text": "Für kleine Kinder: Statt zu fragen, zieht man reihum eine verdeckte Karte."},
       {"name": "Bei Gleichstand", "spread": 3, "option": "gleich", "text": "Trumpf: Alle spielen um den Haufen, nur die Gleichen stechen, oder der Ansager gewinnt."},
-      {"name": "Schluss nach", "spread": 2, "option": "schluss", "text": "Trumpf: 15, 25 oder 50 Stiche."},
-      {"name": "Den nächsten Wert nennt", "spread": 2, "option": "ansage", "text": "Trumpf: Einer nach dem anderen oder immer, wer den Stich gewinnt."},
+      {"name": "Schluss nach", "spread": 2, "option": "schluss", "text": "Trumpf: 15, 25 oder 50 Stiche oder erst, wenn einer alle Karten hat."},
+      {"name": "Den nächsten Wert nennt", "spread": 2, "option": "ansage", "text": "Trumpf: Einer nach dem anderen, wer den Stich gewinnt oder wer den schlechtesten Wert hatte."},
       {"name": "Beim Mief gewinnt der kleinste Wert", "spread": 2, "option": "mief", "text": "Trumpf: Ein Wert, bei dem weniger mehr ist."},
       {"name": "Nie zweimal derselbe Wert", "spread": 1, "option": "wechsel", "text": "Trumpf: Der Wert vom letzten Stich ist gesperrt."},
-      {"name": "Ein Monster schlägt alle", "spread": 2, "size": "klein", "text": "Trumpf: Eine Karte gewinnt immer, nur nicht gegen die Karten mit der Nummer 1."},
-      {"name": "Der Verlierer sagt an", "spread": 1, "size": "klein", "text": "Trumpf: Den nächsten Wert nennt, wer den kleinsten hatte."},
-      {"name": "Zwei Werte auf einmal", "spread": 1, "size": "mittel", "text": "Trumpf: Man nennt zwei Werte und muss in beiden vorn liegen."},
-      {"name": "Bis einer alle Karten hat", "spread": 3, "size": "klein", "text": "Trumpf: Ohne Obergrenze. Das kann sehr lange dauern."}
+      {"name": "Ein Monster schlägt alle", "spread": 2, "option": "monster", "text": "Trumpf: Eine Karte gewinnt immer, nur nicht gegen die Karten mit der Nummer 1."},
+      {"name": "Der Verlierer sagt an", "spread": 1, "builtin": "bei „Den nächsten Wert nennt“", "text": "Trumpf: Den nächsten Wert nennt, wer den schlechtesten hatte."},
+      {"name": "Zwei Werte auf einmal", "spread": 1, "option": "zwei", "text": "Trumpf: Man nennt zwei Werte und muss in beiden vorn liegen."},
+      {"name": "Bis einer alle Karten hat", "spread": 3, "builtin": "bei „Schluss nach“", "text": "Trumpf: Ohne Obergrenze. Das kann sehr lange dauern."},
+      {"name": "Bluffen", "spread": 1, "option": "bluff", "text": "Man darf nach einer Karte fragen, die man selbst hat, und führt so die anderen in die Irre."},
+      {"name": "Schluss mit der ersten leeren Hand", "spread": 2, "option": "ende", "text": "Hat jemand keine Karten mehr, zählen offene Gruppen nicht mehr."},
+      {"name": "Drei Karten zur Auswahl", "spread": 2, "option": "auswahl", "text": "Trumpf: Jeder hält drei Karten und sucht aus, womit er antritt."},
+      {"name": "Gewonnene Karten zur Seite", "spread": 2, "option": "gewinn", "text": "Trumpf: Jede Karte spielt nur einmal mit, wer am Ende die meisten hat, gewinnt."}
     ],
     "schnapsen": [
       {"name": "Gespielt wird bis", "spread": 3, "option": "ziel", "text": "3, 7 oder 11 Punkte."},
@@ -526,26 +547,36 @@
       {"name": "Karten zeigen", "spread": 1, "option": "aufdecken", "text": "Nach dem Aufgeben werden alle Karten aufgedeckt."}
     ],
     "gin-rummy": [
-      {"name": "Gespielt wird bis", "spread": 3, "option": "ziel", "text": "50, 100 oder 200 Punkte."},
+      {"name": "Gespielt wird bis", "spread": 3, "option": "ziel", "text": "50 bis 500 Punkte."},
       {"name": "Oklahoma", "spread": 3, "option": "oklahoma", "text": "Die erste offene Karte bestimmt, mit wie vielen Punkten man klopfen darf."},
-      {"name": "Klassische Zuschläge", "spread": 3, "size": "klein", "text": "20 Punkte für Gin und 10 für zu frühes Klopfen. Heute sind es je 25."},
-      {"name": "Zuschlag je Runde", "spread": 3, "size": "klein", "text": "20 oder 25 Punkte für jede gewonnene Runde und 100 für die Partie."},
-      {"name": "Zu null doppelt", "spread": 2, "size": "klein", "text": "Hat der Verlierer keinen Punkt, zählt die Partie doppelt."},
-      {"name": "Nur mit Gin", "spread": 2, "size": "klein", "text": "Klopfen gibt es nicht, alles muss passen."},
-      {"name": "Ass auch oben", "spread": 2, "size": "klein", "text": "Dame, König, Ass gilt als Reihe."},
-      {"name": "Elf Karten zum Start", "spread": 2, "size": "klein", "text": "Wer nicht gibt, bekommt elf Karten und wirft gleich eine ab."},
-      {"name": "Verlierer gibt", "spread": 2, "size": "klein", "text": "Heute wird abwechselnd gegeben."},
-      {"name": "Hollywood", "spread": 1, "size": "mittel", "text": "Jede Runde zählt für drei Partien gleichzeitig."},
-      {"name": "Zu dritt oder zu viert", "spread": 1, "size": "mittel", "text": "Einer setzt aus, oder zwei Paare spielen gegeneinander."}
+      {"name": "Klassische Zuschläge", "spread": 3, "option": "gin", "text": "20 Punkte für Gin und 10 für zu frühes Klopfen. Heute sind es je 25."},
+      {"name": "Zuschlag je Runde", "spread": 3, "option": "boxen", "text": "20 oder 25 Punkte für jede gewonnene Runde und 100 für die Partie."},
+      {"name": "Zu null doppelt", "spread": 2, "option": "zunull", "text": "Hat der Verlierer keinen Punkt, zählt die Partie doppelt."},
+      {"name": "Nur mit Gin", "spread": 2, "option": "klopfen", "text": "Klopfen darf man mit höchstens 10, 7 oder 5 Punkten, oder gar nicht, dann muss alles passen."},
+      {"name": "Ass auch oben", "spread": 2, "option": "ass", "text": "Dame, König, Ass gilt als Reihe, auf Wunsch sogar König, Ass, Zwei."},
+      {"name": "Elf Karten zum Start", "spread": 2, "option": "start", "text": "Wer nicht gibt, bekommt elf Karten und wirft gleich eine ab, oder er zieht ohne Angebot los."},
+      {"name": "Verlierer gibt", "spread": 2, "option": "geber", "text": "Abwechselnd, der Verlierer oder der Gewinner."},
+      {"name": "Hollywood", "spread": 1, "option": "art", "text": "Jede Runde zählt für drei Partien gleichzeitig."},
+      {"name": "Zu dritt oder zu viert", "spread": 1, "builtin": "Zu dritt setzt einer aus, zu viert spielen zwei Paare", "text": "Einer setzt aus, oder zwei Paare spielen gegeneinander."},
+      {"name": "Zuschlag fürs Unterbieten", "spread": 3, "option": "unter", "text": "25, 20 oder klassisch 10 Punkte, wenn der andere gleich viel oder weniger übrig hat."},
+      {"name": "Big Gin", "spread": 3, "option": "gross", "text": "Passen alle elf Karten, gibt es 31 oder 50 Punkte, oder es zählt wie Gin."},
+      {"name": "Extra-Kästen", "spread": 1, "option": "kaesten", "text": "Gin, Big Gin und Unterbieten zählen am Ende wie mehrere gewonnene Runden."},
+      {"name": "Oklahoma: Ass erlaubt Klopfen mit 1", "spread": 1, "option": "oklaass", "text": "Liegt ein Ass, muss nicht alles passen, ein Punkt darf übrig bleiben."},
+      {"name": "Oklahoma: Pik zählt doppelt", "spread": 2, "option": "oklapik", "text": "Ist die erste offene Karte ein Pik, zählt die Runde doppelt."},
+      {"name": "Übriges Ass zählt 15", "spread": 1, "option": "asswert", "text": "Passt das Ass auch oben, kostet es übrig oft 15 statt 1."}
     ],
     "freecell": [
-      {"name": "Freie Zellen", "spread": 2, "option": "zellen", "text": "Vier, drei oder zwei."},
+      {"name": "Freie Zellen", "spread": 2, "option": "zellen", "text": "Eine bis sechs."},
       {"name": "Sichere Karten ablegen", "spread": 2, "option": "sicher", "text": "Karten, die niemand mehr braucht, gehen von selbst."},
       {"name": "Spielnummer", "spread": 2, "option": "nummer", "text": "Dasselbe Spiel wie bei Freunden."},
-      {"name": "Baker’s Game", "spread": 2, "size": "mittel", "text": "Angelegt wird in derselben Farbe. Deutlich schwerer."},
-      {"name": "Leere Reihe nur für Könige", "spread": 1, "size": "mittel", "text": "Der Löser muss das mitlernen."},
-      {"name": "Eight Off", "spread": 1, "size": "mittel", "text": "Acht Zellen, dafür in derselben Farbe anlegen."},
-      {"name": "Zwei Kartenspiele", "spread": 1, "size": "mittel", "text": "104 Karten auf zehn Reihen."}
+      {"name": "Baker’s Game", "spread": 2, "option": "art", "text": "Angelegt wird in derselben Farbe. Deutlich schwerer."},
+      {"name": "Leere Reihe nur für Könige", "spread": 1, "option": "leer", "text": "Leere Reihen helfen dann auch beim Verschieben nicht."},
+      {"name": "Eight Off", "spread": 1, "builtin": "bei Baker’s Game", "text": "Acht Zellen, dafür in derselben Farbe anlegen."},
+      {"name": "Zwei Kartenspiele", "spread": 1, "builtin": "bei Baker’s Game", "text": "104 Karten auf zehn Reihen."},
+      {"name": "Seahaven", "spread": 1, "builtin": "bei Baker’s Game", "text": "Zehn kurze Reihen, in derselben Farbe anlegen, nur Könige ins Leere."},
+      {"name": "Pinguin", "spread": 1, "builtin": "bei Baker’s Game", "text": "Der Wert der ersten Karte bestimmt, womit die Ablagen beginnen."},
+      {"name": "Folgen jeder Länge bewegen", "spread": 1, "option": "folgen", "text": "Richtig liegende Folgen ziehen immer am Stück um."},
+      {"name": "Von der Ablage zurückholen", "spread": 1, "option": "zurueck", "text": "Die oberste Karte einer Ablage darf zurück in eine Reihe."}
     ],
     "hearts": [
       {"name": "Gespielt wird bis", "spread": 3, "option": "ziel", "text": "50, 75, 100, 150 oder 250 Punkte. Wer dann am wenigsten hat, gewinnt."},
@@ -797,12 +828,15 @@
       {"name": "Zu zweit mit offenen Karten", "spread": 2, "builtin": "einfach zwei Spieler wählen", "text": "Jeder hat acht offene und darunter acht verdeckte Karten."}
     ],
     "pyramide": [
-      {"name": "Durch den Stapel", "spread": 3, "option": "runden", "text": "Dreimal, zweimal oder einmal."},
+      {"name": "Durch den Stapel", "spread": 3, "option": "runden", "text": "Dreimal, zweimal, einmal oder beliebig oft."},
       {"name": "Nur lösbare Pyramiden", "spread": 1, "option": "loesbar", "text": "Jede gegebene Pyramide hat sicher einen Weg."},
-      {"name": "Karte und Deckel zusammen", "spread": 2, "size": "mittel", "text": "Ergibt eine Karte mit der letzten, die auf ihr liegt, 13, gehen beide weg."},
-      {"name": "Eine freie Zelle", "spread": 2, "size": "mittel", "text": "Eine Karte darf zwischendurch parken."},
-      {"name": "Zwei offene Karten am Stapel", "spread": 2, "size": "mittel", "text": "Auch die nächste Karte des Stapels ist spielbar."},
-      {"name": "Alles muss weg", "spread": 1, "size": "mittel", "text": "Gewonnen hast du erst, wenn auch der Stapel leer ist."}
+      {"name": "Karte und Deckel zusammen", "spread": 2, "option": "deckel", "text": "Ergibt eine Karte mit der letzten, die auf ihr liegt, 13, gehen beide weg."},
+      {"name": "Eine freie Zelle", "spread": 2, "option": "zelle", "text": "Eine Karte darf zwischendurch parken."},
+      {"name": "Zwei offene Karten am Stapel", "spread": 2, "option": "zwei", "text": "Auch die nächste Karte des Stapels ist spielbar."},
+      {"name": "Alles muss weg", "spread": 1, "option": "alles", "text": "Gewonnen hast du erst, wenn auch der Stapel leer ist."},
+      {"name": "Giza", "spread": 2, "option": "art", "text": "Kein Stapel, dafür acht offene Dreierreihen."},
+      {"name": "Drei Karten auf einmal", "spread": 2, "option": "ziehen", "text": "Vom Stapel werden drei aufgedeckt, nur die oberste ist frei."},
+      {"name": "Zahl der Reihen", "spread": 1, "option": "reihen", "text": "Fünf, sechs, sieben oder acht."}
     ],
     "dou-dizhu": [
       {"name": "1, 2, 3 oder Rufen und Rauben", "spread": 3, "option": "bieten", "text": "Der Gutsherr wird ersteigert, durch Rufen und Rauben bestimmt oder durch die offene Karte."},
