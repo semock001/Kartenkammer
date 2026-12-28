@@ -2,7 +2,7 @@
 
 # Hausregeln
 
-Alle Hausregeln, die wir für unsere 40 Spiele kennen und die sich als Einstellung einbauen lassen. 494 von 641 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
+Alle Hausregeln, die wir für unsere 41 Spiele kennen und die sich als Einstellung einbauen lassen. 510 von 657 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
 
 Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die Nummern bleiben gleich, neue Regeln kommen immer unten dazu.
 
@@ -51,6 +51,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Schlafmütze](#schlafmuetze) | 13 | 0 | 0 |
 | [Oh Hell](#oh-hell) | 18 | 0 | 0 |
 | [Cribbage](#cribbage) | 19 | 0 | 0 |
+| [Euchre](#euchre) | 16 | 0 | 0 |
 | [Scopa](#scopa) | 20 | 0 | 0 |
 | [Katz und Maus](#katz-und-maus) | 18 | 0 | 0 |
 | [Pişti](#pisti) | 10 | 0 | 0 |
@@ -834,6 +835,28 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 17 | Umgekehrtes Cribbage | Wer das Ziel zuerst erreicht, verliert. | öfter | ✔ einstellbar, Vorgabe: aus |
 | 18 | Krippe ersteigern | Die Krippe bekommt, wer am meisten bietet, und jeder Gegner bekommt das Gebot als Punkte. | selten | ✔ einstellbar, Vorgabe: aus |
 | 19 | Joker | Ein oder zwei Joker stehen für jede Karte. | selten | ✔ einstellbar, Vorgabe: keine |
+
+<a id="euchre"></a>
+## Euchre
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Punktziel | 5, 7, 10, 11 oder 15 Punkte. | häufig | ✔ einstellbar, Vorgabe: 10 Punkte |
+| 2 | Zu sechst | Drei gegen drei oder drei Paare, mit 32 Karten. | öfter | ✔ einstellbar, Vorgabe: drei gegen drei |
+| 3 | Größe des Blatts | 24, 28 oder 32 Karten. | öfter | ✔ einstellbar, Vorgabe: 24 Karten |
+| 4 | Benny | Ein Joker oder britisch die Pik-Zwei ist der höchste Trumpf. | öfter | ✔ einstellbar, Vorgabe: ohne |
+| 5 | Farmer’s Hand | Drei Neunen oder Zehnen dürfen gegen die verdeckten Karten getauscht werden. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 6 | No Ace, no Face | Wer weder Ass noch Bild hat, darf neu geben lassen. Manche erlauben es auch mit einem Ass. | öfter | ✔ einstellbar, Vorgabe: gibt es nicht |
+| 7 | Stick the dealer | Passen alle, muss der Geber eine Farbe nennen. | häufig | ✔ einstellbar, Vorgabe: neu geben |
+| 8 | Ohne Trumpf | In der zweiten Runde darf auch ohne Trumpf angesagt werden, manchmal auch mit umgekehrter Reihenfolge. | öfter | ✔ einstellbar, Vorgabe: nein |
+| 9 | Farbe auf der Hand | Nur wer eine Karte der Farbe hat, darf sie zum Trumpf machen. | selten | ✔ einstellbar, Vorgabe: aus |
+| 10 | Kanadischer Alleingang | Wer den Partner als Geber aufnehmen lässt, muss allein spielen. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 11 | Verteidigung allein | Ein Gegner hält ohne Partner dagegen und bekommt vier Punkte, wenn der Spieler aufläuft. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 12 | Partner’s Best | Beim Alleingang gibt der Partner seine beste Karte ab. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 13 | Aufspiel beim Alleingang | Den ersten Stich beginnt der Gegner links vom Alleinspieler. | selten | ✔ einstellbar, Vorgabe: links vom Geber |
+| 14 | Wert des Alleingangs | Drei, vier oder fünf Punkte für alle Stiche allein. | selten | ✔ einstellbar, Vorgabe: 4 Punkte |
+| 15 | Super Euchre | Holen die Gegner alle fünf Stiche, bekommen sie vier Punkte. | selten | ✔ einstellbar, Vorgabe: aus |
+| 16 | Aufgelaufen zu dritt | Entweder bekommen beide Gegner zwei Punkte, oder der Spieler verliert zwei. | selten | ✔ einstellbar, Vorgabe: 2 für jeden Gegner |
 
 <a id="scopa"></a>
 ## Scopa

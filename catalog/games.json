@@ -1888,7 +1888,10 @@
     "aka": [],
     "category": "stich",
     "players": [
-      4
+      2,
+      3,
+      4,
+      6
     ],
     "cards": 24,
     "deck": {

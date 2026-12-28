@@ -61,7 +61,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 36 | [Schlafmütze](#schlafmuetze) ★ | 54 | 3–8 | 1 | M | 5 |
 | 37 | [Oh Hell](#oh-hell) ★ | 52 | 3–7 | 2 | S | 3 |
 | 38 | [Cribbage](#cribbage) ★ | 54 | 2–4 | 3 | M | 6 |
-| 39 | [Euchre](#euchre) ★ | 24 | 4 | 3 | M | 4 |
+| 39 | [Euchre](#euchre) ★ | 24 | 2, 3, 4 oder 6 | 3 | M | 4 |
 | 40 | [Scopa](#scopa) ★ | 40 | 2, 3, 4 oder 6 | 2 | S | 3 |
 | 41 | [Katz und Maus](#katz-und-maus) ★ | 108 | 2–4 | 2 | M | 5 |
 | 42 | [Whist](#whist) | 52 | 4 | 3 | S | 3 |
@@ -726,7 +726,7 @@ Fünf Karten, fünf Stiche und zwei Buben, die alles schlagen.
 - **Art:** Stichspiel
 - **Karten:** 24
 - **Blatt:** 24 Blatt (9 bis Ass)
-- **Spieler:** 4, etwa 20 Minuten, Schwierigkeit 3 von 5
+- **Spieler:** 2, 3, 4 oder 6, etwa 20 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** USA, 19. Jahrhundert
 - **Aufwand:** M, 4 Tage
   - Regeln: Kurz. Der zweite Bube, der die Farbe wechselt, ist die einzige Falle.

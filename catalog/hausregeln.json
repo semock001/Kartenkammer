@@ -624,6 +624,24 @@
       {"name": "Krippe ersteigern", "spread": 1, "option": "auktion", "text": "Die Krippe bekommt, wer am meisten bietet, und jeder Gegner bekommt das Gebot als Punkte."},
       {"name": "Joker", "spread": 1, "option": "joker", "text": "Ein oder zwei Joker stehen für jede Karte."}
     ],
+    "euchre": [
+      {"name": "Punktziel", "spread": 3, "option": "ziel", "text": "5, 7, 10, 11 oder 15 Punkte."},
+      {"name": "Zu sechst", "spread": 2, "option": "sechser", "text": "Drei gegen drei oder drei Paare, mit 32 Karten."},
+      {"name": "Größe des Blatts", "spread": 2, "option": "blatt", "text": "24, 28 oder 32 Karten."},
+      {"name": "Benny", "spread": 2, "option": "benny", "text": "Ein Joker oder britisch die Pik-Zwei ist der höchste Trumpf."},
+      {"name": "Farmer’s Hand", "spread": 2, "option": "unten", "text": "Drei Neunen oder Zehnen dürfen gegen die verdeckten Karten getauscht werden."},
+      {"name": "No Ace, no Face", "spread": 2, "option": "neugeben", "text": "Wer weder Ass noch Bild hat, darf neu geben lassen. Manche erlauben es auch mit einem Ass."},
+      {"name": "Stick the dealer", "spread": 3, "option": "alle", "text": "Passen alle, muss der Geber eine Farbe nennen."},
+      {"name": "Ohne Trumpf", "spread": 2, "option": "ohne", "text": "In der zweiten Runde darf auch ohne Trumpf angesagt werden, manchmal auch mit umgekehrter Reihenfolge."},
+      {"name": "Farbe auf der Hand", "spread": 1, "option": "besitz", "text": "Nur wer eine Karte der Farbe hat, darf sie zum Trumpf machen."},
+      {"name": "Kanadischer Alleingang", "spread": 2, "option": "partnerallein", "text": "Wer den Partner als Geber aufnehmen lässt, muss allein spielen."},
+      {"name": "Verteidigung allein", "spread": 2, "option": "gegenallein", "text": "Ein Gegner hält ohne Partner dagegen und bekommt vier Punkte, wenn der Spieler aufläuft."},
+      {"name": "Partner’s Best", "spread": 2, "option": "beste", "text": "Beim Alleingang gibt der Partner seine beste Karte ab."},
+      {"name": "Aufspiel beim Alleingang", "spread": 1, "option": "aufspiel", "text": "Den ersten Stich beginnt der Gegner links vom Alleinspieler."},
+      {"name": "Wert des Alleingangs", "spread": 1, "option": "alleinwert", "text": "Drei, vier oder fünf Punkte für alle Stiche allein."},
+      {"name": "Super Euchre", "spread": 1, "option": "super", "text": "Holen die Gegner alle fünf Stiche, bekommen sie vier Punkte."},
+      {"name": "Aufgelaufen zu dritt", "spread": 1, "option": "dritt", "text": "Entweder bekommen beide Gegner zwei Punkte, oder der Spieler verliert zwei."}
+    ],
     "scopa": [
       {"name": "Gespielt wird bis", "spread": 3, "option": "ziel", "text": "11, 16, 21, 31 oder 51 Punkte, oder eine feste Zahl von Runden."},
       {"name": "Scopone", "spread": 3, "option": "spielart", "text": "Alle Karten werden auf einmal verteilt, zu viert neun für jeden und vier auf den Tisch."},
