@@ -78,6 +78,7 @@ test('Hausregeln, die von einer anderen abhängen, gelten nur mit ihr. Punktziel
   const m = { goal: 'ziel', options: [{ id: 'a', type: 'toggle', default: false }, { id: 'b', type: 'toggle', default: false, needs: { a: true } }, { id: 'ziel', type: 'choice', default: 0, choices: [{ value: 0 }, { value: 50 }] }] };
   assert.deepEqual(cleanOptions(m, { b: true }), { a: false, b: false, ziel: 0 }); assert.deepEqual(cleanOptions(m, { a: true, b: true }).b, true);
   assert.equal(goalOf(m, { ziel: 0 }), null); assert.equal(goalOf(m, { ziel: 50 }), 50);
+  const zwei = { goal: ['kurz', 'lang'], options: [{ id: 'art', type: 'choice', default: 'x', choices: [{ value: 'x' }, { value: 'y' }] }, { id: 'kurz', type: 'choice', default: 50, choices: [{ value: 50 }], needs: { art: 'x' } }, { id: 'lang', type: 'choice', default: 500, choices: [{ value: 500 }], needs: { art: 'y' } }] }; assert.equal(goalOf(zwei, {}), 50); assert.equal(goalOf(zwei, { art: 'y' }), 500);
 });
 
 test('Teams: Partner sitzen sich gegenüber, gemeinsam vorn ist kein Gleichstand', () => {

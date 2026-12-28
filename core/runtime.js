@@ -377,8 +377,8 @@ export function cleanOptions(manifest, given = {}) {
   return out;
 }
 
-/** Punktziel einer Partie: der Wert der Option, die im Manifest unter "goal" steht. null heißt feste Rundenzahl (auch der Wert 0, oder wenn die Option in dieser Spielart nicht gilt). */
-export const goalOf = (manifest, options = {}) => { const all = { ...defaultOptions(manifest), ...options }; const o = (manifest.options || []).find((x) => x.id === manifest.goal); return !o || !optionOpen(o, all) ? null : all[o.id] || null; };
+/** Punktziel einer Partie: der Wert der Option, die im Manifest unter "goal" steht, bei einer Liste der ersten, die gerade gilt. null heißt feste Rundenzahl (auch der Wert 0, oder wenn die Option in dieser Spielart nicht gilt). */
+export const goalOf = (manifest, options = {}) => { const all = { ...defaultOptions(manifest), ...options }; const o = [manifest.goal].flat().map((id) => (manifest.options || []).find((x) => x.id === id)).find((x) => x && optionOpen(x, all)); return o ? all[o.id] || null : null; };
 /** Spielhilfe: aktiv (nur Erlaubtes geht), aus (Fehler werden geblockt und gezählt), faul (Foul: Fehler haben Folgen). */
 export const HELP = ['aktiv', 'aus', 'faul'];
 export const cleanHelp = (mode) => (HELP.includes(mode) ? mode : 'aktiv');
@@ -817,7 +817,7 @@ export function validateManifest(m, lang = 'de') {
     need(m.feats === undefined || (isList(m.feats, (x) => x && typeof x.id === 'string' && /^[a-z0-9-]+$/.test(x.id) && isText(x.name) && isText(x.text)) && new Set(m.feats.map((x) => x.id)).size === m.feats.length), '"feats": Liste besonderer Erfolge aus { "id", "name", "text" }, jede id nur einmal, aus kleinen Buchstaben, Ziffern und Strichen.', '"feats": list of special achievements { "id", "name", "text" }, each id once, made of lower-case letters, digits and hyphens.');
     need(m.foul === undefined || (m.foul && isText(m.foul.text) && (m.foul.points === undefined || isInt(m.foul.points, 1, 1e6))), '"foul": { "text": {…}, "points": 25 }.', '"foul": { "text": {…}, "points": 25 }.');
     need(m.penalty === undefined || typeof m.penalty === 'boolean', '"penalty" ist true oder false.', '"penalty" is true or false.');
-    need(m.goal === undefined || (Array.isArray(m.options) && m.options.some((o) => o?.id === m.goal && o.type === 'choice' && isList(o.choices, (c) => isInt(c?.value, 0, 1e6)))), '"goal": id einer choice-Option, deren Werte ganze Zahlen sind.', '"goal": id of a choice option whose values are whole numbers.');
+    need(m.goal === undefined || ([m.goal].flat().length > 0 && Array.isArray(m.options) && [m.goal].flat().every((id) => m.options.some((o) => o?.id === id && o.type === 'choice' && isList(o.choices, (c) => isInt(c?.value, 0, 1e6))))), '"goal": id einer choice-Option, deren Werte ganze Zahlen sind, oder eine Liste davon.', '"goal": id of a choice option whose values are whole numbers, or a list of them.');
     if (need(m.options === undefined || Array.isArray(m.options), '"options" muss eine Liste sein.', '"options" must be a list.')) {
       for (const o of m.options || []) {
         if (!need(o && typeof o.id === 'string' && isText(o.label), 'Jede Option braucht "id" und "label".', 'Every option needs "id" and "label".')) continue;
