@@ -553,12 +553,12 @@ export default (kit) => {
    */
   const SKILL = {
     1: { ms: 40, deals: 10, bid: 0.9, low: 1.2, call: 2, noise: 9 },
-    2: { ms: 90, tries: 8, keep: 8, deals: 24, bid: 0.5, low: 0.8, call: 0.8, prior: 0.01 },
+    2: { ms: 90, tries: 8, keep: 8, deals: 24, bid: 0.5, low: 0.8, call: 0.74, prior: 0.01 },
     3: { ms: 140, tries: 1600, keep: 500, deals: 300, bid: 0.15, low: 0.3, call: 0.64, prior: 0.002, belief: true },
   };
-  const sayWorlds = { 2: 30, 3: 300 };
+  const sayWorlds = { 2: 50, 3: 300 };
   /** Um so viel schätzt die Vorausrechnung diese Spiele zu gut ein, gemessen an ausgespielten Partien: Gegner arbeiten am Tisch besser zusammen als nach Faustregel. */
-  const BIAS = { piccolo: 1, zwiccolo: 1.2, bettler: 2.6, piccolo_offen: 3, zwiccolo_offen: 3, bettler_offen: 3, dreier: 0.6, solodreier: 0.6, solorufer: 0.2 };
+  const BIAS = { piccolo: 1.8, zwiccolo: 2, bettler: 3.6, piccolo_offen: 5.5, zwiccolo_offen: 5.5, bettler_offen: 5, solorufer: 0.2 };
 
   /** Lizitieren: Was bringt welches Spiel, und was bringt es, zu passen? Rückgabe: Liste mit { id, v }, beste zuerst. pass ist dabei. */
   function auction(state, sample, me, skill, rng, until, game) {
@@ -590,14 +590,16 @@ export default (kit) => {
     }
     LAB.odds = { me, p: r.win / r.n, kind: G.kind, seat: G.seat };
     if (G.kind) return out;
+    // Ist die Liste schon offen, war die Entscheidung gefallen: Kleine Schwankungen der Stichprobe werfen sie nicht mehr um.
+    const slack = state.choosing ? (level === 3 ? 0.12 : 0.25) : 0; const least = state.choosing ? -0.25 : 0.15;
     for (const k of game.announcable(state, me)) {
       const i = ORDER.indexOf(k); let p; let quiet;
-      if (k === 'valat') { p = r.sweep / r.n; quiet = 4 * p; const gain = G.value * (8 * (2 * p - 1) - quiet - (1 - p) * 2); if (p > 0.8 && gain > 0) out.push({ id: 'ansage:valat', gain }); continue; }
+      if (k === 'valat') { p = r.sweep / r.n; quiet = 4 * p; const gain = G.value * (8 * (2 * p - 1) - quiet - (1 - p) * 2); if (p > 0.8 - slack && gain > least * 4 - 0.6) out.push({ id: 'ansage:valat', gain }); continue; }
       if (i < 4) {   // Ein angesagter Vogel wird anders gespielt: Er bleibt bis zuletzt auf der Hand.
         const c = G.call[i]; const t = G.times[i]; const own = G.cage[i]; G.call[i] = side; G.times[i] = 2; G.cage[i] = me; const x = survey(worlds, me); p = x.up[i] / x.n; const gain = x.mean / x.n - r.mean / r.n; G.call[i] = c; G.times[i] = t; G.cage[i] = own;
-        if (p > skill.call && gain > 0.15) out.push({ id: `ansage:${k}`, gain }); continue;
+        if (p > skill.call - slack && gain > least) out.push({ id: `ansage:${k}`, gain }); continue;
       }
-      p = r.up[i] / r.n; quiet = p - r.down[i] / r.n; const gain = 2 * (2 * p - 1) - quiet; if (p > skill.call + 0.1 && gain > 0.15) out.push({ id: `ansage:${k}`, gain });
+      p = r.up[i] / r.n; quiet = p - r.down[i] / r.n; const gain = 2 * (2 * p - 1) - quiet; if (p > skill.call + 0.1 - slack && gain > least) out.push({ id: `ansage:${k}`, gain });
     }
     return out.sort((a, b) => b.gain - a.gain);
   }
@@ -608,7 +610,7 @@ export default (kit) => {
   LAB.sampleStats = (state, me, sample, game, rng, n, cb, seat) => { KINDS = game.KINDS; const st = sample(); prepare(st, me, game); for (let k = 0; k < n; k++) { if (k % 80 === 0) { startDeal(sample()); shuffleDeal(globalThis.BURN || 500, rng); } else shuffleDeal(50, rng); const h = []; for (let g = 0; g < 5; g++) for (let r = 0; r < 22; r++) if ((base[seat * 5 + g] | cur[seat * 5 + g]) >> r & 1) h.push(idOf(g * 32 + r)); cb(h); } };
   return {
     choose({ view, legal: list, seat: me, level, rng, sample, game }) {
-      KINDS = game.KINDS; const skill = SKILL[level] || SKILL[2]; belief = !!skill.belief; const begun = now(); const until = begun + skill.ms; const can = (id) => list.some((a) => a.id === id); const state = sample(); const { phase } = view; prepare(state, me, game);
+      KINDS = game.KINDS; const skill = SKILL[level] || SKILL[2]; const begun = now(); const until = begun + skill.ms; const can = (id) => list.some((a) => a.id === id); const state = sample(); const { phase } = view; belief = !!skill.belief || phase === 'ansagen'; prepare(state, me, game);
       if (phase === 'lizit' || phase === 'wahl') {
         const r = auction(state, sample, me, skill, rng, until, game); const good = r.list.filter((x) => phase === 'wahl' || state.choosing || x.v > r.pass + skill.bid);
         // Erst die Art wählen, dann das Spiel

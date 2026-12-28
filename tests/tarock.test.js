@@ -400,6 +400,15 @@ test('KI: jede Stärke macht nur Erlaubtes, auch mit Hausregeln, und spricht nie
   }
 });
 
+test('KI: öffnet die Ansagen nur, wenn sie etwas ansagt, und jeder Knopf hat eine Begründung', () => {
+  const rng = makeRng(77); let open = 0;
+  for (let r = 0; r < 40; r++) {
+    const t = new Table({ game, manifest, players: 4, options: r % 3 ? {} : { spiele: 'alle', marabu: true, absolut: true }, rounds: 1, seed: 5000 + r, dealer: r % 4 });
+    while (!t.over && t.state.phase !== 'play') { const s = t.turns()[0]; const id = think(t, s, brain, 2, rng); if (t.state.phase === 'ansagen' && t.state.choosing) { open++; assert.match(id, /^ansage:/); } assert.ok(game.explain(t.state, s, id).de, id); t.act(s, id); }
+  }
+  assert.ok(open > 0); const s = run(calling(), 'mehr'); assert.match(game.explain(s, 0, 'zurueck').de, /sicher/); assert.match(game.explain(run(dealt(), 'art:low'), 0, 'zurueck').de, /Blatt/);
+});
+
 test('Lektionen laufen durch, vier Stück, höchstens 170 Zeichen je Schritt', async () => {
   const file = JSON.parse(await readFile(new URL('lektionen.json', folder), 'utf8')); assert.equal(file.lessons.length, 4);
   for (const l of file.lessons) { assert.deepEqual(runLesson({ game, manifest, brain }, l), []); for (const s of l.steps) for (const t of [s.say, s.ask, s.free, s.end, ...Object.values(s.no || {})].filter(Boolean)) for (const x of [t.de, t.en]) { assert.ok(x.length <= 170, `${l.id}: ${x.length} Zeichen: ${x}`); assert.doesNotMatch(x, /[–—]/); } }
