@@ -289,6 +289,6 @@ test('Profi: macht 31, klopft mit einem starken Blatt sofort und gibt es nicht w
   }
 });
 test('Profi: tauscht nicht endlos hin und her, nur um nicht zu schieben', () => {
-  for (const seed of [1, 2, 3]) assert.match(move4(setup(['H9 DJ D9', 'DQ HQ HT'], 'SA SJ H8', {}, { more: { zug: 12 } }), seed), /^(schieben|klopfen)$/);
+  for (const seed of [1, 2, 3]) assert.match(move4(setup(['H9 DJ D9', 'DQ HQ HT'], 'SA C7 H8', {}, { more: { zug: 12 } }), seed), /^(schieben|klopfen)$/);
 });
 test('Profi: hält sich an die Uhr', () => { const t = setup(['HA C7 S8', 'S7 D8 S9', 'C8 D7 SQ'], 'HQ C9 D9'); const start = performance.now(); ask4(t, makeBrain(kit), 1, 40); assert.ok(performance.now() - start < 1500); });
