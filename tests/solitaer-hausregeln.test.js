@@ -114,3 +114,10 @@ test('Zurück führt mit allen Hausregeln genau zum Anfang', () => {
     if (t.roundOver) continue; while (t.state.log.length) t.act(0, 'zurueck'); for (const k of ['cols', 'talon', 'found', 'pos', 'passes']) assert.deepEqual(t.state[k], before[k], `${k}, ${JSON.stringify(options)}`);
   }
 });
+
+test('Auf Zeit gegen den Server: Die Uhr läuft beim Partieteil mit und ruht, solange niemand verbunden ist', async () => {
+  const { Match } = await import('../server/match.js'); let now = 1e6; const clock = { now: () => now, setTimeout: () => ({}), clearTimeout() {} }; let last = null;
+  const m = new Match({ pack: { game, manifest }, options: { zeit: true, loesbar: false }, rounds: 1, seats: [{ playerId: 'a' }], spare: { level: 1 }, clock, pace: 1, times: {}, think: async () => null, on: { send: (seat, msg) => { last = JSON.parse(JSON.stringify(msg)); }, seats() {}, done() {}, crash: (e) => { throw e; } } });
+  m.start(); now += 7000; m.act(0, m.seq, 'geben'); assert.equal(m.table.time, 7000); assert.equal(m.table.state.time, 7000); assert.equal(last.view.table.time, 7000);
+  m._pause(); now += 60000; m._resume(0); now += 3000; m.act(0, m.seq, 'geben'); assert.equal(m.table.time, 10000); m.stop();
+});
