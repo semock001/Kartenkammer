@@ -129,8 +129,8 @@ export default (kit, tune) => {
    * Genauer Wert jeder Entscheidung. pay(k, e) sagt, was k gewonnene Einsätze wert sind, wenn die Bank bei e endet
    * (0 bis 4 für 17 bis 21, 5 überkauft, 6 Blackjack). Ohne besonderen Grund ist das einfach k.
    */
-  function exact(R, weich17, left, bank, peeked, pay = (k) => k) {
-    const base = left.slice(); const ends = new Map(); const memo = new Map(); const least = { neun: 9, zehn: 10 }[R.doppeln]; const total0 = kit.sum(base); const apart = total0 > 120 ? 1 : bank.length === 1 && bank[0] < 7 ? 2 : 4; const until = performance.now() + 250;
+  function exact(R, weich17, left, bank, peeked, pay = (k) => k, limit = 250) {
+    const base = left.slice(); const ends = new Map(); const memo = new Map(); const least = { neun: 9, zehn: 10 }[R.doppeln]; const total0 = kit.sum(base); const apart = total0 > 120 ? 1 : bank.length === 1 && bank[0] < 7 ? 2 : 4; const until = performance.now() + limit;
     const add = (sum, soft, v) => { let s = sum + v; let a = soft; if (v === 1 && s + 10 <= GOAL) { s += 10; a = true; } if (s > GOAL && a) { s -= 10; a = false; } return [s, a]; };
     /** Verteilung der Bank, wenn ich die Karten took gezogen habe. Bei vollem Schlitten ändern ein paar Karten mehr oder weniger nichts. */
     const house = (took) => { const t = took.slice(0, performance.now() > until ? 0 : apart); const key = t.join(); let d = ends.get(key); if (!d) { const l = base.slice(); for (const v of t) l[v] -= 1; d = dealer(l, total0 - t.length, bank, weich17, peeked); ends.set(key, d); } return d; };
@@ -187,11 +187,12 @@ export default (kit, tune) => {
   const HOUSE = (e, hand, sum) => (e === 6 ? -1 : e === 5 || sum > e + 17 ? 1 : sum === e + 17 ? 0 : -1);
 
   /** Entscheidung von Stufe 4. */
-  function master({ legal, seat, state, game, frame = {} }) {
+  function master({ legal, seat, state, game, frame = {}, ms = 1200 }) {
+    const limit = Math.min(250, ms / 5);
     const { rules, worth, count, cut, NATURAL } = game.tools; const R = rules(state); const can = (id) => legal.some((a) => a.id === id); const low = (c) => (worth(c) === 11 ? 1 : worth(c)); const n = state.coins.length;
     const pool = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; for (const c of state.open ? state.stock : [...state.stock, ...state.house.slice(1)]) pool[low(c)] += 1; if (kit.sum(pool) < 12) fresh(1, []).forEach((x, v) => { pool[v] += x; });
     const about = { weich17: state.weich17, aufgeben: state.aufgeben, natural: NATURAL[R.auszahlung] }; const setting = state.phase === 'setzen'; const bets = legal.filter((a) => a.id.startsWith('setze:')).map((a) => Number(a.id.slice(6)));
-    const mix = state.stock.length <= cut(state) || R.mischen === 'immer'; const more = setting ? edge(R, about, mix ? null : pool) - NORM : 0;                    // so gut ist das nächste Blatt
+    const mix = state.stock.length <= cut(state) || R.mischen === 'immer'; const more = setting ? edge(R, about, mix || (R.spielart === 'offen' && ms < 600) ? null : pool) - NORM : 0;   // so gut ist das nächste Blatt. Mit zwei offenen Bankkarten dauert die genaue Rechnung lange, dann genügen frische Karten
     // Stand: freie Münzen und alles, was noch auf dem Tisch liegt
     const total = (s) => (frame.totals?.[s] || 0) + state.coins[s] - state.debt[s] - state.base[s] + (setting ? state.bets[s] || 0 : kit.sum(state.hands[s], (h) => (h.won === null ? h.bet : 0))); const after = Math.min(P.laenge, state.blaetter - state.blatt + Math.max(0, (frame.rounds || 1) - (frame.round || 1)) * state.blaetter); const steps = { 50: [2, 4, 6, 10], 100: [2, 4, 10, 20], 200: [4, 10, 20, 50] }[state.start] || [2, 4, 10, 20];
     const seats = state.coins.map((_, s) => s).filter((s) => s !== seat); const usual = (s) => Math.max(steps[1], state.last[s] || 0);
@@ -205,7 +206,7 @@ export default (kit, tune) => {
       if (!bets.length) return null; if (R0) return `setze:${R0.stake(bets)}`; const quarter = bets.filter((b) => b * 4 <= state.coins[seat]); return `setze:${more + NORM > 0 && quarter.length ? quarter.at(-1) : bets[0]}`;
     }
     const bank = state.house.slice(0, state.open ? 2 : 1).map(low); const early = state.phase === 'versichern'; const h = early ? state.hands[seat][0] : state.hands[seat][state.at]; const cards = h.cards.map(low); const peeked = R.spielart === 'klassisch';
-    const mine = total(seat); const pay = (offset = 0) => (R0 ? (k, e) => R0.value(mine + offset + k * h.bet, e) : (k) => k + offset / h.bet); const ask = (offset, seen) => exact(R, state.weich17, pool, bank, seen, pay(offset))(cards, h.split);
+    const mine = total(seat); const pay = (offset = 0) => (R0 ? (k, e) => R0.value(mine + offset + k * h.bet, e) : (k) => k + offset / h.bet); const ask = (offset, seen) => exact(R, state.weich17, pool, bank, seen, pay(offset), limit)(cards, h.split);
     /** Teilen: Wert je Blatt aus der Rechnung mit Zurücklegen, dann als zwei Blätter auf den Stand umgelegt. */
     const split = (v, u) => { const ev = Math.max(-1.6, Math.min(1.6, solver(R, state.weich17, pool, bank, peeked)(cards, h.split, state.hands[seat].length).teilen)); if (!R0) return ev; const w = 0.5 + ev / 4; let x = 0; v.ende.forEach((p, e) => { if (p) x += p * (e === 6 ? u(R.nurerster ? -1 : -2, 6) : w * w * u(2, e) + 2 * w * (1 - w) * u(0, e) + (1 - w) ** 2 * u(-2, e)); }); return x; };
     const options = (v, u, list) => list.map((id) => [id, id === 'teilen' ? split(v, u) : v[id]]).reduce((a, b) => (b[1] > a[1] + 1e-9 ? b : a));
@@ -220,7 +221,7 @@ export default (kit, tune) => {
     }
     const list = ['stehen', 'karte', 'doppeln', 'teilen', 'aufgeben'].filter(can); if (!can('karte')) { if (!can('teilen')) return 'stehen'; const v = ask(0, peeked); return options(v, pay(), ['stehen', 'teilen'])[0]; }
     // Vor dem letzten Blatt bleibt sie bei vernünftigen Zügen: Was im Schnitt deutlich schlechter ist, macht auch ein Turnierspieler nicht
-    let sane = list; if (R0 && after) { const v = exact(R, state.weich17, pool, bank, peeked)(cards, h.split); v.teilen = can('teilen') ? solver(R, state.weich17, pool, bank, peeked)(cards, h.split, state.hands[seat].length).teilen : -9; const top = Math.max(...list.map((id) => v[id])); sane = list.filter((id) => v[id] > top - P.kosten); }
+    let sane = list; if (R0 && after) { const v = exact(R, state.weich17, pool, bank, peeked, undefined, limit)(cards, h.split); v.teilen = can('teilen') ? solver(R, state.weich17, pool, bank, peeked)(cards, h.split, state.hands[seat].length).teilen : -9; const top = Math.max(...list.map((id) => v[id])); sane = list.filter((id) => v[id] > top - P.kosten); }
     return sane.length < 2 ? sane[0] : options(ask(0, peeked), pay(), sane)[0];
   }
 
@@ -228,10 +229,10 @@ export default (kit, tune) => {
     top: 4,
     edge, solver, fresh, exact, race,                               // für die Tests
 
-    choose({ legal, seat, level, rng, sample, game, frame }) {
+    choose({ legal, seat, level, rng, sample, game, frame, ms }) {
       if (legal.length === 1) return legal[0].id;
       const state = sample();                                       // Offenes stimmt, Verdecktes ist gewürfelt und wird hier nur als Menge benutzt
-      if (level === 4) return master({ legal, seat, state, game, frame });
+      if (level === 4) return master({ legal, seat, state, game, frame, ms });
       const { rules, worth, count, cut, NATURAL } = game.tools; const R = rules(state);
       const can = (id) => legal.some((a) => a.id === id); const low = (c) => (worth(c) === 11 ? 1 : worth(c));
 
