@@ -14,7 +14,7 @@
  * Blätter und was sie bringen. Eine Hand ist dabei { sum, aces, n, sevens }.
  */
 export default (kit, tune) => {
-  const P = { welten: 40000, zeit: 260, weit: 12, rang: 1, muenze: 1.5, ...tune };
+  const P = { welten: 40000, zeit: 260, weit: 12, rang: 1, muenze: 2.5, ...tune };
   const GOAL = 21; const BUST = 22; const FIRE = 23; const TOP = 24;  // TOP: Die Bank hat drei Siebenen oder fünf Karten
   const BANK_STOP = 17;                                             // so spielt eine vernünftige Bank
   // Wie wahrscheinlich hört ein Gegner bei dieser Summe auf? (geschätzt, für die Bank)

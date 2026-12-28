@@ -173,11 +173,11 @@ export default (kit, tune) => {
   }
   const dice4 = (seed) => { let y = seed; return () => { y = (y * 48271) % 2147483647; return y / 2147483647; }; };
   /** Lässt Möglichkeiten in denselben Welten gegeneinander antreten. go(w, i) führt die i-te aus. */
-  function contest(base, count, go, seat, rng, end, most, lead = 0) {
+  function contest(base, count, go, seat, rng, end, most, lead = 0, far = 700) {
     const w = arena(base.x, base.n); w.S = base.S; let pool = Array.from({ length: count }, (_, i) => ({ i, sum: 0, sq: 0 })); let k = 0; const mean = (m) => m.sum / Math.max(1, k) + (m.i ? 0 : lead);   // lead: Vorsprung für die erste Möglichkeit, sie gilt, wenn nichts klar besser ist
     for (let t = 1; t <= most && pool.length > 1; t++) {
       if ((t & 3) === 0 && performance.now() > end) break; k = t; base.deal(); const seed = 1 + Math.floor(rng() * 2147483645);
-      for (const m of pool) { clone4(w, base); go(w, m.i); if (w.last < 0) play4(w, dice4(seed), null, base.x.plain ? V.weit : 700); const v = w.last < 0 ? guess4(w, seat) : value4(w, seat); m.sum += v; m.sq += v * v; }
+      for (const m of pool) { clone4(w, base); go(w, m.i); if (w.last < 0) play4(w, dice4(seed), null, base.x.plain ? far : 700); const v = w.last < 0 ? guess4(w, seat) : value4(w, seat); m.sum += v; m.sq += v * v; }
       if (k >= 64 && k % 32 === 0) { const top = pool.reduce((a, b) => (mean(b) > mean(a) ? b : a)); const err = (m) => (m.sq / k - (m.sum / k) ** 2) / k; pool = pool.filter((m) => m === top || mean(top) - mean(m) < 2.6 * Math.sqrt(err(m) + err(top) + 1e-9)); }
     }
     return pool.reduce((a, b) => (mean(b) > mean(a) ? b : a)).i;
@@ -199,7 +199,7 @@ export default (kit, tune) => {
     const { seat, rng, ms } = job; const base = stage4(state, seat, x, rng); const { phase } = state;
     // Der Zug nach Faustregel steht vorn und gilt, solange kein anderer klar besser ist: In verlorenen Lagen wäre sonst jeder gleich gut
     let usual = moves[0]; if (phase === 'spiel' && moves.some((a) => a.id.startsWith('leg'))) { base.deal(); const m = rule4(base, seat, K, null); usual = moves.find((a) => a.id.startsWith('leg') && wert(a.card) === m >> 4 && +a.id.split(':')[2] === (m & 15)) || usual; }
-    const list = [usual, ...moves.filter((a) => a !== usual)]; const i = contest(base, list.length, (w, k) => step4(w, seat, list[k].id, phase, state.next), seat, rng, performance.now() + Math.min(V.zeit, ms * 0.85), V.welten, V.vorrang); return list[i].id;
+    const list = [usual, ...moves.filter((a) => a !== usual)]; const i = contest(base, list.length, (w, k) => step4(w, seat, list[k].id, phase, state.next), seat, rng, performance.now() + Math.min(V.zeit, ms * 0.85), V.welten, V.vorrang, V.weit); return list[i].id;
   }
   function trade(job, state, x) {
     const { seat, legal } = job; const has = (id) => legal.some((a) => a.id === id); const cards = [...state.hands[seat], ...state.offen[seat]].sort().join(); if (plan?.cards !== cards || plan.seat !== seat) plan = { cards, seat, want: swap4(job, state, x).map(wert).sort((a, b) => a - b) };

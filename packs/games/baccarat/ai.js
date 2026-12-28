@@ -16,7 +16,7 @@
  * Alles beruht auf offenen Karten. Verdecktes aus sample() ist gewürfelt und zählt hier nur als Menge.
  */
 export default (kit, tune) => {
-  const P = { weit: 14, muenze: 0.0002, voll: 300, ...tune };
+  const P = { weit: 14, muenze: 0.003, voll: 300, ...tune };
   const DRAW_FIVE = 9 / 11;                                         // so oft zieht ein perfekter Punto mit fünf
   const worth = (card) => { const r = kit.rank(card); return r === 'A' ? 1 : Number(r) || 0; };
   const split = (stack) => stack.match(/.{4}/g) || [];
@@ -105,7 +105,7 @@ export default (kit, tune) => {
    * moves: was ich in jedem späteren Coup setzen kann, [[Einsatz, Verteilung]…]. Liefert (Stände) => Aussicht auf Platz eins.
    */
   function race({ later, seat, scores, stakes, moves, most }) {
-    const unit = later ? Math.max(5, most / 40) : 1; const far = Math.ceil(((later + 1.5) * most + 200) / unit); const size = 2 * far + 1; const clip = (i) => (i < 0 ? 0 : i >= size ? size - 1 : i); const mid = scores[seat];
+    const unit = later ? Math.max(5, most / 40) : 1; const apart = Math.max(...scores.map((x) => Math.abs(x - scores[seat]))); const far = Math.ceil(((later + 1.5) * most + 200 + Math.min(3000, apart)) / unit); const size = 2 * far + 1; const clip = (i) => (i < 0 ? 0 : i >= size ? size - 1 : i); const mid = scores[seat];
     const at = (a, x) => { const y = x / unit + far; const i = Math.floor(y); if (i < 0) return a[0]; if (i >= size - 1) return a[size - 1]; return a[i] + (a[i + 1] - a[i]) * (y - i); };
     const noise = scores.map((_, s) => { if (s === seat) return null; let a = new Float64Array(size); a[far] = 1; for (let c = 0; c < later; c++) { const b = new Float64Array(size); for (const [k, p] of COUP) { const d = Math.round(k * stakes[s] / unit); for (let i = 0; i < size; i++) if (a[i]) b[clip(i + d)] += a[i] * p; } a = b; } return a; });
     const memo = new Map();
