@@ -319,7 +319,9 @@ test('Foul: Die falsche Karte verliert das Spiel für die eigene Seite', () => {
 test('Erfolge: König gefunden, Pagat ultimo, ganz allein', () => {
   const r = game.result(ended({ type: 'rufer', king: 'HK', own: `HK T0 T21 HQ DQ ${EMPTY} DK SQ CQ HN DN SN HJ` })); assert.deepEqual(r.feats, [['rufer'], [], ['rufer'], []]);
   const p = game.result(ended({ own: WIN, last: [0, 'T1 S7 S8 S9'] })); assert.deepEqual(p.feats, [['pagat'], [], [], []]); const solo = game.result(ended({ type: 'solodreier', own: WIN })); assert.deepEqual(solo.feats, [['solo'], [], [], []]);
-  assert.deepEqual(manifest.feats.map((f) => f.id), ['rufer', 'pagat', 'solo']); assert.equal(game.result(ended({ own: LOSE })).feats, undefined);
+  assert.deepEqual(manifest.feats.map((f) => f.id), ['rufer', 'pagat', 'solo', 'trull', 'wenig']); assert.equal(game.result(ended({ own: LOSE })).feats, undefined);
+  const t = game.result(ended({ own: `T0 T21 T1 HQ ${WIN.split(' ').filter((c) => !['T0', 'T21', 'T1', 'HQ'].includes(c)).slice(0, 4 * Math.floor((WIN.split(' ').length - 4) / 4)).join(' ')}` })); assert.ok(t.feats[0].includes('trull')); assert.ok(!t.feats[1].includes('trull'));
+  const low = (n) => game.result(Object.assign(playing(HANDS, 'bettler'), { phase: 'end', tricks: [n, 5, 5, 2 - n] })).feats; assert.deepEqual(low(0), [['wenig'], [], [], []]); assert.equal(low(1), undefined);
 });
 
 /* ------------------------------------------------------------------ */

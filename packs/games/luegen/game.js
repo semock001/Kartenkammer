@@ -174,7 +174,7 @@ export default (kit) => {
     state.pick = []; state.heimlich = false; state.passt = 0;
     state.pile.push({ seat, cards, rank: r, n });
     state.claim = { seat, rank: r, n };
-    state.lays += 1;
+    state.lays += 1; if (state.gelogen && (cards.length > n || cards.some((c) => !real(c, r)))) state.gelogen[seat] += 1;
     knowLay(state, seat, cards);
     const text = many(n, r);
     const extra = handSize(state, seat) === 1 ? { de: ' Nur noch eine Karte!', en: ' One card left!' } : hand.length ? { de: '', en: '' } : { de: ' Und fertig!', en: ' And I am done!' };
@@ -216,7 +216,7 @@ export default (kit) => {
     state.phase = 'urteil';
     state.lie = wrong;
     state.loser = wrong ? seat : state.doubter;
-    state.record[seat][wrong ? 'lies' : 'truths'] += 1;
+    state.record[seat][wrong ? 'lies' : 'truths'] += 1; if (wrong && state.ertappt) state.ertappt[state.doubter] += 1;
     if (wrong && !bad) ctx.emit({ type: 'say', sound: 'lie', seat: state.doubter, text: { de: 'Eine zu viel!', en: 'One too many!' } });
     else if (wrong) ctx.emit({ type: 'say', sound: 'lie', seat: state.doubter, text: { de: 'Gelogen!', en: 'A lie!' } });
     else ctx.emit({ type: 'say', sound: 'truth', seat, text: { de: 'Stimmt!', en: 'All true!' } });
@@ -395,6 +395,7 @@ export default (kit) => {
         regeln: r, je: 4 * copies, limit: r.anzahl === 1 ? 40 : cards.length > 60 || r.bisletzter ? 36 : REVEALS, weg: [], platz: [], frech: false,
         everyone: ctx.options.zweifeln === 'alle', quads: !!ctx.options.vierlinge,
         gone: [], reveals: 0, lays: 0, record: hands.map(() => ({ lies: 0, truths: 0 })), reason: null, winners: [], know: [], took: hands.map(() => 0),   // took: wie oft jeder den Stapel genommen hat
+        gelogen: hands.map(() => 0), ertappt: hands.map(() => 0),   // wie oft jeder gelogen und andere dabei erwischt hat
       };
       open(state, (ctx.dealer + 1) % n);
       knowDeal(state);
@@ -507,7 +508,7 @@ export default (kit) => {
       const title = reason === 'bremse' ? { de: `${state.reveals >= REVEALS ? `Schluss nach ${state.reveals} Zweifeln` : 'Niemand kann mehr'}. Kleinste Hand: ${names}`, en: `${state.reveals >= REVEALS ? `${state.reveals} doubts, that is it` : 'Nobody can go on'}. Smallest hand: ${names}` } : { de: `Alle Karten los: ${names}`, en: `All cards gone: ${names}` };
       const notes = [{ de: 'Der Sieg bringt zwei Punkte je Mitspieler. Alle anderen bekommen einen Punkt für jeden, der mehr Karten übrig hat.', en: 'Winning is worth two points per opponent. Everybody else gets one point for each player with more cards left.' }];
       const bluff = reason === 'legen' && state.phase === 'end' && state.pile.length > 0 && last(state).seat === winners[0] && last(state).cards.some((c) => !real(c, state.claim.rank));   // besondere Erfolge (paket.json, feats)
-      const feats = hands.map((_, i) => { const free = state.took?.[i] === 0; return reason === 'bremse' || !winners.includes(i) ? [] : [bluff && 'frech', free && 'nie', bluff && free && 'meister'].filter(Boolean); });
+      const feats = hands.map((_, i) => { const free = state.took?.[i] === 0; const nose = state.ertappt?.[i] > 2 && 'spuernase'; return (reason === 'bremse' || !winners.includes(i) ? [nose] : [bluff && 'frech', free && 'nie', bluff && free && 'meister', state.gelogen?.[i] === 0 && 'ehrlich', nose]).filter(Boolean); });
       return {
         points, winners, title, notes, ...(feats.some((f) => f.length) ? { feats } : {}),
         lines: order.map((i) => ({ label: `{s${i}}`, value: hands[i].length ? cardsText(hands[i].length) : { de: 'fertig', en: 'done' } })),   // die Punkte stehen in der Tabelle darunter
@@ -629,10 +630,10 @@ export default (kit) => {
   function byPlace(state) {
     const { hands, platz } = state; const n = hands.length; const rest = hands.map((_, i) => i).filter((i) => !platz.includes(i)).sort((a, b) => hands[a].length - hands[b].length || a - b); const order = [...platz, ...rest];
     const points = Array(n).fill(0); order.forEach((s, i) => { points[s] = n - 1 - i; }); const first = order[0];
-    const free = state.took?.[first] === 0; const feats = platz.length ? [state.frech && 'frech', free && 'nie', state.frech && free && 'meister'].filter(Boolean) : [];
+    const free = state.took?.[first] === 0; const good = platz.length ? [state.frech && 'frech', free && 'nie', state.frech && free && 'meister', state.gelogen?.[first] === 0 && 'ehrlich'].filter(Boolean) : []; const feats = hands.map((_, i) => [...(i === first ? good : []), ...(state.ertappt?.[i] > 2 ? ['spuernase'] : [])]);
     return {
       points, winners: [first], aside: order.slice(1, -1), title: { de: `Letzter Platz: {s${order.at(-1)}}`, en: `Last place: {s${order.at(-1)}}` },
-      ...(feats.length ? { feats: hands.map((_, i) => (i === first ? feats : [])) } : {}),
+      ...(feats.some((f) => f.length) ? { feats } : {}),
       lines: order.map((s, i) => ({ label: { de: `${i + 1}. {s${s}}`, en: `${i + 1}. {s${s}}` }, value: hands[s].length ? cardsText(hands[s].length) : { de: 'fertig', en: 'done' } })),
       heads: points.map((p) => (p === n - 1 ? { de: 'Du bist Erster', en: 'You come first' } : p ? { de: `Du bist auf Platz ${n - p}`, en: `You finish in place ${n - p}` } : { de: 'Du bist Letzter', en: 'You come last' })),
     };

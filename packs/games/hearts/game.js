@@ -142,7 +142,7 @@ export default (kit) => {
       ctx.emit({ type: 'bonus', seat: trick[0].seat, sound: 'slide', text: { de: 'Alles aufgehoben', en: 'All cancelled' } });
     } else {
       const extra = state.rest || []; const cards = [...(state.liegt || []), ...extra, ...trick.map((t) => t.card)]; const pain = kit.sum(cards, (c) => worth(state, c));
-      state.won[w].push(...cards.filter((c) => cost(rules, c) || special(rules, c))); state.tricks[w] += 1;
+      state.won[w].push(...cards.filter((c) => cost(rules, c) || special(rules, c))); state.tricks[w] += 1; const gift = trick.find((t) => face(t.card) === 'SQ' && side(state, t.seat) !== side(state, w)); if (gift) state.gruss = (state.gruss || 0) | 1 << gift.seat;
       state.last = { winner: w, cards: trick, ...(extra.length ? { extra } : {}) }; state.turn = w; if (state.liegt?.length) state.liegt = []; if (extra.length) state.rest = [];
       ctx.emit({ type: 'trick', seat: w, value: pain, ...(pain ? { text: `+${pain}` } : {}) });
       for (const c of cards.filter((x) => special(rules, x))) ctx.emit({ type: 'bonus', seat: w, text: face(c) === TEN ? { de: `Kreuz-Zehn: alles mal ${state.doppelt?.includes(c) ? 4 : 2}`, en: `Ten of clubs: everything times ${state.doppelt?.includes(c) ? 4 : 2}` } : { de: `${kit.cardName(c).de}: −${state.doppelt?.includes(c) ? 20 : 10}`, en: `${kit.cardName(c).en}: −${state.doppelt?.includes(c) ? 20 : 10}` } });
@@ -388,7 +388,7 @@ export default (kit) => {
       const notes = []; if (state.early) notes.push({ de: 'Alle Strafpunkte sind verteilt, deshalb endet die Runde früher.', en: 'All penalty points are gone, so the round ends early.' });
       // Besondere Erfolge (paket.json, feats). Zwei davon zählen Strafpunkte einer ganzen Partie bis 100.
       const first = !rules.wert && !state.teams && state.goal >= 100 && Math.max(...end) >= state.goal ? best : Infinity;
-      const feats = points.map((_, i) => [moon === i && got[i] === total(state) && lady === BLACK.SQ && 'mond', end[i] === first && first < 40 && 'unter40', end[i] === first && first < 20 && 'unter20'].filter(Boolean));
+      const feats = points.map((_, i) => [moon === i && got[i] === total(state) && lady === BLACK.SQ && 'mond', end[i] === first && first < 40 && 'unter40', end[i] === first && first < 20 && 'unter20', moon < 0 && !state.tricks[i] && 'stichlos', lady === BLACK.SQ && state.gruss >> i & 1 && 'gruss'].filter(Boolean));
       const names = [...new Set(ladies)].map(s); const list = points.map((_, i) => i).filter((i) => points[i] === least);
       const who = moon >= 0 ? (crew.length > 1 && got[moon] !== total(state) ? { de: crew.map(s).join(' und '), en: crew.map(s).join(' and ') } : { de: s(moon), en: s(moon) }) : null;
       return {

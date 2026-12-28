@@ -93,7 +93,7 @@ export default (kit) => {
   /** Ohne Grenze kann sich eine Runde endlos im Kreis drehen: Nach zehn Aufnahmen je Spieler zählt, wer noch wie viele Karten hat. */
   const taken = (state) => kit.sum(state.nahm); const limit = (state) => 10 * state.hands.length;
   function take(state, seat, extra, ctx) {
-    const got = [...state.pile, ...extra]; state.pile = []; state.last = null; state.hands[seat] = sorted(state, [...state.hands[seat], ...got]); for (const c of got) state.known[c] = seat; state.nahm[seat] += 1;
+    const got = [...state.pile, ...extra]; if (got.length > 14 && state.last && state.last.seat !== seat) state.turm = (state.turm || 0) | 1 << state.last.seat; state.pile = []; state.last = null; state.hands[seat] = sorted(state, [...state.hands[seat], ...got]); for (const c of got) state.known[c] = seat; state.nahm[seat] += 1;
     ctx.emit({ type: 'sound', name: 'take' });
     if (taken(state) >= limit(state)) { const left = inside(state); state.letzter = left.reduce((a, b) => (count(state, b) > count(state, a) || (count(state, b) === count(state, a) && b === seat) ? b : a)); state.lang = true; state.phase = 'ende'; state.turn = null; return; }
     go(state, state.o.nachnehmen === 'selbst' ? seat : after(state, seat));
@@ -250,7 +250,7 @@ export default (kit) => {
     result(state) {
       if (state.phase !== 'ende') return null; const { raus, letzter, o } = state; const n = state.hands.length; const rest = inside(state).filter((i) => i !== letzter).sort((a, b) => count(state, a) - count(state, b)); const order = [...raus.filter((i) => i !== letzter), ...rest, letzter]; const cards = (i) => ({ de: `noch ${count(state, i)} ${count(state, i) === 1 ? 'Karte' : 'Karten'}`, en: `${count(state, i)} ${count(state, i) === 1 ? 'card' : 'cards'} left` });
       const points = state.hands.map((_, i) => 0 - (o.wertung === 'platz' ? order.indexOf(i) : i === letzter ? 1 : 0)); const totals = state.totals.map((t, i) => t + points[i]); const done = state.goal && Math.min(...totals) <= -state.goal;
-      const feats = state.hands.map((_, i) => [state.vierer[i] > 0 && 'vierling', i !== letzter && state.blind[i] === state.zahl && 'hellseher', i !== letzter && !state.nahm[i] && 'federleicht'].filter(Boolean));
+      const feats = state.hands.map((_, i) => [state.vierer[i] > 0 && 'vierling', i !== letzter && state.blind[i] === state.zahl && 'hellseher', i !== letzter && !state.nahm[i] && 'federleicht', i === order[0] && !count(state, i) && 'erster', state.turm >> i & 1 && 'turm'].filter(Boolean));
       return {
         points, winners: order.slice(0, -1), ...(feats.some((f) => f.length) ? { feats } : {}), carry: { erster: order[0], letzter }, nextDealer: letzter, ...(done ? { matchOver: true } : {}),
         heads: state.hands.map((_, i) => (i === letzter ? { de: 'Du bist übrig geblieben', en: 'You are the last one left' } : i === order[0] && !count(state, i) ? { de: 'Du bist als Erster fertig!', en: 'You are out first!' } : { de: 'Geschafft!', en: 'You made it!' })),

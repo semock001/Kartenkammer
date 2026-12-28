@@ -309,7 +309,7 @@ export default (kit) => {
       const names = (list) => ({ de: list.map(s).join(' und '), en: list.map(s).join(' and ') }); const losers = order.filter((i) => lost[i]); const low = up({ de: WORDS[state.niedrig][1], en: WORDS[state.niedrig][3] });
       const lines = order.map((i, k) => ({ label: { de: `{s${i}}`, en: `{s${i}}` }, value: lost[i] ? { de: 'Durak', en: 'Durak' } : { de: `als ${k + 1}. fertig`, en: `out, no. ${k + 1}` } }));
       if (extra) lines.push({ label: { de: `Schulterklappen: letzter Angriff mit ${extra === 1 ? `einer ${WORDS[state.niedrig][0]}` : `${COUNT.de[extra]} ${low.de}`}`, en: `Epaulettes: final attack with ${COUNT.en[extra]} ${WORDS[state.niedrig][extra === 1 ? 2 : 3]}` }, value: `+${extra}` });
-      const feats = hands.map((_, i) => (lost[i] ? [] : [state.nahm[i] === 0 && durak != null && 'sauber']).concat([state.wehrte[i] >= 3 && 'mauer', state.wehrte[i] >= 6 && 'festung']).filter(Boolean));
+      const feats = hands.map((_, i) => (lost[i] ? [] : [state.nahm[i] === 0 && durak != null && 'sauber']).concat([state.wehrte[i] >= 3 && 'mauer', state.wehrte[i] >= 6 && 'festung', durak != null && raus[0] === i && !lost[i] && 'erster', durak != null && !lost[i] && hands[durak].length >= 12 && 'haufen']).filter(Boolean));
       const totals = state.totals.map((t, i) => t + points[i]); const done = state.goal && Math.min(...totals) <= -state.goal;
       return {
         points, winners: durak == null ? [] : hands.map((_, i) => i).filter((i) => !lost[i]), ...(feats.some((f) => f.length) ? { feats } : {}), carry: { durak }, ...(durak != null ? { nextDealer: durak } : {}), ...(done ? { matchOver: true } : {}),

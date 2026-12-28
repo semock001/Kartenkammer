@@ -28,7 +28,9 @@
   "feats": [
     { "id": "mauer", "name": { "de": "Standhaft", "en": "Standing firm" }, "text": { "de": "Schlag in einem Angriff mindestens drei Karten ab.", "en": "Beat at least three cards in a single attack." } },
     { "id": "sauber", "name": { "de": "Saubere Hände", "en": "Clean hands" }, "text": { "de": "Werde deine Karten los, ohne ein einziges Mal aufzunehmen.", "en": "Get rid of your cards without ever picking up." } },
-    { "id": "festung", "name": { "de": "Die Festung", "en": "The fortress" }, "text": { "de": "Schlag in einem Angriff sechs Karten ab.", "en": "Beat six cards in a single attack." } }
+    { "id": "festung", "name": { "de": "Die Festung", "en": "The fortress" }, "text": { "de": "Schlag in einem Angriff sechs Karten ab.", "en": "Beat six cards in a single attack." } },
+    { "id": "erster", "name": { "de": "Schnell raus", "en": "Out in a flash" }, "text": { "de": "Werde als Erster alle Karten los.", "en": "Be the first to get rid of all your cards." } },
+    { "id": "haufen", "name": { "de": "Bitte sehr", "en": "There you go" }, "text": { "de": "Rette dich, während der Durak am Ende noch mindestens zwölf Karten hat.", "en": "Get away while the durak still holds at least twelve cards at the end." } }
   ],
   "options": [
     {

@@ -79,7 +79,7 @@ export default (kit) => {
   const done = (state, s) => { const team = state.teams ? state.hands.map((_, i) => i).filter((i) => state.teams[i] === state.teams[s]) : [s]; return state.beide ? team.every((i) => !state.vorrat[i].length) : team.some((i) => !state.vorrat[i].length); };
 
   function play(state, seat, c, k, ctx) {
-    const from = take(state, c); state.mitte[k].push(c); state.pause = 0; state.legte = seat;
+    const from = take(state, c); state.mitte[k].push(c); state.pause = 0; state.legte = seat; if (from === 'hand' && !state.hands[seat].length) state.leer = (state.leer || 0) | 1 << seat;
     if (typeof from === 'number') {
       state.ausVorrat += 1; state.lauf[seat] = Math.max(state.lauf[seat], state.ausVorrat); const left = state.vorrat[from].length;
       if (!left) ctx.emit({ type: 'say', seat: from, sound: 'done', text: { de: 'Vorrat leer!', en: 'Pile empty!' } }); else if (left === 1) ctx.emit({ type: 'say', seat: from, sound: 'last', text: { de: 'Letzte Karte!', en: 'Last card!' } }); else if (left === 5) ctx.emit({ type: 'say', seat: from, text: { de: 'Nur noch fünf!', en: 'Only five left!' } });
@@ -236,7 +236,7 @@ export default (kit) => {
       if (!tie && state.wertung === 'rest') { lines.push({ label: state.grund === 'leer' ? { de: 'Übrige Karten der Gegner', en: 'Cards left with opponents' } : { de: 'Vorsprung', en: 'Lead' }, value: `+${Math.round(rest)}` }); if (bonus) lines.push({ label: { de: 'Für den Sieg', en: 'For winning' }, value: `+${bonus}` }); }
       const who = (lang) => winners.map((s) => `{s${s}}`).join(lang === 'de' ? ' und ' : ' and ');
       const title = state.grund === 'leer' ? (state.beide || (state.teams && winners.length > 1) ? { de: `Vorräte leer: ${who('de')}`, en: `Piles empty: ${who('en')}` } : { de: `Vorrat leer: {s${state.sieger}}`, en: `Pile empty: {s${state.sieger}}` }) : tie ? { de: 'Festgefahren, unentschieden', en: 'Stuck, a draw' } : { de: `Festgefahren, am weitesten: ${who('de')}`, en: `Stuck, furthest ahead: ${who('en')}` };
-      const feats = all.map((s) => [...(state.fertige[s] ? ['stapel'] : []), ...(state.lauf[s] >= 3 ? ['drei'] : []), ...(state.grund === 'leer' && winners.includes(s) && others.some((x) => left[x] * 2 > state.groesse) && n > 1 ? ['abgehaengt'] : [])]);
+      const feats = all.map((s) => [...(state.fertige[s] > 3 ? ['stapel'] : []), ...(state.lauf[s] >= 3 ? ['drei'] : []), ...(state.lauf[s] >= 5 ? ['fuenf'] : []), ...(state.leer >> s & 1 ? ['handarbeit'] : []), ...(state.grund === 'leer' && winners.includes(s) && others.some((x) => left[x] * 2 > state.groesse) && n > 1 ? ['abgehaengt'] : [])]);
       return {
         points: all.map((s) => (winners.includes(s) ? prize : 0)), winners, title, lines, ...(tie ? {} : { total: String(prize), totalSeat: winners[0] }),
         ...(feats.some((f) => f.length) ? { feats } : {}),

@@ -105,7 +105,9 @@
         "de": "Spiel allein mit mindestens 32 Karten und brauch höchstens 1,6 Versuche je Paar.",
         "en": "Play alone with at least 32 cards and need no more than 1.6 tries per pair."
       }
-    }
+    },
+    { "id": "auge", "name": { "de": "Gutes Gedächtnis", "en": "Good memory" }, "text": { "de": "Spiel allein mit mindestens 24 Karten und brauch höchstens zwei Versuche je Paar.", "en": "Play alone with at least 24 cards and need no more than two tries per pair." } },
+    { "id": "rausch", "name": { "de": "Im Rausch", "en": "On fire" }, "text": { "de": "Finde gegen andere fünf Paare hintereinander.", "en": "Find five pairs in a row against others." } }
   ],
   "options": [
     {

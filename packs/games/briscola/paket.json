@@ -28,7 +28,9 @@
   "feats": [
     { "id": "hundert", "name": { "de": "Hundert Augen", "en": "One hundred" }, "text": { "de": "Hol in einer Runde mindestens 100 der 120 Augen, zu viert oder zu fünft mit deiner Partei.", "en": "Take at least 100 of the 120 points in one round, with four or five players as a side." } },
     { "id": "knapp", "name": { "de": "Um ein Auge", "en": "By a single point" }, "text": { "de": "Gewinne eine Runde mit genau 61 Augen.", "en": "Win a round with exactly 61 points." } },
-    { "id": "gerufen", "name": { "de": "Gut gerufen", "en": "Well called" }, "text": { "de": "Gewinne zu fünft eine Runde als Rufer.", "en": "Win a round with five players as the caller." } }
+    { "id": "gerufen", "name": { "de": "Gut gerufen", "en": "Well called" }, "text": { "de": "Gewinne zu fünft eine Runde als Rufer.", "en": "Win a round with five players as the caller." } },
+    { "id": "klar", "name": { "de": "Klare Sache", "en": "Clear-cut" }, "text": { "de": "Gewinne eine Runde mit mindestens 80 Augen, zu viert oder zu fünft mit deiner Partei.", "en": "Win a round with at least 80 points, with your side when four or five play." } },
+    { "id": "asse", "name": { "de": "Alle vier Asse", "en": "All four aces" }, "text": { "de": "Hol in einer Runde alle vier Asse, zu viert oder zu fünft mit deiner Partei.", "en": "Take all four aces in one round, with your side when four or five play." } }
   ],
   "options": [
     {

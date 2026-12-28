@@ -153,7 +153,7 @@ test('Abrechnung: Stiche, Weis und Stöck mal Faktor, beide Partner bekommen das
 });
 
 test('Match: 100 extra, Kontermatch 200, oder ohne Zuschlag. Erfolg \'match\'', () => {
-  const all = { pts: [141, 0, 0, 0] }; const r = last('H', all); assert.deepEqual(r.points, [257, 0, 257, 0]); assert.deepEqual(r.feats, [['match'], [], ['match'], []]); assert.deepEqual(last('H', { ...all, options: { match: 0 } }).points, [157, 0, 157, 0]);
+  const all = { pts: [141, 0, 0, 0] }; const r = last('H', all); assert.deepEqual(r.points, [257, 0, 257, 0]); assert.deepEqual(r.feats, [['match', 'satt'], [], ['match', 'satt'], []]); assert.deepEqual(last('H', { ...all, options: { match: 0 } }).points, [157, 0, 157, 0]);
   assert.deepEqual(last('H', { ...all, seat: 1, options: { kontermatch: true } }).points, [357, 0, 357, 0]); assert.deepEqual(last('H', { ...all, seat: 1 }).points, [257, 0, 257, 0]); assert.deepEqual(last('H', { ...all, options: { kontermatch: true } }).points, [257, 0, 257, 0], 'nur gegen den Ansager');
 });
 

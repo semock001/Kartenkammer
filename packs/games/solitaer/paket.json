@@ -65,7 +65,9 @@
   "feats": [
     { "id": "glatt", "name": { "de": "Ohne Zurück", "en": "No take-backs" }, "text": { "de": "Gewinne, ohne einen Zug zurückzunehmen oder von vorn anzufangen.", "en": "Win without undoing a move or starting over." } },
     { "id": "drei", "name": { "de": "Drei auf einmal", "en": "Three at a time" }, "text": { "de": "Gewinne, wenn immer drei Karten vom Stapel aufgedeckt werden.", "en": "Win while turning up three cards at a time from the stock." } },
-    { "id": "flink", "name": { "de": "Hundert Züge", "en": "A hundred moves" }, "text": { "de": "Gewinne in höchstens 100 Zügen.", "en": "Win in no more than 100 moves." } }
+    { "id": "flink", "name": { "de": "Hundert Züge", "en": "A hundred moves" }, "text": { "de": "Gewinne in höchstens 100 Zügen.", "en": "Win in no more than 100 moves." } },
+    { "id": "fremd", "name": { "de": "Neues Terrain", "en": "New ground" }, "text": { "de": "Gewinne eine andere Spielart als das klassische Solitär.", "en": "Win a different variant from classic solitaire." } },
+    { "id": "sparsam", "name": { "de": "Sparsam geblättert", "en": "Few flips" }, "text": { "de": "Gewinne klassisches Solitär und geh den Stapel dabei höchstens dreimal durch.", "en": "Win classic solitaire while going through the stock three times at most." } }
   ],
   "options": [
     {"id": "art", "type": "choice", "main": true, "default": "klassisch", "label": {"de": "Spielweise", "en": "Layout"}, "help": {"de": "Mit neun Reihen liegen fast alle Karten schon auf dem Tisch, im Stapel sind nur sieben. Zwei Kartenspiele kommen auf neun Reihen und acht Ablagen und dauern doppelt so lange.", "en": "With nine columns almost every card is on the table and the stock holds just seven. Two decks use nine columns and eight piles and take twice as long."}, "choices": [

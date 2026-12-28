@@ -27,7 +27,9 @@
   "feats": [
     { "id": "zwoelf", "name": { "de": "Volles Dutzend", "en": "A full dozen" }, "text": { "de": "Zähl ein Blatt mit mindestens 12 Punkten.", "en": "Count a hand worth 12 points or more." } },
     { "id": "skunk", "name": { "de": "Skunk", "en": "Skunk" }, "text": { "de": "Gewinne mit mehr als 30 Punkten Vorsprung.", "en": "Win by more than 30 points." } },
-    { "id": "zwanzig", "name": { "de": "Traumblatt", "en": "Dream hand" }, "text": { "de": "Zähl ein Blatt mit mindestens 20 Punkten.", "en": "Count a hand worth 20 points or more." } }
+    { "id": "zwanzig", "name": { "de": "Traumblatt", "en": "Dream hand" }, "text": { "de": "Zähl ein Blatt mit mindestens 20 Punkten.", "en": "Count a hand worth 20 points or more." } },
+    { "id": "krippe", "name": { "de": "Volle Krippe", "en": "Full crib" }, "text": { "de": "Zähl in deiner eigenen Krippe mindestens 10 Punkte.", "en": "Score at least 10 points in your own crib." } },
+    { "id": "anlegen", "name": { "de": "Zug um Zug", "en": "Card by card" }, "text": { "de": "Hol in einem Blatt mindestens 8 Punkte beim Anlegen.", "en": "Score at least 8 points in the play of one deal." } }
   ],
   "options": [
     {

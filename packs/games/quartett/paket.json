@@ -26,7 +26,9 @@
   "feats": [
     { "id": "haelfte", "name": { "de": "Mehr als die Hälfte", "en": "More than half" }, "text": { "de": "Sammle mit mindestens drei Spielern mehr als die Hälfte aller Quartette.", "en": "Collect more than half of all the quartets with at least three players." } },
     { "id": "serie", "name": { "de": "Gedankenleser", "en": "Mind reader" }, "text": { "de": "Frag zehnmal hintereinander richtig.", "en": "Ask correctly ten times in a row." } },
-    { "id": "herde", "name": { "de": "Monsterherde", "en": "Monster herd" }, "text": { "de": "Hol im Trumpf-Quartett mit mindestens drei Spielern drei Viertel aller Karten.", "en": "Win three quarters of all the cards in Top Values with at least three players." } }
+    { "id": "herde", "name": { "de": "Monsterherde", "en": "Monster herd" }, "text": { "de": "Hol im Trumpf-Quartett mit mindestens drei Spielern drei Viertel aller Karten.", "en": "Win three quarters of all the cards in Top Values with at least three players." } },
+    { "id": "riecher", "name": { "de": "Guter Riecher", "en": "Good hunch" }, "text": { "de": "Frag fünfmal hintereinander richtig.", "en": "Ask correctly five times in a row." } },
+    { "id": "siegeszug", "name": { "de": "Siegeszug", "en": "Winning run" }, "text": { "de": "Gewinne im Trumpf-Quartett mit mindestens drei Spielern vier Vergleiche hintereinander.", "en": "Win four comparisons in a row in trump quartets with at least three players." } }
   ],
   "options": [
     {

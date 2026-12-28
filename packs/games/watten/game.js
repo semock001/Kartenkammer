@@ -420,6 +420,8 @@ export default (kit) => {
         const feats = state.hands.map((_, s) => (!winners.includes(s) ? [] : [
           how === 'stiche' && raised && state.talk.some((y) => y.what === 'mehr' && y.seat === s) && 'erhoeht',
           how === 'auf' && x === s && !hadAll(s).some((c) => power(state, c) >= 40) && 'bluff',
+          how === 'stiche' && !count(losers) && 'nullzu',
+          how === 'stiche' && pay > 3 && 'hoch',
           opt.krit && Object.keys(CRITICAL).every((c) => hadAll(s).includes(c)) && 'maschin',
         ].filter(Boolean)));
         if (feats.some((f) => f.length)) out.feats = feats;
