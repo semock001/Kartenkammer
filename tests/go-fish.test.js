@@ -114,3 +114,20 @@ test('Stärkere Stufen gewinnen öfter', () => { assert.ok(match(2, 1, 90) > 1.5
 test('Läuft im Taktgeber von allein durch', async () => {
   const table = new Table({ game, manifest, players: 5, rounds: 1, seed: 12 }); await new Promise((done, fail) => { const timer = setTimeout(() => fail(new Error('hängt')), 20000); const runner = new Runner({ table, pace: 0, seats: Array.from({ length: 5 }, () => ({ kind: 'ai', level: 2, brain, delay: 0 })), onUpdate: () => { if (table.over) { clearTimeout(timer); runner.stop(); done(); } } }); runner.start(); }); assert.ok(table.over);
 });
+
+/* ------------------------------------------------------------ Profi (Stufe 4) */
+/** Fragt Profi direkt, mit fester Zahl gedachter Verteilungen statt Uhr. Fehler im Gehirn fallen so auf. */
+const fixed = (most) => makeBrain(kit, { most, least: most });
+const ask4 = (t, mind, seed = 1, ms = 20, s = t.turns()[0]) => { const legal = t.legal(s); const rng = makeRng(seed); const id = legal.length < 2 ? legal[0].id : mind.choose({ legal, seat: s, level: 4, rng, ms, view: t.view(s), game, options: t.options, sample: () => t.sample(s, rng) }); assert.ok(legal.some((a) => a.id === id), `${id} ist nicht erlaubt`); return id; };
+/** Die ganze Frage von Profi: [Person, Wert]. */
+const question = (t, seed, most = 160) => { const mind = fixed(most); const s = t.turns()[0]; for (let i = 0; i < 8; i++) { t.act(s, ask4(t, mind, seed)); if (t.state.phase !== 'frage') return [t.state.frage.to, t.state.frage.r]; } return null; };
+test('Profi: spielt mit allen Hausregeln nur Erlaubtes und kommt zu Ende', () => {
+  const mind = fixed(4); const rng = makeRng(8); for (let n = 0; n < 14; n++) { const options = Object.fromEntries(manifest.options.map((o) => [o.id, o.type === 'toggle' ? rng() < 0.5 : rng.pick(o.choices).value])); const t = new Table({ game, manifest, players: 2 + n % 5, options, rounds: 1, seed: 80 + n }); for (let k = 0; !t.over; k++) { assert.ok(k < 2500, JSON.stringify(options)); if (t.auto()) t.runAuto(); else t.act(t.turns()[0], ask4(t, mind, k)); } }
+});
+test('Profi: holt Sicheres, am liebsten das, was einen Vierling voll macht', () => {
+  for (const seed of [1, 2, 3]) {
+    const t = exact(['H7 D7 C7 HQ', 'S7 DQ C2', 'D9 S9 C9'], {}, 'H2 S2 D2 H9 SQ CQ'); t.state.min[1][7] = 1; assert.deepEqual(question(t, seed), [1, '7']);
+    const u = exact(['H7 HQ DQ', 'SQ C2 D3', 'D9 S9 C7'], {}, 'H2 S2 D2 H9 CQ S7 D7 H3 S3 C3'); u.state.wer['SQ.0'] = 1 << 1; u.state.min[1].Q = 1; assert.deepEqual(question(u, seed), [1, 'Q']);
+  }
+});
+test('Profi: hält sich an die Uhr', () => { const t = new Table({ game, manifest, players: 3, rounds: 1, seed: 6 }); while (t.auto()) t.runAuto(); const start = performance.now(); ask4(t, makeBrain(kit), 1, 40); assert.ok(performance.now() - start < 1500); });

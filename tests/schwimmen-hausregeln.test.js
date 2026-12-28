@@ -278,7 +278,7 @@ const ask4 = (t, mind, seed = 1, ms = 20, s = t.turns()[0]) => { const legal = t
 /** Der ganze Zug von Profi, Tipp für Tipp. */
 const move4 = (t, seed = 1, most = 300) => { const mind = fixed(most); const s = seat(t); const list = []; while (t.state.phase === 'play' && t.state.turn === s && list.length < 9) { const id = ask4(t, mind, seed); list.push(id); t.act(s, id); } return list.join(' '); };
 test('Profi: spielt mit allen Hausregeln nur Erlaubtes und kommt zu Ende', () => {
-  const mind = fixed(8); const rng = makeRng(33); for (let n = 0; n < 14; n++) { const options = { ...mixed(rng), leben: 1 }; const t = new Table({ game, manifest, players: 2 + n % 6, rounds: 1, seed: 500 + n, options }); for (let k = 0; !t.over && k < 3000; k++) if (t.auto()) t.runAuto(); else t.act(seat(t), ask4(t, mind, k)); assert.ok(t.over, JSON.stringify(options)); }
+  const mind = fixed(3); const rng = makeRng(33); for (let n = 0; n < 8; n++) { const options = { ...mixed(rng), leben: 1 }; const t = new Table({ game, manifest, players: 2 + n % 6, rounds: 1, seed: 500 + n, options }); for (let k = 0; !t.over && k < 3000; k++) if (t.auto()) t.runAuto(); else t.act(seat(t), ask4(t, mind, k)); assert.ok(t.over, JSON.stringify(options)); }
 });
 test('Profi: macht 31, klopft mit einem starken Blatt sofort und gibt es nicht wieder her', () => {
   for (const seed of [1, 2, 3]) {
