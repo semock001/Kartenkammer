@@ -201,12 +201,55 @@ export default (kit) => {
     out.value = 0; out.done = false;
   }
 
+  /* ---------------------------------------------------------- Gelernte Spielweise (Profi) */
+  /*
+   * Eine Karte bekommt die Summe weniger Zahlen aus einer Tabelle: je Blickwinkel (Trumpf oder nicht, wie hoch steht sie, was fehlt beiden
+   * noch zu 66, wie viel liegt im Talon …) eine Zeile. Auch Zudrehen ist so ein Zug. Die Tabelle stammt aus Zehntausenden Lagen, die die Suche
+   * bewertet hat. Damit spielen in den gedachten Partien beide, jeder nur mit dem, was er sehen kann.
+   */
+  const GELERNT = [];
+  const NT = 6; let TOP = 0; const room_ = (n) => { const o = TOP; TOP += n; return o; };
+  const L1 = room_(12 * 3 * 4 * 4); const L2 = room_(12 * 4 * 4 * 4); const L3 = room_(12 * 5 * 5 * 2); const L4 = room_(2 * 4 * 4 * 4 * 4); const L5 = room_(12 * 5 * 4 * 2); const L6 = room_(3 * 2 * 5 * 5 * 4);
+  const F1 = room_(2 * 12 * 12 * 4); const F2 = room_(2 * 6 * 5 * 5 * 2); const F3 = room_(2 * 2 * 5 * 4 * 6); const F4 = room_(2 * 2 * 12 * 4 * 2); const F5 = room_(12 * 4 * 2 * 5); const F6 = room_(2 * 4 * 6 * 4 * 2);
+  const S1 = room_(5 * 5 * 5); const S2 = room_(4 * 5 * 5); const S3 = room_(12 * 4); const S4 = room_(5 * 4 * 3); const S5 = room_(12 * 5); const S6 = room_(6 * 5 * 2);
+  const TAB = GELERNT.length ? Float32Array.from(atob(GELERNT[1]), (x) => (x.charCodeAt(0) << 24 >> 24) * GELERNT[0]) : new Float32Array(TOP);
+  const pickC = new Uint8Array(8); const rows = new Int32Array(8 * NT); const taste = new Float64Array(8); const needOf = (x) => (x <= 11 ? 0 : x <= 22 ? 1 : x <= 35 ? 2 : x <= 50 ? 3 : 4); const few = (n) => (n > 4 ? 3 : n > 2 ? 2 : n ? 1 : 0); let lay_ = 0;
+  /** Alle Züge des Sitzes am Zug mit der Neigung dazu. all: Karten, die noch im Spiel sind. shut: Steht auch Zudrehen zur Wahl? Liefert die Anzahl. */
+  function gauge(g, all, shut) {
+    const s = g.turn; const h = g.hand[s]; const m = moves(g); let n = 0; for (let x = m; x; x &= x - 1) pickC[n++] = lowest(x); if (shut) pickC[n++] = SHUT; if (n < 2) { taste[0] = 0; return n; }
+    const T = MASK[g.trump]; const other = all & ~h & ~(g.up >= 0 ? 1 << g.up : 0); const time = g.shut >= 0 ? (g.shut === s ? 2 : 3) : g.stock.length ? 0 : 1; const st = g.stock.length > 7 ? 3 : g.stock.length > 5 ? 2 : g.stock.length > 3 ? 1 : 0; const a = needOf(GOAL - points(g, s)); const b = needOf(GOAL - points(g, 1 - s)); const ot = count(h & T); const own = ot > 4 ? 4 : ot; const ut = few(count(other & T)); const call = mayPair(g) ? 1 : 0; const zero = g.tricks[1 - s] ? 1 : 0;
+    if (g.lead < 0) {
+      lay_ = 0; for (let i = 0; i < n; i++) {
+        const c = pickC[i]; const k = i * NT;
+        if (c === SHUT) {
+          let sum = points(g, s); let aces = 0; let sure = 0; for (let q = 0; q < 4; q++) { for (let x = q * 6 + 5; x >= q * 6 && !(other >> x & 1 && !(h >> x & 1)); x--) if (h >> x & 1) { sum += VAL[x] + 3; sure++; } if (h >> (q * 6 + 5) & 1) aces++; } let two = 0; for (let q = 2; q < 24; q += 6) if ((h >> q & 3) === 3) { two = q === g.trump * 6 + 2 ? 2 : Math.max(two, 1); sum += two === 2 ? 40 : 20; } const near = sum > 90 ? 11 : sum < 25 ? 0 : Math.floor((sum - 25) / 6);
+          rows[k] = S1 + (own * 5 + aces) * 5 + a; rows[k + 1] = S2 + (st * 5 + b) * 5 + a; rows[k + 2] = S3 + near * 4 + ut; rows[k + 3] = S4 + (own * 4 + st) * 3 + two; rows[k + 4] = S5 + near * 5 + b; rows[k + 5] = S6 + ((sure > 5 ? 5 : sure) * 5 + own) * 2 + zero; continue;
+        }
+        const t = SUIT[c] === g.trump ? 1 : 0; const cl = t * 6 + c % 6; const S = MASK[SUIT[c]]; const hb = few(count(other & above(c))); const len = Math.min(3, count(h & S) - 1); const us = few(count(other & S)); const pr = pair(h, c) ? (call ? 2 : 1) : 0;
+        rows[k] = L1 + ((cl * 3 + pr) * 4 + time) * 4 + st; rows[k + 1] = L2 + ((cl * 4 + hb) * 4 + time) * 4 + ut; rows[k + 2] = L3 + ((cl * 5 + a) * 5 + b) * 2 + zero; rows[k + 3] = L4 + (((t * 4 + hb) * 4 + len) * 4 + us) * 4 + time; rows[k + 4] = L5 + ((cl * 5 + own) * 4 + time) * 2 + (pr ? 1 : 0); rows[k + 5] = L6 + (((pr * 2 + t) * 5 + a) * 5 + b) * 4 + time;
+      }
+    } else {
+      lay_ = 1; const L = g.lead; const le = L % 6; const lc = (SUIT[L] === g.trump ? 6 : 0) + le;
+      for (let i = 0; i < n; i++) {
+        const c = pickC[i]; const k = i * NT; const t = SUIT[c] === g.trump ? 1 : 0; const cl = t * 6 + c % 6; const w = beats(g, c, L) ? 1 : 0; const hb = few(count(other & above(c))); const pr = pair(h, c) ? 1 : 0; const mine = needOf(GOAL - points(g, s) - (w ? VAL[c] + VAL[L] : 0)); const his = needOf(GOAL - points(g, 1 - s) - (w ? 0 : VAL[c] + VAL[L]));
+        rows[k] = F1 + ((w * 12 + lc) * 12 + cl) * 4 + time; rows[k + 1] = F2 + (((w * 6 + le) * 5 + mine) * 5 + his) * 2 + t; rows[k + 2] = F3 + (((w * 2 + t) * 5 + own) * 4 + st) * 6 + le; rows[k + 3] = F4 + (((pr * 2 + w) * 12 + cl) * 4 + time) * 2 + zero; rows[k + 4] = F5 + ((cl * 4 + st) * 2 + w) * 5 + mine; rows[k + 5] = F6 + (((w * 4 + hb) * 6 + le) * 4 + ut) * 2 + t;
+      }
+    }
+    for (let i = 0, k = 0; i < n; i++) { let v = 0; for (let j = 0; j < NT; j++) v += TAB[rows[k++]]; taste[i] = v; } return n;
+  }
+  /** Karten, die noch niemand gespielt hat. */
+  const alive = (g) => { let x = g.hand[0] | g.hand[1]; for (const c of g.stock) x |= 1 << c; if (g.lead >= 0) x &= ~(1 << g.lead); return x; };
+  let seed_ = 1; const roll = () => { seed_ = (Math.imul(seed_, 1664525) + 1013904223) | 0; return (seed_ >>> 0) / 4294967296; };
+  function wise(g, luck) {
+    const n = gauge(g, alive(g), g.turn !== g.shut && mayShut(g)); if (n < 2) return pickC[0]; let high = taste[0]; for (let i = 1; i < n; i++) if (taste[i] > high) high = taste[i]; let all = 0; for (let i = 0; i < n; i++) all += taste[i] = Math.exp((taste[i] - high) / luck); let x = roll() * all; for (let i = 0; i < n; i++) { x -= taste[i]; if (x < 0) return pickC[i]; } return pickC[0];
+  }
+
   /* ---------------------------------------------------------- Baumsuche */
   const SIZE = 60000; const LARGE = 240000; let kids; let seen; let won; let could; let used = 1;
   function reset(room = SIZE) { if (!kids || seen.length < room) { kids = new Int32Array(room * WIDE); used = 1;  seen = new Int32Array(room); won = new Float64Array(room); could = new Int32Array(room); } kids.fill(0, 0, used * WIDE); seen.fill(0, 0, used); won.fill(0, 0, used); could.fill(0, 0, used); used = 1; }
 
-  function search(w, rng, { rounds, ms, exact = 4, room = SIZE, curious = 1.5, closed = 0 }) {
-    reset(room); const g = fresh(w); const path = []; const stop = clock() + ms; let n = 0;
+  function search(w, rng, { rounds, ms, exact = 4, room = SIZE, curious = 1.5, closed = 0, learned = false, luck = 0.7, warm = 1.5, c: wide = 1, novel = 0.1 }) {
+    reset(room); const g = fresh(w); const path = []; const stop = clock() + ms; let n = 0; const smart = learned && GELERNT.length > 0; if (smart) seed_ = (rng() * 2 ** 32) | 0;
     for (; n < rounds; n++) {
       if ((n & 63) === 63 && clock() > stop) break;
       if (w.read) dealRead(w, rng, g); else deal(w, rng, g); path.length = 0; let node = 0; let grown = false;
@@ -214,7 +257,16 @@ export default (kit) => {
         if (g.pause && !ripe(g)) { play(g, DRAW); continue; }
         swap(g); const legal = g.pause ? 1 << DRAW : moves(g); const shut = mayShut(g);
         if (g.lead < 0 && (g.shut < 0 ? !g.stock.length && count(g.hand[0]) <= exact : closed && count(g.hand[0]) <= closed)) { g.value = solve(g, -9, 9); g.done = true; break; }
-        if (grown || used >= room - 2) { play(g, habit(g, rng)); continue; }
+        if (grown || used >= room - 2) { play(g, smart && !g.pause ? wise(g, luck) : habit(g, rng)); continue; }
+        if (smart && !g.pause) {
+          // Profi: Die gelernte Neigung lenkt, was der Baum zuerst prüft
+          const k = gauge(g, alive(g), shut); let pick = 0; const sign = g.turn === 0 ? 1 : -1;
+          if (k > 1) {
+            let high = taste[0]; for (let i = 1; i < k; i++) if (taste[i] > high) high = taste[i]; let sum = 0; let visits = 0; for (let i = 0; i < k; i++) { sum += taste[i] = Math.exp((taste[i] - high) / warm); const q = kids[node * WIDE + pickC[i]]; if (q) visits += seen[q]; }
+            const root = Math.sqrt(visits + 1); const mean = sign * won[node] / Math.max(1, seen[node]) - novel; let score = -1e9; for (let i = 0; i < k; i++) { const q = kids[node * WIDE + pickC[i]]; const m = q ? seen[q] : 0; const v = (m ? sign * won[q] / m : mean) + wide * (0.9 * taste[i] / sum + 0.1 / k) * root / (1 + m); if (v > score) { score = v; pick = i; } }
+          }
+          const c = pickC[pick]; let q = kids[node * WIDE + c]; if (!q) { q = kids[node * WIDE + c] = used++; grown = true; } path.push(q); node = q; play(g, c); continue;
+        }
         // Auswahl: unbekannte Züge zuerst, sonst der beste Mix aus Ergebnis und Neugier
         let best = -1; let score = -1e9; let kid = 0; const sign = g.turn === 0 ? 1 : -1;
         for (let x = legal | (shut ? 1 << SHUT : 0); x; x &= x - 1) {
@@ -225,7 +277,7 @@ export default (kit) => {
         if (!kid) { kid = used++; kids[node * WIDE + best] = kid; could[kid] = 1; grown = true; }
         path.push(kid); node = kid; play(g, best);
       }
-      for (const k of path) { seen[k] += 1; won[k] += g.value; }
+      for (const k of path) { seen[k] += 1; won[k] += g.value; } if (smart) { seen[0] += 1; won[0] += g.value; }
     }
     globalThis.PROBE?.(w.stock.length + w.hidden.length, n);
     return n;
@@ -470,7 +522,7 @@ export default (kit) => {
     return { choose };
   })();
 
-  const PRO = { rounds: 1e6, room: LARGE, read: true };
+  const PRO = { rounds: 1e6, room: LARGE, read: true, learned: true };
   return {
     top: 4,
     choose(at) {

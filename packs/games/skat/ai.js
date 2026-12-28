@@ -1143,7 +1143,45 @@ export default (kit) => {
     return best;
   }
 
-  const PRO = { look: 1, courage: -24, alone: 0, tries: 90, shy: 0.16, foe: 0.25, plans: 9, prior: 8, bids: true, learned: true, read: 1.3 };
+  /* ---------------- Suchbaum über alle Verteilungen ---------------- */
+  /*
+   * In den ersten Stichen reicht die Zeit nur für wenige Dutzend Rechnungen mit offenen Karten, und die trauen allen Hellsicht zu. Hier wächst
+   * stattdessen ein Baum, der für alle Verteilungen zugleich gilt: Ein Knoten ist ein Verlauf, den jeder am Tisch sieht. Den Rest der Partie
+   * spielen alle nach der gelernten Spielweise, die letzten tail Karten je Hand werden genau ausgerechnet.
+   */
+  const NODES = 1 << 15; let kid = null; let seen_; let won_; let sum_; let made = 1; const path = new Int32Array(32); const mover = new Uint8Array(32); const wish = new Float64Array(12);
+  let seed_ = 1; const roll = () => { seed_ = (Math.imul(seed_, 1664525) + 1013904223) | 0; return (seed_ >>> 0) / 4294967296; };
+  function pickWise(p, luck) {
+    const n = gauge(p); if (n < 2) return pickC[0]; let high = taste[0]; for (let i = 1; i < n; i++) if (taste[i] > high) high = taste[i]; let all = 0; for (let i = 0; i < n; i++) all += taste[i] = Math.exp((taste[i] - high) / luck); let x = roll() * all; for (let i = 0; i < n; i++) { x -= taste[i]; if (x < 0) return pickC[i]; } return pickC[0];
+  }
+  /** Liefert je Karte in bits [Besuche, Mittel]. lots: gewichtete Lagen wie in proCard. */
+  function tree(lots, steps, first, seat, bits, until, rng) {
+    if (!kid) { kid = new Int32Array(NODES * 32); seen_ = new Int32Array(NODES); won_ = new Float64Array(NODES); sum_ = new Float64Array(NODES); } kid.fill(0, 0, made * 32); seen_.fill(0, 0, made); won_.fill(0, 0, made); sum_.fill(0, 0, made); made = 1; seed_ = (rng() * 2 ** 32) | 0;
+    hands.fill(-1); dawn(first, 0); for (const x of steps) lay(x.p, x.c); const at = [gone_, ks, gs, bs, ws, ps, turn_]; const none0 = none_.slice(); const led0 = led_.slice();
+    // Ziehen mit Gewicht, gleichmäßig gestaffelt
+    let all = 0; for (const x of lots) all += x.w; const order = []; const each = all / 400; let c = 0; let y = rng() * each; for (const x of lots) { c += x.w; while (y < c && order.length < 400) { order.push(x); y += each; } } kit.shuffle(order, rng);
+    let only = 0; for (const b of bits) only |= 1 << b; let k = 0; const { c: wide, warm, luck, tail, fresh } = P;
+    for (; P.fix ? k < P.fix * 4000 : (k & 15) !== 15 || clock() < until; k++) {
+      const w = order[k % order.length]; hands[0] = w.h[0]; hands[1] = w.h[1]; hands[2] = w.h[2]; [gone_, ks, gs, bs, ws, ps, turn_] = at; none_.set(none0); led_.set(led0); known_ = w.laid; let got = 0; let rest = w.rest; let left = w.left; let node = 0; let depth = 0; let grown = false;
+      while (left && !(grown && ks === 0 && left <= tail)) {
+        const p = turn_; let b;
+        if (grown) b = pickWise(p, luck); else {
+          const n = gauge(p); let pick = 0;
+          if (n > 1) {
+            let high = -1e9; for (let i = 0; i < n; i++) if (taste[i] > high) high = taste[i]; let sum = 0; let visits = 0; for (let i = 0; i < n; i++) { const q = kid[node * 32 + pickC[i]]; wish[i] = node || only >>> pickC[i] & 1 ? Math.exp((taste[i] - high) / warm) : 0; sum += wish[i]; if (q) visits += seen_[q]; }
+            const root = Math.sqrt(visits + 1); const mean = (p === solo ? 1 : -1) * sum_[node] / Math.max(1, seen_[node]) - fresh; let score = -1e9;
+            for (let i = 0; i < n; i++) { if (!node && !(only >>> pickC[i] & 1)) continue; const q = kid[node * 32 + pickC[i]]; const m = q ? seen_[q] : 0; const v = (m ? won_[q] / m : mean) + wide * (0.9 * wish[i] / sum + 0.1 / n) * root / (1 + m); if (v > score) { score = v; pick = i; } }
+          }
+          b = pickC[pick]; const place = node * 32 + b; let q = kid[place]; if (!q) { if (made >= NODES - 1) grown = true; else { q = kid[place] = made++; grown = true; } } if (q) { path[depth] = q; mover[depth++] = p; node = q; }
+        }
+        const e = lay(p, b); if (e >= 0) { left--; rest -= e; if (turn_ === solo) got += e; }
+      }
+      if (left) { H[0] = hands[0]; H[1] = hands[1]; H[2] = hands[2]; const t = w.target - got; got += leadCard(turn_, rest, t - 1 - slack, t + slack, left, 0); }
+      const v = worthOf(got, w.target); seen_[0]++; sum_[0] += v; for (let i = 0; i < depth; i++) { const q = path[i]; seen_[q]++; sum_[q] += v; won_[q] += mover[i] === solo ? v : -v; }
+    }
+    globalThis.PROBE?.(`baum${lots[0].left}`, k); return bits.map((b) => { const q = kid[b]; return q ? [seen_[q], won_[q] / seen_[q]] : [0, 0]; });
+  }
+  const PRO = { look: 1, courage: -24, alone: 0, tries: 90, shy: 0.16, foe: 0.25, plans: 9, prior: 8, bids: true, learned: true, read: 1.3, tree: 99, c: 0.5, warm: 1.5, luck: 0.7, tail: 3, fresh: 0.05 };
   let P = PRO;
   function proCard({ seat, cards: all, sample, rng, ms }) {
     const from = clock(); const until = from + ms; const s0 = sample(); const cards = spitzeCards(s0, seat, all); if (cards.length === 1) return cards[0];
@@ -1161,6 +1199,10 @@ export default (kit) => {
       return stage(x.h, trick, seat, 0, rest, left, target, x.w, '');
     });
     slack = 12; deadline = clock() + Math.max(20, until - clock()); const n = cards.length; const total = new Float64Array(n); let weight = 0; const look = left <= 8 ? P.look : 0;
+    if (GELERNT.length && !nul && !known && left >= P.tree && worlds.length > 1) {
+      lots.forEach((x, i) => { x.laid = maskOf(worlds[i].s.skat); }); const steps = storyOf(s0);
+      try { const found = tree(lots, steps, steps.length ? steps[0].p : seat, seat, bits, until, rng); let best = 0; found.forEach((x, i) => { if (x[0] > found[best][0]) best = i; }); return cards[best]; } catch (e) { if (e !== STOP) throw e; }
+    }
     // In Portionen: Jede ist eine gewichtete Auswahl, damit jederzeit Schluss sein darf.
     const part = left >= 9 ? 8 : left >= 7 ? 40 : 120; const parts = Math.max(1, Math.ceil(lots.length / part)); let live = bits.map((_, i) => i); let done = 0; const rows = [];
     try {
