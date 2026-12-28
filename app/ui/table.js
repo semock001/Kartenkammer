@@ -121,6 +121,7 @@ export class TableView {
     if (this.myTurn && !(before && before.turns.includes(this.me) && this.wasLegal)) { play('turn'); buzz(12); }
     this.wasLegal = this.legal.length > 0;
     if (this.fast && (!v.idle || v.result || (v.idle === 'turn' && this.legal.length))) { this.fast = false; this.session.setPace(settings.pace); }
+    if (this.strokes) { if (this.myTurn) this.nextStroke(); else this.strokes = null; }
     if (this.goal) { const g = this.goal; this.goal = null; const a = Date.now() - g.at < 1500 && this.myTurn && this.aim(g); if (a) this.later(() => this.act(a), 120); }
     this.cloth();
     if (first && !v.result && !(v.table.moves > 0)) this.later(() => this.quip('start', null, 1), 900);
@@ -303,7 +304,7 @@ export class TableView {
     const fans = v.zones.some((z) => z.owner != null && z.owner !== this.me && z.cards.some((c) => c.face));   // offene Blätter bei den Gegnern
     const low = wide && H < 430; let ts = myGrid ? 1.04 : low ? 0.8 : 1;   // Stichkarten im flachen Querformat kleiner
     const laid = !wide && !tight && v.zones.some((z) => z.owner != null && z.owner !== this.me && z.kind !== 'hand' && z.kind !== 'grid' && z.cards.length);   // Auslage eines Gegners unter seinem Fächer
-    const top = 4 + plateH + (laid ? ch * 0.98 : myGrid ? gridRows * ch * 1.07 + 8 : tight && !fans ? 6 : !wide ? ch * 0.42 : n === 4 || rowTop ? ch * (low && !fans ? 0.38 : 0.44) : 0) + (v.seats.some((x, i) => x.bet && i !== this.me) || (v.pot != null && !low) ? 26 : 0);
+    const top = 4 + plateH + (laid ? ch * 0.98 : myGrid ? gridRows * ch * 1.07 + 8 : tight && !fans ? 6 : !wide ? ch * (fans && rowTop && !v.result ? 0.58 : 0.42) : n === 4 || rowTop ? ch * (low && !fans ? 0.38 : 0.44) : 0) + (v.seats.some((x, i) => x.bet && i !== this.me) || (v.pot != null && !low) ? 26 : 0);
     // Knöpfe während eines Stichs (Ansagen) sollen die Karten nicht verdecken: Der Stich rückt hoch und wird bei Bedarf kleiner
     const over = !wide && !this.lesson && v.zones.some((z) => z.kind === 'trick' && z.cards.length) ? [...this.dock.children].filter((x) => x.classList.contains('acts')).reduce((n, x) => n + x.offsetHeight + 7, 0) + Math.max(0, tail - dockH) : 0;
     const taught = !!this.lesson && !wide && !myGrid; const bottom = H - handH - dockH - 6 - over - (taught ? ch * 0.2 : 0); if (over) ts = clamp(0.7, (bottom - top) / (ch * 1.45), ts); else if (taught) ts = clamp(0.6, (bottom - top) / (ch * 1.64), ts);   // im Tutorial braucht die Tafel Platz
@@ -501,7 +502,11 @@ export class TableView {
   remark() { for (const z of this.view.zones) for (const c of z.cards) { const k = this.cards.get(c.id); if (k) this.mark(k, { c }); } }
 
   /* ------------------------------------------------------------ Eingabe */
-  cardAt(e) { const el = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.card'); if (!el) return null; for (const k of this.cards.values()) if (k.el === el) return k; return null; }
+  cardAt(e) {
+    const hit = document.elementFromPoint(e.clientX, e.clientY); let el = hit?.closest?.('.card'); if (!el) return null;
+    if (hit.closest('.mark')) el = document.elementsFromPoint(e.clientX, e.clientY).map((x) => x.closest('.card')).find((x) => x && x !== el) || el;   // ein Schild wie „neu“ ragt über die Karte in der Reihe darüber
+    for (const k of this.cards.values()) if (k.el === el) return k; return null;
+  }
   down(e) {
     this.keyboard = false;
     if (e.button > 0 || this.press) return; const k = this.cardAt(e); if (!k) { if (this.selected && this.plain && this.view.board && !this.view.board.pair) { const box = this.felt.getBoundingClientRect(); const z = dropZone(this, this.cards.get(this.selected), e.clientX - box.left, e.clientY - box.top); if (z) { this.sendTo(this.selected, z); return; } } if (this.selected && !e.target.closest('.dock')) { this.selected = null; if (this.view.board) hideAims(this); this.remark(); this.drawDock(); } return; }
@@ -512,7 +517,9 @@ export class TableView {
   }
   move(e) {
     const p = this.press; if (!p || p.id !== e.pointerId) return; const dx = e.clientX - p.x; const dy = e.clientY - p.y;
+    if (p.sweep) { this.stroke(p, e); return; }
     if (!p.drag) {
+      if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy) * 1.2 && this.sweeps(p.k)) { p.sweep = [p.k]; p.k.el.classList.add('lift'); this.stroke(p, e); return; }
       const up = -dy > (p.touch ? 13 : 7) && -dy > Math.abs(dx) * (p.slid ? 0.8 : 0.5); const far = (!p.touch || this.view.board || p.k.owner == null) && Math.hypot(dx, dy) > 7;
       if ((up || far) && (this.byCard.has(p.k.id) || this.trials.has(p.k.id)) && !this.pending) { p.drag = true; this.dragging = p.k; p.run = this.view.board ? runOf(this, p.k) : [p.k, ...(this.byCard.get(p.k.id)?.[0].cards || []).filter((id) => id !== p.k.id).map((id) => this.cards.get(id)).filter(Boolean)]; p.run.forEach((c, i) => { c.el.classList.add('drag'); c.el.style.setProperty('--drag', String(i)); }); if (this.view.board && !this.plain) showAims(this, p.k); } else if (p.touch && Math.abs(dx) > 6) {
         const k = this.cardAt(e); if (k && k !== p.k && k.owner === this.me) { p.k.el.classList.remove('lift'); p.k = k; k.el.classList.add('lift'); p.slid = true; p.x = e.clientX; p.y = e.clientY; play('lift'); buzz(4); } return;
@@ -522,6 +529,7 @@ export class TableView {
   }
   up(e) {
     const p = this.press; if (!p || p.id !== e.pointerId) return; this.press = null; p.k.el.classList.remove('lift', 'drag'); this.dragging = null;
+    if (p.sweep) { for (const c of p.sweep) c.el.classList.remove('lift'); const want = !this.byCard.get(p.k.id)?.[0].selected; this.strokes = { want, cards: p.sweep.map((c) => c.id) }; this.nextStroke(); return; }
     if (p.drag && this.view.board) {
       hideAims(this); for (const c of p.run) c.el.classList.remove('drag'); const a = dropAction(this, p.k, p.k.x + p.dx, p.k.y + p.dy);
       if (a) { this.act(a); return; }
@@ -542,6 +550,19 @@ export class TableView {
     }
     this.tap(p.k, p.slid, { x: e.clientX, y: e.clientY });
   }
+  /** Hand mit sweep: Über mehrere Karten wischen wählt sie alle auf einmal, oder wieder ab, wenn die erste schon gewählt war. */
+  sweeps(k) { return !this.pending && k.owner === this.me && this.byCard.get(k.id)?.[0].selected !== undefined && !!this.view.zones.find((z) => z.id === k.zone)?.sweep; }
+  stroke(p, e) {
+    const steps = Math.max(1, Math.ceil(Math.hypot(e.clientX - p.x, e.clientY - p.y) / 7)); const from = { x: p.x, y: p.y };   // schnelle Finger überspringen sonst Karten
+    for (let i = 1; i <= steps; i++) { const k = this.cardAt({ clientX: from.x + (e.clientX - from.x) * i / steps, clientY: from.y + (e.clientY - from.y) * i / steps }); if (k && !p.sweep.includes(k) && this.sweeps(k)) { p.sweep.push(k); k.el.classList.add('lift'); play('lift'); buzz(4); } }
+    p.x = e.clientX; p.y = e.clientY;
+  }
+  /** Schickt die gewischten Karten nacheinander, jede als gewöhnliches Antippen. */
+  nextStroke() {
+    const s = this.strokes; if (!s) return;
+    while (s.cards.length) { const a = this.byCard.get(s.cards.shift())?.[0]; if (a && a.selected === !s.want) { this.act(a); return; } }
+    this.strokes = null;
+  }
   near(b, x, y) { return !!b && Math.abs(x - b.x) < b.w / 2 + this.cw * 0.3 && Math.abs(y - b.y) < b.h / 2 + this.ch * 0.3; }
   /** Karte auf ein Ziel gezogen: erst auswählen, dann gleich anlegen, abwerfen oder tauschen. */
   drop(k, acts, x, y) {
@@ -558,7 +579,7 @@ export class TableView {
     this.goal = goal; this.act(acts[0]); return true;
   }
   aim(goal) { return this.legal.find((a) => a.zone && goal.zones.includes(a.zone)) || goal.cards.map((id) => this.byCard.get(id)?.find((a) => a.selected !== true)).find(Boolean); }
-  cancel() { const p = this.press; this.press = null; this.dragging = null; if (p) { hideAims(this); for (const c of p.run || [p.k]) c.el.classList.remove('lift', 'drag'); this.layout(); } }
+  cancel() { const p = this.press; this.press = null; this.dragging = null; if (p) { hideAims(this); for (const c of p.run || p.sweep || [p.k]) c.el.classList.remove('lift', 'drag'); this.layout(); } }
   /**
    * Patience: Antippen bringt die Karte immer sofort an den besten Platz, denn jeder Zug lässt sich
    * zurücknehmen. Wer nach dem Zurücknehmen dieselbe Karte noch einmal antippt, bekommt das nächste Ziel.

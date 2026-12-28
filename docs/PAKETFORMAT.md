@@ -205,6 +205,8 @@ In `seats` gibt es außerdem `coins: 12`: zeigt Einsatz oder Guthaben des Sitzes
 
 In `lastTrick` darf `label` stehen (Text über den Karten) und an jeder Karte `note` (Text darunter, z. B. der verglichene Wert). `big: true` an der eigenen Handzone zeigt ein oder zwei Karten groß.
 
+`sweep: true` an der eigenen Handzone: Wer mit dem Finger oder der Maus quer über mehrere Karten wischt, wählt sie alle auf einmal, und noch einmal gewischt wieder ab. Es gilt für Karten, deren Aktion `selected` hat. Dein Spiel merkt davon nichts, es bekommt jede Karte als gewöhnliches Antippen nacheinander. Vorlage: `packs/games/dou-dizhu`.
+
 `why: { 'HA.0': { de: 'Gerade genommen …', en: '…' } }` erklärt, warum eine Handkarte gerade nicht geht, sobald jemand sie antippt.
 
 `counts: true` schreibt den Gegnern immer dazu, wie viele Karten sie noch haben. Sonst geschieht das nur an vollen Tischen.
