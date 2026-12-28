@@ -351,7 +351,7 @@ export default (kit) => {
   const has = (hand, at, c) => hand[at + ((c / 26) | 0)] & (1 << (c % 26));
 
   /* Was sind die zehn Karten wert, die man behält, und was bewirkt eine weggegebene? Auch diese Zahlen sind gelernt: aus einer Million nach der gelernten Spielweise gespielter Runden. */
-  const BEHALTEN = [];
+  const BEHALTEN = [0.0013653, 'AfXo5vT49w0AAfPq7fH89AD67Ofu8/YCAAD57O/s9/wA+PHq7fb8CAAA+PHt8/X+AAD48uny+QUAAADo4uPy8gD68e7t9/8FAAD08vPs9v0AAPry7vL3/QAAANzg5PHuAAD17+rs8QMAAAD17+TuAgAAAP/i7Ob5AAAAANHLz+zr5fEIGCArJQAqJRsbGx0lAKWPsPIcGRsAAO70CBMcGgDp4t72DQ4kAAD8FgcPFwgAANe41/IF8QAAANf2+f76AOjg4voMDBIAAPURDBARBgAA26/V+QbqAAAA6ekBBRMAAPDN2+4EBQAAAPjn6wIMAAAA1cvv79oAAAAA2+T23wPq7fsPHC4tAPTr7fsODyIA697s+AkYIAAA8vDtAP0AAPPo5PcHFQgAAOji8fr+DgAA9+b0AP8YAAAA5N/o8QIA8eXi+AkdAAAA8enu+AkXAADp5fADBS4AAADY2/D19QAA7t7u/hAaAAAA0tjrBRoAAAD35PMPJgAAAADEycP5Ae3MuNH218a70+3Lwbe31MO8vsq+tLPL+QDt3tn3+OTY5fju5Nvb7Obd2NkK39LOBvz+/Pr7HwT7+/8M9/39AAr5+PYC/vj1B/wAGhIJIB0LDRceBgMMBw3/DAgaBAAFE/8AABkhIAMAFxYBCQAlCA34AAgDBQAACwAAAADro4GN2+++ocrw9dTZ6vj58e/qCfn38PkD8sKtyPT+2+H2/v37/vwg/gYC+O8CCwPk+/bm6fUACAcMCP4GFg8N+QwUExf6CggF+QAKDRMF4gsXGRQFDx8S6PAMGREBACASAwAADR0GGQEVKxnxABMR2voABB0HAAD2BgAAAAPFmYXE1rKUm8bBoZeW1bOho6/znpuV6QAR59DbA/zr7fju+PP2+ATn8P7o/ffoBgEALBUaJwEZHCUuAQ0cLTYAEhosDwAKAv8CADYyNSQAGS09IQMgLTwJABQzC/4AEQACAAAqPQ/1AC85DQIAGh4IAAAQ/gAAAAL/AAAA8PHx7e7u7vLt8PPz6+/17e/v9fXw9u/3+vPv9vXv9fTw+e/u/fPw0uXk5ufI8d3o7N3m59Pq8Nrl6+nq8+3P6e/s9ejr8hkmA/X5/PD75d7k5OLk1NLm6uP28PDy7fPv8vTy/PPz8vX89fHz+vbw8/P1/Pz4'];
   const K1 = 0; const K2 = 3 * 16 * 8; const K3 = K2 + 3 * 5 * 5 * 5; const KN = K3 + 3 * 13 * 3; let KEEP = BEHALTEN.length ? Float32Array.from(atob(BEHALTEN[1]), (x) => (x.charCodeAt(0) << 24 >> 24) * BEHALTEN[0]) : new Float32Array(KN);
   const kind = (s) => (s === S ? 1 : s === H ? 2 : 0);
   /** Die beiden Zeilen der Tabelle für eine Farbe (Bitmuster mit zwei Bits je Höhe). */
@@ -393,6 +393,22 @@ export default (kit) => {
     let best = 0; for (let i = 1; i < tries.length; i++) if (sum[i] > sum[best]) best = i; return tries[best].cards.map(name);
   }
 
+  /** Weitergeben auf Stufe 4: Die gelernten Zahlen schlagen vor, Durchspielen vieler Verteilungen prüft nach. Beides zählt, der Vorschlag wie 80 Runden. */
+  function present(state, seat, w, rng, ms, game) {
+    const size = state.zahl || 3; const way = state.weit - 1; const { n } = w; const arms = plans(w.own, size, way).slice(0, 14).map((x) => ({ cards: x.cards, v: x.v, sum: 0, got: [], shooter: -1 })); const stop = performance.now() + ms; const g = fresh(w);
+    let strong = 0; for (let s = 0; s < 4; s++) { let x = w.own[s]; for (let h = 12; h >= 0 && x & (1 << (2 * h)); h--) strong += 1; } if (strong >= 4) { const order = (c) => ((c % 26) >> 1) + (((c / 26) | 0) === H ? -6 : 0); const lows = []; for (let s = 0; s < 4; s++) for (let x = w.own[s]; x; x &= x - 1) lows.push(s * 26 + low(x)); arms.push({ cards: lows.sort((a, b) => order(a) - order(b)).slice(0, size), v: arms[0].v, sum: 0, got: [], shooter: seat }); }
+    let on = arms.slice(); const mean = (a, k) => (a.sum + 80 * a.v) / (k + 80);
+    for (let k = 0; k < 2000 && on.length > 1; k++) {
+      if ((k & 3) === 3 && k > 11 && performance.now() > stop) break; const seed = (rng() * 2 ** 32) | 0; deal(w, dice(seed), g); const base = Int32Array.from(g.hand); const gifts = []; for (let p = 0; p < n; p++) gifts.push(p === seat ? null : burden(base, p * 4, w).slice(0, size).map((x) => x.c));
+      for (const a of on) {
+        begin(w, g); g.hand.set(base); g.all.set(w.all); for (let p = 0; p < n; p++) for (const c of gifts[p] || a.cards) g.hand[p * 4 + ((c / 26) | 0)] &= ~(1 << (c % 26)); for (let p = 0; p < n; p++) (gifts[p] || a.cards).forEach((c, j) => { g.hand[game.target(state, p, j) * 4 + ((c / 26) | 0)] |= 1 << (c % 26); });
+        const r = dice(seed + 5); g.shooter = a.shooter; g.turn = 0; for (let p = 0; p < n; p++) if (has(g.hand, p * 4, w.first)) g.turn = p; play(g, w.first); while (!g.done) play(g, g.turn === a.shooter ? habit(g, r) : wise(g, r)); a.sum += g.val[seat]; a.got.push(g.val[seat]);
+      }
+      if ((k & 15) === 15) { const lead = on.reduce((a, b) => (mean(b, k + 1) > mean(a, k + 1) ? b : a)); on = on.filter((a) => { if (a === lead) return true; const m = (lead.sum - a.sum) / (k + 1); let v = 0; for (let i = 0; i <= k; i++) v += (lead.got[i] - a.got[i] - m) ** 2; return mean(lead, k + 1) - mean(a, k + 1) < 2.2 * Math.sqrt(v / k / (k + 1)); }); }
+    }
+    const k = on[0].got.length; return on.reduce((a, b) => (mean(b, k) > mean(a, k) ? b : a)).cards.map(name);
+  }
+
   /** Lohnt es sich, eine Karte offen anzumelden? Dieselben gedachten Partien einmal mit und einmal ohne. */
   function expose(state, seat, game, rng, rounds) {
     const can = state.hands[seat].filter((c) => game.showable(state.rules, c)); const seed = Math.floor(rng() * 2 ** 31);
@@ -407,6 +423,7 @@ export default (kit) => {
     return now >= goal * 0.6 ? 'selbst' : 'andere';
   }
 
+  const dice2 = (key) => dice([...key].reduce((x, c) => (x * 31 + c.charCodeAt(0)) | 0, 11));
   let memo = null;   // die einmal gewählten Karten, bis sie abgegeben sind
   return {
     top: 4,
@@ -416,7 +433,7 @@ export default (kit) => {
       if (state.phase === 'geben' || state.phase === 'melden') {
         const giving = state.phase === 'geben'; const size = state.zahl || 3; const key = `${state.phase}|${seat}|${level}|${state.hands[seat].join()}`; const dice = kit.makeRng([...key].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, 7));   // jeder Tipp wird neu gefragt, auch von einem anderen Rechen-Thread: gleiche Lage, gleiche Wahl
         if (memo?.key !== key) {
-          const want = () => { if (!giving) return level === 1 ? state.hands[seat].filter((c) => game.showable(state.rules, c) && dice() < 0.25) : expose(state, seat, game, dice, level > 2 ? 90 : 24); const w = world(state, seat, game); return level > 2 ? gift(state, seat, w, dice, level > 3 ? ms * 0.9 : 320, game) : burden(w.own, 0, w).map((x) => ({ c: name(x.c), v: x.v + (level === 1 ? dice() * 9 : 0) })).sort((a, b) => b.v - a.v).slice(0, size).map((x) => x.c); };
+          const want = () => { if (!giving) return level === 1 ? state.hands[seat].filter((c) => game.showable(state.rules, c) && dice() < 0.25) : expose(state, seat, game, dice, level > 2 ? 90 : 24); const w = world(state, seat, game); if (level > 3 && level !== 6 && level !== 7 && w.plain && w.n === 4 && state.weit && !state.wie && (state.zahl || 3) === 3 && w.first >= 0 && BEHALTEN.length) return present(state, seat, w, dice2(key), ms * 0.9, game); return level > 2 ? gift(state, seat, w, dice, level > 3 ? ms * 0.9 : 320, game) : burden(w.own, 0, w).map((x) => ({ c: name(x.c), v: x.v + (level === 1 ? dice() * 9 : 0) })).sort((a, b) => b.v - a.v).slice(0, size).map((x) => x.c); };
           memo = { key, want: want() };
         }
         const have = state.wahl[seat]; const { want } = memo; const verb = giving ? 'wahl' : 'zeig'; const wrong = have.find((c) => !want.includes(c)); if (wrong && (level > 2 || !giving || have.length === size)) return `${verb}:${wrong}`;
@@ -435,6 +452,6 @@ export default (kit) => {
       return id(plan.face);
     },
     /** Nur für Tests und Messungen. */
-    _lab: { plans, row1, row2, row3, KN, keep: (t) => { if (t) KEEP = t; return KEEP; }, deep, last, story, likely, guesses, PRICE, heat: (x) => { HEAT = x; }, world, fresh, deal, moves, play, habit, rate, wise, search, burden, name, num, L, CC, CV, CI, NT, HINT, get TOP() { return TOP; }, tab: (t) => { if (t) TAB = t; return TAB; } },
+    _lab: { present, plans, row1, row2, row3, KN, keep: (t) => { if (t) KEEP = t; return KEEP; }, deep, last, story, likely, guesses, PRICE, heat: (x) => { HEAT = x; }, world, fresh, deal, moves, play, habit, rate, wise, search, burden, name, num, L, CC, CV, CI, NT, HINT, get TOP() { return TOP; }, tab: (t) => { if (t) TAB = t; return TAB; } },
   };
 };
