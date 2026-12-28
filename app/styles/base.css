@@ -2,6 +2,11 @@
 @font-face { font-family: "Jersey 15"; src: url("../../assets/fonts/jersey-15-latin-400-normal.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "Grenze"; src: url("../../assets/fonts/grenze-latin-500-normal.woff2") format("woff2"); font-weight: 400 500; font-display: swap; }
 @font-face { font-family: "Grenze"; src: url("../../assets/fonts/grenze-latin-700-normal.woff2") format("woff2"); font-weight: 600 700; font-display: swap; }
+/* ş und Ş fehlen in den Schriften oben: tools/grafik/schriftzusatz.py */
+@font-face { font-family: "Jersey 10"; src: url("../../assets/fonts/zusatz-jersey-10.woff2") format("woff2"); font-display: swap; unicode-range: U+015E-015F; }
+@font-face { font-family: "Jersey 15"; src: url("../../assets/fonts/zusatz-jersey-15.woff2") format("woff2"); font-display: swap; unicode-range: U+015E-015F; }
+@font-face { font-family: "Grenze"; src: url("../../assets/fonts/zusatz-grenze-500.woff2") format("woff2"); font-weight: 400 500; font-display: swap; unicode-range: U+015E-015F; }
+@font-face { font-family: "Grenze"; src: url("../../assets/fonts/zusatz-grenze-700.woff2") format("woff2"); font-weight: 600 700; font-display: swap; unicode-range: U+015E-015F; }
 
 :root {
   --ink: #160e20; --night: #1d1429; --plum: #2f2143; --plum-2: #45325f; --plum-3: #6a5488;

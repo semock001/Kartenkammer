@@ -17,7 +17,7 @@ Hast du keine Karten mehr, ziehst du eine neue aus dem Teich. Ist er leer, bist 
 
 ## Ende und Punkte
 
-Sind alle Vierlinge gesammelt, ist Schluss. Jeder Vierling bringt einen Punkt. Spätestens nach 150 Fragen wird abgerechnet.
+Sind alle Vierlinge gesammelt, ist Schluss. Jeder Vierling bringt einen Punkt. Spätestens nach 150 Fragen ist Schluss. Was dann noch offen ist, bekommt, wer die meisten Karten davon hat.
 
 ## Hausregeln
 

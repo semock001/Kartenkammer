@@ -1,0 +1,1511 @@
+{
+ "lessons": [
+  {
+   "id": "kombinationen",
+   "name": {
+    "de": "Die Kombinationen",
+    "en": "The combinations"
+   },
+   "summary": {
+    "de": "Folge, Paarfolge, Drilling: was zusammengehört und was höher ist.",
+    "en": "Straight, pair run, triplet: what goes together and what ranks higher."
+   },
+   "minutes": 4,
+   "players": 3,
+   "dealer": 2,
+   "options": {
+    "anfang": "reihum"
+   },
+   "hands": [
+    [
+     "S3",
+     "S4",
+     "S5",
+     "S6",
+     "S7",
+     "S8",
+     "H8",
+     "S9",
+     "ST",
+     "SQ",
+     "HQ",
+     "DQ",
+     "SJ",
+     "S2",
+     "SA",
+     "HA",
+     "X1"
+    ],
+    [
+     "H3",
+     "D3",
+     "H4",
+     "H6",
+     "D6",
+     "H7",
+     "D7",
+     "D8",
+     "C8",
+     "H9",
+     "HT",
+     "HJ",
+     "DJ",
+     "SK",
+     "HK",
+     "DA",
+     "H2"
+    ],
+    [
+     "C3",
+     "D4",
+     "C4",
+     "H5",
+     "D5",
+     "C6",
+     "C7",
+     "D9",
+     "DT",
+     "CJ",
+     "CQ",
+     "DK",
+     "CK",
+     "CA",
+     "D2",
+     "C2",
+     "X2"
+    ]
+   ],
+   "rest": [
+    "C5",
+    "C9",
+    "CT"
+   ],
+   "steps": [
+    {
+     "say": {
+      "de": "Bei Dou Dizhu spielt einer allein: der Gutsherr. Die beiden Bauern halten gegen ihn zusammen. Wer zuerst keine Karten mehr hat, gewinnt für seine Seite.",
+      "en": "In Dou Dizhu one player is on their own: the landlord. The two farmers stick together. Whoever runs out of cards first wins for their side."
+     },
+     "mark": [
+      "hand0"
+     ]
+    },
+    {
+     "say": {
+      "de": "Die Drei ist am niedrigsten. Über dem Ass stehen noch die Zwei und die beiden Joker, ganz oben der rote. Farben spielen keine Rolle.",
+      "en": "Threes are lowest. Above the ace come the twos and the two jokers, with the red one at the very top. Suits make no difference."
+     },
+     "mark": [
+      "S3",
+      "SA",
+      "S2",
+      "X1"
+     ]
+    },
+    {
+     "do": "bieten:3",
+     "say": {
+      "de": "Du hast den roten Joker, eine Zwei und zwei Asse. Biete 3 und werde Gutsherr. Wann sich das lohnt, zeigt Lektion drei.",
+      "en": "You have the red joker, a two and two aces. Bid 3 and become the landlord. Lesson three shows when that pays off."
+     },
+     "no": {
+      "any": {
+       "de": "Für diese Übung sollst du Gutsherr sein. Biete 3.",
+       "en": "For this exercise you should be the landlord. Bid 3."
+      }
+     }
+    },
+    {
+     "say": {
+      "de": "Der Gutsherr bekommt drei Karten dazu. Gleich hast du 20 statt 17. Dafür spielst du allein, und du beginnst.",
+      "en": "The landlord gets three more cards. In a moment you will have 20 instead of 17. In return you play alone, and you lead."
+     },
+     "mark": [
+      "zusatz"
+     ],
+     "hold": true
+    },
+    {
+     "say": {
+      "de": "Wer beginnt, legt eine Kombination. Am besten wirst du viele Karten auf einmal los. Fünf Werte hintereinander sind eine Folge.",
+      "en": "Whoever leads plays a combination. Ideally you lose many cards at once. Five ranks in sequence are a straight."
+     },
+     "mark": [
+      "S3",
+      "S4",
+      "S5",
+      "S6",
+      "S7"
+     ]
+    },
+    {
+     "all": [
+      "wahl:S3.0",
+      "wahl:S4.0",
+      "wahl:S5.0",
+      "wahl:S6.0",
+      "wahl:S7.0"
+     ],
+     "say": {
+      "de": "Wähl Drei, Vier, Fünf, Sechs und Sieben. Du kannst auch mit dem Finger darüber wischen.",
+      "en": "Pick three, four, five, six and seven. You can also swipe across them."
+     },
+     "no": {
+      "any": {
+       "de": "Für die Folge brauchst du je eine Drei, Vier, Fünf, Sechs und Sieben.",
+       "en": "For the straight you need one each of three, four, five, six and seven."
+      }
+     }
+    },
+    {
+     "do": "legen",
+     "say": {
+      "de": "Das ist eine Folge aus fünf Karten. Leg sie!",
+      "en": "That is a straight of five cards. Play it!"
+     },
+     "no": {
+      "any": {
+       "de": "Die Auswahl stimmt schon. Tipp auf „Legen“.",
+       "en": "The selection is right already. Tap “Play”."
+      }
+     }
+    },
+    {
+     "then": [
+      "wahl:H6.0",
+      "wahl:H7.0",
+      "wahl:D8.0",
+      "wahl:H9.0",
+      "wahl:HT.0",
+      "legen",
+      "passen"
+     ],
+     "say": {
+      "de": "{s1} legt eine höhere Folge mit genauso vielen Karten. {s2} passt: Die Bauern schlagen sich nicht gegenseitig.",
+      "en": "{s1} plays a higher straight with the same number of cards. {s2} passes, because the farmers do not beat each other."
+     },
+     "mark": [
+      "oben"
+     ],
+     "fast": true
+    },
+    {
+     "ask": {
+      "de": "Du könntest 8, 9, 10, Bube und Dame legen. Lohnt sich das?",
+      "en": "You could play 8, 9, 10, jack and queen. Is it worth it?"
+     },
+     "mark": [
+      "S8",
+      "S9",
+      "ST",
+      "SJ",
+      "SQ"
+     ],
+     "answers": [
+      {
+       "text": {
+        "de": "Nein, das zerreißt zu viel",
+        "en": "No, it breaks up too much"
+       },
+       "right": true,
+       "say": {
+        "de": "Genau. Deine Achten, Neunen und Zehnen sind Paare, und du hast drei Damen. Das bleibt besser zusammen.",
+        "en": "Right. Your eights, nines and tens are pairs, and you have three queens. They are better kept together."
+       }
+      },
+      {
+       "text": {
+        "de": "Ja, immer höher legen",
+        "en": "Yes, always go higher"
+       },
+       "say": {
+        "de": "Danach hättest du lauter einzelne Karten und bräuchtest viel mehr Züge.",
+        "en": "That would leave you with nothing but single cards and many more turns to play."
+       }
+      }
+     ]
+    },
+    {
+     "do": "passen",
+     "say": {
+      "de": "Also passen. Das ist nicht endgültig: In der nächsten Runde um den Tisch darfst du wieder mitlegen.",
+      "en": "So pass. That is not final: you may join in again next time round."
+     },
+     "no": {
+      "any": {
+       "de": "Lass die Karten zusammen und tipp auf „Passen“.",
+       "en": "Keep your cards together and tap “Pass”."
+      }
+     }
+    },
+    {
+     "then": [
+      "wahl:H4.0",
+      "legen",
+      "wahl:D9.0",
+      "legen"
+     ],
+     "say": {
+      "de": "Alle haben gepasst, also beginnt {s1} neu, diesmal mit einer einzelnen Karte. {s2} legt eine Neun.",
+      "en": "Everyone passed, so {s1} starts afresh, this time with a single card. {s2} plays a nine."
+     },
+     "mark": [
+      "oben"
+     ]
+    },
+    {
+     "do": "wahl:SJ.0",
+     "say": {
+      "de": "Jetzt reicht eine Karte höher als Neun. Dein Bube gehört zu nichts anderem, also weg damit.",
+      "en": "Now a single card above nine will do. Your jack does not belong to anything else, so let it go."
+     },
+     "no": {
+      "any": {
+       "de": "Die brauchst du noch für etwas Besseres. Nimm den Buben.",
+       "en": "You need that one for something better. Take the jack."
+      }
+     }
+    },
+    {
+     "do": "legen",
+     "say": {
+      "de": "Jetzt „Legen“.",
+      "en": "Now tap “Play”."
+     },
+     "no": {
+      "any": {
+       "de": "Die Auswahl stimmt schon. Tipp auf „Legen“.",
+       "en": "The selection is right already. Tap “Play”."
+      }
+     }
+    },
+    {
+     "then": [
+      "wahl:SK.0",
+      "legen",
+      "passen"
+     ],
+     "say": {
+      "de": "{s1} legt einen König. Den willst du schlagen, damit du wieder beginnen darfst.",
+      "en": "{s1} plays a king. You want to beat it so that you get to lead again."
+     },
+     "mark": [
+      "oben"
+     ]
+    },
+    {
+     "do": "wahl:S2.0",
+     "say": {
+      "de": "Ein Ass würde auch reichen, aber dann ist dein Paar kaputt. Die einzelne Zwei ist genau richtig.",
+      "en": "An ace would do as well, but that breaks up your pair. Your single two is just right."
+     },
+     "no": {
+      "any": {
+       "de": "Behalte das Paar Asse und den Joker. Nimm die Zwei.",
+       "en": "Keep the pair of aces and the joker. Take the two."
+      }
+     }
+    },
+    {
+     "do": "legen",
+     "say": {
+      "de": "Jetzt „Legen“.",
+      "en": "Now tap “Play”."
+     },
+     "no": {
+      "any": {
+       "de": "Die Auswahl stimmt schon. Tipp auf „Legen“.",
+       "en": "The selection is right already. Tap “Play”."
+      }
+     }
+    },
+    {
+     "then": [
+      "passen"
+     ],
+     "say": {
+      "de": "Höher wäre nur ein Joker oder eine Bombe. Alle passen, und du beginnst.",
+      "en": "Only a joker or a bomb would beat that. Everyone passes, and you lead."
+     },
+     "mark": [
+      "oben"
+     ]
+    },
+    {
+     "say": {
+      "de": "Drei oder mehr Paare hintereinander sind eine Paarfolge. Die Zusatzkarten haben deine gerade vollständig gemacht.",
+      "en": "Three or more pairs in sequence are a pair run. The extra cards completed yours."
+     },
+     "mark": [
+      "S8",
+      "H8",
+      "S9",
+      "C9",
+      "ST",
+      "CT"
+     ]
+    },
+    {
+     "all": [
+      "wahl:S8.0",
+      "wahl:H8.0",
+      "wahl:S9.0",
+      "wahl:C9.0",
+      "wahl:ST.0",
+      "wahl:CT.0"
+     ],
+     "say": {
+      "de": "Wähl beide Achten, beide Neunen und beide Zehnen.",
+      "en": "Pick both eights, both nines and both tens."
+     },
+     "no": {
+      "any": {
+       "de": "Die gehört hier nicht dazu. Nimm die markierten Karten.",
+       "en": "That one does not belong here. Take the marked cards."
+      }
+     }
+    },
+    {
+     "do": "legen",
+     "say": {
+      "de": "Sechs Karten auf einmal. Leg sie!",
+      "en": "Six cards in one go. Play them!"
+     },
+     "no": {
+      "any": {
+       "de": "Die Auswahl stimmt schon. Tipp auf „Legen“.",
+       "en": "The selection is right already. Tap “Play”."
+      }
+     }
+    },
+    {
+     "all": [
+      "wahl:SQ.0",
+      "wahl:HQ.0",
+      "wahl:DQ.0",
+      "wahl:C5.0"
+     ],
+     "say": {
+      "de": "Niemand kommt darüber. Zu einem Drilling darf eine beliebige Karte mit, oder ein Paar. So wirst du die kleine Fünf los: Wähl drei Damen und die Fünf.",
+      "en": "Nobody can beat it. A triplet may take along any one card, or a pair. That is how you lose the little five: pick three queens and the five."
+     },
+     "no": {
+      "any": {
+       "de": "Nimm die drei Damen und dazu die Fünf. Asse und Joker brauchst du gleich.",
+       "en": "Take the three queens and the five. You will need the aces and the joker in a moment."
+      }
+     }
+    },
+    {
+     "do": "legen",
+     "say": {
+      "de": "Jetzt „Legen“.",
+      "en": "Now tap “Play”."
+     },
+     "no": {
+      "any": {
+       "de": "Die Auswahl stimmt schon. Tipp auf „Legen“.",
+       "en": "The selection is right already. Tap “Play”."
+      }
+     }
+    },
+    {
+     "ask": {
+      "de": "Du hast noch zwei Asse und den roten Joker. Was legst du zuerst?",
+      "en": "You have two aces and the red joker left. What do you play first?"
+     },
+     "mark": [
+      "hand0"
+     ],
+     "answers": [
+      {
+       "text": {
+        "de": "Den Joker",
+        "en": "The joker"
+       },
+       "right": true,
+       "say": {
+        "de": "Ja. Höher geht keine einzelne Karte. Also beginnst du danach noch einmal und wirst die Asse los.",
+        "en": "Yes. No single card is higher, so you lead once more and get rid of the aces."
+       }
+      },
+      {
+       "text": {
+        "de": "Die beiden Asse",
+        "en": "The two aces"
+       },
+       "say": {
+        "de": "Ein Paar Zweien wäre höher. Dann säßest du auf dem Joker und kämst vielleicht nicht mehr dran.",
+        "en": "A pair of twos would be higher. Then you would be stuck with the joker and might not get to lead again."
+       }
+      }
+     ]
+    },
+    {
+     "do": "wahl:X1.0",
+     "say": {
+      "de": "Erst die sichere Karte: der rote Joker.",
+      "en": "The safe card first: the red joker."
+     },
+     "no": {
+      "any": {
+       "de": "Erst der Joker. Damit beginnst du noch einmal.",
+       "en": "The joker first. It lets you lead once more."
+      }
+     }
+    },
+    {
+     "do": "legen",
+     "say": {
+      "de": "Jetzt „Legen“.",
+      "en": "Now tap “Play”."
+     },
+     "no": {
+      "any": {
+       "de": "Die Auswahl stimmt schon. Tipp auf „Legen“.",
+       "en": "The selection is right already. Tap “Play”."
+      }
+     }
+    },
+    {
+     "all": [
+      "wahl:SA.0",
+      "wahl:HA.0"
+     ],
+     "say": {
+      "de": "Jetzt das Paar Asse, und du bist fertig!",
+      "en": "Now the pair of aces, and you are out!"
+     },
+     "no": {
+      "any": {
+       "de": "Die gehört hier nicht dazu. Nimm die markierten Karten.",
+       "en": "That one does not belong here. Take the marked cards."
+      }
+     }
+    },
+    {
+     "do": "legen",
+     "say": {
+      "de": "Jetzt „Legen“.",
+      "en": "Now tap “Play”."
+     },
+     "no": {
+      "any": {
+       "de": "Die Auswahl stimmt schon. Tipp auf „Legen“.",
+       "en": "The selection is right already. Tap “Play”."
+      }
+     }
+    },
+    {
+     "say": {
+      "de": "Gewonnen! Beide Bauern zahlen dir dein Gebot. Hätte ein Bauer zuerst alles abgelegt, hättest du an beide gezahlt.",
+      "en": "You win! Both farmers pay you your bid. If either farmer had gone out first, you would have paid both."
+     },
+     "hold": true
+    },
+    {
+     "end": {
+      "de": "Merk dir: gleiche Art, gleich viele Karten, höherer Wert. Weißt du nicht weiter, zeigt „Vorschlag“, was passt. Als Nächstes bist du ein Bauer.",
+      "en": "Remember: same kind, same number of cards, higher rank. If you are stuck, “Suggest” shows what fits. Next time you will be a farmer."
+     }
+    }
+   ]
+  },
+  {
+   "id": "bauern",
+   "name": {
+    "de": "Bauern gegen Gutsherr",
+    "en": "Farmers against the landlord"
+   },
+   "summary": {
+    "de": "Zu zweit gegen einen: wann du passt und wann du alles gibst.",
+    "en": "Two against one: when to pass and when to give everything."
+   },
+   "minutes": 4,
+   "players": 3,
+   "dealer": 1,
+   "options": {
+    "anfang": "reihum"
+   },
+   "hands": [
+    [
+     "S8",
+     "S9",
+     "ST",
+     "SJ",
+     "SQ",
+     "H9",
+     "D9",
+     "SA",
+     "HA",
+     "S6",
+     "H6",
+     "D6",
+     "S5",
+     "H5",
+     "SK",
+     "HK",
+     "S4"
+    ],
+    [
+     "S3",
+     "H3",
+     "D3",
+     "H4",
+     "C9",
+     "HT",
+     "DT",
+     "HJ",
+     "DJ",
+     "CJ",
+     "HQ",
+     "DK",
+     "CK",
+     "DA",
+     "CA",
+     "S2",
+     "X2"
+    ],
+    [
+     "S7",
+     "H7",
+     "D7",
+     "H8",
+     "D8",
+     "D4",
+     "D5",
+     "C3",
+     "C4",
+     "C6",
+     "C7",
+     "H2",
+     "D2",
+     "C2",
+     "CT",
+     "DQ",
+     "X1"
+    ]
+   ],
+   "rest": [
+    "C8",
+    "C5",
+    "CQ"
+   ],
+   "steps": [
+    {
+     "say": {
+      "de": "Diesmal bist du Bauer. {s1} ist dein Partner. Es genügt, wenn einer von euch beiden fertig wird, dann habt ihr beide gewonnen.",
+      "en": "This time you are a farmer, and {s1} is your partner. It is enough if one of you goes out, then you have both won."
+     },
+     "mark": [
+      "sitz1"
+     ]
+    },
+    {
+     "then": [
+      "bieten:3"
+     ],
+     "say": {
+      "de": "{s2} bietet gleich 3 und wird Gutsherr. Auf euch beide kommt es jetzt an.",
+      "en": "{s2} bids 3 at once and becomes the landlord. Now it is up to the two of you."
+     },
+     "mark": [
+      "sitz2"
+     ]
+    },
+    {
+     "then": [
+      "wahl:S7.0",
+      "wahl:H7.0",
+      "wahl:D7.0",
+      "wahl:H8.0",
+      "wahl:D8.0",
+      "wahl:C8.0",
+      "wahl:D4.0",
+      "wahl:D5.0",
+      "legen"
+     ],
+     "say": {
+      "de": "Zwei Drillinge hintereinander heißen Flugzeug. Je Drilling darf eine Karte mit. Dagegen habt ihr beide nichts.",
+      "en": "Two triplets in sequence are called a plane. Each triplet may take one card along. Neither of you can beat that."
+     },
+     "mark": [
+      "oben"
+     ],
+     "fast": true
+    },
+    {
+     "then": [
+      "wahl:C3.0",
+      "wahl:C4.0",
+      "wahl:C5.0",
+      "wahl:C6.0",
+      "wahl:C7.0",
+      "legen"
+     ],
+     "say": {
+      "de": "{s2} beginnt wieder und legt eine Folge. Der Gutsherr hat nur noch sieben Karten, also halte ihn auf.",
+      "en": "{s2} leads again with a straight. The landlord has only seven cards left, so slow them down."
+     },
+     "mark": [
+      "oben"
+     ],
+     "fast": true
+    },
+    {
+     "all": [
+      "wahl:S8.0",
+      "wahl:S9.0",
+      "wahl:ST.0",
+      "wahl:SJ.0",
+      "wahl:SQ.0"
+     ],
+     "say": {
+      "de": "Du hast eine höhere Folge: 8, 9, 10, Bube und Dame.",
+      "en": "You have a higher straight: 8, 9, 10, jack and queen."
+     },
+     "no": {
+      "any": {
+       "de": "Für die Folge brauchst du je eine Acht, Neun, Zehn, einen Buben und eine Dame.",
+       "en": "For the straight you need one each of eight, nine, ten, jack and queen."
+      },
+      "passen": {
+       "de": "Der Gutsherr ist schon weit vorn. Diese Folge hält ihn auf.",
+       "en": "The landlord is well ahead already. This straight slows them down."
+      }
+     }
+    },
+    {
+     "do": "legen",
+     "say": {
+      "de": "Jetzt „Legen“.",
+      "en": "Now tap “Play”."
+     },
+     "no": {
+      "any": {
+       "de": "Die Auswahl stimmt schon. Tipp auf „Legen“.",
+       "en": "The selection is right already. Tap “Play”."
+      }
+     }
+    },
+    {
+     "then": [
+      "passen"
+     ],
+     "say": {
+      "de": "Dein Partner passt und lässt dir den Vortritt. Auch der Gutsherr kommt nicht darüber.",
+      "en": "Your partner passes and leaves it to you. The landlord cannot beat it either."
+     },
+     "mark": [
+      "oben"
+     ]
+    },
+    {
+     "all": [
+      "wahl:H9.0",
+      "wahl:D9.0"
+     ],
+     "say": {
+      "de": "Du beginnst. Deine Neunen sind ein niedriges Paar, das du sonst schwer loswirst.",
+      "en": "You lead. Your nines are a low pair that is hard to lose otherwise."
+     },
+     "no": {
+      "any": {
+       "de": "Die gehört hier nicht dazu. Nimm die markierten Karten.",
+       "en": "That one does not belong here. Take the marked cards."
+      }
+     }
+    },
+    {
+     "do": "legen",
+     "say": {
+      "de": "Jetzt „Legen“.",
+      "en": "Now tap “Play”."
+     },
+     "no": {
+      "any": {
+       "de": "Die Auswahl stimmt schon. Tipp auf „Legen“.",
+       "en": "The selection is right already. Tap “Play”."
+      }
+     }
+    },
+    {
+     "then": [
+      "wahl:DK.0",
+      "wahl:CK.0",
+      "legen",
+      "passen"
+     ],
+     "say": {
+      "de": "{s1} sitzt direkt vor dem Gutsherrn und legt deshalb gleich hoch: So wird der Gutsherr kein kleines Paar los. Er passt.",
+      "en": "{s1} sits right before the landlord and so goes high at once. That way the landlord cannot lose a small pair. They pass."
+     },
+     "mark": [
+      "oben"
+     ]
+    },
+    {
+     "ask": {
+      "de": "Du hast zwei Asse. Sollst du die beiden Könige schlagen?",
+      "en": "You have two aces. Should you beat the two kings?"
+     },
+     "mark": [
+      "SA",
+      "HA",
+      "oben"
+     ],
+     "answers": [
+      {
+       "text": {
+        "de": "Nein, das ist mein Partner",
+        "en": "No, that is my partner"
+       },
+       "right": true,
+       "say": {
+        "de": "Richtig. {s1} liegt vorn und darf neu beginnen. Deine Asse sparst du für den Gutsherrn.",
+        "en": "Right. {s1} is ahead and gets to lead. Save your aces for the landlord."
+       }
+      },
+      {
+       "text": {
+        "de": "Ja, dann beginne ich",
+        "en": "Yes, then I lead"
+       },
+       "say": {
+        "de": "Damit würdest du eure eigenen hohen Karten verbrauchen. Der Gutsherr würde sich freuen.",
+        "en": "That would waste your own side's high cards. The landlord would be delighted."
+       }
+      }
+     ]
+    },
+    {
+     "do": "passen",
+     "say": {
+      "de": "Pass und lass {s1} weitermachen.",
+      "en": "Pass and let {s1} carry on."
+     },
+     "no": {
+      "any": {
+       "de": "Das sind Karten deines Partners. Tipp auf „Passen“.",
+       "en": "Those are your partner's cards. Tap “Pass”."
+      }
+     }
+    },
+    {
+     "then": [
+      "wahl:S3.0",
+      "wahl:H3.0",
+      "wahl:D3.0",
+      "wahl:H4.0",
+      "legen",
+      "wahl:H2.0",
+      "wahl:D2.0",
+      "wahl:C2.0",
+      "wahl:CT.0",
+      "legen"
+     ],
+     "say": {
+      "de": "{s1} legt drei Dreien mit einer Vier. {s2} braucht dafür schon drei Zweien und hat nur noch drei Karten.",
+      "en": "{s1} plays three threes with a four. {s2} has to use three twos for that and has only three cards left."
+     },
+     "mark": [
+      "oben"
+     ],
+     "fast": true
+    },
+    {
+     "then": [
+      "wahl:DQ.0",
+      "wahl:CQ.0",
+      "legen"
+     ],
+     "say": {
+      "de": "Ein Paar Damen. Jetzt hat der Gutsherr noch eine einzige Karte.",
+      "en": "A pair of queens. Now the landlord has a single card left."
+     },
+     "mark": [
+      "sitz2"
+     ]
+    },
+    {
+     "all": [
+      "wahl:SK.0",
+      "wahl:HK.0"
+     ],
+     "say": {
+      "de": "Jetzt musst du ran! Zwei Könige reichen, denn mit einer Karte kann der Gutsherr kein Paar mehr legen.",
+      "en": "Now it is up to you! Two kings are enough, because with one card the landlord can no longer play a pair."
+     },
+     "no": {
+      "passen": {
+       "de": "Dann beginnt der Gutsherr neu, legt seine letzte Karte und gewinnt.",
+       "en": "Then the landlord leads again, plays the last card and wins."
+      },
+      "any": {
+       "de": "Die Könige reichen. Behalte die Asse noch.",
+       "en": "The kings are enough. Keep the aces for now."
+      }
+     }
+    },
+    {
+     "do": "legen",
+     "say": {
+      "de": "Jetzt „Legen“.",
+      "en": "Now tap “Play”."
+     },
+     "no": {
+      "any": {
+       "de": "Die Auswahl stimmt schon. Tipp auf „Legen“.",
+       "en": "The selection is right already. Tap “Play”."
+      }
+     }
+    },
+    {
+     "then": [
+      "passen"
+     ],
+     "say": {
+      "de": "Alle passen, du beginnst. Vorsicht: Der Gutsherr wartet auf eine einzelne Karte, die er schlagen kann.",
+      "en": "Everyone passes, you lead. Careful: the landlord is waiting for a single card to beat."
+     },
+     "mark": [
+      "sitz2"
+     ]
+    },
+    {
+     "ask": {
+      "de": "Du hast noch eine Vier, zwei Fünfen, drei Sechsen und zwei Asse. Was darfst du auf keinen Fall zuerst legen?",
+      "en": "You still have a four, two fives, three sixes and two aces. What must you not play first?"
+     },
+     "mark": [
+      "hand0"
+     ],
+     "answers": [
+      {
+       "text": {
+        "de": "Die einzelne Vier",
+        "en": "The single four"
+       },
+       "right": true,
+       "say": {
+        "de": "Genau. Der Gutsherr legt seine letzte Karte darüber und hat gewonnen.",
+        "en": "Right. The landlord plays the last card on it and wins."
+       }
+      },
+      {
+       "text": {
+        "de": "Die drei Sechsen",
+        "en": "The three sixes"
+       },
+       "say": {
+        "de": "Mehrere Karten sind sicher, denn der Gutsherr hat nur noch eine.",
+        "en": "Several cards are safe, because the landlord has only one left."
+       }
+      },
+      {
+       "text": {
+        "de": "Die beiden Asse",
+        "en": "The two aces"
+       },
+       "say": {
+        "de": "Ein Paar ist sicher, denn der Gutsherr hat nur noch eine Karte.",
+        "en": "A pair is safe, because the landlord has only one card left."
+       }
+      }
+     ]
+    },
+    {
+     "all": [
+      "wahl:S6.0",
+      "wahl:H6.0",
+      "wahl:D6.0",
+      "wahl:S5.0",
+      "wahl:H5.0"
+     ],
+     "say": {
+      "de": "Leg den Drilling Sechsen mit dem Paar Fünfen. So bist du fünf Karten auf einmal los.",
+      "en": "Play the three sixes with the pair of fives. That gets rid of five cards at once."
+     },
+     "no": {
+      "any": {
+       "de": "Wähl die drei Sechsen und die beiden Fünfen.",
+       "en": "Pick the three sixes and the two fives."
+      }
+     }
+    },
+    {
+     "do": "legen",
+     "say": {
+      "de": "Jetzt „Legen“.",
+      "en": "Now tap “Play”."
+     },
+     "no": {
+      "any": {
+       "de": "Die Auswahl stimmt schon. Tipp auf „Legen“.",
+       "en": "The selection is right already. Tap “Play”."
+      }
+     }
+    },
+    {
+     "then": [
+      "passen"
+     ]
+    },
+    {
+     "all": [
+      "wahl:SA.0",
+      "wahl:HA.0"
+     ],
+     "say": {
+      "de": "Jetzt die Asse. Auch darauf kann der Gutsherr mit einer Karte nichts legen.",
+      "en": "Now the aces. With one card the landlord cannot answer those either."
+     },
+     "no": {
+      "any": {
+       "de": "Noch nicht die Vier! Erst das Paar Asse.",
+       "en": "Not the four yet! The pair of aces first."
+      }
+     }
+    },
+    {
+     "do": "legen",
+     "say": {
+      "de": "Jetzt „Legen“.",
+      "en": "Now tap “Play”."
+     },
+     "no": {
+      "any": {
+       "de": "Die Auswahl stimmt schon. Tipp auf „Legen“.",
+       "en": "The selection is right already. Tap “Play”."
+      }
+     }
+    },
+    {
+     "do": "wahl:S4.0",
+     "say": {
+      "de": "Und nun ist die Vier deine letzte Karte. Leg sie, dann habt ihr gewonnen!",
+      "en": "And now the four is your last card. Play it and you have both won!"
+     },
+     "no": {
+      "any": {
+       "de": "Die gehört hier nicht dazu. Nimm die markierten Karten.",
+       "en": "That one does not belong here. Take the marked cards."
+      }
+     }
+    },
+    {
+     "do": "legen",
+     "say": {
+      "de": "Jetzt „Legen“.",
+      "en": "Now tap “Play”."
+     },
+     "no": {
+      "any": {
+       "de": "Die Auswahl stimmt schon. Tipp auf „Legen“.",
+       "en": "The selection is right already. Tap “Play”."
+      }
+     }
+    },
+    {
+     "say": {
+      "de": "Geschafft! Der Gutsherr zahlt an euch beide. Hätte {s1} zuerst alles abgelegt, wäre es genauso gewesen.",
+      "en": "You did it! The landlord pays both of you. It would have been the same if {s1} had gone out first."
+     },
+     "hold": true
+    },
+    {
+     "end": {
+      "de": "Merk dir: Den Partner nicht schlagen, vor dem Gutsherrn hoch legen, und keine einzelnen Karten, wenn der Gegner nur noch eine hat.",
+      "en": "Remember: do not beat your partner, play high in front of the landlord, and no single cards when the opponent has only one left."
+     }
+    }
+   ]
+  },
+  {
+   "id": "bomben",
+   "name": {
+    "de": "Bieten, Bomben und Rakete",
+    "en": "Bidding, bombs and the rocket"
+   },
+   "summary": {
+    "de": "Wann sich Bieten lohnt und wann du die Bombe zündest.",
+    "en": "When to bid and when to set off the bomb."
+   },
+   "minutes": 5,
+   "players": 3,
+   "dealer": 0,
+   "options": {
+    "anfang": "reihum"
+   },
+   "hands": [
+    [
+     "X1",
+     "X2",
+     "S6",
+     "H6",
+     "D6",
+     "C6",
+     "S2",
+     "SA",
+     "HA",
+     "SK",
+     "HK",
+     "ST",
+     "S3",
+     "H3",
+     "S8",
+     "SJ",
+     "HJ"
+    ],
+    [
+     "S4",
+     "H4",
+     "S5",
+     "H5",
+     "S7",
+     "H8",
+     "D8",
+     "S9",
+     "H9",
+     "HT",
+     "DJ",
+     "DA",
+     "DK",
+     "SQ",
+     "HQ",
+     "H2",
+     "D3"
+    ],
+    [
+     "D4",
+     "C4",
+     "D5",
+     "C5",
+     "H7",
+     "D7",
+     "C7",
+     "C8",
+     "D9",
+     "DT",
+     "CJ",
+     "DQ",
+     "CQ",
+     "CK",
+     "CA",
+     "D2",
+     "C2"
+    ]
+   ],
+   "rest": [
+    "C3",
+    "CT",
+    "C9"
+   ],
+   "steps": [
+    {
+     "say": {
+      "de": "Lohnt es sich, Gutsherr zu werden? Schau auf Joker, Zweien und Asse: Mit ihnen kommst du immer wieder an den Anfang.",
+      "en": "Is it worth being the landlord? Look at jokers, twos and aces: they win you the lead again and again."
+     },
+     "mark": [
+      "X1",
+      "X2",
+      "S2",
+      "SA",
+      "HA"
+     ]
+    },
+    {
+     "say": {
+      "de": "Vier gleiche Karten sind eine Bombe. Sie schlägt alles, nur eine höhere Bombe und die Rakete nicht.",
+      "en": "Four of a rank are a bomb. It beats everything except a higher bomb and the rocket."
+     },
+     "mark": [
+      "S6",
+      "H6",
+      "D6",
+      "C6"
+     ]
+    },
+    {
+     "say": {
+      "de": "Beide Joker zusammen sind die Rakete. Sie schlägt wirklich alles. Du hast beides, was für ein Blatt!",
+      "en": "Both jokers together are the rocket. It beats absolutely everything. You have both, what a hand!"
+     },
+     "mark": [
+      "X1",
+      "X2"
+     ]
+    },
+    {
+     "then": [
+      "bieten:1",
+      "passen"
+     ],
+     "say": {
+      "de": "{s1} bietet 1, {s2} passt. Jeder darf nur einmal bieten, und du bist der Letzte.",
+      "en": "{s1} bids 1, {s2} passes. Everyone may bid only once, and you are the last."
+     },
+     "mark": [
+      "sitz1"
+     ]
+    },
+    {
+     "do": "bieten:3",
+     "say": {
+      "de": "Mit 2 wärst du auch Gutsherr. Aber dein Gebot ist der Wert der Runde, und mit so einem Blatt willst du viel gewinnen. Biete 3!",
+      "en": "A bid of 2 would make you the landlord too. But your bid is the value of the round, and with a hand like this you want to win a lot. Bid 3!"
+     },
+     "no": {
+      "any": {
+       "de": "Mit Bombe und Rakete darfst du mutig sein. Biete 3.",
+       "en": "With a bomb and a rocket you can be bold. Bid 3."
+      }
+     }
+    },
+    {
+     "say": {
+      "de": "Oben steht, was die Runde wert ist. Jede Bombe, die jemand legt, verdoppelt diesen Wert, und die Rakete auch.",
+      "en": "At the top you see what the round is worth. Every bomb that is played doubles this value, and so does the rocket."
+     },
+     "hold": "nehmen"
+    },
+    {
+     "all": [
+      "wahl:S3.0",
+      "wahl:H3.0",
+      "wahl:C3.0",
+      "wahl:S8.0"
+     ],
+     "say": {
+      "de": "Fang niedrig an: drei Dreien und dazu die Acht als Beigabe.",
+      "en": "Start low: three threes, with the eight as an extra."
+     },
+     "no": {
+      "any": {
+       "de": "Wähl die drei Dreien und die Acht. Der Rest kommt später.",
+       "en": "Pick the three threes and the eight. The rest comes later."
+      }
+     }
+    },
+    {
+     "do": "legen",
+     "say": {
+      "de": "Jetzt „Legen“.",
+      "en": "Now tap “Play”."
+     },
+     "no": {
+      "any": {
+       "de": "Die Auswahl stimmt schon. Tipp auf „Legen“.",
+       "en": "The selection is right already. Tap “Play”."
+      }
+     }
+    },
+    {
+     "then": [
+      "wahl:H7.0",
+      "wahl:D7.0",
+      "wahl:C7.0",
+      "wahl:D4.0",
+      "legen"
+     ],
+     "say": {
+      "de": "{s2} legt drei Siebenen darüber. Deine Bombe würde sie schlagen.",
+      "en": "{s2} plays three sevens on it. Your bomb would beat them."
+     },
+     "mark": [
+      "oben",
+      "S6",
+      "H6",
+      "D6",
+      "C6"
+     ],
+     "fast": true
+    },
+    {
+     "ask": {
+      "de": "Jetzt schon die Bombe?",
+      "en": "Is it time for the bomb already?"
+     },
+     "answers": [
+      {
+       "text": {
+        "de": "Nein, ich warte noch",
+        "en": "No, I will wait"
+       },
+       "right": true,
+       "say": {
+        "de": "Gut. Du hast noch viele kleine Paare. Heb die Bombe auf, bis du danach fast fertig bist.",
+        "en": "Good. You still have many small pairs. Save the bomb until you are almost out after playing it."
+       }
+      },
+      {
+       "text": {
+        "de": "Ja, sofort",
+        "en": "Yes, right away"
+       },
+       "say": {
+        "de": "Dann fehlt sie dir später, wenn jemand deine hohen Paare schlägt. Und noch droht dir keine Gefahr.",
+        "en": "Then you will miss it later, when someone beats your high pairs. And you are not in danger yet."
+       }
+      }
+     ]
+    },
+    {
+     "do": "passen",
+     "say": {
+      "de": "Pass. Alle haben noch viele Karten.",
+      "en": "Pass. Everyone still has plenty of cards."
+     },
+     "no": {
+      "any": {
+       "de": "Heb dir die Bombe auf und tipp auf „Passen“.",
+       "en": "Save the bomb and tap “Pass”."
+      }
+     }
+    },
+    {
+     "then": [
+      "wahl:C4.0",
+      "legen"
+     ],
+     "say": {
+      "de": "{s2} beginnt neu mit einer Vier.",
+      "en": "{s2} starts afresh with a four."
+     },
+     "mark": [
+      "oben"
+     ]
+    },
+    {
+     "do": "wahl:C9.0",
+     "say": {
+      "de": "Eine gute Gelegenheit: Die einzelne Neun muss irgendwann weg.",
+      "en": "A good chance: the single nine has to go some time."
+     },
+     "no": {
+      "any": {
+       "de": "Höher als nötig. Die Neun gehört zu nichts anderem.",
+       "en": "Higher than you need. The nine does not belong to anything else."
+      }
+     }
+    },
+    {
+     "do": "legen",
+     "say": {
+      "de": "Jetzt „Legen“.",
+      "en": "Now tap “Play”."
+     },
+     "no": {
+      "any": {
+       "de": "Die Auswahl stimmt schon. Tipp auf „Legen“.",
+       "en": "The selection is right already. Tap “Play”."
+      }
+     }
+    },
+    {
+     "then": [
+      "wahl:DK.0",
+      "legen",
+      "passen"
+     ]
+    },
+    {
+     "do": "wahl:S2.0",
+     "say": {
+      "de": "{s1} legt einen König. Mit der Zwei holst du dir den Anfang, die Asse bleiben ein Paar.",
+      "en": "{s1} plays a king. The two wins you the lead, and your aces stay a pair."
+     },
+     "no": {
+      "any": {
+       "de": "Nimm die Zwei. Asse und Joker gehören zusammen.",
+       "en": "Take the two. The aces belong together, and so do the jokers."
+      }
+     }
+    },
+    {
+     "do": "legen",
+     "say": {
+      "de": "Jetzt „Legen“.",
+      "en": "Now tap “Play”."
+     },
+     "no": {
+      "any": {
+       "de": "Die Auswahl stimmt schon. Tipp auf „Legen“.",
+       "en": "The selection is right already. Tap “Play”."
+      }
+     }
+    },
+    {
+     "all": [
+      "wahl:ST.0",
+      "wahl:CT.0"
+     ],
+     "say": {
+      "de": "Niemand kommt darüber. Jetzt die kleinen Paare, die Zehnen zuerst.",
+      "en": "Nobody can beat it. Now the small pairs, tens first."
+     },
+     "no": {
+      "any": {
+       "de": "Fang mit dem niedrigsten Paar an, den Zehnen.",
+       "en": "Start with your lowest pair, the tens."
+      }
+     }
+    },
+    {
+     "do": "legen",
+     "say": {
+      "de": "Jetzt „Legen“.",
+      "en": "Now tap “Play”."
+     },
+     "no": {
+      "any": {
+       "de": "Die Auswahl stimmt schon. Tipp auf „Legen“.",
+       "en": "The selection is right already. Tap “Play”."
+      }
+     }
+    },
+    {
+     "then": [
+      "wahl:SQ.0",
+      "wahl:HQ.0",
+      "legen",
+      "passen"
+     ]
+    },
+    {
+     "all": [
+      "wahl:SK.0",
+      "wahl:HK.0"
+     ],
+     "say": {
+      "de": "{s1} legt zwei Damen. Deine Könige sind höher.",
+      "en": "{s1} plays two queens. Your kings are higher."
+     },
+     "no": {
+      "any": {
+       "de": "Die Könige reichen. Die Asse sind später mehr wert.",
+       "en": "The kings will do. The aces are worth more later."
+      }
+     }
+    },
+    {
+     "do": "legen",
+     "say": {
+      "de": "Jetzt „Legen“.",
+      "en": "Now tap “Play”."
+     },
+     "no": {
+      "any": {
+       "de": "Die Auswahl stimmt schon. Tipp auf „Legen“.",
+       "en": "The selection is right already. Tap “Play”."
+      }
+     }
+    },
+    {
+     "then": [
+      "wahl:D2.0",
+      "wahl:C2.0",
+      "legen"
+     ],
+     "say": {
+      "de": "Ein Paar Zweien! Kein Paar ist höher. Da helfen nur noch eine Bombe oder die Rakete.",
+      "en": "A pair of twos! No pair is higher. Only a bomb or the rocket will help now."
+     },
+     "mark": [
+      "oben"
+     ]
+    },
+    {
+     "ask": {
+      "de": "Nach der Bombe hättest du noch Buben, Asse und die Rakete. Ist jetzt der richtige Moment?",
+      "en": "After the bomb you would have jacks, aces and the rocket left. Is this the right moment?"
+     },
+     "mark": [
+      "S6",
+      "H6",
+      "D6",
+      "C6"
+     ],
+     "answers": [
+      {
+       "text": {
+        "de": "Ja, dann bin ich fast fertig",
+        "en": "Yes, I am almost out then"
+       },
+       "right": true,
+       "say": {
+        "de": "Genau. Die Bombe holt den Anfang, und die Rakete holt ihn später noch einmal.",
+        "en": "Exactly. The bomb wins you the lead, and the rocket wins it once more later."
+       }
+      },
+      {
+       "text": {
+        "de": "Nein, lieber passen",
+        "en": "No, better pass"
+       },
+       "say": {
+        "de": "Dann beginnt {s2}, und wer weiß, wann du wieder drankommst. Dir fehlen nur noch wenige Züge.",
+        "en": "Then {s2} leads, and who knows when you will get another chance. You need only a few more turns."
+       }
+      }
+     ]
+    },
+    {
+     "all": [
+      "wahl:S6.0",
+      "wahl:H6.0",
+      "wahl:D6.0",
+      "wahl:C6.0"
+     ],
+     "say": {
+      "de": "Zünd die Bombe: alle vier Sechsen.",
+      "en": "Set off the bomb: all four sixes."
+     },
+     "no": {
+      "passen": {
+       "de": "Diesmal nicht. Nach der Bombe bist du fast fertig.",
+       "en": "Not this time. After the bomb you are almost out."
+      },
+      "any": {
+       "de": "Für die Bombe brauchst du alle vier Sechsen.",
+       "en": "You need all four sixes for the bomb."
+      }
+     }
+    },
+    {
+     "do": "legen",
+     "say": {
+      "de": "Jetzt „Legen“.",
+      "en": "Now tap “Play”."
+     },
+     "no": {
+      "any": {
+       "de": "Die Auswahl stimmt schon. Tipp auf „Legen“.",
+       "en": "The selection is right already. Tap “Play”."
+      }
+     }
+    },
+    {
+     "say": {
+      "de": "Der Wert ist jetzt doppelt so hoch: 6 statt 3. Können beide Bauern die ganze Runde nichts legen, heißt das Frühling und verdoppelt auch.",
+      "en": "The value has doubled: 6 instead of 3. If the farmers cannot play a single card all round, that is called spring and doubles too."
+     },
+     "hold": true
+    },
+    {
+     "free": {
+      "de": "Den Rest schaffst du allein. Die Rakete holt dir sicher noch einmal den Anfang. Überleg, womit du aufhörst.",
+      "en": "You can finish this yourself. The rocket is sure to win you the lead once more. Think about what you play last."
+     }
+    },
+    {
+     "end": {
+      "de": "Merk dir: Biete mit Jokern, Zweien und Bomben. Zünd eine Bombe erst, wenn du danach fast fertig bist oder jemanden aufhalten musst.",
+      "en": "Remember: bid with jokers, twos and bombs. Only set off a bomb when you are almost out afterwards or have to stop someone."
+     }
+    }
+   ]
+  }
+ ]
+}

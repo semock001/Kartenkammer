@@ -88,7 +88,7 @@ const lose = (t, s) => { t.act(s, 'zeichen'); const r = t.result; if (!t.over) t
 
 test('Buchstaben: Volles Wort scheidet aus, der Letzte gewinnt', () => {
   const t = newTable(3, { ende: 3 }); lose(t, 1); assert.equal(t.view(0).seats[1].badges[0].text.de, 'S'); lose(t, 1); assert.equal(t.view(0).seats[1].badges[0].text.de, 'S A');
-  const r = lose(t, 1); assert.ok(r.notes.some((n) => n.de === '{s1} scheidet aus.')); assert.equal(t.over, false, 'die anderen spielen weiter');
+  const r = lose(t, 1); assert.ok(r.notes.some((n) => n.de === 'Ausgeschieden: {s1}')); assert.equal(t.over, false, 'die anderen spielen weiter');
   assert.deepEqual(t.state.hands.map((h) => h.length), [4, 0, 4]); assert.deepEqual(t.view(1).idle, 'over'); assert.deepEqual(t.legal(1), []);
   lose(t, 2); lose(t, 2); lose(t, 2); assert.equal(t.over, true); assert.deepEqual(t.totals, [0, -3, -3]);
   const s = newTable(3, { ende: 3, ausscheiden: false }); lose(s, 1); lose(s, 1); lose(s, 1); assert.equal(s.over, true, 'ohne Ausscheiden ist beim ersten vollen Wort Schluss');
