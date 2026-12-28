@@ -1,4 +1,9 @@
-/* KI für Schwimmen: rechnet jeden Tausch durch und schätzt an zufälligen Verteilungen, ob sich Klopfen lohnt. CC0-1.0 */
+/*
+ * KI für Schwimmen: rechnet jeden Tausch durch und schätzt an zufälligen Verteilungen, ob sich Klopfen lohnt. CC0-1.0
+ *
+ * Stufe 4 („Profi“) spielt jeden möglichen Zug, auch Klopfen und Schieben, in vielen gedachten Verteilungen bis zum Ende des Blatts durch.
+ * Es zählt, wen man danach vermutlich überlebt, nicht nur, ob man selbst ein Leben verliert.
+ */
 export default (kit, tune) => {
   let PROFI = { most: 20000, least: 8, guess: 6, lean: 0.08, cut: 2.6, margin: 1, ...tune };   // Verteilungen höchstens und mindestens, Möglichkeiten je fremdem Blatt und wie sehr die besseren zählen, ab wann ein Zug ausscheidet und wie deutlich er besser sein muss als die Faustregel
   const { suit, rank } = kit;
@@ -24,7 +29,7 @@ export default (kit, tune) => {
     }
     /** Aussicht: was sich aus dem Blatt noch machen lässt. */
     function hope(h) {
-      const v = value(h); if (v >= full) return 100 + v; Q[0] = Q[1] = Q[2] = Q[3] = 0; for (let i = 0; i < size; i++) Q[h[i] & 3] += 1; let x = 0; for (let s = 0; s < 4; s++) if (Q[s] === size - 1) x = Math.max(x, S[s] * W.pair); else if (size === 4 && Q[s] === 2) x = Math.max(x, S[s] * W.half);
+      const v = value(h); if (v >= full) return 100 + v; Q[0] = Q[1] = Q[2] = Q[3] = 0; for (let i = 0; i < size; i++) Q[h[i] & 3] += 1; let x = 0; for (let s = 0; s < 4; s++) if (Q[s] === size - 1) x = Math.max(x, S[s] * (many === 2 ? W.pairDuo : W.pair)); else if (size === 4 && Q[s] === 2) x = Math.max(x, S[s] * W.half);
       let twins = 0; for (let i = 0; i < size; i++) for (let j = 0; j < i; j++) if (h[i] >> 2 === h[j] >> 2) twins++; return v + x + (o.trips ? (size === 3 ? (twins ? W.twins : 0) : twins > 2 ? W.twins * 3 : 0) : 0);
     }
     const next = (p) => { do p = (p + 1) % n; while (!alive[p]); return p; };
@@ -32,17 +37,17 @@ export default (kit, tune) => {
     function knock(p) { knocker = p; zug += 1; left = many - 1; if (o.last) turn = next(p); else finish(p, 0); }
     /** p hat getauscht (moved) oder geschoben. */
     function done(p, moved) {
-      if (moved) { const v = value(hands[p]); if (v > full || (v === full && o.stop)) { finish(p, v > full ? 2 : 1); return; } passes = 0; if (o.again && knocker < 0 && (!o.late || zug >= many) && v >= limit(p)) { knock(p); return; } } else passes += 1;
+      if (moved) { const v = value(hands[p]); if (v > full || (v === full && o.stop)) { finish(p, v > full ? 2 : 1); return; } passes = 0; if (o.again && knocker < 0 && (!o.late || zug >= many) && v >= limit()) { knock(p); return; } } else passes += 1;
       zug += 1; if (knocker >= 0) { left -= 1; if (!left) { finish(knocker, 0); return; } } else if (passes >= many) { if (o.pass === 'auf' || deckN < size) { finish(-1, 0); return; } for (let i = 0; i < size; i++) table[i] = deck[--deckN]; passes = 0; }
       turn = next(p);
     }
-    const limit = (p) => { const round = zug / many; return W.k0 + (round < 1 ? 0 : round < 2 ? W.k1 : round < 3 ? W.k2 : W.k3) + (many === 2 ? W.duo : 0) + (many > 4 ? W.crowd : 0); };
+    const limit = () => { const round = Math.floor(zug / many); return W.k0 + (many === 2 ? W.duo : 0) + W.k1 * Math.min(3, round); };
     const A = new Uint8Array(size); const B = new Uint8Array(size);
     function trade(p, pat) { const h = hands[p]; for (let k = 0; k < pat.length; k += 2) { const x = h[pat[k]]; h[pat[k]] = table[pat[k + 1]]; table[pat[k + 1]] = x; } }
     function takeAll(p) { const h = hands[p]; for (let i = 0; i < size; i++) { const x = h[i]; h[i] = table[i]; table[i] = x; } }
     /** Was täte p nach Faustregel? Nummer des Tauschs, −1 schieben, −2 klopfen, 999 alle nehmen, 998 alle nehmen und klopfen. */
     function choice(p) {
-      const h = hands[p]; const free = knocker < 0; const may = !o.late || zug >= many; const now = value(h); if (free && may && now >= limit(p)) return -2; if (free && o.all === 'klopft' && may) { const v = value(table); if (v > now && v >= limit(p)) return 998; }
+      const h = hands[p]; const free = knocker < 0; const may = !o.late || zug >= many; const now = value(h); if (free && may && now >= limit()) return -2; if (free && o.all === 'klopft' && may) { const v = value(table); if (v > now && v >= limit()) return 998; }
       const judge = free ? hope : value; let best = -1; let top = judge(h) + (free ? 0.4 : 0) - W.care * value(table) + (o.pass === 'nie' && free ? -99 : 0); const pats = o.patterns;
       for (let i = 0; i < pats.length; i++) { const pat = pats[i]; trade(p, pat); const v = judge(h) - W.care * value(table) + rand() * 0.01; trade(p, pat); if (v > top) { top = v; best = i; } }
       if (o.all === 'frei' || (o.all === 'klopft' && !free)) { const v = judge(table) - W.care * now; if (v > top) best = 999; } return best;
@@ -53,7 +58,8 @@ export default (kit, tune) => {
     return { hands, table, deck, alive, value, hope, choice, step, knock, done, trade, takeAll, limit, rand, next, get over() { return over; }, get turn() { return turn; }, get hero() { return hero; }, get why() { return why; }, get zug() { return zug; }, set W(x) { W = x; },
       set(x) { deckN = x.deckN; turn = x.turn; knocker = x.knocker; left = x.left; passes = x.passes; zug = x.zug; many = x.many; if (x.seed) seed = x.seed | 0 || 1; over = false; hero = -1; why = 0; }, run() { for (let i = 0; i < 300 && !over; i++) step(); if (!over) finish(-1, 0); } };
   }
-  const FAST = {pair: 0.2, half: 0.25, twins: 1.5, care: 0.1, k0: 26, k1: 0.15, k2: 0.15, k3: 0.1, duo: 2, crowd: -1};
+  const FAST = {pair: 0.22, pairDuo: 0.27, half: 0.25, twins: 1.5, care: 0.05, k0: 28.8, k1: 0, duo: -4.3};
+  const FOUR = {pair: 0.19, pairDuo: 0.14, half: 0.25, twins: 2, care: 0.05, k0: 37, k1: 0, duo: -3};
   /** Wie wahrscheinlich überlebt jemand mit a Leben jemanden mit b, wenn jedes Mal einer von beiden gleich wahrscheinlich verliert? */
   const DUEL = []; for (let a = 0; a < 8; a++) { DUEL.push([]); for (let b = 0; b < 8; b++) DUEL[a].push(!a ? (b ? 0 : 0.5) : !b ? 1 : (DUEL[a - 1][b] + DUEL[a][b - 1]) / 2); }
   let fast = { key: '', w: null };
@@ -64,7 +70,7 @@ export default (kit, tune) => {
   function profi({ state, seat, legal, rng, game, ms }) {
     const { rules, swaps } = game.tools; const R = rules(state); const n = state.lives.length; const size = R.spielart === 41 ? 4 : 3; const code = (c) => kit.SUITS.indexOf(suit(c)) + 4 * kit.RANKS.indexOf(rank(c)); const until = performance.now() + ms;
     const patterns = []; const pickOf = []; const idx = Array.from({ length: size }, (_, i) => i); for (const x of swaps(state.hands[seat], state.table, R)) { const pat = x.own.flatMap((c, i) => [state.hands[seat].indexOf(c), state.table.indexOf(x.open[i])]); patterns.push(pat); pickOf.push(x); } if (!state.table.length || !idx.length) return null;
-    const o = { n, size, full: R.spielart, trips: R.drilling, fire: R.feuer !== 'nie', all: R.alle, pass: R.schieben, late: R.klopfen === 'runde2', last: R.letzter !== 'keiner', again: R.nachtausch, stop: R.einunddreissig !== 'weiter', patterns }; const key = JSON.stringify([o, patterns]); if (fast.key !== key) fast = { key, w: makeWorld(o, FAST) }; const { w } = fast;
+    const o = { n, size, full: R.spielart, trips: R.drilling, fire: R.feuer !== 'nie', all: R.alle, pass: R.schieben, late: R.klopfen === 'runde2', last: R.letzter !== 'keiner', again: R.nachtausch, stop: R.einunddreissig !== 'weiter', patterns }; const key = JSON.stringify([o, patterns]); if (fast.key !== key) fast = { key, w: makeWorld(o, size === 4 ? FOUR : FAST) }; const { w } = fast;
     const seats = state.lives.map((_, i) => i).filter((i) => state.lives[i] >= 0); const many = seats.length; const points = R.wertung === 'punkte'; const strokes = R.wertung === 'striche'; const lost = (l, k) => { const x = l - k; return Math.max(0, R.ohneschwimmen && x === 1 ? 0 : x); };
     /** Was ist das Ende dieses Blatts für mich wert? */
     const judge = () => {
@@ -92,7 +98,7 @@ export default (kit, tune) => {
       for (let i = total - 1; i > at; i--) { const j = at + ((w.rand() * (i - at + 1)) | 0); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; } return at;
     };
     const start = { deckN: 0, turn: seat, knocker: free ? -1 : state.knocker, left: state.last.length, passes: state.passes, zug: state.zug, many }; w.set({ ...start, seed: 1 + Math.floor(rng() * 2 ** 31) });
-    w.hands[seat].set(mine); w.table.set(open); let base = arms[0]; if (has('fertig')) { if (w.value(w.hands[seat]) >= w.limit(seat)) base = arms[1]; } else { const k = w.choice(seat); const what = k === -2 ? 'klopfen' : k > 900 ? 'alle' : k === -1 ? 'schieben' : pickOf[k]; base = arms.find((a) => a.what === what) || arms[0]; }
+    w.hands[seat].set(mine); w.table.set(open); let base = arms[0]; if (has('fertig')) { if (w.value(w.hands[seat]) >= w.limit()) base = arms[1]; } else { const k = w.choice(seat); const what = k === -2 ? 'klopfen' : k > 900 ? 'alle' : k === -1 ? 'schieben' : pickOf[k]; base = arms.find((a) => a.what === what) || arms[0]; }
     const gap = (a, b) => { let m = 0; let q = 0; for (let k = 0; k < count; k++) { const d = a.got[k] - b.got[k]; m += d; q += d * d; } m /= count; return { m, se: Math.sqrt(Math.max(1e-9, q / count - m * m) / count) }; }; const best = () => arms.reduce((a, b) => (gap(b, a).m > 0 ? b : a));
     while (count < PROFI.most && arms.length > 1 && (count < PROFI.least || performance.now() < until)) {
       const at = deal(); const seed = 1 + Math.floor(rng() * 2 ** 31); for (const a of arms) { for (const i of seats) w.hands[i].set(hold[i]); w.table.set(open); for (let k = at; k < total; k++) w.deck[k - at] = pool[k]; now = { ...start, deckN: total - at, seed }; w.set(now); a.act(); w.run(); a.got.push(judge()); } count += 1;
