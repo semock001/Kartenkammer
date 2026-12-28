@@ -22,14 +22,21 @@ for (const type of ['pointerdown', 'keydown']) addEventListener(type, unlock, { 
 app.mount(root);
 
 const daily = location.hash === '#tag';   // Link aus einem geteilten Ergebnis
-const code = /^#code=([A-Za-z0-9]{6})$/.exec(location.hash)?.[1];   // Einladungslink
+const link = location.hash;
+/** Links von außen: Einladung an einen Tisch, ein Turnier, eine Tischrunde. */
+async function follow(hash) {
+  const [, what, value] = /^#(code|turnier|runde|rundencode)=([\w-]{4,60})$/.exec(hash) || []; if (!what) return;
+  if (what === 'code' && value.length === 6) { const { joinByCode } = await import('./ui/online.js'); joinByCode(app, value.toUpperCase()); return; }
+  history.replaceState(history.state, '', location.pathname + location.search); if (what !== 'code' && !await app.online.available()) { const { openOnline } = await import('./ui/online.js'); openOnline(app); return; }
+  if (what === 'turnier') (await import('./ui/turniere.js')).openTournament(app, value); else if (what === 'runde') (await import('./ui/runden.js')).openCircle(app, value); else if (what === 'rundencode') (await import('./ui/runden.js')).joinCircleByCode(app, value.toUpperCase());
+}
 try {
   await loadPacks(); tidy();
   await app.home();
   if (settings.online && read('seat', null)) app.backToTable(); else app.backend.available().catch(() => {});
-  addEventListener('hashchange', async () => { const c = /^#code=([A-Za-z0-9]{6})$/.exec(location.hash)?.[1]; if (c) { const { joinByCode } = await import('./ui/online.js'); joinByCode(app, c.toUpperCase()); } });
+  addEventListener('hashchange', () => follow(location.hash));
   if (daily) { const { openCalendar } = await import('./ui/tag.js'); openCalendar(app); }
-  if (code) { const { joinByCode } = await import('./ui/online.js'); joinByCode(app, code.toUpperCase()); }
+  follow(link);
 } catch (error) {
   console.error(error);
   fill(root, h('main.home', h('div.empty', h('p', tr('Die Kartenkammer konnte nicht geladen werden. Prüfe deine Verbindung und lade die Seite neu.', 'Kartenkammer could not be loaded. Check your connection and reload the page.')), h('button.btn.gold', { type: 'button', onclick: () => location.reload() }, tr('Neu laden', 'Reload')))));
