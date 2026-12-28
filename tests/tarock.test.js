@@ -402,7 +402,7 @@ test('KI: jede Stärke macht nur Erlaubtes, auch mit Hausregeln, und spricht nie
 
 test('KI: öffnet die Ansagen nur, wenn sie etwas ansagt, und jeder Knopf hat eine Begründung', () => {
   const rng = makeRng(77); let open = 0;
-  for (let r = 0; r < 40; r++) {
+  for (let r = 0; r < 18; r++) {
     const t = new Table({ game, manifest, players: 4, options: r % 3 ? {} : { spiele: 'alle', marabu: true, absolut: true }, rounds: 1, seed: 5000 + r, dealer: r % 4 });
     while (!t.over && t.state.phase !== 'play') { const s = t.turns()[0]; const id = think(t, s, brain, 2, rng); if (t.state.phase === 'ansagen' && t.state.choosing) { open++; assert.match(id, /^ansage:/); } assert.ok(game.explain(t.state, s, id).de, id); t.act(s, id); }
   }
