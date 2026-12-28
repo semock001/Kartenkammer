@@ -19,7 +19,7 @@ So liest du die Tabelle: **Vorsprung** sind die Punkte je Runde mehr als „Star
 | Sechsundsechzig | +0,06 | +4,0 | 6,2 (Siege) | |
 | Hearts | +1,0 | +2,1 | 4,1 | versucht öfter vergeblich den Durchmarsch |
 | Spades | +16 | | 6,1 | zu zweit wie „Stark“ |
-| Whist | +0,5 | | 15 | auch Bid, Minnesota und Norwegisch. Knockout ist fast nur Glück |
+| Whist | +0,5 | | 15 | auch Bid, Minnesota und Norwegisch. Knockout ist fast nur Glück. Deutsches Whist wie „Stark“ |
 | Oh Hell | +0,5 | | 5 | |
 | Euchre | +0,07 | | 3,7 | viel Glück. Zu dritt wie „Stark“ |
 | Rommé | +7,7 | | 6,0 | mit Räuber, Zweien und anderen seltenen Hausregeln wie „Stark“ |
