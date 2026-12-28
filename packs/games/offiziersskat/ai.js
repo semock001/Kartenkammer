@@ -180,7 +180,7 @@ export default (kit) => {
     cards.forEach((c, i) => { bitOf[c.id] = i; GRP[i] = c.group; EYE[i] = c.eyes; WORTH[i] = c.worth; GM[c.group] |= 1 << i; });
     for (let i = 0; i < 32; i++) OVER[i] = GM[GRP[i]] & (i === 31 ? 0 : -1 << (i + 1));
   }
-  const open_ = new Int32Array(2); const below = new Int8Array(32); let hero = 0; let est_ = 0; let work = 0; let bell = 0;
+  const open_ = new Int32Array(2); const buried = new Int32Array(2); const below = new Int8Array(32); let hero = 0; let est_ = 0; let work = 0; let bell = 0;
   const CELLS = 1 << 17; const cellA = new Int32Array(CELLS); const cellB = new Int32Array(CELLS); const cellTag = new Int32Array(CELLS); const cellVal = new Float64Array(CELLS); const cellMove = new Int8Array(CELLS); let world = 1;
   const LATE = { late: true }; const PLY = Array.from({ length: 40 }, () => new Int8Array(16)); const RATE = Array.from({ length: 40 }, () => new Float64Array(16));
   const sortIn = (list, rate, n, c, r) => { let k = n; while (k > 0 && rate[k - 1] < r) { list[k] = list[k - 1]; rate[k] = rate[k - 1]; k--; } list[k] = c; rate[k] = r; };
@@ -194,7 +194,7 @@ export default (kit) => {
     }
     const max = s === hero; const sign = max ? 1 : -1; const his = open_[1 - s]; const list = PLY[ply]; const rate = RATE[ply]; let n = 0; let last = -1;
     for (let m = mine; m;) {
-      const c = top(m); m ^= 1 << c; if (last >= 0 && GRP[last] === GRP[c] && EYE[last] === EYE[c] && below[last] < 0 && below[c] < 0 && !(OVER[c] & ~OVER[last] & his)) { last = c; continue; } last = c;
+      const c = top(m); m ^= 1 << c; if (last >= 0 && GRP[last] === GRP[c] && EYE[last] === EYE[c] && below[last] < 0 && below[c] < 0 && !(OVER[c] & ~OVER[last] & (his | buried[1 - s]))) { last = c; continue; } last = c;
       const g = GRP[c]; const follow = his & GM[g]; const beaten = follow ? (follow & OVER[c]) !== 0 : g !== 4 && (his & GM[4]) !== 0;
       sortIn(list, rate, n++, c, c === hint ? 1000 : beaten ? -EYE[c] - (g === 4 ? 4 : 0) : 20 + EYE[c] - (g === 4 ? 3 : 0));
     }
@@ -209,7 +209,7 @@ export default (kit) => {
   }
   /** Dasselbe, wenn c schon liegt und s antwortet. Danach werden die Karten darunter umgedreht. */
   function answer(s, c, alpha, beta, depth, ply) {
-    const g = GRP[c]; const can = open_[s] & GM[g] || open_[s]; const o = 1 - s; const max = s === hero; const sign = max ? 1 : -1; const list = PLY[ply]; const rate = RATE[ply]; let n = 0; let last = -1; const his = open_[o] | 1 << c;
+    const g = GRP[c]; const can = open_[s] & GM[g] || open_[s]; const o = 1 - s; const max = s === hero; const sign = max ? 1 : -1; const list = PLY[ply]; const rate = RATE[ply]; let n = 0; let last = -1; const his = open_[o] | buried[o] | 1 << c;
     for (let m = can; m;) {
       const r = top(m); m ^= 1 << r; if (last >= 0 && GRP[last] === GRP[r] && EYE[last] === EYE[r] && below[last] < 0 && below[r] < 0 && !(OVER[r] & ~OVER[last] & his)) { last = r; continue; } last = r;
       const wins = GRP[r] === g ? r > c : GRP[r] === 4; sortIn(list, rate, n++, r, wins ? 30 + EYE[r] - (GRP[r] === 4 ? 6 + (r & 15) * 0.1 : 0) : -EYE[r] - (GRP[r] === 4 ? 5 : 0));
@@ -227,10 +227,10 @@ export default (kit) => {
   }
   /** Legt eine Verteilung in den Rechner. Liefert die ausgespielte Karte des anderen oder -1. */
   function lay(state, me) {
-    hero = me; world = (world + 1) & 0x3fffff; below.fill(-1); est_ = 0; open_[0] = open_[1] = 0; const led = state.trick.length ? bitOf[state.trick[0].card] : -1; const from = state.trick.length ? state.trick[0].seat : -1;
+    hero = me; world = (world + 1) & 0x3fffff; below.fill(-1); est_ = 0; open_[0] = open_[1] = buried[0] = buried[1] = 0; const led = state.trick.length ? bitOf[state.trick[0].card] : -1; const from = state.trick.length ? state.trick[0].seat : -1;
     for (const s of [0, 1]) {
       const put = (c) => { if (c) est_ += (s === me ? 1 : -1) * WORTH[bitOf[c]]; };
-      for (const x of state.slots[s]) { put(x.top); put(x.under); if (x.top) { open_[s] |= 1 << bitOf[x.top]; if (x.under) below[bitOf[x.top]] = bitOf[x.under]; } else if (x.under && s === from) below[led] = bitOf[x.under]; }
+      for (const x of state.slots[s]) { put(x.top); put(x.under); if (x.under) buried[s] |= 1 << bitOf[x.under]; if (x.top) { open_[s] |= 1 << bitOf[x.top]; if (x.under) below[bitOf[x.top]] = bitOf[x.under]; } else if (x.under && s === from) below[led] = bitOf[x.under]; }
       for (const c of state.hand?.[s] || []) { put(c); open_[s] |= 1 << bitOf[c]; }
     }
     return led;
