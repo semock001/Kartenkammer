@@ -58,9 +58,9 @@ So liest du die Tabelle: **Vorsprung** sind die Punkte je Runde mehr als „Star
 | Schafkopf | Neuer Rechenweg, aber gleich stark wie „Stark“ (−0,1 ± 0,2 Punkte). |
 | Go Fish | Kleiner Vorsprung bei den Siegen (+4,7 Punkte bei 0,4 Sekunden), mit kürzerer Bedenkzeit nicht sicher. |
 | Krieg | Ohne Handkarten gibt es nichts zu entscheiden. Mit drei Handkarten (Hausregel) +0,2 (4,1). |
-| Binokel | LANG_BINOKEL |
-| Scopa | LANG_SCOPA |
-| Pişti | LANG_PISTI |
+| Binokel | Zu dritt +4,0 Punkte, zu zweit +3,4, zu viert +6,2, aber jeweils noch im Bereich des Zufalls (1,1 bis 1,6). |
+| Scopa | Zu viert etwas mehr Siege (+2,5, 2,3), zu zweit wie „Stark“. |
+| Pişti | Kein sicherer Unterschied (zu dritt +0,25 Punkte, 1,1). |
 
 Patiencen haben keine Gegner.
 
