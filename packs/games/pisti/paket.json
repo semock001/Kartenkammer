@@ -27,7 +27,9 @@
   "feats": [
     { "id": "zwei", "name": { "de": "Doppelt heiß", "en": "Twice as hot" }, "text": { "de": "Mach in einer Runde zwei Pişti.", "en": "Score two pişti in one round." } },
     { "id": "bube", "name": { "de": "Bube auf Bube", "en": "Jack on jack" }, "text": { "de": "Mach einen Pişti mit einem Buben.", "en": "Score a pişti with a jack." } },
-    { "id": "alle", "name": { "de": "Alle Asse, alle Buben", "en": "All aces, all jacks" }, "text": { "de": "Hol in einer Runde alle vier Asse und alle vier Buben auf deine Seite.", "en": "Get all four aces and all four jacks onto your side in one round." } }
+    { "id": "alle", "name": { "de": "Alle Asse, alle Buben", "en": "All aces, all jacks" }, "text": { "de": "Hol in einer Runde alle vier Asse und alle vier Buben auf deine Seite.", "en": "Get all four aces and all four jacks onto your side in one round." } },
+    { "id": "schatz", "name": { "de": "Volle Truhe", "en": "Full chest" }, "text": { "de": "Hol in einer Runde die Karo-Zehn, die Kreuz-Zwei und die meisten Karten auf deine Seite.", "en": "Take the ten of diamonds, the two of clubs and the most cards in one round." } },
+    { "id": "drei", "name": { "de": "Dreimal heiß", "en": "Three times hot" }, "text": { "de": "Mach in einer Runde drei Pişti.", "en": "Make three Pişti in one round." } }
   ],
   "options": [
     {

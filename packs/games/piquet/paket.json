@@ -26,7 +26,9 @@
   "feats": [
     { "id": "dreifach", "name": { "de": "Dreimal gut", "en": "Good, good, good" }, "text": { "de": "Zähl in einer Runde Punkt, Folge und Satz.", "en": "Score point, sequence and set in one deal." } },
     { "id": "repique", "name": { "de": "Repique", "en": "Repique" }, "text": { "de": "Komm schon beim Ansagen auf 30, bevor dein Gegner etwas zählt.", "en": "Reach 30 by declarations alone before your opponent scores anything." } },
-    { "id": "rubikon", "name": { "de": "Diesseits des Rubikon", "en": "Short of the Rubicon" }, "text": { "de": "Gewinne eine Partie, in der dein Gegner unter der Rubikon-Grenze bleibt.", "en": "Win a match in which your opponent stays below the Rubicon line." } }
+    { "id": "rubikon", "name": { "de": "Diesseits des Rubikon", "en": "Short of the Rubicon" }, "text": { "de": "Gewinne eine Partie, in der dein Gegner unter der Rubikon-Grenze bleibt.", "en": "Win a match in which your opponent stays below the Rubicon line." } },
+    { "id": "quinte", "name": { "de": "Fünf am Stück", "en": "Five in a row" }, "text": { "de": "Zähl eine Folge von mindestens fünf Karten.", "en": "Score a sequence of at least five cards." } },
+    { "id": "kapott", "name": { "de": "Kapott", "en": "Capot" }, "text": { "de": "Hol in einer Runde alle zwölf Stiche.", "en": "Take all twelve tricks in one deal." } }
   ],
   "options": [
     {

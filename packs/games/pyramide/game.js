@@ -323,7 +323,7 @@ export default (kit) => {
 
     result(state) {
       if (!state.over) return null;
-      const feats = state.won ? [state.back === 0 && 'glatt', !state.side && state.pass === 1 && 'einmal', !state.side && state.pass === 1 && state.back === 0 && 'blind'].filter(Boolean) : [];   // besondere Erfolge (paket.json, feats)
+      const feats = state.won ? [state.back === 0 && 'glatt', !state.side && state.pass === 1 && 'einmal', !state.side && state.pass === 1 && state.back === 0 && 'blind', !state.side && !state.rows && state.moves <= 60 && 'flink', state.giza && 'giza'].filter(Boolean) : [];   // besondere Erfolge (paket.json, feats)
       const s = score(state); const n = taken(state); const pay = (state.side ? 30 : { 3: 20, 2: 30, 1: 45, 0: 12 }[state.passes]) + (R(state).all ? 15 : 0);
       return {
         points: [s.total], winners: state.won ? [0] : [], pay: state.won ? pay : 0,

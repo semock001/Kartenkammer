@@ -475,7 +475,7 @@ export function think(table, seat, brain, level = 2, rng = makeRng(Math.floor(Ma
  *   value    (state, seat, result) => Zahl, was ein Ende wert ist. result ist null, wenn nach steps Schritten noch keins erreicht ist (sonst Punkte minus Schnitt der Gegner)
  *   ms, most Zeit und Höchstzahl der Verteilungen; margin: so viele Standardfehler muss ein Zug vor base liegen
  */
-export function foresee(input, { brain, base, ids, policy, value, ms = input.ms ?? PROFI_MS, steps = 500, most = 3000, least = 8, margin = 0.6 } = {}) {
+export function foresee(input, { brain, base, ids, policy, value, ms = input.ms ?? PROFI_MS, steps = 500, most = 3000, least = 8, margin = 1.5 } = {}) {
   const { game, options, seat, legal, rng, sample, frame = {} } = input; const until = Date.now() + ms; const mind = brain && twinOf(brain);
   base ??= mind ? brain.choose({ ...input, level: 3 }) : legal[0].id; if (!game?.determinize) return base;
   const list = [...new Set([base, ...(ids || legal.filter((a) => !a.confirm).map((a) => a.id))])].filter((id) => legal.some((a) => a.id === id)); if (list.length < 2) return base;

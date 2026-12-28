@@ -27,7 +27,9 @@
   "feats": [
     { "id": "belote", "name": { "de": "Belote und Rebelote", "en": "Belote and rebelote" }, "text": { "de": "Gewinne ein Blatt, in dem du König und Dame im Trumpf hattest.", "en": "Win a deal in which you held the king and queen of trumps." } },
     { "id": "kontra", "name": { "de": "Dagegen gewettet", "en": "Called their bluff" }, "text": { "de": "Sag Kontra, oder lass deinen Partner Kontra sagen, und bring das Gebot der Gegner zu Fall.", "en": "Bring down the opponents’ bid after you or your partner doubled it." } },
-    { "id": "capot", "name": { "de": "Capot", "en": "Capot" }, "text": { "de": "Hol mit deinem Partner alle acht Stiche.", "en": "Win all eight tricks together with your partner." } }
+    { "id": "capot", "name": { "de": "Capot", "en": "Capot" }, "text": { "de": "Hol mit deinem Partner alle acht Stiche.", "en": "Win all eight tricks together with your partner." } },
+    { "id": "dedans", "name": { "de": "Dedans!", "en": "Dedans!" }, "text": { "de": "Bring die Gegner um ihr Spiel: Sie holen zu wenig Punkte.", "en": "Bring the opponents’ contract down: they take too few points." } },
+    { "id": "klar", "name": { "de": "Klare Sache", "en": "Clear-cut" }, "text": { "de": "Gewinne ein Blatt und hol dabei mindestens 140 der 162 Punkte in den Stichen.", "en": "Win a deal while taking at least 140 of the 162 trick points." } }
   ],
   "options": [
     {

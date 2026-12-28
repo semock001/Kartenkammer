@@ -232,7 +232,7 @@ export default (kit) => {
   /** Besondere Erfolge (paket.json, feats) aus den Blättern eines Sitzes. */
   function honour(state, s) {
     const list = state.hands[s]; const won = list.filter((h) => h.won > 0); state.feats ||= state.hands.map(() => []);
-    for (const [id, ok] of [['fuenf', won.some((h) => h.cards.length >= 5)], ['teilen', list.length > 1 && won.length === list.length], ['sechs', won.some((h) => h.cards.length >= 6)]]) if (ok && !state.feats[s].includes(id)) state.feats[s].push(id);
+    for (const [id, ok] of [['fuenf', won.some((h) => h.cards.length >= 5)], ['teilen', list.length > 1 && won.length === list.length], ['sechs', won.some((h) => h.cards.length >= 6)], ['doppelt', won.some((h) => h.doubled)]]) if (ok && !state.feats[s].includes(id)) state.feats[s].push(id);
   }
   function finish(state, ctx) {
     const house = total(state.house); const jack = natural(state.house); const R = rules(state); const tie = R.gleichstand === 'bank' ? 0 : 1;
@@ -568,6 +568,7 @@ export default (kit) => {
       const points = state.coins.map((c, i) => c - state.debt[i] - state.base[i]); const n = points.length;
       const top = Math.max(...points); const best = top > 0 ? points.map((_, i) => i).filter((i) => points[i] === top) : [];
       const winners = points.map((_, i) => i).filter((i) => points[i] > 0);   // jeder spielt nur gegen die Bank: Wer im Plus ist, hat gewonnen
+      const feats = points.map((_, i) => { const [w, l] = state.tally[i]; return [...(state.feats?.[i] || []), ...(w >= 3 && !l ? ['ungeschlagen'] : [])]; });
       const names = best.map((s) => `{s${s}}`).join(', '); const lost = coins(-top);
       const title = n === 1
         ? top > 0 ? { de: `${coins(top).de} mehr als vorher`, en: `${coins(top).en} more than before` } : top < 0 ? { de: `Diesmal ${lost.de} weniger`, en: `${lost.en} down this time` } : { de: 'Genau auf null', en: 'Exactly even' }
@@ -580,7 +581,7 @@ export default (kit) => {
       if (n > 1) lines.push({ label: { de: 'Ergebnis der Bank', en: 'Dealer’s result' }, value: signed(state.bank) });
       state.debt.forEach((d, i) => { if (d > state.lent[i]) lines.push({ label: n === 1 ? { de: 'Nachschub, zählt als Minus', en: 'Top-up, counts as a loss' } : { de: `{s${i}}: Nachschub, zählt als Minus`, en: `{s${i}}: top-up, counts as a loss` }, value: `−${d - state.lent[i]}` }); });
       return {
-        points, winners, aside: points.map((_, i) => i).filter((i) => points[i] === 0), title, lines, ...(state.feats?.some((f) => f.length) ? { feats: state.feats } : {}),
+        points, winners, aside: points.map((_, i) => i).filter((i) => points[i] === 0), title, lines, ...(feats.some((f) => f.length) ? { feats } : {}),
         ...(n === 1 ? { total: signed(top), totalSeat: 0 } : best.length === 1 ? { total: `+${top}`, totalSeat: best[0] } : {}),
         carry: { coins: state.coins.slice(), debt: state.debt.slice(), last: state.last.slice(), out: [...state.out, ...state.house, ...state.hands.flat().flatMap((h) => h.cards)].sort() },
       };

@@ -245,7 +245,7 @@ export default (kit) => {
     if (chemin(state)) settleBank(state, who); else state.bets.forEach((bets, s) => {
       for (const [f, n] of Object.entries(bets)) {
         const w = BETS[f].win(r, n, state.o); state.won[s][f] = w; state.coins[s] += n + w; state.delta[s] += w; state.house -= w;
-        if (nine && w > 0 && f === (who === 'P' ? 'punto' : 'banco')) honour(state, s, 'neun');
+        if (nine && w > 0 && f === (who === 'P' ? 'punto' : 'banco')) honour(state, s, 'neun'); if (w > 0 && f === 'gleich') honour(state, s, 'gleich');
       }
       if (placed(state, s)) state.last[s] = bets;
     });
@@ -587,6 +587,7 @@ export default (kit) => {
       const points = state.coins.map((c, i) => c - state.debt[i] - state.base[i]); const n = points.length;
       const top = Math.max(...points); const best = top > 0 ? points.map((_, i) => i).filter((i) => points[i] === top) : [];
       const winners = points.map((_, i) => i).filter((i) => points[i] > 0);   // wer im Plus ist, hat gewonnen
+      const feats = points.map((p, i) => [...(state.feats?.[i] || []), ...(p * 4 >= state.start ? ['plus'] : [])]);
       const names = best.map((s) => `{s${s}}`).join(', '); const lost = coins(-top); const [p, b, g] = state.tally;
       const title = n === 1
         ? top > 0 ? L(`${coins(top).de} mehr als vorher`, `${coins(top).en} more than before`) : top < 0 ? L(`Diesmal ${lost.de} weniger`, `${lost.en} down this time`) : L('Genau auf null', 'Exactly even')
@@ -596,7 +597,7 @@ export default (kit) => {
       if (state.house) lines.push({ label: L('Ergebnis des Hauses', 'Result of the house'), value: signed(state.house) });
       state.debt.forEach((d, i) => { if (d > state.lent[i]) lines.push({ label: n === 1 ? L('Nachschub, zählt als Minus', 'Top-up, counts as a loss') : L(`{s${i}}: Nachschub, zählt als Minus`, `{s${i}}: top-up, counts as a loss`), value: `−${d - state.lent[i]}` }); });
       return {
-        points, winners, aside: points.map((_, i) => i).filter((i) => points[i] === 0), title, lines, ...(state.feats?.some((f) => f.length) ? { feats: state.feats } : {}),
+        points, winners, aside: points.map((_, i) => i).filter((i) => points[i] === 0), title, lines, ...(feats.some((f) => f.length) ? { feats } : {}),
         ...(n === 1 ? { total: signed(top), totalSeat: 0 } : best.length === 1 ? { total: `+${top}`, totalSeat: best[0] } : {}),
         carry: {
           coins: state.coins.slice(), debt: state.debt.slice(), last: state.last, chip: state.chip, streak: state.streak, trail: state.trail, style: state.style, cut: state.cut,

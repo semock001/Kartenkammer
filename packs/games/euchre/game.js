@@ -229,7 +229,7 @@ export default (kit) => {
 
     result(state) {
       if (state.phase !== 'ende') return null; const { pts, lines, got, lost, foul } = score(state); const { team, maker } = state; const m = team[maker]; const points = team.map((t) => pts[t]); const who = names(state, m, ' und '); const whoEn = names(state, m, ' and '); const alone = state.allein; const teams = teamed(state);
-      const feats = team.map((t, i) => (foul >= 0 ? [] : [t !== m && lost && 'abgewehrt', t === m && got === 5 && !state.aus.includes(i) && 'durchmarsch', i === maker && alone && got === 5 && 'allein'].filter(Boolean)));
+      const feats = team.map((t, i) => (foul >= 0 ? [] : [t !== m && lost && 'abgewehrt', t === m && got === 5 && !state.aus.includes(i) && 'durchmarsch', i === maker && alone && got === 5 && 'allein', state.tricks[i] > 3 && 'vier', t !== m && got < 2 && 'blamage'].filter(Boolean)));
       return {
         points, winners: points.map((_, i) => i).filter((i) => (foul >= 0 ? team[i] !== foul : lost ? team[i] !== m : team[i] === m)), lines, ...(feats.some((f) => f.length) ? { feats } : {}), nextDealer: (state.dealer + 1) % size(state),
         title: foul >= 0 ? both(`Foul: ${s(state.foul)}`, `Foul: ${s(state.foul)}`) : lost ? both(`${who}: aufgelaufen`, `${whoEn}: euchred`) : got === 5 ? both(`Alle fünf Stiche: ${alone ? s(maker) : who}`, `All five tricks: ${alone ? s(maker) : whoEn}`) : farbig(state.mode) ? both(`${SUIT[state.mode].de} gewonnen: ${alone ? s(maker) : who}`, `Won with ${SUIT[state.mode].en}: ${alone ? s(maker) : whoEn}`) : both(`Ohne Trumpf gewonnen: ${alone ? s(maker) : who}`, `Won without trumps: ${alone ? s(maker) : whoEn}`),

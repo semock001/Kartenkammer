@@ -61,7 +61,8 @@ export class Match {
   /**
    * @param {object} cfg
    *  pack      { game, manifest, gameFile }
-   *  options, rounds
+   *  options, rounds, single   single: genau so viele Runden, auch wenn das Spiel sonst bis zu einem Punktziel geht
+   *  timed     true: Zeitlimits auch dann, wenn nur noch ein Mensch am Tisch sitzt (im Turnier warten andere Tische)
    *  seats     je Sitz { playerId } oder { level, brainFile }
    *  spare     { level, brainFile }  spielt für Menschen, die fehlen
    *  clock, think, pace, times
@@ -75,6 +76,7 @@ export class Match {
     this.times = { ...TIMES, ...cfg.times };
     this.on = cfg.on;
     this.spare = cfg.spare;
+    this.timed = !!cfg.timed;
     this.seats = cfg.seats.map((s) => ({
       playerId: s.playerId ?? null, level: s.level, brainFile: s.brainFile ?? null,
       online: s.online !== false, left: false,
@@ -85,7 +87,7 @@ export class Match {
     }));
     this.live = new LiveClock();   // Echtzeit: Wecker der KIs
     this.sent = new Map();         // Echtzeit: wann welcher Stand hinausging, für seen()
-    this.config = { game: cfg.pack.game, manifest: cfg.pack.manifest, players: cfg.seats.length, options: cfg.options, rounds: cfg.rounds, seed: 0, dealer: randomInt(cfg.seats.length) };
+    this.config = { game: cfg.pack.game, manifest: cfg.pack.manifest, players: cfg.seats.length, options: cfg.options, rounds: cfg.rounds, single: cfg.single, seed: 0, dealer: randomInt(cfg.seats.length) };
     this.help = cfg.seats.map(() => 'aktiv');   // Spielhilfe je Sitz
     this.table = null;
     this.seq = 0;
@@ -94,6 +96,7 @@ export class Match {
     this.breakUntil = null;
     this.paused = false;
     this.over = false;
+    this.last = false;       // die laufende Runde ist die letzte
     this.since = null;       // bis hierhin ist die gespielte Zeit gezählt
     this.roundCounted = 0;
     this.timers = { step: null, deadline: null, abandoned: null };
@@ -220,6 +223,15 @@ export class Match {
     if (!this._anyoneOnline()) this._pause(); else if (!this.paused) this._refresh();
   }
 
+  /** Die Zeit ist um: Nach der laufenden Runde ist Schluss, mit now sofort. Es zählt der Stand, der dann gilt. */
+  finish(now = false) {
+    if (this.over) return;
+    this.last = true;
+    if (now) { this._end(true); return; }
+    this.table.rounds = this.table.round;   // so zeigt es auch der Tisch
+    this._refresh();
+  }
+
   /** Beendet alles ohne Ergebnis (Lobby geschlossen, Server fährt herunter). */
   stop() {
     this.over = true;
@@ -252,7 +264,7 @@ export class Match {
   _anyoneOnline() { return this._humans().some((s) => s.online); }
   _byAi(seat) { const s = this.seats[seat]; return !s.playerId || s.left || s.away || s.pilot; }
   /** Zeitlimits gibt es nur, wenn jemand auf jemanden wartet. */
-  _timed() { return this.times.turn > 0 && this._humans().length > 1; }
+  _timed() { return this.times.turn > 0 && (this.timed || this._humans().length > 1); }
 
   _guard(fn) {
     try { return fn(); } catch (error) {
@@ -346,7 +358,7 @@ export class Match {
     clock.clearTimeout(this.timers.step);
     clock.clearTimeout(this.timers.deadline);
 
-    if (table.over) { this._end(true); return; }
+    if (table.over || (this.last && table.roundOver)) { this._end(true); return; }
     if (table.roundOver) {
       const waiting = this._humans().filter((s) => s.online && !s.away);
       if (waiting.length && waiting.every((s) => s.ready)) this._later('step', 0, () => this._nextRound());

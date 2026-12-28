@@ -27,7 +27,9 @@
   "feats": [
     { "id": "vierling", "name": { "de": "Vier auf einen Streich", "en": "All four" }, "text": { "de": "Hab als Erster alles zusammen und gib das Zeichen.", "en": "Be the first to complete your set and give the sign." } },
     { "id": "flink", "name": { "de": "Hellwach", "en": "Wide awake" }, "text": { "de": "Mach das Zeichen in höchstens einer halben Sekunde nach.", "en": "Copy the sign within half a second." } },
-    { "id": "finte", "name": { "de": "Reingelegt", "en": "Gotcha" }, "text": { "de": "Bring jemanden durch Antäuschen zu einem Fehlalarm.", "en": "Bluff someone into a false alarm." } }
+    { "id": "finte", "name": { "de": "Reingelegt", "en": "Gotcha" }, "text": { "de": "Bring jemanden durch Antäuschen zu einem Fehlalarm.", "en": "Bluff someone into a false alarm." } },
+    { "id": "zweimal", "name": { "de": "Doppelt schnell", "en": "Twice as quick" }, "text": { "de": "Hab in zwei Runden hintereinander als Erster alles zusammen.", "en": "Be the first to complete your set in two rounds in a row." } },
+    { "id": "wach", "name": { "de": "Kein Auge zugetan", "en": "Wide awake" }, "text": { "de": "Beende eine Partie mit mindestens fünf Runden, ohne einmal zu verlieren.", "en": "Finish a game of at least five rounds without losing once." } }
   ],
   "options": [
     {

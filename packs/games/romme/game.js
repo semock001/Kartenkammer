@@ -699,9 +699,10 @@ export default (kit) => {
       } else if (verb === 'tausch') {
         const trade = swap(meld, gone[0], state.rules);
         if (state.rules.back) {                    // der Stand vor dem Tausch, falls sich für den Joker kein Platz findet
-          const { melds, fresher, count, must, taken, haul, fresh } = state;
-          state.swaps.push({ joker: trade.joker, hand: hand.slice(), known: state.known[seat].slice(), melds: kit.clone(melds), fresher, count, must, taken, haul, fresh });
+          const { melds, fresher, count, must, taken, haul, fresh, geholt = 0 } = state;
+          state.swaps.push({ joker: trade.joker, hand: hand.slice(), known: state.known[seat].slice(), melds: kit.clone(melds), fresher, count, must, taken, haul, fresh, geholt });
         }
+        state.geholt = (state.geholt || 0) | 1 << seat;
         Object.assign(meld, trade.meld);
         hand.push(trade.joker); state.known[seat].push(trade.joker); state.fresh = trade.joker;
         ctx.emit({ type: 'say', sound: 'swap', seat, text: { de: 'Den Joker nehme ich!', en: 'I will take that joker!' } });
@@ -737,10 +738,10 @@ export default (kit) => {
         };
       }
       const sum = kit.sum(owe) * f;
-      const feats = [kit.sum(state.hands, (h) => costs(h, rules)) >= 100 && 'hundert', state.out.every((x, i) => i === winner || !x) && 'zuerst', state.grand && 'hand'].filter(Boolean);   // besondere Erfolge (paket.json, feats)
+      const feats = [kit.sum(state.hands, (h) => costs(h, rules)) >= 100 && 'hundert', state.out.every((x, i) => i === winner || !x) && 'zuerst', state.grand && 'hand', state.hands.some((h) => h.length > 9) && 'kalt'].filter(Boolean); const list = owe.map((_, i) => [...(i === winner ? feats : []), ...(state.geholt >> i & 1 ? ['joker'] : [])]);   // besondere Erfolge (paket.json, feats)
       if (f > 1) lines.push({ label: { de: 'Hand-Rommé, alles in einem Zug', en: 'Hand rummy, all in one turn' }, value: '× 2' });
       return {
-        points: owe.map((n, i) => (i !== winner ? -n * f : minus ? 0 : sum)), winners: [winner], lines, carry, ...(feats.length ? { feats: owe.map((_, i) => (i === winner ? feats : [])) } : {}),
+        points: owe.map((n, i) => (i !== winner ? -n * f : minus ? 0 : sum)), winners: [winner], lines, carry, ...(list.some((f) => f.length) ? { feats: list } : {}),
         title: state.grand ? { de: `Hand-Rommé: {s${winner}}`, en: `Hand rummy: {s${winner}}` } : { de: `Alle Karten los: {s${winner}}`, en: `All cards gone: {s${winner}}` },
         ...(minus ? {} : { total: String(sum), totalSeat: winner }),
         notes: [minus ? { de: 'Wer Schluss macht, verliert nichts. Alle anderen verlieren den Wert ihrer Handkarten.', en: 'Whoever goes out loses nothing. Everyone else loses the value of the cards they still hold.' } : { de: 'Wer Schluss macht, bekommt die Handkarten aller anderen als Punkte.', en: 'Whoever goes out scores what everyone else still holds.' }],

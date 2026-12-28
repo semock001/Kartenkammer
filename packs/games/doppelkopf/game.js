@@ -1014,7 +1014,7 @@ export default (kit) => {
       /* Besondere Erfolge (paket.json, feats) */
       if (foul === null) {
         const has = (type, s) => state.bonus.some((b) => b.type === type && b.seat === s);
-        const feats = SEATS.map((s) => [has('doppelkopf', s) && 'doppelkopf', has('karlchen', s) && 'karlchen', s === r.solo && winner === 're' && 'solo'].filter(Boolean));
+        const feats = SEATS.map((s) => [has('doppelkopf', s) && 'doppelkopf', has('karlchen', s) && 'karlchen', s === r.solo && winner === 're' && 'solo', state.bonus.some((b) => b.type === 'fuchs' && b.seat === s && partyOf(state, b.from) !== partyOf(state, s)) && 'fuchs', winner && !r.nullsolo && party(s) === winner && r.eyes[other(winner)] < 60 && 'keine60'].filter(Boolean));
         if (feats.some((f) => f.length)) out.feats = feats;
       }
 
