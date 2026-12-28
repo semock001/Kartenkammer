@@ -247,7 +247,7 @@ export default (kit) => {
     if (state.opt?.augen) return eyes; const mine = me === state.declarer; const d = mine ? eyes : 120 - eyes; const s = (x) => 1 / (1 + Math.exp(-(d - x) / blur)); const low = state.simple ? 1 : 2; const f = state.simple ? 1 : low;
     const v = s(60.5) * (1 + s(89.5)) - (1 - s(60.5)) * f * (1 + (1 - s(30.5))); return (mine ? v : -v) + eyes * 0.004;
   }
-  const PRO = { blur: 3, fade: 0.8, quick: 2, fore: true };
+  const PRO = { blur: 1, fade: 0.4, quick: 2, fore: true };
   function proPlay({ sample, seat, legal, ms }, state, P) {
     const until = clock() + ms; sortDeck(state.trump, state.opt?.jacks !== false); const cards = legal.map((a) => a.card); const hidden = state.slots.flat().some((x) => x.under) || !!state.hand?.[1 - seat].length;
     let left = 0; for (const s of [0, 1]) left += allCards(state, s).length; const sums = cards.map(() => 0); let mass = 0; let n = 0; let depth = left <= 16 ? 31 : 8 + (left & 1); let goal = 0; for (const x of state.trick) goal += kit.eyes(x.card); for (const s of [0, 1]) for (const c of allCards(state, s)) goal += eyes(c);
