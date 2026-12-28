@@ -25,3 +25,8 @@
 
 /* Regeln am Tisch: ein Tipp klappt die Erklärung auf */
 .rule-help summary { cursor: pointer; padding: 3px 0; font-size: calc(18px * var(--z)); list-style: none; } .rule-help summary::-webkit-details-marker { display: none; } .rule-help summary::after { content: ' ?'; color: var(--brass); } .rule-help[open] summary::after { content: ''; } .rule-help p { margin: 2px 0 8px 12px; }
+/* Viele Hausregeln: Jede Gruppe klappt für sich auf */
+.rule-group { border-top: 2px solid rgba(233, 220, 255, .16); } .rule-group:last-child { border-bottom: 2px solid rgba(233, 220, 255, .16); }
+.rule-group summary { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 4px 2px 6px; cursor: pointer; list-style: none; } .rule-group summary::-webkit-details-marker { display: none; } .rule-group summary .section-t { flex: 1; margin: 0; font-size: calc(23px * var(--z2)); } .rule-group summary .tag:not(.gold) { background: none; color: var(--muted); }
+.rule-group summary::after { content: ''; width: 12px; height: 8px; margin-right: 4px; background: var(--brass); clip-path: polygon(0 0, 100% 0, 100% 25%, 83% 25%, 83% 50%, 67% 50%, 67% 75%, 58% 75%, 58% 100%, 42% 100%, 42% 75%, 33% 75%, 33% 50%, 17% 50%, 17% 25%, 0 25%); } .rule-group[open] summary::after { transform: scaleY(-1); } .rule-group summary:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.rule-group > .stack-v { padding: 4px 0 18px; } .rules-form:has(> .rule-group) { gap: 0; } .rules-form:has(> .rule-group) > div { margin-bottom: 16px; }

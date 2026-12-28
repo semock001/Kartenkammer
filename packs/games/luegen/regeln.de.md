@@ -14,7 +14,7 @@ Werde als Erster alle Karten los.
 
 ## Vierlinge
 
-Hast du am Zug alle vier Karten eines Werts, darfst du sie offen aus dem Spiel nehmen. Danach bist du weiter dran.
+Hast du am Zug vier Karten eines Werts, darfst du sie offen aus dem Spiel nehmen. Danach bist du weiter dran.
 
 ## Schluss
 
@@ -27,7 +27,19 @@ Legst du deine letzten Karten, darf noch einmal gezweifelt werden. Glaubt man di
 
 ## Hausregeln
 
-Normalerweise darf nur der Nächste zweifeln. Auf Wunsch dürfen es alle, dann zählt der schnellste Zweifel.
+Vor der Partie stellst du ein, wie ihr es kennt:
+
+- **Was wird angesagt?** Statt immer denselben Wert behauptet jeder den nächsthöheren, den nächsttieferen oder einen Nachbarwert. Nach dem Ass geht es bei der niedrigsten Karte weiter. „Alle denselben Wert“ ist üblich.
+- **Karten:** 32, 52 oder zwei Kartenspiele, dazu zwei oder vier Joker. Ein Joker ist immer wahr.
+- **Wer darf zweifeln?** Nur der Nächste oder alle. Dann zählt der schnellste Zweifel.
+- **Was wird aufgedeckt?** Alle zuletzt gelegten Karten oder nur eine, die sich der Zweifler aussucht.
+- **Wer eröffnet danach?** Wer recht hatte oder wer den Stapel nimmt.
+- **Karten auf einmal:** bis zu vier, bis zu drei oder immer nur eine.
+- **Heimlich eine mehr:** Du legst eine Karte mehr, als du sagst. Bei einem Zweifel fliegt das auf.
+- **Passen:** Will niemand mehr, kommt der Stapel verdeckt aus dem Spiel, und wer zuletzt gelegt hat, eröffnet neu.
+- **Asse sind tabu:** Niemand darf sie ansagen. Du musst sie als etwas anderes hineinschmuggeln.
+- **Letzte Karten müssen stimmen:** Am Schluss darf niemand mehr lügen.
+- **Bis zum Letzten:** Es geht weiter, bis nur noch einer Karten hat. Punkte gibt es nach Platz.
 
 ## Tipps
 

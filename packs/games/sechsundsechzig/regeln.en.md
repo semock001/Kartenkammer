@@ -47,6 +47,26 @@ Tap a card to play it. If a card shows 20 or 40, playing it announces the pair. 
 - Keep a king and queen until you can announce them.
 - Close when sure tricks will bring the points you still need and your opponent has little.
 
+## For three
+
+The dealer sits out, and the other two play as usual. The dealer scores the same as the winner of the round. The last point of the match has to be won in play, though. The deal passes round the table.
+
+## For four: Four-hand Sixty-Six
+
+Two play against two, with partners sitting opposite each other. Sevens and eights join in but count nothing. Everyone gets eight cards, and there is no stock. The dealer’s last card is turned up and sets trumps. The player after the dealer leads.
+
+The strict rules apply from the first trick: follow suit and play higher if you can, even over your partner. Without the suit you must play a trump, and a higher one if possible.
+
+You play to the last trick, which brings ten extra points. There are no pairs. From 66 points you win **one game point**, from 100 **two**, and with every trick **three**. At 65 to 65 nobody scores.
+
 ## House rules
 
-Before the game you choose whether to play to 3, 7 or 11 points, and whether pairs still count after closing and with an empty stock. You can also **count for yourselves**: the table then shows nothing, and you must “call 66” when it is your lead or when you announce a pair. If you call too early, your opponent scores two points, or three if they have no trick.
+- **Play to** 3, 7 or 11 points, over several **sets** if you like. Winning a set **to nil** can count twice.
+- **Count down:** everyone starts at the target and counts down to zero.
+- **Nine of trumps:** you can allow swapping without a trick of your own, and a last quick swap when the opponent closes.
+- **Pairs later too:** they then still count after closing and with an empty stock.
+- **Close before drawing:** whoever won the trick may close before both players draw.
+- **Count for yourselves:** the table shows nothing, and you must “call 66” when you lead or announce a pair. If you call too early, your opponent scores two points, or three if you have no trick. With “by the state of play” it is one to three.
+- **After closing,** the result can depend on how things stood at that moment instead of at the end.
+- **If nobody has 66,** more points win, with or without the ten for the last trick, or the last trick itself does.
+- **With four players** you can use 24 cards, or play only to 66: pairs then count, and reaching 66 ends the round as with two players.

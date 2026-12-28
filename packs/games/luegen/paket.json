@@ -3,14 +3,44 @@
   "kind": "game",
   "id": "luegen",
   "version": "1.0.0",
-  "name": { "de": "Lügen", "en": "Cheat" },
+  "name": {
+    "de": "Lügen",
+    "en": "Cheat"
+  },
   "author": "semock001",
   "license": "AGPL-3.0-only",
   "entry": "game.js",
   "ai": "ai.js",
   "lessons": "lektionen.json",
-  "players": { "min": 3, "max": 8 },
-  "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["2", "3", "4", "5", "6", "7", "8", "9", "T", "J", "Q", "K", "A"], "copies": 1, "jokers": 0 },
+  "players": {
+    "min": 3,
+    "max": 8
+  },
+  "deck": {
+    "suits": [
+      "C",
+      "S",
+      "H",
+      "D"
+    ],
+    "ranks": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "T",
+      "J",
+      "Q",
+      "K",
+      "A"
+    ],
+    "copies": 1,
+    "jokers": 0
+  },
   "difficulty": 1,
   "minutes": 5,
   "category": "ablegen",
@@ -18,54 +48,462 @@
     "de": "Verdeckt legen, frech behaupten und hoffen, dass keiner nachschaut.",
     "en": "Play face down, make a bold claim and hope that nobody checks."
   },
-  "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
-  "rounds": { "default": 2, "choices": [1, 2, 3, 5] },
-  "unit": { "de": "Punkte", "en": "points" },
-  "foul": { "text": { "de": "In diesem Spiel gibt es keine unerlaubten Züge, hier ändert sich nur die Anzeige.", "en": "This game has no illegal moves, so only the display changes." } },
+  "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+  },
+  "rounds": {
+    "default": 2,
+    "choices": [
+      1,
+      2,
+      3,
+      5
+    ]
+  },
+  "unit": {
+    "de": "Punkte",
+    "en": "points"
+  },
+  "foul": {
+    "text": {
+      "de": "In diesem Spiel gibt es keine unerlaubten Züge, hier ändert sich nur die Anzeige.",
+      "en": "This game has no illegal moves, so only the display changes."
+    }
+  },
   "feats": [
-    { "id": "frech", "name": { "de": "Frech gewonnen", "en": "Barefaced" }, "text": { "de": "Gewinne mit einer Lüge als letztem Zug.", "en": "Win with a lie as your last play." } },
-    { "id": "nie", "name": { "de": "Sauberer Tisch", "en": "Spotless" }, "text": { "de": "Gewinne eine Runde, ohne ein einziges Mal den Stapel zu nehmen.", "en": "Win a round without ever taking the pile." } },
-    { "id": "meister", "name": { "de": "Meisterlügner", "en": "Master liar" }, "text": { "de": "Nimm nie den Stapel und gewinne mit einer Lüge als letztem Zug.", "en": "Never take the pile and win with a lie as your last play." } }
+    {
+      "id": "frech",
+      "name": {
+        "de": "Frech gewonnen",
+        "en": "Barefaced"
+      },
+      "text": {
+        "de": "Gewinne mit einer Lüge als letztem Zug.",
+        "en": "Win with a lie as your last play."
+      }
+    },
+    {
+      "id": "nie",
+      "name": {
+        "de": "Sauberer Tisch",
+        "en": "Spotless"
+      },
+      "text": {
+        "de": "Gewinne eine Runde, ohne ein einziges Mal den Stapel zu nehmen.",
+        "en": "Win a round without ever taking the pile."
+      }
+    },
+    {
+      "id": "meister",
+      "name": {
+        "de": "Meisterlügner",
+        "en": "Master liar"
+      },
+      "text": {
+        "de": "Nimm nie den Stapel und gewinne mit einer Lüge als letztem Zug.",
+        "en": "Never take the pile and win with a lie as your last play."
+      }
+    }
   ],
   "options": [
     {
-      "id": "karten", "type": "choice", "default": "auto",
-      "label": { "de": "Karten im Spiel", "en": "Cards in play" },
+      "id": "ansage",
+      "type": "choice",
+      "default": "gleich",
+      "main": true,
+      "label": {
+        "de": "Was wird angesagt?",
+        "en": "What is claimed?"
+      },
       "help": {
-        "de": "Passend heißt: 32 Karten zu dritt, sonst 52. Zu dritt dauert eine Runde mit 52 Karten fast doppelt so lange.",
-        "en": "Automatic means 32 cards for three players and 52 for more. With three players, 52 cards take almost twice as long."
+        "de": "Üblich bleiben alle beim selben Wert, bis jemand zweifelt. Sonst muss jeder den nächsthöheren oder nächsttieferen Wert behaupten, oder er sucht sich einen Nachbarwert aus. Nach dem Ass geht es bei der niedrigsten Karte weiter.",
+        "en": "Usually everyone sticks to the same rank until somebody doubts. Otherwise each player has to claim the next higher or lower rank, or picks a neighbouring one. After the ace, it goes on with the lowest card."
       },
       "choices": [
-        { "value": "auto", "label": { "de": "Passend", "en": "Automatic" } },
-        { "value": "32", "label": "32" },
-        { "value": "52", "label": "52" }
+        {
+          "value": "gleich",
+          "label": {
+            "de": "Alle denselben Wert",
+            "en": "The same rank"
+          }
+        },
+        {
+          "value": "hoch",
+          "label": {
+            "de": "Immer einen höher",
+            "en": "Always one higher"
+          }
+        },
+        {
+          "value": "runter",
+          "label": {
+            "de": "Immer einen tiefer",
+            "en": "Always one lower"
+          }
+        },
+        {
+          "value": "nachbar",
+          "label": {
+            "de": "Einen höher oder tiefer",
+            "en": "One higher or lower"
+          }
+        },
+        {
+          "value": "nah",
+          "label": {
+            "de": "Gleich, höher oder tiefer",
+            "en": "Same, higher or lower"
+          }
+        }
       ]
     },
     {
-      "id": "zweifeln", "type": "choice", "default": "next",
-      "label": { "de": "Wer darf zweifeln?", "en": "Who may doubt?" },
+      "id": "karten",
+      "type": "choice",
+      "default": "auto",
+      "group": {
+        "de": "Karten",
+        "en": "Cards"
+      },
+      "label": {
+        "de": "Karten im Spiel",
+        "en": "Cards in play"
+      },
+      "help": {
+        "de": "Passend heißt: 32 Karten zu dritt, sonst 52. Zu dritt dauert eine Runde mit 52 Karten fast doppelt so lange. Mit zwei Kartenspielen gibt es jeden Wert achtmal.",
+        "en": "Automatic means 32 cards for three players and 52 for more. With three players, 52 cards take almost twice as long. With two decks there are eight cards of each rank."
+      },
+      "choices": [
+        {
+          "value": "auto",
+          "label": {
+            "de": "Passend",
+            "en": "Automatic"
+          }
+        },
+        {
+          "value": "32",
+          "label": "32"
+        },
+        {
+          "value": "52",
+          "label": "52"
+        },
+        {
+          "value": "64",
+          "label": "2 × 32"
+        },
+        {
+          "value": "104",
+          "label": "2 × 52"
+        }
+      ]
+    },
+    {
+      "id": "joker",
+      "type": "choice",
+      "default": 0,
+      "group": {
+        "de": "Karten",
+        "en": "Cards"
+      },
+      "label": {
+        "de": "Joker",
+        "en": "Jokers"
+      },
+      "help": {
+        "de": "Ein Joker ist immer wahr, egal welchen Wert du ansagst.",
+        "en": "A joker is always true, whatever rank you claim."
+      },
+      "choices": [
+        {
+          "value": 0,
+          "label": {
+            "de": "Keine",
+            "en": "None"
+          }
+        },
+        {
+          "value": 2,
+          "label": "2"
+        },
+        {
+          "value": 4,
+          "label": "4"
+        }
+      ]
+    },
+    {
+      "id": "vierlinge",
+      "type": "toggle",
+      "default": true,
+      "group": {
+        "de": "Karten",
+        "en": "Cards"
+      },
+      "label": {
+        "de": "Vierlinge ablegen",
+        "en": "Discard fours"
+      },
+      "help": {
+        "de": "Wer am Zug vier Karten eines Werts hat, darf sie offen aus dem Spiel nehmen. Das tröstet nach einem dicken Stapel und macht die Runde kürzer.",
+        "en": "If you hold four cards of a rank on your turn, you may take them out of the game. A comfort after a fat pile, and it shortens the round."
+      }
+    },
+    {
+      "id": "anzahl",
+      "type": "choice",
+      "default": 4,
+      "group": {
+        "de": "Ansagen und Legen",
+        "en": "Claims and plays"
+      },
+      "label": {
+        "de": "Karten auf einmal",
+        "en": "Cards at once"
+      },
+      "help": {
+        "de": "So viele Karten darfst du in einem Zug höchstens legen.",
+        "en": "The most cards you may play in one turn."
+      },
+      "choices": [
+        {
+          "value": 4,
+          "label": {
+            "de": "bis zu vier",
+            "en": "up to four"
+          }
+        },
+        {
+          "value": 3,
+          "label": {
+            "de": "bis zu drei",
+            "en": "up to three"
+          }
+        },
+        {
+          "value": 1,
+          "label": {
+            "de": "immer nur eine",
+            "en": "always just one"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mehrlegen",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Ansagen und Legen",
+        "en": "Claims and plays"
+      },
+      "label": {
+        "de": "Heimlich eine mehr",
+        "en": "Sneaking in an extra card"
+      },
+      "help": {
+        "de": "Du darfst eine Karte mehr legen, als du ansagst. Der Tisch zeigt den anderen nur, was du gesagt hast. Zweifelt jemand, fliegt es auf, und du nimmst den Stapel. Bei den letzten Karten geht es nicht.",
+        "en": "You may play one card more than you claim. The table only shows the others what you said. If someone doubts, you are caught and take the pile. It does not work with your last cards."
+      }
+    },
+    {
+      "id": "passen",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Ansagen und Legen",
+        "en": "Claims and plays"
+      },
+      "label": {
+        "de": "Passen erlaubt",
+        "en": "Passing allowed"
+      },
+      "help": {
+        "de": "Statt zu legen oder zu zweifeln darfst du passen. Will niemand mehr, kommt der Stapel verdeckt aus dem Spiel, und wer zuletzt gelegt hat, eröffnet neu.",
+        "en": "Instead of playing or doubting you may pass. When nobody wants to go on, the pile leaves the game face down, and whoever played last leads again."
+      }
+    },
+    {
+      "id": "asse",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Ansagen und Legen",
+        "en": "Claims and plays"
+      },
+      "label": {
+        "de": "Asse sind tabu",
+        "en": "Aces are taboo"
+      },
+      "help": {
+        "de": "Asse darf niemand ansagen und niemand als Vierling ablegen. Wer sie hat, muss sie hineinschmuggeln.",
+        "en": "Nobody may claim aces or discard four of them. If you hold any, you have to smuggle them in."
+      }
+    },
+    {
+      "id": "zweifeln",
+      "type": "choice",
+      "default": "next",
+      "group": {
+        "de": "Zweifeln",
+        "en": "Doubting"
+      },
+      "label": {
+        "de": "Wer darf zweifeln?",
+        "en": "Who may doubt?"
+      },
       "help": {
         "de": "Bei „alle“ wird nach jeder Ansage reihum gefragt. Das ist gemeiner für Lügner und dauert etwas länger.",
         "en": "With “everyone” the whole table is asked after each claim. That is harder on liars and takes a little longer."
       },
       "choices": [
-        { "value": "next", "label": { "de": "Der Nächste", "en": "The next player" } },
-        { "value": "alle", "label": { "de": "Alle", "en": "Everyone" } }
+        {
+          "value": "next",
+          "label": {
+            "de": "Der Nächste",
+            "en": "The next player"
+          }
+        },
+        {
+          "value": "alle",
+          "label": {
+            "de": "Alle",
+            "en": "Everyone"
+          }
+        }
       ]
     },
     {
-      "id": "vierlinge", "type": "toggle", "default": true,
-      "label": { "de": "Vierlinge ablegen", "en": "Discard fours" },
+      "id": "pruefen",
+      "type": "choice",
+      "default": "alle",
+      "group": {
+        "de": "Zweifeln",
+        "en": "Doubting"
+      },
+      "label": {
+        "de": "Was wird aufgedeckt?",
+        "en": "What is turned up?"
+      },
       "help": {
-        "de": "Wer am Zug alle vier Karten eines Werts hat, darf sie offen aus dem Spiel nehmen. Das tröstet nach einem dicken Stapel und macht die Runde kürzer.",
-        "en": "If you hold all four cards of a rank on your turn, you may take them out of the game. A comfort after a fat pile, and it shortens the round."
+        "de": "Üblich sind es alle zuletzt gelegten Karten. Sonst sucht sich der Zweifler eine davon aus, und nur die zählt.",
+        "en": "Usually all the cards played last. Otherwise the doubter picks one of them, and only that one counts."
+      },
+      "choices": [
+        {
+          "value": "alle",
+          "label": {
+            "de": "Alle zuletzt gelegten",
+            "en": "All cards played last"
+          }
+        },
+        {
+          "value": "eine",
+          "label": {
+            "de": "Eine davon",
+            "en": "One of them"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eroeffnen",
+      "type": "choice",
+      "default": "recht",
+      "group": {
+        "de": "Zweifeln",
+        "en": "Doubting"
+      },
+      "label": {
+        "de": "Wer eröffnet danach?",
+        "en": "Who leads afterwards?"
+      },
+      "help": {
+        "de": "Üblich eröffnet, wer beim Zweifel recht hatte.",
+        "en": "Usually whoever was right about the doubt."
+      },
+      "choices": [
+        {
+          "value": "recht",
+          "label": {
+            "de": "Wer recht hatte",
+            "en": "Whoever was right"
+          }
+        },
+        {
+          "value": "verlierer",
+          "label": {
+            "de": "Wer den Stapel nimmt",
+            "en": "Whoever takes the pile"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ehrlich",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Schluss",
+        "en": "The end"
+      },
+      "label": {
+        "de": "Letzte Karten müssen stimmen",
+        "en": "Last cards must be true"
+      },
+      "help": {
+        "de": "Mit den letzten Karten darf niemand mehr lügen. Passen sie nicht zur Ansage, kannst du sie nicht legen.",
+        "en": "Nobody may lie with their last cards. If they do not match the claim, you cannot play them."
+      }
+    },
+    {
+      "id": "bisletzter",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Schluss",
+        "en": "The end"
+      },
+      "label": {
+        "de": "Bis zum Letzten spielen",
+        "en": "Play to the last"
+      },
+      "help": {
+        "de": "Die Runde läuft weiter, bis nur noch einer Karten hat. Punkte gibt es nach Platz.",
+        "en": "The round goes on until only one player holds cards. Points depend on the place."
       }
     }
   ],
   "phrases": [
-    { "id": "selbst-nicht", "text": { "de": "Das glaubst du doch selbst nicht!", "en": "You don’t even believe that yourself!" } },
-    { "id": "ehrenwort", "text": { "de": "Großes Ehrenwort!", "en": "Cross my heart!" } },
-    { "id": "nase", "text": { "de": "Deine Nase wird länger.", "en": "Your nose is growing." } },
-    { "id": "fuenf", "text": { "de": "Der fünfte König? Respekt.", "en": "A fifth king? Impressive." } }
+    {
+      "id": "selbst-nicht",
+      "text": {
+        "de": "Das glaubst du doch selbst nicht!",
+        "en": "You don’t even believe that yourself!"
+      }
+    },
+    {
+      "id": "ehrenwort",
+      "text": {
+        "de": "Großes Ehrenwort!",
+        "en": "Cross my heart!"
+      }
+    },
+    {
+      "id": "nase",
+      "text": {
+        "de": "Deine Nase wird länger.",
+        "en": "Your nose is growing."
+      }
+    },
+    {
+      "id": "fuenf",
+      "text": {
+        "de": "Der fünfte König? Respekt.",
+        "en": "A fifth king? Impressive."
+      }
+    }
   ]
 }

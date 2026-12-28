@@ -168,7 +168,7 @@ export const cardRatio = (set = currentCards()) => set.manifest.size.h / set.man
 
 /** Name einer Karte im gewählten Kartenset, z. B. „Eichel Ober“. */
 export function cardLabel(id) {
-  const f = faceOf(id); const own = currentCards().manifest.titles?.[f]; if (own) return typeof own === 'string' ? own : own[settings.lang] ?? own.en ?? own.de; if (f[0] === 'X') return 'Joker'; if (!SUIT_NAMES[f[0]] || !RANK_NAMES[f[1]]) return settings.lang === 'de' ? 'Karte' : 'Card';
+  const f = faceOf(id); const own = wish?.titles?.[f] || currentCards().manifest.titles?.[f]; if (own) return typeof own === 'string' ? own : own[settings.lang] ?? own.en ?? own.de; if (f[0] === 'X') return 'Joker'; if (!SUIT_NAMES[f[0]] || !RANK_NAMES[f[1]]) return settings.lang === 'de' ? 'Karte' : 'Card';
   const names = suitRename() || {};
   const pick = (k, std) => { const n = names[k] || std[k]; return typeof n === 'string' ? n : n[settings.lang] ?? n.en ?? n.de; };
   const s = pick(f[0], SUIT_NAMES); const r = pick(f[1], RANK_NAMES);

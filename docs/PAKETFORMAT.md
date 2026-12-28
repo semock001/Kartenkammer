@@ -101,15 +101,18 @@ Kartensets liefern Bilder je **Blatt**. Ein deutsches Blatt benutzt dieselben K�
 - `category`: `stich`, `ablegen`, `sammeln`, `casino`, `familie` oder `patience`.
 - `rounds`: Wie viele Runden eine Partie hat. Ohne Angabe eine. Endet deine Partie nach einer eigenen Regel (drei Leben, bis einer übrig ist), gib hier reichlich Runden an und beende sie im Ergebnis mit `matchOver: true`. Mit `"perPlayer": true` gelten die Zahlen je Sitz: 1 heißt, dass jeder einmal gibt.
 - `options`: Hausregeln. `type` ist `toggle` (an oder aus), `choice` (eine von mehreren) oder `number` mit `min` und `max`, wobei 0 „nichts eingetragen“ heißt. `group` setzt eine Überschrift darüber (gleiche Texte hintereinander gehören zusammen). `needs` nennt die Voraussetzung: `"needs": { "klopfen": true }` oder mit mehreren erlaubten Werten `{ "wertung": ["seeger", "klassisch"] }`. Eine Liste solcher Angaben heißt: Eine davon genügt. Ohne sie ist die Regel ausgeblendet und steht auf der Vorgabe. Mit `"main": true` ist sie keine Hausregel, sondern die Hauptauswahl (z. B. die Spielart): Sie steht im Startdialog ganz oben, zählt nicht als „geändert“ und erscheint unter dem Namen am Tisch. Mit `"once": true` gilt die Einstellung nur für eine Partie und nie in gewerteten Partien, z. B. eine Spielnummer, die vorher jeder nachsehen könnte.
+- Eine Auswahl in `choices` darf `"players": [2]` tragen: Diese Spielart geht nur mit so vielen Leuten. Der Startdialog bietet dann nur passende Spielerzahlen an, der Server lehnt andere ab. Kommt dein Spiel trotzdem mit einer anderen Zahl in `setup()` an (z. B. bei der Prüfung mit den Vorgaben), soll es auf eine passende Spielart ausweichen. Vorlage: `packs/games/whist`.
 - `goal`: Gespielt wird bis zu einem Punktestand statt über feste Runden. Hier steht die `id` einer `choice`-Option, deren Werte die Punktziele sind, z. B. `"goal": "ziel"` mit 50, 100 und 200. Die Partie endet, sobald einer allein vorn liegt und das Ziel erreicht hat. Solange ein Ziel gilt, spielen feste Runden keine Rolle. Soll beides gehen, gib der Option den Wert 0 für „feste Rundenzahl“, sonst setz `rounds` auf `{ "default": 99 }`. Gilt die Ziel-Option in einer Spielart nicht (`needs`), entscheidet die Rundenzahl. Hat niemand Pluspunkte, endet die Partie, sobald jemand so weit im Minus ist. Vorlagen: `packs/games/schnapsen`, `packs/games/gin-rummy`.
 - `teams`: feste Teams je Spielerzahl, z. B. `"teams": { "4": 2 }`: Zu viert spielen Sitz 0 und 2 gegen 1 und 3. `ctx.teams` nennt das Team je Sitz. Beide Partner bekommen dieselben Punkte. Vorlage: `packs/games/canasta`. Hängt es von einer Option ab, ob in Teams gespielt wird, steht dort eine Liste, und die erste passende Angabe gilt: `[{ "needs": { "partner": "einzeln" } }, { "4": 2 }]`. `needs` arbeitet wie bei den Optionen.
 - `foul`: Was ein falscher Zug mit der Spielhilfe „Foul“ kostet, siehe 3.8. `{ "text": { "de": "…", "en": "…" }, "points": 25 }`, `points` ist optional.
+- Hat jede Spielart eigene Punktziele, steht unter `goal` eine Liste, und die erste Option, die gerade gilt (`needs`), zählt: `"goal": ["ziel", "zielbauern"]`. Vorlage: `packs/games/schnapsen`.
 - `lessons`: Datei mit geführten Lernpartien, siehe 3.9.
 - `feats`: besondere Leistungen, für die es ein Siegel gibt, siehe 3.10.
 - `penalty`: `true` heißt Strafpunkte, also gewinnt, wer am wenigsten hat. Gib `points` dann negativ an (−13 statt 13). Der Tisch zeigt sie ohne Minus, und mit `goal` ist Schluss, sobald jemand so viele Strafpunkte hat. Vorlage: `packs/games/hearts`.
 - `unit`: was gezählt wird (Punkte, Münzen, Leben). Steht in der Abrechnung über dem Gesamtstand.
 - `cards`: Kartenbild, das zu diesem Spiel gehört, z. B. `{ "prefer": "deutsches-blatt", "names": { "S": { "de": "Gras", "en": "Leaves" } } }`. Gilt, solange der Spieler selbst kein Kartenset gewählt hat. `names` ersetzt einzelne Namen, wenn ein deutsches Blatt auf dem Tisch liegt.
   Hat das Spiel ein ganz eigenes Blatt (Quartett), nenne es mit `"only": "paket-id"`. Dann gilt immer dieses Kartenset. Das Set selbst bekommt `"for": "spiel-id"` (oder eine Liste), damit es nicht in der Auswahl steht, und mit `titles` eigene Kartennamen: `{ "C7": { "de": "Kellergeist", "en": "Cellar ghost" } }`.
+  Teilen sich mehrere Spiele ein Kartenset und nennen dieselben Karten verschieden, gibt ein Spiel in `cards.titles` seine eigenen Namen an: `{ "only": "tarockblatt", "titles": { "T0": { "de": "Excuse", "en": "Excuse" } } }`. Sie gehen den Namen des Kartensets vor, beim Vorlesen und in der Abrechnung. Vorlage: `packs/games/tarot`.
 - `phrases`: zusätzliche fertige Sätze für den Chat (optional).
 - `ai`: eigener KI-Kopf für dieses Spiel (optional, siehe Abschnitt 4). Ohne ihn spielt die allgemeine KI, wenn dein Spiel `determinize` anbietet.
 
@@ -143,7 +146,9 @@ Der **Zustand** ist ein gewöhnliches Objekt, das sich als JSON speichern lässt
 | `result(state)` | `null`, solange die Runde läuft, sonst das Ergebnis. |
 | `determinize(state, seat, rng)` | Kopie des Zustands, in der alles, was `seat` nicht wissen kann, neu gemischt ist. Optional, aber nötig für starke KI. Die Prüfung kontrolliert: `view(determinize(s, seat), seat)` ist gleich `view(s, seat)`. |
 
-Optional ist `live(state, seat, level)` für Spiele, in denen alle gleichzeitig handeln, siehe 3.11.
+Optional ist `live(state, seat, level)` für Spiele, in denen alle gleichzeitig handeln, dazu `aside(state)` für Zwischenrufe, siehe 3.11.
+
+Optional ist auch `limit(state, seat)` für eine Bedenkzeit, siehe 3.12.
 
 Hängt die Zahl der Runden von Hausregeln oder der Spielerzahl ab, nennt sie `rounds({ players, options })`. Sie geht vor die Angabe im Manifest, dort steht dann `"rounds": { "default": 99 }`. Der Tisch zeigt „Runde 3 von 13“ und beendet die Partie von selbst. Vorlage: `packs/games/oh-hell`.
 
@@ -276,6 +281,8 @@ track: {
 
 Das Schild „Geber“ setzt die App selbst. Gibt in deinem Spiel jemand anders, nenne den Sitz in `dealer`, oder lass das Schild mit `dealer: null` weg.
 
+`down: 7` zählt im Zwischenstand herunter: Alle beginnen bei 7, und wer null erreicht, hat gewonnen. Die Punkte im Ergebnis bleiben positiv, nur die Anzeige ändert sich. Vorlage: `packs/games/schnapsen`.
+
 Pflicht sind `phase`, `prompt`, `seats` und `zones`. Der Rest ist optional. Dein Spiel kennt keine Spielernamen. Schreib in Texten `{s2}`, dann setzt die App den Namen von Sitz 2 ein (`"{s2} ist dran"`). Mit `{ label, seat: 2 }` zeigt ein Eintrag in `facts` den Namen des Sitzes statt eines Werts.
 
 **Zonen**
@@ -287,13 +294,14 @@ Pflicht sind `phase`, `prompt`, `seats` und `zones`. Der Rest ist optional. Dein
 | `row` | Karten nebeneinander (ausgelegte Reihen, offener Skat) |
 | `stack` | Stapel; `cards` enthält nur die oberste Karte, `count` die Anzahl. Auf dem Patience-Brett ersetzt `badge: '5×'` die Zahl auf dem Schild |
 | `grid` | feste Plätze; jede Karte hat `slot`, `cols` legt die Spalten fest, `under: true` heißt: liegt unter der anderen Karte desselben Platzes. Ohne `owner` füllt das Gitter die Mitte, siehe unten |
-| `tray` | Auslage vor einem Sitz (`owner`): `slots` feste Plätze nebeneinander, jede Karte hat `slot`, `under: true` liegt darunter und schaut unten hervor. Beim Gegner klein unter Schild und Fächer (winzige Karten zeigen nur Wert und Farbe, groß), die eigene über der Hand. Ist die eigene Hand leer, rückt sie groß an deren Platz. Vorlage: `packs/games/palace` |
+| `tray` | Auslage vor einem Sitz (`owner`): `slots` feste Plätze nebeneinander, jede Karte hat `slot`, `under: true` liegt darunter und schaut unten hervor. Beim Gegner klein unter Schild und Fächer (winzige Karten zeigen nur Wert und Farbe, groß), die eigene über der Hand. Ist die eigene Hand leer, rückt sie groß an deren Platz. Vorlage: `packs/games/palace`, neben einem Stich `packs/games/hearts` |
 | `pairs` | nur in der Mitte: Karten mit demselben `slot` liegen versetzt übereinander, die später genannte oben, z. B. Angriff und Abwehr. Die übrigen Zonen (Stapel) stehen links daneben. Mit `drop: { card, zone: 'zonen-id.2' }` an einer Aktion lässt sich die Karte genau auf Platz 2 ziehen. Vorlage: `packs/games/durak` |
 
 - `owner`: Sitz, dem die Zone gehört. Ohne `owner` liegt sie in der Mitte.
 - `label`: kurzer Name.
+- `step: 0.33` an der eigenen Hand: So viel muss von jeder Karte mindestens zu sehen sein, in Kartenbreiten. Passt das nicht, stehen die Karten in zwei oder drei Zeilen, umbrochen möglichst zwischen zwei Farben. Gut für sehr viele Handkarten und für Trümpfe mit zweistelligen Nummern. Ohne `step` gibt es ab etwa 14 Karten am Handy zwei gleich lange Zeilen. Vorlage: `packs/games/tarot`.
 - `open: true` an der Hand eines Mitspielers: Sie liegt offen für alle da, etwa der Dummy beim Bridge. Der Tisch zeigt sie so breit wie möglich, und jeder Sitz darf Aktionen mit `card` auf diese Karten haben.
-- `band: { id: 't0', mine: true, label: {…} }`: Auslagen je Team. Zonen mit derselben `id` stehen zusammen als Spalten, in denen die Karten nach unten überlappen, die eigenen unten, die der Gegner oben (im Breitformat links und rechts). Zonen ohne `band` (Stapel, Ablage) liegen dazwischen. Vorlage: `packs/games/canasta`. Mit `fan: true` in `band` liegt jede Zone als kleiner Fächer da, ihr `label` steht darunter, z. B. „Familie 150“. Wird es sehr eng, fallen diese Namen weg. Vorlage: `packs/games/binokel`.
+- `band: { id: 't0', mine: true, label: {…} }`: Auslagen je Team. Zonen mit derselben `id` stehen zusammen als Spalten, in denen die Karten nach unten überlappen, die eigenen unten, die der Gegner oben (im Breitformat links und rechts). Zonen ohne `band` (Stapel, Ablage) liegen dazwischen. Mehrere gegnerische Teams teilen sich deren Platz. Wird es eng, rücken die Karten zusammen, und die vorderste zeigt ihren Wert groß. Anzahl (`count`) und Schildchen (`mark`) wachsen mit. Vorlage: `packs/games/canasta`. Mit `fan: true` in `band` liegt jede Zone als kleiner Fächer da, ihr `label` steht darunter, z. B. „Familie 150“. Wird es sehr eng, fallen diese Namen weg. Vorlage: `packs/games/binokel`.
 - Viele Zonen in der Mitte (ausgelegte Reihen) ordnet die App selbst zeilenweise an und verkleinert sie, bis alles passt. Drei Angaben an einer Zone helfen dabei, sie sind alle freiwillig: `line: 2` beginnt hochkant eine neue Zeile, wenn die Zone davor eine andere Zahl hat. `step: 0.6` ist der Abstand der Karten einer `row` in Kartenbreiten. `room: 4` hält Platz für vier Karten frei, damit beim Legen nichts springt. Hat jede Karte einer `row` einen `slot`, liegt sie auf diesem Platz der freigehaltenen Breite, und Lücken bleiben sichtbar (Vorlage: `packs/games/fan-tan`).
 - `big: true` an einer `row` ohne `owner`: Um diese Karten geht es. Sie werden so groß, wie Platz ist. Hat der Spieler keine eigene Handzone, reicht die Mitte dann bis unten. `keep: true` hält auch einer leeren Zone ihren Platz frei. Vorlage: `packs/games/baccarat`.
 - In der Phase `play` rücken Zonen ohne `owner` an den Rand, wenn es auch eine Stich-Zone gibt.
@@ -345,7 +353,7 @@ Mit `ctx.emit(...)` gibst du dem Tisch Leben. Alle sehen dasselbe, also keine Ge
 
 ```js
 ctx.emit({ type: 'say', seat: 1, text: { de: 'Achtzehn', en: 'Eighteen' } });   // Sprechblase
-ctx.emit({ type: 'trick', seat: 2, value: 21 });                               // Stich gewonnen, Augen fliegen hoch
+ctx.emit({ type: 'trick', seat: 2, value: 21 });                               // Stich gewonnen, Augen fliegen hoch (halbe sind erlaubt: 4.5 steht als 4,5 da, auch in meters)
 ctx.emit({ type: 'bonus', seat: 2, text: { de: 'Fuchs gefangen', en: 'Fox caught' }, value: 1 });
 ctx.emit({ type: 'bonus', seat: 2, text: 'Pişti!', value: 10, big: true });    // dasselbe, und der Tisch bebt kurz
 ctx.emit({ type: 'deal' });                                                    // Kartengeben
@@ -460,8 +468,10 @@ live(state, seat, level) {
 ```
 
 - `key`: die Aufgabe dieser KI als Text. Solange er gleich bleibt, läuft ihr Wecker weiter, egal was die anderen tun. Ändert er sich, wird der Wecker neu gestellt.
-- `wait`: so viele Millisekunden braucht sie dafür im Mittel. Die Zeiten streuen von selbst wie bei Menschen.
+- `wait`: so viele Millisekunden braucht sie dafür im Mittel. Die Zeiten streuen von selbst wie bei Menschen. `null` heißt: Sie hat gerade nichts vor, z. B. weil sie etwas nicht bemerkt hat.
 - `react`: Reaktionszeit. So lange muss die letzte Änderung ihrer erlaubten Aktionen mindestens her sein.
+
+**Der Reihe nach, aber mit Zwischenrufen:** Ist eigentlich immer nur einer dran, und die anderen dürfen nur manchmal dazwischengehen (eine Karte reinwerfen, einen Fehler melden), nennt `turn` weiter nur den einen, und `aside(state)` liefert die übrigen Sitze, die gerade etwas tun können. Ihre Aktionen stehen in `legal`. Der Tisch hebt sie nicht hervor, denn das verriete ihre Karten, aber die KI bekommt auch auf diesen Plätzen einen Wecker. Vorlage: `packs/games/mau-mau`.
 
 Klingelt der Wecker, wird `choose()` mit dem Stand gefragt, der dann gilt. Ein langsames Spieltempo bremst die KI etwas, ein schnelles macht sie nicht schneller als vom Spiel gewollt. Biete deshalb ein „Tempo der Gegner“ als Hausregel an.
 
@@ -472,6 +482,23 @@ Was der Tisch dazu tut (`view.live` setzt er selbst):
 - Gegen die KI ruht das Spiel, solange das Menü offen ist oder das Handy schläft.
 - Online misst der Server die Leitungen und hält Züge über schnelle Leitungen so lange zurück, wie die langsamste mehr braucht, höchstens 250 ms. So zählt, wer schneller reagiert. Darüber hinaus und bei schwankender Verbindung spielt die Leitung mit. Schreib das in die Regeln.
 - `tools/pruefen.mjs --ki` lässt die Stärken nach dieser Uhr gegeneinander antreten.
+
+### 3.12 Bedenkzeit
+
+Will ein Spiel, dass niemand ewig überlegt, liefert `limit(state, seat)` die Zeit für den Zug, der gerade ansteht, sonst `null`:
+
+```js
+limit(state, seat) {
+  if (!state.zeit || state.turn !== seat) return null;
+  return { ms: state.zeit * 1000, id: 'schieben', key: `zug${state.nr}` };
+}
+```
+
+- `ms`: so lange darf dieser Sitz überlegen. Der Tisch zeigt die Restzeit als Balken.
+- `id`: was danach von selbst geschieht. Es muss gerade in `legal()` stehen.
+- `key`: Solange er gleich bleibt, läuft dieselbe Zeit weiter, auch wenn der Spieler zwischendurch Karten an- und abwählt. Mit einem neuen `key` beginnt sie von vorn.
+
+Das gilt nur für Menschen, gegen die KI genauso wie online. Gegen die KI ruht die Zeit, solange das Menü offen ist oder das Handy schläft. Online kommt sie zur üblichen Frist des Servers dazu, die kürzere zählt. Wer dreimal nacheinander die Zeit verstreichen lässt, für den spielt die KI weiter. Biete die Bedenkzeit als Hausregel an, voreingestellt ohne Grenze. Vorlage: `packs/games/texas-holdem`.
 
 ---
 

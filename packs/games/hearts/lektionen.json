@@ -102,6 +102,31 @@
         {"free": {"de": "Bring es zu Ende! Jede deiner Karten gewinnt, die Reihenfolge ist egal. Herz darfst du ausspielen, sobald eine Herz-Karte gefallen ist oder du nichts anderes hast.", "en": "Finish it off! Every card you hold wins, in any order. You may lead hearts once one has been played or you have nothing else."}},
         {"end": {"de": "Durchmarsch! Versuch ihn nur mit vielen hohen Karten. Fehlt am Ende eine einzige Herz-Karte, zahlst du fast alles selbst.", "en": "You shot the moon! Only try it with plenty of high cards. Miss a single heart and you pay for nearly everything yourself."}}
       ]
+    },
+    {
+      "id": "zwei-spiele",
+      "name": {"de": "Am großen Tisch", "en": "At the big table"},
+      "summary": {"de": "Ab sechs Spielern mit zwei Kartenspielen: Gleiche Karten heben sich auf.", "en": "From six players on, with two decks: equal cards cancel out."},
+      "minutes": 2,
+      "players": 6,
+      "dealer": 3,
+      "options": {"weitergeben": "nie"},
+      "hands": [["CA", "C9", "C5", "SK", "S8", "S5", "S3", "HA", "HT", "H6", "H3", "DK", "DT", "D8", "D6", "D4", "D3"], ["CQ", "D9", "S9"], ["CJ", "D9.1", "S7"], ["CT", "DK.1", "SQ"], ["C2", "DJ", "SA.1"], ["CA.1", "DJ.1", "S6"]],
+      "steps": [
+        {"say": {"de": "Ab sechs Spielern liegen zwei Kartenspiele auf dem Tisch. Jede Karte gibt es doppelt, auch die Pik-Dame. Das macht 52 Strafpunkte je Runde.", "en": "From six players on there are two decks on the table. Every card exists twice, even the queen of spades. That makes 52 penalty points per round."}, "hold": true},
+        {"then": ["play:CA.1"], "say": {"de": "{s4} hat eine Kreuz-Zwei und beginnt. {s5} legt ein Kreuz-Ass.", "en": "{s4} has a two of clubs and starts. {s5} plays an ace of clubs."}},
+        {"ask": {"de": "Du hast das andere Kreuz-Ass. Was passiert, wenn du es dazulegst?", "en": "You have the other ace of clubs. What happens if you add it?"}, "answers": [{"text": {"de": "Du nimmst den Stich", "en": "You take the trick"}, "say": {"de": "Das wäre so, wenn deines höher wäre. Beide sind aber genau gleich.", "en": "That would be so if yours were higher. But the two are exactly equal."}}, {"text": {"de": "Beide heben sich auf", "en": "The two cancel out"}, "right": true, "say": {"de": "Richtig. Keines von beiden kann den Stich gewinnen.", "en": "Right. Neither of them can win the trick."}}, {"text": {"de": "{s5} nimmt den Stich", "en": "{s5} takes the trick"}, "say": {"de": "Dafür müsste das erste Ass mehr zählen als das zweite. Das gibt es nur als Hausregel.", "en": "For that, the first ace would have to beat the second. That only exists as a house rule."}}]},
+        {"do": "play:CA.0", "say": {"de": "So wirst du dein Ass los, ohne den Stich zu bekommen. Leg es!", "en": "That way you get rid of your ace without taking the trick. Play it!"}, "no": {"any": {"de": "Erlaubt, aber dein Ass wirst du nie wieder so billig los.", "en": "Allowed, but you will never lose your ace this cheaply again."}}},
+        {"then": ["play:CQ.0", "play:CJ.0", "play:CT.0"]},
+        {"say": {"de": "Die Asse zählen nicht mehr. Die höchste Karte ist jetzt die Kreuz-Dame, und {s1} nimmt den Stich.", "en": "The aces no longer count. The highest card is now the queen of clubs, and {s1} takes the trick."}, "mark": ["CQ"], "hold": true},
+        {"then": ["play:D9.0", "play:D9.1", "play:DK.1", "play:DJ.0", "play:DJ.1"]},
+        {"do": "play:DK.0", "say": {"de": "Zwei Neunen und zwei Buben haben sich schon aufgehoben. Übrig ist nur ein Karo-König. Leg deinen dazu!", "en": "Two nines and two jacks have already cancelled out. Only one king of diamonds is left. Add yours!"}, "no": {"any": {"de": "Das geht auch. Für diese Übung nimm den Karo-König.", "en": "That works too. For this exercise, use the king of diamonds."}}},
+        {"say": {"de": "Jetzt ist keine Karte mehr übrig, also gewinnt niemand. Der Stich bleibt liegen, und {s1} spielt noch einmal aus.", "en": "Now no card is left, so nobody wins. The trick stays on the table, and {s1} leads again."}, "hold": true},
+        {"then": ["play:S9.0", "play:S7.0", "play:SQ.0", "play:SA.1", "play:S6.0"]},
+        {"do": "play:SK.0", "say": {"de": "{s3} hat eine Pik-Dame gelegt, und {s4} liegt mit dem Ass vorn. Welche gefährliche Karte wirst du hier los?", "en": "{s3} has played a queen of spades, and {s4} is ahead with the ace. Which dangerous card can you lose here?"}, "no": {"any": {"de": "Die kleinen Pik kannst du noch brauchen. Jetzt ist der König sicher.", "en": "You may still need your low spades. Right now the king is safe."}}},
+        {"say": {"de": "{s4} nimmt den Stich und dazu alles, was liegen geblieben ist. Eine zweite Pik-Dame ist noch im Spiel, bleib also vorsichtig.", "en": "{s4} takes the trick, plus everything that was left over. A second queen of spades is still out, so stay careful."}, "mark": ["sitz4"], "hold": true},
+        {"end": {"de": "Merk dir bei hohen Karten, ob die zweite schon gefallen ist. Mit ihr zusammen wirst du sie gefahrlos los.", "en": "With high cards, remember whether the second one has been played. Together with it you can lose yours safely."}}
+      ]
     }
   ]
 }

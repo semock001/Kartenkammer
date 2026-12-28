@@ -9,8 +9,9 @@
   "entry": "game.js",
   "ai": "ai.js",
   "lessons": "lektionen.json",
-  "players": { "min": 2, "max": 4, "usual": 4 },
-  "teams": { "4": 2 },
+  "players": [2, 3, 4, 6],
+  "usual": 4,
+  "teams": [{ "needs": { "sechs": "dreier" }, "4": 2, "6": 2 }, { "4": 2, "6": 3 }],
   "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["2", "3", "4", "5", "6", "7", "8", "9", "T", "J", "Q", "K", "A"], "copies": 2, "jokers": 2 },
   "difficulty": 3,
   "minutes": 60,
@@ -21,7 +22,7 @@
   },
   "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
   "rounds": { "default": 99 },
-  "goal": "ziel",
+  "goal": ["ziel", "zielweit", "zielfern", "zielfuss"],
   "unit": { "de": "Punkte", "en": "points" },
   "foul": { "text": { "de": "Wer etwas Falsches auslegt oder das Paket nehmen will, ohne es zu dürfen, bekommt 50 Strafpunkte.", "en": "Laying down something wrong, or reaching for the pile when you may not, costs 50 points." }, "points": 50 },
   "feats": [
@@ -31,29 +32,101 @@
   ],
   "options": [
     {
-      "id": "ziel", "type": "choice", "default": 5000,
+      "id": "art", "type": "choice", "default": "klassisch", "main": true,
+      "label": { "de": "Spielweise", "en": "Variant" },
+      "help": { "de": "Samba und Bolivia: drei Kartenspiele, sieben in Folge und einer Farbe zählen 1500. Hand and Foot: jeder hat zwei Blätter und spielt sie nacheinander. Brasilianisch, Uruguay und Italienisch kennen Canastas aus Jokern. Kartenzahl, Ziel und erste Auslage passen sich an.", "en": "Samba and Bolivia: three packs, and seven in a row of one suit score 1500. Hand and Foot: everyone has two hands and plays one after the other. Brazilian, Uruguay and Italian allow canastas of wild cards. Deal, target and first meld change along." },
+      "choices": [
+        { "value": "klassisch", "label": { "de": "Klassisch", "en": "Classic" } },
+        { "value": "samba", "label": { "de": "Samba", "en": "Samba" } },
+        { "value": "handfuss", "label": { "de": "Hand and Foot", "en": "Hand and Foot" } },
+        { "value": "bolivia", "label": { "de": "Bolivia", "en": "Bolivia" } },
+        { "value": "brasil", "label": { "de": "Brasilianisch", "en": "Brazilian" } },
+        { "value": "uruguay", "label": { "de": "Uruguay", "en": "Uruguay" } },
+        { "value": "italien", "label": { "de": "Italienisch", "en": "Italian" } }
+      ]
+    },
+    {
+      "id": "ziel", "type": "choice", "default": 5000, "needs": { "art": ["klassisch", "uruguay"] },
+      "group": { "de": "Punkte", "en": "Points" },
       "label": { "de": "Gespielt wird bis", "en": "Play to" },
       "help": { "de": "Bis 5000 dauert eine Partie etwa eine Stunde, bis 2000 geht es in 20 Minuten.", "en": "A game to 5000 takes about an hour, one to 2000 about 20 minutes." },
       "choices": [
         { "value": 2000, "label": { "de": "2000 Punkte", "en": "2000 points" } },
         { "value": 3000, "label": { "de": "3000 Punkte", "en": "3000 points" } },
-        { "value": 5000, "label": { "de": "5000 Punkte", "en": "5000 points" } }
+        { "value": 5000, "label": { "de": "5000 Punkte", "en": "5000 points" } },
+        { "value": 10000, "label": { "de": "10000 Punkte", "en": "10000 points" } }
       ]
     },
     {
-      "id": "schluss", "type": "choice", "default": 0,
-      "label": { "de": "Canastas zum Schlussmachen", "en": "Canastas needed to go out" },
-      "help": { "de": "Üblich sind zwei, wenn zwei Leute spielen, sonst reicht eines.", "en": "Two is usual with two players, otherwise one is enough." },
+      "id": "zielweit", "type": "choice", "default": 10000, "needs": { "art": ["samba", "brasil"] },
+      "group": { "de": "Punkte", "en": "Points" },
+      "label": { "de": "Gespielt wird bis", "en": "Play to" },
+      "help": { "de": "Üblich sind 10000. Hier kommen in einer Runde viel mehr Punkte zusammen als klassisch.", "en": "10000 is usual. A single round brings many more points here than in the classic game." },
+      "choices": [
+        { "value": 3000, "label": { "de": "3000 Punkte", "en": "3000 points" } },
+        { "value": 5000, "label": { "de": "5000 Punkte", "en": "5000 points" } },
+        { "value": 7000, "label": { "de": "7000 Punkte", "en": "7000 points" } },
+        { "value": 10000, "label": { "de": "10000 Punkte", "en": "10000 points" } }
+      ]
+    },
+    {
+      "id": "zielfern", "type": "choice", "default": 15000, "needs": { "art": ["bolivia", "italien"] },
+      "group": { "de": "Punkte", "en": "Points" },
+      "label": { "de": "Gespielt wird bis", "en": "Play to" },
+      "help": { "de": "Üblich sind 15000 bei Bolivia und 12000 oder 15000 beim italienischen Canasta.", "en": "15000 is usual for Bolivia, 12000 or 15000 for Italian canasta." },
+      "choices": [
+        { "value": 5000, "label": { "de": "5000 Punkte", "en": "5000 points" } },
+        { "value": 10000, "label": { "de": "10000 Punkte", "en": "10000 points" } },
+        { "value": 12000, "label": { "de": "12000 Punkte", "en": "12000 points" } },
+        { "value": 15000, "label": { "de": "15000 Punkte", "en": "15000 points" } }
+      ]
+    },
+    {
+      "id": "zielfuss", "type": "choice", "default": 0, "needs": { "art": "handfuss" },
+      "group": { "de": "Punkte", "en": "Points" },
+      "label": { "de": "Gespielt wird bis", "en": "Play to" },
+      "help": { "de": "Üblich sind vier Runden, in denen die erste Auslage 50, 90, 120 und 150 Punkte braucht.", "en": "Four rounds are usual, in which the first meld needs 50, 90, 120 and 150 points." },
+      "choices": [
+        { "value": 0, "label": { "de": "vier Runden", "en": "four rounds" } },
+        { "value": 5000, "label": { "de": "5000 Punkte", "en": "5000 points" } },
+        { "value": 10000, "label": { "de": "10000 Punkte", "en": "10000 points" } }
+      ]
+    },
+    {
+      "id": "mindest", "type": "choice", "default": 0,
+      "group": { "de": "Punkte", "en": "Points" },
+      "label": { "de": "Punkte für die erste Auslage", "en": "Points for the first meld" },
+      "help": { "de": "Üblich sind 50, ab 1500 Punkten 90 und ab 3000 Punkten 120. Die großen Spielweisen gehen noch weiter.", "en": "50 is usual, then 90 from 1500 points and 120 from 3000 points. The big variants go further." },
       "choices": [
         { "value": 0, "label": { "de": "wie üblich", "en": "as usual" } },
-        { "value": 1, "label": { "de": "eines", "en": "one" } },
-        { "value": 2, "label": { "de": "zwei", "en": "two" } }
+        { "value": "fest", "label": { "de": "immer 50", "en": "always 50" } },
+        { "value": "runde", "label": { "de": "50, 90, 120, 150, jede Runde mehr", "en": "50, 90, 120, 150, rising each round" } },
+        { "value": "hoch", "label": { "de": "125, ab 3000 Punkten 155, ab 5000 180", "en": "125, 155 from 3000 points, 180 from 5000" } }
+      ]
+    },
+    {
+      "id": "erst", "type": "toggle", "default": false,
+      "group": { "de": "Punkte", "en": "Points" },
+      "label": { "de": "Erste Auslage mit echter Reihe", "en": "First meld needs a natural set" },
+      "help": { "de": "In der ersten Auslage muss eine Reihe ohne Joker und Zweien dabei sein.", "en": "The first meld must include a set without jokers and twos." }
+    },
+    {
+      "id": "handkarten", "type": "choice", "default": 0,
+      "group": { "de": "Karten", "en": "Cards" },
+      "label": { "de": "Karten beim Geben", "en": "Cards dealt" },
+      "help": { "de": "Üblich sind klassisch 15 zu zweit, 13 zu dritt, 11 zu viert und 13 zu sechst, bei Samba 15 und bei Hand and Foot zweimal 11.", "en": "Classic: 15 for two players, 13 for three, 11 for four and 13 for six. Samba: 15. Hand and Foot: twice 11." },
+      "choices": [
+        { "value": 0, "label": { "de": "wie üblich", "en": "as usual" } },
+        { "value": 11, "label": { "de": "11", "en": "11" } },
+        { "value": 13, "label": { "de": "13", "en": "13" } },
+        { "value": 15, "label": { "de": "15", "en": "15" } }
       ]
     },
     {
       "id": "ziehen", "type": "choice", "default": 0,
+      "group": { "de": "Karten", "en": "Cards" },
       "label": { "de": "Karten ziehen", "en": "Cards drawn" },
-      "help": { "de": "Üblich sind zwei Karten zu zweit und zu dritt, zu viert ist es eine. Abgeworfen wird immer nur eine.", "en": "Two cards is usual with two or three players, one with four. You always discard just one." },
+      "help": { "de": "Üblich sind zwei Karten zu zweit und zu dritt, zu viert ist es eine. Bei Samba und Hand and Foot sind es immer zwei. Abgeworfen wird immer nur eine.", "en": "Two cards is usual with two or three players, one with four. In Samba and Hand and Foot it is always two. You always discard just one." },
       "choices": [
         { "value": 0, "label": { "de": "wie üblich", "en": "as usual" } },
         { "value": 1, "label": { "de": "eine", "en": "one" } },
@@ -61,29 +134,140 @@
       ]
     },
     {
-      "id": "gefroren", "type": "toggle", "default": false,
+      "id": "sechs", "type": "choice", "default": "paare",
+      "group": { "de": "Spieler", "en": "Players" },
+      "label": { "de": "Zu sechst", "en": "With six players" },
+      "help": { "de": "Zu sechst spielt ihr mit mindestens drei Kartenspielen.", "en": "With six players you use at least three packs." },
+      "choices": [
+        { "value": "paare", "label": { "de": "drei Paare", "en": "three pairs" } },
+        { "value": "dreier", "label": { "de": "zwei Dreierteams", "en": "two teams of three" } }
+      ]
+    },
+    {
+      "id": "dritt", "type": "choice", "default": "einzeln",
+      "group": { "de": "Spieler", "en": "Players" },
+      "label": { "de": "Zu dritt", "en": "With three players" },
+      "help": { "de": "Einer gegen zwei: Wer zuerst das Paket nimmt, spielt den Rest der Runde allein. Die anderen beiden legen ihre Karten zusammen.", "en": "One against two: whoever takes the pile first plays the rest of the round alone. The other two join their melds." },
+      "choices": [
+        { "value": "einzeln", "label": { "de": "jeder für sich", "en": "everyone alone" } },
+        { "value": "solo", "label": { "de": "einer gegen zwei", "en": "one against two" } }
+      ]
+    },
+    {
+      "id": "gefroren", "type": "toggle", "default": false, "needs": { "art": ["klassisch", "samba", "brasil"] },
+      "group": { "de": "Das Paket", "en": "The pile" },
       "label": { "de": "Paket immer gefroren", "en": "Pile always frozen" },
       "help": { "de": "Das Paket bekommt nur, wer zwei passende Karten auf der Hand hat.", "en": "Only somebody with two matching cards in hand may take the pile." }
     },
     {
-      "id": "fertig", "type": "toggle", "default": false,
+      "id": "fertig", "type": "toggle", "default": false, "needs": { "art": ["klassisch", "uruguay"] },
+      "group": { "de": "Das Paket", "en": "The pile" },
       "label": { "de": "Kein Paket für fertige Canastas", "en": "No pile for finished canastas" },
       "help": { "de": "Liegt das Canasta schon, holt dir dieser Wert das Paket nicht mehr.", "en": "Once a canasta is complete, its rank no longer lets you take the pile." }
     },
     {
-      "id": "joker", "type": "choice", "default": 0,
-      "label": { "de": "Joker-Canasta", "en": "Wild canasta" },
-      "help": { "de": "Joker und Zweien dürfen eine eigene Reihe bilden. Sieben davon bringen die gewählten Punkte.", "en": "Jokers and twos may form a meld of their own. Seven of them earn the points you pick." },
+      "id": "griff", "type": "toggle", "default": false, "needs": { "art": ["klassisch", "brasil"], "gefroren": false},
+      "group": { "de": "Das Paket", "en": "The pile" },
+      "label": { "de": "Paket nie mit Joker", "en": "No wild card for the pile" },
+      "help": { "de": "Eine passende Karte und ein Joker reichen dann nicht. Du brauchst zwei passende, oder die Reihe liegt schon.", "en": "One matching card plus a wild card is not enough. You need two matching ones, or a meld that is already down." }
+    },
+    {
+      "id": "nimm", "type": "choice", "default": 0,
+      "group": { "de": "Das Paket", "en": "The pile" },
+      "label": { "de": "So viel vom Paket", "en": "How much of the pile" },
+      "help": { "de": "Üblich ist das ganze Paket, bei Hand and Foot sind es die obersten sieben Karten.", "en": "The whole pile is usual, in Hand and Foot the top seven cards." },
       "choices": [
-        { "value": 0, "label": { "de": "gibt es nicht", "en": "not allowed" } },
+        { "value": 0, "label": { "de": "wie üblich", "en": "as usual" } },
+        { "value": "alles", "label": { "de": "das ganze Paket", "en": "the whole pile" } },
+        { "value": 7, "label": { "de": "die obersten sieben", "en": "the top seven" } },
+        { "value": 5, "label": { "de": "die obersten fünf", "en": "the top five" } }
+      ]
+    },
+    {
+      "id": "joker", "type": "choice", "default": 0,
+      "group": { "de": "Canastas", "en": "Canastas" },
+      "label": { "de": "Joker-Canasta", "en": "Wild canasta" },
+      "help": { "de": "Joker und Zweien dürfen eine eigene Reihe bilden. Sieben davon bringen die gewählten Punkte. Üblich ist das nur bei Uruguay, brasilianisch, italienisch (2000) und Bolivia (2500).", "en": "Jokers and twos may form a meld of their own. Seven of them earn the points you pick. This is only usual in Uruguay, Brazilian, Italian (2000) and Bolivia (2500)." },
+      "choices": [
+        { "value": 0, "label": { "de": "wie üblich", "en": "as usual" } },
         { "value": 1000, "label": { "de": "1000 Punkte", "en": "1000 points" } },
         { "value": 2000, "label": { "de": "2000 Punkte", "en": "2000 points" } }
       ]
     },
     {
-      "id": "dreien", "type": "toggle", "default": false,
+      "id": "offen", "type": "toggle", "default": false, "needs": [{ "art": ["bolivia", "uruguay", "italien"] }, { "art": ["klassisch", "samba", "handfuss"], "joker": [1000, 2000]}],
+      "group": { "de": "Canastas", "en": "Canastas" },
+      "label": { "de": "Angefangene Joker-Reihe kostet", "en": "Unfinished wild meld costs" },
+      "help": { "de": "Hat eure Reihe aus Jokern am Ende keine sieben Karten, kostet das 1000 Punkte. Brasilianisch gilt das immer.", "en": "If your meld of wild cards has fewer than seven cards at the end, it costs 1000 points. In the Brazilian game this always applies." }
+    },
+    {
+      "id": "wilde", "type": "choice", "default": 0,
+      "group": { "de": "Canastas", "en": "Canastas" },
+      "label": { "de": "Joker je Reihe", "en": "Wild cards per meld" },
+      "help": { "de": "Üblich sind höchstens drei Joker oder Zweien in einer Reihe, bei Samba zwei.", "en": "At most three jokers or twos in a meld is usual, two in Samba." },
+      "choices": [
+        { "value": 0, "label": { "de": "wie üblich", "en": "as usual" } },
+        { "value": 2, "label": { "de": "höchstens zwei", "en": "two at most" } },
+        { "value": 3, "label": { "de": "höchstens drei", "en": "three at most" } }
+      ]
+    },
+    {
+      "id": "zu", "type": "toggle", "default": false, "needs": { "art": ["klassisch", "samba", "bolivia", "brasil", "uruguay", "italien"] },
+      "group": { "de": "Canastas", "en": "Canastas" },
+      "label": { "de": "Fertige Canastas sind zu", "en": "Canastas close at seven" },
+      "help": { "de": "Nach sieben Karten kommt nichts mehr dazu. Für weitere gleiche Karten braucht ihr eine neue Reihe.", "en": "Nothing is added after seven cards. Further cards of that rank need a new meld." }
+    },
+    {
+      "id": "schluss", "type": "choice", "default": 0,
+      "group": { "de": "Schluss machen", "en": "Going out" },
+      "label": { "de": "Canastas zum Schlussmachen", "en": "Canastas needed to go out" },
+      "help": { "de": "Üblich sind zwei, wenn zwei oder sechs Leute spielen, und bei den großen Spielweisen. Sonst reicht eines.", "en": "Two is usual with two or six players and in the big variants, otherwise one is enough." },
+      "choices": [
+        { "value": 0, "label": { "de": "wie üblich", "en": "as usual" } },
+        { "value": 1, "label": { "de": "eines", "en": "one" } },
+        { "value": 2, "label": { "de": "zwei", "en": "two" } }
+      ]
+    },
+    {
+      "id": "echt", "type": "toggle", "default": false, "needs": { "art": ["klassisch", "samba", "bolivia", "brasil", "uruguay", "italien"] },
+      "group": { "de": "Schluss machen", "en": "Going out" },
+      "label": { "de": "Echtes Canasta ist Pflicht", "en": "A natural canasta is required" },
+      "help": { "de": "Schluss machen darf nur, wer ein Canasta ohne Joker und Zweien hat. Bei Samba zählt auch eine Folge.", "en": "You may only go out with a canasta without jokers and twos. In Samba a run counts too." }
+    },
+    {
+      "id": "abwurf", "type": "toggle", "default": false,
+      "group": { "de": "Schluss machen", "en": "Going out" },
+      "label": { "de": "Letzte Karte abwerfen", "en": "Discard the last card" },
+      "help": { "de": "Zum Schlussmachen muss eine Karte zum Abwerfen übrig sein. Alles auszulegen reicht nicht.", "en": "To go out you need a card left to discard. Laying down everything is not enough." }
+    },
+    {
+      "id": "fragen", "type": "choice", "default": 0,
+      "group": { "de": "Schluss machen", "en": "Going out" },
+      "label": { "de": "Partner fragen", "en": "Ask your partner" },
+      "help": { "de": "„Darf ich Schluss machen?“ Die Antwort gilt. Sagt der Partner Ja, ist die Runde sofort vorbei. Üblich ist das nur bei Hand and Foot, dort musst du fragen.", "en": "“May I go out?” The answer is binding. If your partner says yes, the round ends at once. This is only usual in Hand and Foot, where you have to ask." },
+      "choices": [
+        { "value": 0, "label": { "de": "wie üblich", "en": "as usual" } },
+        { "value": "nein", "label": { "de": "nein", "en": "no" } },
+        { "value": "darf", "label": { "de": "ja, wer will", "en": "yes, if you like" } },
+        { "value": "muss", "label": { "de": "ja, immer", "en": "yes, always" } }
+      ]
+    },
+    {
+      "id": "dreien", "type": "toggle", "default": false, "needs": { "art": ["klassisch", "brasil", "uruguay", "italien", "handfuss"] },
+      "group": { "de": "Dreien", "en": "Threes" },
       "label": { "de": "Rote Dreien erst mit Canasta", "en": "Red threes need a canasta" },
       "help": { "de": "Ohne eigenes Canasta zählen rote Dreien am Ende als Minus. Sonst genügt es, dass ihr etwas ausgelegt habt.", "en": "Without a canasta of your own, red threes count against you. Otherwise any meld is enough." }
+    },
+    {
+      "id": "schwarz", "type": "choice", "default": 0,
+      "group": { "de": "Dreien", "en": "Threes" },
+      "label": { "de": "Schwarze Dreien auf der Hand", "en": "Black threes in hand" },
+      "help": { "de": "So viele Minuspunkte bringt am Ende jede schwarze Drei auf der Hand. Üblich sind 5, bei Bolivia 100.", "en": "What each black three left in your hand costs at the end. 5 is usual, 100 in Bolivia." },
+      "choices": [
+        { "value": 0, "label": { "de": "wie üblich", "en": "as usual" } },
+        { "value": 50, "label": { "de": "50 Punkte", "en": "50 points" } },
+        { "value": 100, "label": { "de": "100 Punkte", "en": "100 points" } }
+      ]
     }
   ]
 }

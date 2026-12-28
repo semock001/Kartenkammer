@@ -27,11 +27,21 @@ Get closer to **21** than the bank without going over.
 
 ## Bank and rounds
 
-The cards are shuffled after every hand, and the bank moves to the next player. Everyone holds it equally often in a round. As a **house rule** it stays until it loses.
+The cards are shuffled after every hand, and the bank moves to the next player. Everyone holds it equally often in a round.
 
 ## Coins
 
 You start with 50 coins. When they run low, the table gives you 20 more and you play on. Top-ups count as a loss in the end. Whoever has gained the most wins.
+
+## House rules
+
+- **Cards:** pictures count 10 instead of 2, 3 and 4. You play with 32 or 52 cards. An ace may count 1 or 11, whichever suits you.
+- **Winning at once:** exactly 21, five cards up to 21 or three sevens, for single or higher pay.
+- **Ties:** the stake comes back.
+- **Buying a card:** before taking another card you add your first stake once more.
+- **For the whole bank:** one player plays for everything the bank has. The others sit out. Every hand pays single here.
+- **The bank:** it draws up to 16 by fixed rules. It moves when it loses, to Fire and 21, or only after the round. Its Fire can cost more.
+- **Blind stakes:** the stake first, then the cards.
 
 ## Tips
 

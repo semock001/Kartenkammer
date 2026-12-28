@@ -5,7 +5,7 @@ import { tr, tx } from '../i18n.js';
 import { play } from '../audio.js';
 import * as packs from '../packs.js';
 import { layer } from '../nav.js';
-import { deviations, optionOpen } from '../../core/runtime.js';
+import { defaultOptions, deviations, optionOpen } from '../../core/runtime.js';
 
 export function suitIcon(code) {
   const german = 'CSHD'.includes(code) && packs.suitRename()?.[code];
@@ -139,7 +139,10 @@ export function rulesDrawer(manifest, values, onchange = () => {}) {
 }
 function drawer(manifest, values, onchange) {
   const name = () => { const n = deviations(manifest, values).filter((d) => !d.main).length; return `${tr('Hausregeln', 'House rules')}${n ? ` (${n})` : ''}`; };
-  const more = h('div', { hidden: true }, optionControls(manifest, values, () => { b.textContent = name(); onchange(); }, (o) => !o.main));
+  const usual = defaultOptions(manifest); const count = () => deviations(manifest, values).filter((d) => !d.main).length;
+  const undo = btn(tr('Übliche Regeln', 'Usual rules'), () => { for (const o of manifest.options) if (!o.main) values[o.id] = usual[o.id]; draw(); told(); b.focus(); }, 'muted small');
+  const told = () => { b.textContent = name(); undo.hidden = !count(); onchange(); }; const form = h('div'); const draw = () => fill(form, optionControls(manifest, values, told, (o) => !o.main)); draw(); undo.hidden = !count();
+  const more = h('div', { hidden: true }, form, h('div', { style: { marginTop: '12px' } }, undo));
   const b = btn(name(), () => { more.hidden = !more.hidden; b.setAttribute('aria-expanded', String(!more.hidden)); if (!more.hidden) b.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 'muted small', { 'aria-expanded': 'false' });
   return h('div', b, more);
 }
@@ -154,15 +157,21 @@ function numberOption(o, values, onchange) {
 /** Optionen eines Spiels als Bedienelemente. values wird direkt geändert. */
 /** Hausregeln als Formular. Regeln mit "group" stehen unter einer Überschrift, solche mit "needs" erscheinen erst, wenn die andere Regel gilt. */
 export function optionControls(manifest, values, onchange = () => {}, pick = () => true) {
-  const box = h('div.stack-v.rules-form'); const rows = []; let group = null; let head = null;
-  const show = () => { for (const r of rows) r.el.hidden = !optionOpen(r.o, values); for (const r of rows) if (r.head) r.head.hidden = !rows.some((x) => x.group === r.group && !x.el.hidden); };
+  const box = h('div.stack-v.rules-form'); const rows = []; let group = null; let head = null; const list = (manifest.options || []).filter(pick);
+  const folded = list.length > 14 && new Set(list.map((o) => o.group && tx(o.group))).size > 2;   // viele Regeln: Jede Gruppe klappt für sich auf
+  const show = () => {
+    for (const r of rows) r.el.hidden = !optionOpen(r.o, values);
+    for (const r of rows) if (r.head) { const mine = rows.filter((x) => x.group === r.group && !x.el.hidden); (r.fold || r.head).hidden = !mine.length; if (r.fold) { const n = mine.filter((x) => values[x.o.id] !== x.o.default).length; r.count.textContent = n ? tr(`${n} geändert`, `${n} changed`) : String(mine.length); r.count.classList.toggle('gold', !!n); } }
+  };
   const control = (o) => (o.type === 'toggle'
     ? toggle(tx(o.label), values[o.id], (v) => { values[o.id] = v; changed(); }, o.help && tx(o.help))
     : o.type === 'number' ? numberOption(o, values, changed) : h('div.stack-v', field(tx(o.label), chips(o.choices.map((c) => ({ value: c.value, label: tx(c.label) })), values[o.id], (v) => { values[o.id] = v; changed(); }, tx(o.label))), o.help && h('p.note', tx(o.help))));
   const changed = () => { show(); onchange(); };
-  for (const o of (manifest.options || []).filter(pick)) {
-    const g = o.group ? tx(o.group) : null; head = g && g !== group ? h('h3.section-t', g) : null; group = g; const el = h('div', control(o));
-    rows.push({ o, el, head, group: g }); if (head) box.append(head); box.append(el);
+  let into = box; let fold = null; let count = null;
+  for (const o of list) {
+    const g = o.group ? tx(o.group) : null; const first = g !== group; head = g && first ? h('h3.section-t', g) : null; group = g; const el = h('div', control(o));
+    if (first) { into = box; fold = null; if (head && folded) { count = h('span.tag'); into = h('div.stack-v'); fold = h('details.rule-group', h('summary', head, count), into); box.append(fold); } else if (head) box.append(head); }
+    rows.push({ o, el, head, group: g, fold: head && fold, count }); into.append(el);
   }
   show(); return [box];
 }

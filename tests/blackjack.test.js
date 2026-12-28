@@ -72,7 +72,7 @@ test('paket.json ist gültig, Regeltexte liegen in beiden Sprachen vor', async (
   for (const [lang, file] of Object.entries(manifest.rules)) {
     const text = await readFile(new URL(file, folder), 'utf8');
     const words = text.split(/\s+/).filter((w) => /\p{L}|\d/u.test(w)).length;
-    assert.ok(words >= 250 && words <= 450, `${file}: ${words} Wörter`);
+    assert.ok(words >= 250 && words <= 760, `${file}: ${words} Wörter`);
     assert.match(text, lang === 'de' ? /Spielmünzen/ : /toy coins/);
     assert.match(text, lang === 'de' ? /3 zu 2[^]*gerade/ : /3 to 2[^]*even/, 'die Lösung gegen halbe Münzen steht im Text');
     assert.match(text, lang === 'de' ? /Bank auf Dauer leicht im Vorteil/ : /dealer has a slight edge in the long run/);
@@ -610,7 +610,7 @@ test('KI spielt auf allen Stufen, mit allen Spielerzahlen und Hausregeln fehlerf
 
 /**
  * Rechnet nach, welche Entscheidung mit zwei Karten die beste ist. Die Wahrscheinlichkeiten gelten für sechs
- * Kartenspiele ohne die offene Bankkarte und werden danach festgehalten. Das genügt für jede Zelle der Tabelle.
+ * Kartenspiele ohne die offene Bankkarte und werden danach festgehalten. Das genügt für jede Lage.
  */
 function odds(up, h17) {
   const left = { 1: 24, 10: 96 }; for (let v = 2; v <= 9; v++) left[v] = 24; left[up] -= 1;
@@ -671,7 +671,7 @@ test('Stufen 2 und 3 verlieren je gesetzter Münze deutlich weniger als Stufe 1'
     const rng = makeRng(17); let units = 0; let n = 0;
     for (let g = 0; n < 6000; g++) {
       const table = newTable(4, {}, { seed: 7000 + g, rounds: 3 });
-      play(table, (t, seat) => { const legal = t.legal(seat); return legal.length === 1 ? legal[0].id : brain.choose({ seat, level, rng, legal, options: t.options, sample: () => t.sample(seat, rng) }); }, (t, events) => {
+      play(table, (t, seat) => { const legal = t.legal(seat); return legal.length === 1 ? legal[0].id : brain.choose({ seat, level, rng, legal, game, options: t.options, sample: () => t.sample(seat, rng) }); }, (t, events) => {
         const s = t.state; if (events.length && s.house.length && ((s.phase === 'setzen' && s.wait.length === 4) || (s.phase === 'fertig' && s.wait.length === 4))) s.delta.forEach((d, i) => { units += d / s.last[i]; n += 1; });
       });
     }

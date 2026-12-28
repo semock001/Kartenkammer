@@ -6,7 +6,7 @@ Sammle möglichst wenige Strafpunkte. Jede Herz-Karte kostet **einen** Punkt. Di
 
 ## Die Karten
 
-Von hoch nach niedrig: Ass, König, Dame, Bube, 10 bis 2. Trumpf gibt es nicht. Zu viert bekommt jeder 13 Karten. Zu dritt fehlt die Karo-Zwei, zu fünft fehlen Karo-Zwei und Kreuz-Zwei.
+Von hoch nach niedrig: Ass, König, Dame, Bube, 10 bis 2. Trumpf gibt es nicht. Zu viert bekommt jeder 13 Karten. Zu dritt fehlt die Karo-Zwei, zu fünft fehlen Karo-Zwei und Kreuz-Zwei. Zu sechst bis acht spielt ihr mit zwei Kartenspielen, siehe Hausregeln.
 
 ## Weitergeben
 
@@ -14,7 +14,7 @@ Vor dem ersten Stich suchst du **drei Karten** aus und gibst sie weiter, alle gl
 
 - Zu viert: links, rechts, gegenüber, dann eine Runde gar nicht
 - Zu dritt: links, rechts, gar nicht
-- Zu fünft: erst die direkten Nachbarn, dann die anderen beiden, dann gar nicht
+- Mit mehr Spielern: erst die direkten Nachbarn, dann immer weiter entfernte Plätze, dann gar nicht
 
 ## So läuft es
 
@@ -49,9 +49,32 @@ Zum Weitergeben tippst du drei Karten an, dann auf „Karten weitergeben“. Neu
 
 ## Hausregeln
 
-Vor dem Spiel stellst du ein: das Punktziel, ob und wohin weitergegeben wird und was ein Durchmarsch bringt. Dazu kommen:
+Oben im Startdialog wählst du die Strafpunkte. **Herz nach Kartenwert** heißt: Die Herz-Zwei kostet 2, der Bube 11, das Ass 14 und die Pik-Dame 25. Gespielt wird dann bis 500.
 
-- **Karo-Bube bringt 10:** Wer ihn holt, zieht zehn Strafpunkte ab. Für den Durchmarsch brauchst du ihn nicht.
+**Mehr Spieler:** Ab sechs Spielern liegen zwei Kartenspiele auf dem Tisch, im Englischen Cancellation Hearts. Zwei gleiche Karten im selben Stich heben sich auf, keine von beiden gewinnt ihn. Bleibt gar keine Karte der Farbe übrig, liegt der Stich für den nächsten Gewinner bereit. Eine Runde hat dann 52 Strafpunkte.
+
+**In Partnerschaft:** Zu viert, sechst oder acht zählen Partner ihre Strafpunkte zusammen. Sie sitzen sich gegenüber.
+
+**Vor dem ersten Stich**
+
+- **Weitergeben:** eine bis fünf Karten, immer in dieselbe Richtung, jedem eine oder alle gemischt aus der Mitte
+- **Karten offen anmelden:** Die Pik-Dame zählt dann 26, das Herz-Ass verdoppelt jedes Herz, der Karo-Bube bringt 20 und die Kreuz-Zehn vervierfacht. In den ersten Stich ihrer Farbe darf eine offene Karte nur, wenn du keine andere hast.
+- **Übrige Karten** können verdeckt an den ersten Stich gehen, statt zu fehlen.
+
+**Strafpunkte**
+
+- **Teure Einzelkarten:** auch die Herz-Dame für 13, der Pik-Bube für 10 statt der Dame, oder gar keine
 - **Schwarze Maria:** Pik-König kostet 10, Pik-Ass 7. Ein Durchmarsch braucht dann alle 43 Punkte.
+- **Zehn Punkte zurück:** Wer den Karo-Buben oder die Karo-Zehn holt, zieht zehn ab.
+- **Kreuz-Zehn verdoppelt:** Wer sie holt, zählt seine Punkte der Runde doppelt.
+
+**Im Spiel**
+
 - **Herz jederzeit ausspielen**, **Die Pik-Dame öffnet Herz** und **Strafpunkte im ersten Stich** lockern den Anfang.
-- **Genau getroffen halbiert:** Wer genau auf dem Punktziel landet, behält nur die Hälfte.
+- **Pik-Dame sofort loswerden:** Du musst sie legen, sobald du abwerfen darfst oder schon Pik-König oder Pik-Ass gewinnt.
+
+**Durchmarsch und Schluss**
+
+- Den Durchmarsch bekommen die anderen, er wird dir abgezogen, du suchst es dir aus, oder es gibt ihn nicht.
+- **Alle Stiche:** Holst du dabei wirklich jeden Stich, zählt es doppelt.
+- **Genau getroffen:** Wer genau auf dem Punktziel landet, behält nur die Hälfte oder fängt bei null an.
