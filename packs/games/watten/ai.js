@@ -220,35 +220,12 @@ const folds = (q, nth) => { const [floor, at, steep] = HABIT.fold[Math.min(1, nt
     return { rate: Array.from(sum, (x) => x / Math.max(1, k)), each };
   }
 
-  /* ---------------------------------------------------------------- */
-  /* Profi: ein Baum für alle Verteilungen                              */
-  /* ---------------------------------------------------------------- */
   /**
-   * tree: Anteil der Zeit für die Baumsuche · c: Neugier · sure: so viele Standardfehler werden vom Mittel abgezogen, bevor die beste Karte gewinnt ·
-   * high, freq, edge: Erhöhen ab dieser Aussicht, so oft, bei so viel erwartetem Vorteil · bluff, trick: Was ein Bluff im Schnitt kosten darf, wie oft er gemacht wird
+   * Profi rechnet mit viel mehr Verteilungen und entscheidet strenger, an Tausenden Runden gemessen:
+   * high, freq, edge: Erhöhen ab dieser Aussicht, so oft, bei so viel erwartetem Vorteil · bluff, trick, fold: Was ein Bluff im Schnitt kosten darf, wie oft er gemacht wird, wie oft die anderen dafür aufgeben müssen ·
+   * stay: Zuschlag fürs Mitgehen · back: ab dieser Aussicht selbst noch einmal erhöhen · most: so viele gemischte Verteilungen, davon wird jede vierte durchgerechnet
    */
-  const PROFI = { tree: 0.5, c: 0.5, sure: 1, high: 0.79, freq: 0.65, edge: 0.18, bluff: -0.12, trick: 0.25, fold: 0.17, stay: 0.12, back: 0.6, most: 1200, rounds: 1e7 }; const START = { ...PROFI };
-  const NODES = 40000; const kids = new Int32Array(NODES * 33); const visits = new Int32Array(NODES); const gains = new Float64Array(NODES); const could = new Int32Array(NODES); let used = 1;
-  /**
-   * Wer am Zug ist, entscheidet nach dem, was offen liegt, und nicht nach den Karten der anderen: Alle Verteilungen teilen sich einen Baum.
-   * Erst wo er aufhört, wird mit offenen Karten zu Ende gerechnet. Rückgabe: Chance je Karte, schon um die Unsicherheit gemindert.
-   */
-  function ponder(st, worlds, me, cards, end) {
-    kids.fill(0, 0, used * 33); visits.fill(0, 0, used); gains.fill(0, 0, used); could.fill(0, 0, used); used = 1; setSides(st, me); const path = []; const actor = []; let runs = 0; const { c, sure } = PROFI; const from = st.won.length;
-    for (; runs < PROFI.rounds; runs++) {
-      if ((runs & 7) === 7 && performance.now() > end) break; const w = worlds[runs % worlds.length]; load(w.t, w.hands); let [a, b] = count(st, me); done = from; let { best, power, lead, laid } = tableNow(st, w.t); let p = me; path.length = 0; actor.length = 0; let node = 0; let v = -1;
-      while (v < 0) {
-        const m = legalMask(p, lead); const h = held[p]; let kid = 0; let at = -1; let score = -1e9;
-        for (let k = 0; k < size[p]; k++) if (m >> k & 1) { const x = kids[node * 33 + h[k]]; if (!x) { const u = 1e6 + k; if (u > score) { score = u; at = k; kid = 0; } continue; } could[x]++; const u = gains[x] / visits[x] + c * Math.sqrt(Math.log(could[x] + 1) / visits[x]); if (u > score) { score = u; at = k; kid = x; } }
-        const card = h[at]; const grown = !kid; if (!kid && used < NODES - 1) { kid = used++; kids[node * 33 + card] = kid; could[kid] = 1; } path.push(kid); actor.push(side[p]); node = kid; mask[p] ^= 1 << at;
-        const e = w.t.pw[card] >= 20 ? w.t.pw[card] : lead < 0 || suitOf(card) === suitOf(lead) ? w.t.pw[card] : -1; if (!laid || e > power) { best = p; power = e; } if (lead < 0) lead = card; laid++; p = p + 1 === n ? 0 : p + 1;
-        if (laid === n) { if (side[best] === 0) a++; else b++; done++; p = best; laid = 0; best = -1; power = -1; lead = -1; if (a === 3) v = 1; else if (b === 3) v = 0; }
-        if (v < 0 && grown) v = laid ? step(p, laid, best, power, lead, a, b) : lead0(p, a, b);
-      }
-      for (let i = 0; i < path.length; i++) if (path[i]) { visits[path[i]]++; gains[path[i]] += actor[i] === 0 ? v : 1 - v; }
-    }
-    ponder.rounds = runs; return cards.map((x) => { const k = kids[x]; return k ? gains[k] / visits[k] - sure * 0.5 / Math.sqrt(visits[k]) : 0; });
-  }
+  const PROFI = { high: 0.86, freq: 0.65, edge: 0.18, bluff: -0.12, trick: 0.25, fold: 0.17, stay: -0.15, back: 0.6, most: 1200 }; const START = { ...PROFI };
 
   /** Mit offenen Karten gerechnet wirkt alles etwas eindeutiger, als es ist. */
   const calm = (p) => 0.5 + (p - 0.5) * 0.92;
@@ -270,12 +247,11 @@ const folds = (q, nth) => { const [floor, at, steep] = HABIT.fold[Math.min(1, nt
   const told = (state, seat, what) => state.talk.some((x) => x.what === what && game.sideOf(state, x.seat) === game.sideOf(state, seat));
   function chooseCard({ state, st, worlds, legal, seat, level, rng, end }) {
     const plays = legal.filter((a) => a.id.startsWith('karte:')); const cards = plays.map((a) => CODE[a.card]); const may = (id) => legal.some((a) => a.id === id);
-    const deep = level > 3 && PROFI.tree > 0; const start = performance.now(); const { rate, each } = weigh(st, worlds, seat, cards, deep ? end - (end - start) * PROFI.tree : end); const t0 = worlds[0].t; const strength = (c) => (opt.blind ? worlds.reduce((x, w) => x + w.t.pw[c], 0) / worlds.length : t0.pw[c]);
+    const { rate, each } = weigh(st, worlds, seat, cards, end); const t0 = worlds[0].t; const strength = (c) => (opt.blind ? worlds.reduce((x, w) => x + w.t.pw[c], 0) / worlds.length : t0.pw[c]);
     // Haben die anderen schon zwei Stiche und liegen vorn, zählt nur noch stechen, auch wenn es hoffnungslos aussieht.
     const now = tableNow(st, t0); const last = now.best >= 0 && st.side[now.best] !== st.side[seat] && count(st, seat)[1] === 2 && !opt.blind; const beats = (c) => (t0.pw[c] >= 20 ? t0.pw[c] : suitOf(c) === suitOf(now.lead) ? t0.pw[c] : -1) > now.power;
     // Bei gleichen Aussichten die schwächere Karte, gute bleiben auf der Hand.
-    const view = deep && cards.length > 1 ? ponder(st, worlds, seat, cards, end) : rate;
-    const score = view.map((r, i) => r + (last && beats(cards[i]) ? 0.3 : 0) - strength(cards[i]) * 0.0012 + (level === 1 ? (rng() - 0.5) * 0.7 : level === 2 ? (rng() - 0.5) * 0.24 : 0)); let b = 0; score.forEach((x, i) => { if (x > score[b]) b = i; });
+    const score = rate.map((r, i) => r + (last && beats(cards[i]) ? 0.3 : 0) - strength(cards[i]) * 0.0012 + (level === 1 ? (rng() - 0.5) * 0.7 : level === 2 ? (rng() - 0.5) * 0.24 : 0)); let b = 0; score.forEach((x, i) => { if (x > score[b]) b = i; });
     const p = calm(rate[b]); brainLab.trace?.('karte', rate[b], seat);
     if (may('mehr')) {
       const win = each.map((row) => row[b]);
@@ -329,7 +305,7 @@ const folds = (q, nth) => { const [floor, at, steep] = HABIT.fold[Math.min(1, nt
      score.forEach((x, i) => { if (x > score[b]) b = i; }); return { id: list[b].a.id, rate: wins[b] / k };
   }
 
-  const brainLab = { PROFI, ponder, features, guess, publicOf, useRules, tableOf, CODE, load, legalMask, setTables: (w, h) => { WEIGHTS = w; Object.assign(HABIT, h || {}); }, HABIT, trace: null };
+  const brainLab = { PROFI, features, guess, publicOf, useRules, tableOf, CODE, load, legalMask, setTables: (w, h) => { WEIGHTS = w; Object.assign(HABIT, h || {}); }, HABIT, trace: null };
 
   return {
     /** Für Messungen und Tests. */

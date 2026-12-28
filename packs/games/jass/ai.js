@@ -400,7 +400,7 @@ export default (kit) => {
       cur.set(w); lay(g, rng); g.all.fill(511); g.got.fill(0); g.won.fill(0); g.step = state.step; g.turn = state.opt.ausspiel === 'partner' && state.pushed ? seat : state.first; g.led = -1; g.top = -1; g.sum = 0; g.played = 0; g.count = 0; g.done = false;
       if (know.wise) finishWise(g, rng); else finishGame(g, rng, 4); const t = me & 1; const a = g.got[t] + g.got[t + 2]; const n = g.won[t] + g.won[t + 2]; const x = a + (n === 9 ? EXTRA[t] : 0); own.push(x); lead += x - (157 - a + (n === 0 ? EXTRA[1 - t] : 0));
     }
-    return { type, lead: lead / own.length, own };
+    const tilt = know.wise && type.length > 1 ? ((seat ^ me) & 1 ? -PROFI.flat : PROFI.flat) : 0; return { type, lead: lead / own.length + tilt, own: tilt ? own.map((x) => Math.max(0, x + tilt / 2)) : own };   // Spiele ohne Trumpf gehen für den, der sie wählt, besser aus als vorhergesagt
   }
   function worldsFor(sample, state, n, rng) { const out = []; restart(state); mix(60, rng); for (let i = 0; i < n; i++) { if (i % 60 === 59) { restart(sample()); mix(40, rng); } else mix(12, rng); out.push(Int32Array.from(cur)); } return out; }
 
@@ -411,11 +411,11 @@ export default (kit) => {
     if (level < 3) return push && quick[0].v < (state.sheet ? 25 : PUSH) * (level === 1 ? 0.75 : 1) ? 'schieben' : idOf(quick[0].type);
     // Die eigenen Weise zählen mit dem Faktor mit
     const bonus = state.opt.weisen !== 'ohne' && !state.opt.weiseinfach ? rules.melds(state.hands[me], state.opt).reduce((n, w) => n + w.points, 0) : 0; const extra = (type) => (bonus ? rules.factorOf(state, type) * bonus * (bonus > 20 ? 0.8 : 0.35) : 0);
-    const bonusOf = (type) => (level > 3 && type.length > 1 ? PROFI.flat : 0); const start = performance.now(); const more = level > 3 ? ms * 0.85 / 130 : 1; const worlds = worldsFor(sample, state, Math.min(PROFI.most, Math.round(260 * more)), rng); const few = quick.slice(0, 4); const slot = 110 * more / (few.length + 1); const list = few.map((q, i) => { const f = forecast(state, me, q.type, me, worlds, rng, start + 20 * more + slot * (i + 1)); return { id: idOf(q.type), v: gain(state, rules, q.type, f.lead + bonusOf(q.type), left) + extra(q.type) }; });
+    const bonusOf = (type) => (level > 3 && type.length > 1 ? PROFI.flat : 0); const start = performance.now(); const more = level > 3 ? ms * 0.85 / 130 : 1; const worlds = worldsFor(sample, state, Math.min(PROFI.most, Math.round(260 * more)), rng); const few = quick.slice(0, 4); const slot = 110 * more / (few.length + 1); const list = few.map((q, i) => { const f = forecast(state, me, q.type, me, worlds, rng, start + 20 * more + slot * (i + 1)); return { id: idOf(q.type), v: gain(state, rules, q.type, f.lead, left) + extra(q.type) }; });
     if (push) {
       // Schieben: In jeder gedachten Verteilung wählt der Partner nach seinem Blattwert.
       const mate = (me + 2) % 4; const by = {}; for (const w of worlds) { let best = types[0]; let most = -1e9; for (const type of types) { const v = gain(state, rules, type, rate(w, mate * 4, type) + bonusOf(type), left); if (v > most) { most = v; best = type; } } (by[best] ||= []).push(w); }
-      state.pushed = true; let sum = 0; for (const type in by) { sum += by[type].length * (gain(state, rules, type, forecast(state, me, type, mate, by[type], rng, start + 130 * more).lead + bonusOf(type), left) + extra(type)); } state.pushed = false; list.push({ id: 'schieben', v: sum / worlds.length });
+      state.pushed = true; let sum = 0; for (const type in by) { sum += by[type].length * (gain(state, rules, type, forecast(state, me, type, mate, by[type], rng, start + 130 * more).lead, left) + extra(type)); } state.pushed = false; list.push({ id: 'schieben', v: sum / worlds.length });
     }
     return list.sort((a, b) => b.v - a.v)[0].id;
   }
