@@ -45,18 +45,26 @@ export default (kit, tune) => {
     const pool = [...state.stock, ...state.hands.flatMap((h, i) => (i === me ? [] : h.filter((c) => !state.known[i].includes(c)))), ...(state.foot || []).flatMap((f) => f || [])].map(see);
     const hold = VAL.slice(); if (rules.schwarz) hold[0] = rules.schwarz; const shun = Q.shun ? shunned(state, n) : null;
     return {
-      shun, n, T, me, team: state.team, rules, nat: pick('nat'), wil: pick('wil'), pts: pick('pts'), known, need, pool: Uint8Array.from(pool), stock: state.stock.length, pile: state.pile.map(see), ice: rules.gefroren || state.pile.some((c) => game.isWild(c) || game.isRed(c)), reds: state.reds.map((x) => x.length), min: state.melds.map((_, t) => game.need(state, t)), laid: state.laid.slice(), turn: state.turn, size: state.hands.map((h) => h.length), phase: state.phase, busy: state.busy, lead: state.sum.slice(),
+      shun, late: state.turns >= n, n, T, me, team: state.team, rules, nat: pick('nat'), wil: pick('wil'), pts: pick('pts'), known, need, pool: Uint8Array.from(pool), stock: state.stock.length, pile: state.pile.map(see), ice: rules.gefroren || state.pile.some((c) => game.isWild(c) || game.isRed(c)), reds: state.reds.map((x) => x.length), min: state.melds.map((_, t) => game.need(state, t)), laid: state.laid.slice(), turn: state.turn, size: state.hands.map((h) => h.length), phase: state.phase, busy: state.busy, lead: state.sum.slice(),
       multi, strict: !!(rules.echt || rules.gemischt || rules.folge), books: pick('books'), shut: pick('shut'), lines: pick('lines'), feet: state.foot ? state.foot.map((f) => f?.length || 0) : null, finest: rules.folgen ? state.hands.map((h, i) => { const a = new Uint8Array(64); for (const c of i === me ? h : state.known[i]) a[exact(c)] += 1; return a; }) : null,
       each: Math.round(total / 54) * 4, hold, big: state.melds.map((_, t) => game.big(state, t)), alone: rules.solo && state.allein === null, red: game.redWorth, slow: multi || n > 4 || rules.art !== 'klassisch',
     };
   }
   /** Was hat wer abgeworfen? Jeder wirft in jedem Zug eine Karte ab, also sagt der Platz im Paket, von wem sie ist. Davon hat er wohl nicht viele. */
   function shunned(state, n) { const out = Array.from({ length: n }, () => new Uint8Array(15)); const { pile } = state; for (let j = 0; j < pile.length; j++) { const k = pile.length - 1 - j; if (!k && pile.length > state.turns) break; out[(state.turn - 1 - j + n * pile.length) % n][code(pile[k])] = 1; } return out; }
+  /**
+   * Wie gern hat i diese Karte noch auf der Hand? Wer ausgelegt hat, hat angelegt, was zu den eigenen Reihen passt, und Drillinge liegen auch. Es bleiben
+   * Paare und das, was der Gegner brauchen könnte. Die Zahlen sind an vielen echten Partien abgezählt.
+   */
+  function likes(w, i, h, r) {
+    let v = w.shun[i][r] ? 1 - Q.shun : 1; const t = w.team[i]; if (w.multi) return v; if (w.min[t]) return r > 11 && w.late ? v * 0.4 : v; if (r > 11) return v * 0.5; if (!r) return v * 0.6; if (w.nat[t][r]) return v * 0.05; if (h[r] > 1) return v * 0.05; if (h[r]) return v;
+    for (let k = 0; k < w.T; k++) if (k !== t && w.nat[k][r]) return v * 0.75; return v * 0.42;
+  }
   /** Eine denkbare Verteilung als eigene Spielwelt. */
   function deal(w, rng) {
     const a = w.pool.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (rng() * (i + 1)) | 0; const x = a[i]; a[i] = a[j]; a[j] = x; }
     const hand = w.known.map((h) => h.slice()); let at = 0; const later = []; const fine = w.finest && w.finest.map((x) => x.slice());
-    for (let i = 0; i < w.n; i++) for (let k = 0; k < w.need[i]; k++) { while (a[at] === 14) { later.push(14); at++; } if (w.shun && w.shun[i][a[at] & 15] && rng() < Q.shun) { const j = at + ((rng() * (a.length - at)) | 0); if (a[j] !== 14) { const x = a[at]; a[at] = a[j]; a[j] = x; } } if (fine) fine[i][a[at]] += 1; hand[i][a[at++] & 15] += 1; }
+    for (let i = 0; i < w.n; i++) for (let k = 0; k < w.need[i]; k++) { while (a[at] === 14) { later.push(14); at++; } if (w.shun) for (let t = 0; t < 8 && rng() > likes(w, i, hand[i], a[at] & 15); t++) { const j = at + ((rng() * (a.length - at)) | 0); if (a[j] !== 14) { const x = a[at]; a[at] = a[j]; a[j] = x; } } if (fine) fine[i][a[at]] += 1; hand[i][a[at++] & 15] += 1; }
     const foot = w.feet && w.feet.map((k) => { if (!k) return null; const f = a.slice(at, at + k); at += k; return f; });
     const stock = Array.from(a.subarray(at)); for (const x of later) stock.splice((rng() * (stock.length + 1)) | 0, 0, x);
     const g = { ...w, hand, stock, nat: w.nat.map((x) => x.slice()), wil: w.wil.map((x) => x.slice()), pts: w.pts.slice(), pile: w.pile.slice(), reds: w.reds.slice(), min: w.min.slice(), laid: w.laid.slice(), size: w.size.slice(), out: -1, done: false, hidden: false, fine, foot };
