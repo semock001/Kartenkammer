@@ -9,7 +9,7 @@
  *    bekommt darin nichts, was gepasst hätte, und getauschte Joker bleiben, wo sie sind.
  */
 export default (kit, tune) => {
-  const P = { zeit: 330, welten: 2500, ...tune };
+  const P = { zeit: 330, welten: 2500, lern: true, ...tune };
   const { suit, rank } = kit;
   const LIMIT = 90;                                    // Rechenzeit je Zug in ms
   const quiet = (rng) => ({ rng, emit() {} });
@@ -55,6 +55,16 @@ export default (kit, tune) => {
   /* ---------------------------------------------------------------- */
   /** Faustregel von Stufe 4, dieselben Größen wie W. */
   const F = { ...W, next: -0.2, streu: 0.3, ...tune?.faust };
+  /**
+   * Für die üblichen Regeln genauer, gelernt aus Partien gegen sich selbst. Je Karte zählen in ihrer Richtung: eigene dahinter, wie weit
+   * außen, ob gleich die nächste, fremde als Nächstes und danach, Ende der Reihe, Lücke bis zur eigenen. Dazu, wie viele andere Karten ich
+   * gerade legen könnte (wahl): Wer Auswahl hat, hält zurück, worauf die anderen warten. knapp: jemand hat nur noch wenige Karten.
+   */
+  const G = {
+    own: 3.23, far: 0.86, next: 0.57, gift: -3.7, foe: -2.25, end: 3.39, luecke: 0.96, giftWahl: [0, -0.62, -1.8, 0.09], eigenWahl: [0, 0.49, -0.74, -0.88],
+    giftKnapp: 0.23, giftNaechster: 0.56, foeWahl: -1.75, start: -0.07, startWahl: -0.3, ort: [-0.07, -1.61, -0.29, 0.39, -0.1, 0.12, 2.25], ownKnapp: 0.77, farWahl: 0.46, spaeter: -0.43,
+    lueckeWahl: 1.1, fremdBlatt: 0.41, ownBlatt: -0.48, foeKnapp: -1.33, startOwn: 1.16, startBlatt: -0.76, streu: 1.2,
+  };
   const SUIT = 'CSHD'; const bits = new Uint8Array(8192); for (let i = 1; i < 8192; i++) bits[i] = bits[i >> 1] + (i & 1);
   const tables = new Map();
   /** Was die Regeln für eine Reihe bedeuten: Welche Werte passen zu diesem Stand, und was liegt weiter außen? */
@@ -92,6 +102,18 @@ export default (kit, tune) => {
       for (const path of paths) { let open = 0; let far = 0; for (const x of path) { const b = 1 << x; if (on & b) continue; far += 1; if (own & b) { v += f.own + f.far * far; if (!open) v += f.next; } else { open += 1; v -= open === 1 ? f.gift : f.foe; } } beyond += far; }
       return !beyond && (at !== T.zero || opt.round) ? v + (opt.ace === 'tunnel' ? -0.3 : f.end) : v;
     }
+    /** Dasselbe nach G. more: so viele andere Karten könnte p gerade legen, höchstens drei. least, next: Karten der anderen. */
+    function value5(p, s, at, more5, least, next) {
+      const own5 = hand[p * 4 + s] & ~(1 << at); const on = laid[s]; let own = 0; let far = 0; let near = 0; let gift = 0; let foe = 0; let beyond = 0; let gap = 0; const few = Math.min(1, least / 5);
+      for (const path of T.paths[at]) { let open = 0; let k = 0; let first = -1; for (const x of path) { const b = 1 << x; if (on & b) continue; k += 1; if (own5 & b) { own += 1; far += k; if (!open) near += 1; if (first < 0) first = open; } else { open += 1; if (open === 1) gift += 1; else foe += 1; } } beyond += k; if (first > 0) gap += first; }
+      let v = G.own * own + G.far * far + G.next * near + G.gift * gift + G.foe * foe + G.luecke * gap + G.ort[Math.abs(at - T.zero)] + G.ownKnapp * own * few + G.farWahl * far * more5 / 3 + G.ownBlatt * own * count[p] / 10; if (!beyond) v += G.end; if (at === T.zero) v += G.start + G.startWahl * more5 + G.startOwn * own + G.startBlatt * count[p] / 10;
+      if (own) { v += G.eigenWahl[more5] + G.lueckeWahl * gap * more5 / 3; if (!near) v += G.spaeter; } else { v += gift * (G.giftWahl[more5] + G.giftKnapp * few + G.giftNaechster * next / 10) + foe * (G.foeWahl * more5 + G.foeKnapp * few); if (beyond) v += G.fremdBlatt * count[p] / 10; } return v;
+    }
+    const plain = P.lern && !faust && opt.start === '7' && !opt.small && !opt.round && opt.ace === 'tief' && opt.more === 'eine' && opt.closed === 'nichts' && !opt.joker && opt.must && opt.pass === 'nichts' && !opt.limit && !opt.single && !opt.lowFirst && opt.score !== 'platz';
+    function pick5(p) {
+      let k = 0; for (let s = 0; s < 4; s++) { const m = doors(s) & hand[p * 4 + s]; if (m) { k += bits[m]; bs = s; ba = 31 - Math.clz32(m & -m); } } bj = false; if (k < 2) return k; let least = 99; for (let q = 0; q < n; q++) if (q !== p && count[q] < least) least = count[q]; const next = count[(p + 1) % n]; const more5 = Math.min(3, k - 1); let top = -1e9;
+      for (let s = 0; s < 4; s++) for (let m = doors(s) & hand[p * 4 + s]; m; m &= m - 1) { const at = 31 - Math.clz32(m & -m); const v = value5(p, s, at, more5, least, next) + rng() * G.streu; if (v > top) { top = v; bs = s; ba = at; } } return 1;
+    }
     const out = []; const thrown = []; let turn = 0; let more = null; let idle = 0;
     const doors = (s) => { const m = laid[s]; if (isFull(m)) return 0; if (opt.single && !(m & T.start)) for (let x = 0; x < 4; x++) if (x !== s && laid[x] && !isFull(laid[x])) return 0; return T.fits(m); };
     const playing = (p) => !out.includes(p) && !thrown.includes(p); const activeCount = () => n - out.length - thrown.length;
@@ -126,7 +148,7 @@ export default (kit, tune) => {
     function play(a, saved, savedWild, whole = false) {
       hand.set(saved); wild.set(savedWild); laid.set(base.laid); for (let p = 0; p < n; p++) { count[p] = state.hands[p].length; passes[p] = state.passes[p]; strikes[p] = state.strikes[p]; shut[p] = state.shut[p]; lost[p] = state.lost[p] ? state.lost[p].length : 0; lostEyes[p] = state.lost[p] ? lostWorth[p] : 0; } out.length = 0; out.push(...state.out); thrown.length = 0; thrown.push(...state.thrown); turn = seat; more = state.more; idle = state.idle;
       let done = false; if (a) { if (a.kind === 1) done = lay(seat, a.s, a.at, a.joker); else if (a.kind === 0) done = pass(seat); else advance(); }
-      for (let i = 0; i < 500 && !done; i++) { const p = turn; const k = pick(p); if (k === 1) done = lay(p, bs, ba, bj); else if (k === 0) done = pass(p); else advance(); }
+      for (let i = 0; i < 500 && !done; i++) { const p = turn; const k = plain ? pick5(p) : pick(p); if (k === 1) done = lay(p, bs, ba, bj); else if (k === 0) done = pass(p); else advance(); }
       return score(whole ? [] : null);
     }
     const lostWorth = state.lost.map((l) => (l ? kit.sum(l, (c) => (joker(c) ? 20 : EYES[names.indexOf(rank(c))])) : 0));
