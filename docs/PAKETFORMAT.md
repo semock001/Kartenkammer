@@ -214,6 +214,8 @@ In `seats` gibt es außerdem `coins: 12`: zeigt Einsatz oder Guthaben des Sitzes
 
 In `lastTrick` darf `label` stehen (Text über den Karten) und an jeder Karte `note` (Text darunter, z. B. der verglichene Wert). Mit `quiet: true` fliegen die Karten nur zu `winner`, der Knopf „Stich“ fehlt. `big: true` an der eigenen Handzone zeigt ein oder zwei Karten groß.
 
+`sweep: true` an der eigenen Handzone: Wer mit dem Finger oder der Maus quer über mehrere Karten wischt, wählt sie alle auf einmal, und noch einmal gewischt wieder ab. Es gilt für Karten, deren Aktion `selected` hat. Dein Spiel merkt davon nichts, es bekommt jede Karte als gewöhnliches Antippen nacheinander. Vorlage: `packs/games/dou-dizhu`.
+
 `why: { 'HA.0': { de: 'Gerade genommen …', en: '…' } }` erklärt, warum eine Handkarte gerade nicht geht, sobald jemand sie antippt.
 
 **Raster:** `box` ordnet Aktionen mit `cell` in Zeilen und Spalten. Felder ohne Aktion bleiben lesbar, sind aber gesperrt. Zeilennamen bis zwei Zeichen stehen mit im Feld, längere links davor. Im flachen Querformat tauscht der Tisch Zeilen und Spalten. Falsche Felder für die Spielhilfe „Aus“ meldest du mit `tempting()`, ebenfalls mit `cell`. Vorlage: `packs/games/bridge`.
