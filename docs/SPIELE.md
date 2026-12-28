@@ -30,7 +30,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 5 | [Doppelkopf](#doppelkopf) | 48 | 4 oder 5 | 4 | XL | 14 |
 | 6 | [Poker](#texas-holdem) | 52 | 2–8 | 3 | L | 8 |
 | 7 | [Schafkopf](#schafkopf) | 32 | 2–4 | 4 | L | 10 |
-| 8 | [Canasta](#canasta) | 108 | 2–4 | 3 | L | 8 |
+| 8 | [Canasta](#canasta) | 108 | 2, 3, 4 oder 6 | 3 | L | 8 |
 | 9 | [Schwimmen](#schwimmen) | 32 | 2–8 | 1 | S | 3 |
 | 10 | [Blackjack](#blackjack) | 312 | 1–7 | 2 | S | 3 |
 | 11 | [Präsident](#praesident) | 52 | 3–8 | 2 | M | 4 |
@@ -46,7 +46,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 21 | [Watten](#watten) | 32 | 2–4 | 3 | M | 6 |
 | 22 | [Gin Rommé](#gin-rummy) | 52 | 2 | 2 | S | 3 |
 | 23 | [FreeCell](#freecell) | 52 | 1 | 3 | S | 2 |
-| 24 | [Hearts](#hearts) | 52 | 3–5 | 3 | M | 5 |
+| 24 | [Hearts](#hearts) | 52 | 3–8 | 3 | M | 5 |
 | 25 | [Krieg](#krieg) | 52 | 2 | 1 | S | 1 |
 | 26 | [Durak](#durak) | 36 | 2–6 | 2 | M | 5 |
 | 27 | [Binokel](#binokel) | 40 | 2–4 | 4 | L | 10 |
@@ -203,7 +203,7 @@ Sieben gleiche Karten, zwei Teams und ein Ablagestapel, den alle haben wollen.
 - **Art:** Sammelspiel
 - **Karten:** 108
 - **Blatt:** 2 × 52 Blatt und 4 Joker
-- **Spieler:** 2–4, etwa 60 Minuten, Schwierigkeit 3 von 5
+- **Spieler:** 2, 3, 4 oder 6, etwa 60 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** Uruguay, 1939
 - **Aufwand:** L, 8 Tage
   - Regeln: Viele Einzelheiten: eingefrorener Stapel, Erstmeldung nach Punktestand, rote und schwarze Dreien, verdecktes Ausmachen, Varianten zu zweit und zu dritt.
@@ -478,7 +478,7 @@ Stiche sind hier selten ein Geschenk, schon gar nicht mit der Pik-Dame.
 - **Auch bekannt als oder nah verwandt:** Black Lady
 - **Karten:** 52
 - **Blatt:** 52 Blatt, französisch (zu dritt 51, zu fünft 50)
-- **Spieler:** 3–5, etwa 25 Minuten, Schwierigkeit 3 von 5
+- **Spieler:** 3–8, etwa 25 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** USA, 19. Jahrhundert
 - **Aufwand:** M, 5 Tage
   - Regeln: Klar und gut dokumentiert. Dazu die Varianten für drei und fünf Personen und das gleichzeitige Weitergeben.

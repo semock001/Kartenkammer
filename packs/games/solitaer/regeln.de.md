@@ -28,6 +28,20 @@ Tipp eine Karte an, dann legt sie sich an den besten Platz. Oder zieh sie dorthi
 - Beim Gewinn bis zu 500 dazu: 500 minus zwei je Zug. Zurücknehmen und Neuanfangen zählen auch als Zug.
 - Mit drei Karten vom Stapel zählt alles anderthalbfach.
 
+## Hausregeln
+
+- **Neun Reihen:** 45 Karten liegen in neun Reihen, im Stapel sind nur sieben.
+- **Zwei Kartenspiele:** 104 Karten, neun Reihen, acht Ablagen. Jede Farbe gibt es zweimal.
+- **Aufdecken:** eine Karte, drei Karten oder erst drei, dann zwei, dann immer eine.
+- **Durch den Stapel:** beliebig oft, dreimal, zweimal oder nur einmal. Bei zwei Durchgängen zählt alles 1,25-fach, bei einem 1,5-fach.
+- **Anlegen:** statt im Wechsel nur Rot auf Rot und Schwarz auf Schwarz, auf jedes andere Farbzeichen oder nur auf dasselbe.
+- **Leere Reihe für jede Karte**, nicht nur für Könige.
+- **Nur ganze Folgen bewegen:** Teile abtrennen ist verboten.
+- **Nichts zurückholen:** Was auf der Ablage liegt, bleibt dort.
+- **Karten offen:** Alle Reihen liegen offen, auf Wunsch auch der Stapel.
+- **Vegas:** Das Spiel kostet 52 Spielmünzen, bei zwei Kartenspielen 104. Jede abgelegte Karte bringt fünf. Der Stand läuft über mehrere Spiele weiter. Mit **Abrechnen** hörst du auf. Es ist nur Spielgeld.
+- **Auf Zeit:** Beim Gewinn gibt es einen Punkt für jede Sekunde unter zehn Minuten, mit zwei Kartenspielen unter zwanzig. Im Menü steht die Uhr. In gewerteten Partien läuft sie weiter.
+
 ## Tipps
 
 - Deck zuerst Karten in den langen Reihen auf. Dort liegen die meisten verdeckten.

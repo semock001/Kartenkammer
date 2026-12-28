@@ -9,8 +9,8 @@ const send = (msg) => self.postMessage(msg);
 const load = async (url) => (await import(url)).default(rt.kit);
 
 function update({ events }) {
-  const table = runner.table;
-  send({ t: 'game', seat: me, view: table.view(me), legal: table.auto() ? [] : table.legal(me), events, snapshot: table.snapshot(), busy: !table.roundOver && (!!table.auto() || !table.turns().includes(me)) });
+  const table = runner.table; const due = runner.deadline(me);
+  send({ t: 'game', seat: me, ...(due ? { deadline: due.at, span: due.ms } : {}), view: table.view(me), legal: table.auto() ? [] : table.legal(me), events, snapshot: table.snapshot(), busy: !table.roundOver && (!!table.auto() || !table.turns().includes(me)) });
 }
 /** Lernpartie: Gespielt wird nach Drehbuch. Antippen kann man alles Erlaubte, weiter geht es nur mit dem gemeinten Zug. */
 function teach({ events }) {
@@ -49,7 +49,8 @@ const handlers = {
   try(m) { try { runner.attempt(me, m.id); } catch (e) { if (e instanceof rt.RuleError) send({ t: 'reject', reason: e.message }); else throw e; } },
   help(m) { if (!runner) return; runner.table.setHelp(me, m.mode); update({ events: [] }); },
   next() { try { runner.nextRound(); } catch { /* schon weiter */ } },
-  halt(m) { runner?.halt(m.on); },
+  /** Läuft eine Uhr mit, wird der Stand beim Anhalten mit der Zeit bis hierhin gesichert, falls jemand jetzt geht. */
+  halt(m) { runner?.halt(m.on); if (m.on && runner?.table.view(me).facts?.some((f) => f.clock)) update({ events: [] }); },
   pace(m) { (tutor || runner)?.setPace(m.pace); },
   hint() {
     const { table } = tutor || runner; const legal = table.auto() ? [] : table.legal(me);

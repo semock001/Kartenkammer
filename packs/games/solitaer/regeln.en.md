@@ -28,6 +28,20 @@ Tap a card and it goes to the best place. Or drag it wherever you like. **Undo**
 - Up to 500 extra for a win: 500 minus two per move. Undoing and restarting count as moves too.
 - When turning three cards, everything counts one and a half times.
 
+## House rules
+
+- **Nine columns:** 45 cards lie in nine columns, only seven are left for the stock.
+- **Two decks:** 104 cards, nine columns, eight piles. Every suit comes twice.
+- **Turning up:** one card, three cards, or three, then two, then always one.
+- **Through the stock:** as often as you like, three times, twice or once. Two passes count 1.25 times, a single one 1.5 times.
+- **Building:** instead of alternating, build red on red and black on black, on any other suit, or on the same suit only.
+- **Any card in an empty column**, not just kings.
+- **Move whole sequences only:** you may not split them.
+- **No cards back from the piles:** what is on a pile stays there.
+- **Cards face up:** all columns are open, and the stock too if you like.
+- **Vegas:** the deal costs 52 play coins, or 104 with two decks. Every card on the piles earns five. Your coins carry over from deal to deal. **Cash out** ends a deal. It is only play money.
+- **Against the clock:** a win earns one point for every second under ten minutes, or under twenty with two decks. The clock stops while the menu is open. In rated games it keeps running.
+
 ## Tips
 
 - Uncover cards in the long columns first. That is where most of the hidden ones are.

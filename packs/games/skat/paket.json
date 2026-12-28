@@ -57,22 +57,18 @@
       ]
     },
     {
-      "id": "grand20", "type": "toggle", "default": false,
+      "id": "pott", "type": "choice", "default": 0, "needs": { "bierlachs": 0 },
       "group": { "de": "Zählen und Abrechnen", "en": "Scoring" },
-      "label": { "de": "Grand zählt 20", "en": "Grand counts 20" },
+      "label": { "de": "Pott", "en": "Pot" },
       "help": {
-        "de": "Der Grundwert des Grand ist 20 statt 24. So war es bis in die 1930er-Jahre.",
-        "en": "The base value of Grand is 20 instead of 24, as it was until the 1930s."
-      }
-    },
-    {
-      "id": "handeinfach", "type": "toggle", "default": false,
-      "group": { "de": "Zählen und Abrechnen", "en": "Scoring" },
-      "label": { "de": "Verlorene Hand zählt einfach", "en": "Lost Hand games count single" },
-      "help": {
-        "de": "Ein verlorenes Handspiel kostet nur den einfachen Spielwert. Verlorene Spiele mit Skat zählen weiter doppelt.",
-        "en": "A lost Hand game costs only the plain game value. Lost games with the skat still count double."
-      }
+        "de": "Jedes verlorene Spiel zahlt so viele Punkte extra in einen gemeinsamen Pott, auch der Ramsch. Wer als Nächster einen Grand gewinnt, bekommt alles. Was am Ende der Partie übrig ist, verfällt.",
+        "en": "Every lost game pays this many extra points into a shared pot, Ramsch included. Whoever wins the next Grand takes it all. Anything left at the end of the match is lost."
+      },
+      "choices": [
+        { "value": 0, "label": { "de": "Aus", "en": "Off" } },
+        { "value": 20, "label": { "de": "20 Punkte", "en": "20 points" } },
+        { "value": 50, "label": { "de": "50 Punkte", "en": "50 points" } }
+      ]
     },
     {
       "id": "ramsch", "type": "toggle", "default": false,
@@ -84,7 +80,20 @@
       }
     },
     {
-      "id": "schieben", "type": "toggle", "default": false, "needs": [{ "ramsch": true }, { "ramschrunde": true }],
+      "id": "einpassen", "type": "choice", "default": "zaehlt", "needs": { "ramsch": false },
+      "group": { "de": "Ramsch", "en": "Ramsch" },
+      "label": { "de": "Alle passen", "en": "Everyone passes" },
+      "help": {
+        "de": "Ohne Ramsch gilt im Turnier: Das Spiel zählt mit null Punkten, und der Nächste gibt. In vielen Runden gibt stattdessen derselbe Geber sofort noch einmal.",
+        "en": "Without Ramsch the tournament rule is: the deal counts with zero points and the next player deals. In many rounds the same dealer deals again at once instead."
+      },
+      "choices": [
+        { "value": "zaehlt", "label": { "de": "Zählt, der Nächste gibt", "en": "It counts, next dealer" } },
+        { "value": "neu", "label": { "de": "Neu geben, derselbe Geber", "en": "Same dealer deals again" } }
+      ]
+    },
+    {
+      "id": "schieben", "type": "toggle", "default": false, "needs": [{ "ramsch": true }, { "ramschrunde": true }, { "pflichtramsch": true }],
       "group": { "de": "Ramsch", "en": "Ramsch" },
       "label": { "de": "Schieberamsch", "en": "Schieberamsch" },
       "help": {
@@ -93,7 +102,7 @@
       }
     },
     {
-      "id": "grandhand", "type": "toggle", "default": false, "needs": [{ "ramsch": true }, { "ramschrunde": true }],
+      "id": "grandhand", "type": "toggle", "default": false, "needs": [{ "ramsch": true }, { "ramschrunde": true }, { "pflichtramsch": true }],
       "group": { "de": "Ramsch", "en": "Ramsch" },
       "label": { "de": "Grand Hand statt Ramsch", "en": "Grand Hand instead of Ramsch" },
       "help": {
@@ -109,6 +118,19 @@
         "de": "Nach der Ansage dürfen die Gegenspieler den Spielwert verdoppeln, der Alleinspieler darf zurück verdoppeln. Üblich in der Kneipe, nicht im Turnier.",
         "en": "After the announcement the defenders may double the game value and the declarer may redouble. Common at the pub, not in tournaments."
       }
+    },
+    {
+      "id": "kontrawann", "type": "choice", "default": "ansage", "needs": { "kontra": true },
+      "group": { "de": "Verdoppeln", "en": "Doubling" },
+      "label": { "de": "Wann Kontra", "en": "When to double" },
+      "help": {
+        "de": "Üblich ist: Kontra kommt gleich nach der Ansage, bevor jemand ausspielt. Manche erlauben es, solange man selbst noch keine Karte gespielt hat.",
+        "en": "Usually you double right after the announcement, before anyone leads. Some allow it until you have played your own first card."
+      },
+      "choices": [
+        { "value": "ansage", "label": { "de": "Vor dem Ausspielen", "en": "Before the first lead" } },
+        { "value": "karte", "label": { "de": "Bis zur eigenen ersten Karte", "en": "Until your own first card" } }
+      ]
     },
     {
       "id": "kontra18", "type": "toggle", "default": false, "needs": { "kontra": true },
@@ -138,12 +160,89 @@
       }
     },
     {
+      "id": "bockanlass", "type": "choice", "default": "drei", "needs": { "bock": true },
+      "group": { "de": "Verdoppeln", "en": "Doubling" },
+      "label": { "de": "Anlässe für Bock", "en": "Causes for Bock" },
+      "help": {
+        "de": "Zusätzlich gibt es eine Bockrunde nach jedem Spiel mit Re, wenn der Alleinspieler höchstens 30 Augen hat und wenn er auf eine Schnapszahl wie 111 oder −222 kommt.",
+        "en": "A Bock round also follows every redoubled game, a declarer with 30 card points or fewer, and a declarer whose score becomes a repdigit such as 111 or −222."
+      },
+      "choices": [
+        { "value": "drei", "label": { "de": "60 zu 60, Kontra, Grand verloren", "en": "60 to 60, double, lost Grand" } },
+        { "value": "viele", "label": { "de": "Auch Re, Schneider, Schnapszahl", "en": "Also redouble, Schneider, repdigit" } }
+      ]
+    },
+    {
       "id": "ramschrunde", "type": "toggle", "default": false, "needs": { "bock": true },
       "group": { "de": "Verdoppeln", "en": "Doubling" },
       "label": { "de": "Ramschrunden", "en": "Ramsch rounds" },
       "help": {
         "de": "Nach jeder Bockrunde kommt eine Runde, in der ohne Reizen Ramsch gespielt wird. Sie zählt einfach.",
         "en": "Every Bock round is followed by a round of Ramsch without any bidding. It counts single."
+      }
+    },
+    {
+      "id": "pflichtramsch", "type": "toggle", "default": false,
+      "group": { "de": "Verdoppeln", "en": "Doubling" },
+      "label": { "de": "Pflichtramsch nach Grand Hand", "en": "Ramsch after a lost Grand Hand" },
+      "help": {
+        "de": "Verliert jemand einen Grand Hand, folgt eine ganze Runde Ramsch ohne Reizen. Das gilt auch, wenn Ramsch sonst aus ist.",
+        "en": "If somebody loses a Grand Hand, a whole round of Ramsch without bidding follows, even if Ramsch is otherwise off."
+      }
+    },
+    {
+      "id": "jungfrau", "type": "toggle", "default": true, "needs": [{ "ramsch": true }, { "ramschrunde": true }, { "pflichtramsch": true }],
+      "group": { "de": "Ramsch im Einzelnen", "en": "Ramsch in detail" },
+      "label": { "de": "Jungfrau verdoppelt", "en": "A virgin doubles" },
+      "help": {
+        "de": "Bleibt im Ramsch jemand ohne Stich, zahlt der Verlierer das Doppelte. Aus: Es zählen nur die Augen.",
+        "en": "If somebody takes no trick in Ramsch, the loser pays double. Off: only the card points count."
+      }
+    },
+    {
+      "id": "durchmarsch", "type": "choice", "default": "stiche", "needs": [{ "ramsch": true }, { "ramschrunde": true }, { "pflichtramsch": true }],
+      "group": { "de": "Ramsch im Einzelnen", "en": "Ramsch in detail" },
+      "label": { "de": "Durchmarsch", "en": "Clean sweep" },
+      "help": {
+        "de": "Wer im Ramsch alles bekommt, verliert nicht, sondern gewinnt 120 Punkte. Einstellbar ist, was „alles“ heißt, oder dass es so etwas nicht gibt.",
+        "en": "Whoever takes everything in Ramsch does not lose but wins 120 points. Choose what “everything” means, or switch it off."
+      },
+      "choices": [
+        { "value": "stiche", "label": { "de": "Mit allen Stichen", "en": "With every trick" } },
+        { "value": "augen", "label": { "de": "Mit allen Augen", "en": "With every card point" } },
+        { "value": "aus", "label": { "de": "Gibt es nicht", "en": "Not played" } }
+      ]
+    },
+    {
+      "id": "ramschskat", "type": "choice", "default": "letzter", "needs": [{ "ramsch": true }, { "ramschrunde": true }, { "pflichtramsch": true }],
+      "group": { "de": "Ramsch im Einzelnen", "en": "Ramsch in detail" },
+      "label": { "de": "Der Skat im Ramsch", "en": "The skat in Ramsch" },
+      "help": {
+        "de": "Wer bekommt die Augen der zwei Karten in der Mitte?",
+        "en": "Who gets the card points of the two cards in the middle?"
+      },
+      "choices": [
+        { "value": "letzter", "label": { "de": "Der letzte Stich", "en": "The last trick" } },
+        { "value": "verlierer", "label": { "de": "Der Verlierer", "en": "The loser" } },
+        { "value": "niemand", "label": { "de": "Niemand", "en": "Nobody" } }
+      ]
+    },
+    {
+      "id": "ramschzehn", "type": "toggle", "default": false, "needs": [{ "ramsch": true }, { "ramschrunde": true }, { "pflichtramsch": true }],
+      "group": { "de": "Ramsch im Einzelnen", "en": "Ramsch in detail" },
+      "label": { "de": "Kleine Zehn im Ramsch", "en": "Low tens in Ramsch" },
+      "help": {
+        "de": "Die Reihenfolge ist wie beim Null: Die Zehn steht zwischen Neun und Dame. Sie bringt weiter zehn Augen. Trumpf bleiben die Buben.",
+        "en": "The order is as in Null: the ten ranks between nine and queen. It still brings ten card points, and jacks stay trumps."
+      }
+    },
+    {
+      "id": "bubenschieben", "type": "toggle", "default": false, "needs": { "schieben": true },
+      "group": { "de": "Ramsch im Einzelnen", "en": "Ramsch in detail" },
+      "label": { "de": "Buben schieben erlaubt", "en": "Jacks may be passed on" },
+      "help": {
+        "de": "Beim Schieberamsch dürfen auch Buben weitergegeben werden. Meist ist das verboten.",
+        "en": "In Schieberamsch you may pass on jacks too. Most rounds forbid it."
       }
     },
     {
@@ -171,6 +270,46 @@
       "help": {
         "de": "Ab dem zweiten Stich dürfen die Gegenspieler gemeinsam aufgeben, das Spiel ist dann einfach gewonnen. Der Alleinspieler darf ablehnen, braucht dann aber 90 Augen.",
         "en": "From the second trick on the defenders may give up together, and the game counts as a simple win. The declarer may refuse, but then needs 90 card points."
+      }
+    },
+    {
+      "id": "nullwerte", "type": "choice", "default": "neu",
+      "group": { "de": "Alte Werte", "en": "Old values" },
+      "label": { "de": "Werte beim Null", "en": "Null values" },
+      "help": {
+        "de": "Null, Null Hand, Null ouvert und Null ouvert Hand. Die runden Werte sind die älteren und gelten auch beim Reizen.",
+        "en": "Null, Null Hand, Null Ouvert and Null Ouvert Hand. The round values are the older ones and also apply to the bidding."
+      },
+      "choices": [
+        { "value": "neu", "label": { "de": "23, 35, 46 und 59", "en": "23, 35, 46 and 59" } },
+        { "value": "alt", "label": { "de": "20, 30, 40 und 60", "en": "20, 30, 40 and 60" } }
+      ]
+    },
+    {
+      "id": "grand20", "type": "toggle", "default": false,
+      "group": { "de": "Alte Werte", "en": "Old values" },
+      "label": { "de": "Grand zählt 20", "en": "Grand counts 20" },
+      "help": {
+        "de": "Der Grundwert des Grand ist 20 statt 24. So war es bis in die 1930er-Jahre.",
+        "en": "The base value of Grand is 20 instead of 24, as it was until the 1930s."
+      }
+    },
+    {
+      "id": "ouvertalt", "type": "toggle", "default": false,
+      "group": { "de": "Alte Werte", "en": "Old values" },
+      "label": { "de": "Grand ouvert zählt 36", "en": "Grand Ouvert counts 36" },
+      "help": {
+        "de": "Der Grundwert des Grand ouvert ist 36, dafür fällt die Stufe für Ouvert weg. Farbspiele gibt es dann nicht ouvert.",
+        "en": "Grand Ouvert has a base value of 36 but no extra step for Ouvert. Suit games cannot be played ouvert."
+      }
+    },
+    {
+      "id": "handeinfach", "type": "toggle", "default": false,
+      "group": { "de": "Alte Werte", "en": "Old values" },
+      "label": { "de": "Verlorene Hand zählt einfach", "en": "Lost Hand games count single" },
+      "help": {
+        "de": "Ein verlorenes Handspiel kostet nur den einfachen Spielwert. Verlorene Spiele mit Skat zählen weiter doppelt.",
+        "en": "A lost Hand game costs only the plain game value. Lost games with the skat still count double."
       }
     }
   ],

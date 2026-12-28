@@ -20,7 +20,7 @@ function setup({ hands, melds = [], pile = 'C9', stock = 'S5 S6 S7 S8 S9', optio
 }
 const pick = (t, text) => { const s = t.state; for (const f of text.split(' ')) { const c = s.hands[s.turn].find((x) => !s.pick.includes(x) && (f === 'X' ? game.isJoker(x) : x.startsWith(f))); assert.ok(c, `${f} fehlt`); t.act(s.turn, `wahl:${c}`); } };
 const can = (t, id) => t.legal(t.state.turn).some((a) => a.id === id);
-const all = (s) => [...s.hands.flat(), ...s.stock, ...s.pile, ...s.reds.flat(), ...s.melds.flatMap((m) => Object.values(m).flat())];
+const all = (s) => [...s.hands.flat(), ...s.stock, ...s.pile, ...s.reds.flat(), ...s.melds.flatMap((m) => Object.values(m).flat()), ...(s.foot || []).flatMap((f) => f || [])];
 
 test('Geben: 108 Karten, je nach Spielerzahl 15, 13 oder 11, rote Dreien liegen gleich aus', () => {
   for (const [n, each] of [[2, 15], [3, 13], [4, 11]]) for (let seed = 1; seed < 12; seed++) {
@@ -87,12 +87,12 @@ test('Leerer Stapel: Wer das Paket nicht nehmen kann, beendet die Runde', () => 
   const t = setup({ hands: ['C5 C6 C7', 'C8 S9', 'D8', 'H8'], stock: '', phase: 'spielen' }); pick(t, 'C5'); t.act(0, 'abwerfen'); assert.ok(t.roundOver && t.state.dry); assert.equal(t.result.title.de, 'Der Stapel ist leer');
 });
 
-test('Zufallspartien mit allen Hausregeln: 108 Karten bleiben 108, nichts wird verraten', () => {
+test('Zufallspartien mit allen Hausregeln: Keine Karte geht verloren, nichts wird verraten', () => {
   for (let k = 0; k < 24; k++) {
-    const rng = makeRng(k + 1); const options = Object.fromEntries(manifest.options.map((o) => [o.id, o.type === 'toggle' ? rng() < 0.5 : rng.pick(o.choices).value])); const t = newTable(2 + (k % 3), options, k); let steps = 0;
+    const rng = makeRng(k + 1); const options = Object.fromEntries(manifest.options.map((o) => [o.id, o.type === 'toggle' ? rng() < 0.5 : rng.pick(o.choices).value])); const t = newTable([2, 3, 4, 6][k % 4], options, k); const deal = all(t.state).length; let steps = 0;
     while (!t.roundOver) {
-      assert.ok(steps++ < 9000, 'hängt'); const seat = t.state.turn; const l = t.legal(seat); const named = l.filter((a) => a.label && !a.quiet); t.act(seat, (named.length && rng() < 0.6 ? rng.pick(named) : rng.pick(l)).id);
-      if (steps % 40 === 0) { assert.equal(new Set(all(t.state)).size, 108); assert.equal(all(t.state).length, 108); for (let s = 0; s < t.players; s++) { const x = game.determinize(t.state, s, rng); assert.deepEqual(game.view(x, s), game.view(t.state, s)); assert.equal(new Set(all(x)).size, 108); } }
+      assert.ok(steps++ < 9000, 'hängt'); const [seat] = t.turns(); const l = t.legal(seat); const named = l.filter((a) => a.label && !a.quiet); t.act(seat, (named.length && rng() < 0.6 ? rng.pick(named) : rng.pick(l)).id);
+      if (steps % 40 === 0 && !t.roundOver) { assert.equal(new Set(all(t.state)).size, deal); assert.equal(all(t.state).length, deal); for (let s = 0; s < t.players; s++) { const x = game.determinize(t.state, s, rng); assert.deepEqual(game.view(x, s), game.view(t.state, s)); assert.equal(new Set(all(x)).size, deal); } }
     }
   }
 });

@@ -1,4 +1,4 @@
-Canasta means basket, and that is the whole idea: fill baskets of seven matching cards. With four players you have a partner, with two or three everyone plays alone.
+Canasta means basket, and that is the whole idea: fill baskets of seven matching cards. With four players you have a partner, with two or three everyone plays alone, and six players form two or three teams. This is the classic game. Samba, Hand and Foot and the other variants follow further down.
 
 ## Goal
 
@@ -6,7 +6,7 @@ Score more points than the others. The game ends as soon as a side has 5000. The
 
 ## The cards
 
-You play with two packs and four jokers, 108 cards in all. With four players everyone gets 11, with three 13, with two 15.
+You play with two packs and four jokers, 108 cards in all. With four players everyone gets 11, with three 13, with two 15. Six players use three packs and get 13 cards each.
 
 - Jokers 50 points
 - Aces and twos 20
@@ -68,11 +68,76 @@ Tap cards, then “Lay down”. **Pick what fits** finds everything that can go 
 - Do not spend jokers on small melds. Keep them for the next canasta.
 - When an opponent has only a few cards left, lay down your high cards.
 
+## Samba
+
+Samba uses three packs, 162 cards. Everyone gets 15 (13 with six players), and you always draw two. The game goes to 10000 points.
+
+- **Runs:** three or more cards of one suit in a row are a meld too. The four is the lowest card, the ace the highest. Jokers and twos are not allowed in them.
+- Seven cards in a row are called a **samba** and earn 1500 points. A run never has more than seven.
+- Melds of equal cards hold at most two wild cards. There may be several of the same rank.
+- You get the pile with two matching cards from your hand, or if its top card fits one of your melds or runs that is not finished yet.
+- To go out your side needs two canastas, and a samba counts as one. Going out earns 200 points.
+- Red threes only count for you if you have two canastas, otherwise against you. All six earn 1000.
+- From 7000 points the first meld needs 150 points.
+
+**Sort by suit** arranges your hand so that runs are easier to spot. Finished runs in your hand get a coloured line.
+
+**Bolivia** is Samba with wild canastas. Seven jokers and twos earn 2500 points. The pile is always frozen, you need a run of seven to go out, and every black three left in your hand costs 100 points. The game goes to 15000.
+
+## Hand and Foot
+
+Everyone has two hands of eleven cards: the hand itself and, face down beside it, the **foot**. There is one more pack than there are players.
+
+- As soon as your hand is empty you pick up the foot. If you laid everything down, you play on at once. If you discarded your last card, you go on in your next turn.
+- You always draw two cards. For the pile you always need two matching cards in your hand, and you get its top seven cards.
+- A canasta has exactly seven cards. Then it is closed, and more cards of that rank start a new meld.
+- A game has four rounds. The first meld needs 50, 90, 120 and 150 points.
+- You may only go out from the foot. Your side needs a natural and a mixed canasta, and your partner has to agree.
+- Cards left in a foot count against you, just like those in a hand. Red threes are always worth 100 points.
+
+**May I go out?** Your partner sees the question and answers. If the answer is yes, the table lays down your cards and the round is over. If it is no, you play on this turn.
+
+## More variants
+
+- **Brazilian:** jokers and twos form a meld of their own, and seven of them earn 2000 points. If it has fewer cards at the end, it costs 1000. A rank whose canasta is complete no longer wins the pile. The game goes to 10000. The first meld needs 150 from 5000 points and a whole canasta from 7000.
+- **Uruguay:** the pile is always frozen, and the wild canasta earns 2000 points.
+- **Italian:** three packs, 15 cards, draw two, pile always frozen. The pile starts with as many cards as its top card counts (jack 11, queen 12, king 13, ace 14). Seven twos earn 3000 points, with jokers 2000. Going out earns 300. The game goes to 15000 or 12000.
+
+## Six and three players
+
+Six players form three pairs or two teams of three. Partners never sit next to each other. In the classic game you then need two canastas to go out. Four red threes earn 400 points, five 1000 and all six 1200.
+
+Three players usually play for themselves. With **one against two** that changes as soon as somebody takes the pile: that player is alone for the rest of the round, and the other two join their melds. Each of them scores the points of the whole team.
+
 ## House rules
 
-Before the game you choose the target, how many canastas are needed to go out, and whether one or two cards are drawn. There is more:
+Before the game you choose the variant, the target and how many cards are dealt and drawn. There is more:
 
-- **Pile always frozen:** you only get the pile with two matching cards from your hand.
+**First meld**
+
+- **Other minimums:** always 50, rising each round, or the higher scale of 125, 155 and 180.
+- **Natural set:** one meld without jokers and twos must be part of it.
+
+**Pile**
+
+- **Always frozen:** you only get the pile with two matching cards from your hand.
 - **No pile for finished canastas:** a rank whose canasta is complete no longer wins it.
-- **Wild canasta:** jokers and twos form a meld of their own, and seven of them earn 1000 or 2000 points.
+- **Never with a wild card:** one matching card and a joker are not enough.
+- **Top cards only:** you get seven or five cards instead of the whole pile.
+
+**Canastas**
+
+- **Wild canasta:** jokers and twos form a meld of their own, and seven of them earn 1000 or 2000 points. If you like, an unfinished one costs 1000.
+- **Wild cards per meld:** two or three at most.
+- **Canastas close at seven:** nothing is added after seven cards.
+
+**Going out**
+
+- One or two canastas, and if you like one of them has to be **natural**.
+- **Discard the last card:** you need a card for the pile to go out.
+- **Ask your partner:** you may or must ask before you go out.
+
+**Threes**
+
 - **Red threes need a canasta:** otherwise they count against you.
+- **Black threes:** left in your hand they cost 50 or 100 points instead of 5.

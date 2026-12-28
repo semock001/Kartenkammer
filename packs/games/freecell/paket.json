@@ -68,70 +68,29 @@
     { "id": "zwei", "name": { "de": "Zwei Zellen", "en": "Two cells" }, "text": { "de": "Gewinne mit nur zwei freien Zellen.", "en": "Win with only two free cells." } }
   ],
   "options": [
-    {
-      "id": "zellen",
-      "type": "choice",
-      "default": 4,
-      "label": {
-        "de": "Freie Zellen",
-        "en": "Free cells"
-      },
-      "help": {
-        "de": "Mit weniger Zellen wird es deutlich schwerer. Dafür zählen alle Punkte mehr. Gegeben werden immer nur Spiele, die aufgehen können.",
-        "en": "Fewer cells make it much harder. In return, all points count for more. You only ever get deals that can be solved."
-      },
-      "choices": [
-        {
-          "value": 4,
-          "label": {
-            "de": "vier",
-            "en": "four"
-          }
-        },
-        {
-          "value": 3,
-          "label": {
-            "de": "drei",
-            "en": "three"
-          }
-        },
-        {
-          "value": 2,
-          "label": {
-            "de": "zwei",
-            "en": "two"
-          }
-        }
-      ]
-    },
-    {
-      "id": "sicher",
-      "type": "toggle",
-      "default": true,
-      "label": {
-        "de": "Sichere Karten von selbst ablegen",
-        "en": "Move safe cards by themselves"
-      },
-      "help": {
-        "de": "Karten, die in den Reihen niemand mehr braucht, gehen nach jedem Zug von selbst auf die Ablage. Das zählt nicht als Zug.",
-        "en": "Cards nobody needs in the columns any more go to their pile after each move. That does not count as a move."
-      }
-    },
-    {
-      "id": "nummer",
-      "type": "number",
-      "min": 1,
-      "max": 999999,
-      "default": 0,
-      "once": true,
-      "label": {
-        "de": "Spielnummer",
-        "en": "Deal number"
-      },
-      "help": {
-        "de": "Leer lassen für ein neues, sicher lösbares Spiel. Gleiche Nummer, gleiche Karten, auch in vielen anderen FreeCell-Programmen. In gewerteten Partien wird immer neu gegeben.",
-        "en": "Leave empty for a new deal that can be solved. Same number, same cards, also in many other FreeCell programs. Rated games always use a new deal."
-      }
-    }
+    {"id": "art", "type": "choice", "main": true, "default": "freecell", "label": {"de": "Spielweise", "en": "Game"}, "help": {"de": "Beim Baker’s Game, Eight Off, Seahaven und Pinguin legst du nur in derselben Farbe an. Eight Off gibt dir dafür acht Zellen, Seahaven zehn kurze Reihen. Beim Pinguin beginnen die Ablagen mit einem ausgelosten Wert. Zwei Kartenspiele liegen auf zehn Reihen, dazu gibt es sechs Zellen und acht Ablagen.", "en": "In Baker’s Game, Eight Off, Seahaven and Penguin you only build in the same suit. Eight Off gives you eight cells in return, Seahaven ten short columns. In Penguin the piles start with a random rank. Two decks lie in ten columns, with six cells and eight piles."}, "choices": [
+      {"value": "freecell", "label": {"de": "FreeCell", "en": "FreeCell"}},
+      {"value": "baker", "label": {"de": "Baker’s Game", "en": "Baker’s Game"}},
+      {"value": "eightoff", "label": {"de": "Eight Off", "en": "Eight Off"}},
+      {"value": "seahaven", "label": {"de": "Seahaven", "en": "Seahaven"}},
+      {"value": "pinguin", "label": {"de": "Pinguin", "en": "Penguin"}},
+      {"value": "doppelt", "label": {"de": "Zwei Kartenspiele", "en": "Two decks"}}
+    ]},
+    {"id": "zellen", "type": "choice", "default": 4, "needs": {"art": ["freecell", "baker"]}, "label": {"de": "Freie Zellen", "en": "Free cells"}, "help": {"de": "Mit weniger Zellen wird es deutlich schwerer. Dafür zählen alle Punkte mehr. Gegeben werden nur Spiele, die aufgehen können.", "en": "Fewer cells make it much harder. In return, all points count for more. You only ever get deals that can be solved."}, "choices": [
+      {"value": 4, "label": {"de": "vier", "en": "four"}},
+      {"value": 3, "label": {"de": "drei", "en": "three"}},
+      {"value": 2, "label": {"de": "zwei", "en": "two"}},
+      {"value": 1, "label": {"de": "eine", "en": "one"}},
+      {"value": 5, "label": {"de": "fünf", "en": "five"}},
+      {"value": 6, "label": {"de": "sechs", "en": "six"}}
+    ]},
+    {"id": "sicher", "type": "toggle", "default": true, "label": {"de": "Sichere Karten von selbst ablegen", "en": "Move safe cards by themselves"}, "help": {"de": "Karten, die in den Reihen niemand mehr braucht, gehen nach jedem Zug von selbst auf die Ablage. Das zählt nicht als Zug.", "en": "Cards nobody needs in the columns any more go to their pile after each move. That does not count as a move."}},
+    {"id": "nummer", "type": "number", "min": 1, "max": 999999, "default": 0, "once": true, "label": {"de": "Spielnummer", "en": "Deal number"}, "help": {"de": "Leer lassen für ein neues, sicher lösbares Spiel. Gleiche Nummer, gleiche Karten, bei FreeCell auch in vielen anderen Programmen. In gewerteten Partien wird immer neu gegeben.", "en": "Leave empty for a new deal that can be solved. Same number, same cards, for FreeCell also in many other programs. Rated games always use a new deal."}},
+    {"id": "leer", "type": "choice", "group": {"de": "Weitere Hausregeln", "en": "More house rules"}, "default": "jede", "needs": {"art": ["freecell", "baker", "doppelt"]}, "label": {"de": "In eine leere Reihe darf", "en": "An empty column takes"}, "help": {"de": "Nur Könige: Leere Reihen helfen dann auch nicht mehr beim Verschieben langer Folgen. Das ist deutlich schwerer und zählt 1,25-fach.", "en": "Kings only: empty columns then no longer help to move long runs either. This is much harder and counts 1.25 times."}, "choices": [
+      {"value": "jede", "label": {"de": "jede Karte", "en": "any card"}},
+      {"value": "koenig", "label": {"de": "nur ein König", "en": "only a king"}}
+    ]},
+    {"id": "folgen", "type": "toggle", "group": {"de": "Weitere Hausregeln", "en": "More house rules"}, "default": false, "needs": {"art": ["freecell", "baker", "eightoff", "seahaven", "doppelt"]}, "label": {"de": "Folgen jeder Länge bewegen", "en": "Move runs of any length"}, "help": {"de": "Eine richtig liegende Folge zieht immer am Stück um, auch wenn keine Zelle frei ist.", "en": "A proper run always moves in one go, even if no cell is free."}},
+    {"id": "zurueck", "type": "toggle", "group": {"de": "Weitere Hausregeln", "en": "More house rules"}, "default": false, "label": {"de": "Von der Ablage zurückholen", "en": "Take cards back from the piles"}, "help": {"de": "Die oberste Karte einer Ablage darfst du zurück in eine Reihe ziehen.", "en": "You may drag the top card of a pile back to a column."}}
   ]
 }

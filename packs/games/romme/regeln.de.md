@@ -36,17 +36,15 @@ Ist der Stapel leer, wird die Ablage neu gemischt. Beim dritten Mal endet die Ru
 
 ## Hausregeln
 
-Einstellbar sind die Punkte der ersten Auslage, Zahl und Preis der Joker, Jokertausch, Hand-Rommé und ein Punktziel. Dazu kommen:
+Jede Einstellung erklärt sich vor dem Start selbst. Kurz gesagt:
 
-- **Erste Auslage ohne Joker** und **Auslegen erst im zweiten Zug** bremsen den Anfang.
-- **Reihen um die Ecke:** König, Ass, Zwei gilt als Reihe. Das Ass zählt dort elf Punkte.
-- **Letzte Karte abwerfen:** Nur damit ist Schluss.
-- **Räuber-Rommé:** Nach deiner Auslage darfst du Karten vom Tisch mitbenutzen, zusammen mit eigenen. Danach muss jede Kombination gültig sein.
-- **Getauschten Joker sofort legen:** Geht das nicht, nimmst du den Tausch zurück.
-- **Keine zwei Joker nebeneinander** in einer Reihe.
-- **Zweien sind auch Joker:** An ihrem eigenen Platz sind sie echte Karten.
-- **Ablage immer frei:** Die offene Karte darfst du jederzeit nehmen.
-- **Tief in die Ablage greifen:** Nimm eine der letzten acht Karten, wenn sie sofort auf den Tisch kommt. Alles darüber nimmst du mit.
-- **Der Erste bekommt 14 Karten** und zieht im ersten Zug nicht.
-- **Klopfen:** Will der Nächste die offene Karte nicht, bekommt sie der Erste in Spielrichtung, der klopft, und dazu eine Strafkarte. Gefragt wirst du, wenn sie dir sofort nützt. Einstellbar: immer fragen, erst nach der Auslage, höchstens dreimal, zwei Strafkarten.
-- **Nur Minuspunkte:** Der Sieger bekommt nichts, die anderen verlieren den Wert ihrer Hand.
+- **Erste Auslage:** andere Punktzahl, ohne Joker oder erst im zweiten Zug.
+- **Anlegen:** erst im nächsten Zug, nur an eigene Kombinationen oder gar nicht. Dann brauchst du zum Schluss noch eine ganze Kombination, behalte also nie nur eine Karte.
+- **Kombinationen:** Reihen um die Ecke (König, Ass, Zwei) oder gleiche Farben im Satz.
+- **Räuber-Rommé:** Nach deiner Auslage darfst du Karten vom Tisch mitbenutzen. Danach muss alles gültig sein.
+- **Joker:** Zahl und Preis, höchstens einer je Kombination, nie zwei nebeneinander, getauschte sofort legen, Zweien als Joker. Abwerfen kann verboten sein. Hast du dann nur noch Joker, behältst du sie, und der Nächste ist dran.
+- **Karten:** 10, 11 oder 13 für jeden, ein bis drei Kartenspiele, eine Karte mehr für den Ersten.
+- **Offene Karte:** immer frei, oder nur, wenn sie sofort auf den Tisch kommt. Beim tiefen Griff nimmst du eine der letzten acht und alles darüber mit.
+- **Klopfen:** Will der Nächste die offene Karte nicht, bekommt sie der Erste in Spielrichtung, der klopft, und dazu eine Strafkarte.
+- **Schluss:** nur mit Abwerfen. Ist der Stapel leer, kann die Runde sofort vorbei sein.
+- **Abrechnung:** Punktziel, nur Minuspunkte, das Ass immer 11 oder immer 1, doppelt für alle, die noch nichts ausgelegt haben.

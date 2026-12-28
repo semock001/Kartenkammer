@@ -56,9 +56,31 @@ Use the slider to choose the amount. “½ pot” and “Pot” jump straight th
 
 ## House rules
 
+At the top of the start dialog you choose the **game**. The betting is always the same.
+
+- **Omaha:** you hold four cards, or five or six if you like. Exactly two of them count, with exactly three from the table.
+- **Pineapple:** you get three cards and throw one away, before the flop or after the betting on it (Crazy Pineapple). Or you keep all three and use two at most.
+- **Short deck:** no twos to fives. A flush beats a full house, and the lowest straight is ace, 6, 7, 8, 9. If you like, three of a kind beats a straight.
+- **Royal Hold'em:** only tens to aces. With eight players the nines join in.
+- **Five-card draw:** all five cards are yours. After the first betting round you swap, then there is more betting. You can set how many cards and how often. With **jacks or better** everyone pays a small blind, and only a player with at least a pair of jacks may open.
+- **Dealer's choice** or **all in turn**
+
+**High and low:** half the pot goes to the best hand, the other half to the lowest. That takes five different cards, the ace is a one, and straights and flushes do no harm. Compare from the highest card down. “Eight or better” is usual: without five cards up to the eight, everything goes to the high hand. Or only the lowest hand wins.
+
+**Jokers:** a joker, or any two, stands in for the card you are missing. Five of a kind beats everything. The half joker, or bug, is only an ace or completes a straight or flush.
+
+**Stakes**
+
 - **Betting limit:** none, the size of the pot, or fixed amounts
-- **Ante** and **straddle:** extra forced bets
-- **Buying in again**, the length of the game, how often the blinds go up
+- **Ante** and **straddle:** extra forced bets. The voluntary straddle is offered before the deal, and the next player may double again.
+- **Blinds:** how often they go up
+
+**Game and extras**
+
+- **Buying in again** and the length of the game
+- **Bounty:** part of your coins is set aside as a prize for whoever takes your last coin. Otherwise you get it back at the end.
+- **Time to think:** when it runs out you check automatically, or fold if calling costs something. The clock rests while the menu is open, but not online.
+- **Run it twice:** once all the coins are in, the remaining shared cards are dealt two or three times. Each row decides an equal part of the pot.
 - **Bomb pot:** everyone pays and play starts on the flop.
 - **Seven-deuce prize:** win with the weakest hand and everyone pays you.
 - Keep beaten hands hidden, or show what would have come

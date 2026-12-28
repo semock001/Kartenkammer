@@ -56,10 +56,27 @@
       "help": { "de": "Wer beide Karo-Asse auf der Hand hat, besitzt die zwei höchsten Trümpfe. Angesagt wird automatisch, wenn das erste fällt. Gilt nur, solange Karo Trumpf ist.", "en": "Whoever holds both aces of diamonds owns the two highest trumps. They are announced automatically when the first is played. Only while diamonds are trumps." }
     },
     {
+      "id": "schweinwann", "type": "choice", "default": "gleich", "group": { "de": "Karten und Trumpf", "en": "Cards and trumps" },
+      "needs": { "schweinchen": true },
+      "label": { "de": "Wann Schweinchen gelten", "en": "When piglets count" },
+      "help": { "de": "Entweder sind beide Karo-Asse von Anfang an Schweinchen, oder das erste ist noch ein gewöhnlicher Fuchs, oder du musst sie vor deiner ersten Karte ansagen. Ohne Ansage bleiben sie Füchse.", "en": "Either both aces of diamonds are piglets from the start, or the first is still an ordinary fox, or you have to announce them before your first card. Without the announcement they stay foxes." },
+      "choices": [
+        { "value": "gleich", "label": { "de": "Beide sofort", "en": "Both at once" } },
+        { "value": "zweites", "label": { "de": "Erst das zweite", "en": "Only the second" } },
+        { "value": "ansage", "label": { "de": "Nur mit Ansage", "en": "Only if announced" } }
+      ]
+    },
+    {
       "id": "superschweinchen", "type": "toggle", "default": false, "group": { "de": "Karten und Trumpf", "en": "Cards and trumps" },
       "needs": { "schweinchen": true },
       "label": { "de": "Superschweinchen", "en": "Super piglets" },
       "help": { "de": "Sind Schweinchen angesagt, stehen beide Karo-Neunen auf einer Hand noch darüber. Ohne Neunen gilt das für die Karo-Zehnen.", "en": "Once piglets are announced, both nines of diamonds in one hand rank above them. Without nines this applies to the tens of diamonds." }
+    },
+    {
+      "id": "hyperschweinchen", "type": "toggle", "default": false, "group": { "de": "Karten und Trumpf", "en": "Cards and trumps" },
+      "needs": { "schweinchen": true, "superschweinchen": true },
+      "label": { "de": "Hyperschweinchen", "en": "Hyper piglets" },
+      "help": { "de": "Sind auch Superschweinchen angesagt, stehen beide Karo-Könige auf einer Hand noch darüber.", "en": "Once super piglets are announced as well, both kings of diamonds in one hand rank above them." }
     },
     {
       "id": "schmeissen", "type": "toggle", "default": false, "group": { "de": "Besondere Spiele", "en": "Special deals" },
@@ -67,9 +84,30 @@
       "help": { "de": "Du darfst neu geben lassen: mit fünf Neunen, fünf Königen, acht Vollen (Assen und Zehnen) oder wenn dein höchster Trumpf ein Fuchs oder kleiner ist.", "en": "You may ask for a new deal with five nines, five kings, eight aces and tens, or if your highest trump is a fox or lower." }
     },
     {
+      "id": "schmeissanlass", "type": "choice", "default": "wenig", "group": { "de": "Besondere Spiele", "en": "Special deals" },
+      "needs": { "schmeissen": true },
+      "label": { "de": "Anlässe zum Schmeißen", "en": "Reasons to throw in" },
+      "help": { "de": "Dazu kommen auf Wunsch Blätter mit mindestens 90 oder höchstens 30 Augen, und außerdem fünf Asse, acht Könige und Neunen oder höchstens drei Trümpfe (wenn es keine Armut gibt).", "en": "You can add hands with at least 90 or at most 30 card points, and also five aces, eight kings and nines, or three trumps at most (if poverty is not played)." },
+      "choices": [
+        { "value": "wenig", "label": { "de": "Nur die üblichen", "en": "Only the usual ones" } },
+        { "value": "augen", "label": { "de": "Auch 90 oder 30 Augen", "en": "Also 90 or 30 points" } },
+        { "value": "alles", "label": { "de": "Alle genannten", "en": "All of these" } }
+      ]
+    },
+    {
       "id": "armut", "type": "toggle", "default": false, "group": { "de": "Besondere Spiele", "en": "Special deals" },
       "label": { "de": "Armut", "en": "Poverty" },
       "help": { "de": "Mit höchstens drei Trümpfen darfst du sie verdeckt anbieten. Wer sie nimmt, gibt drei Karten zurück und spielt mit dir als Re. Nimmt sie niemand, wird neu gegeben.", "en": "With three trumps or fewer you may offer them face down. Whoever takes them gives three cards back and joins you as Re. If nobody does, the cards are dealt again." }
+    },
+    {
+      "id": "armuttausch", "type": "choice", "default": "frei", "group": { "de": "Besondere Spiele", "en": "Special deals" },
+      "needs": { "armut": true },
+      "label": { "de": "Karten zurück bei der Armut", "en": "Cards given back in poverty" },
+      "help": { "de": "Darf der Partner auch Trümpfe zurückgeben? Wenn nicht, gehen nur Kreuz, Pik und Herz zurück, solange er drei davon hat.", "en": "May the partner give trumps back? If not, only clubs, spades and hearts go back, as long as the partner has three of them." },
+      "choices": [
+        { "value": "frei", "label": { "de": "Beliebige Karten", "en": "Any cards" } },
+        { "value": "fehl", "label": { "de": "Kein Trumpf", "en": "No trumps" } }
+      ]
     },
     {
       "id": "klaerung", "type": "toggle", "default": false, "group": { "de": "Besondere Spiele", "en": "Special deals" },
@@ -77,14 +115,13 @@
       "help": { "de": "Bei der Hochzeit wählst du, welcher Stich den Partner bestimmt: der erste fremde Stich, Trumpfstich oder Fehlstich. Aus: immer der erste fremde Stich.", "en": "In a marriage you choose which trick decides your partner: the first trick, trump trick or plain-suit trick won by someone else. Off: always the first trick." }
     },
     {
-      "id": "koenigssolo", "type": "toggle", "default": false, "group": { "de": "Besondere Spiele", "en": "Special deals" },
-      "label": { "de": "Königssolo", "en": "Kings solo" },
-      "help": { "de": "Ein weiteres Solo: Nur die Könige sind Trumpf, Kreuz vor Pik, Herz und Karo.", "en": "One more solo: only the kings are trumps, clubs before spades, hearts and diamonds." }
-    },
-    {
-      "id": "pflichtsolo", "type": "toggle", "default": false, "group": { "de": "Besondere Spiele", "en": "Special deals" },
-      "label": { "de": "Pflichtsolo", "en": "Compulsory solo" },
-      "help": { "de": "Jeder muss in der Partie einmal ein Solo spielen und spielt dabei selbst aus. Wer zu lange wartet, muss in den letzten Runden ran. Gilt ab acht Runden, zu fünft ab zehn.", "en": "Everyone must play one solo per match and leads to it. Those who wait too long have to play in the last deals. Applies from eight deals, or ten with five players." }
+      "id": "klaerfrist", "type": "choice", "default": 3, "group": { "de": "Besondere Spiele", "en": "Special deals" },
+      "label": { "de": "Frist bei der Hochzeit", "en": "Time limit for a marriage" },
+      "help": { "de": "So viele Stiche hat die Hochzeit Zeit, einen Partner zu finden. Danach spielt sie allein.", "en": "How many tricks a marriage has to find a partner. After that it plays alone." },
+      "choices": [
+        { "value": 3, "label": { "de": "Bis zum dritten Stich", "en": "Until the third trick" } },
+        { "value": 2, "label": { "de": "Bis zum zweiten Stich", "en": "Until the second trick" } }
+      ]
     },
     {
       "id": "genscher", "type": "toggle", "default": false, "group": { "de": "Besondere Spiele", "en": "Special deals" },
@@ -102,6 +139,46 @@
       ]
     },
     {
+      "id": "pflichtsolo", "type": "toggle", "default": false, "group": { "de": "Soli", "en": "Solos" },
+      "label": { "de": "Pflichtsolo", "en": "Compulsory solo" },
+      "help": { "de": "Jeder muss in der Partie einmal ein Solo spielen und spielt dabei selbst aus. Wer zu lange wartet, muss in den letzten Runden ran. Gilt ab acht Runden, zu fünft ab zehn.", "en": "Everyone must play one solo per match and leads to it. Those who wait too long have to play in the last deals. Applies from eight deals, or ten with five players." }
+    },
+    {
+      "id": "soloaufspiel", "type": "choice", "default": "vorhand", "group": { "de": "Soli", "en": "Solos" },
+      "label": { "de": "Wer im Solo ausspielt", "en": "Who leads in a solo" },
+      "help": { "de": "Nach Turnierregel spielt links vom Geber aus, nur im Pflichtsolo der Alleinspieler. In vielen Runden spielt er in jedem Solo aus.", "en": "By tournament rules the player left of the dealer leads, except in a compulsory solo. In many rounds the soloist leads in every solo." },
+      "choices": [
+        { "value": "vorhand", "label": { "de": "Links vom Geber", "en": "Left of the dealer" } },
+        { "value": "solist", "label": { "de": "Der Alleinspieler", "en": "The soloist" } }
+      ]
+    },
+    {
+      "id": "koenigssolo", "type": "toggle", "default": false, "group": { "de": "Soli", "en": "Solos" },
+      "label": { "de": "Königssolo", "en": "Kings solo" },
+      "help": { "de": "Ein weiteres Solo: Nur die Könige sind Trumpf, Kreuz vor Pik, Herz und Karo.", "en": "One more solo: only the kings are trumps, clubs before spades, hearts and diamonds." }
+    },
+    {
+      "id": "mischsolo", "type": "choice", "default": "aus", "group": { "de": "Soli", "en": "Solos" },
+      "label": { "de": "Gemischtes Solo", "en": "Mixed solo" },
+      "help": { "de": "Noch ein Solo mit mehreren Bildern als Trumpf. Damen stehen über Buben. Beim Köhler stehen die Könige noch über den Damen.", "en": "One more solo with several court cards as trumps. Queens rank above jacks. In the Köhler the kings rank above the queens." },
+      "choices": [
+        { "value": "aus", "label": { "de": "Aus", "en": "Off" } },
+        { "value": "db", "label": { "de": "Damen und Buben", "en": "Queens and jacks" } },
+        { "value": "dbk", "label": { "de": "Dazu der Köhler mit Königen", "en": "Plus the Köhler with kings" } }
+      ]
+    },
+    {
+      "id": "nullsolo", "type": "toggle", "default": false, "group": { "de": "Soli", "en": "Solos" },
+      "label": { "de": "Nullsolo", "en": "Null solo" },
+      "help": { "de": "Ein Solo ohne Trumpf, in dem der Alleinspieler keinen einzigen Stich bekommen darf. Es zählt 3 Punkte, wie immer dreifach für ihn. Augen spielen keine Rolle.", "en": "A solo without trumps in which the soloist must not take a single trick. It is worth 3 points, triple for the soloist as always. Card points do not matter." }
+    },
+    {
+      "id": "solodullen", "type": "toggle", "default": true, "group": { "de": "Soli", "en": "Solos" },
+      "needs": { "dullen": true },
+      "label": { "de": "Dullen auch im Farbsolo", "en": "Dullen in suit solos too" },
+      "help": { "de": "An: Die Herz-Zehnen sind auch im Farbsolo die höchsten Trümpfe (Turnierregel). Aus: Dort gehören sie zur Farbe Herz.", "en": "On: the tens of hearts are the highest trumps in suit solos too (tournament rule). Off: there they belong to the heart suit." }
+    },
+    {
       "id": "karlchen", "type": "toggle", "default": true, "group": { "de": "Sonderpunkte", "en": "Bonus points" },
       "label": { "de": "Karlchen", "en": "Charlie" },
       "help": { "de": "Ein Sonderpunkt, wenn der Kreuz-Bube den letzten Stich gewinnt (Turnierregel).", "en": "One bonus point if the jack of clubs wins the last trick (tournament rule)." }
@@ -117,15 +194,46 @@
       "help": { "de": "Ein Sonderpunkt, wenn ein Karo-Ass den letzten Stich gewinnt. Schweinchen zählen nicht.", "en": "One bonus point if an ace of diamonds wins the last trick. Piglets do not count." }
     },
     {
+      "id": "herzdurchlauf", "type": "toggle", "default": false, "group": { "de": "Sonderpunkte", "en": "Bonus points" },
+      "label": { "de": "Herzdurchlauf", "en": "Hearts all the way" },
+      "help": { "de": "Ein Sonderpunkt für einen Stich, in dem alle vier Herz bedienen. Mit Dullen und Neunen gibt es nur sechs Fehlkarten in Herz, da gelingt das selten.", "en": "One bonus point for a trick in which all four follow to hearts. With Dullen and nines there are only six plain hearts, so it is rare." }
+    },
+    {
       "id": "dullenfang", "type": "toggle", "default": false, "group": { "de": "Sonderpunkte", "en": "Bonus points" },
       "needs": { "dullen": true, "zweiteDulle": true },
       "label": { "de": "Dulle fangen", "en": "Catching a Dulle" },
       "help": { "de": "Ein Sonderpunkt, wenn du einen Stich mit einer Herz-Zehn der Gegner gewinnst.", "en": "One bonus point for winning a trick with an opposing ten of hearts in it." }
     },
     {
+      "id": "gegenalte", "type": "toggle", "default": true, "group": { "de": "Sonderpunkte", "en": "Bonus points" },
+      "label": { "de": "Punkt gegen die Alten", "en": "Point against the old ladies" },
+      "help": { "de": "Gewinnt Kontra, gibt es einen Punkt extra, weil Re die Kreuz-Damen hat (Turnierregel).", "en": "If Kontra wins they get one extra point, because Re holds the queens of clubs (tournament rule)." }
+    },
+    {
       "id": "verdoppeln", "type": "toggle", "default": false, "group": { "de": "Ansagen und Abrechnung", "en": "Announcements and scoring" },
       "label": { "de": "Re und Kontra verdoppeln", "en": "Re and Kontra double" },
       "help": { "de": "Jede der beiden Ansagen verdoppelt den Wert des Spiels, statt zwei Punkte zu bringen. Sonderpunkte wie der Fuchs bleiben einfach.", "en": "Each of the two announcements doubles the value of the game instead of adding two points. Bonus points such as the fox stay single." }
+    },
+    {
+      "id": "ansagewert", "type": "choice", "default": 2, "group": { "de": "Ansagen und Abrechnung", "en": "Announcements and scoring" },
+      "needs": { "verdoppeln": false },
+      "label": { "de": "Re und Kontra bringen", "en": "Re and Kontra are worth" },
+      "help": { "de": "So viele Punkte zählt jede der beiden Ansagen für die Sieger.", "en": "How many points each of the two announcements adds for the winners." },
+      "choices": [
+        { "value": 2, "label": { "de": "2 Punkte", "en": "2 points" } },
+        { "value": 1, "label": { "de": "1 Punkt", "en": "1 point" } },
+        { "value": 0, "label": { "de": "Nichts", "en": "Nothing" } }
+      ]
+    },
+    {
+      "id": "fristen", "type": "choice", "default": "ddv", "group": { "de": "Ansagen und Abrechnung", "en": "Announcements and scoring" },
+      "label": { "de": "Fristen für Ansagen", "en": "Deadlines for announcements" },
+      "help": { "de": "Turnier: Re und Kontra mit mindestens 11 Karten, jede Absage eine Karte später. Streng: alles eine Karte früher. Locker: 11, dann 9, 6, 3 und 1. Ohne Neunen sind es weniger Karten.", "en": "Tournament: Re and Kontra with at least 11 cards, each further step one card later. Strict: everything one card earlier. Loose: 11, then 9, 6, 3 and 1. Fewer cards without nines." },
+      "choices": [
+        { "value": "ddv", "label": { "de": "Turnier", "en": "Tournament" } },
+        { "value": "streng", "label": { "de": "Streng", "en": "Strict" } },
+        { "value": "locker", "label": { "de": "Locker", "en": "Loose" } }
+      ]
     },
     {
       "id": "pflichtansage", "type": "toggle", "default": false, "group": { "de": "Ansagen und Abrechnung", "en": "Announcements and scoring" },
@@ -164,7 +272,23 @@
       "id": "bockansage", "type": "toggle", "default": false, "group": { "de": "Bockrunden", "en": "Bock rounds" },
       "needs": { "bock": true },
       "label": { "de": "Bock nach verlorener Ansage", "en": "Bock after a lost announcement" },
-      "help": { "de": "Bockrunde, wenn eine Partei etwas angesagt hat und verliert. Wie alle Anlässe gilt das nicht nach einem Solo.", "en": "Bock round if a side has announced something and loses. Like all occasions, not after a solo." }
+      "help": { "de": "Bockrunde, wenn eine Partei etwas angesagt hat und verliert. Für Soli gibt es eine eigene Regel.", "en": "Bock round if a side has announced something and loses. Solos have a rule of their own." }
+    },
+    {
+      "id": "bocksolo", "type": "toggle", "default": false, "group": { "de": "Bockrunden", "en": "Bock rounds" },
+      "needs": { "bock": true },
+      "label": { "de": "Bock nach verlorenem Solo", "en": "Bock after a lost solo" },
+      "help": { "de": "Bockrunde, wenn ein Alleinspieler verliert. Das gilt auch für das stille Solo.", "en": "Bock round if a soloist loses, including a silent solo." }
+    },
+    {
+      "id": "bockstapel", "type": "choice", "default": "hinten", "group": { "de": "Bockrunden", "en": "Bock rounds" },
+      "needs": { "bock": true },
+      "label": { "de": "Neuer Anlass in der Bockrunde", "en": "New cause during a Bock round" },
+      "help": { "de": "Die neue Runde hängt sich hinten an, oder sie legt sich über die laufende. Dann zählen Spiele vierfach, mehr aber nie.", "en": "The new round is added at the end, or it overlaps the current one. Then deals count four times, but never more." },
+      "choices": [
+        { "value": "hinten", "label": { "de": "Hinten anhängen", "en": "Add at the end" } },
+        { "value": "doppelt", "label": { "de": "Doppelter Bock", "en": "Double Bock" } }
+      ]
     }
   ],
   "phrases": [

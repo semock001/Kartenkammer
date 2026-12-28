@@ -90,10 +90,11 @@ export class Match {
     this.table = null;
     this.seq = 0;
     this.token = 0;
-    this.turns = new Map();  // Sitz → { since, deadline }, nur Menschen
+    this.turns = new Map();  // Sitz → { since, deadline }, nur Menschen. Mit Bedenkzeit aus dem Spiel dazu { key, span }
     this.breakUntil = null;
     this.paused = false;
     this.over = false;
+    this.since = null;       // bis hierhin ist die gespielte Zeit gezählt
     this.roundCounted = 0;
     this.timers = { step: null, deadline: null, abandoned: null };
   }
@@ -229,8 +230,10 @@ export class Match {
 
   /** Aktueller Stand für einen Sitz, z. B. nach dem Wiederverbinden. */
   message(seat, events = []) {
+    this._count();
     const legal = this.over || this.table.auto() ? [] : this.table.legal(seat);
-    return { t: 'game', seq: this.seq, seat, view: this.table.view(seat), legal, events, deadline: this._deadline(seat) };
+    const span = this._turn(seat)?.span;
+    return { t: 'game', seq: this.seq, seat, view: this.table.view(seat), legal, events, deadline: this._deadline(seat), ...(span ? { span } : {}) };
   }
 
   /** Allein am Tisch: gewonnen, wenn das Spiel es sagt oder über mehrere Runden ein Plus steht. */
@@ -284,7 +287,9 @@ export class Match {
     });
   }
 
-  _time() { return { now: this.clock.now(), lag: this._lag() }; }
+  _time() { this._count(); return { now: this.clock.now(), lag: this._lag() }; }
+  /** Zählt die gespielte Zeit der Runde weiter (Table.time). Solange niemand verbunden ist, vergeht keine. */
+  _count() { const now = this.clock.now(); if (this.since != null && !this.paused && !this.table.roundOver) this.table.time += Math.max(0, now - this.since); this.since = now; }
 
   _sendAll(events, except) {
     if (this._isLive()) { this.sent.set(this.seq, this.clock.now()); this.sent.delete(this.seq - 60); }
@@ -316,8 +321,10 @@ export class Match {
     const who = table.turns();
     this.seats.forEach((s, seat) => { if (!who.includes(seat)) { s.pilot = false; turns.delete(seat); } });
     for (const seat of who) {
-      if (!timed || this._byAi(seat)) { turns.delete(seat); continue; }
+      const limit = this._byAi(seat) ? null : table.limit(seat);
+      if ((!timed && !limit) || this._byAi(seat)) { turns.delete(seat); continue; }
       const entry = turns.get(seat);
+      if (limit) { if (entry?.key !== limit.key) { const span = timed ? Math.min(limit.ms, this.times.turn) : limit.ms; turns.set(seat, { since: now, deadline: now + span, key: limit.key, span }); } continue; }   // Hausregel des Spiels: Die Zeit verlängert sich nicht
       if (!entry) turns.set(seat, { since: now, deadline: now + this.times.turn });
       else if (seat === actor) { if (table.live()) entry.since = now; entry.deadline = Math.min(now + this.times.turn, entry.since + this.times.turnTotal); }   // in Echtzeit ist man immer am Zug
     }
@@ -326,9 +333,10 @@ export class Match {
   _deadline(seat) {
     if (this.over || this.paused) return null;
     if (this.breakUntil != null) return this.breakUntil;
-    if (this.turns.has(seat)) return this.turns.get(seat).deadline;
-    return this.turns.size ? Math.min(...[...this.turns.values()].map((t) => t.deadline)) : null;
+    return this._turn(seat)?.deadline ?? null;
   }
+  /** Die Frist, die dieser Sitz sieht: die eigene, sonst die nächste am Tisch. */
+  _turn(seat) { return this.turns.get(seat) || [...this.turns.values()].reduce((a, b) => (a && a.deadline <= b.deadline ? a : b), null); }
 
   /** Stellt die Wecker für das, was als Nächstes von selbst passiert. */
   _go() {
@@ -389,16 +397,21 @@ export class Match {
   }
 
   _expired() {
-    const now = this.clock.now();
+    const now = this.clock.now(); const late = [];
     let changed = false;
     for (const [seat, turn] of this.turns) {
       if (turn.deadline + this.times.grace > now) continue;
       const s = this.seats[seat];
       s.missed += 1;
-      if (s.missed >= 2) { s.away = true; changed = true; } else s.pilot = true;
+      const limit = turn.key === undefined ? null : this.table.limit(seat);
+      if (limit && s.missed < 3) late.push([seat, limit]); else if (limit || s.missed >= 2) { s.away = true; changed = true; } else s.pilot = true;
       this.turns.delete(seat);
     }
-    this._go();
+    let moved = false; for (const [seat, limit] of late) {                            // Bedenkzeit vorbei: Der Tisch zieht, wie es das Spiel sagt
+      const still = this.table.limit(seat); if (this.over || still?.key !== limit.key || !this.table.legal(seat).some((a) => a.id === still.id)) continue;
+      moved = true; this.seats[seat].ai += 1; this._changed(this.table.act(seat, still.id, this._time()), seat);
+    }
+    if (!moved) this._go();
     if (changed) this.on.seats();
   }
 
@@ -416,7 +429,7 @@ export class Match {
   /* Ohne verbundenen Menschen ruht der Tisch: Das spart Rechenzeit, und niemand verpasst seine Partie. */
   _pause() {
     if (this.paused) return;
-    this.paused = true;
+    this._count(); this.paused = true;
     this.token += 1;
     this.turns.clear();
     this.clock.clearTimeout(this.timers.step);
@@ -425,7 +438,7 @@ export class Match {
   }
 
   _resume(seat) {
-    this.paused = false;
+    this._count(); this.paused = false;
     this.turns.clear();
     this.breakUntil = null;
     this.clock.clearTimeout(this.timers.abandoned);

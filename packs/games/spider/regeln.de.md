@@ -32,6 +32,28 @@ Tipp eine Karte an, dann legt sie sich an den besten Platz. Oder zieh sie dorthi
 - Beim Gewinn bis zu 500 dazu: 500 minus einen je Zug. Zurücknehmen und Neuanfangen zählen auch als Zug.
 - Mit zwei Farben zählt alles doppelt, mit vier dreifach.
 
+## Kleines Spider
+
+Ein Kartenspiel, sieben Reihen mit einer bis sieben Karten, vier Folgen. Im Stapel liegen 24 Karten, beim letzten Geben reicht es nur für drei Reihen. Alle anderen Regeln bleiben. Dauert etwa fünf Minuten.
+
+## Skorpion
+
+- Ein Kartenspiel, sieben Reihen mit je sieben Karten. In den ersten vier Reihen sind die drei hinteren verdeckt. Drei Karten bleiben im Stapel.
+- **Jede offene Karte darf wandern**, mit allem, was auf ihr liegt, auch wenn es nicht zusammenpasst.
+- Sie passt nur auf die nächsthöhere Karte **derselben Farbe**.
+- In eine leere Reihe darf nur ein König, wieder mit allem, was auf ihm liegt.
+- Die drei Karten aus dem Stapel kommen auf die ersten drei Reihen, wann du willst.
+- Ziel sind vier Folgen, eine je Farbe. Gewonnen zählt alles doppelt.
+
+## Hausregeln
+
+- **Zusammen bewegen:** Gelockert wandern auch gemischte Folgen, entweder ganz rote und ganz schwarze oder jede absteigende. Fertig ist eine Folge weiter nur in einer Farbe. Der Zuschlag für zwei oder vier Farben halbiert sich.
+- **Geben trotz leerer Reihe:** Neue Karten gibt es jederzeit.
+- **Fertige Folgen gehen von selbst:** Schalt es ab, wenn du selbst bestimmen willst, wann eine Folge den Tisch verlässt. Dann tippst du ihren König an.
+- **Alle Karten offen:** Auch die unteren Karten der Reihen liegen offen.
+- **Skorpion mit jeder Karte in die leere Reihe:** Das macht ihn viel leichter.
+- **Nur lösbare Spiele:** Gilt für kleines Spider und Skorpion. Ohne das geht beim Skorpion nur etwa jedes siebte Spiel auf.
+
 ## Tipps
 
 - Leg lieber auf dieselbe Farbe, auch wenn eine andere Karte näher liegt.

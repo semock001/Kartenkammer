@@ -71,10 +71,10 @@ test('Jedes Spiel erklärt, was ein Foul kostet, und übersteht Versuche an jede
   }
 });
 
-test('Alte Spielstände ohne Spielhilfe laufen weiter', () => { const t = table('hearts', 'aktiv'); const s = t.snapshot(); delete s.help; delete s.fails; delete s.fouls; const r = Table.restore(s, packs.hearts); assert.deepEqual(r.help, ['aktiv', 'aktiv', 'aktiv', 'aktiv', 'aktiv']); assert.deepEqual(r.tries(0), []); });
+test('Alte Spielstände ohne Spielhilfe laufen weiter', () => { const t = table('hearts', 'aktiv'); const s = t.snapshot(); delete s.help; delete s.fails; delete s.fouls; const r = Table.restore(s, packs.hearts); assert.deepEqual(r.help, Array(t.players).fill('aktiv')); assert.deepEqual(r.tries(0), []); });
 
 test('Abweichende Regeln: nur, was nicht auf der Vorgabe steht', () => {
-  const m = packs.hearts.manifest; assert.deepEqual(deviations(m, {}), []); const d = deviations(m, { ziel: 50, karobube: true }); assert.deepEqual(d.map((x) => x.id), ['ziel', 'karobube']); assert.equal(d[0].value.de, '50 Punkten'); assert.equal(d[1].value.de, 'an');
+  const m = packs.hearts.manifest; assert.deepEqual(deviations(m, {}), []); const d = deviations(m, { ziel: 50, maria: true }); assert.deepEqual(d.map((x) => x.id), ['ziel', 'maria']); assert.equal(d[0].value.de, '50 Punkten'); assert.equal(d[1].value.de, 'an');
   assert.equal(deviations(packs.doppelkopf.manifest, { neunen: false })[0].off, true);
 });
 

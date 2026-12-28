@@ -184,6 +184,7 @@ export class Table {
     this.state = null;
     this.result = null;
     this.moves = 0;
+    this.time = 0;                                                                        // gespielte Zeit dieser Runde in ms, ohne Pausen. Runner und Server schreiben sie fort
     const opening = this._startRound();
     Object.defineProperty(this, 'opening', { value: opening, enumerable: false });   // Ereignisse der ersten Runde
   }
@@ -191,7 +192,7 @@ export class Table {
   static restore(snapshot, { game, manifest }) {
     const table = Object.create(Table.prototype);
     Object.assign(table, clone(snapshot));
-    table.help ||= new Array(table.players).fill('aktiv'); table.fails ||= new Array(table.players).fill(0); table.fouls ||= new Array(table.players).fill(0);   // ältere Spielstände
+    table.help ||= new Array(table.players).fill('aktiv'); table.fails ||= new Array(table.players).fill(0); table.fouls ||= new Array(table.players).fill(0); table.time ||= 0;   // ältere Spielstände
     table.game = game;
     table.manifest = manifest;
     table.rng = makeRng(0);
@@ -207,6 +208,7 @@ export class Table {
   _ctx(events, at = {}) {
     return {
       now: at.now ?? Date.now(), lag: at.lag || 0,      // Uhrzeit des Tischs und Verzögerung der Leitung in ms, nur um Reaktionszeiten zu zeigen
+      time: this.time,                                  // so lange läuft die Runde schon, in ms und ohne Pausen
       players: this.players, options: this.options, dealer: this.dealer, round: this.round,
       rounds: this.rounds, goal: this.goal, teams: this.teams, totals: this.totals.slice(), carry: this.carry, rng: this.rng, manifest: this.manifest, guided: !!this.guided,
       emit: (event) => { events.push(event); },
@@ -215,7 +217,7 @@ export class Table {
 
   _startRound() {
     const events = [];
-    this.round += 1;
+    this.round += 1; this.time = 0;
     this.result = null;
     this.fouls.fill(0);
     this.state = this.game.setup(this._ctx(events));
@@ -306,6 +308,9 @@ export class Table {
   /** Echtzeit: { key, wait, react } für eine KI auf diesem Platz (siehe LiveClock), null im gewöhnlichen Ablauf. */
   live(seat = 0, level = 2) { return this.roundOver || !this.game.live ? null : this.game.live(this.state, Math.max(0, seat), level) || null; }
 
+  /** Bedenkzeit: { ms, id, key }, wenn das Spiel für diesen Sitz gerade eine setzt. Nach ms Millisekunden geschieht id von selbst. Mit einem neuen key beginnt die Zeit von vorn. */
+  limit(seat) { return this.roundOver || !this.game.limit || this.auto() || !this.turns().includes(seat) ? null : this.game.limit(this.state, seat) || null; }
+
   act(seat, actionId, at) {
     if (this.roundOver) throw new RuleError('round-over');
     if (this.auto()) throw new RuleError('busy');
@@ -343,7 +348,7 @@ export class Table {
       result: this.result,
       table: {
         round: this.round, rounds: this.rounds, goal: this.goal, teams: this.teams, dealer: this.dealer, players: this.players,
-        totals: this.totals.slice(), history: this.history, over: this.over, moves: this.moves,
+        totals: this.totals.slice(), history: this.history, over: this.over, moves: this.moves, time: this.time,
         options: this.options,
         help: { mode: this.help[seat] || 'aktiv', fails: this.fails.map((n, i) => (i === seat || this.help[i] === 'faul' ? n : null)), fouls: this.fouls.map((n, i) => (this.help[i] === 'faul' ? n : null)) },
       },
@@ -575,35 +580,52 @@ export class Runner {
     this.token = 0;
     this.stopped = true;
     this.clock = new LiveClock();
-    this.halted = null;                                // Echtzeit angehalten seit
+    this.halted = null;                                // angehalten seit (Echtzeit, Bedenkzeit und Spiele mit Uhr)
+    this.since = null;                                 // bis hierhin ist die gespielte Zeit gezählt (Table.time)
+    this.due = new Map();                              // Bedenkzeit je Sitz: { key, at, ms }, siehe Table.limit
+    this.bell = null;
   }
 
-  start(events = []) { this.stopped = false; this._changed(events); }
-  stop() { this.stopped = true; this.token += 1; clearTimeout(this.timer); }
+  start(events = []) { this.stopped = false; this.since = Date.now(); this._changed(events); }
+  stop() { this.stopped = true; this.token += 1; clearTimeout(this.timer); clearTimeout(this.bell); }
   setPace(pace) { this.pace = pace; }
-  /** Hält einen Tisch in Echtzeit an, z. B. solange das Menü offen ist. */
-  halt(on) { if (on === (this.halted != null)) return; if (on) { this.halted = Date.now(); this.token += 1; clearTimeout(this.timer); return; } this.clock.shift(Date.now() - this.halted); this.halted = null; this.kick(); }
+  /** Zählt die gespielte Zeit weiter. Solange der Tisch angehalten ist, vergeht keine. */
+  _count() { const now = Date.now(); if (this.halted == null && this.since != null && !this.table.roundOver) this.table.time += Math.max(0, now - this.since); this.since = now; }
+  /** Hält einen Tisch in Echtzeit, mit Bedenkzeit oder mit Uhr an, z. B. solange das Menü offen ist. */
+  halt(on) {
+    if (on === (this.halted != null)) return; this._count(); if (on) { this.halted = Date.now(); this.token += 1; clearTimeout(this.timer); clearTimeout(this.bell); return; }
+    const gap = Date.now() - this.halted; this.clock.shift(gap); for (const e of this.due.values()) e.at += gap; this.halted = null; if (this.due.size) this.onUpdate({ events: [] }); this.kick();
+  }
+  /** Bis wann muss dieser Mensch ziehen? { at, ms } oder null. */
+  deadline(seat) { return this.due.get(seat) || null; }
+  /** Bedenkzeit gilt nur für Menschen. Solange der Schlüssel gleich bleibt, läuft sie weiter. */
+  _limits() { this.seats.forEach((s, seat) => { const l = s.kind === 'human' ? this.table.limit(seat) : null; if (!l) this.due.delete(seat); else if (this.due.get(seat)?.key !== l.key) this.due.set(seat, { key: l.key, at: Date.now() + l.ms, ms: l.ms }); }); }
+  /** Stellt den Wecker für die Bedenkzeit, die zuerst abläuft. */
+  _ring() {
+    clearTimeout(this.bell); if (!this.due.size) return; const [seat, e] = [...this.due].reduce((a, b) => (b[1].at < a[1].at ? b : a));
+    this.bell = setTimeout(() => { const l = !this.stopped && this.halted == null && this.table.limit(seat); if (l && l.key === e.key && this.table.legal(seat).some((a) => a.id === l.id)) this.act(seat, l.id); }, Math.max(0, e.at - Date.now()));
+  }
 
   act(seat, actionId) {
-    const events = this.table.act(seat, actionId);
+    this._count(); const events = this.table.act(seat, actionId);
     this.lastSeat = seat;
     this._changed(events);
   }
 
   /** Unerlaubter Versuch, siehe Table.attempt. */
-  attempt(seat, id) { this._changed(this.table.attempt(seat, id)); }
+  attempt(seat, id) { this._count(); this._changed(this.table.attempt(seat, id)); }
   nextRound() { this._changed(this.table.nextRound()); }
   setSeat(seat, info) { this.seats[seat] = info; this.kick(); }
 
   _changed(events) {
-    this.onUpdate({ events });
+    this._limits(); this.onUpdate({ events });
     this.kick();
   }
 
   /** Prüft, ob als Nächstes eine Pause oder ein KI-Zug ansteht. */
   kick() {
     if (this.stopped || this.halted != null) return;
-    clearTimeout(this.timer);
+    clearTimeout(this.timer); this._limits(); this._ring();
     const token = ++this.token;
     const table = this.table;
     if (table.roundOver) return;
@@ -611,7 +633,7 @@ export class Runner {
     if (auto) {
       this.timer = setTimeout(() => {
         if (token !== this.token || this.stopped) return;
-        this._changed(table.runAuto());
+        this._count(); this._changed(table.runAuto());
       }, (auto.delay ?? 700) * this.pace);
       return;
     }
@@ -627,7 +649,7 @@ export class Runner {
         if (token !== this.token || this.stopped) return;
         const legal = table.legal(seat);
         const id = legal.some((a) => a.id === actionId) ? actionId : legal[0]?.id;
-        if (id !== undefined) this._changed(table.act(seat, id));
+        if (id !== undefined) { this._count(); this._changed(table.act(seat, id)); }
       }, wait);
     });
   }
@@ -641,7 +663,7 @@ export class Runner {
       if (token !== this.token || this.stopped) return;
       Promise.resolve(this.thinkFn(next.seat, this.seats[next.seat])).then((id) => {
         if (token !== this.token || this.stopped) return;
-        this.clock.done(next.seat); if (table.legal(next.seat).some((a) => a.id === id)) this._changed(table.act(next.seat, id)); else this.kick();
+        this.clock.done(next.seat); if (table.legal(next.seat).some((a) => a.id === id)) { this._count(); this._changed(table.act(next.seat, id)); } else this.kick();
       });
     }, Math.max(0, next.at - now));
   }
