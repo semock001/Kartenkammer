@@ -198,7 +198,7 @@ export default (kit) => {
       if (last.key !== key) { const x = level === 1 ? simple(state, seat, game, rng) : level === 2 ? steady(state, seat, game) : search(state, seat, game, sample, rng, TIME); const cards = x ? game.pickCards(R, hand, x) : []; last = { key, goal: { move: x, cards } }; }
       const { cards, move } = last.goal; if (!move) return top ? 'passen' : 'vorschlag';
       const spare = pick.find((c) => !cards.includes(c)); if (spare) return `wahl:${spare}`; const more = cards.find((c) => !pick.includes(c)); if (more) return `wahl:${more}`;
-      const ways = game.match(R, pick, top); const i = Math.max(0, ways.findIndex((x) => x.g === move.g && x.a === move.a && !x.b === !move.b)); const x = ways[i]; return i ? `legen:${x.b ? 'b' : `${x.g}${x.a}`}` : 'legen';
+      const ways = game.match(R, pick, top); const i = ways.findIndex((x) => game.kindOf(x) === game.kindOf(move)); return i > 0 ? `legen:${game.kindOf(move)}` : 'legen';
     },
   };
 };
