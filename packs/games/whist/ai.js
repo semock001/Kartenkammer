@@ -131,7 +131,7 @@ export default (kit) => {
   function search(w, rng, { rounds, ms, steps = 8 }) {
     reset(); const g = fresh(w.n); const path = []; const actor = []; const stop = now() + ms; mix(w, 40, rng);
     for (let n = 0; n < rounds; n++) {
-      if ((n & 31) === 31 && now() > stop) break; mix(w, steps, rng); load(w, g); path.length = 0; actor.length = 0; let node = 0; let grown = false;
+      if ((n & 31) === 31 && n > 90 && now() > stop) break; mix(w, steps, rng); load(w, g); path.length = 0; actor.length = 0; let node = 0; let grown = false;
       while (!g.done) {
         if (grown || used >= SIZE - 2) { play(g, habit(g, rng)); continue; } moves(g); const p = g.turn; let best = -1; let score = -1e9; let kid = 0;
         const look = (c) => { const k = kids[node * R + c]; let v; if (!k) v = 50 + rng(); else { could[k] += 1; v = won[k] / seen[k] + 0.3 * Math.sqrt(Math.log(could[k] + 1) / seen[k]); } if (v > score) { score = v; best = c; kid = k; } };
@@ -161,11 +161,14 @@ export default (kit) => {
   /** Welche Farben lohnen den Versuch? Grobe Stärke von zwölf Karten bei diesem Trumpf. */
   function power(hand, { num, T }) { let v = 0; const len = [0, 0, 0, 0, 0]; for (const id of hand) { const c = num[id]; const s = G[c]; const h = H[c]; len[s] += 1; v += s === 4 ? 0 : s === T ? 0.75 + (h > 9 ? (h - 9) * 0.12 : 0) : h === 12 ? 1 : h === 11 ? 0.6 : h === 10 ? 0.25 : 0; } for (let s = 0; s < 4; s++) if (T < 0) v += Math.max(0, len[s] - 4) * 0.5; return v; }
 
-  /** Wie oft holt mein Paar mit diesem Trumpf wie viele Stiche? Liefert je Möglichkeit eine Häufigkeit über 0 bis 13. */
+  const MIN = 24;   // so viele Verteilungen sind es immer, auch wenn die Uhr auf einem langsamen Gerät schon abgelaufen ist
+  /** Faustregel: Stiche des Paars aus der Blattstärke, als Häufigkeit. Die Geraden stammen aus 250 durchgespielten Blättern und liegen im Schnitt 0,4 Stiche daneben, so genau wie 17 Stichproben. */
+  function thumb(hand, b) { const [mean, wide] = b.T < 0 ? [6.25 + 0.652 * power(hand, b), 2.2] : [5.34 + 0.707 * power(hand, b), 1.77]; const out = bySeats(14, (k) => Math.exp(-0.5 * ((k - mean) / wide) ** 2)); const all = out.reduce((x, y) => x + y, 0); return out.map((v) => 17 * v / all); }
+  /** Wie oft holt mein Paar mit diesem Trumpf wie viele Stiche? Liefert je Möglichkeit eine Häufigkeit über 0 bis 13. Beim Bieten zählt die Faustregel mit, je mehr Verteilungen, desto weniger. */
   function chances(state, me, game, modes, rng, ms, most) {
-    const next = dealer(state, me, rng); const g = fresh(4); const list = modes.map((mode) => { const b = book(game, mode); return { mode, b, hist: new Float64Array(14), w: blank(state, { T: b.T, maker: me }) }; }); const stop = now() + ms; let k = 0;
-    for (; k < most && (k < 8 || now() < stop); k++) { const { hands, rest } = next(); const seed = (rng() * 2 ** 31) | 0; for (const x of list) { const full = state.phase === 'bieten' ? [...hands[me], ...rest] : hands[me]; const away = drop(full, x.b, full.length - 12); run(x.w, g, hands.map((h, i) => (i === me ? full.filter((c) => !away.includes(c)) : h)), x.b.num, me, kit.makeRng(seed)); x.hist[g.tricks[me] + g.tricks[(me + 2) % 4] + 1] += 1; } }
-    for (const x of list) for (let i = 0; i < 14; i++) x.hist[i] /= k; return list;
+    const next = dealer(state, me, rng); const g = fresh(4); const list = modes.map((mode) => { const b = book(game, mode); return { mode, b, hist: state.phase === 'bieten' ? thumb(state.hands[me], b) : bySeats(14, () => 0), w: blank(state, { T: b.T, maker: me }) }; }); const stop = now() + ms; let k = 0;
+    for (; k < most && (k < MIN || now() < stop); k++) { const { hands, rest } = next(); const seed = (rng() * 2 ** 31) | 0; for (const x of list) { const full = state.phase === 'bieten' ? [...hands[me], ...rest] : hands[me]; const away = drop(full, x.b, full.length - 12); run(x.w, g, hands.map((h, i) => (i === me ? full.filter((c) => !away.includes(c)) : h)), x.b.num, me, kit.makeRng(seed)); x.hist[g.tricks[me] + g.tricks[(me + 2) % 4] + 1] += 1; } }
+    for (const x of list) { const all = x.hist.reduce((a, b) => a + b, 0); x.hist = x.hist.map((v) => v / all); } return list;
   }
   /** Wert eines Gebots für mein Paar bei dieser Häufigkeit der Stiche. */
   function worth(state, me, bid, hist) { let v = 0; const m = state.team[me]; for (let k = 0; k < 14; k++) if (hist[k]) { const x = rate(state, points(state, m ? 13 - k : k, { bid: { ...bid, seat: me } })); v += hist[k] * (m ? -x : x); } return v; }
@@ -183,15 +186,17 @@ export default (kit) => {
 
   /** Hoch oder tief: jeder Ausgang in denselben Verteilungen. Wer noch nicht dran war, entscheidet nach seinen hohen Karten. */
   const strong = (hand) => hand.reduce((v, c) => v + [4, 3, 2, 1][['A', 'K', 'Q', 'J'].indexOf(c[1])] || v, 0);
-  function highLow(state, me, game, rng, { bidMs, deals, noise }) {
+  /** Vorteil von „hoch“ gegenüber „tief“. */
+  function edge(state, me, game, rng, { bidMs, deals }) {
     const next = dealer(state, me, rng); const { num } = book(game, game.PLAIN); const g = fresh(4); const seats = game.order(state); const w = blank(state); const nor = state.art === 'norwegisch'; const limit = nor ? 14 : 12; const stop = now() + bidMs; const sum = [0, 0]; let k = 0; const said = state.bids.map((b) => !!b); const tab = {}; const table = (key, extra) => (tab[key] ||= bySeats(14, (x) => rate(state, points(state, x, extra))));
-    for (; k < deals && (k < 8 || now() < stop); k++) { let hands; for (let t = 0; t < 8; t++) { ({ hands } = next()); if (!seats.some((i) => i !== me && said[i] && strong(hands[i]) > limit)) break; } const seed = (rng() * 2 ** 31) | 0; const wish = hands.map((h, i) => (i === me || said[i] ? false : strong(h) >= limit)); [true, false].forEach((up, j) => { const caller = seats.find((i) => (i === me ? up : wish[i])); const low1 = caller === undefined; w.low = low1; w.table = low1 ? table('t', { tief: true }) : table(caller, { tief: false, grand: caller }); run(w, g, hands, num, low1 ? seats[0] : (caller + 3) % 4, kit.makeRng(seed)); sum[j] += g.val[me]; }); }
-    return sum[0] / k + (noise ? (rng() - 0.5) * noise : 0) > sum[1] / k ? 'hoch' : nor ? 'passen' : 'tief';
+    for (; k < deals && (k < MIN || now() < stop); k++) { let hands; for (let t = 0; t < 8; t++) { ({ hands } = next()); if (!seats.some((i) => i !== me && said[i] && strong(hands[i]) > limit)) break; } const seed = (rng() * 2 ** 31) | 0; const wish = hands.map((h, i) => (i === me || said[i] ? false : strong(h) >= limit)); [true, false].forEach((up, j) => { const caller = seats.find((i) => (i === me ? up : wish[i])); const low1 = caller === undefined; w.low = low1; w.table = low1 ? table('t', { tief: true }) : table(caller, { tief: false, grand: caller }); run(w, g, hands, num, low1 ? seats[0] : (caller + 3) % 4, kit.makeRng(seed)); sum[j] += g.val[me]; }); }
+    const rule = nor ? 0.085 * (strong(state.hands[me]) - 12.4) : 0.04 * (strong(state.hands[me]) - 12); return (sum[0] - sum[1] + 10 * rule) / (k + 10);   // auch hier zählt eine Faustregel wie zehn Verteilungen mit
   }
+  const highLow = (state, me, game, rng, skill) => (edge(state, me, game, rng, skill) + (skill.noise ? (rng() - 0.5) * skill.noise : 0) > 0 ? 'hoch' : state.art === 'norwegisch' ? 'passen' : 'tief');
   /** Knockout: Trumpf nach Durchspielen aller vier Farben. */
   function pickTrump(state, me, game, rng, { bidMs, deals, noise }) {
     const next = dealer({ ...state, shown: [] }, me, rng); const g = fresh(state.hands.length); const list = [...'CSHD'].map((x) => ({ x, v: 0, b: book(game, { ...game.PLAIN, trump: x }), w: null })); const probe = { ...state, phase: 'spiel', turn: me, trick: [], done: 0 }; for (const x of list) x.w = { ...world({ ...probe, mode: { ...game.PLAIN, trump: x.x } }, me, game) }; const stop = now() + bidMs;
-    for (let k = 0; k < deals && (k < 8 || now() < stop); k++) { const { hands } = next(); const seed = (rng() * 2 ** 31) | 0; for (const x of list) { run(x.w, g, hands, x.b.num, me, kit.makeRng(seed)); x.v += g.val[me] + (noise ? (rng() - 0.5) * noise : 0); } } return list.sort((a, b) => b.v - a.v)[0].x;
+    for (let k = 0; k < deals && (k < MIN || now() < stop); k++) { const { hands } = next(); const seed = (rng() * 2 ** 31) | 0; for (const x of list) { run(x.w, g, hands, x.b.num, me, kit.makeRng(seed)); x.v += g.val[me] + (noise ? (rng() - 0.5) * noise : 0); } } return list.sort((a, b) => b.v - a.v)[0].x;
   }
   /** Weglegen nach der Blinden: einige Pläne (Farbe zuerst loswerden) in festen Verteilungen verglichen, damit jeder Klick zum selben Plan gehört. */
   function discard(state, me, game, plans) {
@@ -211,6 +216,6 @@ export default (kit) => {
       const best = search(w, rng, level === 2 && !w.pair ? { ...skill, rounds: 45 } : skill)[0]; const x = best && id(best.c); return can(x) ? x : ids[0];
     },
     /** Nur für Tests und Messungen. */
-    _lab: { SKILL, OVER, W, K, WAIT, book, world, infer, fresh, load, moves, play, habit, mix, search, chances, drop, highLow, discard, points, rate, strong, L },
+    _lab: { SKILL, OVER, W, K, WAIT, book, world, infer, fresh, load, moves, play, habit, mix, search, chances, thumb, drop, highLow, edge, discard, points, rate, strong, L },
   };
 };

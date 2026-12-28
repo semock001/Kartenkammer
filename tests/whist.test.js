@@ -177,9 +177,16 @@ test('KI: klare Lagen im Spiel', () => {
 });
 
 test('KI: Gebote, Trumpf und Ablage beim Bid Whist', () => {
-  const t = bid({}, { seed: 4 }); const mine = ids('SA SK SQ SJ ST S9 S8 X1 H3 D3 C4 C2'); const other = kit.shuffle(kit.buildDeck({ ...manifest.deck, jokers: 2 }).filter((c) => !mine.includes(c)), makeRng(3)); t.state.hands = [mine, other.slice(0, 12), other.slice(12, 24), other.slice(24, 36)]; t.state.rest = other.slice(36); assert.match(pick(t), /^bid:[4567][hn]$/, 'mit acht hohen Trümpfen bietet sie hoch oder ohne'); act(t, 'bid:4h', 'passen', 'passen', 'passen'); assert.equal(pick(t), 'trumpf:S'); act(t, 'trumpf:S');
+  const t = bid({}, { seed: 4 }); const mine = ids('SA SK SQ SJ ST S9 S8 X1 H8 D8 C8 C7'); const other = kit.shuffle(kit.buildDeck({ ...manifest.deck, jokers: 2 }).filter((c) => !mine.includes(c)), makeRng(3)); t.state.hands = [mine, other.slice(0, 12), other.slice(12, 24), other.slice(24, 36)]; t.state.rest = other.slice(36); assert.match(pick(t), /^bid:[4567][hn]$/, 'mit acht hohen Trümpfen bietet sie hoch oder ohne'); act(t, 'bid:4h', 'passen', 'passen', 'passen'); assert.equal(pick(t), 'trumpf:S'); act(t, 'trumpf:S');
   let k = 0; while (t.state.phase === 'ablegen' && k++ < 12) act(t, pick(t)); assert.equal(k, 7, 'sechs Karten und fertig, ohne Hin und Her'); assert.ok(ids('SA SK SQ SJ ST S9 S8 X1').every((c) => t.state.hands[0].includes(c)));
   const weak = bid({}, { seed: 4 }); const poor = ids('S9 S8 HT H9 H7 D9 D8 DT CT C9 C8 C7'); const rest = kit.buildDeck({ ...manifest.deck, jokers: 2 }).filter((c) => !poor.includes(c)); weak.state.hands = [poor, rest.slice(0, 12), rest.slice(12, 24), rest.slice(24, 36)]; weak.state.rest = rest.slice(36); assert.equal(pick(weak), 'passen');
+});
+
+test('KI: bietet auch vernünftig, wenn die Uhr sofort abläuft', (c) => {
+  const old = { ...lab.SKILL[3] }; c.after(() => Object.assign(lab.SKILL[3], old)); Object.assign(lab.SKILL[3], { bidMs: 0, ms: 0 }); const deck = kit.buildDeck({ ...manifest.deck, jokers: 2 });
+  const says = (text, n, art = 'bid') => { const mine = ids(text); const all = art === 'bid' ? deck : deck.filter((c) => c[0] !== 'X'); const rest = kit.shuffle(all.filter((c) => !mine.includes(c)), makeRng(n + 50)); const t = table({ art }, { seed: n }); const k = art === 'bid' ? 12 : 13; t.state.hands = [mine, rest.slice(0, k), rest.slice(k, 2 * k), rest.slice(2 * k, 3 * k)]; t.state.rest = rest.slice(3 * k); return pick(t, 3, n); };
+  for (let n = 1; n < 7; n++) { assert.match(says('SA SK SQ SJ ST S9 S8 X1 H8 D8 C8 C7', n), /^bid:[45][hn]$/); assert.equal(says('S9 S8 HT H9 H7 D9 D8 DT CT C9 C8 C7', n), 'passen'); assert.equal(says('SA SK SQ S5 HA HK H4 DA DK D3 CA CQ C2', n, 'minnesota'), 'hoch'); assert.equal(says('S2 S3 S5 S7 H2 H4 H6 D3 D5 D8 C2 C4 C6', n, 'minnesota'), 'tief'); }
+  const b = lab.book(game, { trump: 'S', tief: false, ass: true }); const sum = (l) => l.reduce((x, y) => x + y, 0); const mean = (text) => { const h = lab.thumb(ids(text), b); return sum(h.map((v, k) => v * k)) / sum(h); }; assert.ok(mean('SA SK SQ SJ ST S9 S8 X1 H8 D8 C8 C7') > mean('SA SK SQ S9 S8 H3 H4 D3 D4 C4 C2 C5') + 1, 'die Faustregel sieht den Unterschied');
 });
 
 test('KI: hoch mit hohen Karten, tief mit kleinen, Trumpf beim Knockout, Gnadenkarte zur rechten Zeit', () => {
