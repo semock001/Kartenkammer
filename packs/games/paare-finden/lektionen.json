@@ -1,0 +1,30 @@
+{
+  "lessons": [
+    {
+      "id": "grundlagen",
+      "name": {"de": "Umdrehen und merken", "en": "Turn over and remember"},
+      "summary": {"de": "Dein erstes Paar, und warum du immer gut hinschauen solltest.", "en": "Your first pair, and why it pays to keep watching."},
+      "minutes": 3,
+      "players": 2,
+      "dealer": 1,
+      "options": {"karten": 16},
+      "deck": ["C8", "H7", "S8", "CA", "HJ", "HK", "CT", "DK", "SQ", "D7", "D9", "SA", "DJ", "H9", "ST", "CQ"],
+      "steps": [
+        {"say": {"de": "Hier liegen 16 Karten, also acht Paare. Ein Paar sind zwei Karten mit gleichem Wert, zum Beispiel zwei Achten.", "en": "There are 16 cards here, so eight pairs. A pair is two cards of the same rank, such as two eights."}},
+        {"do": "platz:0", "say": {"de": "Du drehst immer zwei Karten um. Fang mit der markierten an.", "en": "You always turn over two cards. Start with the marked one."}, "no": {"any": {"de": "Für diese Übung nimm die markierte Karte.", "en": "For this exercise, take the marked card."}}},
+        {"do": "platz:5", "say": {"de": "Eine Acht! Wo die andere liegt, weiß noch niemand. Versuch dein Glück mit der nächsten markierten.", "en": "An eight! Nobody knows yet where the other one is. Try your luck with the next marked card."}, "no": {"any": {"de": "Für diese Übung nimm die markierte Karte.", "en": "For this exercise, take the marked card."}}},
+        {"say": {"de": "Acht und König passen nicht zusammen. Merk dir beide Plätze, gleich sind die Karten wieder verdeckt.", "en": "An eight and a king do not match. Remember both places, because the cards will be hidden again in a moment."}, "hold": "zudecken"},
+        {"then": ["platz:10", "platz:2"]},
+        {"say": {"de": "{s1} hat eine Neun und die andere Acht erwischt. Auch das passt nicht. Schau immer hin, auch wenn du nicht dran bist!", "en": "{s1} got a nine and the other eight. That is no match either. Always watch, even when it is not your turn!"}, "mark": ["S8"], "hold": "zudecken"},
+        {"ask": {"de": "Jetzt hast du beide Achten gesehen, und du bist dran. Was machst du?", "en": "You have seen both eights now, and it is your turn. What do you do?"}, "answers": [{"text": {"de": "Etwas Neues aufdecken", "en": "Turn over something new"}, "say": {"de": "Dann holt sich {s1} vielleicht die Achten, denn gesehen haben sie alle.", "en": "Then {s1} may take the eights, because everyone has seen them."}}, {"text": {"de": "Die Achten holen", "en": "Get the eights"}, "right": true, "say": {"de": "Genau. Was sicher ist, nimmst du sofort.", "en": "Exactly. Take what is certain right away."}}]},
+        {"all": ["platz:0", "platz:2"], "say": {"de": "Dreh beide Achten um.", "en": "Turn over both eights."}, "no": {"any": {"de": "Dort lag keine Acht. Die beiden richtigen sind markiert.", "en": "There was no eight there. The right two are marked."}}},
+        {"say": {"de": "Dein erstes Paar! Dafür bist du gleich noch einmal dran.", "en": "Your first pair! That earns you another go right away."}, "hold": "nehmen"},
+        {"ask": {"de": "Den König und die Neun kennst du schon. Welche Karte drehst du am besten zuerst um?", "en": "You already know the king and the nine. Which card is best to turn over first?"}, "answers": [{"text": {"de": "Den König", "en": "The king"}, "say": {"de": "Dann musst du beim zweiten Umdrehen raten.", "en": "Then you have to guess with the second card."}}, {"text": {"de": "Eine unbekannte", "en": "An unknown one"}, "right": true, "say": {"de": "Richtig. Kennst du dann ihren Partner, hast du ein sicheres Paar.", "en": "Right. If you then know its partner, the pair is yours."}}]},
+        {"do": "platz:7", "say": {"de": "Dann dreh die markierte um. Die hat noch niemand gesehen.", "en": "Then turn over the marked one. Nobody has seen it yet."}, "no": {"any": {"de": "Für diese Übung nimm die markierte Karte.", "en": "For this exercise, take the marked card."}}},
+        {"do": "platz:5", "say": {"de": "Ein König! Der andere war in deinem ersten Versuch dabei.", "en": "A king! The other one was part of your first try."}, "no": {"any": {"de": "Dort war er nicht. Der König ist markiert.", "en": "It was not there. The king is marked."}}},
+        {"free": {"de": "Zwei Paare in einem Zug! Jetzt bist du auf dich gestellt. {s1} ist ziemlich vergesslich.", "en": "Two pairs in one turn! Now you are on your own. {s1} is rather forgetful."}, "level": 1},
+        {"end": {"de": "Wer die meisten Paare hat, gewinnt. Zum Üben kannst du auch allein spielen, dann zählt, wie wenige Versuche du brauchst.", "en": "Whoever has the most pairs wins. You can also practise alone, and then it counts how few tries you need."}}
+      ]
+    }
+  ]
+}
