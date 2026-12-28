@@ -124,7 +124,7 @@ export function duel({ game, manifest, brain }, levelA, levelB, rounds = 60, see
   const rng = makeRng(seed);
   let a = 0; let na = 0; let b = 0; let nb = 0; const diffs = []; let slowest = 0; let time = 0; let moves = 0;
   for (let n = 0; n < rounds; n++) {
-    const table = new Table({ game, manifest, players, rounds: 1, seed: seed * 1000 + (n >> 1), dealer: (n >> 1) % players });
+    const table = new Table({ game, manifest, players, rounds: 1, single: true, seed: seed * 1000 + (n >> 1), dealer: (n >> 1) % players });   // auch bei Spielen mit Punktziel nur eine Runde
     const isA = (s) => (s + n) % 2 === 0; const clock = new LiveClock(rng); let now = 0;   // Echtzeit: gespielt wird nach der Uhr, nicht reihum
     while (!table.over) {
       const auto = table.auto(); if (auto) { now += auto.delay ?? 700; table.runAuto({ now }); continue; }

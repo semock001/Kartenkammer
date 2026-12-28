@@ -1,0 +1,143 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "katz-und-maus",
+  "version": "1.0.0",
+  "name": { "de": "Katz und Maus", "en": "Spite and Malice" },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "lessons": "lektionen.json",
+  "players": { "min": 2, "max": 4, "usual": 2 },
+  "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["2", "3", "4", "5", "6", "7", "8", "9", "T", "J", "Q", "K", "A"], "copies": 2, "jokers": 2 },
+  "difficulty": 2,
+  "minutes": 20,
+  "category": "ablegen",
+  "summary": {
+    "de": "Eine Patience zu zweit, bei der du dem anderen gern im Weg stehst.",
+    "en": "A patience for two in which you love to get in each other’s way."
+  },
+  "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
+  "rounds": { "default": 1, "choices": [1, 3, 5] },
+  "goal": "ziel",
+  "teams": [{ "needs": { "partner": "einzeln" } }, { "4": 2 }],
+  "unit": { "de": "Punkte", "en": "points" },
+  "foul": { "text": { "de": "Falsche Karten bleiben liegen, aber alle sehen den Fehler.", "en": "Wrong cards stay where they are, but everybody sees the mistake." } },
+  "feats": [
+    { "id": "stapel", "name": { "de": "Bis oben hin", "en": "Up to the top" }, "text": { "de": "Mach einen Stapel in der Mitte voll.", "en": "Complete a pile in the middle." } },
+    { "id": "drei", "name": { "de": "Drei auf einmal", "en": "Three in one go" }, "text": { "de": "Spiel in einem einzigen Zug drei Karten vom Vorrat.", "en": "Play three pay-off cards in a single turn." } },
+    { "id": "abgehaengt", "name": { "de": "Abgehängt", "en": "Left behind" }, "text": { "de": "Gewinne, während ein Gegner noch mehr als die Hälfte seines Vorrats hat.", "en": "Win while an opponent still has more than half of their pay-off pile." } }
+  ],
+  "options": [
+    {
+      "id": "koenige", "type": "toggle", "default": true, "group": { "de": "Joker", "en": "Wild cards" },
+      "label": { "de": "Könige sind Joker", "en": "Kings are wild" },
+      "help": { "de": "Ein König ersetzt jede Karte, und ein Stapel ist mit der Dame voll. Ausgeschaltet geht jeder Stapel bis zum König.", "en": "A king stands for any card, and a pile is complete with the queen. Switched off, every pile goes up to the king." }
+    },
+    {
+      "id": "joker", "type": "choice", "default": 0, "group": { "de": "Joker", "en": "Wild cards" },
+      "label": { "de": "Zusätzliche Joker", "en": "Extra jokers" },
+      "help": { "de": "Echte Joker im Blatt, gezählt je Kartenspiel. Zu zweit spielt ihr mit zwei Kartenspielen.", "en": "Real jokers, counted per deck. With two players you use two decks." },
+      "choices": [ { "value": 0, "label": { "de": "Keine", "en": "None" } }, { "value": 1, "label": { "de": "1 je Spiel", "en": "1 per deck" } }, { "value": 2, "label": { "de": "2 je Spiel", "en": "2 per deck" } } ]
+    },
+    {
+      "id": "jokerass", "type": "toggle", "default": false, "group": { "de": "Joker", "en": "Wild cards" }, "needs": [{ "koenige": true }, { "joker": [1, 2] }],
+      "label": { "de": "Joker nie als Ass", "en": "Never wild as an ace" },
+      "help": { "de": "Ein neuer Stapel beginnt nur mit einem echten Ass.", "en": "A new pile can only be started with a real ace." }
+    },
+    {
+      "id": "jokerablage", "type": "toggle", "default": false, "group": { "de": "Joker", "en": "Wild cards" }, "needs": [{ "koenige": true }, { "joker": [1, 2] }],
+      "label": { "de": "Joker nicht ablegen", "en": "No discarding wild cards" },
+      "help": { "de": "Könige und Joker dürfen nicht auf deine Ablagen, solange du etwas anderes auf der Hand hast.", "en": "Kings and jokers may not go to your discard piles as long as you hold anything else." }
+    },
+    {
+      "id": "vorrat", "type": "choice", "default": 20, "group": { "de": "Tisch", "en": "Table" },
+      "label": { "de": "Karten im Vorrat", "en": "Pay-off pile" },
+      "help": { "de": "So viele Karten musst du loswerden. Mit fünf oder zehn geht es schnell, mit 30 sitzt ihr eine Weile.", "en": "This many cards have to go. Five or ten make a quick game, 30 will keep you busy for a while." },
+      "choices": [ { "value": 5, "label": "5" }, { "value": 10, "label": "10" }, { "value": 13, "label": "13" }, { "value": 15, "label": "15" }, { "value": 20, "label": "20" }, { "value": 26, "label": "26" }, { "value": 30, "label": "30" } ]
+    },
+    {
+      "id": "haufen", "type": "choice", "default": 3, "group": { "de": "Tisch", "en": "Table" },
+      "label": { "de": "Stapel in der Mitte", "en": "Piles in the middle" },
+      "help": { "de": "So viele gemeinsame Stapel dürfen gleichzeitig wachsen. Mit acht ist praktisch immer Platz für ein Ass.", "en": "This many shared piles may grow at once. With eight there is almost always room for an ace." },
+      "choices": [ { "value": 3, "label": "3" }, { "value": 4, "label": "4" }, { "value": 8, "label": "8" } ]
+    },
+    {
+      "id": "ablagen", "type": "choice", "default": 4, "group": { "de": "Tisch", "en": "Table" },
+      "label": { "de": "Eigene Ablagen", "en": "Discard piles" },
+      "help": { "de": "Je weniger Ablagen, desto öfter verdeckst du dir etwas.", "en": "The fewer piles you have, the more often you cover something up." },
+      "choices": [ { "value": 3, "label": "3" }, { "value": 4, "label": "4" }, { "value": 5, "label": "5" } ]
+    },
+    {
+      "id": "hand", "type": "choice", "default": 5, "group": { "de": "Tisch", "en": "Table" },
+      "label": { "de": "Karten auf der Hand", "en": "Cards in hand" },
+      "help": { "de": "Auf so viele Karten füllst du zu Beginn deines Zugs auf.", "en": "You fill up to this many cards at the start of your turn." },
+      "choices": [ { "value": 4, "label": "4" }, { "value": 5, "label": "5" }, { "value": 6, "label": "6" }, { "value": 7, "label": "7" } ]
+    },
+    {
+      "id": "beginn", "type": "choice", "default": "hoch", "group": { "de": "Ablauf", "en": "Play" },
+      "label": { "de": "Wer beginnt?", "en": "Who starts?" },
+      "help": { "de": "Üblich ist: Wer die höhere Vorratskarte hat, fängt an. Joker zählen dabei nicht.", "en": "Usually the player with the higher pay-off card starts. Wild cards do not count for this." },
+      "choices": [ { "value": "hoch", "label": { "de": "Höhere Vorratskarte", "en": "Higher pay-off card" } }, { "value": "geber", "label": { "de": "Links vom Geber", "en": "Left of the dealer" } } ]
+    },
+    {
+      "id": "weiter", "type": "toggle", "default": true, "group": { "de": "Ablauf", "en": "Play" },
+      "label": { "de": "Leere Hand gleich auffüllen", "en": "Refill an empty hand at once" },
+      "help": { "de": "Legst du alle Handkarten in die Mitte, ziehst du sofort neue und spielst weiter. Ausgeschaltet gibt es sie erst im nächsten Zug.", "en": "If you play all your hand cards to the middle, you draw new ones at once and go on. Switched off, you only get them on your next turn." }
+    },
+    {
+      "id": "pflicht", "type": "choice", "default": 0, "group": { "de": "Ablauf", "en": "Play" },
+      "label": { "de": "Diese Karten müssen in die Mitte", "en": "Cards you must play" },
+      "help": { "de": "Kannst du ein Ass (oder eine Zwei) in die Mitte legen, darfst du deinen Zug vorher nicht beenden. So hält niemand Asse zurück.", "en": "If you can play an ace (or a two) to the middle, you may not end your turn before you do. That way nobody holds back aces." },
+      "choices": [ { "value": 0, "label": { "de": "Keine", "en": "None" } }, { "value": 1, "label": { "de": "Asse", "en": "Aces" } }, { "value": 2, "label": { "de": "Asse und Zweien", "en": "Aces and twos" } } ]
+    },
+    {
+      "id": "ablegen", "type": "choice", "default": "frei", "group": { "de": "Ablauf", "en": "Play" },
+      "label": { "de": "Ablegen", "en": "Discarding" },
+      "help": { "de": "Streng heißt: Auf eine Ablage passt nur eine gleiche oder eine um eins niedrigere Karte. Passt gar nichts, darfst du trotzdem überall ablegen.", "en": "Strict means a discard pile only takes an equal card or one that is one lower. If nothing fits at all, you may still discard anywhere." },
+      "choices": [ { "value": "frei", "label": { "de": "Beliebig", "en": "Anything" } }, { "value": "folge", "label": { "de": "Streng", "en": "Strict" } } ]
+    },
+    {
+      "id": "ohneablage", "type": "toggle", "default": false, "group": { "de": "Ablauf", "en": "Play" },
+      "label": { "de": "Zug beenden ohne abzulegen", "en": "End a turn without discarding" },
+      "help": { "de": "Du darfst einfach aufhören und behältst deine Handkarten. Im nächsten Zug ziehst du dann weniger nach.", "en": "You may simply stop and keep your hand. On your next turn you draw fewer cards." }
+    },
+    {
+      "id": "partner", "type": "choice", "default": "paare", "group": { "de": "Zu viert", "en": "With four players" },
+      "label": { "de": "Vier Spieler", "en": "Four players" },
+      "help": { "de": "Zu zweit gegen zwei sitzen sich die Partner gegenüber. Sonst spielt jeder für sich.", "en": "With two against two, partners sit opposite each other. Otherwise everyone plays alone." },
+      "choices": [ { "value": "paare", "label": { "de": "Zwei gegen zwei", "en": "Two against two" } }, { "value": "einzeln", "label": { "de": "Jeder für sich", "en": "Everyone alone" } } ]
+    },
+    {
+      "id": "hilfe", "type": "choice", "default": "alles", "group": { "de": "Zu viert", "en": "With four players" }, "needs": { "partner": "paare" },
+      "label": { "de": "Karten des Partners spielen", "en": "Playing your partner’s cards" },
+      "help": { "de": "Welche Karten deines Partners darfst du in deinem Zug in die Mitte legen?", "en": "Which of your partner’s cards may you play to the middle on your turn?" },
+      "choices": [ { "value": "alles", "label": { "de": "Vorrat und Ablagen", "en": "Pay-off and discards" } }, { "value": "vorrat", "label": { "de": "Nur den Vorrat", "en": "Only the pay-off pile" } }, { "value": "nichts", "label": { "de": "Keine", "en": "None" } } ]
+    },
+    {
+      "id": "sieg", "type": "choice", "default": "beide", "group": { "de": "Zu viert", "en": "With four players" }, "needs": { "partner": "paare" },
+      "label": { "de": "Wann gewinnt ein Paar?", "en": "When does a pair win?" },
+      "help": { "de": "Wenn beide Vorräte leer sind, oder schon, wenn einer von beiden leer ist.", "en": "When both pay-off piles are empty, or as soon as one of them is." },
+      "choices": [ { "value": "beide", "label": { "de": "Beide leer", "en": "Both empty" } }, { "value": "einer", "label": { "de": "Einer leer", "en": "One empty" } } ]
+    },
+    {
+      "id": "wertung", "type": "choice", "default": "rest", "group": { "de": "Wertung", "en": "Scoring" },
+      "label": { "de": "Punkte", "en": "Points" },
+      "help": { "de": "Der Sieger bekommt die Karten, die noch in den Vorräten der Gegner liegen, und fünf Punkte dazu. Oder es zählt nur der Sieg.", "en": "The winner scores the cards left in the opponents’ pay-off piles plus five points. Or only the win counts." },
+      "choices": [ { "value": "rest", "label": { "de": "Übrige Karten + 5", "en": "Cards left + 5" } }, { "value": "sieg", "label": { "de": "1 Punkt je Sieg", "en": "1 point per win" } } ]
+    },
+    {
+      "id": "ziel", "type": "choice", "default": 0, "group": { "de": "Wertung", "en": "Scoring" }, "needs": { "wertung": "rest" },
+      "label": { "de": "Punktziel", "en": "Target score" },
+      "help": { "de": "Statt einer festen Zahl von Runden spielt ihr, bis jemand so viele Punkte hat.", "en": "Instead of a fixed number of rounds, you play until someone has this many points." },
+      "choices": [ { "value": 0, "label": { "de": "Feste Runden", "en": "Fixed rounds" } }, { "value": 25, "label": "25" }, { "value": 50, "label": "50" }, { "value": 100, "label": "100" } ]
+    }
+  ],
+  "phrases": [
+    { "id": "miau", "text": { "de": "Miau.", "en": "Meow." } },
+    { "id": "mein-ass", "text": { "de": "Das Ass behalte ich lieber noch.", "en": "I think I will keep that ace a little longer." } },
+    { "id": "da-wollte-ich-hin", "text": { "de": "Da wollte ich gerade hin!", "en": "I was just going there!" } },
+    { "id": "danke-schoen", "text": { "de": "Danke fürs Vorlegen!", "en": "Thanks for setting that up!" } }
+  ]
+}

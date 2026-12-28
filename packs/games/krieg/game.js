@@ -196,12 +196,12 @@ export default (kit) => {
     legal(state, seat) {
       const { phase, regeln } = state; if (!['bereit', 'krieg', 'umdrehen'].includes(phase) || !(seat >= 0) || state.fertig[seat]) return [];
       if (phase === 'umdrehen') {
-        const list = fresh(state.tisch[seat]); if (regeln.aussuchen) return list.map((k, j) => ({ id: `um:${j}`, card: `?zu${seat}-${k}`, pace: 1.4 }));
-        return [{ id: 'um', card: `?zu${seat}-${list.at(-1)}`, label: T('Umdrehen', 'Turn over'), tone: 'gold', pace: 0.8 }];
+        const list = fresh(state.tisch[seat]); if (regeln.aussuchen) return list.map((k, j) => ({ id: `um:${j}`, card: `?zu${seat}-${k}`, tap: 'one', pace: 1.4 }));
+        return [{ id: 'um', card: `?zu${seat}-${list.at(-1)}`, tap: 'one', label: T('Umdrehen', 'Turn over'), tone: 'gold', pace: 0.8 }];
       }
       if (regeln.hand > 1) return held(state, seat).map((c) => ({ id: `karte:${c}`, card: c, pace: phase === 'krieg' ? 1.8 : 1.1 }));
-      if (phase === 'krieg') return [{ id: 'stechen', card: '?mein0', label: T('Stechen!', 'War!'), tone: 'red', pace: 0.6 }];
-      return [{ id: 'auf', card: '?mein0', label: T('Aufdecken', 'Turn up'), tone: 'gold', pace: 0.3 }, { id: 'lauf', label: T('Bis zum Stechen', 'Until a war'), tone: 'muted', quiet: true }];
+      if (phase === 'krieg') return [{ id: 'stechen', card: '?mein0', tap: 'one', label: T('Stechen!', 'War!'), tone: 'red', pace: 0.6 }];
+      return [{ id: 'auf', card: '?mein0', tap: 'one', label: T('Aufdecken', 'Turn up'), tone: 'gold', pace: 0.3 }, { id: 'lauf', label: T('Bis zum Stechen', 'Until a war'), tone: 'muted', quiet: true }];
     },
 
     apply(state, seat, actionId, ctx) {

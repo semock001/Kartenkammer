@@ -276,7 +276,7 @@ export class Table {
   }
 
   get roundOver() { return this.result !== null; }
-  /** Die Partie ist vorbei: alle Runden gespielt, Punktziel erreicht oder das Spiel beendet sie selbst (result.matchOver). Mit matchOver: false sagt es, dass es trotz Ziel weitergeht. */
+  /** Die Partie ist vorbei: alle Runden gespielt, Punktziel erreicht oder das Spiel beendet sie selbst (result.matchOver). Mit matchOver: false sagt es, dass es trotz Ziel weitergeht, mit reset beginnt die nächste Runde dabei wieder bei null. */
   get over() { return this.roundOver && this.result.matchOver !== false && (this.round >= this.rounds || this.reached || !!this.result.matchOver); }
   /** Punktziel erreicht, und zwar von einem (oder einem Team) allein vorn. Bei Gleichstand geht es weiter. Gibt es nur Minus- oder Strafpunkte (manifest.penalty), endet es, wenn der Letzte das Ziel erreicht. */
   get reached() {
@@ -326,6 +326,7 @@ export class Table {
   nextRound() {
     if (!this.roundOver || this.over) throw new RuleError('not-ready');
     this.dealer = this.result.nextDealer ?? (this.dealer + 1) % this.players;
+    if (this.result.reset) this.totals.fill(0);
     return this._startRound();
   }
 
@@ -414,6 +415,8 @@ export function playerCounts(manifest) {
   for (let n = p.min; n <= p.max; n++) out.push(n);
   return out;
 }
+/** Übliche Spielerzahl: "usual" im Manifest (in players oder daneben), sonst vier oder drei, wo es geht. */
+export function usualPlayers(manifest) { const counts = playerCounts(manifest).filter((n) => n > 1 || playerCounts(manifest).length === 1); const own = manifest.players?.usual ?? manifest.usual; return counts.includes(own) ? own : counts.includes(4) && !counts.includes(3) ? 4 : counts.length > 2 && counts.includes(3) ? 3 : counts[0]; }
 
 /* ------------------------------------------------------------------ */
 /* KI                                                                   */

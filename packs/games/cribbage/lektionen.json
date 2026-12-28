@@ -1,0 +1,125 @@
+{
+  "lessons": [
+    {
+      "id": "zaehlen",
+      "name": { "de": "Blätter zählen", "en": "Counting hands" },
+      "summary": { "de": "Fünfzehnen, Paare, Folgen, Flush und der Bube.", "en": "Fifteens, pairs, runs, flushes and the jack." },
+      "minutes": 4,
+      "players": 2,
+      "dealer": 1,
+      "carry": { "gleich": "zaehlen" },
+      "hands": [["H5", "C6", "C7", "SK"], ["D2", "D6", "D9", "DJ"]],
+      "stock": ["H2", "C8", "HQ", "ST", "D5"],
+      "steps": [
+        { "say": { "de": "Cribbage ist ein Wettlauf auf dem Holzbrett. Schritte machst du mit Karten, die zusammenpassen. Hier lernst du, sie zu zählen.", "en": "Cribbage is a race on a wooden board. You move ahead with cards that go together. Here you learn to count them." }, "hold": true },
+        { "say": { "de": "In der Mitte liegen deine vier Karten. Die fünfte daneben ist der Starter. Er gehört zu jedem Blatt dazu, du zählst also fünf Karten.", "en": "Your four cards are in the middle. The fifth one next to them is the starter. It belongs to every hand, so you count five cards." }, "mark": ["zaehl", "starter"], "hold": true },
+        { "ask": { "de": "Erstens: Karten, die zusammen genau 15 ergeben, bringen zwei Punkte. Bilder zählen 10, das Ass 1. Wie viele Fünfzehnen siehst du?", "en": "First: cards that add up to exactly 15 score two points. Court cards count 10, aces 1. How many fifteens do you see?" }, "answers": [
+          { "text": { "de": "Eine", "en": "One" }, "say": { "de": "Der König und eine Fünf, das stimmt. Aber es gibt zwei Fünfen.", "en": "The king and a five, that is right. But there are two fives." } },
+          { "text": { "de": "Zwei", "en": "Two" }, "right": true, "say": { "de": "Genau: der König mit der einen Fünf und noch einmal mit der anderen. Das sind vier Punkte.", "en": "Right: the king with one five, and again with the other. That is four points." } },
+          { "text": { "de": "Drei", "en": "Three" }, "say": { "de": "So viele sind es nicht. Such Karten, die mit dem König 15 ergeben.", "en": "Not that many. Look for cards that make 15 with the king." } }
+        ], "hold": true },
+        { "ask": { "de": "Zweitens: Zwei gleiche Karten sind ein Paar und bringen zwei Punkte. Hast du ein Paar?", "en": "Second: two equal cards are a pair and score two points. Do you have a pair?" }, "answers": [
+          { "text": { "de": "Ja, die Fünfen", "en": "Yes, the fives" }, "right": true, "say": { "de": "Ja. Drei gleiche wären sogar drei Paare, also sechs Punkte. Vier gleiche sind zwölf.", "en": "Yes. Three of a kind would be three pairs, so six points. Four of a kind are twelve." } },
+          { "text": { "de": "Nein", "en": "No" }, "say": { "de": "Doch: Herz-Fünf in deiner Hand und Karo-Fünf als Starter.", "en": "You do: the five of hearts in your hand and the five of diamonds as the starter." } }
+        ], "hold": true },
+        { "ask": { "de": "Drittens: Drei oder mehr Karten in Folge, die Farbe ist egal. Jede Karte bringt einen Punkt. Was zählt 5, 6, 7 mit zwei Fünfen?", "en": "Third: three or more cards in a row, of any suit. Each card scores one point. What do 5, 6, 7 count with two fives?" }, "answers": [
+          { "text": { "de": "Drei Punkte", "en": "Three points" }, "say": { "de": "Das wäre eine Folge. Mit der zweiten Fünf bekommst du sie noch einmal.", "en": "That would be one run. With the second five you get it once more." } },
+          { "text": { "de": "Vier Punkte", "en": "Four points" }, "say": { "de": "Vier Karten in Folge sind es nicht, die Fünf kommt nur doppelt vor.", "en": "It is not four cards in a row, the five just appears twice." } },
+          { "text": { "de": "Sechs Punkte", "en": "Six points" }, "right": true, "say": { "de": "Richtig, die Folge zählt mit jeder Fünf einmal: drei und noch einmal drei.", "en": "Right, the run counts once with each five: three and another three." } }
+        ], "hold": true },
+        { "say": { "de": "Vier für die Fünfzehnen, zwei für das Paar, sechs für die Folgen: zwölf Punkte! Schau zu, wie der Tisch vorzählt und dein Stift läuft.", "en": "Four for the fifteens, two for the pair, six for the runs: twelve points! Watch the table count and your peg move." }, "hold": true },
+        { "say": { "de": "Jetzt zählt {s1}. Alle fünf Karten sind Karo, das heißt Flush und bringt fünf Punkte. Ohne passenden Starter wären es vier.", "en": "Now {s1} counts. All five cards are diamonds. That is a flush and scores five points. Without a matching starter it would be four." }, "mark": ["zaehl", "starter"], "hold": "blatt:1" },
+        { "ask": { "de": "Und der Karo-Bube hat die Farbe des Starters, das gibt einen Punkt extra. Wie viele Fünfzehnen sind noch dabei?", "en": "And the jack of diamonds has the starter's suit, which is one extra point. How many fifteens are there as well?" }, "mark": ["DJ"], "answers": [
+          { "text": { "de": "Eine", "en": "One" }, "say": { "de": "Eine hast du gefunden. Prüf 6 und 9, und den Buben mit der Fünf.", "en": "You found one. Check 6 and 9, and the jack with the five." } },
+          { "text": { "de": "Zwei", "en": "Two" }, "right": true, "say": { "de": "Ja: 6 und 9, dazu der Bube und die Fünf. Zusammen sind es zehn Punkte.", "en": "Yes: 6 and 9, plus the jack and the five. That makes ten points in all." } },
+          { "text": { "de": "Vier", "en": "Four" }, "say": { "de": "Das wären die Punkte. Gefragt ist, wie oft genau 15 herauskommt.", "en": "Those would be the points. The question is how often exactly 15 comes up." } }
+        ], "hold": true },
+        { "say": { "de": "Zuletzt kommt die Krippe: vier Karten, zwei von dir und zwei von {s1}. Sie zählt für den Geber, also heute nicht für dich.", "en": "Last comes the crib: four cards, two of yours and two of {s1}. It counts for the dealer, so not for you today." }, "mark": ["zaehl"], "hold": "blatt:2" },
+        { "ask": { "de": "Zwei, Acht, Zehn und Dame, dazu die Fünf. Wie viele Punkte findest du?", "en": "Two, eight, ten and queen, plus the five. How many points can you find?" }, "mark": ["zaehl", "starter"], "answers": [
+          { "text": { "de": "Vier", "en": "Four" }, "say": { "de": "Zehn und Fünf, Dame und Fünf, soweit richtig. Eine Fünfzehn aus drei Karten fehlt noch.", "en": "Ten and five, queen and five, so far so good. One fifteen made of three cards is still missing." } },
+          { "text": { "de": "Fünf", "en": "Five" }, "say": { "de": "Fünfzehnen bringen immer zwei Punkte. Hier gibt es nichts anderes, die Zahl ist also gerade.", "en": "Fifteens always score two points. There is nothing else here, so the number is even." } },
+          { "text": { "de": "Sechs", "en": "Six" }, "right": true, "say": { "de": "Stark! Zehn und Fünf, Dame und Fünf, und auch Acht, Fünf und Zwei sind 15. Fünfen sind Gold wert.", "en": "Well done! Ten and five, queen and five, and eight, five and two make 15 as well. Fives are worth gold." } }
+        ], "hold": true },
+        { "end": { "de": "Jetzt kannst du jedes Blatt zählen. Mehr als 29 schafft keines, und 19 Punkte gibt es nie. In der Partie zählt der Tisch für dich vor.", "en": "Now you can count any hand. None is worth more than 29, and 19 is impossible. In a real game the table counts for you." } }
+      ]
+    },
+    {
+      "id": "anlegen",
+      "name": { "de": "Anlegen bis 31", "en": "The play up to 31" },
+      "summary": { "de": "Reihum Karten legen, mitzählen und dabei Punkte holen.", "en": "Play cards in turn, keep the count and score on the way." },
+      "minutes": 4,
+      "players": 2,
+      "dealer": 0,
+      "carry": { "gleich": "anlegen" },
+      "hands": [["S7", "HT", "S9", "D5"], ["C8", "D6", "H9", "CK"]],
+      "stock": ["S2", "H3", "CQ", "DK", "CA"],
+      "steps": [
+        { "say": { "de": "Bevor gezählt wird, spielt ihr eure vier Karten aus. Reihum legt jeder eine, und alle Werte werden zusammengezählt, höchstens bis 31.", "en": "Before counting, you play your four cards. Everybody plays one in turn and all values are added up, to 31 at most." }, "mark": ["hand0"] },
+        { "then": ["play:C8.0"], "say": { "de": "Der Geber bist du, also fängt {s1} an und legt eine Acht. Auf jeder Karte steht, wie weit der Zähler ist.", "en": "You are the dealer, so {s1} starts and plays an eight. Each card shows how far the count has got." } },
+        { "do": "play:S7.0", "say": { "de": "Genau 15 bringt zwei Punkte. Mit welcher Karte kommst du von 8 auf 15?", "en": "Exactly 15 scores two points. Which card takes you from 8 to 15?" }, "no": { "any": { "de": "8 und diese Karte ergeben nicht 15. Du brauchst eine Sieben.", "en": "8 and this card do not make 15. You need a seven." } } },
+        { "then": ["play:D6.0"], "say": { "de": "Zwei Löcher vor! {s1} legt eine Sechs. 8, 7, 6 ist eine Folge, die Reihenfolge ist egal. Das bringt drei Punkte.", "en": "Two holes forward! {s1} plays a six. 8, 7, 6 is a run, in any order. That scores three points." } },
+        { "ask": { "de": "Der Zähler steht auf 21. Warum ist das für {s1} gefährlich?", "en": "The count is 21. Why is that dangerous for {s1}?" }, "answers": [
+          { "text": { "de": "Mit einer Zehn komme ich auf 31", "en": "A ten takes me to 31" }, "right": true, "say": { "de": "Genau 31 bringt auch zwei Punkte, und Karten mit Wert 10 gibt es viele: Zehn, Bube, Dame und König.", "en": "Exactly 31 scores two points as well, and there are many cards worth 10: ten, jack, queen and king." } },
+          { "text": { "de": "Über 20 verliert man", "en": "Going over 20 loses" }, "say": { "de": "Nein, erlaubt ist alles bis 31. Und genau 31 bringt Punkte.", "en": "No, anything up to 31 is allowed. And exactly 31 scores." } }
+        ] },
+        { "do": "play:HT.0", "say": { "de": "Dann hol sie dir: Leg die Zehn.", "en": "Then take them: play the ten." }, "no": { "any": { "de": "Das geht, bringt aber nichts. Mit der Zehn sind es genau 31.", "en": "You could, but it scores nothing. With the ten it is exactly 31." } } },
+        { "say": { "de": "31! Damit ist die Reihe voll. Sie kommt weg, und der Zähler beginnt wieder bei null.", "en": "31! That fills the row. It is cleared away, and the count starts again at zero." }, "hold": "raeumen" },
+        { "then": ["play:H9.0"], "say": { "de": "{s1} fängt neu an, mit einer Neun.", "en": "{s1} starts again, with a nine." } },
+        { "do": "play:S9.0", "say": { "de": "Auch ein Paar bringt zwei Punkte. Leg etwas Gleiches darauf!", "en": "A pair scores two points as well. Play something equal on it!" }, "no": { "any": { "de": "Ein Paar sind zwei gleiche Karten. Du hast auch eine Neun.", "en": "A pair is two equal cards. You have a nine too." } } },
+        { "then": ["play:CK.0"], "say": { "de": "{s1} hat keine dritte Neun, das wären sechs Punkte gewesen, und legt den König. Der Zähler steht auf 28.", "en": "{s1} has no third nine, which would have scored six, and plays the king. The count is 28." } },
+        { "ask": { "de": "Du hast nur noch die Fünf. Was nun?", "en": "You only have the five left. What now?" }, "mark": ["D5"], "answers": [
+          { "text": { "de": "Ich lege sie, 33 ist egal", "en": "I play it, 33 does not matter" }, "say": { "de": "Über 31 darf niemand gehen.", "en": "Nobody may go beyond 31." } },
+          { "text": { "de": "Ich kann nicht und sage „Go“", "en": "I cannot play and say “Go”" }, "right": true, "say": { "de": "Ja. Mit „Go“ sind die anderen dran, solange sie noch können. Der Tisch sagt es für dich.", "en": "Yes. After “Go” the others carry on as long as they can. The table says it for you." } }
+        ], "hold": "go" },
+        { "say": { "de": "{s1} hat keine Karte mehr, bekommt aber einen Punkt für die letzte Karte dieser Reihe.", "en": "{s1} has no cards left and scores one point for the last card of the row." }, "hold": "raeumen" },
+        { "do": "play:D5.0", "say": { "de": "Der Zähler ist wieder bei null. Leg deine Fünf, die allerletzte Karte bringt auch einen Punkt.", "en": "The count is back to zero. Play your five, the very last card scores one point too." }, "no": { "any": { "de": "Leg die Fünf.", "en": "Play the five." } } },
+        { "ask": { "de": "Eine Frage zum Schluss: Du fängst an und hast 4, 5, Dame und König. Welche Karte ist die sicherste?", "en": "One last question: you lead and hold 4, 5, queen and king. Which card is the safest?" }, "answers": [
+          { "text": { "de": "Die 4", "en": "The 4" }, "right": true, "say": { "de": "Ja, auf eine Karte unter fünf kann niemand sofort 15 machen.", "en": "Yes, nobody can make 15 straight away on a card below five." } },
+          { "text": { "de": "Die 5", "en": "The 5" }, "say": { "de": "Vorsicht: Jede Karte mit Wert 10 macht daraus 15.", "en": "Careful: every card worth 10 turns that into 15." } },
+          { "text": { "de": "Der König", "en": "The king" }, "say": { "de": "Möglich, aber eine Fünf macht daraus 15. Es gibt etwas Sichereres.", "en": "Possible, but a five turns that into 15. There is something safer." } }
+        ], "hold": true },
+        { "end": { "de": "Das war das Anlegen: 15, 31, Paare, Folgen und die letzte Karte. Danach nimmt jeder seine Karten zurück und zählt sein Blatt.", "en": "That was the play: 15, 31, pairs, runs and the last card. After that everybody takes their cards back and counts their hand." }, "hold": true }
+      ]
+    },
+    {
+      "id": "krippe",
+      "name": { "de": "Krippe und Spielstand", "en": "The crib and the score" },
+      "summary": { "de": "Die richtigen Karten weglegen und kurz vor dem Ziel die Nerven behalten.", "en": "Put away the right cards and keep your nerve close to the goal." },
+      "minutes": 5,
+      "players": 2,
+      "dealer": 1,
+      "carry": { "stand": [113, 116] },
+      "hands": [["S5", "DT", "CJ", "HQ", "D3", "C8"], ["D9", "S6", "H4", "HA", "HK", "DK"]],
+      "stock": ["C2"],
+      "steps": [
+        { "say": { "de": "Die Partie ist fast vorbei. Dein Stift ist rot und steht bei 113, {s1} hat 116. Wer zuerst 121 erreicht, gewinnt sofort.", "en": "The game is almost over. Your peg is red and stands at 113, {s1} has 116. Whoever reaches 121 first wins at once." } },
+        { "say": { "de": "Jede Runde beginnt mit sechs Karten. Zwei legst du verdeckt in die Krippe, {s1} auch. Diese vier Karten zählen am Ende für den Geber.", "en": "Each round starts with six cards. You put two face down into the crib, and so does {s1}. These four cards count for the dealer at the end." }, "mark": ["krippe"] },
+        { "ask": { "de": "Heute gibt {s1}. Was legst du dann auf keinen Fall in die Krippe?", "en": "{s1} deals today. So what should you never put into the crib?" }, "answers": [
+          { "text": { "de": "Eine Fünf", "en": "A five" }, "right": true, "say": { "de": "Richtig. Eine Fünf macht mit jeder Zehn und jedem Bild 15. Auch Paare und Nachbarn verschenkst du nicht gern.", "en": "Right. A five makes 15 with every ten and court card. You do not like giving away pairs or neighbours either." } },
+          { "text": { "de": "Eine Acht", "en": "An eight" }, "say": { "de": "Die Acht allein ist harmlos. Denk daran, welche Karte am leichtesten auf 15 kommt.", "en": "An eight by itself is harmless. Think of the card that makes 15 most easily." } }
+        ] },
+        { "ask": { "de": "Du brauchst acht Punkte. Wie viel zählen 5, 10, Bube und Dame zusammen, noch ohne Starter?", "en": "You need eight points. What do 5, 10, jack and queen count together, even without a starter?" }, "mark": ["S5", "DT", "CJ", "HQ"], "answers": [
+          { "text": { "de": "Sechs", "en": "Six" }, "say": { "de": "Sechs für drei Fünfzehnen, das stimmt. Dazu kommt noch die Folge 10, Bube, Dame.", "en": "Six for three fifteens, that is right. But there is also the run 10, jack, queen." } },
+          { "text": { "de": "Neun", "en": "Nine" }, "right": true, "say": { "de": "Genau: drei Fünfzehnen und eine Folge. Das reicht sicher, egal was als Starter kommt.", "en": "Exactly: three fifteens and a run. That is enough, whatever the starter is." } },
+          { "text": { "de": "Zwölf", "en": "Twelve" }, "say": { "de": "Etwas zu viel. Es sind drei Fünfzehnen und eine Folge aus drei Karten.", "en": "A little too much. There are three fifteens and one run of three cards." } }
+        ] },
+        { "all": ["wahl:D3.0", "wahl:C8.0"], "say": { "de": "Such die beiden anderen Karten für die Krippe aus.", "en": "Pick the other two cards for the crib." }, "no": { "any": { "de": "Die gehört zu deinen neun Punkten. Nimm die Drei und die Acht.", "en": "That one belongs to your nine points. Take the three and the eight." } } },
+        { "do": "legen", "say": { "de": "Leg sie weg. Drei und Acht passen auch nicht zueinander, das ist gut so.", "en": "Put them away. The three and the eight do not go together either, which is good." }, "no": { "any": { "de": "Die Auswahl stimmt schon. Drück auf „In die Krippe legen“.", "en": "Your choice is fine. Press “Put into the crib”." } } },
+        { "then": ["wahl:HK.0", "wahl:DK.0", "legen"] },
+        { "say": { "de": "Der Starter ist eine Zwei. Wäre es ein Bube, bekäme der Geber zwei Punkte. Jetzt wird angelegt, und du fängst an.", "en": "The starter is a two. If it were a jack, the dealer would score two points. Now comes the play, and you lead." }, "mark": ["starter"] },
+        { "do": "play:DT.0", "say": { "de": "{s1} fehlen nur fünf Punkte. Fang nicht mit der Fünf an, sondern mit der Zehn.", "en": "{s1} is only five points short. Do not lead the five, lead the ten." }, "no": { "play:CJ.0": { "de": "Genauso gut. Für diese Übung nimm bitte die Zehn.", "en": "Just as good. For this exercise please take the ten." }, "play:HQ.0": { "de": "Genauso gut. Für diese Übung nimm bitte die Zehn.", "en": "Just as good. For this exercise please take the ten." }, "any": { "de": "Aus einer Fünf macht jede Karte mit Wert 10 sofort 15. Nimm die Zehn.", "en": "Any card worth 10 turns a five into 15 at once. Take the ten." } } },
+        { "then": ["play:S6.0"], "say": { "de": "Eine Sechs, das macht 16. Über 15 seid ihr hinaus, jetzt zählt nur noch die 31.", "en": "A six makes 16. You are past 15, so only 31 matters now." } },
+        { "do": "play:CJ.0", "say": { "de": "Von 16 auf 21 wäre gefährlich, denn {s1} könnte eine Zehn haben. Leg lieber den Buben.", "en": "Going from 16 to 21 would be dangerous, because {s1} might hold a ten. Better play the jack." }, "no": { "play:HQ.0": { "de": "Genauso gut. Für diese Übung nimm bitte den Buben.", "en": "Just as good. For this exercise please take the jack." }, "any": { "de": "Mit der Fünf stünde es 21, und jede Zehn macht 31 daraus. Nimm den Buben.", "en": "The five makes 21, and every ten turns that into 31. Take the jack." } } },
+        { "then": ["play:H4.0", "play:HA.0"], "say": { "de": "{s1} legt eine Vier, du sagst „Go“, und mit dem Ass sind es genau 31: zwei Punkte. Jetzt steht {s1} bei 118.", "en": "{s1} plays a four, you say “Go”, and the ace makes exactly 31: two points. {s1} is at 118 now." } },
+        { "do": "play:HQ.0", "say": { "de": "Ruhig bleiben. Der Zähler beginnt wieder bei null, und du bist dran: Leg die Dame.", "en": "Stay calm. The count starts again at zero, and it is your turn: play the queen." }, "no": { "any": { "de": "Die Fünf hebst du dir bis zuletzt auf.", "en": "Save the five for last." } } },
+        { "then": ["play:D9.0"], "say": { "de": "{s1} legt die letzte Karte, eine Neun. Der Zähler steht auf 19.", "en": "{s1} plays the last card, a nine. The count is 19." } },
+        { "do": "play:S5.0", "say": { "de": "Leg deine letzte Karte. Sie bringt einen Punkt.", "en": "Play your last card. It scores one point." }, "no": { "any": { "de": "Du hast nur noch die Fünf.", "en": "You only have the five left." } } },
+        { "ask": { "de": "Dir fehlen sieben Punkte, {s1} nur drei. Wer zählt sein Blatt zuerst?", "en": "You are seven points short, {s1} only three. Who counts first?" }, "hold": "blatt:0", "answers": [
+          { "text": { "de": "Der Geber", "en": "The dealer" }, "say": { "de": "Nein, der Geber zählt zuletzt, erst seine Hand und dann die Krippe.", "en": "No, the dealer counts last, first the hand and then the crib." } },
+          { "text": { "de": "Ich, denn ich habe nicht gegeben", "en": "I do, because I did not deal" }, "right": true, "say": { "de": "Ja! Und sobald jemand 121 hat, ist Schluss, auch mitten im Zählen.", "en": "Yes! And as soon as somebody reaches 121 it is over, even in the middle of counting." } }
+        ] },
+        { "end": { "de": "Gewonnen! Auch die Hand von {s1} hätte gereicht, kam aber nicht mehr dran. Achte kurz vor dem Ziel immer darauf, wer zuerst zählt.", "en": "You win! {s1} had enough points as well but never got to count. Near the end, always mind who counts first." } }
+      ]
+    }
+  ]
+}

@@ -114,6 +114,14 @@ test('Sechsen als Schulterklappen, Zählen nach Plätzen und die Partie bis zu d
   const z = newTable(2, { ziel: 3 }, 4); assert.equal(z.goal, 3); const rng = makeRng(2); let n = 0; while (!z.over && n++ < 9000) { if (z.roundOver) z.nextRound(); else if (z.auto()) z.runAuto(); else { const s = z.turns()[0]; z.act(s, think(z, s, brain, 2, rng)); } } assert.ok(z.over); assert.equal(Math.min(...z.totals), -3);
 });
 
+test('Erfolge: drei Karten abschlagen, sechs Karten abschlagen, fertig ohne aufzunehmen', () => {
+  const wehr = (n) => { const ranks = ['6', '7', '8', '9', 'T', 'J', 'Q']; const eins = ranks.slice(0, n).map((r) => `C${r}`); const zwei = ranks.slice(1, n + 1).map((r) => `H${r}`); const t = lage([`${eins.join(' ')} SA SK`, `${zwei.join(' ')}`, 'SQ']); for (let i = 0; i < n; i++) run(t, `0|${i ? 'dazu' : 'an'}:${eins[i]}`, `1|ab:${zwei[i]}:${i}`); settle(t); return t; };
+  const zuEnde = (t) => { const rng = makeRng(1); for (let k = 0; k < 200 && !t.roundOver; k++) { if (t.auto()) t.runAuto(); else { const s = t.turns()[0]; t.act(s, think(t, s, brain, 2, rng)); } } return t.result.feats || [[], [], []]; };
+  const drei = wehr(3); assert.equal(drei.state.wehrte[1], 3); assert.deepEqual(zuEnde(drei)[1], ['sauber', 'mauer']); assert.equal(wehr(2).state.wehrte[1], 2); assert.ok(!zuEnde(wehr(2))[1].includes('mauer'));
+  const sechs = wehr(6); assert.equal(sechs.state.wehrte[1], 6); assert.deepEqual(zuEnde(sechs)[1], ['sauber', 'mauer', 'festung']);
+  const nahm = wehr(3); nahm.state.nahm[1] = 1; assert.deepEqual(zuEnde(nahm)[1], ['mauer'], 'wer aufgenommen hat, hat keine sauberen Hände'); const verlierer = lage(['C7', 'S9 DQ', '']); run(verlierer, '0|an:C7'); assert.deepEqual(verlierer.result.feats, [['sauber'], [], ['sauber']]);
+});
+
 test('Nächste Runde: der Durak gibt, und je nach Hausregel wird er angegriffen oder sein Nachbar beginnt', () => {
   for (const [anfang, ang, opfer] of [['auf', 1, 2], ['nach', 3, 0]]) { const t = lage(['', 'C7', 'S9 DQ', ''], { ang: 1, anfang }); run(t, '1|an:C7'); assert.equal(t.state.durak, 2); t.nextRound(); assert.deepEqual([t.dealer, t.state.ang, t.state.opfer], [2, ang, opfer]); }
 });
