@@ -17,7 +17,7 @@ Die Tage sind Schätzungen in Personentagen für jemanden, der das Paketformat u
 | L | 7 bis 12 |
 | XL | ab 13 |
 
-Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 27 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 23 sind zusammen auf 133 Personentage geschätzt.
+Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 29 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 21 sind zusammen auf 125 Personentage geschätzt.
 
 ## Übersicht
 
@@ -48,7 +48,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 23 | [FreeCell](#freecell) ★ | 52 | 1 | 3 | S | 2 |
 | 24 | [Hearts](#hearts) ★ | 52 | 3–5 | 3 | M | 5 |
 | 25 | [Krieg](#krieg) ★ | 52 | 2 | 1 | S | 1 |
-| 26 | [Durak](#durak) | 36 | 2–6 | 2 | M | 5 |
+| 26 | [Durak](#durak) ★ | 36 | 2–6 | 2 | M | 5 |
 | 27 | [Binokel](#binokel) | 40 | 3 oder 4 | 4 | L | 10 |
 | 28 | [Tarock (Königrufen)](#tarock) | 54 | 4 | 5 | XL | 20 |
 | 29 | [Siebzehn und Vier](#siebzehn-und-vier) ★ | 32 | 2–7 | 1 | S | 2 |
@@ -62,7 +62,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 37 | [Oh Hell](#oh-hell) | 52 | 3–7 | 2 | S | 3 |
 | 38 | [Cribbage](#cribbage) | 52 | 2–4 | 3 | M | 6 |
 | 39 | [Euchre](#euchre) | 24 | 4 | 3 | M | 4 |
-| 40 | [Scopa](#scopa) | 40 | 2–4 | 2 | S | 3 |
+| 40 | [Scopa](#scopa) ★ | 40 | 2, 3, 4 oder 6 | 2 | S | 3 |
 | 41 | [Katz und Maus](#katz-und-maus) | 104 | 2 | 2 | M | 5 |
 | 42 | [Whist](#whist) | 52 | 4 | 3 | S | 3 |
 | 43 | [Französisches Tarot](#tarot) | 78 | 3–5 | 4 | XL | 13 |
@@ -505,6 +505,7 @@ Aufdecken, vergleichen, einkassieren. Mehr muss man nicht können.
 
 Es gibt keinen Gewinner, nur einen, der am Ende noch Karten hat.
 
+- **Stand:** spielbar
 - **Art:** Ablegespiel
 - **Auch bekannt als oder nah verwandt:** Podkidnoi Durak
 - **Karten:** 36
@@ -729,10 +730,11 @@ Fünf Karten, fünf Stiche und zwei Buben, die alles schlagen.
 
 Fege den Tisch leer und schnapp dir die goldene Sieben.
 
+- **Stand:** spielbar
 - **Art:** Sammelspiel
 - **Karten:** 40
 - **Blatt:** 40 Blatt, italienisch oder französisch ohne 8, 9 und 10
-- **Spieler:** 2–4, etwa 15 Minuten, Schwierigkeit 2 von 5
+- **Spieler:** 2, 3, 4 oder 6, etwa 15 Minuten, Schwierigkeit 2 von 5
 - **Herkunft:** Italien
 - **Aufwand:** S, 3 Tage
   - Regeln: Kurz. Alle möglichen Summen finden und die Primiera berechnen.

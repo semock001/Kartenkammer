@@ -148,4 +148,5 @@ A seat may also carry `coins: 12`, shown with a coin from the selected coin set,
 | `trick` | centre; each card lies in front of the seat in `by` |
 | `row` | cards side by side |
 | `stack` | pile; `cards` holds only the top card, `count` the number. On a solitaire board `badge: '5×'` replaces the number on the label |
+| `grid` | fixed spots; each card has a `slot`, `cols` sets the columns, `under: true` lies below the other card of the same spot. Without an `owner` the grid fills the middle, as large as possible: `slots` is the number of spots, `lift: true` keeps room for cards with `up: true`, which stick out a little |
 | `pairs` | centre only: cards with the same `slot` overlap with an offset, the one listed later on top, e.g. attack and defence. Other zones (the stock) stand to the left. With `drop: { card, zone: 'zone-id.2' }` on an action the card can be dragged onto spot 2. Template: `packs/games/durak` |

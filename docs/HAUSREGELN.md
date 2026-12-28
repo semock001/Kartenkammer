@@ -2,7 +2,7 @@
 
 # Hausregeln
 
-Alle Hausregeln, die wir für unsere 25 Spiele kennen und die sich als Einstellung einbauen lassen. 181 von 328 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
+Alle Hausregeln, die wir für unsere 28 Spiele kennen und die sich als Einstellung einbauen lassen. 246 von 393 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
 
 Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die Nummern bleiben gleich, neue Regeln kommen immer unten dazu.
 
@@ -30,6 +30,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Bauernskat](#offiziersskat) | 2 | 5 | 3 |
 | [Schwarzer Peter](#schwarzer-peter) | 11 | 0 | 0 |
 | [Spider](#spider) | 1 | 4 | 3 |
+| [Bridge](#bridge) | 22 | 0 | 0 |
 | [Quartett](#quartett) | 12 | 9 | 4 |
 | [Schnapsen](#schnapsen) | 2 | 7 | 5 |
 | [Lügen](#luegen) | 3 | 8 | 3 |
@@ -38,9 +39,11 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [FreeCell](#freecell) | 3 | 4 | 0 |
 | [Hearts](#hearts) | 9 | 7 | 4 |
 | [Krieg](#krieg) | 13 | 0 | 0 |
+| [Durak](#durak) | 23 | 0 | 0 |
 | [Siebzehn und Vier](#siebzehn-und-vier) | 4 | 8 | 6 |
 | [Pyramide](#pyramide) | 2 | 4 | 0 |
 | [Schlafmütze](#schlafmuetze) | 13 | 0 | 0 |
+| [Scopa](#scopa) | 20 | 0 | 0 |
 
 ## Womit wir anfangen würden
 
@@ -342,6 +345,34 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 4 | Lockeres Spider | Folgen lassen sich auch mit gemischten Farben bewegen. | öfter | offen, klein |
 | 5 | Kleines Spider | Nur ein Kartenspiel und sieben Reihen. | selten | offen, mittel |
 
+<a id="bridge"></a>
+## Bridge
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Turnierwertung | Jede Austeilung wird für sich gezählt, mit Prämien für Teilkontrakt, Vollspiel und Schlemm. | häufig | ✔ einstellbar, Vorgabe: Turnier |
+| 2 | Rubberbridge | Gespielt wird, bis eine Seite zwei Vollspiele hat. Teilkontrakte werden unter dem Strich gesammelt. | häufig | ✔ bei „Spielart“ |
+| 3 | Chicago | Vier Austeilungen mit fester Gefahr, danach ist Schluss oder es beginnt ein neues Chicago. | häufig | ✔ bei „Spielart“ |
+| 4 | Ausgleich nach Punkten (IMP) | Gezählt wird nur der Unterschied zu dem Ergebnis, das die Karten erwarten lassen. | öfter | ✔ bei „Spielart“ |
+| 5 | Zahl der Austeilungen | Eine bis 24 Austeilungen bei Turnier und IMP. | häufig | ✔ einstellbar, Vorgabe: 4 |
+| 6 | Gefahr nach Plan, nie oder immer | Die Gefahr wechselt wie im Turnier oder bleibt für alle gleich. | öfter | ✔ einstellbar, Vorgabe: nach Turnierplan |
+| 7 | Mehrere Chicagos | Bis zu vier Durchgänge hintereinander. | öfter | ✔ einstellbar, Vorgabe: 1 |
+| 8 | Cavendish-Regel | In der zweiten und dritten Austeilung sind die Gegner des Gebers in Gefahr. | selten | ✔ einstellbar, Vorgabe: Seite des Gebers |
+| 9 | Teilkontrakte sammeln | Beim Chicago ergeben mehrere Teilkontrakte zusammen ein Vollspiel. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 10 | Honneurs | Vier oder fünf hohe Trümpfe auf einer Hand bringen 100 oder 150 Punkte, vier Asse ohne Trumpf 150. | öfter | ✔ einstellbar, Vorgabe: an |
+| 11 | Minibridge | Ohne Reizung: Alle nennen ihre Punkte, der Stärkere sieht den Dummy und wählt den Kontrakt. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 12 | Kontrakt bei Minibridge genau ansagen | Statt Teilkontrakt oder Vollspiel nennt man eine Zahl von 1 bis 7. | selten | ✔ einstellbar, Vorgabe: grob |
+| 13 | Durchgepasst: neu geben oder null Punkte | Passen alle, wird neu gegeben, oder die Austeilung zählt mit null. | häufig | ✔ einstellbar, Vorgabe: neu geben |
+| 14 | Goulash | Nach vier Pässen werden die sortierten Blätter ungemischt in Päckchen gegeben. | öfter | ✔ bei „Wenn alle passen“ |
+| 15 | Blatt ohne Bild | Hat jemand keine einzige Figur, wird neu gegeben. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 16 | Ohne Kontra | Kontra und Rekontra fallen weg, beliebt bei Einsteigern. | selten | ✔ einstellbar, Vorgabe: an |
+| 17 | Dummy übernimmt | Der Dummy darf mit Zustimmung des Partners beide Hände spielen. | selten | ✔ einstellbar, Vorgabe: darfst du übernehmen |
+| 18 | Rest beanspruchen | Hat der Ausspieler nur noch sichere Stiche, endet die Austeilung sofort. | häufig | ✔ einstellbar, Vorgabe: an |
+| 19 | Punkte offen zeigen | Alle sehen, wie viele Punkte jeder hat, oder nur die eigenen. | selten | ✔ einstellbar, Vorgabe: nur deine |
+| 20 | Gebote erklären | Zu jedem Gebot steht da, was es verspricht. | öfter | ✔ einstellbar, Vorgabe: an |
+| 21 | Starke oder schwache Zweier | 2 Karo, 2 Coeur und 2 Pik zeigen ein schwaches Blatt mit sechs Karten oder ein starkes mit fünf. | häufig | ✔ einstellbar, Vorgabe: schwach |
+| 22 | Transfer nach 1 Ohne Trumpf | 2 Karo zeigt Coeur, 2 Coeur zeigt Pik. | häufig | ✔ einstellbar, Vorgabe: aus |
+
 <a id="quartett"></a>
 ## Quartett
 
@@ -486,6 +517,35 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 12 | Ende der Runde | Nach 30, 60 oder 120 Mal Aufdecken, oder wenn jemand alle Karten hat. | häufig | ✔ einstellbar, Vorgabe: nach 60 Mal (2 Minuten) |
 | 13 | Punkte | Ein Punkt für die Runde oder einer für jede Karte mehr. | selten | ✔ einstellbar, Vorgabe: einen für die Runde |
 
+<a id="durak"></a>
+## Durak
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Weiterschieben (Perewodnoi) | Mit einer Karte vom selben Wert geht der Angriff an den Nächsten, auf Wunsch auch nur durch Zeigen des Trumpfs. | häufig | ✔ einstellbar, Vorgabe: Nachwerfen (Podkidnoi) |
+| 2 | Kartenblatt mit 24, 32, 36 oder 52 Karten | Mehr Karten machen die Runde länger, weniger machen sie schneller. | häufig | ✔ einstellbar, Vorgabe: 36 Karten |
+| 3 | Karten auf der Hand | Fünf, sieben oder acht Karten statt sechs. | selten | ✔ einstellbar, Vorgabe: sechs |
+| 4 | Mit Jokern | Zwei Joker schlagen alles oder nur ihre eigene Farbe. | öfter | ✔ einstellbar, Vorgabe: spielen nicht mit |
+| 5 | Karo ist immer Trumpf | Beim japanischen Durak wird keine Trumpfkarte aufgedeckt. | selten | ✔ einstellbar, Vorgabe: die aufgedeckte Farbe |
+| 6 | Pik nur mit Pik schlagen | Gegen Pik helfen keine Trümpfe. | selten | ✔ einstellbar, Vorgabe: aus |
+| 7 | Trumpf-Sechs tauschen | Der kleinste Trumpf darf gegen die offene Trumpfkarte getauscht werden. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 8 | Kein Ass als Trumpfkarte | Liegt ein Ass offen, bestimmt eine andere Karte den Trumpf. | selten | ✔ einstellbar, Vorgabe: aus |
+| 9 | Wer nachlegen darf | Alle, nur die Nachbarn, nur der Angreifer oder niemand (einfacher Durak). | häufig | ✔ einstellbar, Vorgabe: alle |
+| 10 | Der Angreifer legt zuerst nach | Ohne diese Regel legen alle zugleich nach, der Schnellste zuerst. | öfter | ✔ einstellbar, Vorgabe: an |
+| 11 | Mit mehreren gleichen angreifen | Der Angriff beginnt gleich mit zwei, drei oder vier Karten eines Werts. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 12 | Beim Aufnehmen noch etwas mitgeben | Wer aufnimmt, bekommt vorher noch passende Karten dazu. | häufig | ✔ einstellbar, Vorgabe: an |
+| 13 | Höchstzahl der Angriffskarten | Sechs, oder so viele, wie der Verteidiger auf der Hand hat. | öfter | ✔ einstellbar, Vorgabe: sechs |
+| 14 | Am Anfang höchstens fünf Karten | Bis zum ersten ganz geschlagenen Angriff sind nur fünf Angriffskarten erlaubt. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 15 | Im ersten Angriff nicht schieben | Weiterschieben geht erst ab dem zweiten Angriff. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 16 | Auffüllen in der Folge des Nachlegens | Wer zuerst nachgelegt hat, zieht zuerst. | selten | ✔ einstellbar, Vorgabe: Angreifer, dann reihum |
+| 17 | Schummeln erlaubt | Falsche Karten gelten, solange es niemand merkt. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 18 | In Teams spielen | Zu viert mit dem Partner gegenüber, zu sechst drei Paare oder drei gegen drei. | öfter | ✔ einstellbar, Vorgabe: nein, jeder für sich |
+| 19 | Wer greift in der nächsten Runde zuerst an? | Der kleinste Trumpf, alles auf den Durak oder der Nächste nach ihm. | öfter | ✔ einstellbar, Vorgabe: wer den kleinsten Trumpf hat |
+| 20 | Unentschieden oder nicht | Gehen die letzten Karten zugleich weg, gibt es keinen Durak, oder der Verteidiger ist es. | öfter | ✔ einstellbar, Vorgabe: Unentschieden, kein Durak |
+| 21 | Sechsen als Schulterklappen | Jede Sechs im letzten Angriff bringt dem Durak einen Strich extra. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 22 | Zählen nach Plätzen | Je später du fertig wirst, desto mehr Striche bekommst du. | selten | ✔ einstellbar, Vorgabe: nur der Durak |
+| 23 | Partie bis zu 3, 5 oder 10 Strichen | Statt nach festen Runden endet die Partie, sobald jemand so oft verloren hat. | öfter | ✔ einstellbar, Vorgabe: nach festen Runden |
+
 <a id="siebzehn-und-vier"></a>
 ## Siebzehn und Vier
 
@@ -534,6 +594,32 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 11 | Buchstaben sammeln | Jede verlorene Runde bringt einen Buchstaben, bis ein Wort wie Esel oder Schlafmütze voll ist, oder man scheidet sofort aus. | häufig | ✔ einstellbar, Vorgabe: Feste Rundenzahl |
 | 12 | Ausscheiden | Wer das Wort voll hat, scheidet aus, und die anderen spielen weiter. | öfter | ✔ einstellbar, Vorgabe: an |
 | 13 | Zwei Verlierer | Es fehlen zwei Löffel, also verlieren die letzten beiden. | selten | ✔ einstellbar, Vorgabe: Nur der Letzte |
+
+<a id="scopa"></a>
+## Scopa
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Gespielt wird bis | 11, 16, 21, 31 oder 51 Punkte, oder eine feste Zahl von Runden. | häufig | ✔ einstellbar, Vorgabe: 11 Punkte |
+| 2 | Scopone | Alle Karten werden auf einmal verteilt, zu viert neun für jeden und vier auf den Tisch. | häufig | ✔ einstellbar, Vorgabe: Scopa |
+| 3 | Scopone scientifico | Jeder bekommt zehn Karten, und der Tisch ist am Anfang leer. | häufig | ✔ bei „Spielart“ |
+| 4 | Scopa a quindici | Die eigene Karte und die vom Tisch müssen zusammen 15 ergeben. | öfter | ✔ bei „Spielart“ |
+| 5 | Cirulla | Die Fassung aus Genua: gleicher Wert, Summe oder 15, ein Ass räumt ab, gute Blätter bringen sofort Punkte. | öfter | ✔ bei „Spielart“ |
+| 6 | Ass nimmt alles | Asso piglia tutto oder Scopa d’assi: Ein Ass räumt den Tisch ab, mit oder ohne Punkt. | häufig | ✔ einstellbar, Vorgabe: nein |
+| 7 | Ass auf Ass | Liegt schon ein Ass da, nimmt das eigene nur dieses. | öfter | ✔ einstellbar, Vorgabe: an |
+| 8 | Re bello | Auch der Karo-König bringt einen Punkt. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 9 | Napola | Ass, 2 und 3 in Karo bringen drei Punkte, jede weitere Karte ohne Lücke einen mehr. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 10 | Grande | Bube, Dame und König in Karo bringen fünf Punkte. | selten | ✔ einstellbar, Vorgabe: aus |
+| 11 | Alle Karo gewinnen die Partie | Wer in einer Runde alle zehn Karo-Karten holt, gewinnt sofort. | selten | ✔ einstellbar, Vorgabe: aus |
+| 12 | Primiera einfacher oder gar nicht | Den Punkt bekommt, wer die meisten Siebenen hat, oder er entfällt. | öfter | ✔ einstellbar, Vorgabe: klassisch |
+| 13 | Sofort Schluss am Ziel | Die Partie endet mitten in der Runde, sobald jemand mit sicheren Punkten am Ziel ist. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 14 | Gleicher Wert geht vor | Liegt der gleiche Wert da, muss man ihn nehmen. Ohne die Regel darf man auch eine Summe wählen. | häufig | ✔ einstellbar, Vorgabe: an |
+| 15 | Nehmen ist Pflicht | Wer etwas nehmen kann, muss eine Karte spielen, die nimmt. | selten | ✔ einstellbar, Vorgabe: aus |
+| 16 | Scopa mit der letzten Karte | Auch die allerletzte Karte der Runde darf eine Scopa machen. | selten | ✔ einstellbar, Vorgabe: aus |
+| 17 | Neu geben bei drei Königen | Liegen am Anfang drei Könige auf dem Tisch, wird neu gegeben. | häufig | ✔ einstellbar, Vorgabe: an |
+| 18 | Gute Blätter ansagen | Drei Karten unter 10 bringen drei Punkte, drei gleiche zehn. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 19 | Geber nimmt 15 und 30 | Ergeben die ersten vier Karten 15 oder 30, zählen sie für den Geber als eine oder zwei Scope. | selten | ✔ einstellbar, Vorgabe: aus |
+| 20 | Zu viert und zu sechst | Zwei Teams, zu sechst auch drei Paare, oder jeder für sich. | häufig | ✔ einstellbar, Vorgabe: zwei Teams |
 
 ## Woher die Regeln kommen
 
