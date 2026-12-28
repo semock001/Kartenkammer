@@ -729,10 +729,15 @@ export class Tournaments {
 
   async _past(game, playerId) {
     const rows = await this.store.pastTournaments({ game, playerId });
-    return rows.filter((r) => !r.broken && r.data?.name).map((r) => ({
-      ...this._info({ ...r.data, id: r.id, plan: r.plan, game: r.game, state: r.state, startsAt: r.starts }, r.winner),
-      ...(playerId ? { me: r.mine ? { state: r.mine.data.state, place: r.mine.place ?? null } : null } : {}),
-    }));
+    return rows.flatMap((r) => {
+      if (r.broken || !r.data?.name) return [];
+      try {
+        return [{
+          ...this._info({ ...r.data, id: r.id, plan: r.plan, game: r.game, state: r.state, startsAt: r.starts }, r.winner),
+          ...(playerId ? { me: r.mine ? { state: r.mine.data.state, place: r.mine.place ?? null } : null } : {}),
+        }];
+      } catch (error) { this.log(`Turnier ${r.id} lässt sich nicht lesen: ${error.message}`); return []; }   // die anderen gehören trotzdem in die Liste
+    });
   }
 
   /* Für GET /api/turniere: dasselbe ohne „me“ und „you“ */

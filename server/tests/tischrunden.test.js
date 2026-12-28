@@ -303,6 +303,19 @@ test('Grenzen: Mitglieder, eigene Runden, Bremsen, falsche Eingaben', async () =
   assert.deepEqual(made, ['ok', 'ok', 'ok', 'rate']);
 });
 
+test('Eine beschädigte Runde fehlt in der Liste, die anderen nicht', async () => {
+  const w = await world({ store: await SqliteStore.open(':memory:') });
+  const anna = await w.join('Anna');
+  const ids = [];
+  for (let i = 0; i < 4; i++) ids.push((await anna.ask('circle.create', { ...RING, name: `Runde ${i}`, results: 'public' })).circle.id);
+  ['{"pla', 'null', '7'].forEach((data, i) => w.store.db.prepare('UPDATE circles SET data = ? WHERE id = ?').run(data, ids[i]));
+  assert.ok((await anna.ask('circles.list')).list.some((c) => c.id === ids[3]));
+  assert.ok((await w.circles.publicList(null)).some((c) => c.id === ids[3]));
+  for (const id of ids.slice(0, 3)) assert.equal((await anna.ask('circle.get', { id })).code, 'not-found');
+  assert.equal((await anna.ask('circle.join', { code: (await get(anna, ids[3])).code })).t, 'circle');
+  await w.store.close();
+});
+
 test('Lange Geschichte: höchstens hundert Partien auf einmal, ältere auf Nachfrage', async () => {
   const w = await world();
   const anna = await w.join('Anna');

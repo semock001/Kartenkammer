@@ -163,13 +163,17 @@ export class Circles {
   }
 
   /* Für GET /api/tischrunden: nur Öffentliches, ohne „you“, „online“ und Code */
-  async publicList(game) { return this._sorted((await this.store.circles({ game })).filter((c) => !c.broken).map((c) => this._info(c, { members: c.members }))); }
+  async publicList(game) { return this._rows(await this.store.circles({ game }), (c) => ({ members: c.members })); }
   async publicView(id) {
     const c = await this.store.circle(id);
     return c?.open ? this._with(id, async (now) => (now?.open ? (await this._views(now))() : null)) : null;
   }
 
-  _sorted(list) { return list.sort((a, b) => Number(!!b.table) - Number(!!a.table)); }   // sonst bleibt die Reihenfolge: zuletzt gespielt zuerst
+  /** Zeilen der Liste, Runden mit Leuten am Tisch zuerst, sonst zuletzt gespielt zuerst. Eine beschädigte fehlt nur selbst. */
+  _rows(list, about) {
+    const rows = list.filter((c) => !c.broken).flatMap((c) => { try { return [this._info(c, about(c))]; } catch (error) { this.log(`Tischrunde ${c.id} lässt sich nicht lesen: ${error.message}`); return []; } });
+    return rows.sort((a, b) => Number(!!b.table) - Number(!!a.table));
+  }
 
   /** Neuer Stand an alle, die diese Runde offen haben, höchstens alle 1,5 Sekunden. */
   _changed(id) {
@@ -207,10 +211,9 @@ export class Circles {
     const game = msg.game == null ? null : string(msg.game, 40, 'game');
     this.hub._limit('look', link.id);
     const { id } = link.player;
-    const own = (await this.store.circles({ playerId: id, limit: 200 })).filter((c) => !c.broken);
-    const rows = msg.mine === true ? own.filter((c) => !game || c.game === game) : (await this.store.circles({ game })).filter((c) => !c.broken);
+    const own = await this.store.circles({ playerId: id, limit: 200 });
     const mine = new Map(own.map((c) => [c.id, c]));
-    const list = this._sorted(rows.map((c) => this._info(c, { members: c.members, mine: mine.has(c.id), owner: !!mine.get(c.id)?.owner })));
+    const list = this._rows(msg.mine === true ? own.filter((c) => !game || c.game === game) : await this.store.circles({ game }), (c) => ({ members: c.members, mine: mine.has(c.id), owner: !!mine.get(c.id)?.owner }));
     link.send({ t: 'circles', ...(rid === undefined ? {} : { rid }), list });
   }
 

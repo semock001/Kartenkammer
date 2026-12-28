@@ -551,7 +551,8 @@ test('Eine beschädigte Zeile hält weder den Start noch die anderen Turniere au
   assert.equal(n.logs.filter((l) => l.includes('beschädigt')).length, 2);
   const a = await join(n.hub, n.clock, 'Anna');
   assert.equal((await a.ask('tournament.get', { id: 'probe-20260120-1900' })).code, 'not-found');
-  assert.equal((await a.ask('tournaments.list', { past: true })).t, 'tournaments');
+  store.db.exec("INSERT INTO tournaments VALUES ('alt1', 'p', 'hoechste', 'done', 5, '{\"name\":{\"de\":\"x\"},\"options\":5}'), ('alt2', 'p', 'hoechste', 'done', 4, '{\"name\":{\"de\":\"y\"},\"options\":{}}'), ('alt3', 'p', 'hoechste', 'done', 3, 'null')");
+  assert.deepEqual((await a.ask('tournaments.list', { past: true })).list.map((t) => t.id), ['alt2']);
   await store.close();
 });
 
