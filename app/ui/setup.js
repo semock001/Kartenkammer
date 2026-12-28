@@ -52,11 +52,11 @@ export function openSetup(app, book, go) {
   draw();
   const rounds = roundsField(m, state); const seatsBox = h('div');
   const places = () => { const now = playerCounts(m, state.options); fill(seatsBox, now.length > 1 && field(tr('Spieler am Tisch', 'Players at the table'), chips(now.map((n) => ({ value: n, label: String(n) })), state.players, (n) => { state.players = n; draw(); rounds.redraw(); }))); };   // die Spielart kann die Zahl der Plätze festlegen
-  const main = m.options?.some((o) => o.main); const drawer = m.options?.length && Math.max(...counts) > 1 && rulesDrawer(m, state.options, () => { if (!playerCounts(m, state.options).includes(state.players)) { state.players = usualPlayers(m, state.options); draw(); } else if ([m.teams].flat().some((x) => x?.needs)) draw(); places(); rounds.redraw(); }); if (main) s.body.append(drawer.firstChild);
+  const main = m.options?.some((o) => o.main); const drawer = m.options?.length && Math.max(...counts) > 1 && rulesDrawer(m, state.options, () => { if (!playerCounts(m, state.options).includes(state.players)) { state.players = usualPlayers(m, state.options); draw(); } else if ([m.teams].flat().some((x) => x?.needs)) draw(); places(); rounds.redraw(); }); if (main && drawer) s.body.append(drawer.firstChild);
   s.body.append(seatsBox); places();
   s.body.append(people);
   s.body.append(rounds);
-  if (m.options?.length && Math.max(...counts) === 1) s.body.append(...optionControls(m, state.options, () => rounds.redraw())); else if (drawer) s.body.append(drawer);
+  if (m.options?.length && Math.max(...counts) === 1) s.body.append(...optionControls(m, state.options, () => rounds.redraw(), undefined, true)); else if (drawer) s.body.append(drawer);
   s.body.append(helpField(settings.help, (v) => setSetting('help', v), m));
   if (!book.pack.imported && app.backend.state !== 'none') online.append(toggle(tr('Für die weltweite Bestenliste spielen', 'Play for the worldwide high scores'), false, (v) => { state.ranked = v; }, tr('Die Partie läuft dann auf dem Server. Den Tipp-Knopf gibt es dabei nicht.', 'The game then runs on the server. The hint button is off in this mode.')));
   s.body.append(online);

@@ -32,6 +32,28 @@ Tap a card and it goes to the best place. Or drag it wherever you like. **Undo**
 - Up to 500 extra for a win: 500 minus one per move. Undoing and restarting count as moves too.
 - Two suits double everything, four suits triple it.
 
+## Small Spider
+
+One deck, seven columns of one to seven cards, four sequences. The stock holds 24 cards, so the last deal only reaches three columns. All other rules stay the same. It takes about five minutes.
+
+## Scorpion
+
+- One deck, seven columns of seven cards. In the first four columns the back three are face down. Three cards stay in the stock.
+- **Any face-up card may move**, with everything on top of it, even if it does not match.
+- It only fits on the next higher card of **the same suit**.
+- Only a king may fill an empty column, again with everything on top of it.
+- The three stock cards go on the first three columns whenever you like.
+- You need four sequences, one per suit. Everything counts double.
+
+## House rules
+
+- **Moving together:** relaxed rules also move mixed runs, either all red and all black ones or any descending run. A finished sequence still needs a single suit. The bonus for two or four suits is halved.
+- **Deal with empty columns:** you can get new cards at any time.
+- **Finished sequences leave by themselves:** switch this off to decide for yourself when a sequence leaves the table. Then tap its king.
+- **All cards face up:** the lower cards in the columns are open too.
+- **Scorpion with any card in an empty column:** this makes it much easier.
+- **Only solvable deals:** for small Spider and Scorpion. Without it only about one Scorpion deal in seven works out.
+
 ## Tips
 
 - Prefer the same suit, even if another card is closer at hand.

@@ -7,9 +7,9 @@
 export default () => {
   let plan = null;            // { key: Stellung, steps: die restlichen Schritte ab dort }
   const lost = new Set();
-  const keyOf = (s) => JSON.stringify([s.pyr, s.talon, s.pos, s.pass]);
-  const seenKey = (s) => JSON.stringify([s.pyr, s.talon.slice().sort(), s.pos, s.pass]);
-  const idFor = (game, step) => (step === 'geben' ? 'geben' : game.idOf(step));
+  const keyOf = (s) => JSON.stringify([s.pyr, s.talon, s.side, s.cell, s.pos, s.pass]);
+  const seenKey = (s) => JSON.stringify([s.pyr, s.talon.slice().sort(), s.side, s.cell, s.pos, s.pass]);
+  const idFor = (game, step) => (typeof step === 'string' ? step : game.idOf(step));   // 'geben' und 'p5>z' (parken) sind schon Aktionen
   return {
     choose({ legal, sample, game, level = 3 }) {
       const has = (id) => legal.some((a) => a.id === id);
@@ -26,7 +26,7 @@ export default () => {
         const [step] = plan.steps; plan = { key: keyOf(game.after(now, step)), steps: plan.steps.slice(1) };
         const id = idFor(game, step); return has(id) ? id : retreat();
       }
-      const steps = [...game.pairs(now), ...(has('geben') ? ['geben'] : [])].filter((x) => { const s = game.after(now, x); return !lost.has(seenKey(s)) && !game.hopeless(s); });
+      const steps = [...game.pairs(now), ...game.parks(now), ...(has('geben') ? ['geben'] : [])].filter((x) => { const s = game.after(now, x); return !lost.has(seenKey(s)) && !game.hopeless(s); });
       const good = new Map(steps.map((x) => [idFor(game, x), 0])); const end = performance.now() + (level > 2 ? 250 : 60);
       for (let n = 0; n < 60 && (n < 4 || performance.now() < end); n++) { const path = game.solve(sample(), 2500); const id = path?.length && idFor(game, path[0]); if (good.has(id)) good.set(id, good.get(id) + 1); }
       const best = [...good].sort((a, b) => b[1] - a[1])[0];

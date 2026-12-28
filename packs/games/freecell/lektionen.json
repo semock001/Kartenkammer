@@ -58,6 +58,27 @@
         {"free": {"de": "Viel Platz! Grab jetzt die Kreuz-Fünf und die Pik-Sechs aus. „Tipp“ kennt immer einen Weg, „Zurück“ hilft auch.", "en": "Plenty of room! Now dig out the five of clubs and the six of spades. “Hint” always knows a way, “Undo” helps too."}},
         {"end": {"de": "Merke dir: Zahl der freien Zellen plus eins, und jede leere Reihe verdoppelt. Viel Platz heißt viele Möglichkeiten.", "en": "Remember: free cells plus one, and every empty column doubles it. More room means more options."}}
       ]
+    },
+    {
+      "id": "pinguin",
+      "name": {"de": "Pinguin", "en": "Penguin"},
+      "summary": {"de": "Der Schnabel, Ablagen über den König hinaus und Anlegen in einer Farbe.", "en": "The beak, piles that run past the king, and building in suit."},
+      "minutes": 4,
+      "players": 1,
+      "options": {"art": "pinguin", "nummer": 1160},
+      "steps": [
+        {"say": {"de": "Die erste Karte links oben heißt Schnabel, hier ist es die Herz-Acht. Die drei anderen Achten liegen schon auf den Ablagen.", "en": "The first card at the top left is called the beak, here the eight of hearts. The other three eights are already on their piles."}, "mark": ["H8", "C8", "S8", "D8"]},
+        {"say": {"de": "Die Ablagen beginnen also mit der Acht. Es geht aufwärts bis zum König, dann weiter mit Ass, Zwei und so fort bis zur Sieben.", "en": "So the piles start with the eight. They go up to the king, then on with ace, two and so forth to the seven."}, "mark": ["fC", "fS", "fD"]},
+        {"do": "t3.6>f", "say": {"de": "Die Kreuz-Neun liegt frei. Leg sie auf ihre Ablage.", "en": "The nine of clubs is free. Put it on its pile."}, "no": {"any": {"de": "Tipp die Kreuz-Neun an, die unterste Karte der vierten Reihe.", "en": "Tap the nine of clubs, the last card of the fourth column."}}},
+        {"do": "t2.6>t3", "say": {"de": "In den Reihen legst du abwärts an, aber nur in derselben Farbe: den Kreuz-Buben auf die Kreuz-Dame.", "en": "In the columns you build downwards, but only in the same suit: the jack of clubs on the queen of clubs."}, "no": {"any": {"de": "Der Kreuz-Bube passt auf die Kreuz-Dame.", "en": "The jack of clubs fits on the queen of clubs."}}},
+        {"do": "t5.6>z0", "say": {"de": "In der sechsten Reihe wartet die Kreuz-Zehn. Auf ihr liegen zwei Karten. Park zuerst das Ass in einer freien Zelle, davon hast du sieben.", "en": "The ten of clubs is waiting in the sixth column under two cards. First park the ace in a free cell. You have seven of them."}, "no": {"any": {"de": "Tipp das Kreuz-Ass an, die unterste Karte der sechsten Reihe. Es geht von selbst in die erste Zelle.", "en": "Tap the ace of clubs, the last card of the sixth column. It goes to the first cell by itself."}}},
+        {"do": "t5.5>z1", "say": {"de": "Jetzt noch die Kreuz-Vier. Dann schau, was passiert.", "en": "Now the four of clubs too. Then watch what happens."}, "no": {"any": {"de": "Tipp die Kreuz-Vier an, dann ist die Zehn frei.", "en": "Tap the four of clubs, then the ten is free."}}},
+        {"say": {"de": "Zehn, Bube, Dame, König und danach das Ass: Fünf Karten gehen von selbst ab, weil sie niemand mehr braucht.", "en": "Ten, jack, queen, king and then the ace: five cards leave by themselves, because nobody needs them any more."}, "mark": ["fC"]},
+        {"ask": {"de": "Später wird eine Reihe leer. Welche Karte darf dann hinein?", "en": "Later a column will be empty. Which card may go in?"}, "answers": [{"text": {"de": "Nur ein König", "en": "Only a king"}, "say": {"de": "Das gilt bei anderen Patiencen. Hier ist die Acht die erste Karte, also steht die Sieben ganz oben.", "en": "That is true in other patiences. Here the eight comes first, so the seven is the highest card."}}, {"text": {"de": "Nur eine Sieben", "en": "Only a seven"}, "right": true, "say": {"de": "Richtig. Die Sieben ist hier die letzte Karte jeder Ablage. Der leere Platz zeigt dir, welche passt.", "en": "Right. The seven is the last card of every pile here. The empty space shows you which card fits."}}]},
+        {"say": {"de": "Liegen Karten derselben Farbe richtig untereinander, ziehen sie immer zusammen um, egal wie viele Zellen frei sind.", "en": "Cards of one suit in the right order always move together, no matter how many cells are free."}},
+        {"free": {"de": "Jetzt du! Grab den Schnabel frei, ohne ihn fehlt die ganze Herz-Farbe.", "en": "Your turn! Dig out the beak. Without it the whole suit of hearts is stuck."}},
+        {"end": {"de": "Schnabel befreien, in der Farbe bleiben und beim Ass weiterzählen: Das ist der Pinguin.", "en": "Free the beak, stay in suit and keep counting past the king: that is Penguin."}}
+      ]
     }
   ]
 }

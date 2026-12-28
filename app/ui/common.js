@@ -156,9 +156,9 @@ function numberOption(o, values, onchange) {
 
 /** Optionen eines Spiels als Bedienelemente. values wird direkt geändert. */
 /** Hausregeln als Formular. Regeln mit "group" stehen unter einer Überschrift, solche mit "needs" erscheinen erst, wenn die andere Regel gilt. */
-export function optionControls(manifest, values, onchange = () => {}, pick = () => true) {
+export function optionControls(manifest, values, onchange = () => {}, pick = () => true, tight = false) {
   const box = h('div.stack-v.rules-form'); const rows = []; let group = null; let head = null; const list = (manifest.options || []).filter(pick);
-  const folded = list.length > 14 && new Set(list.map((o) => o.group && tx(o.group))).size > 2;   // viele Regeln: Jede Gruppe klappt für sich auf
+  const folded = tight ? list.length > 6 : list.length > 14 && new Set(list.map((o) => o.group && tx(o.group))).size > 2;   // viele Regeln: Jede Gruppe klappt für sich auf. tight: schon bei wenigen, was keine Gruppe hat, bleibt offen stehen (Patiencen)
   const show = () => {
     for (const r of rows) r.el.hidden = !optionOpen(r.o, values);
     for (const r of rows) if (r.head) { const mine = rows.filter((x) => x.group === r.group && !x.el.hidden); (r.fold || r.head).hidden = !mine.length; if (r.fold) { const n = mine.filter((x) => values[x.o.id] !== x.o.default).length; r.count.textContent = n ? tr(`${n} geändert`, `${n} changed`) : String(mine.length); r.count.classList.toggle('gold', !!n); } }

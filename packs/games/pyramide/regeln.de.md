@@ -33,7 +33,22 @@ Tipp eine Karte an, dann leuchten ihre Partner. Tipp den Partner an, und beide s
 
 - 10 für jede Karte aus der Pyramide
 - Beim Gewinn bis zu 500 dazu: 500 minus vier je Zug. Aufdecken und Zurücknehmen zählen auch als Zug.
-- Mit zwei Durchgängen zählt alles 1,25-fach, mit einem 1,5-fach.
+- Mit zwei Durchgängen zählt alles 1,25-fach, mit einem 1,5-fach, mit beliebig vielen 0,75-fach.
+
+## Giza
+
+Hier gibt es keinen Stapel. Die übrigen 24 Karten liegen offen in acht Dreierreihen. Die vorderste Karte jeder Reihe darfst du mit einer freien Karte der Pyramide oder mit der vordersten einer anderen Reihe zusammennehmen. Weil du alles siehst, ist es ein reines Denkspiel. Die Dreierreihen dürfen übrig bleiben.
+
+## Hausregeln
+
+- **Durch den Stapel:** einmal, zweimal, dreimal oder beliebig oft.
+- **Drei Karten auf einmal aufdecken:** Nur die oberste ist frei.
+- **Zwei offene Karten am Stapel:** Auch die nächste Karte des Stapels ist spielbar, auch zusammen mit der offenen.
+- **Reihen der Pyramide:** fünf, sechs, sieben oder acht.
+- **Karte und Deckel zusammen:** Liegt auf einer Karte nur noch ihr Partner, gehen beide zusammen weg.
+- **Eine freie Zelle:** Eine Karte darf dort warten. Am Ende muss auch die Zelle leer sein.
+- **Alles muss weg:** Gewonnen hast du erst, wenn auch der Stapel leer ist, beim Giza alle Dreierreihen. Alle Karten zählen, und die Punkte gelten 1,5-fach.
+- **Nur lösbare Pyramiden:** Ohne das geht mit den üblichen Regeln etwa jede zweite auf, mit nur einem Durchgang kaum eine von fünfzig.
 
 ## Tipps für Einsteiger
 

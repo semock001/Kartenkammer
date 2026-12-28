@@ -33,11 +33,28 @@ Tap a card and it goes to the best place. Drag it to choose the target yourself.
 
 - 10 points for each card on its pile
 - up to 500 more if you win. Each move costs 2 of them, undoing and restarting included.
-- with three cells everything counts 1.25 times, with two cells 1.5 times
+- with three cells everything counts 1.25 times, with two 1.5 times, with one double, with five 0.9 times and with six 0.8 times
 
 ## Numbered deals
 
 Every deal has a number. Enter it before you start and you get exactly these cards. They are the same as in many other FreeCell programs, so you can compete on the same deal. A number you pick yourself may turn out to be unsolvable.
+
+## Other games
+
+- **Baker’s Game:** like FreeCell, but you build in the same suit, the 7 of hearts on the 8 of hearts. Older and much harder. Everything counts 1.25 times.
+- **Eight Off:** eight columns of six cards and eight cells, four of them filled at the start. Build in suit, and only kings may go into empty columns.
+- **Seahaven:** ten columns of five cards and four cells, two of them filled. Otherwise like Eight Off.
+- **Penguin:** seven columns of seven cards and seven cells. The first card is the beak. All piles start with its rank, and the other three cards of that rank are already there. The ace follows the king, and in the columns a king fits on an ace. Build in suit. Runs always move in one go. Only the rank below the beak may fill an empty column.
+- **Two decks:** 104 cards in ten columns, six cells, eight piles. Each move costs just one point of the bonus.
+
+Here too you only get deals with a known way to win. Without that check, barely one in twenty would work out with a single cell.
+
+## House rules
+
+- **Cells:** one to six, in FreeCell and Baker’s Game.
+- **Empty columns for kings only:** empty columns then no longer help to move runs either. Everything counts 1.25 times.
+- **Move runs of any length:** no matter how many cells are free.
+- **Take cards back from the piles:** you may drag the top card of a pile back to a column.
 
 ## Tips for beginners
 

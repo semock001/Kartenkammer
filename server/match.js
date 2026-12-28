@@ -94,6 +94,7 @@ export class Match {
     this.breakUntil = null;
     this.paused = false;
     this.over = false;
+    this.since = null;       // bis hierhin ist die gespielte Zeit gezählt
     this.roundCounted = 0;
     this.timers = { step: null, deadline: null, abandoned: null };
   }
@@ -229,6 +230,7 @@ export class Match {
 
   /** Aktueller Stand für einen Sitz, z. B. nach dem Wiederverbinden. */
   message(seat, events = []) {
+    this._count();
     const legal = this.over || this.table.auto() ? [] : this.table.legal(seat);
     const span = this._turn(seat)?.span;
     return { t: 'game', seq: this.seq, seat, view: this.table.view(seat), legal, events, deadline: this._deadline(seat), ...(span ? { span } : {}) };
@@ -285,7 +287,9 @@ export class Match {
     });
   }
 
-  _time() { return { now: this.clock.now(), lag: this._lag() }; }
+  _time() { this._count(); return { now: this.clock.now(), lag: this._lag() }; }
+  /** Zählt die gespielte Zeit der Runde weiter (Table.time). Solange niemand verbunden ist, vergeht keine. */
+  _count() { const now = this.clock.now(); if (this.since != null && !this.paused && !this.table.roundOver) this.table.time += Math.max(0, now - this.since); this.since = now; }
 
   _sendAll(events, except) {
     if (this._isLive()) { this.sent.set(this.seq, this.clock.now()); this.sent.delete(this.seq - 60); }
@@ -425,7 +429,7 @@ export class Match {
   /* Ohne verbundenen Menschen ruht der Tisch: Das spart Rechenzeit, und niemand verpasst seine Partie. */
   _pause() {
     if (this.paused) return;
-    this.paused = true;
+    this._count(); this.paused = true;
     this.token += 1;
     this.turns.clear();
     this.clock.clearTimeout(this.timers.step);
@@ -434,7 +438,7 @@ export class Match {
   }
 
   _resume(seat) {
-    this.paused = false;
+    this._count(); this.paused = false;
     this.turns.clear();
     this.breakUntil = null;
     this.clock.clearTimeout(this.timers.abandoned);

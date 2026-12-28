@@ -49,7 +49,8 @@ const handlers = {
   try(m) { try { runner.attempt(me, m.id); } catch (e) { if (e instanceof rt.RuleError) send({ t: 'reject', reason: e.message }); else throw e; } },
   help(m) { if (!runner) return; runner.table.setHelp(me, m.mode); update({ events: [] }); },
   next() { try { runner.nextRound(); } catch { /* schon weiter */ } },
-  halt(m) { runner?.halt(m.on); },
+  /** Läuft eine Uhr mit, wird der Stand beim Anhalten mit der Zeit bis hierhin gesichert, falls jemand jetzt geht. */
+  halt(m) { runner?.halt(m.on); if (m.on && runner?.table.view(me).facts?.some((f) => f.clock)) update({ events: [] }); },
   pace(m) { (tutor || runner)?.setPace(m.pace); },
   hint() {
     const { table } = tutor || runner; const legal = table.auto() ? [] : table.legal(me);
