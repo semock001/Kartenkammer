@@ -53,4 +53,28 @@ Tipp eine Karte an. Hast du mehrere davon und darfst sie zusammen legen, heben s
 
 ## Hausregeln
 
-Vor dem Spiel stellst du ein, ob getauscht wird, wer beginnt, ob Passen endgültig ist und was vier gleiche Karten tun. Bei der **Revolution** dreht sich die Rangfolge bis zum Ende der Runde um: Dann ist die Drei am höchsten.
+Vor dem Spiel stellst du ein, wie ihr es kennt.
+
+**Karten**
+- **Kartenspiel:** 52 Karten, 32 (die Sieben ist am niedrigsten, das Ass am höchsten) oder ab fünf Leuten zwei Spiele mit 104.
+- **Joker:** Zwei je Kartenspiel. Sie schlagen alles, als Ersatz ergänzen sie auch Paare, Drillinge und Reihen.
+
+**Legen und Passen**
+- **Reihen:** Drei oder mehr aufeinanderfolgende Karten, in einer Farbe oder als Straße in beliebigen Farben. Darüber geht nur eine höhere Reihe mit gleich vielen Karten.
+- **Gleich hohe Karten:** Sie sind erlaubt, auf Wunsch setzt dann der Nächste aus. Liegen vier gleiche aufeinander, können sie abräumen.
+- **Mehr schlägt weniger:** Ein Paar schlägt jede Einzelkarte.
+- **Farbzwang:** Liegen zweimal nacheinander dieselben Farben, muss sie jeder treffen.
+- **Passen:** Du bist für den Stapel raus oder darfst später wieder mitlegen.
+
+**Besondere Karten**
+- **Vier gleiche** räumen ab, zählen normal oder lösen eine **Revolution** aus: Dann dreht sich die Rangfolge bis zum Ende der Runde um.
+- **Abräumen:** Die höchste Karte, die Acht oder beide beenden den Stapel sofort, und du machst weiter.
+- **Bube dreht um:** Bis der Stapel weg ist, schlägt niedrig hoch.
+- **Sieben** gibt dem Nächsten Karten weiter, **Zehn** wirft Karten ab, je gelegte Karte eine.
+- **Pik-Drei** schlägt einen einzelnen Joker und räumt ab.
+
+**Schluss, Tausch und Anfang**
+- **Verbotene letzte Karte:** Wer mit der höchsten Karte, einem Joker oder auf Wunsch mit einer Karte mit Wirkung fertig wird, ist der neue Bettler.
+- **Gestürzter Präsident:** Wird ein anderer zuerst fertig, ist der bisherige Präsident sofort Bettler.
+- **Tausch:** gar nicht, oder eine, zwei oder drei Karten. Zurück geht, was der Obere aussucht, oder immer das Niedrigste.
+- **Anfang:** Bettler oder Präsident. Auf Wunsch muss der allererste Zug die Kreuz-Drei enthalten.

@@ -13,8 +13,14 @@
   "ai": "ai.js",
   "lessons": "lektionen.json",
   "players": [
-    2
+    2,
+    3,
+    4
   ],
+  "usual": 2,
+  "teams": {
+    "4": 2
+  },
   "deck": {
     "suits": [
       "C",
@@ -52,17 +58,93 @@
     "de": "Punkte",
     "en": "game points"
   },
-  "foul": { "text": { "de": "Wer eine falsche Karte spielt, verliert die Runde. Der andere bekommt zwei Punkte.", "en": "Playing a wrong card loses the round. The other player gets two points." } },
+  "foul": {
+    "text": {
+      "de": "Wer eine falsche Karte spielt, verliert die Runde. Der andere bekommt zwei Punkte.",
+      "en": "Playing a wrong card loses the round. The other player gets two points."
+    }
+  },
   "feats": [
-    { "id": "zu", "name": { "de": "Gedeckt", "en": "Closed" }, "text": { "de": "Deck den Talon und hol drei Punkte.", "en": "Close the stock and score three game points." } },
-    { "id": "paare", "name": { "de": "Doppelt gepaart", "en": "Two pairs" }, "text": { "de": "Sag in einem Spiel zwei Paare an, davon eines mit 40, und gewinne.", "en": "Declare two pairs in one deal, one of them for 40, and win." } },
-    { "id": "zunull", "name": { "de": "Zu null", "en": "Shutout" }, "text": { "de": "Gewinne eine Partie bis mindestens 7, ohne dass dein Gegner einen Punkt bekommt.", "en": "Win a game to at least 7 without your opponent scoring a single point." } }
+    {
+      "id": "zu",
+      "name": {
+        "de": "Gedeckt",
+        "en": "Closed"
+      },
+      "text": {
+        "de": "Deck den Talon und hol drei Punkte.",
+        "en": "Close the stock and score three game points."
+      }
+    },
+    {
+      "id": "paare",
+      "name": {
+        "de": "Doppelt gepaart",
+        "en": "Two pairs"
+      },
+      "text": {
+        "de": "Sag in einem Spiel zwei Paare an, davon eines mit 40, und gewinne.",
+        "en": "Declare two pairs in one deal, one of them for 40, and win."
+      }
+    },
+    {
+      "id": "zunull",
+      "name": {
+        "de": "Zu null",
+        "en": "Shutout"
+      },
+      "text": {
+        "de": "Gewinne eine Partie bis mindestens 7, ohne dass dein Gegner einen Punkt bekommt.",
+        "en": "Win a game to at least 7 without your opponent scoring a single point."
+      }
+    }
   ],
   "options": [
+    {
+      "id": "art",
+      "type": "choice",
+      "default": "klassisch",
+      "main": true,
+      "label": {
+        "de": "Spielart",
+        "en": "Version"
+      },
+      "help": {
+        "de": "Sechsundsechzig: zu zweit mit Talon. Zu dritt setzt immer der Geber aus. Kreuz-Sechsundsechzig: zu viert, zwei gegen zwei, ohne Talon.",
+        "en": "Sixty-Six: for two, with a stock. With three the dealer always sits out. Four-hand Sixty-Six: two against two, without a stock."
+      },
+      "choices": [
+        {
+          "value": "klassisch",
+          "label": {
+            "de": "Sechsundsechzig",
+            "en": "Sixty-Six"
+          },
+          "players": [
+            2,
+            3
+          ]
+        },
+        {
+          "value": "kreuz",
+          "label": {
+            "de": "Kreuz-Sechsundsechzig",
+            "en": "Four-hand Sixty-Six"
+          },
+          "players": [
+            4
+          ]
+        }
+      ]
+    },
     {
       "id": "ziel",
       "type": "choice",
       "default": 7,
+      "group": {
+        "de": "Partie",
+        "en": "Match"
+      },
       "label": {
         "de": "Gespielt wird bis",
         "en": "Play to"
@@ -96,9 +178,197 @@
       ]
     },
     {
+      "id": "bummerl",
+      "type": "choice",
+      "default": 1,
+      "group": {
+        "de": "Partie",
+        "en": "Match"
+      },
+      "label": {
+        "de": "Die Partie geht über",
+        "en": "The match lasts"
+      },
+      "help": {
+        "de": "Wer das Punktziel erreicht, gewinnt einen Satz. Danach beginnen alle wieder bei null. Wer als Erster so viele Sätze hat, gewinnt die Partie.",
+        "en": "Reaching the target wins a set. Then everyone starts from zero again. The first to win that many sets wins the match."
+      },
+      "choices": [
+        {
+          "value": 1,
+          "label": {
+            "de": "einen Satz",
+            "en": "one set"
+          }
+        },
+        {
+          "value": 2,
+          "label": {
+            "de": "zwei gewonnene Sätze",
+            "en": "two sets won"
+          }
+        },
+        {
+          "value": 3,
+          "label": {
+            "de": "drei gewonnene Sätze",
+            "en": "three sets won"
+          }
+        }
+      ]
+    },
+    {
+      "id": "schneider",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Partie",
+        "en": "Match"
+      },
+      "needs": {
+        "bummerl": [
+          2,
+          3
+        ]
+      },
+      "label": {
+        "de": "Zu null zählt doppelt",
+        "en": "A shutout counts twice"
+      },
+      "help": {
+        "de": "Wer einen Satz gewinnt, ohne dass die anderen einen Punkt haben, bekommt dafür zwei.",
+        "en": "Winning a set while the others have no point at all counts as two sets."
+      }
+    },
+    {
+      "id": "runter",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Partie",
+        "en": "Match"
+      },
+      "label": {
+        "de": "Herunter zählen",
+        "en": "Count down"
+      },
+      "help": {
+        "de": "Alle beginnen oben, bei sieben zum Beispiel, und schreiben ihre Punkte herunter. Wer null erreicht, gewinnt. Das ändert nur die Anzeige.",
+        "en": "Everyone starts at the top, at seven for example, and takes points off. Reaching zero wins. This only changes how the score is shown."
+      }
+    },
+    {
+      "id": "tausch",
+      "type": "choice",
+      "default": "stich",
+      "group": {
+        "de": "Talon und Paare",
+        "en": "Stock and pairs"
+      },
+      "needs": {
+        "art": "klassisch"
+      },
+      "label": {
+        "de": "Trumpf-Neun tauschen",
+        "en": "Swapping the nine of trumps"
+      },
+      "help": {
+        "de": "Üblich ist: Du musst schon einen Stich haben.",
+        "en": "Usually you need to have won a trick first."
+      },
+      "choices": [
+        {
+          "value": "stich",
+          "label": {
+            "de": "nach dem ersten eigenen Stich",
+            "en": "after your first trick"
+          }
+        },
+        {
+          "value": "gleich",
+          "label": {
+            "de": "jederzeit beim Ausspielen",
+            "en": "whenever you lead"
+          }
+        }
+      ]
+    },
+    {
+      "id": "spaet",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Talon und Paare",
+        "en": "Stock and pairs"
+      },
+      "needs": {
+        "art": "klassisch"
+      },
+      "label": {
+        "de": "Paare auch später ansagen",
+        "en": "Announce pairs later too"
+      },
+      "help": {
+        "de": "König und Dame zählen auch dann noch, wenn der Talon leer oder gedeckt ist.",
+        "en": "King and queen still count once the stock is empty or closed."
+      }
+    },
+    {
+      "id": "vorziehen",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Talon und Paare",
+        "en": "Stock and pairs"
+      },
+      "needs": {
+        "art": "klassisch"
+      },
+      "label": {
+        "de": "Decken vor dem Nachziehen",
+        "en": "Close before drawing"
+      },
+      "help": {
+        "de": "Wer den Stich gewonnen hat, darf den Talon schließen, bevor beide nachziehen. Ihr spielt dann mit einer Karte weniger zu Ende. Sonst geht das erst nach dem Ziehen.",
+        "en": "Whoever won the trick may close the stock before both players draw. You then finish with one card less. Otherwise closing is only possible after drawing."
+      }
+    },
+    {
+      "id": "nachtausch",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Talon und Paare",
+        "en": "Stock and pairs"
+      },
+      "needs": {
+        "art": "klassisch"
+      },
+      "label": {
+        "de": "Tauschen, wenn der Gegner deckt",
+        "en": "Swap when the opponent closes"
+      },
+      "help": {
+        "de": "Deckt dein Gegner, darfst du deine Trumpf-Neun noch schnell gegen die offene Karte tauschen. Einen Stich brauchst du dafür trotzdem, wenn das bei euch gilt.",
+        "en": "If your opponent closes the stock, you may still swap your nine of trumps for the open card. You still need a trick if that rule applies at your table."
+      }
+    },
+    {
       "id": "zaehlen",
       "type": "choice",
       "default": "tisch",
+      "group": {
+        "de": "Zählen und Werten",
+        "en": "Counting and scoring"
+      },
+      "needs": [
+        {
+          "art": "klassisch"
+        },
+        {
+          "kreuzart": "stopp"
+        }
+      ],
       "label": {
         "de": "Augen zählt",
         "en": "Card points are counted by"
@@ -125,17 +395,196 @@
       ]
     },
     {
-      "id": "spaet",
-      "type": "toggle",
-      "default": false,
+      "id": "falsch",
+      "type": "choice",
+      "default": "zwei",
+      "group": {
+        "de": "Zählen und Werten",
+        "en": "Counting and scoring"
+      },
+      "needs": {
+        "zaehlen": "selbst"
+      },
       "label": {
-        "de": "Paare auch später ansagen",
-        "en": "Announce pairs later too"
+        "de": "Falsch gemeldet kostet",
+        "en": "A wrong call costs"
       },
       "help": {
-        "de": "König und Dame zählen auch dann noch, wenn der Talon leer oder gedeckt ist.",
-        "en": "King and queen still count once the stock is empty or closed."
-      }
+        "de": "Nach Stand: einen Punkt, wenn du schon 33 Augen hast, zwei darunter und drei ohne eigenen Stich. Wer gedeckt hat und falsch meldet, zahlt immer mindestens zwei.",
+        "en": "By the state of play: one point if you already have 33, two below that and three without a trick of your own. Whoever closed the stock and miscounts always pays at least two."
+      },
+      "choices": [
+        {
+          "value": "zwei",
+          "label": {
+            "de": "zwei Punkte",
+            "en": "two points"
+          }
+        },
+        {
+          "value": "stand",
+          "label": {
+            "de": "einen bis drei, je nach Stand",
+            "en": "one to three, by the state of play"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wertung",
+      "type": "choice",
+      "default": "ende",
+      "group": {
+        "de": "Zählen und Werten",
+        "en": "Counting and scoring"
+      },
+      "needs": {
+        "art": "klassisch"
+      },
+      "label": {
+        "de": "Nach dem Decken zählt",
+        "en": "After closing, what counts is"
+      },
+      "help": {
+        "de": "Ob der Sieg einen, zwei oder drei Punkte bringt, hängt von den Augen und Stichen des Gegners ab: entweder in dem Moment, in dem gedeckt wurde, oder am Ende der Runde.",
+        "en": "Whether a win earns one, two or three points depends on the opponent’s points and tricks: either at the moment of closing or at the end of the round."
+      },
+      "choices": [
+        {
+          "value": "moment",
+          "label": {
+            "de": "der Stand in diesem Moment",
+            "en": "how things stood then"
+          }
+        },
+        {
+          "value": "ende",
+          "label": {
+            "de": "der Stand am Ende",
+            "en": "how things stand at the end"
+          }
+        }
+      ]
+    },
+    {
+      "id": "schluss",
+      "type": "choice",
+      "default": "zehn",
+      "group": {
+        "de": "Zählen und Werten",
+        "en": "Counting and scoring"
+      },
+      "needs": [
+        {
+          "art": "klassisch"
+        },
+        {
+          "kreuzart": "stopp"
+        }
+      ],
+      "label": {
+        "de": "Hat niemand 66, gewinnt",
+        "en": "If nobody has 66, the winner is"
+      },
+      "help": {
+        "de": "Gilt, wenn alle Karten gespielt sind. Zehn Augen für den letzten Stich gibt es nur, wenn der Talon leer gespielt wurde.",
+        "en": "Applies when all cards have been played. The ten points for the last trick are only given if the stock was played out."
+      },
+      "choices": [
+        {
+          "value": "stich",
+          "label": {
+            "de": "der letzte Stich",
+            "en": "the last trick"
+          }
+        },
+        {
+          "value": "augen",
+          "label": {
+            "de": "mehr Augen",
+            "en": "more points"
+          }
+        },
+        {
+          "value": "zehn",
+          "label": {
+            "de": "mehr Augen, letzter Stich zählt 10",
+            "en": "more points, last trick counts 10"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kreuzart",
+      "type": "choice",
+      "default": "ganz",
+      "group": {
+        "de": "Zu viert",
+        "en": "Four players"
+      },
+      "needs": {
+        "art": "kreuz"
+      },
+      "label": {
+        "de": "Gespielt wird",
+        "en": "The deal is played"
+      },
+      "help": {
+        "de": "Bis zum letzten Stich: ohne Paare, 66 Augen bringen einen Punkt, 100 zwei und alle Stiche drei. Bis 66: Paare zählen 20 und 40, und wer zuerst 66 hat, beendet die Runde wie zu zweit.",
+        "en": "To the last trick: no pairs, 66 points earn one game point, 100 earn two and all tricks three. To 66: pairs count 20 and 40, and the first side to 66 ends the round, as with two players."
+      },
+      "choices": [
+        {
+          "value": "ganz",
+          "label": {
+            "de": "bis zum letzten Stich",
+            "en": "to the last trick"
+          }
+        },
+        {
+          "value": "stopp",
+          "label": {
+            "de": "bis 66, mit Paaren",
+            "en": "to 66, with pairs"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kreuzblatt",
+      "type": "choice",
+      "default": 32,
+      "group": {
+        "de": "Zu viert",
+        "en": "Four players"
+      },
+      "needs": {
+        "art": "kreuz"
+      },
+      "label": {
+        "de": "Karten zu viert",
+        "en": "Cards for four"
+      },
+      "help": {
+        "de": "Mit 32 Karten kommen Siebenen und Achten dazu. Sie zählen nichts, und jeder hat acht Karten statt sechs.",
+        "en": "With 32 cards the sevens and eights join in. They count nothing, and everyone holds eight cards instead of six."
+      },
+      "choices": [
+        {
+          "value": 32,
+          "label": {
+            "de": "32 Karten",
+            "en": "32 cards"
+          }
+        },
+        {
+          "value": 24,
+          "label": {
+            "de": "24 Karten",
+            "en": "24 cards"
+          }
+        }
+      ]
     }
   ]
 }

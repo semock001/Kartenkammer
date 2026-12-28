@@ -62,6 +62,29 @@
         {"say": {"de": "Wieder Präsident! Das bringt einen Punkt für jeden Mitspieler. Jeder Platz dahinter bekommt einen Punkt weniger, der Bettler nichts.", "en": "President again! That scores one point for each opponent. Every place below gets one point less, the Beggar nothing."}, "hold": true},
         {"end": {"de": "Merk dir: Spar die Zwei, bis fast alles weg ist. Erst die sichere Karte, dann die schwache. Viel Spaß an der Macht!", "en": "Remember: save your two until almost everything is gone. Safe card first, weak card last. Enjoy being in charge!"}}
       ]
+    },
+    {
+      "id": "reihen",
+      "name": {"de": "Hausregeln: Reihen und Joker", "en": "House rules: runs and jokers"},
+      "summary": {"de": "Aufeinanderfolgende Karten auf einmal legen und Lücken mit dem Joker füllen.", "en": "Play cards in a row at once and fill gaps with the joker."},
+      "minutes": 3,
+      "players": 4,
+      "dealer": 3,
+      "options": {"karten": "32", "reihen": "farbe", "joker": "ersatz"},
+      "hands": [["C7", "C8", "C9", "HT", "HQ", "X1", "DK", "SK", "D8"], ["S8", "S9", "ST", "CJ", "DQ", "H8", "CA", "D7", "DJ"], ["HA", "X2", "H7", "CT", "SJ", "D9", "CQ", "S7"], ["CK", "SA", "DA", "HK", "H9", "HJ", "SQ", "DT"]],
+      "steps": [
+        {"say": {"de": "Heute mit 32 Karten: Die Sieben ist am niedrigsten, das Ass am höchsten. Dazu kommen zwei Joker, die alles schlagen und jede Karte ersetzen.", "en": "This time with 32 cards: sevens are lowest, aces highest. There are also two jokers that beat everything and stand in for any card."}, "mark": ["X1"]},
+        {"ask": {"de": "Neu sind auch Reihen: drei oder mehr Karten einer Farbe hintereinander. Wo hast du eine?", "en": "Runs are new too: three or more cards of one suit in a row. Where do you have one?"}, "mark": ["hand0"], "answers": [{"text": {"de": "Kreuz 7, 8, 9", "en": "Clubs 7, 8, 9"}, "right": true, "say": {"de": "Genau. Alle drei gehen auf einmal weg.", "en": "Right. All three go at once."}}, {"text": {"de": "Kreuz 9, Herz 10", "en": "Nine of clubs, ten of hearts"}, "say": {"de": "Das sind nur zwei Karten und verschiedene Farben.", "en": "Those are only two cards, and of different suits."}}]},
+        {"do": "reihe:C7.0:4:3", "say": {"de": "Du hast die Kreuz-Sieben und beginnst. Tipp sie an: Die ganze Reihe hebt sich. Ein zweiter Tipp legt sie.", "en": "You hold the seven of clubs and lead. Tap it: the whole run rises. A second tap plays it."}, "no": {"any": {"de": "Leg alle drei zusammen: Kreuz 7 bis 9.", "en": "Play all three together: clubs 7 to 9."}}},
+        {"then": ["reihe:S8.0:5:3"], "say": {"de": "{s1} legt Pik 8 bis 10. Auf eine Reihe passt nur eine höhere mit gleich vielen Karten, die Farbe ist egal.", "en": "{s1} plays spades 8 to 10. Only a higher run with the same number of cards beats a run, in any suit."}, "mark": ["oben"]},
+        {"then": ["passen"]},
+        {"do": "reihe:HT.0:7:3", "say": {"de": "Du hast Herz-10 und Herz-Dame. Den Buben dazwischen ersetzt der Joker. Tipp die Zehn an.", "en": "You hold the ten and the queen of hearts. The joker stands in for the jack between them. Tap the ten."}, "mark": ["HT", "X1", "HQ"], "no": {"any": {"de": "Herz 10 bis Dame schlägt das. Leg die Reihe mit dem Joker.", "en": "Hearts 10 to queen beats that. Play the run with the joker."}}},
+        {"do": "leg:DK.0:2", "say": {"de": "Niemand kommt darüber, du beginnst neu. Leg deine beiden Könige.", "en": "Nobody can beat that, you start afresh. Play your two kings."}, "no": {"any": {"de": "Die Könige zusammen sind schwer zu schlagen. Die Acht behältst du.", "en": "The two kings are hard to beat together. Keep the eight."}}},
+        {"then": ["leg:HA.0:2"], "say": {"de": "{s2} macht aus einem Ass und dem Joker ein Paar Asse. Darüber kommt niemand, auch {s3} mit zwei echten Assen nicht.", "en": "{s2} turns an ace and the joker into a pair of aces. Nobody beats that, not even {s3} with two real aces."}, "mark": ["oben"]},
+        {"then": ["leg:H7.0:1", "passen"]},
+        {"do": "leg:D8.0:1", "say": {"de": "{s2} beginnt mit einer Sieben. Deine Acht reicht gerade!", "en": "{s2} leads a seven. Your eight is just enough!"}, "no": {"any": {"de": "Leg die Karo-Acht, dann bist du fertig.", "en": "Play the eight of diamonds and you are done."}}},
+        {"end": {"de": "Erster, du bist Präsident! Merk dir: Reihen räumen die Hand schnell leer, und ein Joker ist oft in einer Reihe mehr wert als allein.", "en": "First, you are President! Remember: runs empty your hand quickly, and a joker is often worth more in a run than on its own."}}
+      ]
     }
   ]
 }
