@@ -13,8 +13,14 @@
   "ai": "ai.js",
   "lessons": "lektionen.json",
   "players": [
-    2
+    2,
+    3,
+    4
   ],
+  "usual": 2,
+  "teams": {
+    "4": 2
+  },
   "deck": {
     "suits": [
       "C",
@@ -46,22 +52,114 @@
   "rounds": {
     "default": 99
   },
-  "goal": "ziel",
+  "goal": [
+    "ziel",
+    "zielbauern"
+  ],
   "unit": {
     "de": "Punkte",
     "en": "game points"
   },
-  "foul": { "text": { "de": "Wer eine falsche Karte spielt, verliert die Runde. Der andere bekommt zwei Punkte.", "en": "Playing a wrong card loses the round. The other player gets two points." } },
+  "foul": {
+    "text": {
+      "de": "Wer eine falsche Karte spielt, verliert die Runde. Der andere bekommt zwei Punkte.",
+      "en": "Playing a wrong card loses the round. The other player gets two points."
+    }
+  },
   "feats": [
-    { "id": "zu", "name": { "de": "Zugedreht", "en": "Closed" }, "text": { "de": "Dreh zu und hol drei Punkte.", "en": "Close the stock and score three game points." } },
-    { "id": "paare", "name": { "de": "Doppelt gepaart", "en": "Two pairs" }, "text": { "de": "Sag in einem Spiel zwei Paare an, davon eines mit 40, und gewinne.", "en": "Declare two pairs in one deal, one of them for 40, and win." } },
-    { "id": "zunull", "name": { "de": "Schneiderbummerl", "en": "Schneiderbummerl" }, "text": { "de": "Gewinne eine Partie bis mindestens 7, ohne dass dein Gegner einen Punkt bekommt.", "en": "Win a game to at least 7 without your opponent scoring a single point." } }
+    {
+      "id": "zu",
+      "name": {
+        "de": "Zugedreht",
+        "en": "Closed"
+      },
+      "text": {
+        "de": "Dreh zu und hol drei Punkte.",
+        "en": "Close the stock and score three game points."
+      }
+    },
+    {
+      "id": "paare",
+      "name": {
+        "de": "Doppelt gepaart",
+        "en": "Two pairs"
+      },
+      "text": {
+        "de": "Sag in einem Spiel zwei Paare an, davon eines mit 40, und gewinne.",
+        "en": "Declare two pairs in one deal, one of them for 40, and win."
+      }
+    },
+    {
+      "id": "zunull",
+      "name": {
+        "de": "Schneiderbummerl",
+        "en": "Schneiderbummerl"
+      },
+      "text": {
+        "de": "Gewinne eine Partie bis mindestens 7, ohne dass dein Gegner einen Punkt bekommt.",
+        "en": "Win a game to at least 7 without your opponent scoring a single point."
+      }
+    }
   ],
   "options": [
+    {
+      "id": "art",
+      "type": "choice",
+      "default": "klassisch",
+      "main": true,
+      "label": {
+        "de": "Spielart",
+        "en": "Version"
+      },
+      "help": {
+        "de": "Schnapsen: zu zweit mit Talon. Zu dritt setzt immer der Geber aus. Talonschnapsen: zu dritt, einer gegen zwei. Bauernschnapsen: zu viert, zwei gegen zwei, mit Ansagen bis 24 Punkte.",
+        "en": "Schnapsen: for two, with a stock. With three the dealer always sits out. Talonschnapsen: for three, one against two. Bauernschnapsen: for four, two against two, with announcements, to 24 points."
+      },
+      "choices": [
+        {
+          "value": "klassisch",
+          "label": {
+            "de": "Schnapsen",
+            "en": "Schnapsen"
+          },
+          "players": [
+            2,
+            3
+          ]
+        },
+        {
+          "value": "talon",
+          "label": {
+            "de": "Talonschnapsen",
+            "en": "Talonschnapsen"
+          },
+          "players": [
+            3
+          ]
+        },
+        {
+          "value": "bauern",
+          "label": {
+            "de": "Bauernschnapsen",
+            "en": "Bauernschnapsen"
+          },
+          "players": [
+            4
+          ]
+        }
+      ]
+    },
     {
       "id": "ziel",
       "type": "choice",
       "default": 7,
+      "group": {
+        "de": "Partie",
+        "en": "Match"
+      },
+      "needs": {
+        "art": "klassisch"
+      },
       "label": {
         "de": "Gespielt wird bis",
         "en": "Play to"
@@ -95,9 +193,192 @@
       ]
     },
     {
+      "id": "zielbauern",
+      "type": "choice",
+      "default": 24,
+      "group": {
+        "de": "Partie",
+        "en": "Match"
+      },
+      "needs": {
+        "art": [
+          "talon",
+          "bauern"
+        ]
+      },
+      "label": {
+        "de": "Gespielt wird bis",
+        "en": "Play to"
+      },
+      "help": {
+        "de": "Ein normales Spiel bringt ein bis drei Punkte, Ansagen fünf bis 24.",
+        "en": "A plain game earns one to three game points, announcements five to 24."
+      },
+      "choices": [
+        {
+          "value": 12,
+          "label": {
+            "de": "12 Punkte",
+            "en": "12 points"
+          }
+        },
+        {
+          "value": 24,
+          "label": {
+            "de": "24 Punkte",
+            "en": "24 points"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bummerl",
+      "type": "choice",
+      "default": 1,
+      "group": {
+        "de": "Partie",
+        "en": "Match"
+      },
+      "label": {
+        "de": "Die Partie geht über",
+        "en": "The match lasts"
+      },
+      "help": {
+        "de": "Ein Bummerl bekommt, wer einen Durchgang bis zum Punktziel verliert. Danach beginnen alle wieder bei null. Wer als Erster so viele Durchgänge gewonnen hat, gewinnt die Partie.",
+        "en": "Whoever loses a game to the target gets a Bummerl. Then everyone starts from zero again. The first to win that many games wins the match."
+      },
+      "choices": [
+        {
+          "value": 1,
+          "label": {
+            "de": "ein Bummerl",
+            "en": "one Bummerl"
+          }
+        },
+        {
+          "value": 2,
+          "label": {
+            "de": "zwei gewonnene Bummerl",
+            "en": "two Bummerl won"
+          }
+        },
+        {
+          "value": 3,
+          "label": {
+            "de": "drei gewonnene Bummerl",
+            "en": "three Bummerl won"
+          }
+        }
+      ]
+    },
+    {
+      "id": "schneider",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Partie",
+        "en": "Match"
+      },
+      "needs": {
+        "bummerl": [
+          2,
+          3
+        ]
+      },
+      "label": {
+        "de": "Schneiderbummerl zählt doppelt",
+        "en": "Schneiderbummerl counts twice"
+      },
+      "help": {
+        "de": "Wer ohne einen einzigen Punkt verliert, bekommt gleich zwei Bummerl.",
+        "en": "Whoever loses without scoring a single point gets two Bummerl at once."
+      }
+    },
+    {
+      "id": "runter",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Partie",
+        "en": "Match"
+      },
+      "label": {
+        "de": "Herunter zählen",
+        "en": "Count down"
+      },
+      "help": {
+        "de": "Alle beginnen oben, bei sieben zum Beispiel, und schreiben ihre Punkte herunter. Wer null erreicht, gewinnt. Das ändert nur die Anzeige.",
+        "en": "Everyone starts at the top, at seven for example, and takes points off. Reaching zero wins. This only changes how the score is shown."
+      }
+    },
+    {
+      "id": "scharf",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Talon und Paare",
+        "en": "Stock and pairs"
+      },
+      "needs": {
+        "art": "klassisch"
+      },
+      "label": {
+        "de": "Scharfes Schnapsen",
+        "en": "Sharp Schnapsen"
+      },
+      "help": {
+        "de": "Ohne eigenen Stich darfst du nicht zudrehen, nicht tauschen und kein Paar ansagen. Ein Paar sagst du nur mit dem König an, und bei zwei Karten im Talon darf niemand mehr zudrehen.",
+        "en": "Without a trick of your own you may not close, swap or announce a pair. Pairs are announced with the king only, and nobody may close with just two cards left in the stock."
+      }
+    },
+    {
+      "id": "vorziehen",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Talon und Paare",
+        "en": "Stock and pairs"
+      },
+      "needs": {
+        "art": "klassisch"
+      },
+      "label": {
+        "de": "Zudrehen vor dem Nachziehen",
+        "en": "Close before drawing"
+      },
+      "help": {
+        "de": "Wer den Stich gewonnen hat, darf den Talon schließen, bevor beide nachziehen. Ihr spielt dann mit einer Karte weniger zu Ende. Sonst geht das erst nach dem Ziehen.",
+        "en": "Whoever won the trick may close the stock before both players draw. You then finish with one card less. Otherwise closing is only possible after drawing."
+      }
+    },
+    {
+      "id": "nachtausch",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Talon und Paare",
+        "en": "Stock and pairs"
+      },
+      "needs": {
+        "art": "klassisch"
+      },
+      "label": {
+        "de": "Tauschen, wenn der Gegner zudreht",
+        "en": "Swap when the opponent closes"
+      },
+      "help": {
+        "de": "Zudreht dein Gegner, darfst du deinen Trumpf-Buben noch schnell gegen die offene Karte tauschen.",
+        "en": "If your opponent closes the stock, you may still swap your jack of trumps for the open card."
+      }
+    },
+    {
       "id": "zaehlen",
       "type": "choice",
       "default": "tisch",
+      "group": {
+        "de": "Zählen und Werten",
+        "en": "Counting and scoring"
+      },
       "label": {
         "de": "Augen zählt",
         "en": "Card points are counted by"
@@ -119,6 +400,249 @@
           "label": {
             "de": "jeder selbst",
             "en": "the players"
+          }
+        }
+      ]
+    },
+    {
+      "id": "falsch",
+      "type": "choice",
+      "default": "zwei",
+      "group": {
+        "de": "Zählen und Werten",
+        "en": "Counting and scoring"
+      },
+      "needs": {
+        "zaehlen": "selbst"
+      },
+      "label": {
+        "de": "Falsch gemeldet kostet",
+        "en": "A wrong call costs"
+      },
+      "help": {
+        "de": "Nach Stand: einen Punkt, wenn du schon 33 Augen hast, zwei darunter und drei ohne eigenen Stich. Wer zugedreht hat und falsch meldet, zahlt immer mindestens zwei.",
+        "en": "By the state of play: one point if you already have 33, two below that and three without a trick of your own. Whoever closed the stock and miscounts always pays at least two."
+      },
+      "choices": [
+        {
+          "value": "zwei",
+          "label": {
+            "de": "zwei Punkte",
+            "en": "two points"
+          }
+        },
+        {
+          "value": "stand",
+          "label": {
+            "de": "einen bis drei, je nach Stand",
+            "en": "one to three, by the state of play"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wertung",
+      "type": "choice",
+      "default": "moment",
+      "group": {
+        "de": "Zählen und Werten",
+        "en": "Counting and scoring"
+      },
+      "needs": {
+        "art": "klassisch"
+      },
+      "label": {
+        "de": "Nach dem Zudrehen zählt",
+        "en": "After closing, what counts is"
+      },
+      "help": {
+        "de": "Ob der Sieg einen, zwei oder drei Punkte bringt, hängt von den Augen und Stichen des Gegners ab: entweder in dem Moment, in dem zugedreht wurde, oder am Ende der Runde.",
+        "en": "Whether a win earns one, two or three points depends on the opponent’s points and tricks: either at the moment of closing or at the end of the round."
+      },
+      "choices": [
+        {
+          "value": "moment",
+          "label": {
+            "de": "der Stand in diesem Moment",
+            "en": "how things stood then"
+          }
+        },
+        {
+          "value": "ende",
+          "label": {
+            "de": "der Stand am Ende",
+            "en": "how things stand at the end"
+          }
+        }
+      ]
+    },
+    {
+      "id": "schluss",
+      "type": "choice",
+      "default": "stich",
+      "group": {
+        "de": "Zählen und Werten",
+        "en": "Counting and scoring"
+      },
+      "label": {
+        "de": "Hat niemand 66, gewinnt",
+        "en": "If nobody has 66, the winner is"
+      },
+      "help": {
+        "de": "Gilt, wenn alle Karten gespielt sind und niemand zugedreht hat. Die zehn Augen für den letzten Stich können den Sieg noch drehen.",
+        "en": "Applies when all cards have been played and nobody closed. The ten points for the last trick can still turn the game."
+      },
+      "choices": [
+        {
+          "value": "stich",
+          "label": {
+            "de": "der letzte Stich",
+            "en": "the last trick"
+          }
+        },
+        {
+          "value": "augen",
+          "label": {
+            "de": "mehr Augen",
+            "en": "more points"
+          }
+        },
+        {
+          "value": "zehn",
+          "label": {
+            "de": "mehr Augen, letzter Stich zählt 10",
+            "en": "more points, last trick counts 10"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rufen",
+      "type": "choice",
+      "default": "drei",
+      "group": {
+        "de": "Trumpf und Ansagen",
+        "en": "Trumps and announcements"
+      },
+      "needs": {
+        "art": [
+          "talon",
+          "bauern"
+        ]
+      },
+      "label": {
+        "de": "Der Rufer sieht zuerst",
+        "en": "The caller first sees"
+      },
+      "help": {
+        "de": "Üblich sind drei Karten. Passt keine Farbe, lässt er die nächste Karte aufschlagen, und deren Farbe wird Trumpf.",
+        "en": "Three cards is usual. If no suit fits, the next card is turned up and its suit becomes trumps."
+      },
+      "choices": [
+        {
+          "value": "drei",
+          "label": {
+            "de": "drei Karten",
+            "en": "three cards"
+          }
+        },
+        {
+          "value": "alle",
+          "label": {
+            "de": "alle seine Karten",
+            "en": "all of their cards"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bettler",
+      "type": "choice",
+      "default": 5,
+      "group": {
+        "de": "Trumpf und Ansagen",
+        "en": "Trumps and announcements"
+      },
+      "needs": {
+        "art": [
+          "talon",
+          "bauern"
+        ]
+      },
+      "label": {
+        "de": "Bettler",
+        "en": "Bettler"
+      },
+      "help": {
+        "de": "Wer Bettler ansagt, darf keinen Stich machen. Trumpf gibt es dabei nicht.",
+        "en": "Whoever announces Bettler must not win a trick. There are no trumps."
+      },
+      "choices": [
+        {
+          "value": 0,
+          "label": {
+            "de": "gibt es nicht",
+            "en": "not played"
+          }
+        },
+        {
+          "value": 4,
+          "label": {
+            "de": "zählt 4",
+            "en": "counts 4"
+          }
+        },
+        {
+          "value": 5,
+          "label": {
+            "de": "zählt 5",
+            "en": "counts 5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "flecken",
+      "type": "choice",
+      "default": "voll",
+      "group": {
+        "de": "Trumpf und Ansagen",
+        "en": "Trumps and announcements"
+      },
+      "needs": {
+        "art": [
+          "talon",
+          "bauern"
+        ]
+      },
+      "label": {
+        "de": "Kontra",
+        "en": "Kontra"
+      },
+      "help": {
+        "de": "Mit Kontra (auch „Flecken“ genannt) verdoppeln die Gegner das Spiel, mit Re zählt es vierfach.",
+        "en": "With Kontra the opponents double the game, and a redouble makes it count four times."
+      },
+      "choices": [
+        {
+          "value": "voll",
+          "label": {
+            "de": "Kontra und Re",
+            "en": "Kontra and redouble"
+          }
+        },
+        {
+          "value": "kontra",
+          "label": {
+            "de": "nur Kontra",
+            "en": "Kontra only"
+          }
+        },
+        {
+          "value": "ohne",
+          "label": {
+            "de": "gibt es nicht",
+            "en": "not played"
           }
         }
       ]

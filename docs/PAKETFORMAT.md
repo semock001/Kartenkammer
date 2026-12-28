@@ -105,6 +105,7 @@ Kartensets liefern Bilder je **Blatt**. Ein deutsches Blatt benutzt dieselben K�
 - `goal`: Gespielt wird bis zu einem Punktestand statt über feste Runden. Hier steht die `id` einer `choice`-Option, deren Werte die Punktziele sind, z. B. `"goal": "ziel"` mit 50, 100 und 200. Die Partie endet, sobald einer allein vorn liegt und das Ziel erreicht hat. Solange ein Ziel gilt, spielen feste Runden keine Rolle. Soll beides gehen, gib der Option den Wert 0 für „feste Rundenzahl“, sonst setz `rounds` auf `{ "default": 99 }`. Gilt die Ziel-Option in einer Spielart nicht (`needs`), entscheidet die Rundenzahl. Hat niemand Pluspunkte, endet die Partie, sobald jemand so weit im Minus ist. Vorlagen: `packs/games/schnapsen`, `packs/games/gin-rummy`.
 - `teams`: feste Teams je Spielerzahl, z. B. `"teams": { "4": 2 }`: Zu viert spielen Sitz 0 und 2 gegen 1 und 3. `ctx.teams` nennt das Team je Sitz. Beide Partner bekommen dieselben Punkte. Vorlage: `packs/games/canasta`. Hängt es von einer Option ab, ob in Teams gespielt wird, steht dort eine Liste, und die erste passende Angabe gilt: `[{ "needs": { "partner": "einzeln" } }, { "4": 2 }]`. `needs` arbeitet wie bei den Optionen.
 - `foul`: Was ein falscher Zug mit der Spielhilfe „Foul“ kostet, siehe 3.8. `{ "text": { "de": "…", "en": "…" }, "points": 25 }`, `points` ist optional.
+- Hat jede Spielart eigene Punktziele, steht unter `goal` eine Liste, und die erste Option, die gerade gilt (`needs`), zählt: `"goal": ["ziel", "zielbauern"]`. Vorlage: `packs/games/schnapsen`.
 - `lessons`: Datei mit geführten Lernpartien, siehe 3.9.
 - `feats`: besondere Leistungen, für die es ein Siegel gibt, siehe 3.10.
 - `penalty`: `true` heißt Strafpunkte, also gewinnt, wer am wenigsten hat. Gib `points` dann negativ an (−13 statt 13). Der Tisch zeigt sie ohne Minus, und mit `goal` ist Schluss, sobald jemand so viele Strafpunkte hat. Vorlage: `packs/games/hearts`.
@@ -275,6 +276,8 @@ track: {
 `idle: true` heißt: Dieser Sitz hat in der laufenden Runde nichts mehr zu tun (ausgeschieden, setzt aus). Gegen die KI bekommt er dann einen Knopf zum Vorspulen. `idle: 'turn'` ist die kleine Form davon: Gerade spielen nur andere. Vorgespult wird, bis man wieder dran ist oder `idle` verschwindet, z. B. weil man etwas gefragt wird. `idle: 'over'` heißt: für die ganze Partie fertig, dann gibt es zusätzlich „Zur Abrechnung“.
 
 Das Schild „Geber“ setzt die App selbst. Gibt in deinem Spiel jemand anders, nenne den Sitz in `dealer`, oder lass das Schild mit `dealer: null` weg.
+
+`down: 7` zählt im Zwischenstand herunter: Alle beginnen bei 7, und wer null erreicht, hat gewonnen. Die Punkte im Ergebnis bleiben positiv, nur die Anzeige ändert sich. Vorlage: `packs/games/schnapsen`.
 
 Pflicht sind `phase`, `prompt`, `seats` und `zones`. Der Rest ist optional. Dein Spiel kennt keine Spielernamen. Schreib in Texten `{s2}`, dann setzt die App den Namen von Sitz 2 ein (`"{s2} ist dran"`). Mit `{ label, seat: 2 }` zeigt ein Eintrag in `facts` den Namen des Sitzes statt eines Werts.
 

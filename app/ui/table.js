@@ -872,8 +872,8 @@ export class TableView {
   /** Strafpunkte (Hearts) rechnet das Spiel als Minus, angezeigt werden sie als Plus: Wer wenig hat, liegt vorn. */
   shown(points) { return this.manifest.penalty ? 0 - points : points; }
   totals(extra) {
-    const t = this.view.table; const r = this.view.result; const max = Math.max(...t.totals); const order = t.totals.map((_, i) => i).sort((a, b) => t.totals[b] - t.totals[a]);
-    return h('table.v-table', h('thead', h('tr', h('th', tr('Spieler', 'Player')), r && t.rounds > 1 && h('th', tr('Runde', 'Round')), h('th', tx(this.game.unit) || tr('Gesamt', 'Total')))), h('tbody', order.map((i) => h(`tr${t.over && t.totals[i] === max ? '.first' : ''}`, h('td', h('div.row', h('img.portrait', { src: this.seat(i).url, alt: '' }), h('span', i === this.me ? tr('Du', 'You') : this.seat(i).name))), r && t.rounds > 1 && h('td', signed(this.shown(r.points[i]))), h('td', num(this.shown(t.totals[i])))))), extra);
+    const t = this.view.table; const r = this.view.result; const { down } = this.view; const max = Math.max(...t.totals); const order = t.totals.map((_, i) => i).sort((a, b) => t.totals[b] - t.totals[a]);
+    return h('table.v-table', h('thead', h('tr', h('th', tr('Spieler', 'Player')), r && t.rounds > 1 && h('th', tr('Runde', 'Round')), h('th', down ? tr('Noch', 'Left') : tx(this.game.unit) || tr('Gesamt', 'Total')))), h('tbody', order.map((i) => h(`tr${t.over && t.totals[i] === max ? '.first' : ''}`, h('td', h('div.row', h('img.portrait', { src: this.seat(i).url, alt: '' }), h('span', i === this.me ? tr('Du', 'You') : this.seat(i).name))), r && t.rounds > 1 && h('td', signed(this.shown(r.points[i]))), h('td', num(down ? Math.max(0, down - t.totals[i]) : this.shown(t.totals[i])))))), extra);
   }
   showVerdict(again) {
     const v = this.view; const r = v.result; if (!r) return; this.verdict?.remove(); const over = v.table.over; const won = r.winners?.includes(this.me); const t = v.table;

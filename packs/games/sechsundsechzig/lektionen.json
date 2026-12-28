@@ -94,6 +94,30 @@
         {"do": "melden", "say": {"de": "Dann melde! Das geht immer, wenn du ausspielst oder ein Paar ansagst.", "en": "Then call it! You can do so whenever you lead or announce a pair."}, "no": {"any": {"de": "Spiel nicht weiter, du hast schon gewonnen. Tippe auf „66 melden“.", "en": "No need to play on, you have already won. Tap “Call 66”."}}},
         {"end": {"de": "68 Augen, und {s1} blieb unter 33: zwei Punkte für dich. Decke immer dann, wenn deine sicheren Stiche bis 66 reichen.", "en": "68 points, and {s1} stayed below 33: two game points for you. Close the stock whenever your sure tricks take you to 66."}}
       ]
+    },
+    {
+      "id": "kreuz",
+      "name": {"de": "Zu viert: Kreuz-Sechsundsechzig", "en": "For four: Four-hand Sixty-Six"},
+      "summary": {"de": "Zwei gegen zwei ohne Talon, mit strengen Regeln vom ersten Stich an.", "en": "Two against two without a stock, with strict rules from the first trick on."},
+      "minutes": 3,
+      "players": 4,
+      "dealer": 3,
+      "options": {"art": "kreuz"},
+      "hands": [["HA", "HT", "CA", "CJ", "S9", "S7", "DK", "D8"], ["H9", "H8", "CT", "C8", "SA", "SJ", "DQ", "D9"], ["HK", "HJ", "CK", "C9", "ST", "S8", "DA", "D7"], ["HQ", "H7", "CQ", "SK", "SQ", "DT", "DJ", "C7"]],
+      "steps": [
+        {"say": {"de": "Zu viert spielt ihr zwei gegen zwei. Dein Partner sitzt dir gegenüber: {s2}. Was ihr beide holt, zählt zusammen.", "en": "With four players it is two against two. Your partner sits opposite you: {s2}. What you both win counts together."}, "mark": ["sitz2"]},
+        {"say": {"de": "Alle 32 Karten sind verteilt, auch Siebenen und Achten. Die zählen nichts. Einen Talon gibt es nicht, und Paare auch nicht.", "en": "All 32 cards are dealt, sevens and eights included. Those count nothing. There is no stock, and there are no pairs."}, "mark": ["hand0"]},
+        {"say": {"de": "Die letzte Karte des Gebers wird aufgedeckt und bestimmt Trumpf. {s3} hat die Kreuz-Sieben gezeigt, also ist Kreuz Trumpf.", "en": "The dealer’s last card is turned up and sets trumps. {s3} showed the seven of clubs, so clubs are trumps."}, "mark": ["sitz3"]},
+        {"do": "play:HA.0", "say": {"de": "Du spielst aus. Bring das Herz-Ass gleich heim, solange alle noch Herz haben.", "en": "You lead. Bring the ace of hearts home now, while everyone still has hearts."}, "no": {"play:CA.0": {"de": "Trumpf-Ass geht auch. Für diese Übung beginn mit Herz.", "en": "The ace of trumps works too. For this exercise start with hearts."}, "any": {"de": "Ein sicherer Stich ist jetzt mehr wert. Nimm das Herz-Ass.", "en": "A sure trick is worth more now. Use the ace of hearts."}}},
+        {"then": ["play:H8.0", "play:HK.0", "play:H7.0"]},
+        {"say": {"de": "{s2} sieht, dass der Stich euch gehört, und legt den König dazu. So helft ihr euch: 15 Augen.", "en": "{s2} sees that the trick is yours and adds the king. That is how you help each other: 15 points."}, "mark": ["trick"], "hold": true},
+        {"ask": {"de": "Bedienen und Stechen ist Pflicht. Das Herz-Ass ist weg. Wer kann deine Herz-Zehn noch schlagen?", "en": "You must follow suit and win if you can. The ace of hearts is gone. Who can still beat your ten of hearts?"}, "mark": ["HT"], "answers": [{"text": {"de": "Wer Herz hat", "en": "Anyone with hearts"}, "say": {"de": "Höher als die Zehn ist nur das Ass, und das ist gespielt.", "en": "Only the ace is higher than the ten, and it has been played."}}, {"text": {"de": "Nur, wer kein Herz mehr hat", "en": "Only someone without hearts"}, "right": true, "say": {"de": "Richtig, der müsste Trumpf spielen. Noch sind aber genug Herzen im Spiel.", "en": "Right, they would have to play a trump. But there are still enough hearts around."}}]},
+        {"do": "play:HT.0", "say": {"de": "Dann bring auch die Herz-Zehn nach Hause.", "en": "Then bring the ten of hearts home as well."}, "no": {"any": {"de": "Später wird die Zehn vielleicht gestochen. Spiel sie jetzt.", "en": "Later the ten may be trumped. Play it now."}}},
+        {"then": ["play:H9.0", "play:HJ.0", "play:HQ.0"]},
+        {"say": {"de": "30 Augen. Gespielt wird immer bis zum letzten Stich, und der bringt zehn extra. Insgesamt gibt es 130 Augen, 66 gewinnen.", "en": "30 points. You always play to the last trick, which brings ten extra. There are 130 points in all, and 66 win."}, "mark": ["trick"], "hold": true},
+        {"free": {"de": "Spiel die Runde allein zu Ende. Leg viele Augen dazu, wenn dein Partner vorn liegt, und wenig, wenn die Gegner vorn liegen.", "en": "Finish the round by yourself. Add many points when your partner is winning, and few when the opponents are."}},
+        {"end": {"de": "66 Augen bringen einen Punkt, 100 zwei und alle Stiche drei. Wer zuerst sieben Punkte hat, gewinnt.", "en": "66 points earn one game point, 100 earn two and all tricks three. The first side to seven wins."}}
+      ]
     }
   ]
 }
