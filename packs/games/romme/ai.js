@@ -225,7 +225,7 @@ export default (kit, tune) => {
           const l = w.loose[i]; const k = s.known[i]; for (let x = 0; x < 52; x++) if (l[x] && k[x]) l[x] = Math.max(0, l[x] - k[x]);   // offen Genommenes ist noch da, das weiß man
           let d = w.shed(i); if (h[d] <= k[d]) d = c; h[d] -= 1; w.sort(i); back(d);
         }
-        if (out || !turns || w.pts[i] < PROFI.near || w.rand() < 0.3) break;                    // wer nahe an der ersten Auslage ist, bleibt es nicht lange
+        if (go > 2 || out || !turns || w.pts[i] < PROFI.near || w.rand() < 0.3) break;                    // wer nahe an der ersten Auslage ist, bleibt es nicht lange
         for (let x = 0; x < 53; x++) for (let k = h[x] - s.known[i][x]; k > 0; k--) back(x); h.set(s.known[i]);
       }
     }
