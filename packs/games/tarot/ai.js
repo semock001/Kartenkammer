@@ -354,12 +354,20 @@ export default (kit) => {
   /* ---------------------------------------------------------------- */
   /**
    * share: Anteil der Zeit für die Verteilungen · c: Neugier · tau, floor: wie sehr die Faustregel lenkt · first: Abschlag für noch nie Geprüftes ·
-   * noise: Streuung in den gedachten Runden · sure: so viele Standardfehler muss ein Zug wert sein, um zu gewinnen
+   * noise: Streuung in den gedachten Runden · tail: ab so vielen offenen Karten wird jede gedachte Runde genau zu Ende gerechnet · sure: so viele Standardfehler muss ein Zug wert sein, um zu gewinnen
    */
-  const PROFI = { share: 0.35, c: 0.5, tau: 10, floor: 0.02, first: 0.05, noise: 8, sure: 1, most: 900, rounds: 1e7 }; const START4 = { ...PROFI };
+  const PROFI = { share: 0.35, c: 0.5, tau: 10, floor: 0.02, first: 0.05, noise: 8, tail: 0, sure: 1, most: 900, rounds: 1e7 }; const START4 = { ...PROFI };
   const NODES = 40000; const WIDE = 78; const spot = (c) => (c >> 5 === T ? 56 + (c & 31) : (c >> 5) * 14 + (c & 31)); const cardAt = (i) => (i > 55 ? 128 + i - 56 : ((i / 14) | 0) * 32 + i % 14);
   let kids = null; let seen = null; let won = null; let used = 1; const prior = new Float64Array(40);
-  function runOut(noise, rng) { while (nr < SIZE) { const p = (leader + tn) % N; const n = weigh(p); let b = 0; let hi = -1e9; if (n > 1) for (let k = 0; k < n; k++) { const v = marks[k] + (rng() + rng() - 1) * noise; if (v > hi) { hi = v; b = k; } } play(p, cands[b]); } return value(c0.ownAside); }
+  const stack = Array.from({ length: 24 }, slot); const lists = Array.from({ length: 24 }, () => new Uint8Array(40));
+  /** Bestes Ergebnis der Spielerseite, wenn ab hier alle alle Karten kennen (Alpha-Beta). */
+  function solve(depth, alpha, beta) {
+    if (nr === SIZE) return value(c0.ownAside); const p = (leader + tn) % N; look(p); const n = options(p); if (n === 1) { play(p, cands[0]); return solve(depth + 1, alpha, beta); }
+    const list = lists[depth]; for (let k = 0; k < n; k++) list[k] = cands[k]; const max = side[p] === 1; let best = max ? -1e9 : 1e9; const keep = stack[depth]; save(keep);
+    for (let k = 0; k < n; k++) { if (k) load(keep); play(p, list[k]); const v = solve(depth + 1, alpha, beta); if (max) { if (v > best) best = v; if (v > alpha) alpha = v; } else { if (v < best) best = v; if (v < beta) beta = v; } if (alpha >= beta) break; }
+    return best;
+  }
+  function runOut(noise, rng) { while (nr < SIZE) { if (PROFI.tail && N * (SIZE - nr) - tn <= PROFI.tail) return solve(0, -1e9, 1e9); const p = (leader + tn) % N; const n = weigh(p); let b = 0; let hi = -1e9; if (n > 1) for (let k = 0; k < n; k++) { const v = marks[k] + (rng() + rng() - 1) * noise; if (v > hi) { hi = v; b = k; } } play(p, cands[b]); } return value(c0.ownAside); }
   /** Alle Karten, die für mich in Frage kommen, von gleichwertigen nur die niedrigste, mit der Wertung der Faustregel. */
   function wide(me) {
     look(me); legalOf(me); let n = 0; const table = [0, 0, 0, 0, 0]; for (let k = 0; k < tn; k++) table[trick[k] >> 5] |= 1 << (trick[k] & 31);
