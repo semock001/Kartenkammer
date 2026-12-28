@@ -17,7 +17,7 @@ Die Tage sind Schätzungen in Personentagen für jemanden, der das Paketformat u
 | L | 7 bis 12 |
 | XL | ab 13 |
 
-Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 22 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 28 sind zusammen auf 163 Personentage geschätzt.
+Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 25 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 25 sind zusammen auf 155 Personentage geschätzt.
 
 ## Übersicht
 
@@ -35,7 +35,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 10 | [Blackjack](#blackjack) ★ | 312 | 1–7 | 2 | S | 3 |
 | 11 | [Präsident](#praesident) ★ | 52 | 3–7 | 2 | M | 4 |
 | 12 | [Bauernskat](#offiziersskat) ★ | 32 | 2 | 2 | M | 5 |
-| 13 | [Schwarzer Peter](#schwarzer-peter) | 31 | 2–6 | 1 | S | 2 |
+| 13 | [Schwarzer Peter](#schwarzer-peter) ★ | 32 | 2–6 | 1 | S | 2 |
 | 14 | [Spider](#spider) ★ | 104 | 1 | 3 | S | 3 |
 | 15 | [Bridge](#bridge) | 52 | 4 | 5 | XL | 20 |
 | 16 | [Jass (Schieber)](#jass) | 36 | 4 | 4 | L | 9 |
@@ -47,7 +47,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 22 | [Gin Rommé](#gin-rummy) ★ | 52 | 2 | 2 | S | 3 |
 | 23 | [FreeCell](#freecell) ★ | 52 | 1 | 3 | S | 2 |
 | 24 | [Hearts](#hearts) ★ | 52 | 3–5 | 3 | M | 5 |
-| 25 | [Krieg](#krieg) | 52 | 2 | 1 | S | 1 |
+| 25 | [Krieg](#krieg) ★ | 52 | 2 | 1 | S | 1 |
 | 26 | [Durak](#durak) | 36 | 2–6 | 2 | M | 5 |
 | 27 | [Binokel](#binokel) | 40 | 3 oder 4 | 4 | L | 10 |
 | 28 | [Tarock (Königrufen)](#tarock) | 54 | 4 | 5 | XL | 20 |
@@ -58,7 +58,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 33 | [Belote](#belote) | 32 | 4 | 3 | M | 6 |
 | 34 | [Pyramide](#pyramide) ★ | 52 | 1 | 2 | S | 2 |
 | 35 | [Dou Dizhu](#dou-dizhu) | 54 | 3 | 3 | L | 8 |
-| 36 | [Schlafmütze](#schlafmuetze) | 32 | 3–8 | 1 | M | 5 |
+| 36 | [Schlafmütze](#schlafmuetze) ★ | 54 | 3–8 | 1 | M | 5 |
 | 37 | [Oh Hell](#oh-hell) | 52 | 3–7 | 2 | S | 3 |
 | 38 | [Cribbage](#cribbage) | 52 | 2–4 | 3 | M | 6 |
 | 39 | [Euchre](#euchre) | 24 | 4 | 3 | M | 4 |
@@ -284,10 +284,11 @@ Skat für zwei, die Hälfte des Blatts liegt offen auf dem Tisch.
 
 Paare ablegen und bloß nicht auf dem Pik-Buben sitzen bleiben.
 
+- **Stand:** spielbar
 - **Art:** Familienspiel
 - **Englisch:** Old Maid (Black Peter)
 - **Auch bekannt als oder nah verwandt:** Old Maid, Black Peter
-- **Karten:** 31
+- **Karten:** 32
 - **Blatt:** 32 Blatt ohne den Kreuz-Buben
 - **Spieler:** 2–6, etwa 10 Minuten, Schwierigkeit 1 von 5
 - **Aufwand:** S, 2 Tage
@@ -486,6 +487,7 @@ Stiche sind hier selten ein Geschenk, schon gar nicht mit der Pik-Dame.
 
 Aufdecken, vergleichen, einkassieren. Mehr muss man nicht können.
 
+- **Stand:** spielbar
 - **Art:** Familienspiel
 - **Englisch:** War
 - **Auch bekannt als oder nah verwandt:** Leben und Tod, Tod und Leben
@@ -661,10 +663,11 @@ Zwei gegen den Gutsherrn, mit Bomben, Raketen und langen Straßen.
 
 Vier Gleiche, Finger an die Nase, und einer merkt es garantiert zu spät.
 
+- **Stand:** spielbar
 - **Art:** Familienspiel
 - **Englisch:** Pig
 - **Auch bekannt als oder nah verwandt:** Pig, Spoons, Löffeln
-- **Karten:** 32
+- **Karten:** 54
 - **Blatt:** Je Person ein Vierling, zu acht also 32 Karten
 - **Spieler:** 3–8, etwa 5 Minuten, Schwierigkeit 1 von 5
 - **Aufwand:** M, 5 Tage

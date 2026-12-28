@@ -1732,6 +1732,564 @@
   }
  },
  {
+  "path": "packs/games/krieg/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "krieg",
+   "version": "1.0.0",
+   "name": {
+    "de": "Krieg",
+    "en": "War"
+   },
+   "author": "semock001",
+   "license": "AGPL-3.0-only",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "lessons": "lektionen.json",
+   "players": [
+    2
+   ],
+   "deck": {
+    "suits": [
+     "C",
+     "S",
+     "H",
+     "D"
+    ],
+    "ranks": [
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "T",
+     "J",
+     "Q",
+     "K",
+     "A"
+    ],
+    "copies": 1,
+    "jokers": 0
+   },
+   "difficulty": 1,
+   "minutes": 10,
+   "category": "familie",
+   "summary": {
+    "de": "Aufdecken, vergleichen, einkassieren. Mehr muss man nicht können.",
+    "en": "Turn up, compare, collect. That is all you need to know."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "rounds": {
+    "default": 1,
+    "choices": [
+     1,
+     3,
+     5
+    ]
+   },
+   "unit": {
+    "de": "Punkte",
+    "en": "points"
+   },
+   "feats": [
+    {
+     "id": "ass",
+     "name": {
+      "de": "Fette Beute",
+      "en": "Rich pickings"
+     },
+     "text": {
+      "de": "Gewinne ein Stechen, bei dem ein Ass auf dem Tisch liegt.",
+      "en": "Win a war with an ace on the table."
+     }
+    },
+    {
+     "id": "doppelt",
+     "name": {
+      "de": "Doppelt hält besser",
+      "en": "Double trouble"
+     },
+     "text": {
+      "de": "Gewinne ein Stechen, das zweimal gleich ausging.",
+      "en": "Win a war that ended in another tie first."
+     }
+    },
+    {
+     "id": "alles",
+     "name": {
+      "de": "Alles meins",
+      "en": "All mine"
+     },
+     "text": {
+      "de": "Hol dir alle Karten.",
+      "en": "Take every single card."
+     }
+    }
+   ],
+   "options": [
+    {
+     "id": "blatt",
+     "type": "choice",
+     "default": 52,
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Größe des Blatts",
+      "en": "Size of the deck"
+     },
+     "help": {
+      "de": "Mit 32 Karten kommt es viel öfter zum Stechen. Die kleinste Karte ist dann die Sieben.",
+      "en": "With 32 cards there are more wars. The lowest card is then the seven."
+     },
+     "choices": [
+      {
+       "value": 32,
+       "label": {
+        "de": "32 Karten",
+        "en": "32 cards"
+       }
+      },
+      {
+       "value": 52,
+       "label": {
+        "de": "52 Karten",
+        "en": "52 cards"
+       }
+      }
+     ]
+    },
+    {
+     "id": "joker",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Mit zwei Jokern",
+      "en": "With two jokers"
+     },
+     "help": {
+      "de": "Ein Joker schlägt alles, auch das Ass.",
+      "en": "A joker beats everything, even an ace."
+     }
+    },
+    {
+     "id": "kleinste",
+     "type": "choice",
+     "default": "normal",
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Die kleinste Karte",
+      "en": "The lowest card"
+     },
+     "help": {
+      "de": "Das ist die Zwei, mit 32 Karten die Sieben. Schlägt sie das Ass, ist niemand mehr sicher.",
+      "en": "That is the two, or the seven with 32 cards. If it beats the ace, nobody is safe any more."
+     },
+     "choices": [
+      {
+       "value": "normal",
+       "label": {
+        "de": "ist einfach klein",
+        "en": "is simply low"
+       }
+      },
+      {
+       "value": "ass",
+       "label": {
+        "de": "schlägt das Ass",
+        "en": "beats the ace"
+       }
+      },
+      {
+       "value": "krieg",
+       "label": {
+        "de": "löst immer ein Stechen aus",
+        "en": "always starts a war"
+       }
+      }
+     ]
+    },
+    {
+     "id": "trumpf",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Eine Farbe ist Trumpf",
+      "en": "One suit is trumps"
+     },
+     "help": {
+      "de": "In jeder Runde wird eine Farbe ausgelost. Sie schlägt alle anderen Farben.",
+      "en": "A suit is picked at random every round. It beats all the other suits."
+     }
+    },
+    {
+     "id": "frieden",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Die niedrigere Karte gewinnt",
+      "en": "The lower card wins"
+     },
+     "help": {
+      "de": "Verkehrte Welt, auch „Frieden“ genannt. Jetzt freut man sich über eine Zwei.",
+      "en": "The world upside down, also known as “Peace”. Now a two is good news."
+     }
+    },
+    {
+     "id": "krieg",
+     "type": "choice",
+     "default": 1,
+     "group": {
+      "de": "Stechen",
+      "en": "War"
+     },
+     "label": {
+      "de": "Bei Gleichstand",
+      "en": "If there is a tie"
+     },
+     "help": {
+      "de": "So viele Karten legt jeder verdeckt, bevor die entscheidende kommt. Je mehr, desto größer die Beute.",
+      "en": "This is how many cards each player lays face down before the one that decides. The more, the bigger the prize."
+     },
+     "choices": [
+      {
+       "value": 1,
+       "label": {
+        "de": "eine Karte verdeckt",
+        "en": "one card face down"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "de": "zwei Karten verdeckt",
+        "en": "two cards face down"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "de": "drei Karten verdeckt",
+        "en": "three cards face down"
+       }
+      },
+      {
+       "value": "mehr",
+       "label": {
+        "de": "jedes Mal eine mehr",
+        "en": "one more each time"
+       }
+      },
+      {
+       "value": 0,
+       "label": {
+        "de": "gleich die nächste Karte",
+        "en": "straight to the next card"
+       }
+      },
+      {
+       "value": "farbe",
+       "label": {
+        "de": "entscheidet die Farbe",
+        "en": "the suit decides"
+       }
+      }
+     ]
+    },
+    {
+     "id": "aussuchen",
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "krieg": [
+       1,
+       2,
+       3,
+       "mehr"
+      ],
+      "hand": 1
+     },
+     "group": {
+      "de": "Stechen",
+      "en": "War"
+     },
+     "label": {
+      "de": "Karte im Stechen aussuchen",
+      "en": "Pick your card in a war"
+     },
+     "help": {
+      "de": "Alle neuen Karten liegen verdeckt. Du tippst an, welche davon zählen soll.",
+      "en": "All the new cards lie face down. You tap the one that shall count."
+     }
+    },
+    {
+     "id": "retter",
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "krieg": [
+       1,
+       2,
+       3,
+       "mehr"
+      ]
+     },
+     "group": {
+      "de": "Stechen",
+      "en": "War"
+     },
+     "label": {
+      "de": "Eine Sechs rettet dich",
+      "en": "A six saves you"
+     },
+     "help": {
+      "de": "Hast du das Stechen verloren, aber unter deinen verdeckten Karten liegt eine Sechs, gewinnst du doch. Mit 32 Karten ist es die Sieben.",
+      "en": "If you lost the war but one of your face-down cards is a six, you win after all. With 32 cards it is the seven."
+     }
+    },
+    {
+     "id": "rest",
+     "type": "choice",
+     "default": "verliert",
+     "group": {
+      "de": "Stechen",
+      "en": "War"
+     },
+     "label": {
+      "de": "Wer zu wenig Karten zum Stechen hat",
+      "en": "Too few cards for a war"
+     },
+     "help": {
+      "de": "Entweder ist die Runde dann sofort verloren, oder die letzte Karte darf noch entscheiden.",
+      "en": "Either the round is lost at once, or the last card may still decide."
+     },
+     "choices": [
+      {
+       "value": "verliert",
+       "label": {
+        "de": "verliert sofort",
+        "en": "loses at once"
+       }
+      },
+      {
+       "value": "letzte",
+       "label": {
+        "de": "sticht mit der letzten Karte",
+        "en": "fights with the last card"
+       }
+      }
+     ]
+    },
+    {
+     "id": "hand",
+     "type": "choice",
+     "default": 1,
+     "group": {
+      "de": "Ablauf",
+      "en": "Play"
+     },
+     "label": {
+      "de": "Karten auf der Hand",
+      "en": "Cards in hand"
+     },
+     "help": {
+      "de": "Mit zwei oder drei Karten auf der Hand suchst du selbst aus, welche du spielst. Dann zählt auch Köpfchen.",
+      "en": "With two or three cards in hand you choose which one to play. Then brains count as well as luck."
+     },
+     "choices": [
+      {
+       "value": 1,
+       "label": {
+        "de": "keine, nur aufdecken",
+        "en": "none, just turn up"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "de": "zwei zur Auswahl",
+        "en": "choose from two"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "de": "drei zur Auswahl",
+        "en": "choose from three"
+       }
+      }
+     ]
+    },
+    {
+     "id": "beute",
+     "type": "choice",
+     "default": "unten",
+     "group": {
+      "de": "Ablauf",
+      "en": "Play"
+     },
+     "label": {
+      "de": "Gewonnene Karten kommen",
+      "en": "Cards you win go"
+     },
+     "help": {
+      "de": "Vom Extrahaufen spielst du erst weiter, wenn dein Stapel leer ist. Er wird vorher gemischt.",
+      "en": "You only play from the extra pile once your own is empty. It is shuffled first."
+     },
+     "choices": [
+      {
+       "value": "unten",
+       "label": {
+        "de": "unter den Stapel",
+        "en": "under your pile"
+       }
+      },
+      {
+       "value": "haufen",
+       "label": {
+        "de": "auf einen Extrahaufen",
+        "en": "to an extra pile"
+       }
+      }
+     ]
+    },
+    {
+     "id": "schluss",
+     "type": "choice",
+     "default": 60,
+     "group": {
+      "de": "Ablauf",
+      "en": "Play"
+     },
+     "label": {
+      "de": "Die Runde endet",
+      "en": "The round ends"
+     },
+     "help": {
+      "de": "Dann gewinnt, wer mehr Karten hat. Ohne Grenze kann es lange dauern, spätestens nach 300 Mal ist aber Schluss.",
+      "en": "Whoever has more cards then wins. Without a limit it can take long, but it always ends after 300 turns."
+     },
+     "choices": [
+      {
+       "value": 30,
+       "label": {
+        "de": "nach 30 Mal (1 Minute)",
+        "en": "after 30 turns (1 minute)"
+       }
+      },
+      {
+       "value": 60,
+       "label": {
+        "de": "nach 60 Mal (2 Minuten)",
+        "en": "after 60 turns (2 minutes)"
+       }
+      },
+      {
+       "value": 120,
+       "label": {
+        "de": "nach 120 Mal (4 Minuten)",
+        "en": "after 120 turns (4 minutes)"
+       }
+      },
+      {
+       "value": 0,
+       "label": {
+        "de": "wenn jemand alle Karten hat",
+        "en": "when somebody has every card"
+       }
+      }
+     ]
+    },
+    {
+     "id": "wertung",
+     "type": "choice",
+     "default": "sieg",
+     "group": {
+      "de": "Ablauf",
+      "en": "Play"
+     },
+     "label": {
+      "de": "Punkte gibt es",
+      "en": "Points are given"
+     },
+     "help": {
+      "de": "Das ist nur wichtig, wenn ihr mehrere Runden spielt.",
+      "en": "This only matters if you play several rounds."
+     },
+     "choices": [
+      {
+       "value": "sieg",
+       "label": {
+        "de": "einen für die Runde",
+        "en": "one for the round"
+       }
+      },
+      {
+       "value": "karten",
+       "label": {
+        "de": "für jede Karte mehr",
+        "en": "for every extra card"
+       }
+      }
+     ]
+    }
+   ],
+   "phrases": [
+    {
+     "id": "revanche",
+     "text": {
+      "de": "Die hol ich mir zurück!",
+      "en": "I will get that back!"
+     }
+    },
+    {
+     "id": "ass",
+     "text": {
+      "de": "Und gleich kommt mein Ass.",
+      "en": "Here comes my ace."
+     }
+    },
+    {
+     "id": "glueck",
+     "text": {
+      "de": "Alles Können, kein Glück!",
+      "en": "Pure skill, no luck!"
+     }
+    },
+    {
+     "id": "gleich",
+     "text": {
+      "de": "Schon wieder gleich?",
+      "en": "A tie again?"
+     }
+    }
+   ]
+  }
+ },
+ {
   "path": "packs/games/luegen/",
   "manifest": {
    "format": "kartenkammer/paket@1",
@@ -4056,6 +4614,611 @@
   }
  },
  {
+  "path": "packs/games/schlafmuetze/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "schlafmuetze",
+   "version": "1.0.0",
+   "name": {
+    "de": "Schlafmütze",
+    "en": "Pig"
+   },
+   "author": "semock001",
+   "license": "AGPL-3.0-only",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "lessons": "lektionen.json",
+   "players": {
+    "min": 3,
+    "max": 8,
+    "usual": 4
+   },
+   "deck": {
+    "suits": [
+     "C",
+     "S",
+     "H",
+     "D"
+    ],
+    "ranks": [
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "T",
+     "J",
+     "Q",
+     "K",
+     "A"
+    ],
+    "copies": 1,
+    "jokers": 2
+   },
+   "difficulty": 1,
+   "minutes": 5,
+   "category": "familie",
+   "summary": {
+    "de": "Vier Gleiche, Finger an die Nase, und einer merkt es garantiert zu spät.",
+    "en": "Four of a kind, finger on your nose, and someone always notices too late."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "rounds": {
+    "default": 5,
+    "choices": [
+     3,
+     5,
+     10,
+     15
+    ]
+   },
+   "goal": "ende",
+   "penalty": true,
+   "unit": {
+    "de": "Strafpunkte",
+    "en": "penalty points"
+   },
+   "foul": {
+    "text": {
+     "de": "Ein Fehlalarm ist hier kein Foul, sondern Teil des Spiels. Was er kostet, steht in den Hausregeln.",
+     "en": "A false alarm is no foul here but part of the game. The house rules say what it costs."
+    }
+   },
+   "feats": [
+    {
+     "id": "vierling",
+     "name": {
+      "de": "Vier auf einen Streich",
+      "en": "All four"
+     },
+     "text": {
+      "de": "Hab als Erster alles zusammen und gib das Zeichen.",
+      "en": "Be the first to complete your set and give the sign."
+     }
+    },
+    {
+     "id": "flink",
+     "name": {
+      "de": "Hellwach",
+      "en": "Wide awake"
+     },
+     "text": {
+      "de": "Mach das Zeichen in höchstens einer halben Sekunde nach.",
+      "en": "Copy the sign within half a second."
+     }
+    },
+    {
+     "id": "finte",
+     "name": {
+      "de": "Reingelegt",
+      "en": "Gotcha"
+     },
+     "text": {
+      "de": "Bring jemanden durch Antäuschen zu einem Fehlalarm.",
+      "en": "Bluff someone into a false alarm."
+     }
+    }
+   ],
+   "options": [
+    {
+     "id": "art",
+     "type": "choice",
+     "default": "nase",
+     "main": true,
+     "label": {
+      "de": "Zeichen",
+      "en": "Sign"
+     },
+     "help": {
+      "de": "Was macht, wer vier gleiche Karten hat? Finger an die Nase, Löffel greifen, Zunge raus oder Hand auf den Tisch. Beim Löffeln liegt ein Löffel weniger auf dem Tisch, als Leute mitspielen.",
+      "en": "What do you do when you have four of a kind? Finger on your nose, grab a spoon, tongue out or hand on the table. With spoons, there is one spoon fewer on the table than there are players."
+     },
+     "choices": [
+      {
+       "value": "nase",
+       "label": {
+        "de": "Nase",
+        "en": "Nose"
+       }
+      },
+      {
+       "value": "loeffel",
+       "label": {
+        "de": "Löffel",
+        "en": "Spoons"
+       }
+      },
+      {
+       "value": "zunge",
+       "label": {
+        "de": "Zunge",
+        "en": "Tongue"
+       }
+      },
+      {
+       "value": "hand",
+       "label": {
+        "de": "Hand",
+        "en": "Hand"
+       }
+      }
+     ]
+    },
+    {
+     "id": "tempo",
+     "type": "choice",
+     "default": "normal",
+     "group": {
+      "de": "Reaktion",
+      "en": "Reaction"
+     },
+     "label": {
+      "de": "Tempo der Gegner",
+      "en": "Speed of opponents"
+     },
+     "help": {
+      "de": "Wie schnell die KI Karten weitergibt und das Zeichen bemerkt. Jede Spielstärke hat dazu ihr eigenes Tempo.",
+      "en": "How quickly the AI passes cards and notices the sign. Each strength also has its own speed."
+     },
+     "choices": [
+      {
+       "value": "ruhig",
+       "label": {
+        "de": "Ruhig",
+        "en": "Relaxed"
+       }
+      },
+      {
+       "value": "normal",
+       "label": {
+        "de": "Normal",
+        "en": "Normal"
+       }
+      },
+      {
+       "value": "flott",
+       "label": {
+        "de": "Flott",
+        "en": "Brisk"
+       }
+      },
+      {
+       "value": "blitz",
+       "label": {
+        "de": "Blitzschnell",
+        "en": "Lightning"
+       }
+      }
+     ]
+    },
+    {
+     "id": "zeichen",
+     "type": "choice",
+     "default": "leuchten",
+     "group": {
+      "de": "Reaktion",
+      "en": "Reaction"
+     },
+     "label": {
+      "de": "Wie auffällig ist das Zeichen?",
+      "en": "How obvious is the sign?"
+     },
+     "help": {
+      "de": "Heimlich: Nur ein kleines Schild beim Mitspieler verrät es. Leuchten: Dein großer Knopf leuchtet auf. Rufen: Der Erste sagt es laut.",
+      "en": "Secret: only a small tag next to the player gives it away. Glow: your big button lights up. Call: the first one says it out loud."
+     },
+     "choices": [
+      {
+       "value": "leise",
+       "label": {
+        "de": "Heimlich",
+        "en": "Secret"
+       }
+      },
+      {
+       "value": "leuchten",
+       "label": {
+        "de": "Knopf leuchtet",
+        "en": "Button glows"
+       }
+      },
+      {
+       "value": "rufen",
+       "label": {
+        "de": "Laut rufen",
+        "en": "Call it out"
+       }
+      }
+     ]
+    },
+    {
+     "id": "fehlgriff",
+     "type": "choice",
+     "default": "runde",
+     "group": {
+      "de": "Reaktion",
+      "en": "Reaction"
+     },
+     "label": {
+      "de": "Fehlalarm",
+      "en": "False alarm"
+     },
+     "help": {
+      "de": "Was passiert, wenn du das Zeichen machst, obwohl noch niemand vier gleiche hat? Du verlierst die Runde, du bekommst einen Strafpunkt und es geht weiter, oder es ist nur peinlich.",
+      "en": "What happens if you give the sign while nobody has a full set yet? You lose the round, you take a penalty point and play goes on, or it is merely embarrassing."
+     },
+     "choices": [
+      {
+       "value": "runde",
+       "label": {
+        "de": "Runde verloren",
+        "en": "Round lost"
+       }
+      },
+      {
+       "value": "punkt",
+       "label": {
+        "de": "Strafpunkt",
+        "en": "Penalty point"
+       }
+      },
+      {
+       "value": "nichts",
+       "label": {
+        "de": "Nur peinlich",
+        "en": "Just embarrassing"
+       }
+      }
+     ]
+    },
+    {
+     "id": "taeuschen",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Reaktion",
+      "en": "Reaction"
+     },
+     "label": {
+      "de": "Antäuschen erlaubt",
+      "en": "Bluffing allowed"
+     },
+     "help": {
+      "de": "Du darfst so tun, als ob: Dann steht bei dir „Ohr“ statt „Nase“. Wer nicht genau hinsieht und das Zeichen macht, hat einen Fehlalarm.",
+      "en": "You may pretend: your tag then says “Ear” instead of “Nose”. Anyone who does not look closely and gives the sign has raised a false alarm."
+     }
+    },
+    {
+     "id": "ziehen",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Mit Ziehstapel (Spoons)",
+      "en": "With a draw pile (Spoons)"
+     },
+     "help": {
+      "de": "Gespielt wird mit 52 Karten. Der Geber zieht immer neue Karten vom Stapel und gibt weiter, was er nicht braucht. Jeder nimmt, was vom Nachbarn kommt, ohne auf die anderen zu warten.",
+      "en": "You play with 52 cards. The dealer keeps drawing from the stock and passes on what they do not need. Everyone takes what comes from their neighbour without waiting for the rest."
+     }
+    },
+    {
+     "id": "karten",
+     "type": "choice",
+     "default": 4,
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Karten auf der Hand",
+      "en": "Cards in hand"
+     },
+     "help": {
+      "de": "Mit drei Karten sammelst du Drillinge. Das geht schneller und ist gut für Kinder.",
+      "en": "With three cards you collect three of a kind. That is quicker and good for children."
+     },
+     "choices": [
+      {
+       "value": 3,
+       "label": "3"
+      },
+      {
+       "value": 4,
+       "label": "4"
+      }
+     ]
+    },
+    {
+     "id": "sammeln",
+     "type": "choice",
+     "default": "gleiche",
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Was wird gesammelt?",
+      "en": "What do you collect?"
+     },
+     "help": {
+      "de": "Bei „Folge“ (auch Jig genannt) brauchst du Karten, die im Wert direkt aufeinander folgen, zum Beispiel 9, 10, Bube, Dame. Die Farbe ist egal.",
+      "en": "With “run” (also called Jig) you need cards that follow each other in rank, such as 9, 10, jack, queen. Suits do not matter."
+     },
+     "choices": [
+      {
+       "value": "gleiche",
+       "label": {
+        "de": "Gleiche Karten",
+        "en": "Same rank"
+       }
+      },
+      {
+       "value": "folge",
+       "label": {
+        "de": "Folge",
+        "en": "Run"
+       }
+      }
+     ]
+    },
+    {
+     "id": "joker",
+     "type": "choice",
+     "default": 0,
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Joker",
+      "en": "Jokers"
+     },
+     "help": {
+      "de": "Ein Joker ersetzt jede Karte. Ohne Ziehstapel fehlt dafür je Joker eine andere Karte.",
+      "en": "A joker stands for any card. Without a draw pile, each joker replaces one of the other cards."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "Keine",
+        "en": "None"
+       }
+      },
+      {
+       "value": 1,
+       "label": "1"
+      },
+      {
+       "value": 2,
+       "label": "2"
+      }
+     ]
+    },
+    {
+     "id": "richtung",
+     "type": "choice",
+     "default": "links",
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Weitergeben",
+      "en": "Passing"
+     },
+     "help": {
+      "de": "In welche Richtung wandern die Karten? Beim Wechsel geht es jede zweite Runde andersherum.",
+      "en": "Which way do the cards travel? With alternate, every second round goes the other way."
+     },
+     "choices": [
+      {
+       "value": "links",
+       "label": {
+        "de": "Nach links",
+        "en": "To the left"
+       }
+      },
+      {
+       "value": "rechts",
+       "label": {
+        "de": "Nach rechts",
+        "en": "To the right"
+       }
+      },
+      {
+       "value": "wechsel",
+       "label": {
+        "de": "Im Wechsel",
+        "en": "Alternate"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ende",
+     "type": "choice",
+     "default": 0,
+     "group": {
+      "de": "Wertung",
+      "en": "Scoring"
+     },
+     "label": {
+      "de": "Wie lange wird gespielt?",
+      "en": "How long do you play?"
+     },
+     "help": {
+      "de": "Bei fester Rundenzahl gewinnt, wer am seltensten verloren hat. Mit einem Wort bekommt die Schlafmütze jedes Mal einen Buchstaben dazu, bis das Wort voll ist. Bei „K.o.“ scheidet jeder Verlierer sofort aus, bis einer übrig bleibt.",
+      "en": "With a fixed number of rounds, whoever lost least often wins. With a word, the loser gets one more letter each time until the word is complete. With “knockout”, every loser is out at once until one is left."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "Feste Rundenzahl",
+        "en": "Fixed rounds"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "de": "K.o.",
+        "en": "Knockout"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "de": "S A U",
+        "en": "P I G"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "de": "E S E L",
+        "en": "M U L E"
+       }
+      },
+      {
+       "value": 6,
+       "label": {
+        "de": "L Ö F F E L",
+        "en": "S P O O N S"
+       }
+      },
+      {
+       "value": 11,
+       "label": {
+        "de": "S C H L A F M Ü T Z E",
+        "en": "S L E E P Y H E A D S"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ausscheiden",
+     "type": "toggle",
+     "default": true,
+     "needs": {
+      "ende": [
+       3,
+       4,
+       6,
+       11
+      ]
+     },
+     "group": {
+      "de": "Wertung",
+      "en": "Scoring"
+     },
+     "label": {
+      "de": "Volles Wort scheidet aus",
+      "en": "Full word means out"
+     },
+     "help": {
+      "de": "Wer das Wort voll hat, sieht nur noch zu, und die anderen spielen weiter, bis einer übrig ist. Ausgeschaltet endet die Partie beim ersten vollen Wort.",
+      "en": "Whoever completes the word only watches, and the others play on until one is left. Switched off, the game ends with the first complete word."
+     }
+    },
+    {
+     "id": "verlierer",
+     "type": "choice",
+     "default": 1,
+     "group": {
+      "de": "Wertung",
+      "en": "Scoring"
+     },
+     "label": {
+      "de": "Verlierer je Runde",
+      "en": "Losers per round"
+     },
+     "help": {
+      "de": "Bei zwei Verlierern (zwei Löffel zu wenig) endet die Runde, sobald nur noch zwei schlafen. Sind nur noch zwei Leute im Spiel, verliert trotzdem nur einer.",
+      "en": "With two losers (two spoons short), the round ends when only two are still asleep. With just two people left in the game, only one of them loses."
+     },
+     "choices": [
+      {
+       "value": 1,
+       "label": {
+        "de": "Nur der Letzte",
+        "en": "Only the last"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "de": "Die letzten zwei",
+        "en": "The last two"
+       }
+      }
+     ]
+    }
+   ],
+   "phrases": [
+    {
+     "id": "aufwachen",
+     "text": {
+      "de": "Aufwachen!",
+      "en": "Wake up!"
+     }
+    },
+    {
+     "id": "nase-juckt",
+     "text": {
+      "de": "Meine Nase juckt nur.",
+      "en": "My nose just itches."
+     }
+    },
+    {
+     "id": "nur-geblinzelt",
+     "text": {
+      "de": "Ich habe nur geblinzelt!",
+      "en": "I only blinked!"
+     }
+    },
+    {
+     "id": "sammelst-du",
+     "text": {
+      "de": "Sammelst du etwa Könige?",
+      "en": "Are you collecting kings?"
+     }
+    }
+   ]
+  }
+ },
+ {
   "path": "packs/games/schnapsen/",
   "manifest": {
    "format": "kartenkammer/paket@1",
@@ -4216,6 +5379,488 @@
        }
       }
      ]
+    }
+   ]
+  }
+ },
+ {
+  "path": "packs/games/schwarzer-peter/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "schwarzer-peter",
+   "version": "1.0.0",
+   "name": {
+    "de": "Schwarzer Peter",
+    "en": "Old Maid (Black Peter)"
+   },
+   "author": "semock001",
+   "license": "AGPL-3.0-only",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "lessons": "lektionen.json",
+   "players": {
+    "min": 2,
+    "max": 6,
+    "usual": 4
+   },
+   "deck": {
+    "suits": [
+     "C",
+     "S",
+     "H",
+     "D"
+    ],
+    "ranks": [
+     "7",
+     "8",
+     "9",
+     "T",
+     "J",
+     "Q",
+     "K",
+     "A"
+    ],
+    "copies": 1,
+    "jokers": 0
+   },
+   "difficulty": 1,
+   "minutes": 10,
+   "category": "familie",
+   "summary": {
+    "de": "Paare ablegen und bloß nicht auf dem Pik-Buben sitzen bleiben.",
+    "en": "Discard your pairs and do not get stuck with the jack of spades."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "rounds": {
+    "default": 3,
+    "choices": [
+     1,
+     3,
+     5,
+     10
+    ]
+   },
+   "unit": {
+    "de": "Punkte",
+    "en": "points"
+   },
+   "feats": [
+    {
+     "id": "flink",
+     "name": {
+      "de": "Schnell weg",
+      "en": "Quick exit"
+     },
+     "text": {
+      "de": "Sei als Erster alle Karten los.",
+      "en": "Be the first to get rid of all your cards."
+     }
+    },
+    {
+     "id": "lockvogel",
+     "name": {
+      "de": "Reingelegt!",
+      "en": "Gotcha!"
+     },
+     "text": {
+      "de": "Lass den Schwarzen Peter herausgucken, und jemand zieht ihn.",
+      "en": "Let Black Peter stick out of your hand and have somebody draw him."
+     }
+    },
+    {
+     "id": "heiss",
+     "name": {
+      "de": "Heiße Kartoffel",
+      "en": "Hot potato"
+     },
+     "text": {
+      "de": "Werde den Schwarzen Peter dreimal in einer Runde los.",
+      "en": "Get rid of Black Peter three times in one round."
+     }
+    }
+   ],
+   "options": [
+    {
+     "id": "peter",
+     "type": "choice",
+     "default": "pik",
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Der Schwarze Peter ist",
+      "en": "Black Peter is"
+     },
+     "help": {
+      "de": "Bei Bube und Dame fehlt die passende zweite Karte im Blatt, deshalb bleibt eine allein. Ist die Karte geheim, wird irgendeine weggelegt, und niemand weiß welche.",
+      "en": "With a jack or queen its partner is taken out, so one stays alone. If it is secret, some card is put aside and nobody knows which."
+     },
+     "choices": [
+      {
+       "value": "pik",
+       "label": {
+        "de": "Pik-Bube",
+        "en": "Jack of spades"
+       }
+      },
+      {
+       "value": "dame",
+       "label": {
+        "de": "Pik-Dame",
+        "en": "Queen of spades"
+       }
+      },
+      {
+       "value": "hansl",
+       "label": {
+        "de": "Herz-Dame (Schinderhansl)",
+        "en": "Queen of hearts (Schinderhansl)"
+       }
+      },
+      {
+       "value": "joker",
+       "label": {
+        "de": "ein Joker",
+        "en": "a joker"
+       }
+      },
+      {
+       "value": "zwei",
+       "label": {
+        "de": "zwei Joker",
+        "en": "two jokers"
+       }
+      },
+      {
+       "value": "geheim",
+       "label": {
+        "de": "geheim",
+        "en": "a secret"
+       }
+      }
+     ]
+    },
+    {
+     "id": "blatt",
+     "type": "choice",
+     "default": 32,
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Größe des Blatts",
+      "en": "Size of the deck"
+     },
+     "help": {
+      "de": "Weniger Karten heißt kürzere Runden. Mit 52 Karten dauert es länger, das lohnt sich ab vier Personen.",
+      "en": "Fewer cards make shorter rounds. With 52 cards it takes longer, which suits four or more players."
+     },
+     "choices": [
+      {
+       "value": 24,
+       "label": {
+        "de": "24 (ab der Neun)",
+        "en": "24 (nine and up)"
+       }
+      },
+      {
+       "value": 32,
+       "label": {
+        "de": "32 (ab der Sieben)",
+        "en": "32 (seven and up)"
+       }
+      },
+      {
+       "value": 52,
+       "label": {
+        "de": "52 (alle)",
+        "en": "52 (all)"
+       }
+      }
+     ]
+    },
+    {
+     "id": "paare",
+     "type": "choice",
+     "default": "farbe",
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Ein Paar sind",
+      "en": "A pair is"
+     },
+     "help": {
+      "de": "Zählt nur der Wert, passen auch eine rote und eine schwarze Acht zusammen. Dann geht es schneller.",
+      "en": "If only the rank counts, a red eight and a black eight go together as well. That makes for a faster game."
+     },
+     "choices": [
+      {
+       "value": "farbe",
+       "label": {
+        "de": "zwei rote oder zwei schwarze",
+        "en": "two reds or two blacks"
+       }
+      },
+      {
+       "value": "wert",
+       "label": {
+        "de": "zwei mit gleichem Wert",
+        "en": "any two of the same rank"
+       }
+      }
+     ]
+    },
+    {
+     "id": "stapel",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Nur vier Karten auf die Hand",
+      "en": "Hands of four with a stock"
+     },
+     "help": {
+      "de": "Der Rest liegt als Stapel in der Mitte. Nach dem Ziehen füllst du deine Hand wieder auf vier Karten auf. So spielt man in Bayern.",
+      "en": "The rest lies in the middle as a stock. After drawing you fill your hand up to four again. This is the Bavarian way."
+     }
+    },
+    {
+     "id": "richtung",
+     "type": "choice",
+     "default": "rechts",
+     "group": {
+      "de": "Ziehen",
+      "en": "Drawing"
+     },
+     "label": {
+      "de": "Gezogen wird",
+      "en": "You draw from"
+     },
+     "help": {
+      "de": "Ziehst du bei wem du willst, kannst du jemandem mit dem Schwarzen Peter aus dem Weg gehen.",
+      "en": "If you may choose freely, you can avoid whoever you think has Black Peter."
+     },
+     "choices": [
+      {
+       "value": "rechts",
+       "label": {
+        "de": "beim rechten Nachbarn",
+        "en": "the player on your right"
+       }
+      },
+      {
+       "value": "links",
+       "label": {
+        "de": "beim linken Nachbarn",
+        "en": "the player on your left"
+       }
+      },
+      {
+       "value": "frei",
+       "label": {
+        "de": "bei wem man will",
+        "en": "anyone you like"
+       }
+      }
+     ]
+    },
+    {
+     "id": "nochmal",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Ziehen",
+      "en": "Drawing"
+     },
+     "label": {
+      "de": "Nach einem Paar noch einmal ziehen",
+      "en": "Draw again after a pair"
+     },
+     "help": {
+      "de": "Passt deine gezogene Karte, bist du gleich noch einmal dran.",
+      "en": "If the card you drew makes a pair, you go again right away."
+     }
+    },
+    {
+     "id": "umstecken",
+     "type": "toggle",
+     "default": true,
+     "group": {
+      "de": "Ziehen",
+      "en": "Drawing"
+     },
+     "label": {
+      "de": "Mischen und Locken erlaubt",
+      "en": "Shuffling and tempting allowed"
+     },
+     "help": {
+      "de": "Bevor jemand bei dir zieht, darfst du deine Karten mischen oder eine herausgucken lassen. Ohne diese Regel geht es schneller.",
+      "en": "Before somebody draws from you, you may shuffle your cards or let one stick out. Without this rule the game is faster."
+     }
+    },
+    {
+     "id": "anfang",
+     "type": "choice",
+     "default": "links",
+     "group": {
+      "de": "Ziehen",
+      "en": "Drawing"
+     },
+     "label": {
+      "de": "Es beginnt",
+      "en": "The first to draw is"
+     },
+     "help": {
+      "de": "Haben mehrere gleich viele Karten, beginnt davon, wer zuerst links vom Geber sitzt.",
+      "en": "If several players hold the same number, the one nearest to the dealer’s left starts."
+     },
+     "choices": [
+      {
+       "value": "links",
+       "label": {
+        "de": "wer links vom Geber sitzt",
+        "en": "the player left of the dealer"
+       }
+      },
+      {
+       "value": "meiste",
+       "label": {
+        "de": "wer die meisten Karten hat",
+        "en": "whoever holds the most cards"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ende",
+     "type": "choice",
+     "default": "letzter",
+     "group": {
+      "de": "Ende und Punkte",
+      "en": "Ending and points"
+     },
+     "label": {
+      "de": "Die Runde endet",
+      "en": "The round ends"
+     },
+     "help": {
+      "de": "Endet sie, sobald jemand fertig ist, gewinnt dieser Spieler, und wer dann den Schwarzen Peter hat, verliert.",
+      "en": "If it ends as soon as somebody is out, that player wins and whoever holds Black Peter then loses."
+     },
+     "choices": [
+      {
+       "value": "letzter",
+       "label": {
+        "de": "wenn nur der Schwarze Peter übrig ist",
+        "en": "when only Black Peter is left"
+       }
+      },
+      {
+       "value": "erster",
+       "label": {
+        "de": "sobald jemand keine Karten mehr hat",
+        "en": "as soon as somebody is out of cards"
+       }
+      }
+     ]
+    },
+    {
+     "id": "umgekehrt",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Ende und Punkte",
+      "en": "Ending and points"
+     },
+     "label": {
+      "de": "Der Schwarze Peter gewinnt",
+      "en": "Black Peter wins"
+     },
+     "help": {
+      "de": "Verkehrte Welt: Wer am Ende auf ihm sitzen bleibt, hat gewonnen.",
+      "en": "The world upside down: whoever is stuck with him at the end is the winner."
+     }
+    },
+    {
+     "id": "wertung",
+     "type": "choice",
+     "default": "sicher",
+     "group": {
+      "de": "Ende und Punkte",
+      "en": "Ending and points"
+     },
+     "label": {
+      "de": "Punkte gibt es",
+      "en": "Points are given"
+     },
+     "help": {
+      "de": "Nach Reihenfolge zählt, wie früh du fertig bist. Bei den Paaren bringt jedes Paar einen Punkt, und der Schwarze Peter kostet fünf.",
+      "en": "By order it matters how early you are out. With pairs, each one scores a point and Black Peter costs five."
+     },
+     "choices": [
+      {
+       "value": "sicher",
+       "label": {
+        "de": "für alle in Sicherheit",
+        "en": "to everyone who is safe"
+       }
+      },
+      {
+       "value": "platz",
+       "label": {
+        "de": "nach Reihenfolge",
+        "en": "by finishing order"
+       }
+      },
+      {
+       "value": "paare",
+       "label": {
+        "de": "für jedes Paar",
+        "en": "for every pair"
+       }
+      }
+     ]
+    }
+   ],
+   "phrases": [
+    {
+     "id": "greifzu",
+     "text": {
+      "de": "Greif ruhig zu!",
+      "en": "Help yourself!"
+     }
+    },
+    {
+     "id": "unschuld",
+     "text": {
+      "de": "Ich hab ihn nicht, ehrlich!",
+      "en": "I don’t have him, honest!"
+     }
+    },
+    {
+     "id": "grinsen",
+     "text": {
+      "de": "Warum grinst du so?",
+      "en": "Why are you grinning?"
+     }
+    },
+    {
+     "id": "gleichdu",
+     "text": {
+      "de": "Den kriegst du auch noch!",
+      "en": "He is coming your way!"
+     }
     }
    ]
   }

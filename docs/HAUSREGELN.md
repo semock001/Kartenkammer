@@ -2,7 +2,7 @@
 
 # Hausregeln
 
-Alle Hausregeln, die wir für unsere 22 Spiele kennen und die sich als Einstellung einbauen lassen. 144 von 291 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
+Alle Hausregeln, die wir für unsere 25 Spiele kennen und die sich als Einstellung einbauen lassen. 181 von 328 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
 
 Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die Nummern bleiben gleich, neue Regeln kommen immer unten dazu.
 
@@ -21,23 +21,26 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Rommé](#romme) | 23 | 0 | 0 |
 | [Solitär](#solitaer) | 2 | 5 | 3 |
 | [Doppelkopf](#doppelkopf) | 26 | 0 | 0 |
+| [Poker](#texas-holdem) | 11 | 10 | 3 |
 | [Schafkopf](#schafkopf) | 5 | 11 | 4 |
 | [Canasta](#canasta) | 7 | 6 | 1 |
 | [Schwimmen](#schwimmen) | 2 | 11 | 9 |
 | [Blackjack](#blackjack) | 4 | 8 | 7 |
 | [Präsident](#praesident) | 4 | 10 | 6 |
 | [Bauernskat](#offiziersskat) | 2 | 5 | 3 |
+| [Schwarzer Peter](#schwarzer-peter) | 11 | 0 | 0 |
 | [Spider](#spider) | 1 | 4 | 3 |
+| [Quartett](#quartett) | 12 | 9 | 4 |
 | [Schnapsen](#schnapsen) | 2 | 7 | 5 |
 | [Lügen](#luegen) | 3 | 8 | 3 |
 | [Sechsundsechzig](#sechsundsechzig) | 3 | 5 | 3 |
 | [Gin Rommé](#gin-rummy) | 2 | 9 | 7 |
 | [FreeCell](#freecell) | 3 | 4 | 0 |
 | [Hearts](#hearts) | 9 | 7 | 4 |
+| [Krieg](#krieg) | 13 | 0 | 0 |
 | [Siebzehn und Vier](#siebzehn-und-vier) | 4 | 8 | 6 |
 | [Pyramide](#pyramide) | 2 | 4 | 0 |
-| [Quartett](#quartett) | 12 | 9 | 4 |
-| [Poker](#texas-holdem) | 11 | 10 | 3 |
+| [Schlafmütze](#schlafmuetze) | 13 | 0 | 0 |
 
 ## Womit wir anfangen würden
 
@@ -173,6 +176,33 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 25 | Bock nach 120 zu 120 | Haben beide Parteien genau 120 Augen, folgt eine Bockrunde. | öfter | ✔ einstellbar, Vorgabe: aus |
 | 26 | Bock nach verlorener Ansage | Wer etwas ansagt und verliert, löst eine Bockrunde aus. | öfter | ✔ einstellbar, Vorgabe: aus |
 
+<a id="texas-holdem"></a>
+## Poker
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Spielmünzen zu Beginn | 100, 200 oder 500. | häufig | ✔ einstellbar, Vorgabe: 200 |
+| 2 | Länge der Partie | 20, 40 oder 80 Blätter, oder bis einer alles hat. | häufig | ✔ einstellbar, Vorgabe: 40 Blätter |
+| 3 | Nachkaufen | Wer pleite ist, bekommt noch einmal das Startguthaben. Gar nicht, einmal oder dreimal. | häufig | ✔ einstellbar, Vorgabe: nein |
+| 4 | Einsatzgrenze | Ohne Limit, höchstens so viel wie der Topf oder feste Beträge. | häufig | ✔ einstellbar, Vorgabe: ohne Limit |
+| 5 | Blinds steigen | Nie oder alle 5, 10 oder 20 Blätter. | häufig | ✔ einstellbar, Vorgabe: alle 10 Blätter |
+| 6 | Ante | Ein kleiner Einsatz von jedem vor dem Geben. Oder der Big Blind zahlt ihn für alle. | häufig | ✔ einstellbar, Vorgabe: nein |
+| 7 | Straddle | Der Spieler nach dem Big Blind setzt blind das Doppelte. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 8 | Bomb Pot | Jedes 5. oder 10. Blatt zahlen alle, und es geht sofort mit dem Flop los. | öfter | ✔ einstellbar, Vorgabe: nie |
+| 9 | Prämie für Sieben-Zwei | Wer mit dem schwächsten Blatt gewinnt, bekommt von jedem einen Big Blind. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 10 | Blätter am Ende zeigen | Alle zeigen, oder Geschlagene legen verdeckt weg. | häufig | ✔ einstellbar, Vorgabe: alle, die dabei sind |
+| 11 | Zeigen, was noch gekommen wäre | Endet ein Blatt früh, liegen die restlichen Karten trotzdem offen. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 12 | Freiwilliger Straddle | Den dritten Blind zahlt nur, wer will, und wer danach sitzt, darf noch einmal verdoppeln. | öfter | offen, klein |
+| 13 | Kopfgeld | Wer jemanden aus der Partie wirft, bekommt dafür eine Prämie. | öfter | offen, klein |
+| 14 | Zweimal aufdecken | Sind alle Münzen drin, wird der Rest zweimal gegeben und der Topf halbiert. | öfter | offen, mittel |
+| 15 | Bedenkzeit | Wer zu lange überlegt, schiebt oder steigt aus. Online gibt es schon eine Uhr. | öfter | offen, klein |
+| 16 | Joker im Spiel | Ein oder zwei Karten dürfen jede andere ersetzen. Fünf Gleiche werden dann möglich. | öfter | offen, mittel |
+| 17 | Omaha | Jeder hat vier eigene Karten und muss genau zwei davon benutzen. | häufig | offen, mittel |
+| 18 | Pineapple | Drei eigene Karten, eine davon legst du vor oder nach dem Flop weg. | öfter | offen, mittel |
+| 19 | Kurzes Blatt | Ohne Zwei bis Fünf. Ein Flush schlägt dann das Full House. | öfter | offen, mittel |
+| 20 | Hoch und Tief | Den halben Topf bekommt das beste Blatt, die andere Hälfte das niedrigste. | öfter | offen, groß |
+| 21 | Fünf Karten ziehen | Das klassische Poker: fünf verdeckte Karten, einmal tauschen. | öfter | offen, groß |
+
 <a id="schafkopf"></a>
 ## Schafkopf
 
@@ -284,6 +314,23 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 6 | Null | Wer es ansagt, darf keinen Stich machen. | selten | offen, mittel |
 | 7 | Trumpf aufdecken statt ansagen | Die Farbe einer umgedrehten Karte ist Trumpf. | selten | offen, klein |
 
+<a id="schwarzer-peter"></a>
+## Schwarzer Peter
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Ein anderer Schwarzer Peter | Pik-Dame, Herz-Dame, ein oder zwei Joker, oder eine geheime Karte fehlt. | häufig | ✔ einstellbar, Vorgabe: Pik-Bube |
+| 2 | Größe des Blatts | Mit 24, 32 oder 52 Karten. | häufig | ✔ einstellbar, Vorgabe: 32 (ab der Sieben) |
+| 3 | Nur der Wert zählt | Ein Paar darf auch aus einer roten und einer schwarzen Karte bestehen. | häufig | ✔ einstellbar, Vorgabe: zwei rote oder zwei schwarze |
+| 4 | Nur vier Karten auf die Hand | Der Rest ist ein Stapel, aus dem man nach dem Ziehen auffüllt. So spielt man den Schinderhansl in Bayern. | selten | ✔ einstellbar, Vorgabe: aus |
+| 5 | Bei wem gezogen wird | Beim rechten Nachbarn, beim linken oder bei wem man will. | häufig | ✔ einstellbar, Vorgabe: beim rechten Nachbarn |
+| 6 | Nach einem Paar noch einmal ziehen | Wer ein Paar ablegt, ist gleich noch einmal dran. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 7 | Mischen und Locken | Vor dem Ziehen darf man seine Karten mischen oder eine herausgucken lassen. | häufig | ✔ einstellbar, Vorgabe: an |
+| 8 | Wer beginnt | Links vom Geber oder wer die meisten Karten hat. | öfter | ✔ einstellbar, Vorgabe: wer links vom Geber sitzt |
+| 9 | Schluss beim Ersten | Die Runde endet, sobald jemand keine Karten mehr hat. | öfter | ✔ einstellbar, Vorgabe: wenn nur der Schwarze Peter übrig ist |
+| 10 | Verkehrte Welt | Wer den Schwarzen Peter behält, gewinnt. | selten | ✔ einstellbar, Vorgabe: aus |
+| 11 | Punkte | Ein Punkt für alle in Sicherheit, Punkte nach Reihenfolge oder für jedes Paar. | selten | ✔ einstellbar, Vorgabe: für alle in Sicherheit |
+
 <a id="spider"></a>
 ## Spider
 
@@ -294,6 +341,33 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 3 | Fertige Folgen selbst abräumen | Du entscheidest, wann eine Folge den Tisch verlässt. | selten | offen, klein |
 | 4 | Lockeres Spider | Folgen lassen sich auch mit gemischten Farben bewegen. | öfter | offen, klein |
 | 5 | Kleines Spider | Nur ein Kartenspiel und sieben Reihen. | selten | offen, mittel |
+
+<a id="quartett"></a>
+## Quartett
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Was wird gespielt? | Quartette sammeln oder Trumpf-Quartett mit Werten. | häufig | ✔ einstellbar, Vorgabe: Quartette sammeln |
+| 2 | Karten im Spiel | 32 oder für eine kürzere Runde 24 Karten. | öfter | ✔ einstellbar, Vorgabe: 32 (A bis H) |
+| 3 | Gefragt wird nach | Nach einer bestimmten Karte oder nur nach der Gruppe. Dann gibt es alles, was die Person davon hat. | häufig | ✔ einstellbar, Vorgabe: einer bestimmten Karte |
+| 4 | Nach einem Treffer weiterfragen | Sonst ist nach jeder Frage jemand anderes dran. | häufig | ✔ einstellbar, Vorgabe: an |
+| 5 | Nach einem Nein fragt | Wer gefragt wurde oder wer links sitzt. | häufig | ✔ einstellbar, Vorgabe: wer gefragt wurde |
+| 6 | Quartette selbst ansagen | Wer es vor der nächsten Frage vergisst, ist den Zug los. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 7 | Mit Nachziehstapel | Nicht alle Karten werden verteilt, nach einem Nein wird gezogen. Zu zweit immer. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 8 | Nach jeder Gruppe fragen | Man darf auch nach Gruppen fragen, von denen man selbst nichts hat. | öfter | offen, mittel |
+| 9 | Glück beim Ziehen | Zieht man vom Stapel genau die gefragte Karte, darf man weiterfragen. | öfter | offen, klein |
+| 10 | Nur eine Karte je Gruppe | Wird nach der Gruppe gefragt, sucht die gefragte Person eine einzige Karte aus. | öfter | offen, mittel |
+| 11 | Bitte und danke | Wer beim Fragen das Zauberwort vergisst, bekommt die Karte nicht. | öfter | offen, mittel |
+| 12 | Karte blind ziehen | Für kleine Kinder: Statt zu fragen, zieht man reihum eine verdeckte Karte. | öfter | offen, mittel |
+| 13 | Bei Gleichstand | Trumpf: Alle spielen um den Haufen, nur die Gleichen stechen, oder der Ansager gewinnt. | häufig | ✔ einstellbar, Vorgabe: spielen alle weiter |
+| 14 | Schluss nach | Trumpf: 15, 25 oder 50 Stiche. | öfter | ✔ einstellbar, Vorgabe: 25 Stichen |
+| 15 | Den nächsten Wert nennt | Trumpf: Einer nach dem anderen oder immer, wer den Stich gewinnt. | öfter | ✔ einstellbar, Vorgabe: einer nach dem anderen |
+| 16 | Beim Mief gewinnt der kleinste Wert | Trumpf: Ein Wert, bei dem weniger mehr ist. | öfter | ✔ einstellbar, Vorgabe: an |
+| 17 | Nie zweimal derselbe Wert | Trumpf: Der Wert vom letzten Stich ist gesperrt. | selten | ✔ einstellbar, Vorgabe: aus |
+| 18 | Ein Monster schlägt alle | Trumpf: Eine Karte gewinnt immer, nur nicht gegen die Karten mit der Nummer 1. | öfter | offen, klein |
+| 19 | Der Verlierer sagt an | Trumpf: Den nächsten Wert nennt, wer den kleinsten hatte. | selten | offen, klein |
+| 20 | Zwei Werte auf einmal | Trumpf: Man nennt zwei Werte und muss in beiden vorn liegen. | selten | offen, mittel |
+| 21 | Bis einer alle Karten hat | Trumpf: Ohne Obergrenze. Das kann sehr lange dauern. | häufig | offen, klein |
 
 <a id="schnapsen"></a>
 ## Schnapsen
@@ -393,6 +467,25 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 15 | Karten offen anmelden | Pik-Dame, Karo-Bube, Herz-Ass oder Kreuz-Zehn offen hinlegen, dann zählen sie doppelt. | selten | offen, groß |
 | 16 | Mit zwei Kartenspielen | Für sechs bis zehn Spieler. Gleiche Karten heben sich auf. | selten | offen, mittel |
 
+<a id="krieg"></a>
+## Krieg
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Größe des Blatts | Mit 32 oder 52 Karten. | häufig | ✔ einstellbar, Vorgabe: 52 Karten |
+| 2 | Joker | Zwei Joker schlagen alles. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 3 | Die kleinste Karte | Die Zwei schlägt das Ass oder löst immer ein Stechen aus. | häufig | ✔ einstellbar, Vorgabe: ist einfach klein |
+| 4 | Trumpf | Eine ausgeloste Farbe schlägt alle anderen. | selten | ✔ einstellbar, Vorgabe: aus |
+| 5 | Frieden | Die niedrigere Karte gewinnt. | selten | ✔ einstellbar, Vorgabe: aus |
+| 6 | Karten im Stechen | Eine, zwei oder drei Karten verdeckt, jedes Mal eine mehr, gleich die nächste, oder die Farbe entscheidet. | häufig | ✔ einstellbar, Vorgabe: eine Karte verdeckt |
+| 7 | Im Stechen aussuchen | Man tippt selbst an, welche der verdeckten Karten zählt. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 8 | Eine Sechs rettet dich | Eine Sechs unter den verdeckten Karten dreht ein verlorenes Stechen um. | selten | ✔ einstellbar, Vorgabe: aus |
+| 9 | Zu wenig Karten zum Stechen | Man verliert sofort oder sticht mit der letzten Karte. | häufig | ✔ einstellbar, Vorgabe: verliert sofort |
+| 10 | Karten auf der Hand | Mit zwei oder drei Karten auf der Hand sucht man aus, welche man spielt. | öfter | ✔ einstellbar, Vorgabe: keine, nur aufdecken |
+| 11 | Extrahaufen für die Beute | Gewonnenes wird erst gemischt und gespielt, wenn der Stapel leer ist. | öfter | ✔ einstellbar, Vorgabe: unter den Stapel |
+| 12 | Ende der Runde | Nach 30, 60 oder 120 Mal Aufdecken, oder wenn jemand alle Karten hat. | häufig | ✔ einstellbar, Vorgabe: nach 60 Mal (2 Minuten) |
+| 13 | Punkte | Ein Punkt für die Runde oder einer für jede Karte mehr. | selten | ✔ einstellbar, Vorgabe: einen für die Runde |
+
 <a id="siebzehn-und-vier"></a>
 ## Siebzehn und Vier
 
@@ -423,59 +516,24 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 5 | Zwei offene Karten am Stapel | Auch die nächste Karte des Stapels ist spielbar. | öfter | offen, mittel |
 | 6 | Alles muss weg | Gewonnen hast du erst, wenn auch der Stapel leer ist. | selten | offen, mittel |
 
-<a id="quartett"></a>
-## Quartett
+<a id="schlafmuetze"></a>
+## Schlafmütze
 
 | Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
 |---:|---|---|---|---|
-| 1 | Was wird gespielt? | Quartette sammeln oder Trumpf-Quartett mit Werten. | häufig | ✔ einstellbar, Vorgabe: Quartette sammeln |
-| 2 | Karten im Spiel | 32 oder für eine kürzere Runde 24 Karten. | öfter | ✔ einstellbar, Vorgabe: 32 (A bis H) |
-| 3 | Gefragt wird nach | Nach einer bestimmten Karte oder nur nach der Gruppe. Dann gibt es alles, was die Person davon hat. | häufig | ✔ einstellbar, Vorgabe: einer bestimmten Karte |
-| 4 | Nach einem Treffer weiterfragen | Sonst ist nach jeder Frage jemand anderes dran. | häufig | ✔ einstellbar, Vorgabe: an |
-| 5 | Nach einem Nein fragt | Wer gefragt wurde oder wer links sitzt. | häufig | ✔ einstellbar, Vorgabe: wer gefragt wurde |
-| 6 | Quartette selbst ansagen | Wer es vor der nächsten Frage vergisst, ist den Zug los. | öfter | ✔ einstellbar, Vorgabe: aus |
-| 7 | Mit Nachziehstapel | Nicht alle Karten werden verteilt, nach einem Nein wird gezogen. Zu zweit immer. | öfter | ✔ einstellbar, Vorgabe: aus |
-| 8 | Nach jeder Gruppe fragen | Man darf auch nach Gruppen fragen, von denen man selbst nichts hat. | öfter | offen, mittel |
-| 9 | Glück beim Ziehen | Zieht man vom Stapel genau die gefragte Karte, darf man weiterfragen. | öfter | offen, klein |
-| 10 | Nur eine Karte je Gruppe | Wird nach der Gruppe gefragt, sucht die gefragte Person eine einzige Karte aus. | öfter | offen, mittel |
-| 11 | Bitte und danke | Wer beim Fragen das Zauberwort vergisst, bekommt die Karte nicht. | öfter | offen, mittel |
-| 12 | Karte blind ziehen | Für kleine Kinder: Statt zu fragen, zieht man reihum eine verdeckte Karte. | öfter | offen, mittel |
-| 13 | Bei Gleichstand | Trumpf: Alle spielen um den Haufen, nur die Gleichen stechen, oder der Ansager gewinnt. | häufig | ✔ einstellbar, Vorgabe: spielen alle weiter |
-| 14 | Schluss nach | Trumpf: 15, 25 oder 50 Stiche. | öfter | ✔ einstellbar, Vorgabe: 25 Stichen |
-| 15 | Den nächsten Wert nennt | Trumpf: Einer nach dem anderen oder immer, wer den Stich gewinnt. | öfter | ✔ einstellbar, Vorgabe: einer nach dem anderen |
-| 16 | Beim Mief gewinnt der kleinste Wert | Trumpf: Ein Wert, bei dem weniger mehr ist. | öfter | ✔ einstellbar, Vorgabe: an |
-| 17 | Nie zweimal derselbe Wert | Trumpf: Der Wert vom letzten Stich ist gesperrt. | selten | ✔ einstellbar, Vorgabe: aus |
-| 18 | Ein Monster schlägt alle | Trumpf: Eine Karte gewinnt immer, nur nicht gegen die Karten mit der Nummer 1. | öfter | offen, klein |
-| 19 | Der Verlierer sagt an | Trumpf: Den nächsten Wert nennt, wer den kleinsten hatte. | selten | offen, klein |
-| 20 | Zwei Werte auf einmal | Trumpf: Man nennt zwei Werte und muss in beiden vorn liegen. | selten | offen, mittel |
-| 21 | Bis einer alle Karten hat | Trumpf: Ohne Obergrenze. Das kann sehr lange dauern. | häufig | offen, klein |
-
-<a id="texas-holdem"></a>
-## Poker
-
-| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
-|---:|---|---|---|---|
-| 1 | Spielmünzen zu Beginn | 100, 200 oder 500. | häufig | ✔ einstellbar, Vorgabe: 200 |
-| 2 | Länge der Partie | 20, 40 oder 80 Blätter, oder bis einer alles hat. | häufig | ✔ einstellbar, Vorgabe: 40 Blätter |
-| 3 | Nachkaufen | Wer pleite ist, bekommt noch einmal das Startguthaben. Gar nicht, einmal oder dreimal. | häufig | ✔ einstellbar, Vorgabe: nein |
-| 4 | Einsatzgrenze | Ohne Limit, höchstens so viel wie der Topf oder feste Beträge. | häufig | ✔ einstellbar, Vorgabe: ohne Limit |
-| 5 | Blinds steigen | Nie oder alle 5, 10 oder 20 Blätter. | häufig | ✔ einstellbar, Vorgabe: alle 10 Blätter |
-| 6 | Ante | Ein kleiner Einsatz von jedem vor dem Geben. Oder der Big Blind zahlt ihn für alle. | häufig | ✔ einstellbar, Vorgabe: nein |
-| 7 | Straddle | Der Spieler nach dem Big Blind setzt blind das Doppelte. | öfter | ✔ einstellbar, Vorgabe: aus |
-| 8 | Bomb Pot | Jedes 5. oder 10. Blatt zahlen alle, und es geht sofort mit dem Flop los. | öfter | ✔ einstellbar, Vorgabe: nie |
-| 9 | Prämie für Sieben-Zwei | Wer mit dem schwächsten Blatt gewinnt, bekommt von jedem einen Big Blind. | öfter | ✔ einstellbar, Vorgabe: aus |
-| 10 | Blätter am Ende zeigen | Alle zeigen, oder Geschlagene legen verdeckt weg. | häufig | ✔ einstellbar, Vorgabe: alle, die dabei sind |
-| 11 | Zeigen, was noch gekommen wäre | Endet ein Blatt früh, liegen die restlichen Karten trotzdem offen. | öfter | ✔ einstellbar, Vorgabe: aus |
-| 12 | Freiwilliger Straddle | Den dritten Blind zahlt nur, wer will, und wer danach sitzt, darf noch einmal verdoppeln. | öfter | offen, klein |
-| 13 | Kopfgeld | Wer jemanden aus der Partie wirft, bekommt dafür eine Prämie. | öfter | offen, klein |
-| 14 | Zweimal aufdecken | Sind alle Münzen drin, wird der Rest zweimal gegeben und der Topf halbiert. | öfter | offen, mittel |
-| 15 | Bedenkzeit | Wer zu lange überlegt, schiebt oder steigt aus. Online gibt es schon eine Uhr. | öfter | offen, klein |
-| 16 | Joker im Spiel | Ein oder zwei Karten dürfen jede andere ersetzen. Fünf Gleiche werden dann möglich. | öfter | offen, mittel |
-| 17 | Omaha | Jeder hat vier eigene Karten und muss genau zwei davon benutzen. | häufig | offen, mittel |
-| 18 | Pineapple | Drei eigene Karten, eine davon legst du vor oder nach dem Flop weg. | öfter | offen, mittel |
-| 19 | Kurzes Blatt | Ohne Zwei bis Fünf. Ein Flush schlägt dann das Full House. | öfter | offen, mittel |
-| 20 | Hoch und Tief | Den halben Topf bekommt das beste Blatt, die andere Hälfte das niedrigste. | öfter | offen, groß |
-| 21 | Fünf Karten ziehen | Das klassische Poker: fünf verdeckte Karten, einmal tauschen. | öfter | offen, groß |
+| 1 | Löffeln, Zunge oder Hand | Statt des Fingers an der Nase greift man nach Löffeln, von denen einer fehlt, streckt die Zunge raus oder legt die Hand auf den Tisch. | häufig | ✔ einstellbar, Vorgabe: Nase |
+| 2 | Tempo der Gegner | Ruhig, normal, flott oder blitzschnell: So schnell gibt die KI Karten weiter und bemerkt das Zeichen. | öfter | ✔ einstellbar, Vorgabe: Normal |
+| 3 | Heimliches oder lautes Zeichen | Das Zeichen ist nur am Schild zu sehen, lässt den Knopf leuchten oder wird gerufen. | öfter | ✔ einstellbar, Vorgabe: Knopf leuchtet |
+| 4 | Fehlalarm | Wer das Zeichen zu früh macht, verliert die Runde, bekommt einen Strafpunkt oder blamiert sich nur. | öfter | ✔ einstellbar, Vorgabe: Runde verloren |
+| 5 | Antäuschen | Man darf so tun, als ob, und wer darauf hereinfällt, hat einen Fehlalarm. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 6 | Mit Ziehstapel (Spoons) | Mit 52 Karten: Der Geber zieht vom Stapel, die Karten wandern reihum, und der Letzte legt ab. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 7 | Drei statt vier Karten | Mit drei Handkarten genügt ein Drilling. | selten | ✔ einstellbar, Vorgabe: 4 |
+| 8 | Folge statt Vierling (Jig) | Gesucht sind Karten, die im Wert direkt aufeinander folgen. | selten | ✔ einstellbar, Vorgabe: Gleiche Karten |
+| 9 | Joker | Ein oder zwei Joker ersetzen jede Karte. | selten | ✔ einstellbar, Vorgabe: Keine |
+| 10 | Richtung | Die Karten wandern nach links, nach rechts oder im Wechsel. | selten | ✔ einstellbar, Vorgabe: Nach links |
+| 11 | Buchstaben sammeln | Jede verlorene Runde bringt einen Buchstaben, bis ein Wort wie Esel oder Schlafmütze voll ist, oder man scheidet sofort aus. | häufig | ✔ einstellbar, Vorgabe: Feste Rundenzahl |
+| 12 | Ausscheiden | Wer das Wort voll hat, scheidet aus, und die anderen spielen weiter. | öfter | ✔ einstellbar, Vorgabe: an |
+| 13 | Zwei Verlierer | Es fehlen zwei Löffel, also verlieren die letzten beiden. | selten | ✔ einstellbar, Vorgabe: Nur der Letzte |
 
 ## Woher die Regeln kommen
 
