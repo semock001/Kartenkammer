@@ -6,7 +6,7 @@ Dieses Dokument beschreibt, was die Kartenkammer sein soll, warum sie so gebaut 
 
 Die Kartenkammer ist ein Bücherregal voller Kartenspiele, das im Browser läuft. Jedes Buch ist ein Spiel. Du nimmst es heraus, liest auf dem Klappentext die Regeln und setzt dich an den Tisch, allein gegen die KI oder mit anderen.
 
-Welche der 50 Bücher spielbar sind, steht in der [Übersicht](SPIELE.md). Die übrigen stehen ausgegraut im Regal. Sie zeigen, wohin die Sammlung wächst, und jeder darf eines davon füllen. Dafür gibt es ein offenes [Paketformat](PAKETFORMAT.md).
+Alle 50 Bücher im Regal sind spielbar, jedes mit KI, Tutorials und Hausregeln ([Übersicht](SPIELE.md)). Wachsen kann die Sammlung trotzdem: Jeder darf eigene Bücher dazustellen. Dafür gibt es ein offenes [Paketformat](PAKETFORMAT.md).
 
 ### Für wen
 
@@ -37,7 +37,7 @@ Vor jeder Veröffentlichung spielen wir typische Wege durch, jeweils am großen 
 
 Der Weg ist immer derselbe: **Regal → Buch → Tisch**.
 
-- **Regal.** 50 Buchrücken. Spielbare Bücher leuchten, die übrigen haben ausgegraute Titel. Auch ein ausgegrautes Buch lässt sich herausnehmen und lesen.
+- **Regal.** 50 Buchrücken, dazu die Bücher aus importierten Paketen. Ein Katalogeintrag ohne Paket steht ausgegraut im Regal und lässt sich trotzdem herausnehmen und lesen.
 - **Buch.** Links stehen Kartenzahl, Spielerzahl, Schwierigkeit, Dauer sowie die Knöpfe zum Starten, Fortsetzen und für die Bestenliste. Rechts lässt sich der Klappentext mit den Regeln scrollen.
 - **Tisch.** Deine Karten liegen unten, die Gegner sitzen außen herum, der Stich liegt in der Mitte. Knöpfe erscheinen nur, wenn es etwas zu entscheiden gibt.
 
@@ -128,7 +128,6 @@ Das ist eine Arbeitsliste und **keine Rechtsberatung**. Wer einen öffentlichen 
 | Beleidigungen und Belästigung | fertige Sätze unter Fremden, Stummschalten, Melden, begrenzte Nachrichtenzahl |
 | Manipulierte Bestenliste | Wertung nur für Server-Partien, Züge werden dort geprüft. Absprachen zwischen Bekannten lassen sich nicht ganz verhindern |
 | Server fällt aus oder wird zu teuer | App läuft ohne Server weiter, Sicherungen, austauschbarer Online-Dienst |
-| 32 ausgegraute Bücher wirken wie leere Versprechen | Klappentexte sind schon lesbar, neue Spiele kommen in kleinen Schritten, Mitmachen ist erklärt |
 | Ein einzelner Mensch trägt alles | offenes Format, Dokumentation, kleine Dateien, automatische Tests |
 
 ## Schritteplan
@@ -158,7 +157,7 @@ Häkchen bedeuten: im Projekt vorhanden und beim Schreiben dieses Dokuments nach
 
 - [ ] Öffentlicher Server mit Sicherung und Überwachung
 - [ ] Rückmeldungen sammeln, die häufigsten Stolperstellen beheben
-- [ ] Einstiegshilfe je Spiel: erste Runde mit Erklärungen
+- [x] Einstiegshilfe je Spiel: Tutorials mit festen Karten
 
 ### Phase 3: Das Regal füllen
 
@@ -179,7 +178,10 @@ Häkchen bedeuten: im Projekt vorhanden und beim Schreiben dieses Dokuments nach
 - [x] Blackjack
 - [x] Quartett mit eigenem Monsterblatt und Texas Hold’em mit Spielgeld
 
-Die Reihenfolge der nächsten zehn Spiele mit Begründung steht in [SPIELE.md](SPIELE.md#die-nächsten-zehn-spiele).
+- [x] Alle 50 Bücher spielbar: 28 weitere Spiele von Schwarzer Peter bis Pikett, mit KI, Tutorials und Hausregeln
+- [x] Echtzeit am Tisch (Speed, Schlafmütze, Katz und Maus), auch online mit Ausgleich für langsame Leitungen
+- [x] Tarockblatt, Schweizer und italienische Karten
+- [x] Bietkasten, Steckbrett, Setzfelder und Verlauf als Bausteine für eigene Pakete
 
 ### Phase 4: Gemeinschaft und Wachstum
 
