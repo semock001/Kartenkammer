@@ -160,7 +160,7 @@ export default (kit) => {
    * c: Neugier · tau, floor: wie sehr die Faustregel lenkt · first: Abschlag für noch nie Geprüftes · noise: Streuung in den gedachten Runden ·
    * tail: ab so vielen Karten (Hände und Stapel) wird jede gedachte Runde genau zu Ende gerechnet · sure: so viele Standardfehler werden vom Mittel abgezogen, bevor der beste Zug gewinnt
    */
-  const PROFI = { c: 0.5, tau: 5, floor: 0.05, first: 0.05, noise: 3, tail: 6, sure: 1, most: 600, rounds: 1e7 }; const START = { ...PROFI };
+  const PROFI = { c: 0.5, tau: 5, floor: 0.05, first: 0.05, noise: 3, tail: 6, sure: 1, most: 600, rounds: 1e7 };
   const NODES = 60000; let kids = null; let seen = null; let won = null; let used = 1; const prior = new Float64Array(40); const val = new Float64Array(5); const unit = new Float64Array(5);
   /** Zu Ende spielen und das Ergebnis je Sitz in val schreiben. */
   function runOut(noise, rng, tail) {
@@ -211,7 +211,7 @@ export default (kit) => {
 
   return {
     top: 4,
-    choose({ legal, seat, level = 2, rng, sample, game, ms = 1200, options: ask }) {
+    choose({ legal, seat, level = 2, rng, sample, game, ms = 1200 }) {
       const has = (id) => legal.some((a) => a.id === id); const state = sample(); const ladder = game.LADDER[state.opt.leiter]; const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.9, worlds: 20000, tries: Math.min(PROFI.most, ms) } : SKILL[level] || SKILL[2];
       if (has('tauschen') && (level > 1 || rng() < 0.7)) return 'tauschen';
       if (has('zeichen') && (level > 1 || rng() < 0.7)) return 'zeichen';
@@ -240,8 +240,8 @@ export default (kit) => {
         if (rng() < 0.15) return rng.pick(plays).id; world(state, ladder); const k = weighAll(seat); let b = 0; let high = -1e9; for (let i = 0; i < k; i++) { const v = marks[i] + (rng() + rng() - 1) * 9; if (v > high) { high = v; b = i; } }
         const id = `karte:${SUITS[(cards[b] / 10) | 0]}${ladder[cards[b] % 10]}.0`; return has(id) ? id : plays[0].id;
       }
-      const probe = ask?.probe?.[level]; if (level > 3 && !probe?.old && !(state.n === 2 && !state.talon.length)) {
-        Object.assign(PROFI, START, probe); const c = ponder(dealer(game, state, seat, sample, ladder, rng), now() + skill.ms, rng); const id = `karte:${SUITS[(c / 10) | 0]}${ladder[c % 10]}.0`; if (has(id)) return id;
+      if (level > 3 && !(state.n === 2 && !state.talon.length)) {
+        const c = ponder(dealer(game, state, seat, sample, ladder, rng), now() + skill.ms, rng); const id = `karte:${SUITS[(c / 10) | 0]}${ladder[c % 10]}.0`; if (has(id)) return id;
       }
       return explore(seat, state, dealer(game, state, seat, sample, ladder, rng), ladder, skill, plays);
     },

@@ -402,10 +402,10 @@ flat: { own: [0, 0.47, 16.8, 1.17, 26.7, 4, 1, 4, 6, -18, 16.8, 6, -6], foes: [1
   /* ---------------------------------------------------------------- */
   /**
    * heat: wie entschieden in gedachten Runden gespielt wird (je Punkt Unterschied) · trust, doubt: wie viel eine gespielte Karte über das Blatt verrät und wie oft jemand ganz anders denkt ·
-   * share: Anteil der Zeit für die Verteilungen · wide: Neugier im Baum · tail: ab so vielen offenen Karten wird jede gedachte Runde genau zu Ende gerechnet · cut, least: ab so vielen Durchgängen scheidet aus, wer so viele Standardfehler zurückliegt ·
+   * share: Anteil der Zeit für die Verteilungen · wide: Neugier im Baum · tail: zu zweit wird ab so vielen offenen Karten genau zu Ende gerechnet · cut, least: ab so vielen Durchgängen scheidet aus, wer so viele Standardfehler zurückliegt ·
    * take, again: ab so vielen geschätzten Punkten nehmen die anderen im ersten und zweiten Durchgang · dare: so viel besser als Passen muss Nehmen sein · most, rounds: so viele Verteilungen und Durchgänge höchstens (für Tests, sonst entscheidet die Uhr)
    */
-  const PROFI = { heat: 0.12, trust: 0.8, doubt: 0.1, share: 0.25, wide: 0.35, tail: 0, cut: 2.6, least: 24, table: 1, wise: 1, pass: 1, take: 92, again: 88, dare: 1, most: 3000, rounds: 1e7 }; const START = { ...PROFI };
+  const PROFI = { heat: 0.12, trust: 0.8, doubt: 0.1, share: 0.25, wide: 0.35, tail: 10, cut: 2.6, least: 24, take: 92, again: 88, dare: 1, most: 3000, rounds: 1e7 };
   /*
    * Eine Karte bekommt die Summe weniger Zahlen aus einer Tabelle, je Blickwinkel eine Zeile. Die Tabelle stammt aus einigen Tausend Runden der Suche
    * gegen sich selbst: Um wie viele Punkte war welche Karte besser als die anderen? Damit spielen alle in den gedachten Runden, und damit prüft Stufe 4,
@@ -422,7 +422,7 @@ flat: { own: [0, 0.47, 16.8, 1.17, 26.7, 4, 1, 4, 6, -18, 16.8, 6, -6], foes: [1
     const k0 = weighAll(p); CN = 0; if (k0 === 1) { CC[0] = options[0]; CV[0] = 0; return CN = 1; } let liked = 0; for (let k = 1; k < k0; k++) if (marks[k] > marks[liked]) liked = k; liked = options[liked];
     let board = unseen; for (let j = 0; j < tn; j++) board |= 1 << trick[j]; let hint = -1;
     for (let k = 0; k < k0; k++) { const o = options[k]; const l = CN ? CC[CN - 1] : -1; if (n !== 2 && CN && l >> 3 === o >> 3 && val[l] === val[o] && (ABOVE[o] & ~ABOVE[l] & board) === 0) CN--; CC[CN] = o; CV[CN++] = marks[k]; if (o === liked) hint = CN - 1; else if (hint >= CN) hint = CN - 1; }
-    if (n === 2 || (!(TAB && PROFI.table) && !gauge.rows)) return CN;
+    if (n === 2 || !TAB) return CN;
     const h = hand[p]; const role = side[p]; const pal = n === 4 ? (p + 2) % 4 : role ? 3 - p - taker : -1; const kindOf = trump >= 0 ? 0 : every ? 3 : 2; const ns = trump < 0 ? 0 : min(count(h & GM[trump]), 4); const to = trump < 0 ? 0 : min(open[trump], 5); const t3 = to === 0 ? 0 : to < 3 ? 1 : 2; const ph = nr >> (size > 8 ? 1 : 0);
     if (tn === 0) {
       for (let k = 0; k < CN; k++) {
@@ -441,7 +441,7 @@ flat: { own: [0, 0.47, 16.8, 1.17, 26.7, 4, 1, 4, 6, -18, 16.8, 6, -6], foes: [1
         CI[i + 4] = F5 + (((type * 5 + ns) * 6 + to) * 4 + pt) * 4 + m; CI[i + 5] = F6 + ((type * 8 + ph) * 4 + v) * 3 + hold; CI[i + 6] = F7 + (((type * 8 + (b & 7)) * 8 + r) * 3 + pos) * 4 + m; CI[i + 7] = HINT + 16 + ph * 2 + (k === hint ? 1 : 0);
       }
     }
-    if (TAB && PROFI.table) for (let k = 0, i = 0; k < CN; k++) { let v = 0; for (let j = 0; j < NT; j++) v += TAB[CI[i++]]; CV[k] = v; } return CN;
+    if (TAB) for (let k = 0, i = 0; k < CN; k++) { let v = 0; for (let j = 0; j < NT; j++) v += TAB[CI[i++]]; CV[k] = v; } return CN;
   }
   /** Kleiner schneller Zufall mit festem Anfang, damit jede Karte dieselbe Runde sieht. */
   const dice = (seed) => { let x = seed | 0; return () => { x = (x + 0x6D2B79F5) | 0; let t = Math.imul(x ^ (x >>> 15), 1 | x); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -472,7 +472,7 @@ flat: { own: [0, 0.47, 16.8, 1.17, 26.7, 4, 1, 4, 6, -18, 16.8, 6, -6], foes: [1
       for (const arm of arms) {
         load(slots[w]); if (belows[w]) under.set(belows[w]); const r = dice(seed); path.length = 0; let node = arm.kid; let grown = false; let v = null; play(seat, arm.c);
         while (nr < size) {
-          const p = (leader + tn) % n; if (grown || used >= NODES - 2) { if (n * (size - nr) - tn <= PROFI.tail) { v = solved(); break; } play(p, wise(p, r)); continue; }
+          const p = (leader + tn) % n; if (grown || used >= NODES - 2) { if (n === 2 && 2 * (size - nr) - tn <= PROFI.tail) { v = solved(); break; } play(p, wise(p, r)); continue; }
           const k = gauge(p); if (k === 1) { play(p, CC[0]); continue; }
           let high = CV[0]; for (let i = 1; i < k; i++) if (CV[i] > high) high = CV[i]; let sum = 0; for (let i = 0; i < k; i++) sum += CV[i] = Math.exp(heat * 0.5 * (CV[i] - high)); const root = Math.sqrt(seen[node] + 1); const sign = side[p] ? -1 : 1; const mean = seen[node] ? sign * paid[node] / seen[node] : 0; let good = 0; let score = -1e9;
           for (let i = 0; i < k; i++) { const q = kids[node * 32 + CC[i]]; const m = q ? seen[q] : 0; const u = (m ? sign * paid[q] / m : mean - 0.02) + wide * CV[i] / sum * root / (1 + m); if (u > score) { score = u; good = i; } }
@@ -557,14 +557,14 @@ flat: { own: [0, 0.47, 16.8, 1.17, 26.7, 4, 1, 4, 6, -18, 16.8, 6, -6], foes: [1
   };
 
   function chooseTrump({ view, legal, seat, skill, rng, sample, game, level, until }) {
-    forecast.wise = level > 3 && PROFI.wise ? rng : null;
+    forecast.wise = level > 3 ? rng : null;
     const state = sample(); const can = (id) => legal.some((a) => a.id === id); const { opt } = state; const deals = dealsFor(game, state, seat, skill.deals, rng, sample); const noise = () => (level === 1 ? (rng() + rng() - 1) * 40 : 0);
     const modes = legal.filter((a) => /^(trumpf|farbe):/.test(a.id)).map((a) => a.id.split(':')[1]); if (can('nehmen')) modes.push(state.up[0]);
     const start = now(); let turn = 0; const slot = () => (level > 3 ? start + (until - start) * ++turn / (modes.length + (state.bid ? 1 : 0)) * (state.phase === 'nehmen' || state.phase === 'farbe' ? 0.4 : 1) : Infinity);   // Profi: jedes Gebot bekommt gleich viel Zeit
     if (state.phase === 'kontra') { const runs = forecast(game, state, state.bid.suit, state.bid.seat, deals, slot()); return expect(game, state, state.bid.suit, state.bid.seat, state.bid.value, 2, runs).ok > skill.double && level > 1 ? 'sur' : 'weiter'; }
     if (state.phase === 'nehmen' || state.phase === 'farbe') {
       let good = null; for (const m of modes) { const x = expect(game, state, m, seat, null, 1, forecast(game, state, m, seat, deals, slot())).v + noise(); if (!good || x > good.x) good = { m, x }; }
-      if (level > 3 && PROFI.pass && state.n > 2 && can('passe')) {
+      if (level > 3 && state.n > 2 && can('passe')) {
         // Erst rechnen, was meine zweite Wahl später wert wäre, dann das Passen gegen das Nehmen stellen.
         let later = null; if (state.phase === 'nehmen') { const h = maskOf(state.hands[seat]); let m = ''; let v = -1e9; for (const t of state.opt.wide ? MODES : SUITS) if (t !== state.up[0]) { const x = guess(h, t); if (x > v) { v = x; m = t; } } const x = expect(game, state, m, seat, null, 1, forecast(game, state, m, seat, deals, start + (until - start) * 0.6)).v; later = { m, x }; }
         const pass = passing(game, state, seat, deals, rng, until, later); if (good.x < pass + PROFI.dare) return 'passe'; return can('nehmen') && good.m === state.up[0] ? 'nehmen' : `trumpf:${good.m}`;
@@ -594,8 +594,7 @@ flat: { own: [0, 0.47, 16.8, 1.17, 26.7, 4, 1, 4, 6, -18, 16.8, 6, -6], foes: [1
 
   return {
     top: 4,
-    choose({ view, legal, seat, level, rng, sample, game, ms = 1200, options: ask }) {
-      const probe = ask?.probe?.[level]; if (level > 3) Object.assign(PROFI, START, probe);
+    choose({ view, legal, seat, level, rng, sample, game, ms = 1200 }) {
       const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.9, tries: 1200, keep: 600, deals: Math.min(PROFI.most, Math.round(1.2 * ms)) } : SKILL[level] || SKILL[2]; const until = now() + skill.ms;
       if (view.phase !== 'play') {
         // Hat sie die Farbe schon gewählt, steht das Gebot fest: Es wird nur noch einmal nachgerechnet

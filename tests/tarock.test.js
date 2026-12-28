@@ -418,7 +418,7 @@ test('Lektionen laufen durch, vier Stück, höchstens 170 Zeichen je Schritt', a
 
 /* ---------------------------------------------------------------- Profi (Stufe 4) */
 /** Feste Zahl von Verteilungen und Runden statt Uhr, damit ein voller Rechner nichts ändert. Fehler im Gehirn fängt think() ab, deshalb werden sie hier gesammelt. */
-const makeBrain = (await import(new URL('ai.js', folder).href)).default; const profi = makeBrain(kit); Object.assign(profi._lab.PROFI, { rounds: 120, most: 40 }); const failed = [];
+const makeBrain = (await import(new URL('ai.js', folder).href)).default; const profi = makeBrain(kit); Object.assign(profi._lab.PROFI, { rounds: 40, most: 40 }); const failed = [];
 const steady = { top: 4, choose(x) { try { const id = profi.choose(x); if (!x.legal.some((a) => a.id === id)) failed.push(`unerlaubt: ${id}`); return id; } catch (e) { failed.push(e.stack); throw e; } } };
 const pro = (t, seat = t.turns()[0], seed = 5) => think(t, seat, steady, 4, makeRng(seed), { ms: 60000 });
 

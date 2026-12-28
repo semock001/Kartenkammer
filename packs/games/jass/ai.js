@@ -284,7 +284,7 @@ export default (kit) => {
    * share: Anteil der Zeit für die Verteilungen · wide: Neugier im Baum · cut, least: ab so vielen Durchgängen scheidet aus, wer so viele Standardfehler zurückliegt ·
    * flat: Um so viele Punkte gehen Spiele ohne Trumpf besser aus als vorhergesagt · most, rounds: so viele Verteilungen und Durchgänge höchstens (für Tests, sonst entscheidet die Uhr)
    */
-  const PROFI = { heat: 0.4, soft: 0.12, trust: 0.45, doubt: 0.1, share: 0.25, wide: 0.35, cut: 2.6, least: 24, table: 1, flat: 15, wise: 1, most: 4000, rounds: 1e7 }; const START = { ...PROFI };
+  const PROFI = { heat: 0.4, soft: 0.12, trust: 0.45, doubt: 0.1, share: 0.25, wide: 0.35, cut: 2.6, least: 24, flat: 15, most: 4000, rounds: 1e7 };
   /*
    * Eine Karte bekommt die Summe weniger Zahlen aus einer Tabelle, je Blickwinkel eine Zeile. Die Tabelle stammt aus einigen Tausend Runden der Suche
    * gegen sich selbst: Um wie viele Punkte war welche Karte besser als die anderen? Damit spielen alle in den gedachten Runden, und damit prüft Stufe 4,
@@ -298,7 +298,7 @@ export default (kit) => {
   const VC = (v) => (v < 2 ? 0 : v < 5 ? 1 : v < 12 ? 2 : 3); const PC = (v) => (v < 5 ? 0 : v < 13 ? 1 : v < 23 ? 2 : 3);
   /** Bewertet alle erlaubten Karten des Sitzes am Zug in Punkten: CC Karten, CV Werte, CI die benutzten Zeilen. */
   function gauge(g) {
-    const liked = weigh(g); CN = 0; if (KIND === 'allein' || (!(TAB && PROFI.table) && !gauge.rows)) { for (let s = 0; s < 4; s++) for (let x = L[s]; x; x &= x - 1) { const c = s * 9 + low(x); CC[CN] = c; CV[CN++] = mark[c]; } return CN; }
+    const liked = weigh(g); CN = 0; if (KIND === 'allein' || !TAB) { for (let s = 0; s < 4; s++) for (let x = L[s]; x; x &= x - 1) { const c = s * 9 + low(x); CC[CN] = c; CV[CN++] = mark[c]; } return CN; }
     const p = g.turn; const b = p * 4; const { hand, all, led, none, count: ph } = g; const down = T < 0 && DOWN[ph]; const role = (p & 1) === DECL ? 0 : 1; const pal = p ^ 2; const ns = T < 0 ? 0 : least(BITS[hand[b + T]], 4); const to = T < 0 ? 0 : least(BITS[all[T] & ~hand[b + T]], 5); const t3 = to === 0 ? 0 : to < 3 ? 1 : 2;
     if (led < 0) {
       for (let s = 0; s < 4; s++) {
@@ -321,11 +321,11 @@ export default (kit) => {
         }
       }
     }
-    for (let i = 0, k = 0; i < CN; i++) { let v = 0; if (TAB && PROFI.table) for (let j = 0; j < NT; j++) v += TAB[CI[k++]]; else v = mark[CC[i]]; CV[i] = v; } return CN;
+    for (let i = 0, k = 0; i < CN; i++) { let v = 0; if (TAB) for (let j = 0; j < NT; j++) v += TAB[CI[k++]]; else v = mark[CC[i]]; CV[i] = v; } return CN;
   }
   /** Kleiner schneller Zufall mit festem Anfang, damit jede Karte dieselbe Runde sieht. */
   const dice = (seed) => { let x = seed | 0; return () => { x = (x + 0x6D2B79F5) | 0; let t = Math.imul(x ^ (x >>> 15), 1 | x); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
-  const warm = () => (TAB && PROFI.table && KIND !== 'allein' ? PROFI.heat : PROFI.soft);
+  const warm = () => (TAB && KIND !== 'allein' ? PROFI.heat : PROFI.soft);
   /** Würfelt eine Karte nach diesen Werten, die besseren viel häufiger. */
   function wise(g, r) {
     moves(g); const n = gauge(g); if (n < 2) return CC[0]; const heat = warm(); let top = CV[0]; for (let i = 1; i < n; i++) if (CV[i] > top) top = CV[i]; let sum = 0; for (let i = 0; i < n; i++) sum += CV[i] = Math.exp(heat * (CV[i] - top));
@@ -407,7 +407,7 @@ export default (kit) => {
 
   function chooseTrump({ legal, seat: me, level, rng, sample, game: rules, ms }) {
     const state = sample(); const types = legal.filter((a) => a.id.startsWith('trumpf:')).flatMap((a) => (a.id === 'trumpf:slalom' ? ['slalomo', 'slalomu'] : [a.id.slice(7)])); const idOf = (type) => (legal.some((a) => a.id === `trumpf:${type}`) ? `trumpf:${type}` : 'trumpf:slalom'); const push = legal.some((a) => a.id === 'schieben');
-    prepare(state, me, rules, level > 2, level > 3 && PROFI.wise); mine.fill(0); put(mine, 0, state.hands[me]); const left = types.length;
+    prepare(state, me, rules, level > 2, level > 3); mine.fill(0); put(mine, 0, state.hands[me]); const left = types.length;
     const quick = types.map((type) => ({ type, v: gain(state, rules, type, rate(mine, 0, type) + (level === 1 ? (rng() + rng() - 1) * 45 : 0), left) })).sort((a, b) => b.v - a.v);
     if (level < 3) return push && quick[0].v < (state.sheet ? 25 : PUSH) * (level === 1 ? 0.75 : 1) ? 'schieben' : idOf(quick[0].type);
     // Die eigenen Weise zählen mit dem Faktor mit
@@ -423,7 +423,7 @@ export default (kit) => {
 
   /** Sidi Barrani: Was brächte ein Gebot, was das Passen? Erst kommt das Spiel, dann (chosen) die Punktzahl. */
   function chooseBid({ legal, seat: me, level, rng, sample, game: rules, ms }) {
-    const state = sample(); prepare(state, me, rules, level > 2, level > 3 && PROFI.wise); mine.fill(0); put(mine, 0, state.hands[me]);
+    const state = sample(); prepare(state, me, rules, level > 2, level > 3); mine.fill(0); put(mine, 0, state.hands[me]);
     const now = state.bid?.points || 0; const friend = !!state.bid && (state.bid.seat & 1) === (me & 1); const chosen = state.pick && state.pick !== 'slalom' ? state.pick : null; const can = (id) => legal.some((a) => a.id === id);
     const steps = [40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 157, 257].filter((n) => n > now); let plan = null;
     const quick = rules.contracts(state).filter((type) => !chosen || type === chosen).map((type) => ({ type, v: rate(mine, 0, type) + (level === 1 ? (rng() + rng() - 1) * 40 : 0) })).sort((a, b) => b.v - a.v);
@@ -446,7 +446,7 @@ export default (kit) => {
 
   /** Verdoppeln, wenn die eigene Seite deutlich vorn liegen sollte. */
   function chooseKontra({ seat: me, level, rng, sample, game: rules }) {
-    const state = sample(); prepare(state, me, rules, level > 1, level > 3 && PROFI.wise); const worlds = worldsFor(sample, state, level === 1 ? 20 : 160, rng); const f = forecast(state, me, state.game.type, state.game.seat, worlds, rng); const own = (state.game.seat & 1) === (me & 1);
+    const state = sample(); prepare(state, me, rules, level > 1, level > 3); const worlds = worldsFor(sample, state, level === 1 ? 20 : 160, rng); const f = forecast(state, me, state.game.type, state.game.seat, worlds, rng); const own = (state.game.seat & 1) === (me & 1);
     if (state.art !== 'sidi') return f.lead > (own ? 55 : 25) ? 'kontra' : 'weiter';
     const n = state.bid.points; const made = f.own.filter((x) => (own ? x >= n : 157 - Math.min(157, x) >= n)).length / f.own.length; return (own ? made > 0.8 : made < 0.3) ? 'kontra' : 'weiter';
   }
@@ -466,7 +466,7 @@ export default (kit) => {
   return {
     top: 4,
     choose(ask) {
-      const { view, legal, seat: me, level = 2, rng, sample, game: rules, ms = 1200 } = ask; const probe = ask.options?.probe?.[level]; if (level > 3) Object.assign(PROFI, START, probe); const can = (id) => legal.some((a) => a.id === id);
+      const { view, legal, seat: me, level = 2, rng, sample, game: rules, ms = 1200 } = ask; const can = (id) => legal.some((a) => a.id === id);
       if (view.phase === 'ansage') return chooseTrump(ask);
       if (view.phase === 'steigern') return chooseBid(ask);
       if (view.phase === 'schaetzen') return chooseGuess(ask);
@@ -483,7 +483,7 @@ export default (kit) => {
       const f = rules.factor(state); targets(state, f, [0, 1].map((t) => rules.worth(state, t) - (state.pts[t] + state.pts[t + 2]) * f));
       const id = (c) => `karte:${cardOf(c)}`;
       if (level === 1) { if (rng() < skill.slip) return rng.pick(cards).id; restart(state); const g = table(state); lay(g, rng); return id(habit(g, rng, skill.noise)); }
-      if (level > 3 && !probe?.old) { return id(ponder(sample, state, me, rng, ms * 0.9).c); }
+      if (level > 3) { return id(ponder(sample, state, me, rng, ms * 0.9).c); }
       const { card } = search(sample, state, rng, skill); return id(card);
     },
     /** Nur für Tests und Messungen */

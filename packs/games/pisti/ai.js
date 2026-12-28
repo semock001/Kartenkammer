@@ -97,7 +97,7 @@ export default (kit) => {
    * c: Neugier · tau, floor: wie sehr die Faustregel lenkt · first: Abschlag für noch nie Geprüftes · noise: Streuung in den gedachten Runden ·
    * sure: so viele Standardfehler werden vom Mittel abgezogen, bevor der beste Zug gewinnt
    */
-  const PROFI = { c: 0.5, tau: 1.2, floor: 0.06, first: 0.05, noise: 0.8, sure: 1, rounds: 1e7 }; const START = { ...PROFI };
+  const PROFI = { c: 0.5, tau: 1.2, floor: 0.06, first: 0.05, noise: 0.8, sure: 1, rounds: 1e7 };
   const NODES = 60000; const WIDE = 26; let kids = null; let seen = null; let won = null; let used = 1;
   // Die gedachte Runde: Hände, Rest des Stapels, der Haufen in drei Zahlen, Karten und Punkte je Seite, noch nicht gespielte Karten je Wert
   const HA = Array.from({ length: 4 }, () => new Int8Array(4)); const HN = new Int32Array(4); const deck = new Int8Array(52); let dn = 0; let at = 0; let pn = 0; let pv = 0; let top = -1; let holder = -1; let who = 0; const cs = new Int32Array(4); const ps = new Int32Array(4); const free = new Float64Array(13); const un = new Float64Array(13); let open = 0;
@@ -163,11 +163,11 @@ export default (kit) => {
   return {
     _lab: { PROFI, ponder }, engine: { world, num, name, think, rate },
     top: 4,
-    choose({ seat, level = 2, rng, legal, sample, game, ms = 1200, options: ask }) {
+    choose({ seat, level = 2, rng, legal, sample, game, ms = 1200 }) {
       const state = sample(); if (state.phase === 'frage') return doubt(state, seat, level, rng) ? 'zweifeln' : 'glauben';
       const w = world(state, seat, game); const cards = w.hand.filter((c, i) => w.hand.findIndex((x) => x % 13 === c % 13 && w.worth[x] === w.worth[c]) === i); const id = (c) => `leg:${name(c)}`; const bluff = legal.some((a) => a.id.startsWith('bluff:'));
       const left = new Float64Array(13); if (level > 2) for (const c of w.pool) left[c % 13] += 1; else { left.fill(4); for (const c of w.hand) left[c % 13] -= 1; if (w.top >= 0) left[w.top] -= 1; } const next = w.size[(seat + 1) % w.n]; const last = !w.stock && kit.sum(w.size) === 1; const total = kit.sum(left);
-      let score = cards.map((c) => rate(w, c, w.pile, w.pv, w.top, left, total, next, last) + (level === 1 ? rng() * 3 : rng() * 0.02)); const probe = ask?.probe?.[level]; const tree = level > 3 && !probe?.old && cards.length > 1 && !(w.n === 2 && !w.stock); if (tree) Object.assign(PROFI, START, probe); if (level > 2 && cards.length > 1 && !tree) { const deep = think(w, cards, rng, level > 3 ? ms * 0.9 : 90); score = deep.map((x, i) => x + score[i] * 0.02); }
+      let score = cards.map((c) => rate(w, c, w.pile, w.pv, w.top, left, total, next, last) + (level === 1 ? rng() * 3 : rng() * 0.02)); const tree = level > 3 && cards.length > 1 && !(w.n === 2 && !w.stock); if (tree) if (level > 2 && cards.length > 1 && !tree) { const deep = think(w, cards, rng, level > 3 ? ms * 0.9 : 90); score = deep.map((x, i) => x + score[i] * 0.02); }
       let best = 0; for (let i = 1; i < cards.length; i++) if (score[i] > score[best]) best = i; let pick = level === 1 && rng() < 0.15 ? rng.pick(cards) : cards[best]; if (tree) { const slot = ponder(w, () => world(sample(), seat, game), rng, ms * 0.9); pick = cards.find((c) => slotOf(c) === slot) ?? pick; }
       if (bluff) {
         const match = cards.find((c) => c % 13 === w.top); if (match !== undefined && (match % 13 !== J || w.R.bube !== 'nein')) return rng() < (level === 1 ? 0.5 : 0.9) ? `bluff:${name(match)}` : id(match);

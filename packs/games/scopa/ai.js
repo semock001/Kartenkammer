@@ -154,7 +154,7 @@ export default (kit) => {
    * c: Neugier · tau, floor: wie sehr die Faustregel lenkt · first: Abschlag für noch nie Geprüftes · noise: Streuung in den gedachten Runden (alles in Punkten) ·
    * fear: wie sehr die Faustregel eine Scopa des Nächsten fürchtet · sure: so viele Standardfehler werden vom Mittel abgezogen, bevor der beste Zug gewinnt
    */
-  const PROFI = { c: 0.5, tau: 0.35, floor: 0.04, first: 0.05, noise: 0.25, fear: 1, sure: 1, rounds: 1e7 }; const START = { ...PROFI };
+  const PROFI = { c: 0.5, tau: 0.35, floor: 0.04, first: 0.05, noise: 0.25, fear: 1, sure: 1, rounds: 1e7 };
   const NODES = 60000; const seen = new Int32Array(NODES); const won = new Float64Array(NODES); let used = 1; const kids = new Map(); const keyOf = (node, c, m) => (node * 0x80000 + (m & 0x7ffff)) * 64 + c;
   // Die gedachte Runde: Tisch, Hände, Stapel, Beute je Seite, noch nicht gespielte Karten je Wert
   const T = new Int8Array(44); let tn = 0; const HA = Array.from({ length: 6 }, () => new Int8Array(14)); const HN = new Int32Array(6); const deck = new Int8Array(40); let dn = 0; let at = 0; const A = new Int32Array(6 * W); let holder = -1; let who = 0; const free = new Float64Array(10); let open = 0;
@@ -221,12 +221,12 @@ export default (kit) => {
   const ids = new Int32Array(80);
 
   /* ---------------------------------------------------------- Entscheiden */
-  function decide(state, seat, level, seed, ms, probe) {
+  function decide(state, seat, level, seed, ms) {
     const w = world(state, seat); const rng = kit.makeRng(seed); const hand = w.fixed[seat]; const list = moves(w, hand); const val = worth(w.R); if (list.length === 1) return list[0];
     // Stufe 3 weiß, was schon weg ist. Stufe 2 sieht nur die eigene Hand und den Tisch
     const left = new Float64Array(10); if (level > 2) for (const c of w.pool) left[c % 10] += 1; else { left.fill(4); for (const c of [...hand, ...w.table]) left[c % 10] -= 1; }
     const score = list.map((x) => rate(w, x, val, left, level > 1) + (level === 1 ? rng() * 0.55 : rng() * 0.01)); if (level === 1 && rng() < 0.2) return rng.pick(list);
-    const known = !w.stock && w.fixed.filter((h) => !h).length < 2; if (level > 3 && !probe?.old && !known) { Object.assign(PROFI, START, probe); const x = ponder(w, rng, ms * 0.9); if (x) return x.m === -1 ? { c: x.c, m: w.table.length > 30 ? -1 : (1 << w.table.length) - 1 } : x; }
+    const known = !w.stock && w.fixed.filter((h) => !h).length < 2; if (level > 3 && !known) { const x = ponder(w, rng, ms * 0.9); if (x) return x.m === -1 ? { c: x.c, m: w.table.length > 30 ? -1 : (1 << w.table.length) - 1 } : x; }
     if (level > 2) { const deep = think(w, list, rng, level > 3 ? ms * 0.9 : 105); for (let i = 0; i < list.length; i++) score[i] = deep[i] + score[i] * 0.02; }
     let best = 0; for (let i = 1; i < list.length; i++) if (score[i] > score[best]) best = i; return list[best];
   }
@@ -239,9 +239,9 @@ export default (kit) => {
     _lab: { PROFI, ponder },
     engine: { caps, num, name, settle, world },
     top: 4,
-    choose({ seat, level = 2, legal, sample, ms = 1200, options: ask }) {
+    choose({ seat, level = 2, legal, sample, ms = 1200 }) {
       const state = sample(); const { pick } = state; const key = JSON.stringify([seat, level, state.hands[seat], state.table, state.stock.length, state.scope, state.piles.map((p) => p.length), state.rules]);
-      if (last.key !== key) { let seed = 7; for (let i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) | 0; const x = decide(state, seat, level, seed >>> 0, ms, ask?.probe?.[level]); last = { key, plan: { card: name(x.c), cards: state.table.filter((_, i) => x.m & (1 << i)) } }; }
+      if (last.key !== key) { let seed = 7; for (let i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) | 0; const x = decide(state, seat, level, seed >>> 0, ms); last = { key, plan: { card: name(x.c), cards: state.table.filter((_, i) => x.m & (1 << i)) } }; }
       const { card, cards } = last.plan; const can = new Set(legal.map((a) => a.id)); if (can.has(`leg:${card}`)) return `leg:${card}`; if (pick?.card !== card) return `wahl:${card}`;
       const wrong = pick.sel.find((c) => !cards.includes(c)); if (wrong) return `dazu:${wrong}`; const all = `nimm:${cards.map(kit.face).join('+')}`; return can.has(all) ? all : `dazu:${cards.find((c) => !pick.sel.includes(c))}`;
     },

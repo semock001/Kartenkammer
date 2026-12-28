@@ -529,7 +529,7 @@ export default (kit) => {
    * share: Anteil der Zeit für die Verteilungen · wide: Neugier im Baum · tail: ab so vielen offenen Karten wird jede gedachte Runde genau zu Ende gerechnet ·
    * cut, least: ab so vielen Durchgängen scheidet aus, wer so viele Standardfehler zurückliegt · most, rounds: so viele Verteilungen und Durchgänge höchstens (für Tests, sonst entscheidet die Uhr)
    */
-  const PROFI = { heat: 0.45, soft: 0.17, trust: 0.4, doubt: 0.1, share: 0.3, wide: 0.35, tail: 8, cut: 2.6, least: 24, table: 1, wise: 1, most: 1600, rounds: 1e7 }; const START = { ...PROFI };
+  const PROFI = { heat: 0.45, soft: 0.17, trust: 0.4, doubt: 0.1, share: 0.3, wide: 0.35, tail: 8, cut: 2.6, least: 24, most: 1600, rounds: 1e7 };
   /*
    * Eine Karte bekommt die Summe weniger Zahlen aus einer Tabelle, je Blickwinkel eine Zeile. Die Tabelle stammt aus einigen Tausend Runden der Suche
    * gegen sich selbst: Wie viel war welche Karte besser als die anderen? Damit spielen alle in den gedachten Runden, und damit prüft Stufe 4,
@@ -544,10 +544,10 @@ export default (kit) => {
   /** Rang in Klassen: 0 bis 4 leere Karten bis König, 5 bis 11 Pagat, niedrige bis hohe Tarock, Mond, Sküs. */
   const RANK = new Uint8Array(160); for (let c = 0; c < 128; c++) RANK[c] = (c & 31) < 4 ? 0 : min(4, (c & 31) - 3); for (let r = 0; r < 22; r++) RANK[128 + r] = r === 0 ? 5 : r < 7 ? 6 : r < 13 ? 7 : r < 17 ? 8 : r < 20 ? 9 : r === 20 ? 10 : 11;
   const OWNT = [0, 1, 2, 3, 3, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]; const OUTT = [0, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4];
-  const gelernt = () => TAB && PROFI.table && G.kind === 0;
+  const gelernt = () => TAB && G.kind === 0;
   /** Bewertet alle erlaubten Karten von p: CC Karten, CV Werte, CI die benutzten Zeilen. Rückgabe: Anzahl. */
   function gauge(p) {
-    const n = weighAll(p); CN = n; let liked = 0; for (let k = 0; k < n; k++) { CC[k] = opts[k]; CV[k] = marks[k]; if (marks[k] > marks[liked]) liked = k; } if (n === 1 || G.kind || (!gelernt() && !gauge.rows)) return n;
+    const n = weighAll(p); CN = n; let liked = 0; for (let k = 0; k < n; k++) { CC[k] = opts[k]; CV[k] = marks[k]; if (marks[k] > marks[liked]) liked = k; } if (n === 1 || G.kind || !gelernt()) return n;
     const at = HAND + p * 5; const tn = S[TN]; const role = p === G.seat ? 0 : S[SIDE + p] === 1 ? 1 : 2; const ns = OWNT[count(S[at + T])]; const to = OUTT[open[T]]; const ph = S[NR]; const flat = G.plain ? 1 : 0; const secret = S[SECRET];
     if (tn === 0) {
       for (let k = 0; k < n; k++) {
@@ -730,9 +730,8 @@ export default (kit) => {
 
   return {
     top: 4,
-    choose({ view, legal: list, seat: me, level, rng, sample, game, ms = 1200, options: ask }) {
-      const probe = ask?.probe?.[level]; if (level > 3) Object.assign(PROFI, START, probe);
-      KINDS = game.KINDS; const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.88, tries: 1600, keep: 700, deals: Math.min(PROFI.most, Math.round(ms * 1.6)) } : SKILL[level] || SKILL[2]; const begun = now(); const until = begun + skill.ms; const can = (id) => list.some((a) => a.id === id); const state = sample(); const { phase } = view; belief = !!skill.belief || phase === 'ansagen'; smart = level > 3; luck = level > 3 && PROFI.wise ? rng : null; prepare(state, me, game);
+    choose({ view, legal: list, seat: me, level, rng, sample, game, ms = 1200 }) {
+      KINDS = game.KINDS; const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.88, tries: 1600, keep: 700, deals: Math.min(PROFI.most, Math.round(ms * 1.6)) } : SKILL[level] || SKILL[2]; const begun = now(); const until = begun + skill.ms; const can = (id) => list.some((a) => a.id === id); const state = sample(); const { phase } = view; belief = !!skill.belief || phase === 'ansagen'; smart = level > 3; luck = level > 3 ? rng : null; prepare(state, me, game);
       if (phase === 'lizit' || phase === 'wahl') {
         const r = auction(state, sample, me, skill, rng, until, game); const good = r.list.filter((x) => phase === 'wahl' || state.choosing || x.v > r.pass + skill.bid);
         // Erst die Art wählen, dann das Spiel
@@ -773,7 +772,7 @@ export default (kit) => {
         startDeal(state); replay(false, rng); assign(); if (rng() < 0.12) return rng.pick(list).id; const n = weighAll(me); let b = 0; let high = -1e9;
         for (let k = 0; k < n; k++) { const v = marks[k] + (rng() + rng() - 1) * skill.noise; if (v > high) { high = v; b = k; } } return byCode(opts[b]);
       }
-      if (level > 3 && !probe?.old) { if (list.length === 1) return list[0].id; const worlds = imagine(sample, Math.min(PROFI.most, skill.tries), Math.min(PROFI.most, skill.keep), rng, begun + skill.ms * PROFI.share); return byCode(deep(me, worlds, until, rng)[0].c); }
+      if (level > 3) { if (list.length === 1) return list[0].id; const worlds = imagine(sample, Math.min(PROFI.most, skill.tries), Math.min(PROFI.most, skill.keep), rng, begun + skill.ms * PROFI.share); return byCode(deep(me, worlds, until, rng)[0].c); }
       const worlds = imagine(sample, skill.tries, skill.keep, rng, begun + skill.ms * 0.4); const found = explore(me, worlds, until, skill.prior, skill.exact || 0, skill.tail || 0); return byCode(found[0].c);
     },
     _lab: LAB,
