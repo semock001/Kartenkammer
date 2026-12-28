@@ -9,7 +9,7 @@
  *      dafür keine 100 ms. Muss der andere beim abwechselnden Spiel aussetzen, weiß sie, was er alles nicht hat.
  */
 export default (_, tune) => {
-  const P = { ich: 760, er: 950, sehen: 0.36, folge: 1, tief: 0.3, sperre: 0.25, wirr: 0.9, live: 70, ruhe: 700, ...tune };   // ich, er: ms je Karte in der gedachten Partie, sehen: Anteil davon, um Neues zu bemerken
+  const P = { ich: 760, er: 950, sehen: 0.36, live: 70, ruhe: 700, ...tune };   // ich, er: ms je Karte in der gedachten Partie, sehen: Anteil davon, um Neues zu bemerken
   /* ---------------------------------------------------------------- */
   /* Spiel mit abwechselnden Zügen: viele zufällige Verteilungen zu Ende spielen. Gerechnet wird nur mit Werten, 0 ist ein Joker. */
   /* ---------------------------------------------------------------- */
@@ -92,16 +92,21 @@ export default (_, tune) => {
     w.top[o] = w.len[o] ? w.at[o * DEEP + w.len[o] - 1] : NONE;
   }
   function shift(w, o, to) { w.at[to * DEEP + w.len[to]] = w.top[o]; w.len[to] += 1; w.top[to] = w.top[o]; w.len[o] -= 1; w.top[o] = w.len[o] ? w.at[o * DEEP + w.len[o] - 1] : NONE; }
+  /** Faustregel in den gedachten Partien: folge: danach geht noch etwas, mehr: für jede weitere, tief: hohe Reihen zuerst, joker: ein Joker weniger, sperre: jeder Wert, der dem anderen offen steht, wirr: Zufall. */
+  const F = { folge: 1, mehr: 0.3, tief: 0.3, joker: 1, sperre: 0, wirr: 0.9, ...tune?.faust };
+  const FS = { ...F, folge: 0, mehr: 0.45, tief: 0.35, sperre: 0.85, ...tune?.faust };   // bei Spit sieht man, worauf der andere wartet
   let pickO = -1; let pickJ = -1;
   /** Die Karte, nach der man selbst am besten weiterkommt. Liefert false, wenn nichts passt. */
-  function pick(M, w, s, rng) {
+  function pick(M, w, s, rng, k = M.spit ? FS : F) {
     const { fit } = M; const from = s * 8; const to = from + M.slots; const n = M.piles; let best = -1e9; pickO = -1;
     for (let o = from; o < to; o++) {
       const c = w.top[o]; if (c === NONE) continue;
       for (let j = 0; j < n; j++) {
         if (!fit[c * 16 + w.m[j]]) continue; let more = 0;
         for (let x = from; x < to; x++) { const d = w.top[x]; if (x === o || d === NONE) continue; if (fit[d * 16 + c]) { more += 1; continue; } for (let i = 0; i < n; i++) if (i !== j && fit[d * 16 + w.m[i]]) { more += 1; break; } }
-        const v = (more ? 1 + more * 0.3 : 0) * P.folge + (M.spit ? w.len[o] * P.tief : 0) - (c ? 0 : 1) + rng() * P.wirr; if (v > best) { best = v; pickO = o; pickJ = j; }
+        let v = (more ? k.folge + more * k.mehr : 0) + (M.spit ? w.len[o] * k.tief : 0) - (c ? 0 : k.joker) + rng() * k.wirr;
+        if (k.sperre) { let door = 0; if (M.spit) { const e = (1 - s) * 8; for (let x = e; x < e + M.slots; x++) { const d = w.top[x]; if (d === NONE) continue; if (fit[d * 16 + c]) { door += 1.5; continue; } for (let i = 0; i < n; i++) if (i !== j && fit[d * 16 + w.m[i]]) { door += 1.5; break; } } } else for (let d = 1; d < 14; d++) { if (fit[d * 16 + c]) { door += 1; continue; } for (let i = 0; i < n; i++) if (i !== j && fit[d * 16 + w.m[i]]) { door += 1; break; } } v -= door * k.sperre; }
+        if (v > best) { best = v; pickO = o; pickJ = j; }
       }
     }
     return pickO >= 0;
@@ -125,13 +130,13 @@ export default (_, tune) => {
   }
   const spread = (rng) => 0.6 + rng() * 0.9;                                    // so streuen die Zeiten in etwa
   /** Spielt die Welt zu Ende. In Echtzeit legt, wessen Wecker zuerst klingelt, sonst geht es reihum. turn: wer als Nächstes dran ist. */
-  function run(M, w, turn, rng) {
+  function run(M, w, turn, rng, faust = null) {
     const me = M.seat; const over = (s) => !w.left[s] && (M.spit || !w.zn[s]); let flips = 0; let now = 0; const speed = [0, 0]; speed[me] = P.ich; speed[1 - me] = P.er; let a = speed[0] * spread(rng) * (me ? 0.5 : 1); let b = speed[1] * spread(rng) * (me ? 1 : 0.5); let s = turn;
     if (over(me)) return worth(M, w, me);
     for (let n = 0; n < 260; n++) {
       let ok = false;
-      if (M.turn) { for (let t = 0; t < 2 && !ok; t++) { if (t) s = 1 - s; ok = pick(M, w, s, rng) || gap(M, w, s); } } else {
-        s = a <= b ? 0 : 1; ok = pick(M, w, s, rng) || gap(M, w, s); if (!ok) { s = 1 - s; ok = pick(M, w, s, rng) || gap(M, w, s); }
+      if (M.turn) { for (let t = 0; t < 2 && !ok; t++) { if (t) s = 1 - s; ok = pick(M, w, s, rng, faust?.[s]) || gap(M, w, s); } } else {
+        s = a <= b ? 0 : 1; ok = pick(M, w, s, rng, faust?.[s]) || gap(M, w, s); if (!ok) { s = 1 - s; ok = pick(M, w, s, rng, faust?.[s]) || gap(M, w, s); }
       }
       if (!ok) { if (++flips > 24 || !flip(M, w, rng)) return worth(M, w, -1); now = Math.max(now, Math.min(a, b)) + 900; a = now + speed[0] * P.sehen * spread(rng); b = now + speed[1] * P.sehen * spread(rng); continue; }
       const moved = pickJ >= 0; if (moved) { put(M, w, s, pickO, pickJ); flips = 0; if (over(s)) return worth(M, w, s); } else shift(w, pickO, -1 - pickJ);
@@ -159,7 +164,7 @@ export default (_, tune) => {
   }
 
   return {
-    top: 4,
+    top: 4, arena: { model, deal, run, copy, empty, F },                // für Tests und zum Einstellen der Faustregel
     choose({ legal, seat, level, rng, game, sample, ms = 1200 }) {
       const state = sample(); const other = 1 - seat; const lay = legal.filter((a) => a.id.startsWith('leg:')); const has = (id) => legal.find((a) => a.id === id);
       for (const id of ['los', 'rufen']) if (has(id)) return id;

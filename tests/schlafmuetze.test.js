@@ -141,6 +141,19 @@ test('KI im Wettstreit: Starke schlafen seltener', () => {
   assert.ok(lost[0] > lost[1] && lost[1] > lost[2], lost.join(' '));
 });
 
+/* Stufe 4 mit fester Zahl gedachter Verteilungen, damit nichts an der Rechenzeit hängt. */
+const profi = makeBrain(kit, { welten: 200, zeit: 1e6 });
+test('Profi: spielt mit allen Hausregeln zu Ende, reagiert flink, aber wie ein Mensch', async () => {
+  const rng = makeRng(6); const quick = makeBrain(kit, { welten: 30, zeit: 1e6, finte: 0.12 });
+  for (let seed = 1; seed < 40; seed++) { const t = newTable(3 + (seed % 6), { ziehen: seed % 2 === 0, sammeln: seed % 5 ? 'gleiche' : 'folge', joker: seed % 3, karten: seed % 7 ? 4 : 3, richtung: seed % 4 ? 'links' : 'rechts', taeuschen: seed % 4 === 0 }, seed, 1); let n = 0; const clock = new LiveClock(rng); while (!t.over && n++ < 6000) { const x = clock.next(t, () => 4, n); clock.done(x.seat); const id = think(t, x.seat, quick, 4, rng, { ms: 1e6 }); assert.ok(t.legal(x.seat).some((a) => a.id === id)); t.act(x.seat, id); } assert.ok(t.over, `Partie ${seed}`); }
+  const t = setup(VOLL); t.act(0, 'zeichen'); assert.ok(t.live(1, 4).wait < t.live(1, 3).wait && t.live(1, 4).wait >= 600); assert.equal(think(t, 1, profi, 4, rng), 'zeichen');
+  const r = newTable(4, {}, 5, 1); await new Promise((done) => { const run = new Runner({ table: r, pace: 0, seats: Array.from({ length: 4 }, () => ({ kind: 'ai', level: 4, brain: quick })), onUpdate: () => { if (r.roundOver) { run.stop(); done(); } } }); run.start(); }); assert.ok(r.over);
+});
+test('Profi: hält fest, was sie sammelt, und jagt keinen Karten nach, die schon weg sind', () => {
+  const rng = makeRng(7); for (let i = 0; i < 10; i++) { const t = setup(LAGE); assert.ok(!['gib:CK.0', 'gib:SK.0'].includes(think(t, 0, profi, 4, rng, { ms: 1e6 }))); }
+  const t = newTable(3, { ziehen: true }, 5); const s = t.state.erster; t.state.hands[s] = ['C5.0', 'D5.0', 'H9.0', 'S9.0', 'CK.0']; t.state.gave[s] = ['5', '2', '3']; t.state.bekam[s] = []; const id = think(t, s, profi, 4, rng, { ms: 1e6 }); assert.ok(id.startsWith('gib:C5') || id.startsWith('gib:D5'), 'eine Fünf ist schon weitergegeben, der Vierling geht nicht mehr auf');
+});
+
 test('Lektionen laufen durch', () => { for (const l of read('lektionen.json').lessons) assert.deepEqual(runLesson({ game, manifest, brain }, l), []); });
 
 test('Zustand bleibt unberührt, wenn die KI überlegt', () => { const t = setup(LAGE); const before = clone(t.state); think(t, 0, brain, 3, makeRng(1)); assert.deepEqual(t.state, before); });

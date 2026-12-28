@@ -143,4 +143,17 @@ test('KI: nur Erlaubtes mit allen Hausregeln, und die Starke gewinnt öfter', ()
   assert.ok(won >= 26, `${won} von 40`);
 });
 
+/* Stufe 4 mit fester Zahl gedachter Verteilungen, damit nichts an der Rechenzeit hängt. */
+test('Profi: spielt den Vorrat frei, öffnet dem Gegner nichts und lässt keine fertige Kette liegen', () => {
+  const profi = makeBrain(kit, { welten: 80, zeit: 1e6 }); const rng = makeRng(1); const pick = (t) => think(t, 0, profi, 4, rng, { ms: 1e6 });
+  const t = setup({ hand: ['C5 C6 CK S9 SJ'], vorrat: ['D9 D8'], mitte: [4] }); for (const want of ['C5.0>m0', 'C6.0>m0', 'CK.0>m0', 'D8.0>m0']) { const a = pick(t); assert.equal(a, want); t.act(0, a); }
+  const whole = (x) => { const used = new Set([...x.state.hands.flat(), ...x.state.vorrat.flat(), ...x.state.ablage.flat(2)]); x.state.stapel = kit.shuffle([0, 1].flatMap((k) => ['C', 'S', 'H', 'D'].flatMap((c) => [...'A23456789TJQK'].map((r) => `${c}${r}.${k}`))).filter((c) => !used.has(c)), makeRng(4)); return x; };   // sonst fast nur Kreuz im Stapel
+  for (let i = 0; i < 5; i++) assert.notEqual(pick(whole(setup({ hand: ['C5 SJ SQ S9 S3'], vorrat: ['D9 D2 S2', 'D9.1 D3 H6'], mitte: [4] })))[0], 'C', 'die Fünf würde dem Gegner die Sechs öffnen');
+  assert.equal(pick(setup({ hand: ['C9 ST'], vorrat: ['D9 S3 S4 S5 S6 DJ', 'D8 C2 C3 C4 C5 H5'], ablage: [['S2', 'S8', '', ''], ['H4', '', '', '']], mitte: [9, 1] })), 'ST.0>m0', 'mit der Zehn passt der Bube vom Vorrat');
+});
+test('Profi: gültige Züge mit allen Hausregeln, auch zu dritt und zu viert', () => {
+  const quick = makeBrain(kit, { welten: 3, zeit: 1e6 }); const rng = makeRng(8); const sets = [{ vorrat: 5 }, { vorrat: 5, koenige: false, ablegen: 'folge' }, { vorrat: 5, joker: 2, jokerablage: true, jokerass: true, pflicht: 2, weiter: false }, { vorrat: 5, haufen: 8, ablagen: 3, ohneablage: true }, { vorrat: 5, hilfe: 'vorrat', sieg: 'einer' }];
+  sets.forEach((o, g) => { const t = newTable([2, 3, 2, 4, 4][g], o, 70 + g); let n = 0; while (!t.over && n++ < 5000) { if (t.auto()) { t.runAuto(); continue; } const s = t.turns()[0]; const a = think(t, s, quick, 4, rng, { ms: 1e6 }); assert.ok(t.legal(s).some((x) => x.id === a)); t.act(s, a); } assert.ok(t.over, JSON.stringify(o)); });
+});
+
 test('Lektionen laufen durch', () => { for (const l of read('lektionen.json').lessons) assert.deepEqual(runLesson({ game, manifest, brain }, l), []); });
