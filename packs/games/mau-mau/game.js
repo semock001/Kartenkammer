@@ -527,7 +527,7 @@ export default (kit) => {
     const n = state.hands.length; const rest = state.hands.map((_, s) => s).filter((s) => !state.out.includes(s)).sort((a, b) => state.hands[a].length - state.hands[b].length || a - b); const order = [...state.out, ...rest];
     const points = Array(n).fill(0); order.forEach((s, i) => { points[s] = n - 1 - i; });
     return {
-      points, winners: [order[0]], aside: order.slice(1, -1), title: { de: `{s${order.at(-1)}} hat den letzten Platz`, en: `{s${order.at(-1)}} comes last` },
+      points, winners: [order[0]], aside: order.slice(1, -1), title: { de: `Letzter Platz: {s${order.at(-1)}}`, en: `Last place: {s${order.at(-1)}}` },
       lines: order.map((s, i) => ({ label: { de: `${i + 1}. {s${s}}`, en: `${i + 1}. {s${s}}` }, value: state.hands[s].length ? cardsText(state.hands[s].length) : { de: 'fertig', en: 'done' } })),
       heads: points.map((p) => (p === n - 1 ? { de: 'Du bist Erster', en: 'You come first' } : p ? { de: `Du bist auf Platz ${n - p}`, en: `You finish in place ${n - p}` } : { de: 'Du bist Letzter', en: 'You come last' })),
     };
@@ -536,7 +536,7 @@ export default (kit) => {
   function backwards(state) {
     const size = state.hands.map((h) => h.length); const points = size.map((x) => size.filter((y) => y < x).length); const all = size.map((_, s) => s); const lost = state.winner;
     return {
-      points, winners: all.filter((s) => s !== lost), title: { de: `{s${lost}} ist fertig und verliert`, en: `{s${lost}} is out of cards and loses` },
+      points, winners: all.filter((s) => s !== lost), title: { de: `Zu früh fertig: {s${lost}}`, en: `Out of cards too soon: {s${lost}}` },
       lines: all.slice().sort((a, b) => size[b] - size[a] || a - b).map((s) => ({ label: `{s${s}}`, value: cardsText(size[s]) })),
       notes: [{ de: 'Einen Punkt gibt es für jeden, der weniger Karten hat.', en: 'You get one point for everyone with fewer cards.' }],
       heads: all.map((s) => (s === lost ? { de: 'Zu früh fertig', en: 'Done too soon' } : { de: 'Nicht verloren', en: 'You did not lose' })),
