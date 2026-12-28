@@ -12,7 +12,7 @@
  * Karten sind Zahlen: Farbe × 13 + Höhe (Ass 0 … König 12). Eine Hand ist je Farbe ein Bitmuster.
  */
 export default (kit, tune) => {
-  let PROFI = { most: 6000, least: 24, think: 60, wide: 7, old: 1, cut: 2.6, margin: 0.8, ...tune };   // Verteilungen höchstens und mindestens, Tauschschritte je gedachtem Blatt, Züge zur Auswahl, ab wann einer ausscheidet und wie deutlich er besser sein muss
+  let PROFI = { most: 6000, least: 8, think: 60, wide: 7, old: 1, cut: 2.6, margin: 0.8, ...tune };   // Verteilungen höchstens und mindestens, Tauschschritte je gedachtem Blatt, Züge zur Auswahl, ab wann einer ausscheidet und wie deutlich er besser sein muss
   const SUITS = 'CHSD'; const RANKS = 'A23456789TJQK';
   const num = (id) => SUITS.indexOf(id[0]) * 13 + RANKS.indexOf(id[1]); const id = (c) => `${SUITS[(c / 13) | 0]}${RANKS[c % 13]}.0`;
   /** Abstand zweier Höhen. Passt das Ass auch über den König, liegen die beiden nebeneinander. */
@@ -177,7 +177,9 @@ export default (kit, tune) => {
       turn = 1 - p;
     }
     /** Klopfen oder auf Gin warten? */
-    const wants = (p, r) => r <= W.knock + W.knockLate * draws || draws > W.sure;
+    const wants = (p, r) => { const k = W.knock + W.knockLate * draws; if (r > k) return false; return !W.outs || r <= k - W.outs * outs(H[p]); };
+    /** Wie viele ungesehene Karten machen aus der Hand Gin? */
+    function outs(h) { let k = 0; for (let c = 0; c < 52; c++) if (!has(h, c) && !has(G, c) && near(h, c) && after(h, c) === 0) k++; return k; }
     /* ---- Was hält der Gegner? ---- */
     const F = new Float64Array(9); const ones = (x) => { let k = 0; for (; x; x &= x - 1) k++; return k; };
     /** Merkmale eines denkbaren Blatts h für Sitz p: wie geordnet es ist und wie gut es zu dem passt, was er abgeworfen und liegen gelassen hat. */

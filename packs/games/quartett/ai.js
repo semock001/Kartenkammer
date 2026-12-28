@@ -24,7 +24,7 @@ export default (kit, tune) => {
     trust: 0.1,                      // ein wenig zählt auch die Trefferaussicht selbst, das glättet den Zufall
     step: [0, 0.1, 0.24, 0.45, 1],   // was eins, zwei, drei, vier Karten einer Gruppe wert sind
     fresh: 4, whim: 0.45,            // so viele Fragen lang erinnert sich Stufe 2, so sehr fragt sie nach Laune
-    most: 5000, least: 24, broad: 16, cut: 2.6, thrift: 0.3, doubt: 0.4,      // Profi: Verteilungen höchstens und mindestens, Fragen zur Auswahl, ab wann eine ausscheidet und wie viel ein sicherer Treffer zusätzlich zählt
+    most: 5000, least: 8, broad: 16, cut: 2.6, thrift: 0.3, doubt: 0.4,      // Profi: Verteilungen höchstens und mindestens, Fragen zur Auswahl, ab wann eine ausscheidet und wie viel ein sicherer Treffer zusätzlich zählt
     ...tune,
   };
   const BASIS = W; const PROBE = (o, level) => { const p = o?.probe; W = p ? { ...BASIS, ...(level > 4 ? p.b : p.a) } : BASIS; };

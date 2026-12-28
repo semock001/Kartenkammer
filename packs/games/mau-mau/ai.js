@@ -21,7 +21,7 @@ export default (kit, tune) => {
    * skipNear, duo: Strafkarten und Aussetzen, vor allem wenn der Nächste fast fertig ist (höchstens close Karten), last: Wünscher als letzte Karte.
    */
   const OLD = { follow: 1.6, more: 8, wish: 9, wishEnd: 2, worth: 0.3, seven: 0.5, sevenNear: 10, skip: 0.5, skipNear: 8, duo: 3, close: 2, noise: 1.5, suitBonus: 0, danger: 0 };
-  let PRO = { ...OLD, most: 6000, least: 24, cut: 2.6, margin: 0.5, ...tune };
+  let PRO = { ...OLD, most: 6000, least: 8, cut: 2.6, margin: 0.5, ...tune };
   /** Vernünftiger Zug nach Faustregeln. dice streut ein wenig. */
   function habit(game, s, dice, r, W = OLD) {
     const me = s.turn; const hand = s.hands[me]; const list = game.moves(s);

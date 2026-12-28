@@ -10,7 +10,7 @@
  * Eine Frage besteht aus mehreren Schritten. Damit sie zusammenpassen, hängt der Zufall nur am Spielstand.
  */
 export default (kit, tune) => {
-  let W = { most: 5000, least: 24, cut: 2.6, twice: 2, tries: 5, doubt: 0.4, deals: 40, fresh: 5, again: 0.35, quiet: 0.35, step: [0, 0.12, 0.3, 0.6, 1.3], ...tune };
+  let W = { most: 5000, least: 8, cut: 2.6, twice: 2, tries: 5, doubt: 0.4, deals: 40, fresh: 5, again: 0.35, quiet: 0.35, step: [0, 0.12, 0.3, 0.6, 1.3], ...tune };
   const { rank } = kit;
 
   /** Alle Fragen, die gerade möglich sind: Person, Wert und vielleicht eine bestimmte Karte. */

@@ -9,11 +9,17 @@
  * Stufe 1 übersieht Auslagen und wirft gern das Falsche ab. Stufe 2 spielt ordentlich nach
  * Faustregeln. Stufe 3 zählt mit, welche Karten noch kommen können, und achtet auf den Nächsten.
  *
+ * Stufe 4 („Profi“) legt aus und an wie Stufe 3. Was sie zieht, was sie abwirft und ob sie die erste Auslage noch zurückhält,
+ * probiert sie aus: Sie denkt sich viele Verteilungen aus, in denen die anderen schon ein paarmal gezogen und abgeworfen
+ * haben, und spielt jeden Zug darin mit denselben Karten zu Ende. Dafür gibt es eine eigene schnelle Welt aus Zahlen
+ * (makeWorld), eine Runde dauert darin weniger als eine Fünftelmillisekunde. Kennt die Welt eine Hausregel nicht (Räuber,
+ * Zweien als Joker, um die Ecke, tief greifen, klopfen …), spielt Profi wie Stufe 3.
+ *
  * T sind die Rechenhilfen des Spiels, eingestellt auf die Hausregeln der Runde.
  */
 export default (kit, tune) => {
   const { SUITS } = kit;
-  let PROFI = { most: 4000, least: 24, wide: 7, old: 1, cut: 2.6, margin: 0.8, ...tune };   // Verteilungen höchstens und mindestens, Züge zur Auswahl, ab wann einer ausscheidet und wie deutlich er besser sein muss
+  let PROFI = { most: 4000, least: 8, wide: 7, old: 1, cut: 2.6, margin: 0.4, ...tune };   // Verteilungen höchstens und mindestens, Züge zur Auswahl, ab wann einer ausscheidet und wie deutlich er besser sein muss
   /* ---------------------------------------------------------------- */
   /* Profi: eine eigene schnelle Welt                                   */
   /* ---------------------------------------------------------------- */
@@ -181,9 +187,7 @@ export default (kit, tune) => {
       set(o) { if (o.seed !== undefined) seed = o.seed | 0 || 1; if (o.stockN !== undefined) stockN = o.stockN; if (o.pileN !== undefined) pileN = o.pileN; if (o.melds) melds = o.melds; if (o.turn !== undefined) turn = o.turn; if (o.count !== undefined) count = o.count; if (o.phase !== undefined) phase = o.phase; if (o.mixes !== undefined) mixes = o.mixes; if (o.must !== undefined) must = o.must; over = false; winner = -1; grand = false; },
     };
   }
-  const TWO = {set: 1.6, run: 1.6, more: 1.2, cost: 0.184, fear: 2.46, costLate: 0.3, fearLate: 2, costEarly: 0.1, age: 0.02, gift: 7, giftNear: 2, take: 99, takeCost: 0.3, points: 0, twin: 2, mid: 0, w0: 1.2, w1: 0, w2: 0, w3: 0.5, w4: 3, swapLow: 0.7, jokerLow: 1.64};
-  const THREE = {set: 1.6, run: 1.6, more: 1.2, cost: 0.184, fear: 2.46, costLate: 0.3, fearLate: 2, costEarly: 0.1, age: 0.02, gift: 7, giftNear: 2, take: 99, takeCost: 0.3, points: 0, twin: 2, mid: 0, w0: 1.2, w1: 0, w2: 0, w3: 0.5, w4: 3, swapLow: 0.7, jokerLow: 1.64};
-  const FOUR = {set: 1.6, run: 1.6, more: 1.2, cost: 0.184, fear: 2.46, costLate: 0.3, fearLate: 2, costEarly: 0.1, age: 0.02, gift: 7, giftNear: 2, take: 99, takeCost: 0.3, points: 0, twin: 2, mid: 0, w0: 1.2, w1: 0, w2: 0, w3: 0.5, w4: 3, swapLow: 0.7, jokerLow: 1.64};
+  const FAST = {set: 1.6, run: 1.6, more: 1.2, cost: 0.184, fear: 2.46, costLate: 0.3, fearLate: 2, costEarly: 0.1, age: 0.02, gift: 7, giftNear: 2, take: 99, takeCost: 0.3, points: 0, twin: 2, mid: 0, w0: 1.2, w1: 0, w2: 0, w3: 0.5, w4: 3, swapLow: 0.7, jokerLow: 1.64};
   /* ---------------------------------------------------------------- */
   /* Profi: Züge in vielen gedachten Verteilungen vergleichen           */
   /* ---------------------------------------------------------------- */
@@ -193,7 +197,7 @@ export default (kit, tune) => {
   /** Alles, was seat weiß, als Zahlen: der Ausgangspunkt für jede gedachte Verteilung. */
   function scene(T, state, seat) {
     const r = state.rules; const n = state.hands.length; const R = { n, first: r.first, wait: !!r.wait, price: r.price ?? 20, swap: !!r.swap, copies: r.decks || 2, mixes: r.mixes ?? 2, grand: !!r.grand, minus: !!r.minus, bare: !!r.bare, ace: r.ace || null };
-    const key = JSON.stringify(R); if (lab?.key !== key) lab = { key, w: makeWorld(R, [n === 2 ? TWO : n === 3 ? THREE : FOUR]) }; const { w } = lab;
+    const key = JSON.stringify(R); if (lab?.key !== key) lab = { key, w: makeWorld(R, [FAST]) }; const { w } = lab;
     const count = (cards) => { const a = new Uint8Array(53); for (const c of cards) a[codeOf(c)] += 1; return a; }; const seen = count([...state.pile, ...state.melds.flatMap((m) => m.cards)]);
     const melds = state.melds.map((m) => {
       if (m.kind === 'set') { let lo = 0; let hi = 0; for (const c of m.cards) if (T.isWild(c)) hi += 1; else lo |= 1 << SUITS.indexOf(c[0]); return { k: 1, s: m.rank === 14 ? 0 : m.rank - 1, lo, hi, j: 0 }; }

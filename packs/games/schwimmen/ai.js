@@ -1,6 +1,6 @@
 /* KI für Schwimmen: rechnet jeden Tausch durch und schätzt an zufälligen Verteilungen, ob sich Klopfen lohnt. CC0-1.0 */
 export default (kit, tune) => {
-  let PROFI = { most: 20000, least: 30, guess: 6, lean: 0.08, cut: 2.6, margin: 1, ...tune };   // Verteilungen höchstens und mindestens, Möglichkeiten je fremdem Blatt und wie sehr die besseren zählen, ab wann ein Zug ausscheidet und wie deutlich er besser sein muss als die Faustregel
+  let PROFI = { most: 20000, least: 8, guess: 6, lean: 0.08, cut: 2.6, margin: 1, ...tune };   // Verteilungen höchstens und mindestens, Möglichkeiten je fremdem Blatt und wie sehr die besseren zählen, ab wann ein Zug ausscheidet und wie deutlich er besser sein muss als die Faustregel
   const { suit, rank } = kit;
   const CARE = 0.3;   // Gewicht dafür, dem Nächsten nichts Gutes hinzulegen
   const MORE = { zwei: 2, drei: 3 };
