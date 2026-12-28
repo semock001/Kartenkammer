@@ -594,12 +594,12 @@ test('KI: Kein Kontra gegen „keine 60“ ohne einen Stich, keine Volle in den 
 /* Profi (Stufe 4)                                                      */
 /* ------------------------------------------------------------------ */
 /** Mit fix zählen feste Stichproben statt der Uhr: Gleiche Lagen ergeben gleiche Züge, egal wie schnell der Rechner ist. */
-const PROFI = { probe: { 4: { fix: 250, tries: 120, keep: 60 } } };
+const { PROFI } = brain._lab; const usual = { ...PROFI }; const steady = () => Object.assign(PROFI, { fix: 250, tries: 120, keep: 60 }); const byClock = () => Object.assign(PROFI, usual, { fix: 0 });
 test('Profi: gültige Züge in allen Spielarten, ohne Ersatzzug, auch zu fünft', () => {
-  const warnings = []; const warn = console.warn; console.warn = (...args) => warnings.push(args.map((a) => a?.stack || a).join(' '));
+  steady(); const warnings = []; const warn = console.warn; console.warn = (...args) => warnings.push(args.map((a) => a?.stack || a).join(' '));
   try {
     [[{}, 4], [{ schweinchen: true, superschweinchen: true, armut: true, genscher: true, schmeissen: true, klaerung: true }, 4], [{ schwarzesau: 'immer', nullsolo: true, pflichtansage: true, zweiteDulle: true }, 4], [{ neunen: false, pflichtsolo: true, koenigssolo: true, mischsolo: 'dbk' }, 5]].forEach(([options, players], i) => {
-      const table = new Table({ game, manifest, players, options: { ...defaultOptions(manifest), ...options, ...PROFI }, rounds: 1, seed: 70 + i }); const rng = makeRng(i); let steps = 0;
+      const table = new Table({ game, manifest, players, options: { ...defaultOptions(manifest), ...options }, rounds: 1, seed: 70 + i }); const rng = makeRng(i); let steps = 0;
       while (!table.over) { assert.ok(++steps < 900); if (table.roundOver) { table.nextRound(); continue; } if (table.auto()) { table.runAuto(); continue; } const seat = table.turns()[0]; const id = think(table, seat, brain, 4, rng, { ms: 40 }); assert.ok(table.legal(seat).some((a) => a.id === id)); table.act(seat, id); }
     });
   } finally { console.warn = warn; }
@@ -607,7 +607,7 @@ test('Profi: gültige Züge in allen Spielarten, ohne Ersatzzug, auch zu fünft'
 });
 
 test('Profi: nimmt den fetten Stich billig, kontert nicht ohne Grund, meldet Hochzeit und Damensolo an, hält die Bedenkzeit ein', () => {
-  const ask = (table, seat, i = 0) => { table.options = { ...table.options, ...PROFI }; return think(table, seat, brain, 4, makeRng(100 + i)); };
+  steady(); const ask = (table, seat, i = 0) => think(table, seat, brain, 4, makeRng(100 + i));
   const fat = replay(1, [
     'HT DQ DQ HJ DK D9 CT HK H9 SA SK S9', 'SQ CJ CJ DT DK D9 CA C9 ST ST SK S9', 'HT CQ HQ SJ DJ DJ DT CA CK HA HA SA', 'CQ SQ HQ SJ HJ DA DA CT CK C9 HK H9',
   ], '!2:re SA CT S9 S9 CA CK CT C9 !2:90 HA HK H9 DT !0:kontra SQ CQ HJ D9 CK C9 SA CA ST DJ H9 SK DJ SJ DQ DK HJ D9 DT CQ DA DQ CJ');
@@ -616,5 +616,5 @@ test('Profi: nimmt den fetten Stich billig, kontert nicht ohne Grund, meldet Hoc
   for (let i = 0; i < 3; i++) assert.notEqual(ask(calm, 3, i), 'sagen:kontra');
   const table = new Table({ game, manifest, players: 4, rounds: 1, seed: 1, dealer: 3 }); table.state.hands = bridal(0); assert.equal(ask(table, 0), 'hochzeit');
   const strong = ['CQ.0', 'SQ.0', 'SQ.1', 'HQ.0', 'DQ.0', 'CA.0', 'CA.1', 'CT.0', 'SA.0', 'SA.1', 'HA.0', 'DA.0']; const rest = kit.shuffle(kit.buildDeck(manifest.deck).filter((c) => !strong.includes(c)), makeRng(2)); table.state.hands = [strong, rest.slice(0, 12), rest.slice(12, 24), rest.slice(24, 36)]; assert.equal(ask(table, 0), 'solo');
-  const from = performance.now(); fat.options = {}; think(fat, 2, brain, 4, makeRng(1), { ms: 60 }); assert.ok(performance.now() - from < 2500, 'die Uhr gilt');
+  byClock(); const from = performance.now(); think(fat, 2, brain, 4, makeRng(1), { ms: 60 }); assert.ok(performance.now() - from < 2500, 'die Uhr gilt');
 });

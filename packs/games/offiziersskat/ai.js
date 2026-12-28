@@ -6,9 +6,12 @@
  * Vor dem Spiel (Trumpf, Reizen, Kontra) spielt Stufe 3 viele Verteilungen schnell zu Ende und lässt das
  * Ergebnis vom Spiel selbst abrechnen, so stimmen alle Hausregeln. Stufe 1 und 2 schätzen nach den bekannten Karten.
  * Bei Null zählt nur, ob der Ansager einen Stich machen muss.
+ *
+ * Stufe 4 („Profi“) rechnet dasselbe auf Zahlen mit Stellungsspeicher, etwa doppelt so weit und an viel mehr Verteilungen.
+ * Entscheidend ist dabei, ob es für 61, Schneider oder Schwarz reicht, nicht das einzelne Auge.
  */
 export default (kit) => {
-  /** Uhr für alle Zeitgrenzen. Mit der Stellschraube fix steht sie still: Dann zählen feste Stückzahlen, und gleiche Lagen ergeben gleiche Züge (Tests, Messungen). */
+  /** Uhr für alle Zeitgrenzen. In den Tests steht sie still (PROFI.fix): Dann zählen feste Stückzahlen, und gleiche Lagen ergeben gleiche Züge. */
   let frozen = false; const clock = () => (frozen ? 0 : performance.now());
   function freeze(rng, what) { frozen = true; let h = 2166136261; const text = JSON.stringify(what); for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); rng.state = h; }
   const { suit, rank, eyes } = kit;
@@ -247,7 +250,8 @@ export default (kit) => {
     if (state.opt?.augen) return eyes; const mine = me === state.declarer; const d = mine ? eyes : 120 - eyes; const s = (x) => 1 / (1 + Math.exp(-(d - x) / blur)); const low = state.simple ? 1 : 2; const f = state.simple ? 1 : low;
     const v = s(60.5) * (1 + s(89.5)) - (1 - s(60.5)) * f * (1 + (1 - s(30.5))); return (mine ? v : -v) + eyes * 0.004;
   }
-  const PRO = { blur: 1, fade: 0.4, quick: 2, fore: true };
+  /** blur, fade: Unschärfe der Bewertung am Ende und je Karte, die noch geschätzt ist · quick: so weit denken beide, wenn vor der Ansage zügig durchgespielt wird */
+  const PROFI = { blur: 1, fade: 0.4, quick: 2 };
   function proPlay({ sample, seat, legal, ms }, state, P) {
     const until = clock() + ms; sortDeck(state.trump, state.opt?.jacks !== false); const cards = legal.map((a) => a.card); const hidden = state.slots.flat().some((x) => x.under) || !!state.hand?.[1 - seat].length;
     let left = 0; for (const s of [0, 1]) left += allCards(state, s).length; const sums = cards.map(() => 0); let mass = 0; let n = 0; let depth = left <= 16 ? 31 : 8 + (left & 1); let goal = 0; for (const x of state.trick) goal += kit.eyes(x.card); for (const s of [0, 1]) for (const c of allCards(state, s)) goal += eyes(c);
@@ -264,8 +268,7 @@ export default (kit) => {
         const lead = live.reduce((a, b) => (sums[b] > sums[a] ? b : a));
         live = live.filter((i) => { if (i === lead) return true; let m = 0; for (const r of rows) m += r[lead] - r[i]; m /= rows.length; let v = 0; for (const r of rows) v += (r[lead] - r[i] - m) ** 2; return m <= 2.6 * Math.sqrt(v / (rows.length - 1) / rows.length); }); if (live.length < 2) break;
       }
-    }
-    globalThis.PROBE?.(left, mass); if (!mass) return null;
+    } if (!mass) return null;
     return cards[live.reduce((a, b) => (sums[b] > sums[a] ? b : a))];
   }
   function lead_(s, c, depth) { const w = WORTH[c]; open_[s] ^= 1 << c; est_ -= w; const v = answer(1 - s, c, -1e9, 1e9, depth, 1); open_[s] ^= 1 << c; est_ += w; return v; }
@@ -300,17 +303,16 @@ export default (kit) => {
         const r = game.result({ ...s, ...done.get(key), phase: 'end', trump, declarer: decl, kontra, played, bid: bid ? { value: bid } : undefined, foul: null }); sums[k] += r.points[seat] - r.points[1 - seat];
       });
       n++;
-    }
-    globalThis.PROBE?.(`vor ${plans.length}`, n); return sums.map((x) => x / n);
+    } return sums.map((x) => x / n);
   }
 
   return {
     /* Für Messungen */
-    board, forecast,
+    board, forecast, PROFI,
     top: 4,
 
     choose(given) {
-      const pro = given.level > 3 ? { ...PRO, ...given.options?.probe?.[given.level] } : null; const job = pro ? { ...given, level: 3, ms: pro.ms ?? given.ms ?? 400, see: pro.fore ? pro : null } : given; const { view, legal, seat, level, rng, sample, game } = job; frozen = false; if (pro?.fix) freeze(rng, [seat, legal.map((a) => a.id), view.zones, view.phase]);
+      const pro = given.level > 3 ? PROFI : null; const job = pro ? { ...given, level: 3, ms: given.ms ?? 400, see: pro } : given; const { view, legal, seat, level, rng, sample, game } = job; frozen = false; if (pro?.fix) freeze(rng, [seat, legal.map((a) => a.id), view.zones, view.phase]);
       if (view.phase === 'reizen') return bidding(job);
       const state = sample(); const bid = state.bid?.value || 0;
       if (view.phase === 'trump') {

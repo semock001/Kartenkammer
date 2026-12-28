@@ -6,16 +6,16 @@
  * nach Faustregeln zu Ende. So lernt sie auch, wann Zudrehen lohnt, ohne je fremde Karten zu sehen.
  * Ist der Talon leer, kennt jeder jede Karte. Dann rechnet sie genau.
  *
+ * Stufe 4 („Profi“) hat mehr Durchgänge, probiert mehr aus und liest den anderen: Sie merkt sich die Stiche der Runde und
+ * nimmt eher Hände an, mit denen er so gespielt hätte (readHands).
+ *
  * Karten sind Zahlen: Farbe × 6 + Höhe (Neun 0, Bube 1, Dame 2, König 3, Zehn 4, Ass 5),
  * eine Hand ist ein Bitmuster. Zug 24 heißt zudrehen, Zug 25 nachziehen (nur mit der Hausregel, vorher zudrehen zu dürfen).
  *
  * Für Bauernschnapsen, Talonschnapsen und Kreuz-Sechsundsechzig gibt es unten einen eigenen Teil (tisch).
  */
 export default (kit) => {
-  /** Uhr für alle Zeitgrenzen. Mit der Stellschraube fix steht sie still: Dann zählen feste Stückzahlen, und gleiche Lagen ergeben gleiche Züge (Tests, Messungen). */
-  // TAPE-ANFANG (nur zum Lernen, kommt vor der Übergabe wieder heraus)
-  const tape = []; const record = (x) => { tape.push(x); if (tape.length >= 50) { process.getBuiltinModule('fs').writeSync(2, `DATA ${tape.join('|')}\n`); tape.length = 0; } }; const sign = (n) => String.fromCharCode(65 + n);
-  // TAPE-ENDE
+  /** Uhr für alle Zeitgrenzen. In den Tests steht sie still (PROFI.fix): Dann zählen feste Stückzahlen, und gleiche Lagen ergeben gleiche Züge. */
   let frozen = false; const clock = () => (frozen ? 0 : performance.now());
   function freeze(rng, what) { frozen = true; let h = 2166136261; const text = JSON.stringify(what); for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); rng.state = h; }
   const SUITS = 'CHSD'; const RANKS = '9JQKTA'; const EYES = [0, 2, 3, 4, 10, 11]; const GOAL = 66; const SHUT = 24; const DRAW = 25; const WIDE = 26;
@@ -201,72 +201,20 @@ export default (kit) => {
     out.value = 0; out.done = false;
   }
 
-  /* ---------------------------------------------------------- Gelernte Spielweise (Profi) */
-  /*
-   * Eine Karte bekommt die Summe weniger Zahlen aus einer Tabelle: je Blickwinkel (Trumpf oder nicht, wie hoch steht sie, was fehlt beiden
-   * noch zu 66, wie viel liegt im Talon …) eine Zeile. Auch Zudrehen ist so ein Zug. Die Tabelle stammt aus Zehntausenden Lagen, die die Suche
-   * bewertet hat. Damit spielen in den gedachten Partien beide, jeder nur mit dem, was er sehen kann.
-   */
-  const GELERNT = [0.017813, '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'];
-  const NT = 6; let TOP = 0; const room_ = (n) => { const o = TOP; TOP += n; return o; };
-  const L1 = room_(12 * 3 * 4 * 4); const L2 = room_(12 * 4 * 4 * 4); const L3 = room_(12 * 5 * 5 * 2); const L4 = room_(2 * 4 * 4 * 4 * 4); const L5 = room_(12 * 5 * 4 * 2); const L6 = room_(3 * 2 * 5 * 5 * 4);
-  const F1 = room_(2 * 12 * 12 * 4); const F2 = room_(2 * 6 * 5 * 5 * 2); const F3 = room_(2 * 2 * 5 * 4 * 6); const F4 = room_(2 * 2 * 12 * 4 * 2); const F5 = room_(12 * 4 * 2 * 5); const F6 = room_(2 * 4 * 6 * 4 * 2);
-  const S1 = room_(5 * 5 * 5); const S2 = room_(4 * 5 * 5); const S3 = room_(12 * 4); const S4 = room_(5 * 4 * 3); const S5 = room_(12 * 5); const S6 = room_(6 * 5 * 2);
-  const TAB = GELERNT.length ? Float32Array.from(atob(GELERNT[1]), (x) => (x.charCodeAt(0) << 24 >> 24) * GELERNT[0]) : new Float32Array(TOP);
-  const pickC = new Uint8Array(8); const rows = new Int32Array(8 * NT); const taste = new Float64Array(8); const needOf = (x) => (x <= 11 ? 0 : x <= 22 ? 1 : x <= 35 ? 2 : x <= 50 ? 3 : 4); const few = (n) => (n > 4 ? 3 : n > 2 ? 2 : n ? 1 : 0); let lay_ = 0;
-  /** Alle Züge des Sitzes am Zug mit der Neigung dazu. all: Karten, die noch im Spiel sind. shut: Steht auch Zudrehen zur Wahl? Liefert die Anzahl. */
-  function gauge(g, all, shut) {
-    const s = g.turn; const h = g.hand[s]; const m = moves(g); let n = 0; for (let x = m; x; x &= x - 1) pickC[n++] = lowest(x); if (shut) pickC[n++] = SHUT; if (n < 2) { taste[0] = 0; return n; }
-    const T = MASK[g.trump]; const other = all & ~h & ~(g.up >= 0 ? 1 << g.up : 0); const time = g.shut >= 0 ? (g.shut === s ? 2 : 3) : g.stock.length ? 0 : 1; const st = g.stock.length > 7 ? 3 : g.stock.length > 5 ? 2 : g.stock.length > 3 ? 1 : 0; const a = needOf(GOAL - points(g, s)); const b = needOf(GOAL - points(g, 1 - s)); const ot = count(h & T); const own = ot > 4 ? 4 : ot; const ut = few(count(other & T)); const call = mayPair(g) ? 1 : 0; const zero = g.tricks[1 - s] ? 1 : 0;
-    if (g.lead < 0) {
-      lay_ = 0; for (let i = 0; i < n; i++) {
-        const c = pickC[i]; const k = i * NT;
-        if (c === SHUT) {
-          let sum = points(g, s); let aces = 0; let sure = 0; for (let q = 0; q < 4; q++) { for (let x = q * 6 + 5; x >= q * 6 && !(other >> x & 1 && !(h >> x & 1)); x--) if (h >> x & 1) { sum += VAL[x] + 3; sure++; } if (h >> (q * 6 + 5) & 1) aces++; } let two = 0; for (let q = 2; q < 24; q += 6) if ((h >> q & 3) === 3) { two = q === g.trump * 6 + 2 ? 2 : Math.max(two, 1); sum += two === 2 ? 40 : 20; } const near = sum > 90 ? 11 : sum < 25 ? 0 : Math.floor((sum - 25) / 6);
-          rows[k] = S1 + (own * 5 + aces) * 5 + a; rows[k + 1] = S2 + (st * 5 + b) * 5 + a; rows[k + 2] = S3 + near * 4 + ut; rows[k + 3] = S4 + (own * 4 + st) * 3 + two; rows[k + 4] = S5 + near * 5 + b; rows[k + 5] = S6 + ((sure > 5 ? 5 : sure) * 5 + own) * 2 + zero; continue;
-        }
-        const t = SUIT[c] === g.trump ? 1 : 0; const cl = t * 6 + c % 6; const S = MASK[SUIT[c]]; const hb = few(count(other & above(c))); const len = Math.min(3, count(h & S) - 1); const us = few(count(other & S)); const pr = pair(h, c) ? (call ? 2 : 1) : 0;
-        rows[k] = L1 + ((cl * 3 + pr) * 4 + time) * 4 + st; rows[k + 1] = L2 + ((cl * 4 + hb) * 4 + time) * 4 + ut; rows[k + 2] = L3 + ((cl * 5 + a) * 5 + b) * 2 + zero; rows[k + 3] = L4 + (((t * 4 + hb) * 4 + len) * 4 + us) * 4 + time; rows[k + 4] = L5 + ((cl * 5 + own) * 4 + time) * 2 + (pr ? 1 : 0); rows[k + 5] = L6 + (((pr * 2 + t) * 5 + a) * 5 + b) * 4 + time;
-      }
-    } else {
-      lay_ = 1; const L = g.lead; const le = L % 6; const lc = (SUIT[L] === g.trump ? 6 : 0) + le;
-      for (let i = 0; i < n; i++) {
-        const c = pickC[i]; const k = i * NT; const t = SUIT[c] === g.trump ? 1 : 0; const cl = t * 6 + c % 6; const w = beats(g, c, L) ? 1 : 0; const hb = few(count(other & above(c))); const pr = pair(h, c) ? 1 : 0; const mine = needOf(GOAL - points(g, s) - (w ? VAL[c] + VAL[L] : 0)); const his = needOf(GOAL - points(g, 1 - s) - (w ? 0 : VAL[c] + VAL[L]));
-        rows[k] = F1 + ((w * 12 + lc) * 12 + cl) * 4 + time; rows[k + 1] = F2 + (((w * 6 + le) * 5 + mine) * 5 + his) * 2 + t; rows[k + 2] = F3 + (((w * 2 + t) * 5 + own) * 4 + st) * 6 + le; rows[k + 3] = F4 + (((pr * 2 + w) * 12 + cl) * 4 + time) * 2 + zero; rows[k + 4] = F5 + ((cl * 4 + st) * 2 + w) * 5 + mine; rows[k + 5] = F6 + (((w * 4 + hb) * 6 + le) * 4 + ut) * 2 + t;
-      }
-    }
-    for (let i = 0, k = 0; i < n; i++) { let v = 0; for (let j = 0; j < NT; j++) v += TAB[rows[k++]]; taste[i] = v; } return n;
-  }
-  /** Karten, die noch niemand gespielt hat. */
-  const alive = (g) => { let x = g.hand[0] | g.hand[1]; for (const c of g.stock) x |= 1 << c; if (g.lead >= 0) x &= ~(1 << g.lead); return x; };
-  let seed_ = 1; const roll = () => { seed_ = (Math.imul(seed_, 1664525) + 1013904223) | 0; return (seed_ >>> 0) / 4294967296; };
-  function wise(g, luck) {
-    const n = gauge(g, alive(g), g.turn !== g.shut && mayShut(g)); if (n < 2) return pickC[0]; let high = taste[0]; for (let i = 1; i < n; i++) if (taste[i] > high) high = taste[i]; let all = 0; for (let i = 0; i < n; i++) all += taste[i] = Math.exp((taste[i] - high) / luck); let x = roll() * all; for (let i = 0; i < n; i++) { x -= taste[i]; if (x < 0) return pickC[i]; } return pickC[0];
-  }
-
   /* ---------------------------------------------------------- Baumsuche */
   const SIZE = 60000; const LARGE = 240000; let kids; let seen; let won; let could; let used = 1;
   function reset(room = SIZE) { if (!kids || seen.length < room) { kids = new Int32Array(room * WIDE); used = 1;  seen = new Int32Array(room); won = new Float64Array(room); could = new Int32Array(room); } kids.fill(0, 0, used * WIDE); seen.fill(0, 0, used); won.fill(0, 0, used); could.fill(0, 0, used); used = 1; }
 
-  function search(w, rng, { rounds, ms, exact = 4, room = SIZE, curious = 1.5, closed = 0, learned = false, luck = 0.7, warm = 1.5, c: wide = 1, novel = 0.1 }) {
-    reset(room); const g = fresh(w); const path = []; const stop = clock() + ms; let n = 0; const smart = learned && GELERNT.length > 0; if (smart) seed_ = (rng() * 2 ** 32) | 0;
+  function search(w, rng, { rounds, ms, exact = 4, room = SIZE, curious = 1.5 }) {
+    reset(room); const g = fresh(w); const path = []; const stop = clock() + ms; let n = 0;
     for (; n < rounds; n++) {
       if ((n & 63) === 63 && clock() > stop) break;
       if (w.read) dealRead(w, rng, g); else deal(w, rng, g); path.length = 0; let node = 0; let grown = false;
       while (!g.done) {
         if (g.pause && !ripe(g)) { play(g, DRAW); continue; }
         swap(g); const legal = g.pause ? 1 << DRAW : moves(g); const shut = mayShut(g);
-        if (g.lead < 0 && (g.shut < 0 ? !g.stock.length && count(g.hand[0]) <= exact : closed && count(g.hand[0]) <= closed)) { g.value = solve(g, -9, 9); g.done = true; break; }
-        if (grown || used >= room - 2) { play(g, smart && !g.pause ? wise(g, luck) : habit(g, rng)); continue; }
-        if (smart && !g.pause) {
-          // Profi: Die gelernte Neigung lenkt, was der Baum zuerst prüft
-          const k = gauge(g, alive(g), shut); let pick = 0; const sign = g.turn === 0 ? 1 : -1;
-          if (k > 1) {
-            let high = taste[0]; for (let i = 1; i < k; i++) if (taste[i] > high) high = taste[i]; let sum = 0; let visits = 0; for (let i = 0; i < k; i++) { sum += taste[i] = Math.exp((taste[i] - high) / warm); const q = kids[node * WIDE + pickC[i]]; if (q) visits += seen[q]; }
-            const root = Math.sqrt(visits + 1); const mean = sign * won[node] / Math.max(1, seen[node]) - novel; let score = -1e9; for (let i = 0; i < k; i++) { const q = kids[node * WIDE + pickC[i]]; const m = q ? seen[q] : 0; const v = (m ? sign * won[q] / m : mean) + wide * (0.9 * taste[i] / sum + 0.1 / k) * root / (1 + m); if (v > score) { score = v; pick = i; } }
-          }
-          const c = pickC[pick]; let q = kids[node * WIDE + c]; if (!q) { q = kids[node * WIDE + c] = used++; grown = true; } path.push(q); node = q; play(g, c); continue;
-        }
+        if (g.shut < 0 && !g.stock.length && g.lead < 0 && count(g.hand[0]) <= exact) { g.value = solve(g, -9, 9); g.done = true; break; }
+        if (grown || used >= room - 2) { play(g, habit(g, rng)); continue; }
         // Auswahl: unbekannte Züge zuerst, sonst der beste Mix aus Ergebnis und Neugier
         let best = -1; let score = -1e9; let kid = 0; const sign = g.turn === 0 ? 1 : -1;
         for (let x = legal | (shut ? 1 << SHUT : 0); x; x &= x - 1) {
@@ -277,9 +225,8 @@ export default (kit) => {
         if (!kid) { kid = used++; kids[node * WIDE + best] = kid; could[kid] = 1; grown = true; }
         path.push(kid); node = kid; play(g, best);
       }
-      for (const k of path) { seen[k] += 1; won[k] += g.value; } if (smart) { seen[0] += 1; won[0] += g.value; }
-    }
-    globalThis.PROBE?.(w.stock.length + w.hidden.length, n);
+      for (const k of path) { seen[k] += 1; won[k] += g.value; }
+    } 
     return n;
   }
 
@@ -482,38 +429,13 @@ export default (kit) => {
       };
       place(list[0]); const hint = habit(seat); if (L === LEVEL[1]) { const x = rng(); if (x < 0.14) return rng.pick(plays).id; if (x < 0.7) return `play:${CARD[hint]}`; }
       const tried = plays.map((a) => ({ a, i: CODE[a.card], v: 0 })); const sign = wants[seat] ? 1 : -1; let k = 0; const exact = Math.min(L.exact, state.hands[seat].length > 6 ? 4 : 5);
-      if (L.tree) { grow(tried, list, place, rng, until, L); return tried.reduce((a, b) => (b.v > a.v ? b : a)).a.id; }
       for (const x of list) { for (const o of tried) { place(x); play(seat, o.i); o.v += sign * finish(exact); } k++; if (now() > until) break; }
       let pick = null; let most = -1e9; for (const o of tried) { const v = o.v / k + (o.i === hint ? 0.05 : 0) - WORTH[o.i] * 0.002 + wobble(rng, L.noise * 0.25); if (v > most) { most = v; pick = o.a.id; } }
       return pick;
     }
 
-    /**
-     * Profi: Statt jede Verteilung mit offenen Karten auszurechnen, wächst ein gemeinsamer Baum über alle Verteilungen. Ein Knoten ist ein
-     * Verlauf, den alle am Tisch sehen. So weiß niemand mehr, als er sehen kann, auch ich nicht bei meinem nächsten Zug. Die Faustregel gibt
-     * die Richtung vor, die letzten tail Karten je Hand rechnet sie genau.
-     */
-    const NODES = 60000; let kid = null; let seen_; let won_; let sum_; let made = 1; const path = new Int32Array(40); const mover = new Uint8Array(40);
-    function grow(tried, list, place, rng, until, L) {
-      if (!kid) { kid = new Int32Array(NODES * 32); seen_ = new Int32Array(NODES); won_ = new Float64Array(NODES); sum_ = new Float64Array(NODES); } kid.fill(0, 0, made * 32); seen_.fill(0, 0, made); won_.fill(0, 0, made); sum_.fill(0, 0, made); made = 1;
-      const upto = new Float64Array(list.length); let all = 0; list.forEach((x, i) => { upto[i] = all += 1; }); let k = 0; const scale = stake * weight;
-      for (; ; k++) {
-        if (L.fix ? k >= L.fix : (k & 31) === 31 && now() > until) break; place(list[k % list.length]); let node = 0; let depth = 0; let fresh_ = false;
-        while (!done && !fresh_ && !(tn === 0 && bits(hand[turn]) <= L.tail)) {
-          const p = turn; const l = legalOf(p); let c = -1;
-          if (l & (l - 1)) {
-            const fav = habit(p); let visits = 0; let m = 0; for (let x = l; x; x &= x - 1) { const i = low(x); m++; const q = kid[node * 32 + i]; if (q) visits += seen_[q]; }
-            const root = Math.sqrt(visits + 1); const mean = (wants[p] ? 1 : -1) * sum_[node] / Math.max(1, seen_[node]) - L.shy * scale; let high = -1e9;
-            for (let x = l; x; x &= x - 1) { const i = low(x); const q = kid[node * 32 + i]; const v = (q ? won_[q] / seen_[q] : mean) + L.c * scale * ((i === fav ? 0.5 : 0) + 0.5 / m) * root / (1 + (q ? seen_[q] : 0)); if (v > high) { high = v; c = i; } }
-          } else c = top(l);
-          const at_ = node * 32 + c; let q = kid[at_]; if (!q) { if (made >= NODES - 1) { play(p, c); break; } q = kid[at_] = made++; fresh_ = true; } path[depth] = q; mover[depth++] = p; node = q; play(p, c);
-        }
-        const v = finish(L.tail); seen_[0]++; sum_[0] += v; for (let d = 0; d < depth; d++) { const q = path[d]; seen_[q]++; sum_[q] += v; won_[q] += wants[mover[d]] ? v : -v; }
-      }
-      globalThis.PROBE?.('baum', k); for (const o of tried) { const q = kid[o.i]; o.v = q ? seen_[q] : 0; } return Math.max(1, k);
-    }
     function choose(at, state) {
-      const { legal, seat, game, level = 2 } = at; const L = level > 3 ? { ...LEVEL[3], worlds: 1200, tree: false, tail: 2, c: 1.5, shy: 0.2, ms: (at.ms ?? 400) * 0.95, ...at.options?.probe?.[level] } : LEVEL[level] || LEVEL[2]; const until = now() + L.ms; const has = (id) => legal.some((a) => a.id === id);
+      const { legal, seat, game, level = 2 } = at; const L = level > 3 ? { ...LEVEL[3], worlds: PROFI.worlds, ms: (at.ms ?? 400) * 0.95 } : LEVEL[level] || LEVEL[2]; const until = now() + L.ms; const has = (id) => legal.some((a) => a.id === id);
       if (has('melden') && game.points(state, seat) >= GOAL) return 'melden'; if (has('weiter')) return 'weiter';
       if (state.phase === 'rufen') return call(at, state, L, until); if (state.phase === 'ablegen') return lay(at, state, L, until); if (state.phase === 'ansage') return talk(at, state, L, until);
       const wins = !state.self && legal.find((a) => a.card && state.tricks[seat] && game.pairValue(state, seat, a.card) && game.points(state, seat) + game.pairValue(state, seat, a.card) >= GOAL); if (wins) return wins.id;
@@ -522,12 +444,14 @@ export default (kit) => {
     return { choose };
   })();
 
-  const PRO = { rounds: 1e6, room: LARGE, read: true, learned: true, curious: 3 };
+  /** room: Knoten im Suchbaum · curious: Neugier · worlds: Verteilungen in den Spielarten ohne Nachziehen */
+  const PROFI = { room: LARGE, curious: 3, worlds: 1200 };
   return {
     top: 4,
+    _lab: { PROFI },
     choose(at) {
       const { level = 2, rng, legal, sample, game } = at; const has = (id) => legal.some((a) => a.id === id); const state = sample();
-      if (state.art && state.art !== 'klassisch') { frozen = false; if (level > 3 && at.options?.probe?.[level]?.fix) freeze(rng, [at.seat, legal.map((a) => a.id), state.hands[at.seat], state.log, state.spiel]); return tisch.choose(at, frozen ? sample() : state); }
+      if (state.art && state.art !== 'klassisch') { frozen = false; if (level > 3 && PROFI.fix) freeze(rng, [at.seat, legal.map((a) => a.id), state.hands[at.seat], state.log, state.spiel]); return tisch.choose(at, frozen ? sample() : state); }
       if (state.phase === 'nachtausch') return level > 1 || rng() < 0.8 ? 'tauschen' : 'weiter';
       const seat = state.who ? state.who.indexOf(at.seat) : at.seat;
       if (has('melden') && game.points(state, at.seat) >= GOAL) return 'melden';
@@ -537,8 +461,8 @@ export default (kit) => {
       if (has('tauschen') && (level > 1 || rng() < 0.7)) return 'tauschen';
       if (state.phase === 'vorher' && (level === 1 || !ripe({ ...world(state, seat), turn: seat }))) return 'nachziehen';
       const plays = legal.filter((a) => a.card); if (plays.length === 1 && !has('zu')) return plays[0].id;
-      const P = level > 3 ? { ...PRO, ms: at.ms ?? 400, ...at.options?.probe?.[level] } : null; frozen = false; if (P?.fix) { P.rounds = P.fix; freeze(rng, [seat, legal.map((a) => a.id), state.hands[seat], state.trick, state.eyes, state.last]); }
-      const w = world(state, seat); if (frozen) w.hidden.sort((a, b) => a - b); const past = P?.read ? story(state, w, at.seat) : null; const idOf = (c) => (c === SHUT ? 'zu' : `play:${SUITS[(c / 6) | 0]}${RANKS[c % 6]}.0`);
+      const P = level > 3 ? { ...PROFI, ms: at.ms ?? 400 } : null; frozen = false; if (P?.fix) { freeze(rng, [seat, legal.map((a) => a.id), state.hands[seat], state.trick, state.eyes, state.last]); }
+      const w = world(state, seat); if (frozen) w.hidden.sort((a, b) => a - b); const past = P ? story(state, w, at.seat) : null; const idOf = (c) => (c === SHUT ? 'zu' : `play:${SUITS[(c / 6) | 0]}${RANKS[c % 6]}.0`);
       if (level === 1) {
         const g = fresh(w); deal(w, rng, g); if (rng() < 0.2) return rng.pick(plays).id;
         const id = idOf(habit(g, rng)); return has(id) ? id : plays[0].id;
@@ -547,10 +471,8 @@ export default (kit) => {
         const g = fresh(w); deal(w, rng, g); let best = null; let top = -99;
         for (const a of plays) { const n = copy(g); play(n, num(a.card)); const v = (seat === 0 ? 1 : -1) * solve(n, -9, 9) - VAL[num(a.card)] * 0.001; if (v > top) { top = v; best = a.id; } }
         return best;
-      }
-      globalThis.PAST?.(past); if (past?.length) w.read = readHands(w, past, rng, { ...READ, ...P });
-      search(w, rng, level === 2 ? { rounds: 130, ms: 110 } : level === 3 ? { rounds: 9000, ms: 260 } : P);
-      if (P?.tape) { const list = []; for (let c = 0; c < WIDE; c++) { const k = kids[c]; if (k && seen[k]) list.push(`${c}:${Math.round(1000 * (seat === 0 ? 1 : -1) * won[k] / seen[k])}:${seen[k]}`); } record(`${[w.hand[seat], w.trump, w.up, state.talon.length, w.lead, w.eyes[seat], w.eyes[1 - seat], w.bonus[seat], w.bonus[1 - seat], w.tricks[seat], w.tricks[1 - seat], w.shut < 0 ? 0 : w.shut === seat ? 1 : -1, w.known, w.now ? 1 : 0, w.hidden.reduce((m, c) => m | 1 << c, 0), w.low % 6].join()};${list.join()}`); }
+      } if (past?.length) w.read = readHands(w, past, rng, READ);
+      search(w, rng, level === 2 ? { rounds: 130, ms: 110 } : level === 3 ? { rounds: 9000, ms: 260 } : { ...P, rounds: P.fix || 3000 * 2 ** Math.min(12, w.hidden.length) });   // bei wenigen Möglichkeiten ist früher alles klar
       let best = null; let most = -1;
       for (const a of legal) { const c = a.id === 'zu' ? SHUT : a.id === 'nachziehen' ? DRAW : a.card ? num(a.card) : -1; if (c < 0) continue; const k = kids[c]; if (k && seen[k] > most) { most = seen[k]; best = a.id; } }
       return best || (plays[0] || legal[0]).id;
