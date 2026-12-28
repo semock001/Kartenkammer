@@ -48,11 +48,11 @@ export function openSetup(app, book, go) {
   const people = h('div');
   const online = h('div');
   const draw = () => { online.hidden = state.players === 1 && Math.max(...counts) > 1; fill(people, state.players > 1 && field(state.players > 2 ? tr('Deine Mitspieler', 'Your opponents') : tr('Dein Gegner', 'Your opponent'), opp)); drawCrew(); };
-  const partner = (seat) => { const t = teamsOf(m, state.players); return !!t && t[seat] === t[0]; };
+  const partner = (seat) => { const t = teamsOf(m, state.players, state.options); return !!t && t[seat] === t[0]; };
   const drawCrew = () => fill(opp, crew().map((key, i) => { const c = packs.character(key); return h('button.opp', { type: 'button', 'aria-label': tr(`Gegner ${i + 1}: ${tx(c.name)}, ändern`, `Opponent ${i + 1}: ${tx(c.name)}, change`), onclick: async () => { const pick = await pickOpponent(book.id, key); if (pick) { const j = state.crew.indexOf(pick.key); if (j >= 0) state.crew[j] = key; state.crew[i] = pick.key; draw(); } } }, h('img.pix', { src: c.url, alt: '' }), h('b', tx(c.name), partner(i + 1) && h('span.tag.gold', { style: { marginLeft: '8px' } }, tr('dein Partner', 'your partner'))), levelMark(c.level), h('small', tr('Antippen zum Wechseln', 'Tap to change'))); }));
   draw();
   const rounds = roundsField(m, state);
-  const main = m.options?.some((o) => o.main); const drawer = m.options?.length && Math.max(...counts) > 1 && rulesDrawer(m, state.options, () => rounds.redraw()); if (main) s.body.append(drawer.firstChild);
+  const main = m.options?.some((o) => o.main); const drawer = m.options?.length && Math.max(...counts) > 1 && rulesDrawer(m, state.options, () => { rounds.redraw(); if ([m.teams].flat().some((x) => x?.needs)) draw(); }); if (main) s.body.append(drawer.firstChild);
   if (counts.length > 1) s.body.append(field(tr('Spieler am Tisch', 'Players at the table'), chips(counts.map((n) => ({ value: n, label: String(n) })), state.players, (n) => { state.players = n; draw(); rounds.redraw(); })));
   s.body.append(people);
   s.body.append(rounds);

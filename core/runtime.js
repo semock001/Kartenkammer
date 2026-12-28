@@ -169,7 +169,7 @@ export class Table {
     this.rounds = cfg.rounds || roundChoices(cfg.manifest, cfg.players).default;
     this.goal = cfg.single ? null : goalOf(cfg.manifest, this.options);
     if (this.goal) this.rounds = Math.max(this.rounds, 99);      // gespielt wird bis zum Punktziel, nicht über feste Runden
-    this.teams = teamsOf(cfg.manifest, cfg.players);
+    this.teams = teamsOf(cfg.manifest, cfg.players, this.options);
     this.help = Array.from({ length: cfg.players }, (_, i) => cleanHelp(cfg.help?.[i]));   // Spielhilfe je Sitz
     this.fails = new Array(cfg.players).fill(0);                                         // Fehlversuche in dieser Partie
     this.fouls = new Array(cfg.players).fill(0);                                         // davon in dieser Runde bestraft
@@ -371,8 +371,8 @@ export function cleanOptions(manifest, given = {}) {
   return out;
 }
 
-/** Punktziel einer Partie: der Wert der Option, die im Manifest unter "goal" steht. null heißt feste Rundenzahl (auch der Wert 0). */
-export const goalOf = (manifest, options = {}) => (manifest.goal ? (options[manifest.goal] ?? defaultOptions(manifest)[manifest.goal]) || null : null);
+/** Punktziel einer Partie: der Wert der Option, die im Manifest unter "goal" steht. null heißt feste Rundenzahl (auch der Wert 0, oder wenn die Option in dieser Spielart nicht gilt). */
+export const goalOf = (manifest, options = {}) => { const all = { ...defaultOptions(manifest), ...options }; const o = (manifest.options || []).find((x) => x.id === manifest.goal); return !o || !optionOpen(o, all) ? null : all[o.id] || null; };
 /** Spielhilfe: aktiv (nur Erlaubtes geht), aus (Fehler werden geblockt und gezählt), faul (Foul: Fehler haben Folgen). */
 export const HELP = ['aktiv', 'aus', 'faul'];
 export const cleanHelp = (mode) => (HELP.includes(mode) ? mode : 'aktiv');
@@ -385,8 +385,11 @@ export function deviations(manifest, options = {}) {
   }));
 }
 
-/** Feste Teams: Team je Sitz oder null. Im Manifest steht je Spielerzahl, wie viele Teams es gibt, z. B. { "4": 2 }. Partner sitzen sich gegenüber. */
-export const teamsOf = (manifest, players) => { const n = manifest.teams?.[players]; return n ? Array.from({ length: players }, (_, i) => i % n) : null; };
+/**
+ * Feste Teams: Team je Sitz oder null. Im Manifest steht je Spielerzahl, wie viele Teams es gibt, z. B. { "4": 2 }. Partner sitzen sich gegenüber.
+ * Hängt es an einer Option, steht dort eine Liste, und die erste passende Angabe gilt: [{ "needs": { "partner": "einzeln" } }, { "4": 2 }].
+ */
+export const teamsOf = (manifest, players, options) => { const values = { ...defaultOptions(manifest), ...options }; const n = [manifest.teams || {}].flat().find((x) => optionOpen(x, values))?.[players]; return n ? Array.from({ length: players }, (_, i) => i % n) : null; };
 
 /** Dieselben Optionen ohne die, die nur für eine einzelne Partie gelten (once: true). */
 export function withoutOnce(manifest, options) {
@@ -592,7 +595,7 @@ const longId = (card) => (/\.\d+$/.test(card) ? card : `${card}.0`);
  * stock: dasselbe vom Ende her, für Spiele, die mit pop() ziehen: erst die offene Karte, dann die erste gezogene …
  */
 export function stackFor({ game, manifest, players, options = {}, dealer = 0, hands = [], rest = [], stock = [], carry = null }) {
-  const all = { ...defaultOptions(manifest), ...options }; const deal = (rng) => game.setup({ players, options: all, dealer, round: 1, rounds: 1, goal: goalOf(manifest, all), teams: teamsOf(manifest, players), totals: new Array(players).fill(0), carry: carry && clone(carry), rng, manifest, emit() {} });
+  const all = { ...defaultOptions(manifest), ...options }; const deal = (rng) => game.setup({ players, options: all, dealer, round: 1, rounds: 1, goal: goalOf(manifest, all), teams: teamsOf(manifest, players, all), totals: new Array(players).fill(0), carry: carry && clone(carry), rng, manifest, emit() {} });
   let deck = null; const spy = makeRng(1); spy.look = (list) => { deck ||= list.slice(); }; deal(spy); if (!deck) throw new Error('setup() mischt nicht mit kit.shuffle(karten, ctx.rng)');
   const fixed = makeRng(1); fixed.stack = deck.slice(); const state = deal(fixed); const owner = new Map(); (state.hands || []).forEach((h, s) => [h].flat(3).forEach((c) => { if (typeof c === 'string') owner.set(c, s); }));
   const want = hands.map((h) => h.map(longId)); const loose = rest.map(longId); const tail = stock.map(longId); const named = [...want.flat(), ...loose, ...tail];
@@ -743,7 +746,7 @@ export function validateManifest(m, lang = 'de') {
     need(isText(m.summary), '"summary" fehlt.', '"summary" is missing.');
     need(m.rounds === undefined || (m.rounds && isInt(m.rounds.default, 1, 200) && (m.rounds.choices === undefined || isList(m.rounds.choices, (n) => isInt(n, 1, 200)))), '"rounds": { "default": 3, "choices": [1, 3, 5] }.', '"rounds": { "default": 3, "choices": [1, 3, 5] }.');
     need(m.phrases === undefined || isList(m.phrases, (x) => x && typeof x.id === 'string' && isText(x.text)), '"phrases": Liste aus { "id", "text" }.', '"phrases": list of { "id", "text" }.');
-    need(m.teams === undefined || (m.teams && typeof m.teams === 'object' && Object.entries(m.teams).every(([n, k]) => isInt(k, 2, 8) && Number(n) % k === 0)), '"teams": Spielerzahl zu Zahl der Teams, z. B. { "4": 2 }.', '"teams": player count to number of teams, e.g. { "4": 2 }.');
+    need(m.teams === undefined || (m.teams && typeof m.teams === 'object' && [m.teams].flat().every((x) => x && typeof x === 'object' && Object.entries(x).every(([n, k]) => (n === 'needs' ? k && typeof k === 'object' && [k].flat().every((all) => all && Object.keys(all).every((id) => m.options?.some((o) => o?.id === id))) : isInt(k, 2, 8) && Number(n) % k === 0)))), '"teams": Spielerzahl zu Zahl der Teams, z. B. { "4": 2 }, oder eine Liste davon mit "needs".', '"teams": player count to number of teams, e.g. { "4": 2 }, or a list of these with "needs".');
     need(m.lessons === undefined || isFile(m.lessons), '"lessons": Dateiname, z. B. "lektionen.json".', '"lessons": file name, e.g. "lektionen.json".');
     need(m.feats === undefined || (isList(m.feats, (x) => x && typeof x.id === 'string' && /^[a-z0-9-]+$/.test(x.id) && isText(x.name) && isText(x.text)) && new Set(m.feats.map((x) => x.id)).size === m.feats.length), '"feats": Liste besonderer Erfolge aus { "id", "name", "text" }, jede id nur einmal, aus kleinen Buchstaben, Ziffern und Strichen.', '"feats": list of special achievements { "id", "name", "text" }, each id once, made of lower-case letters, digits and hyphens.');
     need(m.foul === undefined || (m.foul && isText(m.foul.text) && (m.foul.points === undefined || isInt(m.foul.points, 1, 1e6))), '"foul": { "text": {…}, "points": 25 }.', '"foul": { "text": {…}, "points": 25 }.');
