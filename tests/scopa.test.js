@@ -120,6 +120,16 @@ test('Teams: zu viert zwei Paare, zu sechst zwei oder drei Teams, auf Wunsch jed
   const t = act(setup({ hands: ['', '', 'C7', ''], table: 'D7', turn: 2, piles: ['S7 H7', 'C2'] }), 'leg:C7.0'); assert.equal(t.result.points[0], t.result.points[2]); assert.equal(t.state.piles[0].length, 4); assert.match(line(t, 'meisten Karten').label.de, /\{s0\} 4/);
 });
 
+test('Siegel: alle vier Punkte, Scopa mit der Karo-Sieben, fünf Scope', () => {
+  const feats = (t) => t.result.feats || [[], []]; const rest = deck.map((c) => c.slice(0, 2));
+  // Sitz 0 hat 23 Karten, 7 davon Karo, die Karo-Sieben und die beste Primiera
+  const mine = 'D7 D6 DA D2 D3 D4 DK S7 H7 C7 S6 H6 C6 SA HA CA S2 H2 C2 S3 H3'.split(' '); const theirs = rest.filter((c) => !mine.includes(c) && c !== 'HQ' && c !== 'SQ').join(' ');
+  assert.deepEqual(feats(act(setup({ hands: ['HQ', ''], table: 'SQ', piles: [mine.join(' '), theirs] }), 'leg:HQ.0')), [['vier'], []]);
+  assert.deepEqual(feats(act(setup({ hands: ['HQ', ''], table: 'SQ', piles: [mine.filter((c) => c !== 'D7').join(' '), `${theirs} D7`] }), 'leg:HQ.0')), [[], []], 'ohne die Karo-Sieben nicht');
+  let t = act(setup({ hands: ['S7 C2', 'HK'], table: 'D7' }), 'leg:S7.0', 'leg:HK.0', 'leg:C2.0'); assert.ok(feats(t)[0].includes('gold')); t = act(setup({ hands: ['D7 C2', 'HK'], table: 'S3 H4' }), 'leg:D7.0', 'leg:HK.0', 'leg:C2.0'); assert.ok(feats(t)[0].includes('gold'), 'auch wenn sie selbst fegt'); t = act(setup({ hands: ['S7 C2', 'HK'], table: 'D7 SK' }), 'leg:S7.0', 'leg:HK.0', 'leg:C2.0'); assert.ok(!feats(t)[0].includes('gold'), 'nur mit einer Scopa');
+  t = setup({ hands: ['H3 H4 H5 H6 HJ C2', 'C4 C5 C6 CJ HK'], table: 'C3' }); act(t, 'leg:H3.0', 'leg:C4.0', 'leg:H4.0', 'leg:C5.0', 'leg:H5.0', 'leg:C6.0', 'leg:H6.0', 'leg:CJ.0', 'leg:HJ.0', 'leg:HK.0', 'leg:C2.0'); assert.deepEqual(t.state.scope, [5, 0]); assert.deepEqual(feats(t)[0], ['fuenf']);
+});
+
 test('Partie: bis 11 Punkte oder feste Runden, bei Gleichstand geht es weiter', () => {
   const t = newTable(2); assert.equal(t.goal, 11); t.totals = [11, 11]; t.result = { points: [1, 1] }; assert.ok(!t.over); t.totals = [12, 11]; assert.ok(t.over); assert.equal(newTable(2, { ziel: 0 }).goal, null);
 });
