@@ -8,7 +8,7 @@
  * Farben sind egal, deshalb genügen Werte: 0 bis 12 für 2 bis Ass, 13 für den Joker. In der Lage w sind H die Hände und O die
  * offenen Karten als Anzahl je Wert, Z die verdeckten und S der Stapel als Listen, P der Ablagestapel, k die Kartenzahl je Sitz.
  */
-const bau = (kit, tune) => {
+export default (kit, tune) => {
   const V = { welten: 12000, zeit: 330, tausch: 420, vorrang: 0.012, ...tune };
   const RANKS = '23456789TJQKAX'; const wert = (c) => (c[0] === 'X' ? 13 : RANKS.indexOf(c[1]));
 
@@ -216,4 +216,3 @@ const bau = (kit, tune) => {
     },
   };
 };
-/*PROBE*/ export default (kit) => { const V = {"5": {"welten": 0}, "6": {"vorrang": 0.03}, "7": {"tausch": 0.001}}; const b = bau(kit); const alt = Object.fromEntries(Object.entries(V).map(([k, t]) => [k, bau(kit, t)])); return { ...b, choose: (x) => (alt[x.level] ? alt[x.level].choose({ ...x, level: 4 }) : b.choose(x)) }; };
