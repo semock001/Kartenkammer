@@ -146,7 +146,7 @@ A seat may also carry `coins: 12`, shown with a coin from the selected coin set,
 | `trick` | centre; each card lies in front of the seat in `by` |
 | `row` | cards side by side |
 | `stack` | pile; `cards` holds only the top card, `count` the number. On a solitaire board `badge: '5×'` replaces the number on the label |
-| `grid` | fixed spots; each card has a `slot`, `cols` sets the columns, `under: true` lies below the other card of the same spot |
+| `grid` | fixed spots; each card has a `slot`, `cols` sets the columns, `under: true` lies below the other card of the same spot. Without an `owner` the grid fills the middle, as large as possible: `slots` is the number of spots, `lift: true` keeps room for cards with `up: true`, which stick out a little |
 
 `owner` is the seat a zone belongs to; without it the zone lies in the centre. Cards: `{ id, face, by, slot, under, dim, mark, set, turned, from }`, `face: null` is face down. `set: 1` (to 4) draws a coloured line over cards that belong together, `turned: true` lays a card crosswise under a stack, `from` names the zone a new card comes from. `mark` is a short note such as `'!'`; `mark: { rank: 'J' }` shows the letter the selected card set uses for that rank. **Never reveal the real id of a hidden card.** Use `kit.hide(count, prefix)`. A card whose `id` turns up in another zone flies there by itself.
 
