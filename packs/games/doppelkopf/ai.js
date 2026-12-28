@@ -800,7 +800,7 @@ export default (kit) => {
   }
 
   /** Spielt jede erlaubte Karte in allen Verteilungen aus. */
-  function explore(me, worlds, calls, until) {
+  function explore(me, worlds, calls, until, most = 0) {
     const re = callOf(calls, 're');
     const ko = callOf(calls, 'kontra');
     load(pool[worlds[0]]);
@@ -809,7 +809,7 @@ export default (kit) => {
     // Ein Fuchs im Stich der Gegner muss sich deutlich lohnen, nicht nur im Mittel der Stichproben
     const risky = foxes && tn > 0 && rel[me * 4 + ((leader + best) & 3)] === -1 && !beats(DA, trick[best]);
     const open_ = size * 4 - nr * 4 - tn;
-    const exact = open_ <= EXACT && !undecided;
+    const exact = open_ <= Math.max(EXACT, most) && !undecided;
     const holder = (leader + best) & 3;
     let mates = 0; let all = 0;
     for (const i of worlds) { all += heavy[i]; if (pool[i].i[holder] === party[me]) mates += heavy[i]; }
@@ -1171,7 +1171,7 @@ export default (kit) => {
 
     const worlds = imagine(sample, seat, skill.tries, skill.keep, rng, until - skill.ms * 0.6);
     if (asking) return `partner:${swapValues(seat, worlds.slice(0, 200), state.calls).mate}`;
-    const found = pro?.tree && !(size * 4 - nr_(state) <= EXACT) ? tree(seat, worlds, state.calls, clock() + Math.max(20, until - clock()), pro) : explore(seat, worlds, state.calls, until);
+    const found = pro?.tree && !(size * 4 - nr_(state) <= (pro.exact ?? EXACT)) ? tree(seat, worlds, state.calls, clock() + Math.max(20, until - clock()), pro) : explore(seat, worlds, state.calls, until, pro?.exact);
     if (can('genscher')) {
       const swap = swapValues(seat, worlds.slice(0, 100), state.calls);
       if (swap.mean > found[0].sum / found[0].w + (level === 3 ? 0.3 : 0.8)) return 'genscher';
