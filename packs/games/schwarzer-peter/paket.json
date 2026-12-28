@@ -25,7 +25,9 @@
   "feats": [
     { "id": "flink", "name": { "de": "Schnell weg", "en": "Quick exit" }, "text": { "de": "Sei als Erster alle Karten los.", "en": "Be the first to get rid of all your cards." } },
     { "id": "lockvogel", "name": { "de": "Reingelegt!", "en": "Gotcha!" }, "text": { "de": "Lass den Schwarzen Peter herausgucken, und jemand zieht ihn.", "en": "Let Black Peter stick out of your hand and have somebody draw him." } },
-    { "id": "heiss", "name": { "de": "Heiße Kartoffel", "en": "Hot potato" }, "text": { "de": "Werde den Schwarzen Peter dreimal in einer Runde los.", "en": "Get rid of Black Peter three times in one round." } }
+    { "id": "heiss", "name": { "de": "Heiße Kartoffel", "en": "Hot potato" }, "text": { "de": "Werde den Schwarzen Peter dreimal in einer Runde los.", "en": "Get rid of Black Peter three times in one round." } },
+    { "id": "los", "name": { "de": "Nicht schon wieder!", "en": "Not you again!" }, "text": { "de": "Werde den Schwarzen Peter in einer Runde zweimal los und bleib am Ende in Sicherheit.", "en": "Pass Black Peter on twice in one round and end up safe." } },
+    { "id": "nerven", "name": { "de": "Starke Nerven", "en": "Nerves of steel" }, "text": { "de": "Gewinne das letzte Duell: Nur du und ein anderer sind noch dabei.", "en": "Win the final duel, when only you and one other player are left." } }
   ],
   "options": [
     {

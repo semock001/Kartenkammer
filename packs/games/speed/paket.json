@@ -24,7 +24,9 @@
   "foul": { "text": { "de": "Wer eine falsche Karte legt, bekommt eine verdeckte Karte des Gegners unter seinen Stapel.", "en": "Playing a wrong card gets you one of your opponent’s face-down cards under your pile." } },
   "feats": [
     { "id": "vier", "name": { "de": "Im Lauf", "en": "On a roll" }, "text": { "de": "Leg vier Karten, ohne dass der andere dazwischenkommt.", "en": "Play four cards without the other player getting a word in." } },
-    { "id": "ueberrannt", "name": { "de": "Überrannt", "en": "Runaway" }, "text": { "de": "Gewinne, während der andere noch mindestens zehn Karten hat.", "en": "Win while the other player still has ten cards or more." } }
+    { "id": "ueberrannt", "name": { "de": "Überrannt", "en": "Runaway" }, "text": { "de": "Gewinne, während der andere noch mindestens zehn Karten hat.", "en": "Win while the other player still has ten cards or more." } },
+    { "id": "knapp", "name": { "de": "Fotofinish", "en": "Photo finish" }, "text": { "de": "Gewinne, während der andere nur noch höchstens zwei Karten hat.", "en": "Win while the other player has no more than two cards left." } },
+    { "id": "acht", "name": { "de": "Nicht zu bremsen", "en": "Unstoppable" }, "text": { "de": "Leg acht Karten, ohne dass der andere dazwischenkommt.", "en": "Play eight cards without the other player getting a card in." } }
   ],
   "options": [
     {

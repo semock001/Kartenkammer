@@ -31,7 +31,9 @@
   "feats": [
     { "id": "erhoeht", "name": { "de": "Ausgeschafft", "en": "Raised and won" }, "text": { "de": "Erhöh selbst und hol dann mit deiner Seite die drei Stiche.", "en": "Raise yourself, then take the three tricks with your side." } },
     { "id": "bluff", "name": { "de": "Eiskalt geblufft", "en": "Cold-blooded bluff" }, "text": { "de": "Bring die Gegner mit einer Erhöhung zum Aufgeben, ohne einen Schlag oder Kritischen gehabt zu haben.", "en": "Raise and make the others give up without having held a Schlag or a critical card." } },
-    { "id": "maschin", "name": { "de": "Maschin", "en": "The machine" }, "text": { "de": "Hab Maxi, Belli und Spitz zugleich in der Hand.", "en": "Hold Maxi, Belli and Spitz all at once." } }
+    { "id": "maschin", "name": { "de": "Maschin", "en": "The machine" }, "text": { "de": "Hab Maxi, Belli und Spitz zugleich in der Hand.", "en": "Hold Maxi, Belli and Spitz all at once." } },
+    { "id": "nullzu", "name": { "de": "Drei zu null", "en": "Three to nil" }, "text": { "de": "Gewinne eine Runde, ohne den Gegnern einen Stich zu lassen.", "en": "Win a round without leaving the opponents a trick." } },
+    { "id": "hoch", "name": { "de": "Hoher Einsatz", "en": "High stakes" }, "text": { "de": "Gewinne eine Runde, in der es um vier oder mehr Punkte geht.", "en": "Win a round that is worth four points or more." } }
   ],
   "options": [
     {

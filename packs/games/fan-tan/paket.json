@@ -23,7 +23,9 @@
   "feats": [
     {"id": "voll", "name": {"de": "Schlussstein", "en": "Keystone"}, "text": {"de": "Leg die letzte Karte einer Farbe.", "en": "Play the last card of a suit."}},
     {"id": "glatt", "name": {"de": "Immer etwas dabei", "en": "Never stuck"}, "text": {"de": "Werde als Erster fertig, ohne ein einziges Mal zu passen.", "en": "Finish first without passing even once."}},
-    {"id": "weit", "name": {"de": "Weit voraus", "en": "Miles ahead"}, "text": {"de": "Werde fertig, während jeder andere noch mindestens vier Karten hat.", "en": "Finish while everyone else still holds at least four cards."}}
+    {"id": "weit", "name": {"de": "Weit voraus", "en": "Miles ahead"}, "text": {"de": "Werde fertig, während jeder andere noch mindestens vier Karten hat.", "en": "Finish while everyone else still holds at least four cards."}},
+    { "id": "zwei", "name": { "de": "Doppelter Schluss", "en": "Double finish" }, "text": { "de": "Leg in einer Runde die letzte Karte von zwei Farben.", "en": "Play the last card of two suits in one round." } },
+    { "id": "geduld", "name": { "de": "Langer Atem", "en": "Staying power" }, "text": { "de": "Werde als Erster fertig, obwohl du mindestens zweimal passen musstest.", "en": "Finish first even though you had to pass at least twice." } }
   ],
   "options": [
     {"id": "ziel", "type": "choice", "default": 0, "label": {"de": "Gespielt wird bis", "en": "Play to"}, "help": {"de": "Ohne Ziel zählt die Rundenzahl. Sonst ist Schluss, sobald jemand so viele Punkte im Plus hat, oder so viele im Minus, wenn es nur Minuspunkte gibt.", "en": "Without a target the number of rounds counts. Otherwise the match ends when somebody is this many points up, or this many down if there are only minus points."}, "choices": [{"value": 0, "label": {"de": "feste Rundenzahl", "en": "fixed number of rounds"}}, {"value": 25, "label": {"de": "25 Punkte", "en": "25 points"}}, {"value": 50, "label": {"de": "50 Punkte", "en": "50 points"}}, {"value": 100, "label": {"de": "100 Punkte", "en": "100 points"}}]},

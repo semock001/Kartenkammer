@@ -445,7 +445,7 @@ export default (kit) => {
     result(state) {
       if (state.phase !== 'ende') return null; const { sides, over } = score(state); const pts = state.team.map((t) => sides[t].points); const top = Math.max(...pts); const { duo } = state;
       const lines = sides.flatMap((x) => x.lines.map((l) => ({ label: l.label, value: l.value }))); const best = sides.filter((x) => x.points === top);
-      const feats = state.team.map((t, i) => { const x = sides[t]; return state.foul == null && !state.frei ? [x.exact && x.need > 0 && !x.lost.length && 'genau', x.nils.includes(i) && !x.lost.includes(i) && 'nil', x.nils.includes(i) && !x.lost.includes(i) && state.blind[i] && 'blind'].filter(Boolean) : []; });
+      const feats = state.team.map((t, i) => { const x = sides[t]; return state.foul == null && !state.frei ? [x.exact && x.need > 0 && !x.lost.length && 'genau', x.nils.includes(i) && !x.lost.includes(i) && 'nil', x.nils.includes(i) && !x.lost.includes(i) && state.blind[i] && 'blind', state.bids[i] > 4 && state.tricks[i] >= state.bids[i] && 'viel', x.ok && sides.some((y) => y.side !== t && !y.ok) && 'gesetzt'].filter(Boolean) : []; });
       const title = state.foul != null ? both(`Foul: ${s(state.foul)}`, `Foul: ${s(state.foul)}`) : best.length > 1 ? both('Gleichstand in dieser Runde', 'A tied round') : both(`Beste Runde: ${names(state, best[0].side, ' und ')}`, `Best round: ${names(state, best[0].side, ' and ')}`);
       return {
         points: pts, winners: state.team.map((_, i) => i).filter((i) => pts[i] === top), title, lines, ...(feats.some((f) => f.length) ? { feats } : {}), ...(over ? { matchOver: true } : {}),

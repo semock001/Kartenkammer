@@ -26,8 +26,8 @@ class App {
     this.online.on('tournamentCall', (m) => ask(tr('Dein Turniertisch steht bereit', 'Your tournament table is ready'), tr(`${tx(m.name)}, ${m.leg}. Durchgang. Verlass den anderen Tisch und setz dich bis ${new Date(m.until).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr dazu, sonst spielt eine KI für dich.`, `${tx(m.name)}, leg ${m.leg}. Leave the other table and take your seat by ${new Date(m.until).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}, or an AI plays for you.`), async () => { this.call?.close(); this.call = null; if (this.table?.session.kind === 'remote') { this.table.dispose(); this.table = null; } this.online.leaveLobby(); try { await this.online.joinLobby({ id: m.lobbyId }); } catch (e) { const { errorText } = await import('./ui/common.js'); toast(errorText(e), true); this.home(); } }));
     this.online.on('tournamentNote', async (m) => (await import('./ui/turniere.js')).tournamentNote(this, m));
   }
-  /** Zähler für Erfolge, die nicht am Tisch entstehen: turnier, turnier-sieg, runde. */
-  async won(what) { (await import('./erfolge.js')).tick?.(what); }
+  /** Erfolge, die nicht am Tisch entstehen: turnier, turniersieg, tischrunde. */
+  async won(...what) { const { tell } = await import('./erfolge.js'); const { announce } = await import('./ui/erfolge.js'); const got = what.map(tell); announce({ list: got.flatMap((x) => x.list), rewards: got.flatMap((x) => x.rewards) }); }
 
   /** Tisch am selben Ort: Solange er offen ist, redet die App mit ihm statt mit dem Spielserver. */
   sitNearby(table) { this.backend = table; bridge.tell('awake', { on: true }); }

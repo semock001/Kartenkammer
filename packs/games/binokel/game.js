@@ -159,6 +159,8 @@ export default (kit) => {
     const ran = state.foul === null && !state.gab; const list = hands.map((_, x) => (!state.seats.includes(x) ? [] : [   // besondere Erfolge (paket.json, feats)
       x === boss && won && ran && state.art === 'trumpf' && state.melds[x].list.some((m) => m.art === 'familie' && m.farbe === state.trumpf) && 'familie',
       x === boss && won && ran && state.art !== 'trumpf' && 'durch',
+      x === boss && won && ran && state.art === 'trumpf' && bid >= 300 && 'hoch',
+      !mine.includes(x) && !won && ran && 'gebremst',
       state.foul === null && points[x] > 0 && state.melds[x].list.some((m) => m.art === 'doppel' || m.art === 'acht' || m.art === 'rundgang') && 'gross',
     ].filter(Boolean)));
     if (list.some((l) => l.length)) out.feats = list;

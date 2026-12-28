@@ -193,7 +193,7 @@ export default (kit) => {
   /** Besondere Erfolge (paket.json, feats) aus dem Blatt, das gerade zu Ende ist. */
   function honour(state, s) {
     const h = state.hands[s]; state.feats ||= state.hands.map(() => []); if (state.delta[s] <= 0) return; const five = s !== state.bank && h.length >= 5;
-    for (const [id, ok] of [['feuer', isFire(h)], ['fuenf', five], ['genau', five && total(h, rules(state)) === GOAL]]) if (ok && !state.feats[s].includes(id)) state.feats[s].push(id);
+    for (const [id, ok] of [['feuer', isFire(h)], ['fuenf', five], ['genau', five && total(h, rules(state)) === GOAL], ['treffer', s !== state.bank && total(h, rules(state)) === GOAL], ['bank', s === state.bank && total(h, rules(state)) === GOAL && state.delta.length > 2 && state.delta.every((d, i) => i === s || d < 0)]]) if (ok && !state.feats[s].includes(id)) state.feats[s].push(id);
   }
   function finish(state) {
     const { bank, delta } = state; const n = delta.length;

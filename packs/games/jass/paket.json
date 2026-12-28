@@ -45,7 +45,9 @@
       "id": "genau",
       "name": {"de": "Auf den Punkt", "en": "To the point"},
       "text": {"de": "Triff im Differenzler deine Ansage ganz genau.", "en": "Hit your prediction exactly in Differenzler."}
-    }
+    },
+    { "id": "stoeck", "name": { "de": "Stöck!", "en": "Stöck!" }, "text": { "de": "Hab König und Dame in Trumpf und gewinn mit deinem Partner die Runde.", "en": "Hold the king and queen of trumps and win the round with your partner." } },
+    { "id": "satt", "name": { "de": "Klare Sache", "en": "Clear-cut" }, "text": { "de": "Hol mit deinem Partner mindestens 135 Punkte in den Stichen einer Runde.", "en": "Take at least 135 trick points in one round with your partner." } }
   ],
   "options": [
     {

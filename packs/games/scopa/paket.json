@@ -34,7 +34,9 @@
   "feats": [
     { "id": "vier", "name": { "de": "Alle vier", "en": "All four" }, "text": { "de": "Hol in einer Runde die Punkte für Karten, Karo, die Karo-Sieben und die Primiera.", "en": "Win the points for cards, diamonds, the seven of diamonds and the primiera in one round." } },
     { "id": "gold", "name": { "de": "Goldener Besen", "en": "Golden broom" }, "text": { "de": "Mach eine Scopa, bei der die Karo-Sieben dabei ist.", "en": "Score a scopa that involves the seven of diamonds." } },
-    { "id": "fuenf", "name": { "de": "Fünfmal gefegt", "en": "Five sweeps" }, "text": { "de": "Mach in einer Runde selbst fünf Scope.", "en": "Score five scope of your own in one round." } }
+    { "id": "fuenf", "name": { "de": "Fünfmal gefegt", "en": "Five sweeps" }, "text": { "de": "Mach in einer Runde selbst fünf Scope.", "en": "Score five scope of your own in one round." } },
+    { "id": "drei", "name": { "de": "Dreimal gefegt", "en": "Three sweeps" }, "text": { "de": "Mach in einer Runde selbst drei Scope.", "en": "Make three scope yourself in one round." } },
+    { "id": "karo", "name": { "de": "Goldrausch", "en": "Gold rush" }, "text": { "de": "Hol in einer Runde mindestens acht der zehn Karo-Karten.", "en": "Take at least eight of the ten diamonds in one round." } }
   ],
   "options": [
     {

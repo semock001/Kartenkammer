@@ -32,7 +32,9 @@
   "feats": [
     { "id": "rufer", "name": { "de": "König gefunden", "en": "King found" }, "text": { "de": "Gewinne ein Spiel mit gerufenem König, als Spieler oder als Partner.", "en": "Win a contract with a called king, as declarer or as partner." } },
     { "id": "pagat", "name": { "de": "Pagat ultimo", "en": "Pagat ultimo" }, "text": { "de": "Gewinne den letzten Stich mit dem Pagat, dem kleinsten Tarock.", "en": "Win the last trick with the Pagat, the smallest tarock." } },
-    { "id": "solo", "name": { "de": "Ganz allein", "en": "All alone" }, "text": { "de": "Gewinne einen Solodreier oder ein Farbensolo: allein gegen drei und ohne Talon.", "en": "Win a Solodreier or a Farbensolo: alone against three and without the talon." } }
+    { "id": "solo", "name": { "de": "Ganz allein", "en": "All alone" }, "text": { "de": "Gewinne einen Solodreier oder ein Farbensolo: allein gegen drei und ohne Talon.", "en": "Win a Solodreier or a Farbensolo: alone against three and without the talon." } },
+    { "id": "trull", "name": { "de": "Trull beisammen", "en": "Trull complete" }, "text": { "de": "Hol mit deiner Seite Sküs, Mond und Pagat in einem Spiel.", "en": "Take the Sküs, the Mond and the Pagat with your side in one game." } },
+    { "id": "wenig", "name": { "de": "Weniger ist mehr", "en": "Less is more" }, "text": { "de": "Gewinne einen Piccolo, einen Zwiccolo oder einen Bettler.", "en": "Win a Piccolo, a Zwiccolo or a Bettler." } }
   ],
   "options": [
     {

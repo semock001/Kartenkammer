@@ -487,7 +487,8 @@ export default (kit) => {
         title: foul !== null ? { de: `${name} ${won ? 'gewonnen' : 'verloren'} durch ein Foul`, en: `${name} ${won ? 'won' : 'lost'} by a foul` } : { de: `${name} ${won ? 'gewonnen' : 'verloren'} mit ${half(t.pts).de} Augen`, en: `${name} ${won ? 'won' : 'lost'} with ${half(t.pts).en} points` },
       };
       const aside = state.hands.map((_, i) => i).filter((i) => !state.order.includes(i)); if (aside.length) out.aside = aside;
-      if (foul === null) { const feats = state.hands.map((_, i) => [i === game.seat && won && 'spieler', state.order.includes(i) && t.petit === (mine[i] ? 1 : -1) && state.log.some((x) => x.card === PETIT && x.seat === i) && 'petit', i === game.seat && won && !picksUp(game.bid) && 'ohnehund'].filter(Boolean)); if (feats.some((f) => f.length)) out.feats = feats; }
+      const lost = foul === null ? state.log.findIndex((x) => x.card === PETIT) : -1; const taker = lost < 0 ? null : state.winners[Math.floor(lost / n)]; const petit = taker != null && sideOf(state, taker) !== sideOf(state, state.log[lost].seat) && !isPass(state, PETIT) ? taker : null;   // wer die Trumpf-1 der anderen Seite gestochen hat
+      if (foul === null) { const feats = state.hands.map((_, i) => [i === game.seat && won && 'spieler', state.order.includes(i) && t.petit === (mine[i] ? 1 : -1) && state.log.some((x) => x.card === PETIT && x.seat === i) && 'petit', i === game.seat && won && !picksUp(game.bid) && 'ohnehund', i === game.seat && won && t.bouts > 2 && 'oudlers', petit === i && 'gefangen'].filter(Boolean)); if (feats.some((f) => f.length)) out.feats = feats; }
       return out;
     },
 

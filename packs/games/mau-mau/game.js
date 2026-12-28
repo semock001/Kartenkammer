@@ -140,7 +140,7 @@ export default (kit) => {
       if (r.art !== 'letzter' || left < 2) { state.phase = 'end'; state.winner = r.art === 'letzter' ? state.out[0] : seat; return; }
     }
     const punish = kit.sum(cards, (c) => penalty(r, c));
-    if (punish) { state.draw += punish; state.kind = kind(top); }                  // Sieben: Nächster zieht zwei
+    if (punish) { state.draw += punish; state.kind = kind(top); state.strafer = seat; }                  // Sieben: Nächster zieht zwei
     if (turns(r, top) && n % 2) state.dir = -state.dir;
     let steps = 1;
     if (skips(r, top) && !open) { if (r.achterkette) state.skip = Math.max(0, state.skip - 1) + n; else steps = 1 + n; }   // Acht: Nächster setzt aus
@@ -381,7 +381,7 @@ export default (kit) => {
         ctx.emit({ type: 'say', sound: 'announce', seat, text: { de: `Ich wünsche mir ${SUIT_NAMES[arg].de}`, en: `I want ${SUIT_NAMES[arg].en.toLowerCase()}` } });
         if (state.vorab) { state.vorab = false; return; }                           // Der Wunsch zu Beginn: Danach legt derselbe Spieler
       } else if (verb === 'take') {
-        drawMany(state, seat, state.draw, ctx);
+        drawMany(state, seat, state.draw, ctx); if (state.draw > 5 && state.strafer != null) state.ladung = (state.ladung || 0) | 1 << state.strafer;   // Bits statt Liste: So stimmt es auch in den Kopien, mit denen die KI rechnet
         state.draw = 0; state.kind = null; tidy(state);
         if (r.strafelegen && plays(state, seat).length) { state.drawn = true; state.bezahlt = true; return; }
       } else if (verb === 'draw') {
@@ -423,8 +423,8 @@ export default (kit) => {
       if (factor > (state.faktor || 1)) lines.push({ label: { de: 'Mit Bube beendet', en: 'Finished with a jack' }, value: '× 2' });
       // Besondere Erfolge: Name und Text stehen im paket.json unter „feats“, hier je Sitz die geschafften IDs.
       const feats = state.hands.map((h, i) => {
-        if (i !== state.winner || h.length) return [];
-        return [state.took?.[i] === 0 && 'ohne', state.hands.some((x) => x.length >= 10) && 'berg'].filter(Boolean);
+        const big = state.ladung >> i & 1 && 'ladung'; if (i !== state.winner || h.length) return big ? [big] : []; const top = state.pile.at(-1);
+        return [state.took?.[i] === 0 && 'ohne', state.hands.some((x) => x.length >= 10) && 'berg', rank(top) === 'J' && !isJoker(top) && 'bube', state.hands.length > 2 && state.hands.every((x, k) => k === i || x.length > 3) && 'weit', big].filter(Boolean);
       });
       return {
         ...(feats.some((f) => f.length) ? { feats } : {}),

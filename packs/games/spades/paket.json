@@ -43,7 +43,9 @@
       "id": "blind",
       "name": { "de": "Blindflug", "en": "Flying blind" },
       "text": { "de": "Schaff ein Nil, das du angesagt hast, bevor du deine Karten kanntest.", "en": "Make a nil that you bid before you had seen your cards." }
-    }
+    },
+    { "id": "gesetzt", "name": { "de": "Spielverderber", "en": "Spoilsport" }, "text": { "de": "Schafft eure Ansage, während die Gegner ihre verfehlen.", "en": "Make your bid while the opponents miss theirs." } },
+    { "id": "viel", "name": { "de": "Viel versprochen", "en": "Big promise" }, "text": { "de": "Sag selbst mindestens fünf Stiche an und hol sie auch.", "en": "Bid five tricks or more yourself and take them." } }
   ],
   "options": [
     {

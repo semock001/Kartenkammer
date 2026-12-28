@@ -101,7 +101,8 @@ test('Foul: zwei Punkte für die andere Seite, egal wer Trumpf bestimmt hat', ()
 });
 
 test('Erfolge: abgewehrt, durchmarsch, allein', () => {
-  const f = (r) => r.feats; assert.deepEqual(f(ende([1, 2, 1, 1])), [[], ['abgewehrt'], [], ['abgewehrt']]); assert.deepEqual(f(ende([3, 0, 2, 0])), [['durchmarsch'], [], ['durchmarsch'], []]); assert.deepEqual(f(ende([5, 0, 0, 0], { allein: true })), [['durchmarsch', 'allein'], [], [], []]); assert.equal(f(ende([2, 1, 1, 1])), undefined);
+  const f = (r) => r.feats; assert.deepEqual(f(ende([1, 2, 1, 1])), [[], ['abgewehrt'], [], ['abgewehrt']]); assert.deepEqual(f(ende([3, 0, 2, 0])), [['durchmarsch'], [], ['durchmarsch'], []]); assert.deepEqual(f(ende([5, 0, 0, 0], { allein: true })), [['durchmarsch', 'allein', 'vier'], [], [], []]); assert.equal(f(ende([2, 1, 1, 1])), undefined);
+  assert.deepEqual(f(ende([1, 4, 0, 0])), [[], ['abgewehrt', 'vier', 'blamage'], [], ['abgewehrt', 'blamage']]);
 });
 
 test('Gedachte Verteilungen passen zu allem, was der Sitz weiß', () => {
