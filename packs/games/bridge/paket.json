@@ -1,0 +1,171 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "bridge",
+  "version": "1.0.0",
+  "name": { "de": "Bridge", "en": "Contract Bridge" },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "lessons": "lektionen.json",
+  "players": [4],
+  "teams": { "4": 2 },
+  "deck": { "suits": ["C", "D", "H", "S"], "ranks": ["2", "3", "4", "5", "6", "7", "8", "9", "T", "J", "Q", "K", "A"], "copies": 1, "jokers": 0 },
+  "difficulty": 5,
+  "minutes": 30,
+  "category": "stich",
+  "summary": {
+    "de": "Erst mit dem Partner eine Sprache finden, dann jeden Stich verdienen.",
+    "en": "First find a language with your partner, then earn every trick."
+  },
+  "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
+  "rounds": { "default": 99 },
+  "unit": { "de": "Punkte", "en": "points" },
+  "foul": { "text": { "de": "Eine falsche Karte schenkt den Gegnern am Ende einen Stich. Nach einem unerlaubten Gebot muss dein Partner einmal passen.", "en": "A wrong card gives the opponents one of your tricks at the end. After an illegal bid your partner has to pass once." } },
+  "feats": [
+    { "id": "vollspiel", "name": { "de": "Volles Haus", "en": "Game on" }, "text": { "de": "Erfülle als Alleinspieler ein gereiztes Vollspiel.", "en": "Make a game contract as the declarer, reached by bidding." } },
+    { "id": "kontra", "name": { "de": "Kontra sitzt", "en": "Double trouble" }, "text": { "de": "Bring mit deinem Partner einen kontrierten Kontrakt zu Fall.", "en": "Defeat a doubled contract together with your partner." } },
+    { "id": "schlemm", "name": { "de": "Schlemm!", "en": "Slam!" }, "text": { "de": "Reizt und erfüllt zusammen einen Schlemm.", "en": "Bid and make a slam with your partner." } }
+  ],
+  "options": [
+    {
+      "id": "wertung", "type": "choice", "default": "turnier", "main": true,
+      "label": { "de": "Spielart", "en": "Type of game" },
+      "help": { "de": "Turnier: Jede Austeilung wird für sich gezählt. Rubber: Wer zuerst zwei Vollspiele hat, gewinnt. Chicago: vier Austeilungen mit wechselnder Gefahr. IMP: Gezählt wird nur, was du besser machst, als deine Karten erwarten lassen.", "en": "Duplicate: every deal is scored by itself. Rubber: the first side with two games wins. Chicago: four deals with changing vulnerability. IMP: only what you do better than your cards promise counts." },
+      "choices": [
+        { "value": "turnier", "label": { "de": "Turnier", "en": "Duplicate" } },
+        { "value": "rubber", "label": { "de": "Rubber", "en": "Rubber" } },
+        { "value": "chicago", "label": { "de": "Chicago", "en": "Chicago" } },
+        { "value": "imp", "label": { "de": "IMP mit Ausgleich", "en": "IMPs, balanced" } }
+      ]
+    },
+    {
+      "id": "austeilungen", "type": "choice", "default": 4, "needs": { "wertung": ["turnier", "imp"] },
+      "group": { "de": "Partie und Wertung", "en": "Match and scoring" },
+      "label": { "de": "Zahl der Austeilungen", "en": "Number of deals" },
+      "help": { "de": "Mit 4 gibt jeder einmal. Eine Austeilung dauert etwa sieben Minuten.", "en": "With 4 everyone deals once. A deal takes about seven minutes." },
+      "choices": [
+        { "value": 1, "label": { "de": "1", "en": "1" } }, { "value": 4, "label": { "de": "4", "en": "4" } }, { "value": 8, "label": { "de": "8", "en": "8" } },
+        { "value": 12, "label": { "de": "12", "en": "12" } }, { "value": 16, "label": { "de": "16", "en": "16" } }, { "value": 24, "label": { "de": "24", "en": "24" } }
+      ]
+    },
+    {
+      "id": "gefahr", "type": "choice", "default": "plan", "needs": { "wertung": ["turnier", "imp"] },
+      "group": { "de": "Partie und Wertung", "en": "Match and scoring" },
+      "label": { "de": "Gefahr", "en": "Vulnerability" },
+      "help": { "de": "In Gefahr zählen Vollspiele und Faller mehr. Nach Plan wechselt das wie im Turnier mit jeder Austeilung.", "en": "When vulnerable, games and undertricks count more. By the plan it changes with every deal, as in a tournament." },
+      "choices": [
+        { "value": "plan", "label": { "de": "nach Turnierplan", "en": "tournament plan" } },
+        { "value": "nie", "label": { "de": "nie", "en": "never" } },
+        { "value": "immer", "label": { "de": "immer beide", "en": "always both" } }
+      ]
+    },
+    {
+      "id": "chicagos", "type": "choice", "default": 1, "needs": { "wertung": "chicago" },
+      "group": { "de": "Partie und Wertung", "en": "Match and scoring" },
+      "label": { "de": "Zahl der Chicagos", "en": "Number of Chicagos" },
+      "help": { "de": "Ein Chicago sind vier Austeilungen, jeder gibt einmal.", "en": "One Chicago is four deals, everyone deals once." },
+      "choices": [ { "value": 1, "label": { "de": "1", "en": "1" } }, { "value": 2, "label": { "de": "2", "en": "2" } }, { "value": 3, "label": { "de": "3", "en": "3" } }, { "value": 4, "label": { "de": "4", "en": "4" } } ]
+    },
+    {
+      "id": "chicagogefahr", "type": "choice", "default": "geber", "needs": { "wertung": "chicago" },
+      "group": { "de": "Partie und Wertung", "en": "Match and scoring" },
+      "label": { "de": "In der 2. und 3. Austeilung in Gefahr", "en": "Vulnerable on deals 2 and 3" },
+      "help": { "de": "Üblich ist die Seite des Gebers. Bei der Cavendish-Regel sind es seine Gegner, dann wird munterer gereizt.", "en": "Usually the dealer’s side. Under the Cavendish rule it is the other side, which makes for livelier bidding." },
+      "choices": [ { "value": "geber", "label": { "de": "Seite des Gebers", "en": "dealer’s side" } }, { "value": "gegner", "label": { "de": "Gegner des Gebers", "en": "dealer’s opponents" } } ]
+    },
+    {
+      "id": "teil", "type": "toggle", "default": false, "needs": { "wertung": "chicago" },
+      "group": { "de": "Partie und Wertung", "en": "Match and scoring" },
+      "label": { "de": "Teilkontrakte sammeln", "en": "Part-scores carry over" },
+      "help": { "de": "Die alte Chicago-Regel: Zwei Teilkontrakte ergeben zusammen ein Vollspiel, sobald 100 Punkte voll sind. Dafür entfallen die 50 Punkte für den einzelnen.", "en": "The old Chicago rule: two part-scores make a game together once they reach 100 points. The 50 points for a single one are dropped." }
+    },
+    {
+      "id": "honneurs", "type": "toggle", "default": true, "needs": { "wertung": ["rubber", "chicago"] },
+      "group": { "de": "Partie und Wertung", "en": "Match and scoring" },
+      "label": { "de": "Honneurs", "en": "Honours" },
+      "help": { "de": "Vier der fünf höchsten Trümpfe auf einer Hand bringen 100 Punkte, alle fünf 150. Ohne Trumpf bringen alle vier Asse 150.", "en": "Four of the five top trumps in one hand score 100 points, all five 150. In no trump all four aces score 150." }
+    },
+    {
+      "id": "mini", "type": "toggle", "default": false,
+      "group": { "de": "Ablauf", "en": "Play" },
+      "label": { "de": "Minibridge ohne Reizung", "en": "Minibridge without bidding" },
+      "help": { "de": "Alle nennen ihre Punkte. Die stärkere Seite spielt, ihr besseres Blatt sieht den Dummy und wählt den Kontrakt. Ideal für den Anfang.", "en": "Everyone announces their points. The stronger side plays, and its better hand sees the dummy and picks the contract. Ideal for beginners." }
+    },
+    {
+      "id": "stufe", "type": "choice", "default": "grob", "needs": { "mini": true },
+      "group": { "de": "Ablauf", "en": "Play" },
+      "label": { "de": "Kontrakt bei Minibridge", "en": "Contract in Minibridge" },
+      "help": { "de": "Grob heißt: Teilkontrakt, Vollspiel oder Schlemm. Genau heißt: Du nennst wie beim Bridge eine Zahl von 1 bis 7.", "en": "Rough means part-score, game or slam. Exact means you name a number from 1 to 7, as in bridge." },
+      "choices": [ { "value": "grob", "label": { "de": "grob", "en": "rough" } }, { "value": "genau", "label": { "de": "genau", "en": "exact" } } ]
+    },
+    {
+      "id": "durch", "type": "choice", "default": "neu", "needs": { "mini": false },
+      "group": { "de": "Ablauf", "en": "Play" },
+      "label": { "de": "Wenn alle passen", "en": "If everyone passes" },
+      "help": { "de": "Beim Goulash wird nicht gemischt: Alle sortieren ihr Blatt, und es wird in Päckchen zu fünf, fünf und drei Karten gegeben. Das ergibt wilde Verteilungen.", "en": "In a goulash the cards are not shuffled: everyone sorts their hand and the cards are dealt in packets of five, five and three. That makes for wild hands." },
+      "choices": [
+        { "value": "neu", "label": { "de": "neu geben", "en": "deal again" } },
+        { "value": "null", "label": { "de": "zählt mit 0 Punkten", "en": "scores 0" } },
+        { "value": "goulash", "label": { "de": "Goulash", "en": "goulash" } }
+      ]
+    },
+    {
+      "id": "nullblatt", "type": "toggle", "default": false,
+      "group": { "de": "Ablauf", "en": "Play" },
+      "label": { "de": "Blatt ohne Bild: neu geben", "en": "Hand without honours: deal again" },
+      "help": { "de": "Hat jemand weder Ass noch König, Dame oder Bube, wird neu gegeben.", "en": "If somebody holds no ace, king, queen or jack, the cards are dealt again." }
+    },
+    {
+      "id": "kontra", "type": "toggle", "default": true, "needs": { "mini": false },
+      "group": { "de": "Ablauf", "en": "Play" },
+      "label": { "de": "Kontra und Rekontra", "en": "Double and redouble" },
+      "help": { "de": "Damit lässt sich ein Gebot der Gegner verdoppeln. Einsteiger lassen es manchmal weg.", "en": "Lets you double a bid of your opponents. Beginners sometimes leave it out." }
+    },
+    {
+      "id": "dummy", "type": "choice", "default": "wahl",
+      "group": { "de": "Ablauf", "en": "Play" },
+      "label": { "de": "Wenn du der Dummy bist", "en": "When you are the dummy" },
+      "help": { "de": "Auf Wunsch darfst du als Dummy beide Hände spielen. Die KI sagt immer ja, ein Mensch wird gefragt. Das gilt dann bis zum Ende der Partie.", "en": "If you like, you may play both hands as the dummy. The AI always agrees, a human partner is asked. It then stays that way for the match." },
+      "choices": [ { "value": "wahl", "label": { "de": "darfst du übernehmen", "en": "you may take over" } }, { "value": "zusehen", "label": { "de": "siehst du nur zu", "en": "you only watch" } } ]
+    },
+    {
+      "id": "kurz", "type": "toggle", "default": true,
+      "group": { "de": "Ablauf", "en": "Play" },
+      "label": { "de": "Sichere Stiche abkürzen", "en": "Shorten sure tricks" },
+      "help": { "de": "Hat der Ausspieler nur noch Karten, die niemand mehr schlagen kann, endet die Austeilung sofort.", "en": "If the player on lead holds only cards nobody can beat, the deal ends at once." }
+    },
+    {
+      "id": "punkte", "type": "choice", "default": "eigene",
+      "group": { "de": "Hilfen", "en": "Help" },
+      "label": { "de": "Punkte anzeigen", "en": "Show points" },
+      "help": { "de": "Ass 4, König 3, Dame 2, Bube 1. Bei „von allen“ sieht jeder, wie stark die anderen sind.", "en": "Ace 4, king 3, queen 2, jack 1. With “everyone’s” all players see how strong the others are." },
+      "choices": [ { "value": "eigene", "label": { "de": "nur deine", "en": "only yours" } }, { "value": "alle", "label": { "de": "von allen", "en": "everyone’s" } }, { "value": "keine", "label": { "de": "keine", "en": "none" } } ]
+    },
+    {
+      "id": "hilfe", "type": "toggle", "default": true, "needs": { "mini": false },
+      "group": { "de": "Hilfen", "en": "Help" },
+      "label": { "de": "Gebote erklären", "en": "Explain the bids" },
+      "help": { "de": "Zu jedem Gebot steht da, was es verspricht, bevor du es abgibst und danach im Verlauf.", "en": "Every bid shows what it promises, before you make it and afterwards in the record." }
+    },
+    {
+      "id": "zweier", "type": "choice", "default": "schwach", "needs": { "mini": false },
+      "group": { "de": "Bietsystem", "en": "Bidding system" },
+      "label": { "de": "Eröffnung mit 2 Karo, 2 Coeur, 2 Pik", "en": "Opening 2 diamonds, 2 hearts, 2 spades" },
+      "help": { "de": "Schwach: sechs Karten und 6 bis 10 Punkte. Stark: fünf Karten und 20 oder 21 Punkte. Die KI richtet sich danach.", "en": "Weak: six cards and 6 to 10 points. Strong: five cards and 20 or 21 points. The AI follows this." },
+      "choices": [ { "value": "schwach", "label": { "de": "schwach", "en": "weak" } }, { "value": "stark", "label": { "de": "stark", "en": "strong" } } ]
+    },
+    {
+      "id": "transfer", "type": "toggle", "default": false, "needs": { "mini": false },
+      "group": { "de": "Bietsystem", "en": "Bidding system" },
+      "label": { "de": "Transfer nach 1 Ohne Trumpf", "en": "Transfers after 1 no trump" },
+      "help": { "de": "2 Karo zeigt fünf Coeur, 2 Coeur zeigt fünf Pik. Der Eröffner bietet dann diese Farbe und wird Alleinspieler.", "en": "2 diamonds shows five hearts, 2 hearts shows five spades. The opener then bids that suit and becomes the declarer." }
+    }
+  ],
+  "phrases": [
+    { "id": "gebot", "text": { "de": "Schön gereizt, Partner!", "en": "Nicely bid, partner!" } },
+    { "id": "dummy", "text": { "de": "Danke, Partner.", "en": "Thank you, partner." } },
+    { "id": "spiel", "text": { "de": "Gut gespielt!", "en": "Well played!" } }
+  ]
+}

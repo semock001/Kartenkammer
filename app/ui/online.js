@@ -14,7 +14,7 @@ import { chatParts } from './chat.js';
 import { nearbySign, hostLeaves } from './nearby.js';
 
 /** „3 Runden“ oder „bis 7 Punkte“ */
-const lengthText = (l) => (l.goal ? tr(`bis ${l.goal} Punkte`, `to ${l.goal} points`) : tr(`${l.rounds} ${l.rounds === 1 ? 'Runde' : 'Runden'}`, `${l.rounds} ${l.rounds === 1 ? 'round' : 'rounds'}`));
+const lengthText = (l) => (l.goal ? tr(`bis ${l.goal} Punkte`, `to ${l.goal} points`) : l.rounds >= 99 ? tr('ohne feste Rundenzahl', 'no fixed number of rounds') : tr(`${l.rounds} ${l.rounds === 1 ? 'Runde' : 'Runden'}`, `${l.rounds} ${l.rounds === 1 ? 'round' : 'rounds'}`));
 
 function noServer(app) {
   const s = sheet(tr('Noch kein Spielserver', 'No game server yet'));

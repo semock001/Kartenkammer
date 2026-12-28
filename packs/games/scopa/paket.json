@@ -1,0 +1,156 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "scopa",
+  "version": "1.0.0",
+  "name": { "de": "Scopa", "en": "Scopa" },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "lessons": "lektionen.json",
+  "players": [2, 3, 4, 6],
+  "teams": [
+    { "needs": { "partner": "einzeln" } },
+    { "needs": { "partner": "drei" }, "4": 2, "6": 3 },
+    { "4": 2, "6": 2 }
+  ],
+  "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["2", "3", "4", "5", "6", "7", "J", "Q", "K", "A"], "copies": 1, "jokers": 0 },
+  "cards": { "prefer": "italienisches-blatt" },
+  "difficulty": 2,
+  "minutes": 15,
+  "category": "sammeln",
+  "summary": {
+    "de": "Fege den Tisch leer und schnapp dir die goldene Sieben.",
+    "en": "Sweep the table clean and grab the golden seven."
+  },
+  "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
+  "rounds": { "default": 1, "choices": [1, 2, 4] },
+  "goal": "ziel",
+  "unit": { "de": "Punkte", "en": "points" },
+  "feats": [
+    { "id": "vier", "name": { "de": "Alle vier", "en": "All four" }, "text": { "de": "Hol in einer Runde die Punkte für Karten, Karo, die Karo-Sieben und die Primiera.", "en": "Win the points for cards, diamonds, the seven of diamonds and the primiera in one round." } },
+    { "id": "gold", "name": { "de": "Goldener Besen", "en": "Golden broom" }, "text": { "de": "Mach eine Scopa, bei der die Karo-Sieben dabei ist.", "en": "Score a scopa that involves the seven of diamonds." } },
+    { "id": "fuenf", "name": { "de": "Fünfmal gefegt", "en": "Five sweeps" }, "text": { "de": "Mach in einer Runde selbst fünf Scope.", "en": "Score five scope of your own in one round." } }
+  ],
+  "options": [
+    {
+      "id": "spielart", "type": "choice", "main": true, "default": "scopa",
+      "label": { "de": "Spielart", "en": "Version" },
+      "help": {
+        "de": "Bei Scopa bekommst du immer wieder drei neue Karten. Bei Scopone sind alle Karten gleich verteilt, am besten zu viert. Bei „Scopa bis 15“ müssen deine Karte und die vom Tisch zusammen 15 ergeben. Cirulla kommt aus Genua: Ein Ass nimmt alles, und gute Blätter bringen sofort Punkte.",
+        "en": "In scopa you get three new cards again and again. In scopone all cards are dealt at once, best with four players. In scopa to 15 your card and those from the table must add up to 15. Cirulla comes from Genoa: an ace takes everything and good hands score at once."
+      },
+      "choices": [
+        { "value": "scopa", "label": { "de": "Scopa", "en": "Scopa" } },
+        { "value": "scopone", "label": { "de": "Scopone", "en": "Scopone" } },
+        { "value": "scientifico", "label": { "de": "Scopone scientifico", "en": "Scopone scientifico" } },
+        { "value": "quindici", "label": { "de": "Scopa bis 15", "en": "Scopa to 15" } },
+        { "value": "cirulla", "label": { "de": "Cirulla", "en": "Cirulla" } }
+      ]
+    },
+    {
+      "id": "ziel", "type": "choice", "default": 11,
+      "label": { "de": "Gespielt wird bis", "en": "Play to" },
+      "help": { "de": "Eine Runde bringt meist vier bis sechs Punkte zusammen. Für Scopone passen 21, für Cirulla 51 Punkte.", "en": "A round usually yields four to six points altogether. 21 suits scopone, 51 suits cirulla." },
+      "choices": [
+        { "value": 11, "label": { "de": "11 Punkte", "en": "11 points" } },
+        { "value": 16, "label": { "de": "16 Punkte", "en": "16 points" } },
+        { "value": 21, "label": { "de": "21 Punkte", "en": "21 points" } },
+        { "value": 31, "label": { "de": "31 Punkte", "en": "31 points" } },
+        { "value": 51, "label": { "de": "51 Punkte", "en": "51 points" } },
+        { "value": 0, "label": { "de": "feste Rundenzahl", "en": "a set number of rounds" } }
+      ]
+    },
+    {
+      "id": "sofort", "type": "toggle", "default": false, "needs": { "ziel": [11, 16, 21, 31, 51] },
+      "label": { "de": "Sofort Schluss am Ziel", "en": "Stop as soon as the target is reached" },
+      "help": { "de": "Die Partie endet mitten in der Runde, sobald jemand mit sicheren Punkten am Ziel ist. Sonst wird die Runde zu Ende gespielt, und wer dann mehr hat, gewinnt.", "en": "The game ends in mid-round once somebody has reached the target with points nobody can take away. Otherwise the round is finished and the higher score wins." }
+    },
+    {
+      "id": "partner", "type": "choice", "default": "zwei",
+      "label": { "de": "Zu viert und zu sechst", "en": "With four or six players" },
+      "help": { "de": "Üblich sind zwei Teams, die Partner sitzen abwechselnd. Zu sechst gehen auch drei Paare. Oder jeder spielt für sich.", "en": "Two teams is usual, with partners seated alternately. Six can also form three pairs. Or everyone plays alone." },
+      "choices": [
+        { "value": "zwei", "label": { "de": "zwei Teams", "en": "two teams" } },
+        { "value": "drei", "label": { "de": "zu sechst drei Paare", "en": "three pairs with six players" } },
+        { "value": "einzeln", "label": { "de": "jeder für sich", "en": "everyone alone" } }
+      ]
+    },
+    {
+      "id": "gleich", "type": "toggle", "default": true, "needs": { "spielart": ["scopa", "scopone", "scientifico"] }, "group": { "de": "Nehmen", "en": "Taking cards" },
+      "label": { "de": "Gleicher Wert geht vor", "en": "Same value comes first" },
+      "help": { "de": "Liegt eine Karte mit genau deinem Wert da, musst du sie nehmen und darfst keine Summe wählen. Ohne diese Regel hast du die Wahl.", "en": "If a card of exactly your value is on the table, you must take that one and may not pick a sum. Without this rule the choice is yours." }
+    },
+    {
+      "id": "pflicht", "type": "toggle", "default": false, "group": { "de": "Nehmen", "en": "Taking cards" },
+      "label": { "de": "Nehmen ist Pflicht", "en": "You must take if you can" },
+      "help": { "de": "Kann eine deiner Karten etwas nehmen, musst du so eine spielen. Sonst darfst du auch eine andere hinlegen.", "en": "If one of your cards can take something, you must play such a card. Otherwise you may put down a different one." }
+    },
+    {
+      "id": "ass", "type": "choice", "default": "aus", "needs": { "spielart": ["scopa", "scopone", "scientifico", "quindici"] }, "group": { "de": "Nehmen", "en": "Taking cards" },
+      "label": { "de": "Ass nimmt alles", "en": "Ace takes all" },
+      "help": { "de": "Auch Asso piglia tutto oder Scopa d’assi genannt: Ein Ass räumt den ganzen Tisch ab. Meist zählt das nicht als Scopa.", "en": "Also called asso piglia tutto or scopa d’assi: an ace clears the whole table. Usually this does not count as a scopa." },
+      "choices": [
+        { "value": "aus", "label": { "de": "nein", "en": "no" } },
+        { "value": "nimmt", "label": { "de": "ja, ohne Punkt", "en": "yes, without a point" } },
+        { "value": "scopa", "label": { "de": "ja, zählt als Scopa", "en": "yes, counts as a scopa" } }
+      ]
+    },
+    {
+      "id": "assass", "type": "toggle", "default": true, "needs": { "ass": ["nimmt", "scopa"] }, "group": { "de": "Nehmen", "en": "Taking cards" },
+      "label": { "de": "Ass auf Ass nimmt nur das Ass", "en": "Ace on ace takes just the ace" },
+      "help": { "de": "Liegt schon ein Ass auf dem Tisch, nimmt dein Ass nur dieses und nicht alles.", "en": "If an ace is already on the table, yours takes only that ace and not everything." }
+    },
+    {
+      "id": "letzte", "type": "toggle", "default": false, "group": { "de": "Nehmen", "en": "Taking cards" },
+      "label": { "de": "Scopa auch mit der letzten Karte", "en": "Scopa with the very last card" },
+      "help": { "de": "Üblich ist: Wer mit der allerletzten Karte der Runde den Tisch leert, bekommt dafür keinen Punkt.", "en": "The usual rule: clearing the table with the very last card of the round earns no point." }
+    },
+    {
+      "id": "koenige", "type": "toggle", "default": true, "needs": { "spielart": ["scopa", "scopone"] }, "group": { "de": "Nehmen", "en": "Taking cards" },
+      "label": { "de": "Neu geben bei drei Königen", "en": "New deal with three kings" },
+      "help": { "de": "Liegen am Anfang drei oder vier Könige auf dem Tisch, wird neu gegeben. Sonst wäre eine Scopa lange kaum möglich.", "en": "If three or four kings lie on the table at the start, the cards are dealt again. Otherwise a scopa would be next to impossible for a long time." }
+    },
+    {
+      "id": "primiera", "type": "choice", "default": "klassisch", "group": { "de": "Punkte", "en": "Points" },
+      "label": { "de": "Primiera", "en": "Primiera" },
+      "help": { "de": "Klassisch zählt von jeder Farbe die beste Karte nach einer eigenen Tabelle. Einfacher ist: Wer die meisten Siebenen hat, bekommt den Punkt, bei Gleichstand entscheiden die Sechsen.", "en": "The classic way counts your best card of each suit with a table of its own. A simpler way: whoever has the most sevens gets the point, and sixes break a tie." },
+      "choices": [
+        { "value": "klassisch", "label": { "de": "klassisch", "en": "classic" } },
+        { "value": "siebenen", "label": { "de": "meiste Siebenen", "en": "most sevens" } },
+        { "value": "aus", "label": { "de": "ohne", "en": "none" } }
+      ]
+    },
+    {
+      "id": "rebello", "type": "toggle", "default": false, "group": { "de": "Punkte", "en": "Points" },
+      "label": { "de": "Re bello", "en": "Re bello" },
+      "help": { "de": "Auch der Karo-König bringt einen Punkt, genau wie die Karo-Sieben. Manche schreiben Rebello.", "en": "The king of diamonds earns a point too, just like the seven of diamonds. Some write rebello." }
+    },
+    {
+      "id": "napola", "type": "toggle", "default": false, "needs": { "spielart": ["scopa", "scopone", "scientifico", "quindici"] }, "group": { "de": "Punkte", "en": "Points" },
+      "label": { "de": "Napola", "en": "Napola" },
+      "help": { "de": "Wer Ass, 2 und 3 in Karo hat, bekommt drei Punkte. Für die 4, 5 und so weiter ohne Lücke gibt es je einen dazu.", "en": "Holding the ace, 2 and 3 of diamonds earns three points. The 4, 5 and so on add one each as long as there is no gap." }
+    },
+    {
+      "id": "grande", "type": "toggle", "default": false, "needs": { "spielart": ["scopa", "scopone", "scientifico", "quindici"] }, "group": { "de": "Punkte", "en": "Points" },
+      "label": { "de": "Grande", "en": "Grande" },
+      "help": { "de": "Wer Bube, Dame und König in Karo hat, bekommt fünf Punkte.", "en": "Holding the jack, queen and king of diamonds earns five points." }
+    },
+    {
+      "id": "kappe", "type": "toggle", "default": false, "needs": { "spielart": ["scopa", "scopone", "scientifico", "quindici"] }, "group": { "de": "Punkte", "en": "Points" },
+      "label": { "de": "Alle Karo gewinnen die Partie", "en": "All diamonds win the game" },
+      "help": { "de": "Wer in einer Runde alle zehn Karo-Karten holt, gewinnt sofort die ganze Partie. Das nennt man Cappotto.", "en": "Whoever takes all ten diamonds in one round wins the whole game at once. This is called cappotto." }
+    },
+    {
+      "id": "buona", "type": "toggle", "default": false, "needs": { "spielart": ["scopa", "quindici"] }, "group": { "de": "Punkte", "en": "Points" },
+      "label": { "de": "Gute Blätter ansagen", "en": "Declare good hands" },
+      "help": { "de": "Drei Karten, die zusammen unter 10 bleiben, bringen drei Punkte (Buona). Drei gleiche bringen zehn. So ein Blatt liegt dann offen.", "en": "Three cards that add up to less than 10 earn three points (buona). Three of a kind earn ten. Such a hand is then played face up." }
+    },
+    {
+      "id": "geber", "type": "toggle", "default": false, "needs": { "spielart": "quindici" }, "group": { "de": "Punkte", "en": "Points" },
+      "label": { "de": "Geber nimmt 15 und 30", "en": "Dealer takes 15 and 30" },
+      "help": { "de": "Ergeben die vier Karten am Anfang genau 15, gehören sie dem Geber und zählen als Scopa. Bei 30 sind es zwei.", "en": "If the first four cards add up to exactly 15, they go to the dealer and count as a scopa. With 30 it is two." }
+    }
+  ]
+}

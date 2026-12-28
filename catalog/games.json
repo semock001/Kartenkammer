@@ -623,7 +623,7 @@
       5,
       6
     ],
-    "cards": 31,
+    "cards": 32,
     "deck": {
       "de": "32 Blatt ohne den Kreuz-Buben",
       "en": "32 cards without the jack of clubs"
@@ -1734,7 +1734,7 @@
       7,
       8
     ],
-    "cards": 32,
+    "cards": 54,
     "deck": {
       "de": "Je Person ein Vierling, zu acht also 32 Karten",
       "en": "One set of four per player, so 32 cards for eight"
@@ -1929,7 +1929,8 @@
     "players": [
       2,
       3,
-      4
+      4,
+      6
     ],
     "cards": 40,
     "deck": {

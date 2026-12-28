@@ -1,7 +1,7 @@
 /* Erfolge und Freischaltungen. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 globalThis.fetch = async (u) => ({ ok: true, json: async () => JSON.parse(readFileSync(new URL(u, root), 'utf8')) });
@@ -11,10 +11,11 @@ const X = await import('../app/erfolge.js');
 const fresh = () => { for (const p of X.games()) { write(`stats.${p.id}`, undefined); write(`lessons.${p.id}`, undefined); } for (const k of ['erfolge', 'zaehler', 'tag']) write(k, undefined); write('purse', 100); X.forget(); };
 const win = (id, won = true) => stats.record(id, { points: 1, won, rounds: 1, level: 1 });
 
+const GAMES = readdirSync(new URL('../packs/games/', import.meta.url)).length;
 test('Jeder Erfolg hat eine eigene Kennung und Texte in beiden Sprachen ohne Gedankenstrich', () => {
-  fresh(); const list = X.all(); assert.equal(new Set(list.map((e) => e.id)).size, list.length); assert.equal(X.games().length, 22);
+  fresh(); const list = X.all(); assert.equal(new Set(list.map((e) => e.id)).size, list.length); assert.equal(X.games().length, GAMES);
   for (const e of list) for (const t of [e.name, e.text]) for (const l of ['de', 'en']) { const s = typeof t === 'string' ? t : t[l]; assert.ok(s?.length > 1, `${e.id}: ${l} fehlt`); assert.ok(!/[–—]/.test(s), `${e.id}: ${s}`); }
-  assert.equal(X.count(list), 0); assert.ok(list.filter((e) => e.group === 'spiel').length >= 22 * 4, 'jedes Spiel hat mindestens eine besondere Leistung');
+  assert.equal(X.count(list), 0); assert.ok(list.filter((e) => e.group === 'spiel').length >= GAMES * 4, 'jedes Spiel hat mindestens eine besondere Leistung');
 });
 
 test('Belohnungen: aufsteigend, erreichbar, jedes Bild ist da', () => {
@@ -38,7 +39,7 @@ test('Besondere Leistungen zählen auch mitten in der Partie, aber nur, was das 
 test('Fortschritt aus Statistik, Tutorials, Börse und Zählern, auch rückwirkend', () => {
   fresh(); for (let i = 0; i < 5; i++) win('mau-mau'); win('romme', false); write('lessons.skat', ['a']); purse.add(450);
   const got = X.check().list.map((e) => e.id); for (const id of ['sieg', 'serie3', 'mau-mau.bronze', 'mau-mau.silber', 'lernen1', 'geld500']) assert.ok(got.includes(id), id); assert.ok(!got.includes('mau-mau.gold')); assert.equal(X.check().list.length, 0);
-  const row = X.all().find((e) => e.id === 'probiert'); assert.equal(row.now, 2); assert.equal(row.need, 5); assert.equal(X.all().find((e) => e.id === 'alle').need, 22);
+  const row = X.all().find((e) => e.id === 'probiert'); assert.equal(row.now, 2); assert.equal(row.need, 5); assert.equal(X.all().find((e) => e.id === 'alle').need, GAMES);
   const p = packs.game('hearts'); const a = X.award(p, [], { won: true, strong: true, clean: true, online: true }).list.map((e) => e.id); for (const id of ['stark', 'blind', 'hearts.bronze']) assert.ok(a.includes(id), id); assert.equal(read('zaehler').wins.hearts, 1);
   fresh();
 });

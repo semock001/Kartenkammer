@@ -137,10 +137,12 @@ Der **Zustand** ist ein gewöhnliches Objekt, das sich als JSON speichern lässt
 | `turn(state)` | Sitz am Zug, eine Liste von Sitzen (alle dürfen gleichzeitig, z. B. beim Tauschen) oder `null`, wenn gerade nur ein `auto`-Schritt läuft. |
 | `auto(state)` | `null` oder `{ id, delay }`: ein Schritt, den der Tisch nach `delay` Millisekunden selbst ausführt (Stich einsammeln, Karten aufdecken). Das Tempo aus den Einstellungen wird darauf angerechnet. Solange einer ansteht, kann niemand ziehen. |
 | `legal(state, seat)` | **Alle** erlaubten Aktionen dieses Sitzes. Darf auch außerhalb des eigenen Zugs etwas liefern (z. B. Ansagen). |
-| `apply(state, seat, actionId, ctx)` | Führt eine Aktion aus und ändert `state` direkt. Bei `auto`-Schritten ist `seat` gleich `null`. Nur Aktionen aus `legal` kommen hier an. `ctx` enthält hier nur `rng`, `emit`, `options` und `manifest`. Was du sonst aus `setup` brauchst (Spielerzahl, Geber), legst du im Zustand ab. |
+| `apply(state, seat, actionId, ctx)` | Führt eine Aktion aus und ändert `state` direkt. Bei `auto`-Schritten ist `seat` gleich `null`. Nur Aktionen aus `legal` kommen hier an. `ctx` enthält hier nur `rng`, `emit`, `options`, `manifest` und für die Anzeige von Reaktionszeiten `now` (Uhrzeit in ms) und `lag` (so viel davon hat online die Leitung gebraucht). Was du sonst aus `setup` brauchst (Spielerzahl, Geber), legst du im Zustand ab. |
 | `view(state, seat)` | Was der Sitz sieht. `-1` ist ein Zuschauer. **Hier entscheidet sich, was geheim bleibt.** |
 | `result(state)` | `null`, solange die Runde läuft, sonst das Ergebnis. |
 | `determinize(state, seat, rng)` | Kopie des Zustands, in der alles, was `seat` nicht wissen kann, neu gemischt ist. Optional, aber nötig für starke KI. Die Prüfung kontrolliert: `view(determinize(s, seat), seat)` ist gleich `view(s, seat)`. |
+
+Optional ist `live(state, seat, level)` für Spiele, in denen alle gleichzeitig handeln, siehe 3.11.
 
 Optional ist außerdem `explain(state, seat, actionId)`: ein halber Satz, der den Tipp-Knopf begründet, z. B. `{ de: 'damit holst du 21 Augen', en: 'this wins 21 card points' }`.
 
@@ -169,7 +171,11 @@ Zufall kommt immer aus `ctx.rng` (nie `Math.random`): `rng()` 0 bis 1, `rng.int(
 - `scale: 'raise'` und `value: 40`: Viele Knöpfe derselben Art mit Zahlen (Erhöhen auf 20, 30, 40 …) werden zu einem Schieber mit − und +. Jede Stufe bleibt eine eigene Aktion mit eigenem `label`. `start: true` nennt die Stufe, auf der er anfängt, `mark: { de: 'Topf', en: 'Pot' }` gibt ihr einen Knopf zum Springen. Höchstens etwa 40 Stufen.
 - `assist: true`: Der Knopf nimmt dem Spieler Arbeit ab („Fertige wählen“). Ohne Spielhilfe fehlt er.
 - `plain: true`: das Gegenstück. Der Knopf steht nur ohne Spielhilfe da, z. B. damit bei einer Auswahl auch die erlaubten Antworten neben den falschen aus `tempting()` stehen.
+- `cell: [zeile, spalte]`: Die Aktion ist ein Feld in einem Raster statt eines Knopfs, z. B. im Bietkasten beim Bridge. Dazu gehört `box` in der Ansicht (Abschnitt 3.4).
+- `info`: Text, der erklärt, was die Aktion bedeutet. Der erste Tipp zeigt ihn, erst der zweite führt sie aus. Felder in einem Raster brauchen immer zwei Tipps, auch ohne `info`.
 - `pace`: wie lange eine KI vor dieser Aktion zögert. 1 ist normal, 0.2 passt für ein bloßes „Weiter“, 2 für etwas, das alle lesen sollen. Für Menschen ändert sich nichts. Unsichtbare Zwischenschritte (Karten an- und abwählen) laufen von selbst schnell durch.
+- `big: true`: ein besonders großer Knopf, den man blind trifft. Vorlage: `packs/games/schlafmuetze`.
+- `key: ' '`: Diese Taste löst die Aktion am Rechner aus, z. B. die Leertaste oder `'1'`.
 - `card` **und** `label` zusammen: Die Karte ist antippbar und es gibt einen Knopf (z. B. Ziehstapel: `card: '?stock0'`).
 
 **Mehrere gleiche Karten auf einmal** (Paare, Drillinge): Gib der Aktion neben `card` die Liste `cards` mit allen Karten, die mitgehen, und einen `label` mit `hidden: true`. Die Karten heben sich dann gemeinsam. Gibt es zu einer Karte mehrere solche Aktionen, wählt der erste Tipp sie aus, die Knöpfe erscheinen, und ein zweiter Tipp führt die erste Aktion aus. Vorlage: `packs/games/praesident`.
@@ -207,6 +213,22 @@ In `lastTrick` darf `label` stehen (Text über den Karten) und an jeder Karte `n
 
 `why: { 'HA.0': { de: 'Gerade genommen …', en: '…' } }` erklärt, warum eine Handkarte gerade nicht geht, sobald jemand sie antippt.
 
+**Raster:** `box` ordnet Aktionen mit `cell` in Zeilen und Spalten. Felder ohne Aktion bleiben lesbar, sind aber gesperrt. Zeilennamen bis zwei Zeichen stehen mit im Feld, längere links davor. Im flachen Querformat tauscht der Tisch Zeilen und Spalten. Falsche Felder für die Spielhilfe „Aus“ meldest du mit `tempting()`, ebenfalls mit `cell`. Vorlage: `packs/games/bridge`.
+
+```js
+box: { label: { de: 'Bietkasten', en: 'Bidding box' }, rows: [{ label: '1' }, { label: '2' }], cols: [{ label: { de: 'Treff', en: 'clubs' }, icon: 'C' }, { label: { de: 'Ohne Trumpf', en: 'no trump' }, short: { de: 'OT', en: 'NT' } }] }
+```
+
+**Verlauf:** `log` zeigt, wer der Reihe nach was gesagt hat, eine Spalte je Sitz. Mit `live: true` liegt die Tafel auf dem Tisch. Ein Tipp öffnet die Liste mit allen Erklärungen (`info`). Später kommt man über einen Eintrag in `facts` mit `log: true` wieder hin.
+
+```js
+log: { title: { de: 'Reizung', en: 'The bidding' }, first: 2, live: true, cells: [{ seat: 2, text: '1', icon: 'S', name: { de: '1 Pik', en: '1 spade' }, info: { de: '12 bis 21 Punkte …', en: '…' } }, { seat: 3, text: { de: 'Passe', en: 'Pass' }, short: 'P', tone: 'muted' }] }
+```
+
+`round: { de: 'Austeilung 2 von 4', en: 'Deal 2 of 4' }` ersetzt die Angabe „Runde 2 von 99“ oben am Tisch, wenn dein Spiel die Länge der Partie selbst bestimmt.
+
+`seats[i].on: true` hebt ein Schild hervor, obwohl ein anderer für diesen Sitz spielt (der Dummy beim Bridge).
+
 `counts: true` schreibt den Gegnern immer dazu, wie viele Karten sie noch haben. Sonst geschieht das nur an vollen Tischen.
 
 `idle: true` heißt: Dieser Sitz hat in der laufenden Runde nichts mehr zu tun (ausgeschieden, setzt aus). Gegen die KI bekommt er dann einen Knopf zum Vorspulen. `idle: 'turn'` ist die kleine Form davon: Gerade spielen nur andere. Vorgespult wird, bis man wieder dran ist oder `idle` verschwindet, z. B. weil man etwas gefragt wird. `idle: 'over'` heißt: für die ganze Partie fertig, dann gibt es zusätzlich „Zur Abrechnung“.
@@ -223,14 +245,17 @@ Pflicht sind `phase`, `prompt`, `seats` und `zones`. Der Rest ist optional. Dein
 | `trick` | Mitte; jede Karte liegt vor dem Sitz in `by` |
 | `row` | Karten nebeneinander (ausgelegte Reihen, offener Skat) |
 | `stack` | Stapel; `cards` enthält nur die oberste Karte, `count` die Anzahl. Auf dem Patience-Brett ersetzt `badge: '5×'` die Zahl auf dem Schild |
-| `grid` | feste Plätze; jede Karte hat `slot`, `cols` legt die Spalten fest, `under: true` heißt: liegt unter der anderen Karte desselben Platzes |
+| `grid` | feste Plätze; jede Karte hat `slot`, `cols` legt die Spalten fest, `under: true` heißt: liegt unter der anderen Karte desselben Platzes. Ohne `owner` füllt das Gitter die Mitte, siehe unten |
+| `pairs` | nur in der Mitte: Karten mit demselben `slot` liegen versetzt übereinander, die später genannte oben, z. B. Angriff und Abwehr. Die übrigen Zonen (Stapel) stehen links daneben. Mit `drop: { card, zone: 'zonen-id.2' }` an einer Aktion lässt sich die Karte genau auf Platz 2 ziehen. Vorlage: `packs/games/durak` |
 
 - `owner`: Sitz, dem die Zone gehört. Ohne `owner` liegt sie in der Mitte.
 - `label`: kurzer Name.
+- `open: true` an der Hand eines Mitspielers: Sie liegt offen für alle da, etwa der Dummy beim Bridge. Der Tisch zeigt sie so breit wie möglich, und jeder Sitz darf Aktionen mit `card` auf diese Karten haben.
 - `band: { id: 't0', mine: true, label: {…} }`: Auslagen je Team. Zonen mit derselben `id` stehen zusammen als Spalten, in denen die Karten nach unten überlappen, die eigenen unten, die der Gegner oben (im Breitformat links und rechts). Zonen ohne `band` (Stapel, Ablage) liegen dazwischen. Vorlage: `packs/games/canasta`.
 - Viele Zonen in der Mitte (ausgelegte Reihen) ordnet die App selbst zeilenweise an und verkleinert sie, bis alles passt.
 - In der Phase `play` rücken Zonen ohne `owner` an den Rand, wenn es auch eine Stich-Zone gibt.
-- Karten: `{ id, face, by, slot, under, dim, mark, set, turned, from }`. `face: null` heißt verdeckt. `set: 1` (bis 4) zieht einen farbigen Strich über Karten, die zusammengehören, z. B. eine fertige Reihe in der Hand. `turned: true` legt eine Karte quer unter den Stapel, z. B. die offene Trumpfkarte. `from` nennt die Zone, aus der eine neue Karte kommt. `dim` blendet ab, `mark` ist ein kurzer Hinweis (z. B. `'!'`). Mit `mark: { rank: 'J' }` steht dort der Buchstabe, den das gewählte Kartenset für diesen Rang benutzt.
+- Ein `grid` ohne `owner` legt seine Karten in die Mitte, so groß wie möglich (Paare suchen, verdeckte Karten eines Mitspielers). `slots` nennt die Zahl der Plätze, damit sich nichts verschiebt, wenn Karten verschwinden. Die Spalten wählt der Tisch, außer `cols` steht dabei. `lift: true` lässt oben Platz für Karten mit `up`. Andere Zonen stehen darüber. Hat der Spieler keine eigene Handzone, reicht das Gitter bis unten. Vorlage: `packs/games/schwarzer-peter`.
+- Karten: `{ id, face, by, slot, under, dim, mark, set, turned, up, from }`. `face: null` heißt verdeckt. `set: 1` (bis 4) zieht einen farbigen Strich über Karten, die zusammengehören, z. B. eine fertige Reihe in der Hand. `turned: true` legt eine Karte quer unter den Stapel, z. B. die offene Trumpfkarte. `from` nennt die Zone, aus der eine neue Karte kommt. `up: true` lässt die Karte ein Stück nach oben herausgucken. `dim` blendet ab, `mark` ist ein kurzer Hinweis (z. B. `'!'`). Mit `mark: { rank: 'J' }` steht dort der Buchstabe, den das gewählte Kartenset für diesen Rang benutzt.
 - **Verdeckte Karten nie mit echter ID ausgeben.** Nimm `kit.hide(anzahl, prefix)`.
 
 Liegt eine Karte mit derselben `id` plötzlich in einer anderen Zone, fliegt sie dorthin. Um Animationen musst du dich nicht kümmern.
@@ -255,12 +280,16 @@ zones: [
 - `empty`: So sieht der leere Platz aus: `{}`, `{ icon: 'H' }` oder `{ text: 'K' }`.
 - `from` an einer Karte: Zone, aus der sie beim ersten Auftauchen kommt. `home: true` kennzeichnet die Zielstapel.
 - `label` wird nicht gezeichnet, aber vorgelesen.
+- `size: 0.6` (`wideSize`): kleinere Karten in dieser Zone, z. B. für die Stapel des Gegners. `at` bleibt die linke obere Ecke.
+- `deep: 1.6` (`wideDeep`): So hoch darf eine `column` höchstens werden, in Kartenhöhen. Nötig, wenn darunter noch etwas liegt.
+- `fixed: true`: Diese Karten kann niemand bewegen. Ohne Spielhilfe zählt ein Tipp darauf nicht als Fehlversuch.
+- `board.plates: [null, { at: [0, 0], width: 2, wide: [0, 0], wideWidth: 2 }]`: Bretter für mehrere Spieler. Je Sitz steht dort, wo sein Schild liegt und wie viele Kartenbreiten es hat, der eigene Eintrag ist `null`. Zonen mit `owner` gehören dann diesem Sitz. Vorlagen: `packs/games/katz-und-maus` und `packs/games/speed`.
 - `level: 3`: Ebene der Zone. Höhere liegen über niedrigeren, z. B. die Reihen einer Pyramide.
 - `board.pair: true`: Paare suchen. Antippen wählt eine Karte und zeigt ihre Partner, der zweite Tipp nimmt beide. Je Paar gibt es zwei Aktionen, eine von jeder Karte zur Zone der anderen. Eine Karte mit einer Aktion ohne `zone` geht sofort weg. Vorlage: `packs/games/pyramide`.
 - `board.why`: `{ 'H7.0': { de: 'Dafür passt gerade keine Reihe', en: '…' } }`. Diesen Satz zeigt der Tisch, wenn jemand eine Karte antippt, die gerade nicht geht.
 - `board.colors: true`: Rot und Schwarz sind wichtig. Bei Kartensets mit anderen Farben erklärt der Tisch dann, was als rot zählt.
 
-**Züge** sind Aktionen mit `card` **und** `zone`: `{ id: '3.2>5', card: 'H7.0', zone: 't5' }`. Die Karte lässt sich dorthin ziehen, in einer Reihe mit allem, was auf ihr liegt. Antippen führt den ersten Zug dieser Karte aus, also den besten zuerst nennen. Mit `drag: true` geht ein Zug nur durch Ziehen. Eine Aktion mit `zone` ohne `card` (Stapel antippen) bekommt mit `title` einen Namen zum Vorlesen.
+**Züge** sind Aktionen mit `card` **und** `zone`: `{ id: '3.2>5', card: 'H7.0', zone: 't5' }`. Die Karte lässt sich dorthin ziehen, in einer Reihe mit allem, was auf ihr liegt. Antippen führt den ersten Zug dieser Karte aus, also den besten zuerst nennen. Mit `drag: true` geht ein Zug nur durch Ziehen. Mit `choose: true` wählt das Antippen die Karte nur aus und zeigt ihre Ziele: Ein Tipp auf ein Ziel legt sie dorthin, ein zweiter auf die Karte selbst an das erste. Das passt für endgültige Züge, die man nicht zurücknehmen kann. Eine Aktion mit `zone` ohne `card` (Stapel antippen) bekommt mit `title` einen Namen zum Vorlesen.
 
 **Zurücknehmen** baust du selbst ein: Merk dir im Zustand je Zug einen kurzen Eintrag und biete eine Aktion mit `quiet: true` und `undo: true` an. Mit `undo` geht sie auch über Strg+Z. Biete auch „Aufgeben“ mit `confirm` an, sonst kann eine festgefahrene Partie nie enden.
 
@@ -305,7 +334,7 @@ Anhören kannst du alle in den Einstellungen unter „Töne anhören“. Unbekan
   notes: [{ de: '…', en: '…' }],      // optional: Sätze unter der Abrechnung
   carry: null,                        // optional: an setup() der nächsten Runde
   nextDealer: 1,                      // optional: sonst wandert der Geber weiter
-  matchOver: false,                   // optional: Partie vorzeitig beenden
+  matchOver: false,                   // optional: true beendet die Partie vorzeitig, false lässt sie trotz erreichtem Punktziel weitergehen
   pay: 25,                            // optional: Taler für die Partie, sonst zählt der Abstand zu den Mitspielern. Auch eine Liste je Sitz
 }
 ```
@@ -371,6 +400,33 @@ Jeder Spieler wählt eine von drei Stufen. `aktiv` hebt Mögliches hervor, und n
 ```
 
 Wer es geschafft hat, sagt das Ergebnis der Runde: `feats: [["grand"], [], []]`, eine Liste je Sitz. Fehlt das Feld, ist nichts passiert. Die Bedingung muss aus dem Zustand folgen, auch nach dem Laden eines älteren Spielstands. Gut sind ein bis drei je Spiel: eines für fast jeden, eines, das selten gelingt. Unter „Erfolge“ stehen nur die mitgelieferten Spiele, sonst könnte sich jeder mit einem eigenen Paket alles freischalten.
+
+### 3.11 Echtzeit
+
+Bei manchen Spielen gibt es keine Reihenfolge: Wer schneller ist, legt zuerst. Dafür liefert `turn` alle Sitze, die gerade etwas tun können, und `live(state, seat, level)` sagt, wie schnell eine KI der Stärke 1 bis 3 auf diesem Platz ist. `null` heißt: gewöhnlicher Ablauf. Es gilt immer für alle Sitze oder für keinen, darf sich aber mit den Hausregeln ändern. Vorlagen: `packs/games/schlafmuetze` und `packs/games/speed`.
+
+```js
+live(state, seat, level) {
+  if (state.abwechselnd) return null;
+  return { key: `zug${state.gelegt[seat]}`, wait: [2600, 1700, 1000][level - 1], react: 400 };
+}
+```
+
+- `key`: die Aufgabe dieser KI als Text. Solange er gleich bleibt, läuft ihr Wecker weiter, egal was die anderen tun. Ändert er sich, wird der Wecker neu gestellt.
+- `wait`: so viele Millisekunden braucht sie dafür im Mittel. Die Zeiten streuen von selbst wie bei Menschen.
+- `react`: Reaktionszeit. So lange muss die letzte Änderung ihrer erlaubten Aktionen mindestens her sein.
+
+Klingelt der Wecker, wird `choose()` mit dem Stand gefragt, der dann gilt. Ein langsames Spieltempo bremst die KI etwas, ein schnelles macht sie nicht schneller als vom Spiel gewollt. Biete deshalb ein „Tempo der Gegner“ als Hausregel an.
+
+Was der Tisch dazu tut (`view.live` setzt er selbst):
+
+- Ein Tipp auf eine Karte gilt sofort und meint die Karte, nicht den Stand: Gib der Aktion eine ID aus der Karte (`leg:H7.0`), und such das Ziel erst in `apply`. Passt die Karte erst einen Augenblick später, geht sie dann. Knöpfe reagieren schon auf das Aufsetzen des Fingers. Gewartet wird nie, weder auf Animationen noch auf die KI.
+- `auto`-Schritte halten alle an. Nimm sie nur, wenn wirklich niemand etwas tun kann.
+- Gegen die KI ruht das Spiel, solange das Menü offen ist oder das Handy schläft.
+- Online misst der Server die Leitungen und hält Züge über schnelle Leitungen so lange zurück, wie die langsamste mehr braucht, höchstens 250 ms. So zählt, wer schneller reagiert. Darüber hinaus und bei schwankender Verbindung spielt die Leitung mit. Schreib das in die Regeln.
+- `tools/pruefen.mjs --ki` lässt die Stärken nach dieser Uhr gegeneinander antreten.
+
+---
 
 ## 4. Gegner (`kind: "ai"`)
 
@@ -446,10 +502,12 @@ export default (kit) => ({
 - `pixelated: true` vergrößert ohne Weichzeichnen (für Pixelgrafik).
 - `large: true` heißt: Die Eckwerte sind schon groß gedruckt. Sonst legt der Tisch bei Patiencen über kleine Karten einen eigenen, größeren Eckwert.
 - `corner: { "rank": [2, 3.6, 22.6, 21.6], "suit": [4.4, 27, 18, 12.8] }`: wo Wert und Farbe oben links auf der Karte stehen, als x, y, Breite und Höhe in Prozent der Karte. In eng liegenden Reihen zeigt der Tisch dann genau diese Zeichen vergrößert nebeneinander, statt eigene darüberzulegen.
+  Benutzt dein Set eigene Farbzeichen (Schilten, Kelche), gib `corner` immer an: Sonst legt der Tisch in engen Reihen die Zeichen des deutschen Blatts darüber.
 - Gibt es ein Set mit B D K und dasselbe mit J Q K, nenne sie `name` und `name-int`. Beim Wechsel der Sprache wechselt die App dann mit.
 - `colors: { "C": "#1f7a46", … }`: Farbe für die Eckwerte, wenn dein Set andere als Rot und Schwarz benutzt.
 - Fehlt einem Set ein Blatt, das ein Spiel braucht, zeigt die App dafür das Standardset.
 - `names` (optional): andere Farb- oder Rangnamen, z. B. fürs deutsche Blatt.
+- `suits` (optional): kleine quadratische Bilder der vier Farben für Knöpfe und Hinweise, `{ "C": "eichel.png", … }`. Ohne sie zeigt die App ihre eigenen, bei Sets mit `names` die des deutschen Blatts.
 - `letters` (optional): Buchstaben in den Ecken der Bilder, `{ "J": "B", "Q": "D", "K": "K" }`.
 
 ## 6. Münzsets (`kind: "coins"`)

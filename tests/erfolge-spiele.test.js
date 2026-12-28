@@ -129,4 +129,10 @@ test('Mau-Mau: nichts gezogen, Kartenberg', () => {
   game.apply(s, seat, 'draw', { rng: makeRng(1), emit() {} }); assert.equal(s.took[seat], 1);
 });
 
-after(() => { for (const [id, { manifest, seen }] of Object.entries(packs)) for (const f of manifest.feats) if (!seen.has(f.id)) throw new Error(`${id}: ${f.id} wurde nie erreicht`); });
+// Neuere Spiele prüfen ihre Erfolge in der eigenen Testdatei. Dort muss jede Kennung vorkommen.
+after(() => {
+  for (const [id, { manifest, seen }] of Object.entries(packs)) {
+    let own = null;
+    for (const f of manifest.feats || []) if (!seen.has(f.id)) { own ??= readFileSync(new URL(`${id}.test.js`, import.meta.url), 'utf8'); if (!own.includes(`'${f.id}'`)) throw new Error(`${id}: ${f.id} wurde nie erreicht`); }
+  }
+});
