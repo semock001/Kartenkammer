@@ -20,6 +20,8 @@ function lage(hands, { stock = '', ang = 0, trumpf = 'H', weg = 'C2', zug = 5, .
 const acts = (t, seat) => t.legal(seat).map((a) => a.id); const settle = (t) => { while (!t.roundOver && t.auto()) t.runAuto(); };
 const run = (t, ...moves) => { for (const m of moves) { const [seat, id] = m.split('|'); t.act(+seat, id.replace(/\b([CSHD][2-9TJQKA]|X[12])\b/, '$1.0')); } };
 
+const cpu = () => process.cpuUsage().user / 1000;                 // eigene Rechenzeit in ms: Was sonst noch auf dem Rechner läuft, zählt nicht
+
 test('Geben: sechs Karten, offener Trumpf unten, der kleinste Trumpf beginnt', () => {
   for (const n of [2, 3, 4, 5, 6]) for (const blatt of [24, 32, 36, 52]) {
     const { state: s } = newTable(n, { blatt }, n); const voll = Math.min(6, Math.floor(blatt / n)); assert.ok(s.hands.every((h) => h.length === voll)); assert.equal(s.stock.length, blatt - n * voll); assert.equal(new Set([...s.hands.flat(), ...s.stock]).size, blatt);
@@ -183,6 +185,28 @@ test('Endspiel zu zweit: Die starke KI verschenkt keinen gewonnenen Stand', () =
     while (!t.roundOver) { if (t.auto()) { t.runAuto(); continue; } const who = t.turns()[0]; if (t.legal(who).length < 2) { t.act(who, t.legal(who)[0].id); continue; } const before = best(clone(t.state), who, memo[who]); t.act(who, think(t, who, brain, 3, rng)); if (before === 1) { won++; const after = t.roundOver ? Math.sign(t.result.points[who] - t.result.points[1 - who]) : best(clone(t.state), who, memo[who]); assert.equal(after, 1, `Lage ${g}, Sitz ${who}`); } }
   }
   assert.ok(won > 20);
+});
+
+test('Profi: gewinnt gewonnene Endspiele, schlägt bei leerem Stapel billig und wirft nichts Gutes weg', () => {
+  const pro = makeBrain(kit, { fix: 500 }); const rng = makeRng(12); const move = (t, seat) => think(t, seat, pro, 4, rng, { ms: 400 });
+  const ende = lage(['C7', 'C8 H6', 'S9 SK DK']); run(ende, '0|an:C7'); assert.equal(move(ende, 1), 'ab:C8.0:0', 'der Stapel ist leer');
+  const last = lage(['C7 S6', 'H9 D8', 'S9 SK DK D7', 'CA DA C9 HT']); assert.notEqual(move(last, 0).slice(0, 2), 'ni'); const t0 = lage(['C6 HA HK', 'C8 H6 SQ', 'S7 DT D9'], { stock: 'S6 D6 S8 CT D8 H9' }); assert.equal(move(t0, 0), 'an:C6.0', 'Trümpfe bleiben auf der Hand');
+  let won = 0; const { warn } = console; const bad = []; console.warn = (...a) => bad.push(a.join(' ')); try {
+    for (let g = 0; g < 8; g++) {
+      const deck = kit.shuffle(kit.buildDeck({ ranks: ['6', '7', '8', '9', 'T', 'J', 'Q', 'K', 'A'] }), rng); const cut = (n) => deck.splice(0, n).map((c) => c.slice(0, 2)).join(' '); const t = lage([cut(3), cut(3)]); const memo = [new Map(), new Map()];
+      while (!t.roundOver) { if (t.auto()) { t.runAuto(); continue; } const [who] = t.turns(); if (t.legal(who).length < 2) { t.act(who, t.legal(who)[0].id); continue; } const before = best(clone(t.state), who, memo[who]); t.act(who, move(t, who)); if (before === 1) { won++; const after = t.roundOver ? Math.sign(t.result.points[who] - t.result.points[1 - who]) : best(clone(t.state), who, memo[who]); assert.equal(after, 1, `Lage ${g}, Sitz ${who}`); } }
+    }
+  } finally { console.warn = warn; } assert.deepEqual(bad, []); assert.ok(won > 8, `${won}`);
+});
+
+test('Profi: mit gewürfelten Hausregeln immer erlaubt und in der Zeit', () => {
+  const rng = makeRng(15); const { warn } = console; const bad = []; console.warn = (...a) => bad.push(a.join(' ')); let slow = 0;
+  try {
+    for (let k = 0; k < 10; k++) {
+      const options = Object.fromEntries(manifest.options.map((o) => [o.id, o.type === 'toggle' ? rng() < 0.5 : rng.pick(o.choices).value])); const t = newTable(2 + (k % 5), options, 170 + k, 1); let steps = 0;
+      while (!t.roundOver && steps++ < 1500) { if (t.auto()) { t.runAuto(); continue; } const s = rng.pick(t.turns()); const at = cpu(); const id = think(t, s, brain, 4, rng, { ms: 6 }); slow = Math.max(slow, cpu() - at); t.act(s, id); } assert.ok(t.roundOver, `Partie ${k}`);
+    }
+  } finally { console.warn = warn; } assert.deepEqual(bad, []); assert.ok(slow < 600, `${slow.toFixed(0)} ms`);
 });
 
 test('Ganze Partien mit gewürfelten Hausregeln, Zufall und KI', () => {

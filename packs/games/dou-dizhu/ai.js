@@ -2,13 +2,14 @@
  * KI für Dou Dizhu. Stufe 1 legt das Niedrigste, was geht, und achtet weder auf ihren Partner noch auf ihre Folgen.
  * Stufe 2 zerlegt ihre Hand in möglichst wenige Züge (plan() in game.js) und spielt nach Faustregeln, auch als Bauer
  * mit dem anderen Bauern zusammen. Stufe 3 probiert jeden guten Zug in vielen denkbaren Verteilungen aus und spielt
- * sie mit denselben Faustregeln zu Ende.
+ * sie mit denselben Faustregeln zu Ende. Stufe 4 tut dasselbe länger, und in ihren gedachten Partien ziehen alle nach Gewichten, die aus
+ * Selbstspiel gelernt sind (style()): Unter den Faustregelzügen und den Gruppen der eigenen Zerlegung nehmen sie den mit der besten Note.
  *
  * Zum Durchspielen genügt je Sitz die Anzahl der Karten pro Rang (Farben sind egal). Weiche Karten werden vorher dahin
  * gegeben, wo sie der Hand am meisten helfen. w.P[sitz] ist die Zerlegung der Hand, ein Zug ist meist eine ihrer Gruppen.
  * choose() wird für jeden Tipp auf eine Karte neu gefragt, das Vorhaben merkt sie sich, solange sich die Lage nicht ändert.
  */
-export default (kit) => {
+export default (kit, tune) => {
   const TWO = 12; const TIME = 130;
 
   /* ------------------------------------------------------- Durchspielen */
@@ -135,17 +136,52 @@ export default (kit) => {
     return list.sort((y, z) => z.v - y.v).slice(0, most);
   }
 
-  function search(state, seat, game, sample, rng, time) {
+  /* --------------------------------------------- Stufe 4 */
+  const keyOf = (x) => { if (!x) return 0; let mask = 0; if (x.x) for (const j of x.x) mask |= 1 << j; return ((((x.g * 13 + x.m) * 3 + x.a) * 16 + x.r) * 32 + x.n) * 32768 + mask + 1; };
+  /** Sinnvolle Züge in einer gedachten Partie: die Gruppen der eigenen Zerlegung, die passen, der Zug nach Faustregel und passen. */
+  function choices(w, p) {
+    const usual = habit(w, p, null); const out = [usual]; const seen = new Set([keyOf(usual)]); const add = (x) => { const k = keyOf(x); if (!seen.has(k)) { seen.add(k); out.push(x); } };
+    for (const x of w.P[p]) if (!w.top || beats(x, w.top)) add(x); if (w.top) add(null); return out;
+  }
+  /* --------------------------------------------- Gelernte Spielweise */
+  /*
+   * So ziehen in Stufe 4 alle in den gedachten Partien: Unter den sinnvollen Zügen bekommt jeder eine Note aus wenigen Merkmalen, der beste wird gespielt,
+   * mit etwas Zufall. Die Gewichte stammen aus Selbstspiel: In vielen tausend Lagen wurde jeder Zug oft zu Ende gespielt und die Gewichte so gestellt, dass
+   * die Spielweise das Beste davon trifft. Zeilen: Gutsherr, Bauer nach ihm, Bauer vor ihm, je anfangen und schlagen.
+   */
+  const WISE = [
+    [2.27, 0, -2.88, -3.86, -0.96, -0.05, -0.49, 2.47, 0, 0, 3.19, -2.4, 0, 0, 0, 0, 0, 6.41, -6.9, 0, 0, -1.52, -1.74, -1.12],
+    [3.76, -2.51, -4.12, 0.65, 0.55, 3.75, 1.06, 2.3, -4.21, 1.03, 2.63, -0.29, 0, 0, -2.51, -2.57, -0.34, 1.6, -6.44, 0, 0, -0.18, -1.84, -1.08],
+    [2.75, 0, -0.79, -6.61, 1.58, 5.42, -3.03, 5.08, 0.15, 0, 8.53, -2.73, 0, 0, 0, 0, 0, 7.2, -7.1, 4.16, 0, -0.01, -0.72, 2.52],
+    [1.07, -4.52, -4.86, -1.6, 1.54, 2.08, 0.53, 0.98, -1.77, 0.67, 5.71, -4.77, 2.17, 0.7, -3.71, 0.95, -5.31, 1.81, -6.45, 0, -3, -2.34, -3.06, 0.66],
+    [0.75, 0, 0.01, 5.87, 11.24, 5.45, -0.25, 10.1, -0.11, 0, 8.93, -3.56, 0, 0, 0, 0, 0, 5.83, -10.06, 4.26, 0, 0, 0.01, -2.58],
+    [0.34, -4.05, -4.52, 8.13, 2, -0.79, 1.91, -1.62, -7.05, 1.7, -1.23, 5.39, -2.91, -0.89, -8.04, -0.78, -2.69, 0.14, -7.62, 0, -5.35, -3.41, -0.04, -2.36],
+  ];
+  const NF = 24; const NOTE = new Float64Array(NF); const GUM = Float64Array.from({ length: 1024 }, (_, i) => -Math.log(-Math.log((i + 0.5) / 1024)));
+  const group = (w, p) => role(w, p) * 2 + (w.top ? 1 : 0);
+  function features(w, p, x, usual, foe, mate, f) {
+    f.fill(0); const G = w.P[p]; const turns = G.length; f[0] = usual ? 1 : 0; const { top } = w; const ally = top && !foes(w, p, top.seat);
+    if (!x) { f[1] = 1; f[14] = ally ? 0 : 1; f[15] = foe <= 3 && !ally ? 1 : 0; f[16] = ally ? 0 : top.r / 14; f[20] = ally ? 1 - top.r / 14 : 0; f[23] = turns / 10; return; }
+    const s = strong(x); const after = G.includes(x) ? turns - 1 : turns; const r = x.r / 14;
+    if (x.b) { f[2] = 1; f[21] = foe <= 4 ? 1 : 0; f[22] = after <= 2 ? 1 : 0; } else if (x.m > 1) { f[6] = 1; f[7] = x.n / 10; f[5] = r; } else if (x.g === 1) f[3] = r; else if (x.g === 2) f[4] = r; else { f[5] = r; f[7] = x.n / 10; }
+    f[8] = after / 10; f[9] = x.n === w.left[p] ? 1 : 0; f[10] = foe <= 2 ? s : 0; f[11] = foe === x.n && x.n <= 2 ? 1 - s : 0; f[12] = ally ? 1 : 0; f[13] = ally ? r : 0; f[17] = after <= 2 ? s : 0; f[18] = s; f[19] = !top && mate === x.n && x.n <= 2 ? 1 - r : 0; f[23] = !x.b && x.r >= TWO ? 1 : 0;
+  }
+  function style(w, p, dice, heat = 1) {
+    const list = choices(w, p); if (list.length === 1) return list[0]; const g = WISE[group(w, p)]; const { foe, mate } = near(w, p); let best = list[0]; let score1 = -1e9;
+    for (let i = 0; i < list.length; i++) { features(w, p, list[i], !i, foe, mate, NOTE); let v = 0; for (let k = 0; k < NF; k++) v += g[k] * NOTE[k]; if (dice) v += heat * GUM[Math.floor(dice() * 1024)]; if (v > score1) { score1 = v; best = list[i]; } } return best;
+  }
+  function finishWise(w, dice) { for (let k = 0; k < 400; k++) { const p = w.turn; if (step(w, style(w, p, dice, 0.6))) return score(w, p); } return 0; }
+  function search(state, seat, game, sample, rng, time, pro = false) {
     const hand = state.hands[seat]; const all = candidates(state, seat, game, 14); if (all[0]?.v === 1e6) return all[0].x;
     const tries = all.map((k) => ({ ...k, sum: 0, plus: k.v * 0.004 }));   // plus: Sind zwei Züge gleich gut, dann der, der weniger Gutes kostet
     if (state.top) tries.push({ x: null, sum: 0, plus: 0 }); if (tries.length === 1) return tries[0].x;
     let live = tries; const end = performance.now() + time; const sign = seat === state.herr ? 1 : -1; let rounds = 0; let cut = 10;
-    for (; rounds < 1200 && (rounds < 10 || performance.now() < end); rounds++) {
+    for (; pro && tune?.fix ? rounds < tune.fix : rounds < (pro ? 20000 : 1200) && (rounds < 10 || performance.now() < end); rounds++) {   // tune.fix: feste Zahl von Runden statt der Uhr (Tests)
       const base = world(sample(), game); const seed = Math.floor(rng() * 2 ** 31);
       for (const t of live) {
         const w = copy(base); let over = false;
         if (t.x) { const { x } = t; w.c[seat] = t.c; w.P[seat] = t.P; w.left[seat] = hand.length - x.n; w.zuege[seat] += 1; w.top = { g: x.g, m: x.m, a: x.a, r: x.r, n: x.n, b: x.b, seat }; if (x.b && (x.b >= 1e9 || x.n >= w.ab) && w.haus.bomben !== 'aus') w.mal *= 2; if (x.b >= 1e9) w.top = null; else w.turn = (seat + 1) % w.n; over = !w.left[seat]; } else step(w, null);
-        const v = over ? score(w, seat) : finish(w, kit.makeRng(seed)); t.sum += sign * Math.sign(v) * (1 + 0.6 * Math.log2(Math.abs(v) || 1)) + t.plus;   // gewinnen geht vor, Verdopplungen zählen gedämpft
+        const v = over ? score(w, seat) : (pro ? finishWise : finish)(w, kit.makeRng(seed)); t.sum += sign * Math.sign(v) * (1 + 0.6 * Math.log2(Math.abs(v) || 1)) + t.plus;   // gewinnen geht vor, Verdopplungen zählen gedämpft
       }
       if (rounds + 1 >= cut && live.length > 2) { live = live.slice().sort((y, z) => z.sum - y.sum).slice(0, Math.max(2, Math.ceil(live.length * 0.55))); cut *= 2; }
     }
@@ -175,9 +211,9 @@ export default (kit) => {
     for (; n < 600 && (n < 20 || performance.now() < end); n++) { const s = sample(); const hands = s.hands.slice(); if (early) hands[herr] = [...hands[herr], ...s.zusatz]; const w = world(s, game, hands, herr); w.top = null; w.turn = herr; const v = finish(w, kit.makeRng(Math.floor(rng() * 2 ** 31))) * (seat === herr ? 1 : -1); sum += v; if (v > 0) won += 1; }
     return { p: won / n, mean: sum / n };
   }
-  function announce(state, seat, level, legal, game, sample, rng) {
+  function announce(state, seat, level, legal, game, sample, rng, time) {
     const can = new Set(legal.map((a) => a.id)); const { phase, hoch, haus } = state;
-    const p = level > 2 ? chance(state, seat, game, sample, rng, state.herr ?? seat, TIME * 0.8).p : null; const v = p === null && phase !== 'doppeln' ? strength(state, seat, game) + (level === 1 ? (rng() - 0.5) * 6 : 0) : 0;
+    const p = level > 2 ? chance(state, seat, game, sample, rng, state.herr ?? seat, time * 0.8).p : null; const v = p === null && phase !== 'doppeln' ? strength(state, seat, game) + (level === 1 ? (rng() - 0.5) * 6 : 0) : 0;
     if (phase === 'bieten') {
       if (haus.bieten === 'rauben') { const yes = p === null ? v >= (hoch ? 8.5 : 6.5) : p > (hoch ? 0.54 : 0.45); return can.has('passen') && !yes ? 'passen' : hoch ? 'rauben' : 'rufen'; }
       const want = p === null ? (v >= 9 ? 3 : v >= 7.5 ? 2 : v >= 6 ? 1 : 0) : p > 0.52 ? 3 : p > 0.48 ? 2 : p > 0.44 ? 1 : 0; const id = [3, 2, 1].map((k) => `bieten:${k}`).find((x) => can.has(x) && +x[7] <= want);
@@ -192,10 +228,11 @@ export default (kit) => {
   return {
     /* Was sie gerade vorhat: { move, cards }. Der Tipp-Knopf begründet damit jede einzelne Karte. */
     goal: () => last.goal,
-    choose({ seat, level = 2, legal, sample, game, rng }) {
-      const state = sample(); if (state.phase !== 'spiel') return announce(state, seat, level, legal, game, sample, rng);
+    top: 4,
+    choose({ seat, level = 2, legal, sample, game, rng, ms = 400 }) {
+      const state = sample(); if (state.phase !== 'spiel') return announce(state, seat, level, legal, game, sample, rng, level > 3 ? ms : TIME);
       const hand = state.hands[seat]; const { pick, regel: R, top } = state; const key = `${level}|${seat}|${hand.join()}|${top ? `${top.seat}${top.cards.join()}` : ''}|${state.weg.length}|${R.weich.join()}`;
-      if (last.key !== key) { const x = level === 1 ? simple(state, seat, game, rng) : level === 2 ? steady(state, seat, game) : search(state, seat, game, sample, rng, TIME); const cards = x ? game.pickCards(R, hand, x) : []; last = { key, goal: { move: x, cards } }; }
+      if (last.key !== key) { const x = level === 1 ? simple(state, seat, game, rng) : level === 2 ? steady(state, seat, game) : search(state, seat, game, sample, rng, level > 3 ? ms : TIME, level > 3); const cards = x ? game.pickCards(R, hand, x) : []; last = { key, goal: { move: x, cards } }; }
       const { cards, move } = last.goal; if (!move) return top ? 'passen' : 'vorschlag';
       const spare = pick.find((c) => !cards.includes(c)); if (spare) return `wahl:${spare}`; const more = cards.find((c) => !pick.includes(c)); if (more) return `wahl:${more}`;
       const ways = game.match(R, pick, top); const i = ways.findIndex((x) => game.kindOf(x) === game.kindOf(move)); return i > 0 ? `legen:${game.kindOf(move)}` : 'legen';

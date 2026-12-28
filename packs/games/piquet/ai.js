@@ -184,6 +184,7 @@ export default (kit) => {
 
   let memo = null;   // der einmal beschlossene Tausch, bis er bestätigt ist
   return {
+    top: 4,                                                        // „Profi“ spielt hier wie Stufe 3: Mehr Verteilungen und genauere Schätzungen beim Tauschen brachten gemessen nichts, allgemeines Vordenken schadet
     solve, layouts, world, kept, setRules, subsets, WAGE, fresh, race: (E, Y) => race(E, Y), ready: patterns,
 
     choose({ seat, level = 2, rng, legal, sample, game }) {
