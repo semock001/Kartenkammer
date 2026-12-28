@@ -2,7 +2,7 @@
 
 # Hausregeln
 
-Alle Hausregeln, die wir für unsere 50 Spiele kennen und die sich als Einstellung einbauen lassen. 851 von 925 gibt es schon, sie sind mit ✔ markiert. Die übrigen 74 sind Vorschläge.
+Alle Hausregeln, die wir für unsere 50 Spiele kennen und die sich als Einstellung einbauen lassen. 882 von 945 gibt es schon, sie sind mit ✔ markiert. Die übrigen 63 sind Vorschläge.
 
 Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die Nummern bleiben gleich, neue Regeln kommen immer unten dazu.
 
@@ -22,7 +22,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Solitär](#solitaer) | 2 | 5 | 3 |
 | [Doppelkopf](#doppelkopf) | 26 | 0 | 0 |
 | [Poker](#texas-holdem) | 11 | 10 | 3 |
-| [Schafkopf](#schafkopf) | 5 | 11 | 4 |
+| [Schafkopf](#schafkopf) | 36 | 0 | 0 |
 | [Canasta](#canasta) | 7 | 6 | 1 |
 | [Schwimmen](#schwimmen) | 20 | 0 | 0 |
 | [Blackjack](#blackjack) | 21 | 0 | 0 |
@@ -71,7 +71,6 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 
 | Spiel | Nr. | Hausregel | Aufwand | Warum |
 |---|---:|---|---|---|
-| Schafkopf | 6 | Farbwenz | mittel | Baut auf Wenz und Geier auf. Neu ist vor allem, wie die KI das Blatt einschätzt. |
 | Poker | 17 | Omaha | mittel | Nach Texas Hold'em das meistgespielte Poker. Setzen, Töpfe und Tisch sind fertig, neu ist nur der Handvergleich. |
 
 <a id="skat"></a>
@@ -243,17 +242,37 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 3 | Legen | Nach den ersten vier Karten darfst du verdoppeln. | häufig | ✔ einstellbar, Vorgabe: aus |
 | 4 | Geier | Nur die Ober sind Trumpf. | häufig | ✔ einstellbar, Vorgabe: aus |
 | 5 | Kurze Karte | 24 Karten, sechs für jeden. | öfter | ✔ einstellbar, Vorgabe: aus |
-| 6 | Farbwenz | Die Unter und eine Farbe sind Trumpf. | häufig | offen, mittel |
-| 7 | Tarif | Was Rufspiel, Solo, Schneider und Laufende wert sind, zum Beispiel 10, 20 und 50. Heute gilt 1 zu 5. | häufig | offen, klein |
-| 8 | Stock | Sagen alle „weiter“, zahlt jeder in einen Topf. Der nächste Rufspieler gewinnt ihn oder verdoppelt ihn. | häufig | offen, mittel |
-| 9 | Bettel | Ohne Trumpf und ohne einen einzigen Stich. | öfter | offen, mittel |
-| 10 | Hochzeit | Wer nur einen Trumpf hat, bietet ihn an und tauscht dafür eine Karte. | öfter | offen, groß |
-| 11 | Farbgeier | Die Ober und eine Farbe sind Trumpf. | selten | offen, mittel |
-| 12 | Bockrunden | Nach einem Solo, das verloren ging, zählen vier Spiele doppelt. | öfter | offen, klein |
-| 13 | Ohne Laufende | Sie bringen nichts extra. Dadurch entscheidet das Glück beim Geben weniger. | öfter | offen, klein |
-| 14 | Blind legen | Wer verdoppelt, bevor er eine Karte gesehen hat, vervierfacht. | selten | offen, klein |
-| 15 | Kreuzrunde | Zwei offen gegebene Asse bestimmen die Partner. | selten | offen, mittel |
-| 16 | Zu dritt oder zu zweit | Mit weniger Karten und ohne Rufspiel. | selten | offen, mittel |
+| 6 | Farbwenz | Die Unter und eine Farbe sind Trumpf. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 7 | Tarif | Was Rufspiel, Einzelspiel und Zuschläge wert sind: 1, 5 und 1, 10, 20 und 5, 20, 50 und 10 oder eigene Werte. | häufig | ✔ einstellbar, Vorgabe: 1, 5 und 1 (Turnier) |
+| 8 | Stock | Sagen alle „weiter“, zahlt jeder in einen Topf. Der nächste Rufspieler gewinnt ihn oder verdoppelt ihn. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 9 | Bettel | Ohne einen einzigen Stich, wahlweise ganz ohne Trumpf oder mit dem Trumpf des Rufspiels. | öfter | ✔ einstellbar, Vorgabe: Aus |
+| 10 | Hochzeit | Wer nur einen Trumpf hat, bietet ihn an und bekommt dafür eine andere Karte und einen Partner. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 11 | Farbgeier | Die Ober und eine Farbe sind Trumpf. | selten | ✔ einstellbar, Vorgabe: aus |
+| 12 | Bockrunden | Nach besonderen Spielen zählt eine Zeit lang alles doppelt. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 13 | Ohne Laufende | Sie bringen nichts extra. Dadurch entscheidet das Glück beim Geben weniger. | öfter | ✔ einstellbar, Vorgabe: an |
+| 14 | Blind legen | Wer verdoppelt, bevor er eine Karte gesehen hat, vervierfacht. | selten | ✔ einstellbar, Vorgabe: aus |
+| 15 | Kreuzrunde | Zwei offen gegebene Asse bestimmen die Partner, am Anfang, nach einem verlorenen Einzelspiel oder immer. | selten | ✔ einstellbar, Vorgabe: Aus |
+| 16 | Zu dritt oder zu zweit | Zu dritt mit 24 Karten und ohne Rufspiel, zu zweit mit offenen und verdeckten Karten auf dem Tisch. | selten | ✔ einfach die Spielerzahl wählen |
+| 17 | Offener Bettel | Nach dem ersten Stich liegen die Karten des Spielers offen, dafür zählt der Bettel doppelt. | selten | ✔ einstellbar, Vorgabe: aus |
+| 18 | Davonlaufen | Mit vier Karten der Ruffarbe darf man unter dem Ass ausspielen. In manchen Runden ist das verboten. | öfter | ✔ einstellbar, Vorgabe: an |
+| 19 | Schieberamsch | Vor dem Ramsch schiebt jeder zwei Karten an seinen linken Nachbarn. | selten | ✔ einstellbar, Vorgabe: aus |
+| 20 | Jungfrau | Wer im Ramsch keinen Stich hat, verdoppelt, was der Verlierer zahlt. | öfter | ✔ einstellbar, Vorgabe: an |
+| 21 | Wert des Rufspiels | Beim eigenen Tarif von 5 bis 50. | öfter | ✔ einstellbar, Vorgabe: 10 |
+| 22 | Wert des Einzelspiels | Beim eigenen Tarif von 20 bis 100. | öfter | ✔ einstellbar, Vorgabe: 50 |
+| 23 | Wert von Schneider und Laufenden | Beim eigenen Tarif 5, 10 oder 20. | öfter | ✔ einstellbar, Vorgabe: 10 |
+| 24 | Verdoppeln bis Hirsch | Nach Stoß und Re folgen auf Wunsch noch Sub und Hirsch. | öfter | ✔ einstellbar, Vorgabe: Re (vierfach) |
+| 25 | Stoß übernimmt das Spiel | Wer Stoß gibt, braucht selbst 61 Augen. | selten | ✔ einstellbar, Vorgabe: aus |
+| 26 | Bock nach verlorenem Einzelspiel | Nach jedem, nur nach einem verlorenen Tout oder gar nicht. | öfter | ✔ einstellbar, Vorgabe: Nach jedem |
+| 27 | Bock nach jedem Herz-Solo | Egal ob gewonnen oder verloren. | selten | ✔ einstellbar, Vorgabe: aus |
+| 28 | Bock bei 60 zu 60 | Haben beide Seiten gleich viele Augen, folgt ein Bock. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 29 | Bock, wenn alle weiter sagen | Das neu gegebene Spiel zählt schon doppelt. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 30 | Doppler | Ein Bock gilt eine ganze Runde oder nur für das nächste Spiel. | öfter | ✔ einstellbar, Vorgabe: eine ganze Runde |
+| 31 | Muss-Spiel mit der Alten | Wer den Eichel-Ober hat, muss spielen, und 60 Augen genügen ihm. | häufig | ✔ bei „Alle sagen weiter“ |
+| 32 | Ramsch | Jeder spielt für sich, und wer die meisten Augen hat, verliert. Alle Stiche zu machen gewinnt. | häufig | ✔ bei „Alle sagen weiter“ |
+| 33 | Tout | Wer alle Stiche ansagt und schafft, bekommt das Doppelte. | häufig | ✔ gilt immer |
+| 34 | Sie | Alle Ober und Unter auf einer Hand gewinnen sofort und zählen vierfach. | häufig | ✔ gilt immer |
+| 35 | Langer Schafkopf | Mit 32 Karten, acht für jeden. | häufig | ✔ gilt ohne „Kurze Karte“ |
+| 36 | Renonce | Wer falsch bedient, verliert das Spiel für seine Partei. | häufig | ✔ mit der Spielhilfe „Foul“ |
 
 <a id="canasta"></a>
 ## Canasta

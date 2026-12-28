@@ -310,6 +310,8 @@
     ],
     "category": "stich",
     "players": [
+      2,
+      3,
       4
     ],
     "cards": 32,

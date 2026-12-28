@@ -29,7 +29,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 4 | [Solitär](#solitaer) | 52 | 1 | 2 | M | 5 |
 | 5 | [Doppelkopf](#doppelkopf) | 48 | 4 oder 5 | 4 | XL | 14 |
 | 6 | [Poker](#texas-holdem) | 52 | 2–8 | 3 | L | 8 |
-| 7 | [Schafkopf](#schafkopf) | 32 | 4 | 4 | L | 10 |
+| 7 | [Schafkopf](#schafkopf) | 32 | 2–4 | 4 | L | 10 |
 | 8 | [Canasta](#canasta) | 108 | 2–4 | 3 | L | 8 |
 | 9 | [Schwimmen](#schwimmen) | 32 | 2–8 | 1 | S | 3 |
 | 10 | [Blackjack](#blackjack) | 312 | 1–7 | 2 | S | 3 |
@@ -187,7 +187,7 @@ Ruf ein Ass und finde heraus, wer es in der Hand hält.
 - **Auch bekannt als oder nah verwandt:** Schafkopfen, Bayerischer Schafkopf
 - **Karten:** 32
 - **Blatt:** 32 Blatt (7 bis Ass), bayerisches Bild
-- **Spieler:** 4, etwa 20 Minuten, Schwierigkeit 4 von 5
+- **Spieler:** 2–4, etwa 20 Minuten, Schwierigkeit 4 von 5
 - **Herkunft:** Bayern
 - **Aufwand:** L, 10 Tage
   - Regeln: Rufspiel mit Sonderregeln fürs gerufene Ass, Davonlaufen, Wenz, Solo, Laufende, Stoß. Kurze Karte mit 24 Blatt als Option.
