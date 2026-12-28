@@ -22,7 +22,7 @@ export default (kit) => {
   const sorted = (state, hand) => { const at = RING.indexOf(state.trump || 'S'); const place = (c) => { const g = group(state, c); return g === X ? 9 : (RING.indexOf(g) - at + 7) % 4; }; return hand.slice().sort((a, b) => place(a) - place(b) || height(state, a) - height(state, b)); };
 
   /* ------------------------------------------------------- Die Partie */
-  function pack(manifest, o) { return kit.buildDeck(manifest.deck).filter((c) => (c[0] === X ? o.joker : o.blatt !== 32 || !'23456'.includes(c[1]))); }
+  function pack(manifest, o) { return kit.buildDeck({ ...manifest.deck, jokers: 2 }).filter((c) => (c[0] === X ? o.joker : o.blatt !== 32 || !'23456'.includes(c[1]))); }
   /** Alle Runden der Partie: [{ k: Karten je Spieler, art }]. */
   function plan(n, o) {
     const cards = (o.blatt === 32 ? 32 : 52) + (o.joker ? 2 : 0); const most = Math.min(o.meist || 99, Math.floor(cards / n)); const list = []; const up = Array.from({ length: most }, (_, i) => i + 1); const down = up.slice().reverse(); const again = o.wende === 'jeder' ? n : o.wende === 'zweimal' ? 2 : 1;
