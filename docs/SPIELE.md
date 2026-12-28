@@ -17,7 +17,7 @@ Die Tage sind Schätzungen in Personentagen für jemanden, der das Paketformat u
 | L | 7 bis 12 |
 | XL | ab 13 |
 
-Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 45 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 5 sind zusammen auf 27 Personentage geschätzt.
+Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 48 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 2 sind zusammen auf 16 Personentage geschätzt.
 
 ## Übersicht
 
@@ -66,13 +66,13 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 41 | [Katz und Maus](#katz-und-maus) ★ | 104 | 2–4 | 2 | M | 5 |
 | 42 | [Whist](#whist) | 52 | 4 | 3 | S | 3 |
 | 43 | [Französisches Tarot](#tarot) | 78 | 3–5 | 4 | XL | 13 |
-| 44 | [Baccarat](#baccarat) | 416 | 1–7 | 1 | S | 2 |
+| 44 | [Baccarat](#baccarat) ★ | 416 | 1–7 | 1 | S | 2 |
 | 45 | [Pişti](#pisti) ★ | 52 | 2–4 | 1 | S | 2 |
 | 46 | [Briscola](#briscola) ★ | 40 | 2–5 | 2 | S | 2 |
 | 47 | [Palace](#palace) ★ | 52 | 2–6 | 2 | M | 4 |
 | 48 | [Speed](#speed) ★ | 52 | 2 | 2 | M | 6 |
-| 49 | [Fan Tan](#fan-tan) | 52 | 3–8 | 1 | S | 2 |
-| 50 | [Pikett](#piquet) | 32 | 2 | 4 | L | 7 |
+| 49 | [Fan Tan](#fan-tan) ★ | 52 | 3–8 | 1 | S | 2 |
+| 50 | [Pikett](#piquet) ★ | 32 | 2 | 4 | L | 7 |
 
 ## Alle Spiele im Einzelnen
 
@@ -806,6 +806,7 @@ Der Urahn von Bridge: keine Gebote, nur gutes Stichspiel zu viert.
 
 Punto oder Banco? Neun ist das Maß aller Dinge.
 
+- **Stand:** spielbar
 - **Art:** Casino (nur Spielgeld)
 - **Auch bekannt als oder nah verwandt:** Punto Banco, Bakkarat
 - **Karten:** 416
@@ -887,6 +888,7 @@ Kein Warten, kein Zug: Wer schneller ist, legt zuerst.
 
 Die Sieben macht den Anfang, und gemeine Leute halten die Acht zurück.
 
+- **Stand:** spielbar
 - **Art:** Ablegespiel
 - **Englisch:** Fan Tan (Sevens)
 - **Auch bekannt als oder nah verwandt:** Sevens, Parliament
@@ -903,6 +905,7 @@ Die Sieben macht den Anfang, und gemeine Leute halten die Acht zurück.
 
 Fünfhundert Jahre alt und noch immer eines der feinsten Duelle.
 
+- **Stand:** spielbar
 - **Art:** Stichspiel
 - **Englisch:** Piquet
 - **Auch bekannt als oder nah verwandt:** Piquet
