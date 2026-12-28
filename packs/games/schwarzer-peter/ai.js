@@ -88,7 +88,8 @@ export default (kit, tune) => {
   /** Wert jeder Karte von from. Guckt eine heraus, kann das ein Köder sein: Wer mich gern zugreifen sieht, zeigt mir den Schwarzen Peter. */
   function rate(job, from) {
     const { state, seat } = job; const hand = state.hands[from]; const row = state.ahnung[seat].hand[from].slice(); const up = state.hoch && state.opfer === from ? hand.indexOf(state.hoch) : -1; const all = kit.sum(row);
-    if (up >= 0 && row.length > 1 && all > 0.001 && all < 1.001 && row[up] < 0.999 && !row.some((p, k) => k !== up && p > 0.999)) { const habit = state.griffe[seat]; const eager = (habit.hoch + 0.5) / (habit.angebot + 1.5) > 1.25 / row.length; const bait = eager ? P.trick : P.ehrlich; const base = row[up] / all; const share = (bait * base * row.length) / (bait * base * row.length + (1 - bait) * (1 - base) * row.length / (row.length - 1)); const rest = all - row[up]; row.forEach((p, k) => { row[k] = k === up ? all * share : rest ? (p / rest) * all * (1 - share) : 0; }); }
+    if (up >= 0 && row.length > 1 && all > 0.001 && all < 1.001 && row[up] < 0.999 && !row.some((p, k) => k !== up && p > 0.999)) { const habit = state.griffe[seat]; const eager = (habit.hoch + 0.5) / (habit.angebot + 1.5) > 1.25 / row.length; const bait = eager === !state.regeln.umgekehrt ? P.trick : P.ehrlich;   // soll er bleiben, ist es umgekehrt
+      const base = row[up] / all; const share = (bait * base * row.length) / (bait * base * row.length + (1 - bait) * (1 - base) * row.length / (row.length - 1)); const rest = all - row[up]; row.forEach((p, k) => { row[k] = k === up ? all * share : rest ? (p / rest) * all * (1 - share) : 0; }); }
     const o = outlook(job, from); return row.map((p, k) => { const m = p > 0.999 ? 0 : Math.min(1, o.fits[k] / Math.max(0.05, 1 - p)); return p * o.peter + (1 - p) * (m * o.pair + (1 - m) * o.miss); });
   }
   /** So wahrscheinlich greift der Nachbar nach jeder Karte. up: Platz der Karte, die herausguckt, sonst −1. */
