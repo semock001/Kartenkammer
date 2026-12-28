@@ -2915,12 +2915,53 @@
    ],
    "options": [
     {
+     "id": "spielart",
+     "type": "choice",
+     "main": true,
+     "default": "klassisch",
+     "label": {
+      "de": "Karten der Bank",
+      "en": "The dealer’s cards"
+     },
+     "help": {
+      "de": "Klassisch liegt eine Karte verdeckt, und bei Ass oder Zehn sieht die Bank gleich nach. Europäisch nimmt sie die zweite Karte erst am Schluss: Ihr Blackjack kostet dich dann auch, was du beim Verdoppeln und Teilen dazugelegt hast.",
+      "en": "In the classic game one card is hidden, and with an ace or ten the dealer checks at once. In the European game they take the second card at the very end: their blackjack then also costs you what you added when doubling and splitting."
+     },
+     "choices": [
+      {
+       "value": "klassisch",
+       "label": {
+        "de": "klassisch",
+        "en": "classic"
+       }
+      },
+      {
+       "value": "europa",
+       "label": {
+        "de": "europäisch",
+        "en": "European"
+       }
+      },
+      {
+       "value": "offen",
+       "label": {
+        "de": "beide offen",
+        "en": "both open"
+       }
+      }
+     ]
+    },
+    {
      "id": "guthaben",
      "type": "choice",
      "default": 100,
      "label": {
       "de": "Spielmünzen zu Beginn",
       "en": "Toy coins to start with"
+     },
+     "group": {
+      "de": "Karten und Einsätze",
+      "en": "Cards and stakes"
      },
      "help": {
       "de": "Mit mehr Münzen steigen auch die Einsätze. Bei 200 setzt du bis zu 50.",
@@ -2942,6 +2983,237 @@
      ]
     },
     {
+     "id": "decks",
+     "type": "choice",
+     "default": 6,
+     "label": {
+      "de": "Zahl der Kartenspiele",
+      "en": "Number of decks"
+     },
+     "group": {
+      "de": "Karten und Einsätze",
+      "en": "Cards and stakes"
+     },
+     "help": {
+      "de": "Mit weniger Kartenspielen ist es für dich etwas günstiger, und du merkst eher, was schon weg ist. Dafür wird öfter gemischt.",
+      "en": "With fewer decks your odds are slightly better, and it is easier to notice what has gone. In return there is more shuffling."
+     },
+     "choices": [
+      {
+       "value": 1,
+       "label": {
+        "de": "eins",
+        "en": "one"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "de": "zwei",
+        "en": "two"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "de": "vier",
+        "en": "four"
+       }
+      },
+      {
+       "value": 6,
+       "label": {
+        "de": "sechs",
+        "en": "six"
+       }
+      },
+      {
+       "value": 8,
+       "label": {
+        "de": "acht",
+        "en": "eight"
+       }
+      }
+     ]
+    },
+    {
+     "id": "mischen",
+     "type": "choice",
+     "default": "spaet",
+     "label": {
+      "de": "Gemischt wird",
+      "en": "Shuffling"
+     },
+     "group": {
+      "de": "Karten und Einsätze",
+      "en": "Cards and stakes"
+     },
+     "help": {
+      "de": "Wird nach jedem Blatt gemischt, bringt es nichts, sich Karten zu merken.",
+      "en": "If the cards are shuffled after every hand, remembering them is no use."
+     },
+     "choices": [
+      {
+       "value": "spaet",
+       "label": {
+        "de": "nach drei Vierteln",
+        "en": "after three quarters"
+       }
+      },
+      {
+       "value": "immer",
+       "label": {
+        "de": "nach jedem Blatt",
+        "en": "after every hand"
+       }
+      }
+     ]
+    },
+    {
+     "id": "auszahlung",
+     "type": "choice",
+     "default": "32",
+     "label": {
+      "de": "Ein Blackjack zahlt",
+      "en": "A blackjack pays"
+     },
+     "group": {
+      "de": "Auszahlung",
+      "en": "Payouts"
+     },
+     "help": {
+      "de": "6 zu 5 klingt nach mehr, ist aber weniger: Für 10 Münzen gibt es 12 statt 15. Der Vorteil der Bank wird damit etwa viermal so groß. Krumme Beträge werden gerundet.",
+      "en": "6 to 5 sounds like more but is less: 10 coins win 12 instead of 15. It makes the dealer’s edge about four times as big. Uneven amounts are rounded."
+     },
+     "choices": [
+      {
+       "value": "32",
+       "label": {
+        "de": "3 zu 2",
+        "en": "3 to 2"
+       }
+      },
+      {
+       "value": "65",
+       "label": {
+        "de": "6 zu 5",
+        "en": "6 to 5"
+       }
+      },
+      {
+       "value": "11",
+       "label": {
+        "de": "1 zu 1",
+        "en": "1 to 1"
+       }
+      },
+      {
+       "value": "21",
+       "label": {
+        "de": "2 zu 1",
+        "en": "2 to 1"
+       }
+      }
+     ]
+    },
+    {
+     "id": "gleichstand",
+     "type": "choice",
+     "default": "zurueck",
+     "label": {
+      "de": "Bei Gleichstand",
+      "en": "In a tie"
+     },
+     "group": {
+      "de": "Auszahlung",
+      "en": "Payouts"
+     },
+     "help": {
+      "de": "Gewinnt die Bank, verlierst du auf Dauer etwa neun von hundert Münzen. Blackjack gegen Blackjack bleibt immer unentschieden.",
+      "en": "If the dealer wins ties, you lose about nine coins in a hundred in the long run. Blackjack against blackjack is always a tie."
+     },
+     "choices": [
+      {
+       "value": "zurueck",
+       "label": {
+        "de": "kommt der Einsatz zurück",
+        "en": "the stake comes back"
+       }
+      },
+      {
+       "value": "bank",
+       "label": {
+        "de": "gewinnt die Bank",
+        "en": "the dealer wins"
+       }
+      }
+     ]
+    },
+    {
+     "id": "viele",
+     "type": "choice",
+     "default": 0,
+     "label": {
+      "de": "Viele Karten gewinnen sofort",
+      "en": "Many cards win at once"
+     },
+     "group": {
+      "de": "Auszahlung",
+      "en": "Payouts"
+     },
+     "help": {
+      "de": "Wer mit so vielen Karten nicht über 21 ist, gewinnt sofort den einfachen Einsatz. Mit fünf Karten bist du damit sogar leicht im Vorteil.",
+      "en": "Whoever holds that many cards without going over 21 wins single stake at once. With five cards this even gives you a slight edge."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "nein",
+        "en": "no"
+       }
+      },
+      {
+       "value": 5,
+       "label": {
+        "de": "ab fünf Karten",
+        "en": "from five cards"
+       }
+      },
+      {
+       "value": 6,
+       "label": {
+        "de": "ab sechs Karten",
+        "en": "from six cards"
+       }
+      },
+      {
+       "value": 7,
+       "label": {
+        "de": "ab sieben Karten",
+        "en": "from seven cards"
+       }
+      }
+     ]
+    },
+    {
+     "id": "sieben",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Drei Siebenen zahlen 3 zu 2",
+      "en": "Three sevens pay 3 to 2"
+     },
+     "group": {
+      "de": "Auszahlung",
+      "en": "Payouts"
+     },
+     "help": {
+      "de": "Drei Siebenen als erste drei Karten gewinnen sofort anderthalbfach. In deutschen Spielbanken ist das verbreitet.",
+      "en": "Three sevens as your first three cards win one and a half times your stake at once. This is common in German casinos."
+     }
+    },
+    {
      "id": "weich17",
      "type": "toggle",
      "default": false,
@@ -2949,10 +3221,216 @@
       "de": "Bank zieht bei Soft 17",
       "en": "Dealer hits soft 17"
      },
+     "group": {
+      "de": "Die Bank",
+      "en": "The dealer"
+     },
      "help": {
       "de": "Zählt ein Ass als 11 und die Bank hat damit 17, nimmt sie noch eine Karte. Das hilft der Bank ein wenig.",
       "en": "If the dealer has 17 with an ace counted as 11, they take another card. This helps the dealer a little."
      }
+    },
+    {
+     "id": "nurerster",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Blackjack der Bank kostet nur den ersten Einsatz",
+      "en": "Dealer blackjack takes only your first stake"
+     },
+     "group": {
+      "de": "Die Bank",
+      "en": "The dealer"
+     },
+     "needs": {
+      "spielart": "europa"
+     },
+     "help": {
+      "de": "Was du beim Verdoppeln oder Teilen dazugelegt hast, bekommst du dann zurück.",
+      "en": "You then get back whatever you added when doubling or splitting."
+     }
+    },
+    {
+     "id": "doppeln",
+     "type": "choice",
+     "default": "alle",
+     "label": {
+      "de": "Verdoppeln darfst du",
+      "en": "You may double"
+     },
+     "group": {
+      "de": "Verdoppeln und Teilen",
+      "en": "Doubling and splitting"
+     },
+     "help": {
+      "de": "Neun bis elf heißt: deine ersten zwei Karten zählen zusammen so viel, ohne Ass.",
+      "en": "Nine to eleven means your first two cards add up to that much, without an ace."
+     },
+     "choices": [
+      {
+       "value": "alle",
+       "label": {
+        "de": "mit jeden zwei Karten",
+        "en": "on any two cards"
+       }
+      },
+      {
+       "value": "neun",
+       "label": {
+        "de": "nur mit 9 bis 11",
+        "en": "only on 9 to 11"
+       }
+      },
+      {
+       "value": "zehn",
+       "label": {
+        "de": "nur mit 10 und 11",
+        "en": "only on 10 and 11"
+       }
+      },
+      {
+       "value": "immer",
+       "label": {
+        "de": "auch nach weiteren Karten",
+        "en": "after more cards too"
+       }
+      }
+     ]
+    },
+    {
+     "id": "nachteilen",
+     "type": "toggle",
+     "default": true,
+     "label": {
+      "de": "Verdoppeln nach dem Teilen",
+      "en": "Doubling after a split"
+     },
+     "group": {
+      "de": "Verdoppeln und Teilen",
+      "en": "Doubling and splitting"
+     },
+     "help": {
+      "de": "Ausgeschaltet darfst du ein geteiltes Blatt nicht mehr verdoppeln.",
+      "en": "Switched off, you may not double a split hand."
+     }
+    },
+    {
+     "id": "teilen",
+     "type": "choice",
+     "default": 3,
+     "label": {
+      "de": "Teilen bis zu",
+      "en": "Splitting up to"
+     },
+     "group": {
+      "de": "Verdoppeln und Teilen",
+      "en": "Doubling and splitting"
+     },
+     "help": {
+      "de": "So viele Blätter kannst du aus deinen ersten zwei Karten höchstens machen.",
+      "en": "This is the most hands you can make from your first two cards."
+     },
+     "choices": [
+      {
+       "value": 1,
+       "label": {
+        "de": "gar nicht",
+        "en": "not at all"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "de": "zwei Blättern",
+        "en": "two hands"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "de": "drei Blättern",
+        "en": "three hands"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "de": "vier Blättern",
+        "en": "four hands"
+       }
+      }
+     ]
+    },
+    {
+     "id": "zehnen",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Bilder nur bei echtem Paar teilen",
+      "en": "Split pictures only as a true pair"
+     },
+     "group": {
+      "de": "Verdoppeln und Teilen",
+      "en": "Doubling and splitting"
+     },
+     "needs": {
+      "teilen": [
+       2,
+       3,
+       4
+      ]
+     },
+     "help": {
+      "de": "Sonst darfst du auch König und Zehn teilen, weil beide 10 zählen.",
+      "en": "Otherwise you may also split a king and a ten, because both count 10."
+     }
+    },
+    {
+     "id": "asse",
+     "type": "choice",
+     "default": "eine",
+     "label": {
+      "de": "Geteilte Asse",
+      "en": "Split aces"
+     },
+     "group": {
+      "de": "Verdoppeln und Teilen",
+      "en": "Doubling and splitting"
+     },
+     "needs": {
+      "teilen": [
+       2,
+       3,
+       4
+      ]
+     },
+     "help": {
+      "de": "Üblich ist nur eine Karte für jedes Ass. Spielst du sie weiter, sind sie noch stärker.",
+      "en": "Usually each ace gets just one card. If you may play on, they are even stronger."
+     },
+     "choices": [
+      {
+       "value": "eine",
+       "label": {
+        "de": "bekommen nur eine Karte",
+        "en": "get one card each"
+       }
+      },
+      {
+       "value": "nochmal",
+       "label": {
+        "de": "eine Karte, bei zwei Assen noch einmal teilen",
+        "en": "one card, but two aces split again"
+       }
+      },
+      {
+       "value": "frei",
+       "label": {
+        "de": "spielst du normal weiter",
+        "en": "play on as usual"
+       }
+      }
+     ]
     },
     {
      "id": "aufgeben",
@@ -2962,9 +3440,34 @@
       "de": "Aufgeben erlaubt",
       "en": "Surrender allowed"
      },
+     "group": {
+      "de": "Aufgeben und Versicherung",
+      "en": "Surrender and insurance"
+     },
      "help": {
       "de": "Mit deinen ersten zwei Karten darfst du aussteigen. Das kostet nur den halben Einsatz.",
       "en": "With your first two cards you may drop out. That costs only half your stake."
+     }
+    },
+    {
+     "id": "frueh",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Aufgeben, bevor die Bank nachsieht",
+      "en": "Surrender before the dealer checks"
+     },
+     "group": {
+      "de": "Aufgeben und Versicherung",
+      "en": "Surrender and insurance"
+     },
+     "needs": {
+      "aufgeben": true,
+      "spielart": "klassisch"
+     },
+     "help": {
+      "de": "Zeigt die Bank Ass oder Zehn, wirst du zuerst gefragt. Hat sie dann Blackjack, verlierst du trotzdem nur die Hälfte.",
+      "en": "If the dealer shows an ace or a ten, you are asked first. Even if they turn out to have blackjack, you lose only half."
      }
     },
     {
@@ -2975,9 +3478,53 @@
       "de": "Versicherung anbieten",
       "en": "Offer insurance"
      },
+     "group": {
+      "de": "Aufgeben und Versicherung",
+      "en": "Surrender and insurance"
+     },
+     "needs": {
+      "spielart": [
+       "klassisch",
+       "europa"
+      ]
+     },
      "help": {
       "de": "Zeigt die Bank ein Ass, kannst du auf ihren Blackjack wetten. Ehrlich gesagt: Auf Dauer verlierst du damit Münzen.",
       "en": "If the dealer shows an ace, you can bet on their blackjack. To be honest: in the long run you lose coins with it."
+     }
+    },
+    {
+     "id": "paare",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Paar-Wette",
+      "en": "Pair bet"
+     },
+     "group": {
+      "de": "Nebenwetten",
+      "en": "Side bets"
+     },
+     "help": {
+      "de": "Eine kleine Wette auf ein Paar in deinen ersten zwei Karten. Gleiche Karte und Farbe zahlt 25 zu 1, gleiche Farbe Rot oder Schwarz 12 zu 1, sonst 6 zu 1. Ehrlich: Sie trifft etwa 7 von 100 Mal, und mit sechs Kartenspielen kommen von 100 Münzen nur 94 zurück, mit einem sogar nur 53.",
+      "en": "A small bet on a pair in your first two cards. The same card in the same suit pays 25 to 1, the same colour red or black 12 to 1, any other pair 6 to 1. Honestly: it hits about 7 times in 100. With six decks only 94 of 100 coins come back, with one deck just 53."
+     }
+    },
+    {
+     "id": "drei",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "21+3-Wette",
+      "en": "21+3 bet"
+     },
+     "group": {
+      "de": "Nebenwetten",
+      "en": "Side bets"
+     },
+     "help": {
+      "de": "Deine zwei Karten und die offene der Bank bilden ein Pokerblatt. Eine Farbe zahlt 5 zu 1, eine Reihe 10, ein Drilling 30, eine Reihe in einer Farbe 40, drei gleiche Karten einer Farbe 100 zu 1. Ehrlich: Sie trifft etwa 10 von 100 Mal, und mit sechs Kartenspielen kommen von 100 Münzen nur 95 zurück.",
+      "en": "Your two cards and the dealer’s open card form a poker hand. A flush pays 5 to 1, a straight 10, three of a kind 30, a straight flush 40, and three identical cards of one suit 100 to 1. Honestly: it hits about 10 times in 100, and with six decks only 95 of 100 coins come back."
      }
     }
    ],
@@ -12816,16 +13363,71 @@
    ],
    "options": [
     {
+     "id": "ansage",
+     "type": "choice",
+     "default": "gleich",
+     "main": true,
+     "label": {
+      "de": "Was wird angesagt?",
+      "en": "What is claimed?"
+     },
+     "help": {
+      "de": "Üblich bleiben alle beim selben Wert, bis jemand zweifelt. Sonst muss jeder den nächsthöheren oder nächsttieferen Wert behaupten, oder er sucht sich einen Nachbarwert aus. Nach dem Ass geht es bei der niedrigsten Karte weiter.",
+      "en": "Usually everyone sticks to the same rank until somebody doubts. Otherwise each player has to claim the next higher or lower rank, or picks a neighbouring one. After the ace, it goes on with the lowest card."
+     },
+     "choices": [
+      {
+       "value": "gleich",
+       "label": {
+        "de": "Alle denselben Wert",
+        "en": "The same rank"
+       }
+      },
+      {
+       "value": "hoch",
+       "label": {
+        "de": "Immer einen höher",
+        "en": "Always one higher"
+       }
+      },
+      {
+       "value": "runter",
+       "label": {
+        "de": "Immer einen tiefer",
+        "en": "Always one lower"
+       }
+      },
+      {
+       "value": "nachbar",
+       "label": {
+        "de": "Einen höher oder tiefer",
+        "en": "One higher or lower"
+       }
+      },
+      {
+       "value": "nah",
+       "label": {
+        "de": "Gleich, höher oder tiefer",
+        "en": "Same, higher or lower"
+       }
+      }
+     ]
+    },
+    {
      "id": "karten",
      "type": "choice",
      "default": "auto",
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
      "label": {
       "de": "Karten im Spiel",
       "en": "Cards in play"
      },
      "help": {
-      "de": "Passend heißt: 32 Karten zu dritt, sonst 52. Zu dritt dauert eine Runde mit 52 Karten fast doppelt so lange.",
-      "en": "Automatic means 32 cards for three players and 52 for more. With three players, 52 cards take almost twice as long."
+      "de": "Passend heißt: 32 Karten zu dritt, sonst 52. Zu dritt dauert eine Runde mit 52 Karten fast doppelt so lange. Mit zwei Kartenspielen gibt es jeden Wert achtmal.",
+      "en": "Automatic means 32 cards for three players and 52 for more. With three players, 52 cards take almost twice as long. With two decks there are eight cards of each rank."
      },
      "choices": [
       {
@@ -12842,13 +13444,167 @@
       {
        "value": "52",
        "label": "52"
+      },
+      {
+       "value": "64",
+       "label": "2 × 32"
+      },
+      {
+       "value": "104",
+       "label": "2 × 52"
       }
      ]
+    },
+    {
+     "id": "joker",
+     "type": "choice",
+     "default": 0,
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Joker",
+      "en": "Jokers"
+     },
+     "help": {
+      "de": "Ein Joker ist immer wahr, egal welchen Wert du ansagst.",
+      "en": "A joker is always true, whatever rank you claim."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "Keine",
+        "en": "None"
+       }
+      },
+      {
+       "value": 2,
+       "label": "2"
+      },
+      {
+       "value": 4,
+       "label": "4"
+      }
+     ]
+    },
+    {
+     "id": "vierlinge",
+     "type": "toggle",
+     "default": true,
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Vierlinge ablegen",
+      "en": "Discard fours"
+     },
+     "help": {
+      "de": "Wer am Zug vier Karten eines Werts hat, darf sie offen aus dem Spiel nehmen. Das tröstet nach einem dicken Stapel und macht die Runde kürzer.",
+      "en": "If you hold four cards of a rank on your turn, you may take them out of the game. A comfort after a fat pile, and it shortens the round."
+     }
+    },
+    {
+     "id": "anzahl",
+     "type": "choice",
+     "default": 4,
+     "group": {
+      "de": "Ansagen und Legen",
+      "en": "Claims and plays"
+     },
+     "label": {
+      "de": "Karten auf einmal",
+      "en": "Cards at once"
+     },
+     "help": {
+      "de": "So viele Karten darfst du in einem Zug höchstens legen.",
+      "en": "The most cards you may play in one turn."
+     },
+     "choices": [
+      {
+       "value": 4,
+       "label": {
+        "de": "bis zu vier",
+        "en": "up to four"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "de": "bis zu drei",
+        "en": "up to three"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "de": "immer nur eine",
+        "en": "always just one"
+       }
+      }
+     ]
+    },
+    {
+     "id": "mehrlegen",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Ansagen und Legen",
+      "en": "Claims and plays"
+     },
+     "label": {
+      "de": "Heimlich eine mehr",
+      "en": "Sneaking in an extra card"
+     },
+     "help": {
+      "de": "Du darfst eine Karte mehr legen, als du ansagst. Der Tisch zeigt den anderen nur, was du gesagt hast. Zweifelt jemand, fliegt es auf, und du nimmst den Stapel. Bei den letzten Karten geht es nicht.",
+      "en": "You may play one card more than you claim. The table only shows the others what you said. If someone doubts, you are caught and take the pile. It does not work with your last cards."
+     }
+    },
+    {
+     "id": "passen",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Ansagen und Legen",
+      "en": "Claims and plays"
+     },
+     "label": {
+      "de": "Passen erlaubt",
+      "en": "Passing allowed"
+     },
+     "help": {
+      "de": "Statt zu legen oder zu zweifeln darfst du passen. Will niemand mehr, kommt der Stapel verdeckt aus dem Spiel, und wer zuletzt gelegt hat, eröffnet neu.",
+      "en": "Instead of playing or doubting you may pass. When nobody wants to go on, the pile leaves the game face down, and whoever played last leads again."
+     }
+    },
+    {
+     "id": "asse",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Ansagen und Legen",
+      "en": "Claims and plays"
+     },
+     "label": {
+      "de": "Asse sind tabu",
+      "en": "Aces are taboo"
+     },
+     "help": {
+      "de": "Asse darf niemand ansagen und niemand als Vierling ablegen. Wer sie hat, muss sie hineinschmuggeln.",
+      "en": "Nobody may claim aces or discard four of them. If you hold any, you have to smuggle them in."
+     }
     },
     {
      "id": "zweifeln",
      "type": "choice",
      "default": "next",
+     "group": {
+      "de": "Zweifeln",
+      "en": "Doubting"
+     },
      "label": {
       "de": "Wer darf zweifeln?",
       "en": "Who may doubt?"
@@ -12875,16 +13631,103 @@
      ]
     },
     {
-     "id": "vierlinge",
-     "type": "toggle",
-     "default": true,
+     "id": "pruefen",
+     "type": "choice",
+     "default": "alle",
+     "group": {
+      "de": "Zweifeln",
+      "en": "Doubting"
+     },
      "label": {
-      "de": "Vierlinge ablegen",
-      "en": "Discard fours"
+      "de": "Was wird aufgedeckt?",
+      "en": "What is turned up?"
      },
      "help": {
-      "de": "Wer am Zug alle vier Karten eines Werts hat, darf sie offen aus dem Spiel nehmen. Das tröstet nach einem dicken Stapel und macht die Runde kürzer.",
-      "en": "If you hold all four cards of a rank on your turn, you may take them out of the game. A comfort after a fat pile, and it shortens the round."
+      "de": "Üblich sind es alle zuletzt gelegten Karten. Sonst sucht sich der Zweifler eine davon aus, und nur die zählt.",
+      "en": "Usually all the cards played last. Otherwise the doubter picks one of them, and only that one counts."
+     },
+     "choices": [
+      {
+       "value": "alle",
+       "label": {
+        "de": "Alle zuletzt gelegten",
+        "en": "All cards played last"
+       }
+      },
+      {
+       "value": "eine",
+       "label": {
+        "de": "Eine davon",
+        "en": "One of them"
+       }
+      }
+     ]
+    },
+    {
+     "id": "eroeffnen",
+     "type": "choice",
+     "default": "recht",
+     "group": {
+      "de": "Zweifeln",
+      "en": "Doubting"
+     },
+     "label": {
+      "de": "Wer eröffnet danach?",
+      "en": "Who leads afterwards?"
+     },
+     "help": {
+      "de": "Üblich eröffnet, wer beim Zweifel recht hatte.",
+      "en": "Usually whoever was right about the doubt."
+     },
+     "choices": [
+      {
+       "value": "recht",
+       "label": {
+        "de": "Wer recht hatte",
+        "en": "Whoever was right"
+       }
+      },
+      {
+       "value": "verlierer",
+       "label": {
+        "de": "Wer den Stapel nimmt",
+        "en": "Whoever takes the pile"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ehrlich",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Schluss",
+      "en": "The end"
+     },
+     "label": {
+      "de": "Letzte Karten müssen stimmen",
+      "en": "Last cards must be true"
+     },
+     "help": {
+      "de": "Mit den letzten Karten darf niemand mehr lügen. Passen sie nicht zur Ansage, kannst du sie nicht legen.",
+      "en": "Nobody may lie with their last cards. If they do not match the claim, you cannot play them."
+     }
+    },
+    {
+     "id": "bisletzter",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Schluss",
+      "en": "The end"
+     },
+     "label": {
+      "de": "Bis zum Letzten spielen",
+      "en": "Play to the last"
+     },
+     "help": {
+      "de": "Die Runde läuft weiter, bis nur noch einer Karten hat. Punkte gibt es nach Platz.",
+      "en": "The round goes on until only one player holds cards. Points depend on the place."
      }
     }
    ],
@@ -12934,10 +13777,11 @@
    "author": "semock001",
    "license": "CC0-1.0",
    "entry": "game.js",
+   "ai": "ai.js",
    "lessons": "lektionen.json",
    "players": {
     "min": 2,
-    "max": 5
+    "max": 8
    },
    "deck": {
     "suits": [
@@ -12979,6 +13823,7 @@
      10
     ]
    },
+   "goal": "ziel",
    "unit": {
     "de": "Punkte",
     "en": "points"
@@ -13015,6 +13860,401 @@
    ],
    "options": [
     {
+     "id": "art",
+     "type": "choice",
+     "default": "klassisch",
+     "main": true,
+     "label": {
+      "de": "Spielweise",
+      "en": "Way to play"
+     },
+     "help": {
+      "de": "Klassisch gewinnt, wer zuerst keine Karten mehr hat. „Bis zum Letzten“ läuft weiter, bis nur noch einer Karten hat, Punkte gibt es nach Platz. „Rückwärts“ dreht alles um: Wer zuerst fertig ist, verliert, und wer legen kann, muss legen.",
+      "en": "In the classic game the first to run out of cards wins. “To the last” goes on until only one player holds cards, and points depend on the place. “Backwards” turns it all around: whoever runs out first loses, and if you can play, you must."
+     },
+     "choices": [
+      {
+       "value": "klassisch",
+       "label": {
+        "de": "Klassisch",
+        "en": "Classic"
+       }
+      },
+      {
+       "value": "letzter",
+       "label": {
+        "de": "Bis zum Letzten",
+        "en": "To the last"
+       }
+      },
+      {
+       "value": "rueckwaerts",
+       "label": {
+        "de": "Rückwärts",
+        "en": "Backwards"
+       }
+      }
+     ]
+    },
+    {
+     "id": "karten",
+     "type": "choice",
+     "default": "auto",
+     "label": {
+      "de": "Kartenspiel",
+      "en": "Deck"
+     },
+     "help": {
+      "de": "Üblich sind 32 Karten, ab sechs Leuten 64. Reichen die Karten nicht für alle, kommt von selbst ein Spiel dazu.",
+      "en": "Usually 32 cards, or 64 for six players and more. If there are not enough cards for everyone, another deck is added."
+     },
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "choices": [
+      {
+       "value": "auto",
+       "label": {
+        "de": "Passend",
+        "en": "Automatic"
+       }
+      },
+      {
+       "value": "52",
+       "label": "52"
+      },
+      {
+       "value": "64",
+       "label": "2 × 32"
+      },
+      {
+       "value": "104",
+       "label": "2 × 52"
+      }
+     ]
+    },
+    {
+     "id": "handkarten",
+     "type": "choice",
+     "default": 5,
+     "label": {
+      "de": "Karten zu Beginn",
+      "en": "Cards dealt"
+     },
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "choices": [
+      {
+       "value": 5,
+       "label": "5"
+      },
+      {
+       "value": 6,
+       "label": "6"
+      },
+      {
+       "value": 7,
+       "label": "7"
+      },
+      {
+       "value": 8,
+       "label": "8"
+      }
+     ]
+    },
+    {
+     "id": "joker",
+     "type": "choice",
+     "default": "ohne",
+     "label": {
+      "de": "Joker",
+      "en": "Jokers"
+     },
+     "help": {
+      "de": "Zwei Joker je Kartenspiel. Sie passen auf alles, und du wünschst dir eine Farbe. In der scharfen Fassung zieht der Nächste dazu vier Karten.",
+      "en": "Two jokers per deck. They fit on anything and you choose a suit. In the sharp version the next player also draws four cards."
+     },
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "choices": [
+      {
+       "value": "ohne",
+       "label": {
+        "de": "Ohne",
+        "en": "None"
+       }
+      },
+      {
+       "value": "wunsch",
+       "label": {
+        "de": "Farbe wünschen",
+        "en": "Choose a suit"
+       }
+      },
+      {
+       "value": "vier",
+       "label": {
+        "de": "Wünschen und vier ziehen",
+        "en": "Choose a suit, draw four"
+       }
+      }
+     ]
+    },
+    {
+     "id": "erstekarte",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Die erste Karte wirkt",
+      "en": "The first card counts"
+     },
+     "help": {
+      "de": "Liegt zu Beginn eine besondere Karte offen, trifft sie den ersten Spieler: Bei einer Sieben zieht er, bei einer Acht setzt er aus, bei einem Buben wünscht er sich eine Farbe.",
+      "en": "If the card turned up at the start is special, it hits the first player: a seven makes them draw, an eight skips them, with a jack they choose a suit."
+     },
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     }
+    },
+    {
+     "id": "ziehen",
+     "type": "choice",
+     "default": "1",
+     "label": {
+      "de": "Wer nicht legen kann, zieht …",
+      "en": "If you cannot play, you draw …"
+     },
+     "help": {
+      "de": "Gezogen wird immer nur, bis eine Karte passt.",
+      "en": "You always stop drawing as soon as a card fits."
+     },
+     "group": {
+      "de": "Ziehen und Ablegen",
+      "en": "Drawing and playing"
+     },
+     "choices": [
+      {
+       "value": "1",
+       "label": {
+        "de": "eine Karte",
+        "en": "one card"
+       }
+      },
+      {
+       "value": "2",
+       "label": {
+        "de": "bis zu zwei",
+        "en": "up to two"
+       }
+      },
+      {
+       "value": "3",
+       "label": {
+        "de": "bis zu drei",
+        "en": "up to three"
+       }
+      },
+      {
+       "value": "passt",
+       "label": {
+        "de": "bis es passt",
+        "en": "until one fits"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ziehschluss",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Nach dem Ziehen ist Schluss",
+      "en": "Drawing ends your turn"
+     },
+     "help": {
+      "de": "Die gezogene Karte darf erst im nächsten Zug fallen, auch wenn sie passt.",
+      "en": "A card you have just drawn has to wait for your next turn, even if it fits."
+     },
+     "group": {
+      "de": "Ziehen und Ablegen",
+      "en": "Drawing and playing"
+     }
+    },
+    {
+     "id": "legezwang",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Wer kann, muss legen",
+      "en": "If you can play, you must"
+     },
+     "help": {
+      "de": "Ziehen darfst du nur, wenn keine deiner Karten passt.",
+      "en": "You may only draw if none of your cards fits."
+     },
+     "group": {
+      "de": "Ziehen und Ablegen",
+      "en": "Drawing and playing"
+     },
+     "needs": {
+      "art": [
+       "klassisch",
+       "letzter"
+      ]
+     }
+    },
+    {
+     "id": "mehrere",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Mehrere gleiche auf einmal",
+      "en": "Several of a kind at once"
+     },
+     "help": {
+      "de": "Karten mit gleichem Wert dürfen zusammen fallen. Eine davon muss passen, die oberste bestimmt die Farbe. Zwei Siebenen heißen vier ziehen, zwei Achten lassen zwei Leute aussetzen.",
+      "en": "Cards of the same rank may be played together. One of them has to fit, the top one sets the suit. Two sevens mean draw four, two eights skip two players."
+     },
+     "group": {
+      "de": "Ziehen und Ablegen",
+      "en": "Drawing and playing"
+     }
+    },
+    {
+     "id": "reinwerfen",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Reinwerfen",
+      "en": "Throwing in"
+     },
+     "help": {
+      "de": "Wer genau dieselbe Karte hat wie die oberste, wirft sie sofort dazu, auch außer der Reihe. Danach geht es bei ihm weiter. Gespielt wird mit zwei Kartenspielen und in Echtzeit: Wer zuerst kommt, wirft zuerst.",
+      "en": "Whoever holds the very same card as the top one throws it in at once, even out of turn. Play goes on from there. This uses two decks and runs in real time: first come, first served."
+     },
+     "group": {
+      "de": "Ziehen und Ablegen",
+      "en": "Drawing and playing"
+     }
+    },
+    {
+     "id": "mau",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "„Mau“ selbst rufen",
+      "en": "Call “Mau” yourself"
+     },
+     "help": {
+      "de": "Hast du nur noch eine Karte, musst du auf „Mau!“ tippen. Vergisst du es, darf dich jeder erwischen, bis der Nächste gezogen oder gelegt hat. Deine Gegner vergessen es auch manchmal.",
+      "en": "When you are down to one card, you have to tap “Mau!”. If you forget, anyone may catch you until the next player has drawn or played. Your opponents forget it now and then, too."
+     },
+     "group": {
+      "de": "Mau rufen",
+      "en": "Calling Mau"
+     }
+    },
+    {
+     "id": "maustrafe",
+     "type": "choice",
+     "default": 2,
+     "label": {
+      "de": "Strafe fürs Vergessen",
+      "en": "Penalty for forgetting"
+     },
+     "group": {
+      "de": "Mau rufen",
+      "en": "Calling Mau"
+     },
+     "needs": {
+      "mau": true
+     },
+     "choices": [
+      {
+       "value": 1,
+       "label": {
+        "de": "1 Karte",
+        "en": "1 card"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "de": "2 Karten",
+        "en": "2 cards"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "de": "3 Karten",
+        "en": "3 cards"
+       }
+      },
+      {
+       "value": 5,
+       "label": {
+        "de": "5 Karten",
+        "en": "5 cards"
+       }
+      }
+     ]
+    },
+    {
+     "id": "tempo",
+     "type": "choice",
+     "default": "normal",
+     "label": {
+      "de": "Tempo der Gegner",
+      "en": "Speed of your opponents"
+     },
+     "help": {
+      "de": "Wie schnell die anderen rufen, erwischen und reinwerfen.",
+      "en": "How fast the others call, catch and throw in."
+     },
+     "group": {
+      "de": "Mau rufen",
+      "en": "Calling Mau"
+     },
+     "needs": [
+      {
+       "mau": true
+      },
+      {
+       "reinwerfen": true
+      }
+     ],
+     "choices": [
+      {
+       "value": "ruhig",
+       "label": {
+        "de": "Gemütlich",
+        "en": "Relaxed"
+       }
+      },
+      {
+       "value": "normal",
+       "label": {
+        "de": "Normal",
+        "en": "Normal"
+       }
+      },
+      {
+       "value": "flott",
+       "label": {
+        "de": "Flott",
+        "en": "Brisk"
+       }
+      }
+     ]
+    },
+    {
      "id": "siebenerkette",
      "type": "toggle",
      "default": true,
@@ -13025,24 +14265,548 @@
      "help": {
       "de": "Eine Sieben darf man mit einer Sieben weitergeben. Der Nächste zieht dann vier, sechs oder acht Karten.",
       "en": "You may pass on a seven with another seven. The next player then draws four, six or eight cards."
+     },
+     "group": {
+      "de": "Sieben und Strafen",
+      "en": "Sevens and penalties"
      }
     },
     {
-     "id": "handkarten",
+     "id": "abwehr",
      "type": "choice",
-     "default": 5,
+     "default": "nein",
      "label": {
-      "de": "Karten zu Beginn",
-      "en": "Cards dealt"
+      "de": "Strafe weiterschieben",
+      "en": "Passing penalties on"
+     },
+     "help": {
+      "de": "Außer mit einer Sieben kannst du eine offene Strafe dann auch mit einem Buben oder einer passenden Acht an den Nächsten weiterschieben. Sie wächst dabei nicht.",
+      "en": "Besides a seven, a jack or a matching eight may then push an open penalty on to the next player. It does not grow."
+     },
+     "group": {
+      "de": "Sieben und Strafen",
+      "en": "Sevens and penalties"
+     },
+     "needs": {
+      "siebenerkette": true
      },
      "choices": [
       {
-       "value": 5,
-       "label": "5"
+       "value": "nein",
+       "label": {
+        "de": "nur mit einer Sieben",
+        "en": "only with a seven"
+       }
       },
       {
-       "value": 6,
-       "label": "6"
+       "value": "bube",
+       "label": {
+        "de": "auch mit Bube",
+        "en": "jacks as well"
+       }
+      },
+      {
+       "value": "acht",
+       "label": {
+        "de": "auch mit Acht",
+        "en": "eights as well"
+       }
+      },
+      {
+       "value": "beide",
+       "label": {
+        "de": "Bube und Acht",
+        "en": "jacks and eights"
+       }
+      }
+     ]
+    },
+    {
+     "id": "strafelegen",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Nach der Strafe legen",
+      "en": "Play after a penalty"
+     },
+     "help": {
+      "de": "Wer Strafkarten gezogen hat, darf danach noch eine passende Karte legen.",
+      "en": "After drawing penalty cards you may still play a card that fits."
+     },
+     "group": {
+      "de": "Sieben und Strafen",
+      "en": "Sevens and penalties"
+     }
+    },
+    {
+     "id": "strafkoenig",
+     "type": "choice",
+     "default": "keiner",
+     "label": {
+      "de": "Strafkönig",
+      "en": "Penalty king"
+     },
+     "help": {
+      "de": "Dieser König lässt den Nächsten Karten ziehen. Weitergeben kann man ihn nur mit einem zweiten Strafkönig.",
+      "en": "This king makes the next player draw cards. Only a second penalty king passes it on."
+     },
+     "group": {
+      "de": "Sieben und Strafen",
+      "en": "Sevens and penalties"
+     },
+     "choices": [
+      {
+       "value": "keiner",
+       "label": {
+        "de": "Keiner",
+        "en": "None"
+       }
+      },
+      {
+       "value": "H",
+       "label": {
+        "de": "Herz-König",
+        "en": "King of hearts"
+       }
+      },
+      {
+       "value": "S",
+       "label": {
+        "de": "Pik-König",
+        "en": "King of spades"
+       }
+      },
+      {
+       "value": "jeder",
+       "label": {
+        "de": "Jeder König",
+        "en": "Every king"
+       }
+      }
+     ]
+    },
+    {
+     "id": "koenigkarten",
+     "type": "choice",
+     "default": 4,
+     "label": {
+      "de": "Karten beim Strafkönig",
+      "en": "Cards for the penalty king"
+     },
+     "group": {
+      "de": "Sieben und Strafen",
+      "en": "Sevens and penalties"
+     },
+     "needs": {
+      "strafkoenig": [
+       "H",
+       "S",
+       "jeder"
+      ]
+     },
+     "choices": [
+      {
+       "value": 3,
+       "label": "3"
+      },
+      {
+       "value": 4,
+       "label": "4"
+      },
+      {
+       "value": 5,
+       "label": "5"
+      }
+     ]
+    },
+    {
+     "id": "bube",
+     "type": "choice",
+     "default": "nichtbube",
+     "label": {
+      "de": "Der Bube passt …",
+      "en": "A jack fits …"
+     },
+     "help": {
+      "de": "Üblich ist: auf alles, nur nicht auf einen anderen Buben.",
+      "en": "The usual rule: on anything except another jack."
+     },
+     "group": {
+      "de": "Besondere Karten",
+      "en": "Special cards"
+     },
+     "choices": [
+      {
+       "value": "nichtbube",
+       "label": {
+        "de": "auf alles außer Buben",
+        "en": "on anything but jacks"
+       }
+      },
+      {
+       "value": "immer",
+       "label": {
+        "de": "auch auf Buben",
+        "en": "on jacks as well"
+       }
+      },
+      {
+       "value": "passend",
+       "label": {
+        "de": "nur bei gleicher Farbe oder Bube",
+        "en": "only on its suit or a jack"
+       }
+      }
+     ]
+    },
+    {
+     "id": "achterkette",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Aussetzen weitergeben",
+      "en": "Passing a skip on"
+     },
+     "help": {
+      "de": "Wer aussetzen soll und selbst eine Acht hat, darf sie legen. Dann trifft es den Nächsten.",
+      "en": "If you are to miss a turn and hold an eight, you may play it. Then the next player is hit."
+     },
+     "group": {
+      "de": "Besondere Karten",
+      "en": "Special cards"
+     }
+    },
+    {
+     "id": "ass",
+     "type": "choice",
+     "default": "normal",
+     "label": {
+      "de": "Ass",
+      "en": "Ace"
+     },
+     "group": {
+      "de": "Besondere Karten",
+      "en": "Special cards"
+     },
+     "choices": [
+      {
+       "value": "normal",
+       "label": {
+        "de": "Nichts Besonderes",
+        "en": "Nothing special"
+       }
+      },
+      {
+       "value": "nochmal",
+       "label": {
+        "de": "Du bist noch einmal dran",
+        "en": "You go again"
+       }
+      },
+      {
+       "value": "aussetzen",
+       "label": {
+        "de": "Aussetzen wie bei der Acht",
+        "en": "Skips, like the eight"
+       }
+      },
+      {
+       "value": "stattacht",
+       "label": {
+        "de": "Aussetzen statt der Acht",
+        "en": "Skips instead of the eight"
+       }
+      }
+     ]
+    },
+    {
+     "id": "richtung",
+     "type": "choice",
+     "default": "nie",
+     "label": {
+      "de": "Richtungswechsel",
+      "en": "Change of direction"
+     },
+     "help": {
+      "de": "Nach dieser Karte geht es andersherum weiter. Zu zweit ändert das nichts.",
+      "en": "After this card, play goes the other way round. With two players this changes nothing."
+     },
+     "group": {
+      "de": "Besondere Karten",
+      "en": "Special cards"
+     },
+     "choices": [
+      {
+       "value": "nie",
+       "label": {
+        "de": "Keiner",
+        "en": "None"
+       }
+      },
+      {
+       "value": "9",
+       "label": {
+        "de": "Neun",
+        "en": "Nine"
+       }
+      },
+      {
+       "value": "T",
+       "label": {
+        "de": "Zehn",
+        "en": "Ten"
+       }
+      },
+      {
+       "value": "Q",
+       "label": {
+        "de": "Dame",
+        "en": "Queen"
+       }
+      },
+      {
+       "value": "K",
+       "label": {
+        "de": "König",
+        "en": "King"
+       }
+      },
+      {
+       "value": "A",
+       "label": {
+        "de": "Ass",
+        "en": "Ace"
+       }
+      }
+     ]
+    },
+    {
+     "id": "neunpasst",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Neun passt immer",
+      "en": "Nines always fit"
+     },
+     "help": {
+      "de": "Eine Neun darf auf jede Karte, nur nicht auf eine offene Strafe. Danach gilt ihre Farbe.",
+      "en": "A nine may go on any card, except on an open penalty. After that its suit counts."
+     },
+     "group": {
+      "de": "Besondere Karten",
+      "en": "Special cards"
+     }
+    },
+    {
+     "id": "zehn",
+     "type": "choice",
+     "default": "normal",
+     "label": {
+      "de": "Zehn",
+      "en": "Ten"
+     },
+     "group": {
+      "de": "Besondere Karten",
+      "en": "Special cards"
+     },
+     "choices": [
+      {
+       "value": "normal",
+       "label": {
+        "de": "Nichts Besonderes",
+        "en": "Nothing special"
+       }
+      },
+      {
+       "value": "alle",
+       "label": {
+        "de": "Alle anderen ziehen eine",
+        "en": "Everyone else draws one"
+       }
+      },
+      {
+       "value": "wandern",
+       "label": {
+        "de": "Alle geben ihr Blatt weiter",
+        "en": "All hands move on"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ende",
+     "type": "choice",
+     "default": "alles",
+     "label": {
+      "de": "Letzte Karte",
+      "en": "Last card"
+     },
+     "help": {
+      "de": "Womit darf man nicht fertig werden? Besonders ist jede Karte, die etwas bewirkt.",
+      "en": "Which cards may not be your last? Any card that does something is special."
+     },
+     "group": {
+      "de": "Besondere Karten",
+      "en": "Special cards"
+     },
+     "choices": [
+      {
+       "value": "alles",
+       "label": {
+        "de": "Jede erlaubt",
+        "en": "Any card"
+       }
+      },
+      {
+       "value": "bube",
+       "label": {
+        "de": "Kein Bube und kein Joker",
+        "en": "No jack or joker"
+       }
+      },
+      {
+       "value": "sonder",
+       "label": {
+        "de": "Keine besondere Karte",
+        "en": "No special card"
+       }
+      }
+     ]
+    },
+    {
+     "id": "wertung",
+     "type": "choice",
+     "default": "augen",
+     "label": {
+      "de": "Abrechnung",
+      "en": "Scoring"
+     },
+     "help": {
+      "de": "Üblich bekommt der Sieger, was die anderen noch auf der Hand haben. Sonst schreibt sich jeder die eigenen Karten als Minuspunkte auf, oder es zählt nur der Sieg.",
+      "en": "Usually the winner scores what the others still hold. Otherwise everyone writes down their own cards as minus points, or only the win counts."
+     },
+     "group": {
+      "de": "Wertung",
+      "en": "Scoring"
+     },
+     "needs": {
+      "art": "klassisch"
+     },
+     "choices": [
+      {
+       "value": "augen",
+       "label": {
+        "de": "Sieger bekommt alles",
+        "en": "Winner takes all"
+       }
+      },
+      {
+       "value": "strafe",
+       "label": {
+        "de": "Minuspunkte für jeden",
+        "en": "Minus points for each"
+       }
+      },
+      {
+       "value": "sieg",
+       "label": {
+        "de": "Ein Punkt je Sieg",
+        "en": "One point per win"
+       }
+      }
+     ]
+    },
+    {
+     "id": "bubedoppelt",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Mau-Mau mit Bube zählt doppelt",
+      "en": "Finishing with a jack counts double"
+     },
+     "help": {
+      "de": "Ist die letzte Karte ein Bube, zählt die ganze Runde doppelt.",
+      "en": "If the last card is a jack, the whole round counts double."
+     },
+     "group": {
+      "de": "Wertung",
+      "en": "Scoring"
+     },
+     "needs": {
+      "art": "klassisch"
+     }
+    },
+    {
+     "id": "mischendoppelt",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Neu mischen verdoppelt",
+      "en": "Reshuffling doubles"
+     },
+     "help": {
+      "de": "Jedes Mal, wenn der Ziehstapel leer ist und neu gemischt wird, zählt die Runde doppelt so viel, höchstens achtfach.",
+      "en": "Each time the draw pile runs out and is reshuffled, the round counts twice as much, up to eight times."
+     },
+     "group": {
+      "de": "Wertung",
+      "en": "Scoring"
+     },
+     "needs": {
+      "art": "klassisch"
+     }
+    },
+    {
+     "id": "ziel",
+     "type": "choice",
+     "default": 0,
+     "label": {
+      "de": "Gespielt wird bis",
+      "en": "Play to"
+     },
+     "help": {
+      "de": "Die Partie endet, sobald jemand so viele Punkte hat, bei Minuspunkten entsprechend im Minus.",
+      "en": "The match ends as soon as someone has that many points, or that many below zero with minus points."
+     },
+     "group": {
+      "de": "Wertung",
+      "en": "Scoring"
+     },
+     "needs": {
+      "art": "klassisch",
+      "wertung": [
+       "augen",
+       "strafe"
+      ]
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "zur letzten Runde",
+        "en": "the last round"
+       }
+      },
+      {
+       "value": 100,
+       "label": {
+        "de": "100 Punkten",
+        "en": "100 points"
+       }
+      },
+      {
+       "value": 200,
+       "label": {
+        "de": "200 Punkten",
+        "en": "200 points"
+       }
+      },
+      {
+       "value": 500,
+       "label": {
+        "de": "500 Punkten",
+        "en": "500 points"
+       }
       }
      ]
     }
@@ -16417,7 +18181,7 @@
    "lessons": "lektionen.json",
    "players": {
     "min": 3,
-    "max": 7
+    "max": 8
    },
    "deck": {
     "suits": [
@@ -16511,43 +18275,242 @@
    ],
    "options": [
     {
-     "id": "tausch",
-     "type": "toggle",
-     "default": true,
-     "label": {
-      "de": "Karten tauschen",
-      "en": "Swap cards"
-     },
-     "help": {
-      "de": "Ab der zweiten Runde bekommt der Präsident vom Bettler die zwei besten Karten und gibt zwei beliebige zurück. Vize und Knecht tauschen eine.",
-      "en": "From the second round on, the President gets the Beggar's two best cards and gives back any two. Vice and Peasant swap one."
-     }
-    },
-    {
-     "id": "anfang",
+     "id": "karten",
      "type": "choice",
-     "default": "bettler",
+     "default": "52",
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
      "label": {
-      "de": "Wer beginnt die nächste Runde?",
-      "en": "Who leads the next round?"
+      "de": "Kartenspiel",
+      "en": "Deck"
      },
      "help": {
-      "de": "In der ersten Runde beginnt immer, wer die Kreuz-Drei hat.",
-      "en": "In the first round, whoever holds the three of clubs always leads."
+      "de": "Mit 32 Karten ist die Sieben am niedrigsten und das Ass am höchsten. Zwei Kartenspiele gelten ab fünf Leuten, darunter bleibt es bei einem.",
+      "en": "With 32 cards, sevens are lowest and aces highest. Two decks are used from five players on, with fewer it stays at one."
      },
      "choices": [
       {
-       "value": "bettler",
+       "value": "52",
+       "label": "52"
+      },
+      {
+       "value": "32",
+       "label": "32"
+      },
+      {
+       "value": "104",
+       "label": "2 × 52"
+      }
+     ]
+    },
+    {
+     "id": "joker",
+     "type": "choice",
+     "default": "ohne",
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "label": {
+      "de": "Joker",
+      "en": "Jokers"
+     },
+     "help": {
+      "de": "Zwei Joker je Kartenspiel. Sie schlagen auch die höchste Karte. Als Ersatz ergänzen sie dazu Paare, Drillinge und Reihen.",
+      "en": "Two jokers per deck. They beat even the highest card. As wild cards they also complete pairs, triples and runs."
+     },
+     "choices": [
+      {
+       "value": "ohne",
        "label": {
-        "de": "der Bettler",
-        "en": "the Beggar"
+        "de": "Ohne",
+        "en": "None"
        }
       },
       {
-       "value": "praesident",
+       "value": "hoch",
        "label": {
-        "de": "der Präsident",
-        "en": "the President"
+        "de": "Höchste Karte",
+        "en": "Highest card"
+       }
+      },
+      {
+       "value": "ersatz",
+       "label": {
+        "de": "Höchste und Ersatz für jede",
+        "en": "Highest and wild"
+       }
+      }
+     ]
+    },
+    {
+     "id": "reihen",
+     "type": "choice",
+     "default": "keine",
+     "group": {
+      "de": "Legen und Passen",
+      "en": "Playing and passing"
+     },
+     "label": {
+      "de": "Reihen",
+      "en": "Runs"
+     },
+     "help": {
+      "de": "Drei oder mehr aufeinanderfolgende Karten sind ein eigener Zug. Darüber geht nur eine höhere Reihe mit gleich vielen Karten.",
+      "en": "Three or more cards in a row are a play of their own. Only a higher run with the same number of cards beats it."
+     },
+     "choices": [
+      {
+       "value": "keine",
+       "label": {
+        "de": "Keine",
+        "en": "None"
+       }
+      },
+      {
+       "value": "farbe",
+       "label": {
+        "de": "In einer Farbe",
+        "en": "Of one suit"
+       }
+      },
+      {
+       "value": "bunt",
+       "label": {
+        "de": "Straßen, Farbe egal",
+        "en": "Straights of any suits"
+       }
+      }
+     ]
+    },
+    {
+     "id": "gleich",
+     "type": "choice",
+     "default": "nein",
+     "group": {
+      "de": "Legen und Passen",
+      "en": "Playing and passing"
+     },
+     "label": {
+      "de": "Gleich hohe Karten",
+      "en": "Equal cards"
+     },
+     "help": {
+      "de": "Darfst du denselben Wert noch einmal legen? Auf Wunsch setzt der Nächste dann aus.",
+      "en": "May you play the same rank again? If you like, the next player is then skipped."
+     },
+     "choices": [
+      {
+       "value": "nein",
+       "label": {
+        "de": "Nur höher gilt",
+        "en": "Only higher counts"
+       }
+      },
+      {
+       "value": "erlaubt",
+       "label": {
+        "de": "Gleich hoch geht auch",
+        "en": "Equal is fine"
+       }
+      },
+      {
+       "value": "aussetzen",
+       "label": {
+        "de": "Gleich hoch, Nächster setzt aus",
+        "en": "Equal, next player skipped"
+       }
+      }
+     ]
+    },
+    {
+     "id": "viervoll",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Legen und Passen",
+      "en": "Playing and passing"
+     },
+     "needs": {
+      "gleich": [
+       "erlaubt",
+       "aussetzen"
+      ]
+     },
+     "label": {
+      "de": "Vier aufeinander räumen ab",
+      "en": "Four in a row clear the pile"
+     },
+     "help": {
+      "de": "Liegen vier gleiche Karten direkt aufeinander, egal von wem, ist der Stapel weg. Wer die letzte gelegt hat, macht weiter.",
+      "en": "When four equal cards lie on top of each other, no matter who played them, the pile is cleared. Whoever played the last one goes on."
+     }
+    },
+    {
+     "id": "mehrschlaegt",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Legen und Passen",
+      "en": "Playing and passing"
+     },
+     "label": {
+      "de": "Mehr schlägt weniger",
+      "en": "More beats fewer"
+     },
+     "help": {
+      "de": "Ein Paar schlägt jede Einzelkarte, ein Drilling jedes Paar, egal wie hoch.",
+      "en": "A pair beats any single card, three of a kind beat any pair, however high."
+     }
+    },
+    {
+     "id": "farbsperre",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Legen und Passen",
+      "en": "Playing and passing"
+     },
+     "label": {
+      "de": "Farbzwang",
+      "en": "Suit lock"
+     },
+     "help": {
+      "de": "Legen zwei nacheinander genau dieselben Farben, muss jeder diese Farben treffen, bis der Stapel weg ist.",
+      "en": "If two players in a row play exactly the same suits, everyone has to match those suits until the pile is cleared."
+     }
+    },
+    {
+     "id": "passen",
+     "type": "choice",
+     "default": "raus",
+     "group": {
+      "de": "Legen und Passen",
+      "en": "Playing and passing"
+     },
+     "label": {
+      "de": "Wer passt …",
+      "en": "If you pass …"
+     },
+     "help": {
+      "de": "Entweder bist du raus, bis der Stapel abgeräumt wird, oder du darfst später wieder mitlegen.",
+      "en": "Either you are out until the pile is cleared, or you may join in again later."
+     },
+     "choices": [
+      {
+       "value": "raus",
+       "label": {
+        "de": "ist für diesen Stapel raus",
+        "en": "you are out for this pile"
+       }
+      },
+      {
+       "value": "wieder",
+       "label": {
+        "de": "darf später wieder mitlegen",
+        "en": "you may join in again"
        }
       }
      ]
@@ -16556,13 +18519,17 @@
      "id": "vier",
      "type": "choice",
      "default": "raeumen",
+     "group": {
+      "de": "Besondere Karten",
+      "en": "Special cards"
+     },
      "label": {
       "de": "Vier gleiche Karten",
       "en": "Four of a kind"
      },
      "help": {
-      "de": "Abräumen: Sie schlagen alles, der Stapel geht weg und du machst weiter. Revolution: Bis zum Ende der Runde ist die Drei am höchsten und die Zwei am niedrigsten.",
-      "en": "Clear: they beat anything, the pile goes away and you play on. Revolution: until the end of the round threes are highest and twos lowest."
+      "de": "Abräumen: Sie schlagen alles, der Stapel geht weg und du machst weiter. Revolution: Bis zum Ende der Runde ist die Drei am höchsten und die Zwei am niedrigsten. Mit zwei Kartenspielen gilt das ab vier Karten.",
+      "en": "Clear: they beat anything, the pile goes away and you play on. Revolution: until the end of the round threes are highest and twos lowest. With two decks this goes for four or more."
      },
      "choices": [
       {
@@ -16589,33 +18556,328 @@
      ]
     },
     {
-     "id": "passen",
+     "id": "raeumt",
      "type": "choice",
-     "default": "raus",
+     "default": "keine",
+     "group": {
+      "de": "Besondere Karten",
+      "en": "Special cards"
+     },
      "label": {
-      "de": "Wer passt …",
-      "en": "If you pass …"
+      "de": "Diese Karte räumt ab",
+      "en": "This card clears the pile"
      },
      "help": {
-      "de": "Entweder bist du raus, bis der Stapel abgeräumt wird, oder du darfst später wieder mitlegen.",
-      "en": "Either you are out until the pile is cleared, or you may join in again later."
+      "de": "Sie beendet den Stapel sofort, und du machst weiter. Mit 32 Karten ist das Ass die höchste Karte.",
+      "en": "It ends the pile at once and you go on. With 32 cards, the ace is the highest card."
      },
      "choices": [
       {
-       "value": "raus",
+       "value": "keine",
        "label": {
-        "de": "ist für diesen Stapel raus",
-        "en": "you are out for this pile"
+        "de": "Keine",
+        "en": "None"
        }
       },
       {
-       "value": "wieder",
+       "value": "zwei",
        "label": {
-        "de": "darf später wieder mitlegen",
-        "en": "you may join in again"
+        "de": "Die Zwei (höchste)",
+        "en": "The two (highest)"
+       }
+      },
+      {
+       "value": "acht",
+       "label": {
+        "de": "Die Acht",
+        "en": "The eight"
+       }
+      },
+      {
+       "value": "beide",
+       "label": {
+        "de": "Zwei und Acht",
+        "en": "Two and eight"
        }
       }
      ]
+    },
+    {
+     "id": "bubedreht",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Besondere Karten",
+      "en": "Special cards"
+     },
+     "label": {
+      "de": "Bube dreht um",
+      "en": "Jacks turn things around"
+     },
+     "help": {
+      "de": "Nach Buben schlägt niedrig hoch, bis der Stapel weg ist.",
+      "en": "After jacks, low beats high until the pile is cleared."
+     }
+    },
+    {
+     "id": "sieben",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Besondere Karten",
+      "en": "Special cards"
+     },
+     "label": {
+      "de": "Sieben gibt weiter",
+      "en": "Sevens pass on"
+     },
+     "help": {
+      "de": "Für jede gelegte Sieben gibst du dem Nächsten eine Karte deiner Wahl.",
+      "en": "For each seven you play, you give the next player a card of your choice."
+     }
+    },
+    {
+     "id": "zehn",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Besondere Karten",
+      "en": "Special cards"
+     },
+     "label": {
+      "de": "Zehn wirft ab",
+      "en": "Tens throw away"
+     },
+     "help": {
+      "de": "Für jede gelegte Zehn wirfst du eine weitere Karte ab.",
+      "en": "For each ten you play, you throw away another card."
+     }
+    },
+    {
+     "id": "dreischlaegt",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Besondere Karten",
+      "en": "Special cards"
+     },
+     "needs": {
+      "joker": [
+       "hoch",
+       "ersatz"
+      ],
+      "karten": [
+       "52",
+       "104"
+      ]
+     },
+     "label": {
+      "de": "Pik-Drei schlägt den Joker",
+      "en": "Three of spades beats the joker"
+     },
+     "help": {
+      "de": "Liegt ein einzelner Joker, geht die Pik-Drei darüber und räumt ab.",
+      "en": "On a single joker you may play the three of spades. It clears the pile."
+     }
+    },
+    {
+     "id": "ende",
+     "type": "choice",
+     "default": "alles",
+     "group": {
+      "de": "Schluss der Runde",
+      "en": "End of the round"
+     },
+     "label": {
+      "de": "Verbotene letzte Karte",
+      "en": "Forbidden last card"
+     },
+     "help": {
+      "de": "Wer damit fertig wird, ist der neue Bettler. Bei einer Revolution ist statt der höchsten Karte die niedrigste verboten.",
+      "en": "Whoever finishes with it becomes the new Beggar. In a revolution, the lowest card is forbidden instead of the highest."
+     },
+     "choices": [
+      {
+       "value": "alles",
+       "label": {
+        "de": "Keine",
+        "en": "None"
+       }
+      },
+      {
+       "value": "zwei",
+       "label": {
+        "de": "Höchste Karte und Joker",
+        "en": "Highest card and jokers"
+       }
+      },
+      {
+       "value": "sonder",
+       "label": {
+        "de": "Dazu jede mit Wirkung",
+        "en": "Also any that do something"
+       }
+      }
+     ]
+    },
+    {
+     "id": "sturz",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Schluss der Runde",
+      "en": "End of the round"
+     },
+     "label": {
+      "de": "Gestürzter Präsident",
+      "en": "Overthrown President"
+     },
+     "help": {
+      "de": "Wird ein anderer zuerst fertig, legt der bisherige Präsident seine Karten weg und wird Bettler.",
+      "en": "If somebody else finishes first, the old President puts their cards away and becomes the Beggar."
+     }
+    },
+    {
+     "id": "tausch",
+     "type": "toggle",
+     "default": true,
+     "group": {
+      "de": "Tausch und Anfang",
+      "en": "Swap and lead"
+     },
+     "label": {
+      "de": "Karten tauschen",
+      "en": "Swap cards"
+     },
+     "help": {
+      "de": "Ab der zweiten Runde bekommt der Präsident vom Bettler die besten Karten und gibt ebenso viele zurück. Üblich sind zwei, Vize und Knecht tauschen eine.",
+      "en": "From the second round on, the President gets the Beggar's best cards and gives back as many. Two are usual, Vice and Peasant swap one."
+     }
+    },
+    {
+     "id": "tauschzahl",
+     "type": "choice",
+     "default": "zwei",
+     "group": {
+      "de": "Tausch und Anfang",
+      "en": "Swap and lead"
+     },
+     "needs": {
+      "tausch": true
+     },
+     "label": {
+      "de": "Karten beim Tausch",
+      "en": "Cards in the swap"
+     },
+     "help": {
+      "de": "Bei drei Karten tauschen Vize und Knecht zwei, und ab sechs Leuten auch die Plätze dazwischen eine.",
+      "en": "With three cards, Vice and Peasant swap two, and from six players on the places in between swap one as well."
+     },
+     "choices": [
+      {
+       "value": "eins",
+       "label": {
+        "de": "Eine, nur ganz oben und unten",
+        "en": "One, only top and bottom"
+       }
+      },
+      {
+       "value": "zwei",
+       "label": {
+        "de": "Zwei und eine",
+        "en": "Two and one"
+       }
+      },
+      {
+       "value": "drei",
+       "label": {
+        "de": "Drei, zwei und eine",
+        "en": "Three, two and one"
+       }
+      }
+     ]
+    },
+    {
+     "id": "rueckgabe",
+     "type": "choice",
+     "default": "frei",
+     "group": {
+      "de": "Tausch und Anfang",
+      "en": "Swap and lead"
+     },
+     "needs": {
+      "tausch": true
+     },
+     "label": {
+      "de": "Was geht zurück?",
+      "en": "What goes back?"
+     },
+     "choices": [
+      {
+       "value": "frei",
+       "label": {
+        "de": "Karten nach Wahl",
+        "en": "Cards of choice"
+       }
+      },
+      {
+       "value": "niedrigste",
+       "label": {
+        "de": "Immer die niedrigsten",
+        "en": "Always the lowest"
+       }
+      }
+     ]
+    },
+    {
+     "id": "anfang",
+     "type": "choice",
+     "default": "bettler",
+     "group": {
+      "de": "Tausch und Anfang",
+      "en": "Swap and lead"
+     },
+     "label": {
+      "de": "Wer beginnt die nächste Runde?",
+      "en": "Who leads the next round?"
+     },
+     "help": {
+      "de": "In der ersten Runde beginnt immer, wer die Kreuz-Drei hat, mit 32 Karten die Kreuz-Sieben.",
+      "en": "In the first round, whoever holds the three of clubs always leads, or the seven of clubs with 32 cards."
+     },
+     "choices": [
+      {
+       "value": "bettler",
+       "label": {
+        "de": "der Bettler",
+        "en": "the Beggar"
+       }
+      },
+      {
+       "value": "praesident",
+       "label": {
+        "de": "der Präsident",
+        "en": "the President"
+       }
+      }
+     ]
+    },
+    {
+     "id": "kreuzdrei",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Tausch und Anfang",
+      "en": "Swap and lead"
+     },
+     "label": {
+      "de": "Kreuz-Drei muss dabei sein",
+      "en": "Three of clubs must be included"
+     },
+     "help": {
+      "de": "Der allererste Zug der Partie muss die Kreuz-Drei enthalten.",
+      "en": "The very first play of the match has to include the three of clubs."
+     }
     }
    ]
   }
@@ -18836,8 +21098,14 @@
    "ai": "ai.js",
    "lessons": "lektionen.json",
    "players": [
-    2
+    2,
+    3,
+    4
    ],
+   "usual": 2,
+   "teams": {
+    "4": 2
+   },
    "deck": {
     "suits": [
      "C",
@@ -18869,7 +21137,10 @@
    "rounds": {
     "default": 99
    },
-   "goal": "ziel",
+   "goal": [
+    "ziel",
+    "zielbauern"
+   ],
    "unit": {
     "de": "Punkte",
     "en": "game points"
@@ -18917,9 +21188,63 @@
    ],
    "options": [
     {
+     "id": "art",
+     "type": "choice",
+     "default": "klassisch",
+     "main": true,
+     "label": {
+      "de": "Spielart",
+      "en": "Version"
+     },
+     "help": {
+      "de": "Schnapsen: zu zweit mit Talon. Zu dritt setzt immer der Geber aus. Talonschnapsen: zu dritt, einer gegen zwei. Bauernschnapsen: zu viert, zwei gegen zwei, mit Ansagen bis 24 Punkte.",
+      "en": "Schnapsen: for two, with a stock. With three the dealer always sits out. Talonschnapsen: for three, one against two. Bauernschnapsen: for four, two against two, with announcements, to 24 points."
+     },
+     "choices": [
+      {
+       "value": "klassisch",
+       "label": {
+        "de": "Schnapsen",
+        "en": "Schnapsen"
+       },
+       "players": [
+        2,
+        3
+       ]
+      },
+      {
+       "value": "talon",
+       "label": {
+        "de": "Talonschnapsen",
+        "en": "Talonschnapsen"
+       },
+       "players": [
+        3
+       ]
+      },
+      {
+       "value": "bauern",
+       "label": {
+        "de": "Bauernschnapsen",
+        "en": "Bauernschnapsen"
+       },
+       "players": [
+        4
+       ]
+      }
+     ]
+    },
+    {
      "id": "ziel",
      "type": "choice",
      "default": 7,
+     "group": {
+      "de": "Partie",
+      "en": "Match"
+     },
+     "needs": {
+      "art": "klassisch"
+     },
      "label": {
       "de": "Gespielt wird bis",
       "en": "Play to"
@@ -18953,9 +21278,192 @@
      ]
     },
     {
+     "id": "zielbauern",
+     "type": "choice",
+     "default": 24,
+     "group": {
+      "de": "Partie",
+      "en": "Match"
+     },
+     "needs": {
+      "art": [
+       "talon",
+       "bauern"
+      ]
+     },
+     "label": {
+      "de": "Gespielt wird bis",
+      "en": "Play to"
+     },
+     "help": {
+      "de": "Ein normales Spiel bringt ein bis drei Punkte, Ansagen fünf bis 24.",
+      "en": "A plain game earns one to three game points, announcements five to 24."
+     },
+     "choices": [
+      {
+       "value": 12,
+       "label": {
+        "de": "12 Punkte",
+        "en": "12 points"
+       }
+      },
+      {
+       "value": 24,
+       "label": {
+        "de": "24 Punkte",
+        "en": "24 points"
+       }
+      }
+     ]
+    },
+    {
+     "id": "bummerl",
+     "type": "choice",
+     "default": 1,
+     "group": {
+      "de": "Partie",
+      "en": "Match"
+     },
+     "label": {
+      "de": "Die Partie geht über",
+      "en": "The match lasts"
+     },
+     "help": {
+      "de": "Ein Bummerl bekommt, wer einen Durchgang bis zum Punktziel verliert. Danach beginnen alle wieder bei null. Wer als Erster so viele Durchgänge gewonnen hat, gewinnt die Partie.",
+      "en": "Whoever loses a game to the target gets a Bummerl. Then everyone starts from zero again. The first to win that many games wins the match."
+     },
+     "choices": [
+      {
+       "value": 1,
+       "label": {
+        "de": "ein Bummerl",
+        "en": "one Bummerl"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "de": "zwei gewonnene Bummerl",
+        "en": "two Bummerl won"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "de": "drei gewonnene Bummerl",
+        "en": "three Bummerl won"
+       }
+      }
+     ]
+    },
+    {
+     "id": "schneider",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Partie",
+      "en": "Match"
+     },
+     "needs": {
+      "bummerl": [
+       2,
+       3
+      ]
+     },
+     "label": {
+      "de": "Schneiderbummerl zählt doppelt",
+      "en": "Schneiderbummerl counts twice"
+     },
+     "help": {
+      "de": "Wer ohne einen einzigen Punkt verliert, bekommt gleich zwei Bummerl.",
+      "en": "Whoever loses without scoring a single point gets two Bummerl at once."
+     }
+    },
+    {
+     "id": "runter",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Partie",
+      "en": "Match"
+     },
+     "label": {
+      "de": "Herunter zählen",
+      "en": "Count down"
+     },
+     "help": {
+      "de": "Alle beginnen oben, bei sieben zum Beispiel, und schreiben ihre Punkte herunter. Wer null erreicht, gewinnt. Das ändert nur die Anzeige.",
+      "en": "Everyone starts at the top, at seven for example, and takes points off. Reaching zero wins. This only changes how the score is shown."
+     }
+    },
+    {
+     "id": "scharf",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Talon und Paare",
+      "en": "Stock and pairs"
+     },
+     "needs": {
+      "art": "klassisch"
+     },
+     "label": {
+      "de": "Scharfes Schnapsen",
+      "en": "Sharp Schnapsen"
+     },
+     "help": {
+      "de": "Ohne eigenen Stich darfst du nicht zudrehen, nicht tauschen und kein Paar ansagen. Ein Paar sagst du nur mit dem König an, und bei zwei Karten im Talon darf niemand mehr zudrehen.",
+      "en": "Without a trick of your own you may not close, swap or announce a pair. Pairs are announced with the king only, and nobody may close with just two cards left in the stock."
+     }
+    },
+    {
+     "id": "vorziehen",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Talon und Paare",
+      "en": "Stock and pairs"
+     },
+     "needs": {
+      "art": "klassisch"
+     },
+     "label": {
+      "de": "Zudrehen vor dem Nachziehen",
+      "en": "Close before drawing"
+     },
+     "help": {
+      "de": "Wer den Stich gewonnen hat, darf den Talon schließen, bevor beide nachziehen. Ihr spielt dann mit einer Karte weniger zu Ende. Sonst geht das erst nach dem Ziehen.",
+      "en": "Whoever won the trick may close the stock before both players draw. You then finish with one card less. Otherwise closing is only possible after drawing."
+     }
+    },
+    {
+     "id": "nachtausch",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Talon und Paare",
+      "en": "Stock and pairs"
+     },
+     "needs": {
+      "art": "klassisch"
+     },
+     "label": {
+      "de": "Tauschen, wenn der Gegner zudreht",
+      "en": "Swap when the opponent closes"
+     },
+     "help": {
+      "de": "Zudreht dein Gegner, darfst du deinen Trumpf-Buben noch schnell gegen die offene Karte tauschen.",
+      "en": "If your opponent closes the stock, you may still swap your jack of trumps for the open card."
+     }
+    },
+    {
      "id": "zaehlen",
      "type": "choice",
      "default": "tisch",
+     "group": {
+      "de": "Zählen und Werten",
+      "en": "Counting and scoring"
+     },
      "label": {
       "de": "Augen zählt",
       "en": "Card points are counted by"
@@ -18977,6 +21485,249 @@
        "label": {
         "de": "jeder selbst",
         "en": "the players"
+       }
+      }
+     ]
+    },
+    {
+     "id": "falsch",
+     "type": "choice",
+     "default": "zwei",
+     "group": {
+      "de": "Zählen und Werten",
+      "en": "Counting and scoring"
+     },
+     "needs": {
+      "zaehlen": "selbst"
+     },
+     "label": {
+      "de": "Falsch gemeldet kostet",
+      "en": "A wrong call costs"
+     },
+     "help": {
+      "de": "Nach Stand: einen Punkt, wenn du schon 33 Augen hast, zwei darunter und drei ohne eigenen Stich. Wer zugedreht hat und falsch meldet, zahlt immer mindestens zwei.",
+      "en": "By the state of play: one point if you already have 33, two below that and three without a trick of your own. Whoever closed the stock and miscounts always pays at least two."
+     },
+     "choices": [
+      {
+       "value": "zwei",
+       "label": {
+        "de": "zwei Punkte",
+        "en": "two points"
+       }
+      },
+      {
+       "value": "stand",
+       "label": {
+        "de": "einen bis drei, je nach Stand",
+        "en": "one to three, by the state of play"
+       }
+      }
+     ]
+    },
+    {
+     "id": "wertung",
+     "type": "choice",
+     "default": "moment",
+     "group": {
+      "de": "Zählen und Werten",
+      "en": "Counting and scoring"
+     },
+     "needs": {
+      "art": "klassisch"
+     },
+     "label": {
+      "de": "Nach dem Zudrehen zählt",
+      "en": "After closing, what counts is"
+     },
+     "help": {
+      "de": "Ob der Sieg einen, zwei oder drei Punkte bringt, hängt von den Augen und Stichen des Gegners ab: entweder in dem Moment, in dem zugedreht wurde, oder am Ende der Runde.",
+      "en": "Whether a win earns one, two or three points depends on the opponent’s points and tricks: either at the moment of closing or at the end of the round."
+     },
+     "choices": [
+      {
+       "value": "moment",
+       "label": {
+        "de": "der Stand in diesem Moment",
+        "en": "how things stood then"
+       }
+      },
+      {
+       "value": "ende",
+       "label": {
+        "de": "der Stand am Ende",
+        "en": "how things stand at the end"
+       }
+      }
+     ]
+    },
+    {
+     "id": "schluss",
+     "type": "choice",
+     "default": "stich",
+     "group": {
+      "de": "Zählen und Werten",
+      "en": "Counting and scoring"
+     },
+     "label": {
+      "de": "Hat niemand 66, gewinnt",
+      "en": "If nobody has 66, the winner is"
+     },
+     "help": {
+      "de": "Gilt, wenn alle Karten gespielt sind und niemand zugedreht hat. Die zehn Augen für den letzten Stich können den Sieg noch drehen.",
+      "en": "Applies when all cards have been played and nobody closed. The ten points for the last trick can still turn the game."
+     },
+     "choices": [
+      {
+       "value": "stich",
+       "label": {
+        "de": "der letzte Stich",
+        "en": "the last trick"
+       }
+      },
+      {
+       "value": "augen",
+       "label": {
+        "de": "mehr Augen",
+        "en": "more points"
+       }
+      },
+      {
+       "value": "zehn",
+       "label": {
+        "de": "mehr Augen, letzter Stich zählt 10",
+        "en": "more points, last trick counts 10"
+       }
+      }
+     ]
+    },
+    {
+     "id": "rufen",
+     "type": "choice",
+     "default": "drei",
+     "group": {
+      "de": "Trumpf und Ansagen",
+      "en": "Trumps and announcements"
+     },
+     "needs": {
+      "art": [
+       "talon",
+       "bauern"
+      ]
+     },
+     "label": {
+      "de": "Der Rufer sieht zuerst",
+      "en": "The caller first sees"
+     },
+     "help": {
+      "de": "Üblich sind drei Karten. Passt keine Farbe, lässt er die nächste Karte aufschlagen, und deren Farbe wird Trumpf.",
+      "en": "Three cards is usual. If no suit fits, the next card is turned up and its suit becomes trumps."
+     },
+     "choices": [
+      {
+       "value": "drei",
+       "label": {
+        "de": "drei Karten",
+        "en": "three cards"
+       }
+      },
+      {
+       "value": "alle",
+       "label": {
+        "de": "alle seine Karten",
+        "en": "all of their cards"
+       }
+      }
+     ]
+    },
+    {
+     "id": "bettler",
+     "type": "choice",
+     "default": 5,
+     "group": {
+      "de": "Trumpf und Ansagen",
+      "en": "Trumps and announcements"
+     },
+     "needs": {
+      "art": [
+       "talon",
+       "bauern"
+      ]
+     },
+     "label": {
+      "de": "Bettler",
+      "en": "Bettler"
+     },
+     "help": {
+      "de": "Wer Bettler ansagt, darf keinen Stich machen. Trumpf gibt es dabei nicht.",
+      "en": "Whoever announces Bettler must not win a trick. There are no trumps."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "gibt es nicht",
+        "en": "not played"
+       }
+      },
+      {
+       "value": 4,
+       "label": {
+        "de": "zählt 4",
+        "en": "counts 4"
+       }
+      },
+      {
+       "value": 5,
+       "label": {
+        "de": "zählt 5",
+        "en": "counts 5"
+       }
+      }
+     ]
+    },
+    {
+     "id": "flecken",
+     "type": "choice",
+     "default": "voll",
+     "group": {
+      "de": "Trumpf und Ansagen",
+      "en": "Trumps and announcements"
+     },
+     "needs": {
+      "art": [
+       "talon",
+       "bauern"
+      ]
+     },
+     "label": {
+      "de": "Kontra",
+      "en": "Kontra"
+     },
+     "help": {
+      "de": "Mit Kontra (auch „Flecken“ genannt) verdoppeln die Gegner das Spiel, mit Re zählt es vierfach.",
+      "en": "With Kontra the opponents double the game, and a redouble makes it count four times."
+     },
+     "choices": [
+      {
+       "value": "voll",
+       "label": {
+        "de": "Kontra und Re",
+        "en": "Kontra and redouble"
+       }
+      },
+      {
+       "value": "kontra",
+       "label": {
+        "de": "nur Kontra",
+        "en": "Kontra only"
+       }
+      },
+      {
+       "value": "ohne",
+       "label": {
+        "de": "gibt es nicht",
+        "en": "not played"
        }
       }
      ]
@@ -19578,12 +22329,89 @@
    ],
    "options": [
     {
+     "id": "spielart",
+     "type": "choice",
+     "main": true,
+     "default": 31,
+     "label": {
+      "de": "Spielart",
+      "en": "Version"
+     },
+     "help": {
+      "de": "Bis 41 hat jeder vier Karten, und vier liegen auf dem Tisch. Vier Gleiche zählen dann 40½. Ab sieben Spielern sind immer 52 Karten dabei.",
+      "en": "Up to 41, everyone holds four cards and four lie on the table. Four of a kind then count 40½. With seven or more players there are always 52 cards."
+     },
+     "choices": [
+      {
+       "value": 31,
+       "label": {
+        "de": "drei Karten, bis 31",
+        "en": "three cards, up to 31"
+       }
+      },
+      {
+       "value": 41,
+       "label": {
+        "de": "vier Karten, bis 41",
+        "en": "four cards, up to 41"
+       }
+      }
+     ]
+    },
+    {
+     "id": "wertung",
+     "type": "choice",
+     "default": "leben",
+     "label": {
+      "de": "Gespielt wird",
+      "en": "You play for"
+     },
+     "group": {
+      "de": "Partie",
+      "en": "The game"
+     },
+     "help": {
+      "de": "Um Leben scheidet einer nach dem anderen aus. Sonst bleiben alle dabei, und jeder gibt gleich oft: Entweder bekommt der Verlierer einen Strich, oder jeder schreibt den Wert seines Blatts auf.",
+      "en": "For lives, players drop out one by one. Otherwise everyone stays in and deals equally often: either the loser gets a stroke, or everyone scores the value of their hand."
+     },
+     "choices": [
+      {
+       "value": "leben",
+       "label": {
+        "de": "um Leben",
+        "en": "lives"
+       }
+      },
+      {
+       "value": "striche",
+       "label": {
+        "de": "um Striche, niemand scheidet aus",
+        "en": "strokes, nobody drops out"
+       }
+      },
+      {
+       "value": "punkte",
+       "label": {
+        "de": "um Punkte, jedes Blatt zählt",
+        "en": "points, every hand counts"
+       }
+      }
+     ]
+    },
+    {
      "id": "leben",
      "type": "choice",
      "default": 3,
      "label": {
       "de": "Leben",
       "en": "Lives"
+     },
+     "group": {
+      "de": "Partie",
+      "en": "The game"
+     },
+     "needs": {
+      "wertung": "leben"
      },
      "help": {
       "de": "Wer keines mehr hat, schwimmt. Wer dann noch einmal verliert, ist raus.",
@@ -19609,6 +22437,106 @@
      ]
     },
     {
+     "id": "ohneschwimmen",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Ohne Schwimmen",
+      "en": "No swimming"
+     },
+     "group": {
+      "de": "Partie",
+      "en": "The game"
+     },
+     "needs": {
+      "wertung": "leben"
+     },
+     "help": {
+      "de": "Wer sein letztes Leben verliert, ist sofort raus.",
+      "en": "Whoever loses their last life is out at once."
+     }
+    },
+    {
+     "id": "gibt",
+     "type": "choice",
+     "default": "reihum",
+     "label": {
+      "de": "Wer gibt?",
+      "en": "Who deals?"
+     },
+     "group": {
+      "de": "Partie",
+      "en": "The game"
+     },
+     "help": {
+      "de": "Bei mehreren Verlierern gibt der erste nach dem alten Geber. Ist der Verlierer ausgeschieden, geht es reihum.",
+      "en": "If several players lose, the first one after the old dealer deals. If the loser is out, the deal simply moves on."
+     },
+     "choices": [
+      {
+       "value": "reihum",
+       "label": {
+        "de": "reihum",
+        "en": "in turn"
+       }
+      },
+      {
+       "value": "verlierer",
+       "label": {
+        "de": "der Verlierer",
+        "en": "the loser"
+       }
+      }
+     ]
+    },
+    {
+     "id": "blatt",
+     "type": "choice",
+     "default": 32,
+     "label": {
+      "de": "Kartenblatt",
+      "en": "The pack"
+     },
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "help": {
+      "de": "Mit 52 Karten kommen Zwei bis Sechs dazu, sie zählen ihre Zahl. Mit doppelten Karten gibt es mehr Drillinge. Mehr als 31 zählt eine Farbe nie.",
+      "en": "With 52 cards, two to six join in and count their number. With two packs, three of a kind is easier. One suit never counts more than 31."
+     },
+     "choices": [
+      {
+       "value": 32,
+       "label": {
+        "de": "32 Karten",
+        "en": "32 cards"
+       }
+      },
+      {
+       "value": 52,
+       "label": {
+        "de": "52 Karten",
+        "en": "52 cards"
+       }
+      },
+      {
+       "value": 64,
+       "label": {
+        "de": "zweimal 32 Karten",
+        "en": "two packs of 32"
+       }
+      },
+      {
+       "value": 104,
+       "label": {
+        "de": "zweimal 52 Karten",
+        "en": "two packs of 52"
+       }
+      }
+     ]
+    },
+    {
      "id": "geberwahl",
      "type": "toggle",
      "default": true,
@@ -19616,10 +22544,348 @@
       "de": "Geber hat die Wahl",
       "en": "Dealer's choice"
      },
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
      "help": {
-      "de": "Der Geber darf sein Blatt gegen drei verdeckte Karten tauschen, bevor sie auf den Tisch kommen.",
-      "en": "The dealer may swap their hand for the three hidden cards before these go on the table."
+      "de": "Der Geber darf sein Blatt gegen die verdeckten Karten tauschen, bevor sie auf den Tisch kommen.",
+      "en": "The dealer may swap their hand for the hidden cards before these go on the table."
      }
+    },
+    {
+     "id": "drilling",
+     "type": "toggle",
+     "default": true,
+     "label": {
+      "de": "Drei Gleiche zählen 30½",
+      "en": "Three of a kind count 30½"
+     },
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "help": {
+      "de": "Ausgeschaltet zählen nur Farben. Drei Asse bleiben trotzdem Feuer.",
+      "en": "Switched off, only suits count. Three aces are still Fire."
+     }
+    },
+    {
+     "id": "alle",
+     "type": "choice",
+     "default": "frei",
+     "label": {
+      "de": "Alle drei tauschen",
+      "en": "Swapping all three"
+     },
+     "group": {
+      "de": "Tauschen und Schieben",
+      "en": "Swapping and passing"
+     },
+     "help": {
+      "de": "Oft heißt alle drei nehmen zugleich klopfen: Die anderen sind dann noch einmal dran. Hat schon jemand geklopft, ist es ein gewöhnlicher Tausch.",
+      "en": "Taking all three often means knocking as well: the others then get one more turn. Once somebody has knocked, it is an ordinary swap."
+     },
+     "choices": [
+      {
+       "value": "frei",
+       "label": {
+        "de": "erlaubt",
+        "en": "allowed"
+       }
+      },
+      {
+       "value": "klopft",
+       "label": {
+        "de": "erlaubt, heißt klopfen",
+        "en": "allowed, counts as a knock"
+       }
+      },
+      {
+       "value": "verboten",
+       "label": {
+        "de": "verboten",
+        "en": "not allowed"
+       }
+      }
+     ]
+    },
+    {
+     "id": "mehrere",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Auch zwei Karten tauschen",
+      "en": "Swapping two cards as well"
+     },
+     "group": {
+      "de": "Tauschen und Schieben",
+      "en": "Swapping and passing"
+     },
+     "help": {
+      "de": "Sonst tauschst du eine Karte oder alle. Bis 41 gehen damit auch drei.",
+      "en": "Otherwise you swap one card or all of them. Up to 41, three are fine too."
+     }
+    },
+    {
+     "id": "schieben",
+     "type": "choice",
+     "default": "neu",
+     "label": {
+      "de": "Schieben",
+      "en": "Passing"
+     },
+     "group": {
+      "de": "Tauschen und Schieben",
+      "en": "Swapping and passing"
+     },
+     "help": {
+      "de": "Verboten heißt: Du musst tauschen oder klopfen. Nur nach dem Klopfen darfst du dein Blatt behalten.",
+      "en": "Not allowed means you must swap or knock. Only after a knock may you keep your hand as it is."
+     },
+     "choices": [
+      {
+       "value": "neu",
+       "label": {
+        "de": "alle schieben: neue Tischkarten",
+        "en": "all pass: new table cards"
+       }
+      },
+      {
+       "value": "auf",
+       "label": {
+        "de": "alle schieben: aufdecken",
+        "en": "all pass: showdown"
+       }
+      },
+      {
+       "value": "nie",
+       "label": {
+        "de": "verboten",
+        "en": "not allowed"
+       }
+      }
+     ]
+    },
+    {
+     "id": "klopfen",
+     "type": "choice",
+     "default": "sofort",
+     "label": {
+      "de": "Klopfen ab",
+      "en": "Knocking from"
+     },
+     "group": {
+      "de": "Klopfen",
+      "en": "Knocking"
+     },
+     "help": {
+      "de": "Im ersten Umlauf ist jeder einmal dran. Oft darf erst danach geklopft werden.",
+      "en": "In the first round of turns everyone plays once. Often nobody may knock before that."
+     },
+     "choices": [
+      {
+       "value": "sofort",
+       "label": {
+        "de": "dem ersten Zug",
+        "en": "the first turn"
+       }
+      },
+      {
+       "value": "runde2",
+       "label": {
+        "de": "dem zweiten Umlauf",
+        "en": "the second round of turns"
+       }
+      }
+     ]
+    },
+    {
+     "id": "nachtausch",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Tauschen und gleich klopfen",
+      "en": "Swap and knock in one turn"
+     },
+     "group": {
+      "de": "Klopfen",
+      "en": "Knocking"
+     },
+     "help": {
+      "de": "Nach dem Tauschen darfst du im selben Zug noch klopfen.",
+      "en": "After swapping you may still knock in the same turn."
+     }
+    },
+    {
+     "id": "letzter",
+     "type": "choice",
+     "default": "einer",
+     "label": {
+      "de": "Nach dem Klopfen",
+      "en": "After the knock"
+     },
+     "group": {
+      "de": "Klopfen",
+      "en": "Knocking"
+     },
+     "help": {
+      "de": "Üblich ist noch ein Zug für alle anderen. Ohne ihn zählt, was jeder gerade hat.",
+      "en": "Usually everyone else gets one more turn. Without it, hands count as they are."
+     },
+     "choices": [
+      {
+       "value": "einer",
+       "label": {
+        "de": "jeder noch einen Zug",
+        "en": "one more turn each"
+       }
+      },
+      {
+       "value": "keiner",
+       "label": {
+        "de": "sofort aufdecken",
+        "en": "showdown at once"
+       }
+      }
+     ]
+    },
+    {
+     "id": "gleichstand",
+     "type": "choice",
+     "default": "alle",
+     "label": {
+      "de": "Gleichstand ganz unten",
+      "en": "Tie for the lowest hand"
+     },
+     "group": {
+      "de": "Wer verliert",
+      "en": "Who loses"
+     },
+     "help": {
+      "de": "Bei „Farbe“ schlägt Kreuz Pik, Pik Herz und Herz Karo. Ist auch die gleich, zählt die höhere Karte.",
+      "en": "With “suit”, clubs beat spades, spades beat hearts and hearts beat diamonds. If that is equal too, the higher card counts."
+     },
+     "choices": [
+      {
+       "value": "alle",
+       "label": {
+        "de": "alle verlieren",
+        "en": "all of them lose"
+       }
+      },
+      {
+       "value": "farbe",
+       "label": {
+        "de": "die Farbe entscheidet",
+        "en": "the suit decides"
+       }
+      }
+     ]
+    },
+    {
+     "id": "falsch",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Falsch geklopft kostet doppelt",
+      "en": "A wrong knock costs double"
+     },
+     "group": {
+      "de": "Wer verliert",
+      "en": "Who loses"
+     },
+     "help": {
+      "de": "Wer klopft und selbst das kleinste Blatt hat, verliert zwei Leben. Um Punkte wird sein Blatt abgezogen.",
+      "en": "Whoever knocks and holds the lowest hand loses two lives. When playing for points, their hand is subtracted."
+     }
+    },
+    {
+     "id": "einunddreissig",
+     "type": "choice",
+     "default": "sofort",
+     "label": {
+      "de": "31 auf der Hand",
+      "en": "31 in hand"
+     },
+     "group": {
+      "de": "Wer verliert",
+      "en": "Who loses"
+     },
+     "help": {
+      "de": "Bis 41 gilt das für 41 Punkte.",
+      "en": "Up to 41, this goes for 41 points."
+     },
+     "choices": [
+      {
+       "value": "sofort",
+       "label": {
+        "de": "sofort Schluss, der Kleinste verliert",
+        "en": "ends at once, lowest loses"
+       }
+      },
+      {
+       "value": "alle",
+       "label": {
+        "de": "sofort Schluss, alle anderen verlieren",
+        "en": "ends at once, everyone else loses"
+       }
+      },
+      {
+       "value": "weiter",
+       "label": {
+        "de": "es geht normal weiter",
+        "en": "play simply goes on"
+       }
+      }
+     ]
+    },
+    {
+     "id": "feuer",
+     "type": "choice",
+     "default": "eins",
+     "label": {
+      "de": "Feuer (drei Asse)",
+      "en": "Fire (three aces)"
+     },
+     "group": {
+      "de": "Wer verliert",
+      "en": "Who loses"
+     },
+     "help": {
+      "de": "Feuer beendet das Blatt sofort, und alle anderen verlieren. Ohne Feuer sind drei Asse nur drei Gleiche. Um Punkte zählt Feuer 32.",
+      "en": "Fire ends the hand at once and everyone else loses. Without Fire, three aces are just three of a kind. When playing for points, Fire counts 32."
+     },
+     "choices": [
+      {
+       "value": "eins",
+       "label": {
+        "de": "kostet ein Leben",
+        "en": "costs one life"
+       }
+      },
+      {
+       "value": "geben",
+       "label": {
+        "de": "gleich beim Geben zwei Leben",
+        "en": "two lives if dealt right away"
+       }
+      },
+      {
+       "value": "zwei",
+       "label": {
+        "de": "kostet zwei Leben",
+        "en": "costs two lives"
+       }
+      },
+      {
+       "value": "nie",
+       "label": {
+        "de": "gibt es nicht",
+        "en": "does not exist"
+       }
+      }
+     ]
     }
    ],
    "phrases": [
@@ -20286,8 +23552,14 @@
    "ai": "ai.js",
    "lessons": "lektionen.json",
    "players": [
-    2
+    2,
+    3,
+    4
    ],
+   "usual": 2,
+   "teams": {
+    "4": 2
+   },
    "deck": {
     "suits": [
      "C",
@@ -20368,9 +23640,50 @@
    ],
    "options": [
     {
+     "id": "art",
+     "type": "choice",
+     "default": "klassisch",
+     "main": true,
+     "label": {
+      "de": "Spielart",
+      "en": "Version"
+     },
+     "help": {
+      "de": "Sechsundsechzig: zu zweit mit Talon. Zu dritt setzt immer der Geber aus. Kreuz-Sechsundsechzig: zu viert, zwei gegen zwei, ohne Talon.",
+      "en": "Sixty-Six: for two, with a stock. With three the dealer always sits out. Four-hand Sixty-Six: two against two, without a stock."
+     },
+     "choices": [
+      {
+       "value": "klassisch",
+       "label": {
+        "de": "Sechsundsechzig",
+        "en": "Sixty-Six"
+       },
+       "players": [
+        2,
+        3
+       ]
+      },
+      {
+       "value": "kreuz",
+       "label": {
+        "de": "Kreuz-Sechsundsechzig",
+        "en": "Four-hand Sixty-Six"
+       },
+       "players": [
+        4
+       ]
+      }
+     ]
+    },
+    {
      "id": "ziel",
      "type": "choice",
      "default": 7,
+     "group": {
+      "de": "Partie",
+      "en": "Match"
+     },
      "label": {
       "de": "Gespielt wird bis",
       "en": "Play to"
@@ -20404,9 +23717,197 @@
      ]
     },
     {
+     "id": "bummerl",
+     "type": "choice",
+     "default": 1,
+     "group": {
+      "de": "Partie",
+      "en": "Match"
+     },
+     "label": {
+      "de": "Die Partie geht über",
+      "en": "The match lasts"
+     },
+     "help": {
+      "de": "Wer das Punktziel erreicht, gewinnt einen Satz. Danach beginnen alle wieder bei null. Wer als Erster so viele Sätze hat, gewinnt die Partie.",
+      "en": "Reaching the target wins a set. Then everyone starts from zero again. The first to win that many sets wins the match."
+     },
+     "choices": [
+      {
+       "value": 1,
+       "label": {
+        "de": "einen Satz",
+        "en": "one set"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "de": "zwei gewonnene Sätze",
+        "en": "two sets won"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "de": "drei gewonnene Sätze",
+        "en": "three sets won"
+       }
+      }
+     ]
+    },
+    {
+     "id": "schneider",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Partie",
+      "en": "Match"
+     },
+     "needs": {
+      "bummerl": [
+       2,
+       3
+      ]
+     },
+     "label": {
+      "de": "Zu null zählt doppelt",
+      "en": "A shutout counts twice"
+     },
+     "help": {
+      "de": "Wer einen Satz gewinnt, ohne dass die anderen einen Punkt haben, bekommt dafür zwei.",
+      "en": "Winning a set while the others have no point at all counts as two sets."
+     }
+    },
+    {
+     "id": "runter",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Partie",
+      "en": "Match"
+     },
+     "label": {
+      "de": "Herunter zählen",
+      "en": "Count down"
+     },
+     "help": {
+      "de": "Alle beginnen oben, bei sieben zum Beispiel, und schreiben ihre Punkte herunter. Wer null erreicht, gewinnt. Das ändert nur die Anzeige.",
+      "en": "Everyone starts at the top, at seven for example, and takes points off. Reaching zero wins. This only changes how the score is shown."
+     }
+    },
+    {
+     "id": "tausch",
+     "type": "choice",
+     "default": "stich",
+     "group": {
+      "de": "Talon und Paare",
+      "en": "Stock and pairs"
+     },
+     "needs": {
+      "art": "klassisch"
+     },
+     "label": {
+      "de": "Trumpf-Neun tauschen",
+      "en": "Swapping the nine of trumps"
+     },
+     "help": {
+      "de": "Üblich ist: Du musst schon einen Stich haben.",
+      "en": "Usually you need to have won a trick first."
+     },
+     "choices": [
+      {
+       "value": "stich",
+       "label": {
+        "de": "nach dem ersten eigenen Stich",
+        "en": "after your first trick"
+       }
+      },
+      {
+       "value": "gleich",
+       "label": {
+        "de": "jederzeit beim Ausspielen",
+        "en": "whenever you lead"
+       }
+      }
+     ]
+    },
+    {
+     "id": "spaet",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Talon und Paare",
+      "en": "Stock and pairs"
+     },
+     "needs": {
+      "art": "klassisch"
+     },
+     "label": {
+      "de": "Paare auch später ansagen",
+      "en": "Announce pairs later too"
+     },
+     "help": {
+      "de": "König und Dame zählen auch dann noch, wenn der Talon leer oder gedeckt ist.",
+      "en": "King and queen still count once the stock is empty or closed."
+     }
+    },
+    {
+     "id": "vorziehen",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Talon und Paare",
+      "en": "Stock and pairs"
+     },
+     "needs": {
+      "art": "klassisch"
+     },
+     "label": {
+      "de": "Decken vor dem Nachziehen",
+      "en": "Close before drawing"
+     },
+     "help": {
+      "de": "Wer den Stich gewonnen hat, darf den Talon schließen, bevor beide nachziehen. Ihr spielt dann mit einer Karte weniger zu Ende. Sonst geht das erst nach dem Ziehen.",
+      "en": "Whoever won the trick may close the stock before both players draw. You then finish with one card less. Otherwise closing is only possible after drawing."
+     }
+    },
+    {
+     "id": "nachtausch",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Talon und Paare",
+      "en": "Stock and pairs"
+     },
+     "needs": {
+      "art": "klassisch"
+     },
+     "label": {
+      "de": "Tauschen, wenn der Gegner deckt",
+      "en": "Swap when the opponent closes"
+     },
+     "help": {
+      "de": "Deckt dein Gegner, darfst du deine Trumpf-Neun noch schnell gegen die offene Karte tauschen. Einen Stich brauchst du dafür trotzdem, wenn das bei euch gilt.",
+      "en": "If your opponent closes the stock, you may still swap your nine of trumps for the open card. You still need a trick if that rule applies at your table."
+     }
+    },
+    {
      "id": "zaehlen",
      "type": "choice",
      "default": "tisch",
+     "group": {
+      "de": "Zählen und Werten",
+      "en": "Counting and scoring"
+     },
+     "needs": [
+      {
+       "art": "klassisch"
+      },
+      {
+       "kreuzart": "stopp"
+      }
+     ],
      "label": {
       "de": "Augen zählt",
       "en": "Card points are counted by"
@@ -20433,17 +23934,196 @@
      ]
     },
     {
-     "id": "spaet",
-     "type": "toggle",
-     "default": false,
+     "id": "falsch",
+     "type": "choice",
+     "default": "zwei",
+     "group": {
+      "de": "Zählen und Werten",
+      "en": "Counting and scoring"
+     },
+     "needs": {
+      "zaehlen": "selbst"
+     },
      "label": {
-      "de": "Paare auch später ansagen",
-      "en": "Announce pairs later too"
+      "de": "Falsch gemeldet kostet",
+      "en": "A wrong call costs"
      },
      "help": {
-      "de": "König und Dame zählen auch dann noch, wenn der Talon leer oder gedeckt ist.",
-      "en": "King and queen still count once the stock is empty or closed."
-     }
+      "de": "Nach Stand: einen Punkt, wenn du schon 33 Augen hast, zwei darunter und drei ohne eigenen Stich. Wer gedeckt hat und falsch meldet, zahlt immer mindestens zwei.",
+      "en": "By the state of play: one point if you already have 33, two below that and three without a trick of your own. Whoever closed the stock and miscounts always pays at least two."
+     },
+     "choices": [
+      {
+       "value": "zwei",
+       "label": {
+        "de": "zwei Punkte",
+        "en": "two points"
+       }
+      },
+      {
+       "value": "stand",
+       "label": {
+        "de": "einen bis drei, je nach Stand",
+        "en": "one to three, by the state of play"
+       }
+      }
+     ]
+    },
+    {
+     "id": "wertung",
+     "type": "choice",
+     "default": "ende",
+     "group": {
+      "de": "Zählen und Werten",
+      "en": "Counting and scoring"
+     },
+     "needs": {
+      "art": "klassisch"
+     },
+     "label": {
+      "de": "Nach dem Decken zählt",
+      "en": "After closing, what counts is"
+     },
+     "help": {
+      "de": "Ob der Sieg einen, zwei oder drei Punkte bringt, hängt von den Augen und Stichen des Gegners ab: entweder in dem Moment, in dem gedeckt wurde, oder am Ende der Runde.",
+      "en": "Whether a win earns one, two or three points depends on the opponent’s points and tricks: either at the moment of closing or at the end of the round."
+     },
+     "choices": [
+      {
+       "value": "moment",
+       "label": {
+        "de": "der Stand in diesem Moment",
+        "en": "how things stood then"
+       }
+      },
+      {
+       "value": "ende",
+       "label": {
+        "de": "der Stand am Ende",
+        "en": "how things stand at the end"
+       }
+      }
+     ]
+    },
+    {
+     "id": "schluss",
+     "type": "choice",
+     "default": "zehn",
+     "group": {
+      "de": "Zählen und Werten",
+      "en": "Counting and scoring"
+     },
+     "needs": [
+      {
+       "art": "klassisch"
+      },
+      {
+       "kreuzart": "stopp"
+      }
+     ],
+     "label": {
+      "de": "Hat niemand 66, gewinnt",
+      "en": "If nobody has 66, the winner is"
+     },
+     "help": {
+      "de": "Gilt, wenn alle Karten gespielt sind. Zehn Augen für den letzten Stich gibt es nur, wenn der Talon leer gespielt wurde.",
+      "en": "Applies when all cards have been played. The ten points for the last trick are only given if the stock was played out."
+     },
+     "choices": [
+      {
+       "value": "stich",
+       "label": {
+        "de": "der letzte Stich",
+        "en": "the last trick"
+       }
+      },
+      {
+       "value": "augen",
+       "label": {
+        "de": "mehr Augen",
+        "en": "more points"
+       }
+      },
+      {
+       "value": "zehn",
+       "label": {
+        "de": "mehr Augen, letzter Stich zählt 10",
+        "en": "more points, last trick counts 10"
+       }
+      }
+     ]
+    },
+    {
+     "id": "kreuzart",
+     "type": "choice",
+     "default": "ganz",
+     "group": {
+      "de": "Zu viert",
+      "en": "Four players"
+     },
+     "needs": {
+      "art": "kreuz"
+     },
+     "label": {
+      "de": "Gespielt wird",
+      "en": "The deal is played"
+     },
+     "help": {
+      "de": "Bis zum letzten Stich: ohne Paare, 66 Augen bringen einen Punkt, 100 zwei und alle Stiche drei. Bis 66: Paare zählen 20 und 40, und wer zuerst 66 hat, beendet die Runde wie zu zweit.",
+      "en": "To the last trick: no pairs, 66 points earn one game point, 100 earn two and all tricks three. To 66: pairs count 20 and 40, and the first side to 66 ends the round, as with two players."
+     },
+     "choices": [
+      {
+       "value": "ganz",
+       "label": {
+        "de": "bis zum letzten Stich",
+        "en": "to the last trick"
+       }
+      },
+      {
+       "value": "stopp",
+       "label": {
+        "de": "bis 66, mit Paaren",
+        "en": "to 66, with pairs"
+       }
+      }
+     ]
+    },
+    {
+     "id": "kreuzblatt",
+     "type": "choice",
+     "default": 32,
+     "group": {
+      "de": "Zu viert",
+      "en": "Four players"
+     },
+     "needs": {
+      "art": "kreuz"
+     },
+     "label": {
+      "de": "Karten zu viert",
+      "en": "Cards for four"
+     },
+     "help": {
+      "de": "Mit 32 Karten kommen Siebenen und Achten dazu. Sie zählen nichts, und jeder hat acht Karten statt sechs.",
+      "en": "With 32 cards the sevens and eights join in. They count nothing, and everyone holds eight cards instead of six."
+     },
+     "choices": [
+      {
+       "value": 32,
+       "label": {
+        "de": "32 Karten",
+        "en": "32 cards"
+       }
+      },
+      {
+       "value": 24,
+       "label": {
+        "de": "24 Karten",
+        "en": "24 cards"
+       }
+      }
+     ]
     }
    ]
   }
@@ -20555,12 +24235,93 @@
    ],
    "options": [
     {
+     "id": "karten",
+     "type": "choice",
+     "main": true,
+     "default": "32",
+     "label": {
+      "de": "Karten und ihre Werte",
+      "en": "The cards and their values"
+     },
+     "help": {
+      "de": "Bube 2, Dame 3 und König 4 ist die alte deutsche Zählweise mit 32 Karten. Mit 52 Karten und Bildern zu 10 zählst du wie beim Blackjack.",
+      "en": "Jack 2, queen 3 and king 4 is the old German way with 32 cards. With 52 cards and pictures worth 10 you count as in Blackjack."
+     },
+     "choices": [
+      {
+       "value": "32",
+       "label": {
+        "de": "32 Karten, Bilder 2, 3, 4",
+        "en": "32 cards, pictures 2, 3, 4"
+       }
+      },
+      {
+       "value": "32z",
+       "label": {
+        "de": "32 Karten, Bilder 10",
+        "en": "32 cards, pictures 10"
+       }
+      },
+      {
+       "value": "52",
+       "label": {
+        "de": "52 Karten, Bilder 2, 3, 4",
+        "en": "52 cards, pictures 2, 3, 4"
+       }
+      },
+      {
+       "value": "52z",
+       "label": {
+        "de": "52 Karten, Bilder 10",
+        "en": "52 cards, pictures 10"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ass",
+     "type": "choice",
+     "default": "elf",
+     "label": {
+      "de": "Ein Ass zählt",
+      "en": "An ace counts"
+     },
+     "group": {
+      "de": "Karten",
+      "en": "Cards"
+     },
+     "help": {
+      "de": "Mit 1 oder 11 zählt es immer so, wie es dir gerade besser passt. Zwei Asse als erste Karten bleiben Feuer.",
+      "en": "With 1 or 11 it always counts whichever suits you better. Two aces as your first cards are still Fire."
+     },
+     "choices": [
+      {
+       "value": "elf",
+       "label": {
+        "de": "immer 11",
+        "en": "always 11"
+       }
+      },
+      {
+       "value": "einself",
+       "label": {
+        "de": "1 oder 11",
+        "en": "1 or 11"
+       }
+      }
+     ]
+    },
+    {
      "id": "guthaben",
      "type": "choice",
      "default": 50,
      "label": {
       "de": "Spielmünzen zu Beginn",
       "en": "Toy coins to start with"
+     },
+     "group": {
+      "de": "Einsätze",
+      "en": "Stakes"
      },
      "help": {
       "de": "Mit mehr Münzen steigen auch die Einsätze. Bei 100 setzt du bis zu 20.",
@@ -20582,30 +24343,108 @@
      ]
     },
     {
-     "id": "bank",
-     "type": "choice",
-     "default": "reihum",
+     "id": "blind",
+     "type": "toggle",
+     "default": false,
      "label": {
-      "de": "Die Bank wandert",
-      "en": "The bank moves on"
+      "de": "Blind setzen",
+      "en": "Blind stakes"
+     },
+     "group": {
+      "de": "Einsätze",
+      "en": "Stakes"
      },
      "help": {
-      "de": "Entweder nach jedem Blatt an den Nächsten oder erst, wenn sie verliert: Dann bekommt sie, wer am meisten gewonnen hat.",
-      "en": "Either to the next player after every hand, or only when it loses: then it goes to whoever won the most."
+      "de": "Alle setzen, bevor sie ihre erste Karte sehen.",
+      "en": "Everyone stakes before seeing their first card."
+     }
+    },
+    {
+     "id": "kaufen",
+     "type": "choice",
+     "default": "aus",
+     "label": {
+      "de": "Karte kaufen",
+      "en": "Buying a card"
+     },
+     "group": {
+      "de": "Einsätze",
+      "en": "Stakes"
+     },
+     "help": {
+      "de": "Vor einer weiteren Karte darfst du deinen ersten Einsatz noch einmal dazulegen. Es geht nur, solange die Bank alle auszahlen kann.",
+      "en": "Before taking another card you may add your first stake once more. This only works while the bank can still pay everyone."
      },
      "choices": [
       {
-       "value": "reihum",
+       "value": "aus",
        "label": {
-        "de": "nach jedem Blatt",
-        "en": "after every hand"
+        "de": "nein",
+        "en": "no"
        }
       },
       {
-       "value": "bleibt",
+       "value": "einmal",
        "label": {
-        "de": "wenn sie verliert",
-        "en": "when it loses"
+        "de": "einmal je Blatt",
+        "en": "once per hand"
+       }
+      },
+      {
+       "value": "immer",
+       "label": {
+        "de": "vor jeder Karte",
+        "en": "before every card"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ganzebank",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Um die ganze Bank spielen",
+      "en": "Playing for the whole bank"
+     },
+     "group": {
+      "de": "Einsätze",
+      "en": "Stakes"
+     },
+     "help": {
+      "de": "Hast du mindestens so viele Münzen wie die Bank, darfst du um alles spielen. Die anderen setzen dann aus. Rufen es mehrere, gilt der Erste nach der Bank.",
+      "en": "If you have at least as many coins as the bank, you may play for all of it. The others then sit out. If several call it, the first one after the bank plays."
+     }
+    },
+    {
+     "id": "gleichstand",
+     "type": "choice",
+     "default": "bank",
+     "label": {
+      "de": "Bei Gleichstand",
+      "en": "In a tie"
+     },
+     "group": {
+      "de": "Wer gewinnt",
+      "en": "Who wins"
+     },
+     "help": {
+      "de": "Üblich ist, dass die Bank gewinnt. Das ist ihr größter Vorteil.",
+      "en": "Usually the bank wins. That is its biggest advantage."
+     },
+     "choices": [
+      {
+       "value": "bank",
+       "label": {
+        "de": "gewinnt die Bank",
+        "en": "the bank wins"
+       }
+      },
+      {
+       "value": "zurueck",
+       "label": {
+        "de": "kommt der Einsatz zurück",
+        "en": "the stake comes back"
        }
       }
      ]
@@ -20617,6 +24456,10 @@
      "label": {
       "de": "Zwei Asse bringen",
       "en": "Two aces pay"
+     },
+     "group": {
+      "de": "Wer gewinnt",
+      "en": "Who wins"
      },
      "help": {
       "de": "Zwei Asse heißen Feuer und gewinnen sofort.",
@@ -20647,16 +24490,204 @@
      ]
     },
     {
-     "id": "blind",
+     "id": "einundzwanzig",
+     "type": "choice",
+     "default": "bank",
+     "label": {
+      "de": "Genau 21",
+      "en": "Exactly 21"
+     },
+     "group": {
+      "de": "Wer gewinnt",
+      "en": "Who wins"
+     },
+     "help": {
+      "de": "Sonst wartet 21 auf die Bank, denn die kann auch noch 21 bekommen.",
+      "en": "Otherwise 21 waits for the bank, which may still get 21 as well."
+     },
+     "choices": [
+      {
+       "value": "bank",
+       "label": {
+        "de": "wartet auf die Bank",
+        "en": "waits for the bank"
+       }
+      },
+      {
+       "value": "sofort",
+       "label": {
+        "de": "gewinnt sofort einfach",
+        "en": "wins at once, single"
+       }
+      },
+      {
+       "value": "doppelt",
+       "label": {
+        "de": "gewinnt sofort doppelt",
+        "en": "wins at once, double"
+       }
+      }
+     ]
+    },
+    {
+     "id": "fuenf",
+     "type": "choice",
+     "default": 0,
+     "label": {
+      "de": "Fünf Karten bis 21",
+      "en": "Five cards up to 21"
+     },
+     "group": {
+      "de": "Wer gewinnt",
+      "en": "Who wins"
+     },
+     "help": {
+      "de": "Wer mit fünf Karten nicht über 21 ist, gewinnt sofort. Auch die Bank gewinnt damit gegen alle, die noch im Spiel sind.",
+      "en": "Five cards without going over 21 win at once. The bank also beats everyone still in the game with them."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "zählen nicht besonders",
+        "en": "are nothing special"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "de": "gewinnen einfach",
+        "en": "win single"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "de": "gewinnen doppelt",
+        "en": "win double"
+       }
+      }
+     ]
+    },
+    {
+     "id": "sieben",
+     "type": "choice",
+     "default": 0,
+     "label": {
+      "de": "Drei Siebenen",
+      "en": "Three sevens"
+     },
+     "group": {
+      "de": "Wer gewinnt",
+      "en": "Who wins"
+     },
+     "help": {
+      "de": "Drei Siebenen als erste drei Karten schlagen jede andere 21 und gewinnen sofort. Hat die Bank sie, kassiert sie alle verbliebenen Einsätze einfach.",
+      "en": "Three sevens as your first three cards beat any other 21 and win at once. If the bank has them, it collects all remaining stakes at single value."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "sind eine gewöhnliche 21",
+        "en": "are an ordinary 21"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "de": "gewinnen doppelt",
+        "en": "win double"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "de": "gewinnen dreifach",
+        "en": "win triple"
+       }
+      }
+     ]
+    },
+    {
+     "id": "bank",
+     "type": "choice",
+     "default": "reihum",
+     "label": {
+      "de": "Die Bank wandert",
+      "en": "The bank moves on"
+     },
+     "group": {
+      "de": "Die Bank",
+      "en": "The bank"
+     },
+     "help": {
+      "de": "Üblich ist nach jedem Blatt. Bleibt sie, bis sie verliert, bekommt sie, wer am meisten gewonnen hat.",
+      "en": "Usually after every hand. If it stays until it loses, it goes to whoever won the most."
+     },
+     "choices": [
+      {
+       "value": "reihum",
+       "label": {
+        "de": "nach jedem Blatt",
+        "en": "after every hand"
+       }
+      },
+      {
+       "value": "bleibt",
+       "label": {
+        "de": "wenn sie verliert",
+        "en": "when it loses"
+       }
+      },
+      {
+       "value": "feuer",
+       "label": {
+        "de": "zu jedem, der Feuer oder 21 hat",
+        "en": "to whoever gets Fire or 21"
+       }
+      },
+      {
+       "value": "fest",
+       "label": {
+        "de": "erst nach der Runde",
+        "en": "only after the round"
+       }
+      }
+     ]
+    },
+    {
+     "id": "regelbank",
      "type": "toggle",
      "default": false,
      "label": {
-      "de": "Blind setzen",
-      "en": "Blind stakes"
+      "de": "Bank zieht nach festen Regeln",
+      "en": "Bank draws by fixed rules"
+     },
+     "group": {
+      "de": "Die Bank",
+      "en": "The bank"
      },
      "help": {
-      "de": "Alle setzen, bevor sie ihre erste Karte sehen.",
-      "en": "Everyone stakes before seeing their first card."
+      "de": "Bis 16 zieht sie, ab 17 bleibt sie stehen. Wer die Bank hält, entscheidet dann nichts mehr.",
+      "en": "It draws up to 16 and stands from 17. Whoever holds the bank then has nothing to decide."
+     }
+    },
+    {
+     "id": "feuerbank",
+     "type": "toggle",
+     "default": false,
+     "label": {
+      "de": "Feuer der Bank kostet mehr",
+      "en": "The bank’s Fire costs more"
+     },
+     "group": {
+      "de": "Die Bank",
+      "en": "The bank"
+     },
+     "help": {
+      "de": "Hat die Bank zwei Asse, verlierst du genauso viel, wie dir Feuer bringen würde, aber nie mehr, als du hast.",
+      "en": "If the bank has two aces, you lose as much as Fire would bring you, but never more than you have."
      }
     }
    ],
