@@ -388,7 +388,7 @@ export default (kit, tune) => {
       else if (level > 1) {
         const plans = []; for (let set = 0; set < 32; set++) { const gone = own.filter((c, i) => set & (1 << i)); if (gone.some((c) => judge.W[c]) || gone.length > most + (most === 3 && own.some((c, i) => !(set & (1 << i)) && c % 13 === 12) ? 1 : 0)) continue; plans.push(gone); }
         const { field } = look; const sim = field.sim(level > 2 ? field.foes(look.foes) : field.any(look.foes), level > 2 ? 900 : 500, look.dice); let best = -1;
-        for (const gone of plans) { const v = sim.with(own.filter((c) => !gone.includes(c))) + (gone.length === usual.length && gone.every((c) => usual.includes(c)) ? 0.012 : 0); if (v > best) { best = v; out = gone; } }
+        for (const gone of plans) { const v = sim.with(own.filter((c) => !gone.includes(c))) + (gone.length === usual.length && gone.every((c) => usual.includes(c)) ? 0.03 : 0); if (v > best) { best = v; out = gone; } }
       }
       memo = { key, want: state.hands[seat].filter((c) => out.includes(poker.code(c))) };
     }

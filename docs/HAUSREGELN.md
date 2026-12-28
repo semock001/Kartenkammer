@@ -2,7 +2,7 @@
 
 # Hausregeln
 
-Alle Hausregeln, die wir für unsere 50 Spiele kennen und die sich als Einstellung einbauen lassen. 940 von 980 gibt es schon, sie sind mit ✔ markiert. Die übrigen 40 sind Vorschläge.
+Alle Hausregeln, die wir für unsere 50 Spiele kennen und die sich als Einstellung einbauen lassen. 987 von 1027 gibt es schon, sie sind mit ✔ markiert. Die übrigen 40 sind Vorschläge.
 
 Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die Nummern bleiben gleich, neue Regeln kommen immer unten dazu.
 
@@ -16,11 +16,11 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 
 | Spiel | eingebaut | offen | davon klein |
 |---|---:|---:|---:|
-| [Skat](#skat) | 15 | 0 | 0 |
+| [Skat](#skat) | 31 | 0 | 0 |
 | [Mau-Mau](#mau-mau) | 31 | 0 | 0 |
-| [Rommé](#romme) | 23 | 0 | 0 |
+| [Rommé](#romme) | 35 | 0 | 0 |
 | [Solitär](#solitaer) | 2 | 5 | 3 |
-| [Doppelkopf](#doppelkopf) | 26 | 0 | 0 |
+| [Doppelkopf](#doppelkopf) | 45 | 0 | 0 |
 | [Poker](#texas-holdem) | 29 | 0 | 0 |
 | [Schafkopf](#schafkopf) | 36 | 0 | 0 |
 | [Canasta](#canasta) | 33 | 0 | 0 |
@@ -87,6 +87,22 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 13 | Revolution | Null ouvert Hand, bei dem die Gegner ihre Karten untereinander tauschen dürfen. | selten | ✔ einstellbar, Vorgabe: aus |
 | 14 | Grand zählt 20 | So war es vor den 1930er-Jahren. Heute sind es 24. | selten | ✔ einstellbar, Vorgabe: aus |
 | 15 | Verlorenes Handspiel einfach | Alte Regel: Nur verlorene Spiele mit Skat zählen doppelt. | selten | ✔ einstellbar, Vorgabe: aus |
+| 16 | Eingepasst: neu geben | Passen alle, gibt derselbe Geber sofort noch einmal, statt dass das Spiel mit null zählt. | häufig | ✔ einstellbar, Vorgabe: Zählt, der Nächste gibt |
+| 17 | Jungfrau | Bleibt im Ramsch jemand ohne Stich, zahlt der Verlierer doppelt. | häufig | ✔ einstellbar, Vorgabe: an |
+| 18 | Durchmarsch | Wer im Ramsch alles bekommt, gewinnt. Mit allen Stichen, mit allen Augen oder gar nicht. | häufig | ✔ einstellbar, Vorgabe: Mit allen Stichen |
+| 19 | Der Skat im Ramsch | Er geht an den letzten Stich, an den Verlierer oder an niemanden. | häufig | ✔ einstellbar, Vorgabe: Der letzte Stich |
+| 20 | Kleine Zehn im Ramsch | Die Reihenfolge ist wie beim Null, die Zehn steht zwischen Neun und Dame. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 21 | Buben schieben | Beim Schieberamsch dürfen auch Buben weitergegeben werden. Üblich ist das Verbot. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 22 | Pflichtramsch nach Grand Hand | Ein verlorener Grand Hand bringt allen eine Ramschrunde ein. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 23 | Kontra bis zur eigenen ersten Karte | Statt nur vor dem Ausspielen darf man noch im ersten Stich verdoppeln. | öfter | ✔ einstellbar, Vorgabe: Vor dem Ausspielen |
+| 24 | Weitere Anlässe für Bock | Auch jedes Re, ein Alleinspieler im Schneider und eine Schnapszahl bringen eine Bockrunde. | öfter | ✔ einstellbar, Vorgabe: 60 zu 60, Kontra, Grand verloren |
+| 25 | Pott | Verlorene Spiele zahlen ein, der nächste gewonnene Grand räumt ab. Nur Spielpunkte. | öfter | ✔ einstellbar, Vorgabe: Aus |
+| 26 | Alte Nullwerte | 20, 30, 40 und 60 statt 23, 35, 46 und 59. | selten | ✔ einstellbar, Vorgabe: 23, 35, 46 und 59 |
+| 27 | Grand ouvert zählt 36 | Mit eigenem Grundwert statt einer Stufe für Ouvert. | selten | ✔ einstellbar, Vorgabe: aus |
+| 28 | Zu viert | Der Geber setzt aus. | häufig | ✔ einfach vier Spieler wählen |
+| 29 | Seeger-Fabian zu viert | Verliert der Alleinspieler, bekommen alle anderen 30 Punkte, auch der Geber. | häufig | ✔ bei „Abrechnung“ |
+| 30 | Überreizt durch den Skat | Liegt beim Handspiel ein Bube im Skat, ändert das die Spitzen und damit den Spielwert. | häufig | ✔ gilt immer |
+| 31 | Falsch bedient | Das Spiel ist sofort für die eigene Seite verloren. | häufig | ✔ mit der Spielhilfe „Foul“ |
 
 <a id="mau-mau"></a>
 ## Mau-Mau
@@ -153,6 +169,18 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 21 | Tief in die Ablage greifen | Du darfst eine tiefere Karte nehmen, wenn sie sofort auf den Tisch kommt, musst aber alles darüber mitnehmen. | selten | ✔ einstellbar, Vorgabe: aus |
 | 22 | Räuber-Rommé | Kombinationen auf dem Tisch dürfen umgebaut werden, solange am Ende alles stimmt. | öfter | ✔ einstellbar, Vorgabe: aus |
 | 23 | Zwei Strafkarten beim Klopfen | Wer klopft, bekommt zwei Karten vom Stapel dazu statt einer. | selten | ✔ einstellbar, Vorgabe: Eine Strafkarte |
+| 24 | Anlegen | Überall sofort, erst im nächsten Zug, nur an eigene Kombinationen oder gar nicht. | häufig | ✔ einstellbar, Vorgabe: Überall, sofort |
+| 25 | Zahl der Handkarten | 13, 11 oder 10 Karten für jeden. | häufig | ✔ einstellbar, Vorgabe: 13 Karten |
+| 26 | Zahl der Kartenspiele | Eines für kleine Runden, zwei wie üblich oder drei für große. | öfter | ✔ einstellbar, Vorgabe: Zwei |
+| 27 | Offene Karte nur zum Auslegen | Auch nach der ersten Auslage darf man sie nur nehmen, wenn sie sofort auf den Tisch kommt. | häufig | ✔ einstellbar, Vorgabe: aus |
+| 28 | Joker abwerfen | Erlaubt, nicht als letzte Karte, nie, oder er ist danach für alle gesperrt. | häufig | ✔ einstellbar, Vorgabe: Erlaubt |
+| 29 | Ein Joker je Kombination | In jedem Satz und jeder Reihe liegt höchstens einer. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 30 | Gleiche Farben im Satz | Zwei gleiche Karten dürfen im selben Satz liegen. | selten | ✔ einstellbar, Vorgabe: aus |
+| 31 | Nichts ausgelegt zahlt doppelt | Wer noch nichts auf dem Tisch hat, wenn ein anderer Schluss macht, verliert das Doppelte. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 32 | Wert des Asses | Eins oder elf je nach Platz, immer elf oder immer eins. | öfter | ✔ einstellbar, Vorgabe: 1 oder 11 Punkte |
+| 33 | Stapel leer | Die Ablage wird neu gemischt, oder die Runde ist sofort vorbei. | öfter | ✔ einstellbar, Vorgabe: Ablage mischen |
+| 34 | Eben genommene Karte bleibt | Die offene Karte darf man nicht im selben Zug wieder abwerfen. | häufig | ✔ gilt immer |
+| 35 | Mehr echte Karten als Joker | In jeder Kombination liegen mehr echte Karten als Joker. | häufig | ✔ gilt immer |
 
 <a id="solitaer"></a>
 ## Solitär
@@ -198,6 +226,25 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 24 | Bock nach null Punkten | Ein Spiel, das mit null Punkten endet, löst eine Bockrunde aus. | häufig | ✔ einstellbar, Vorgabe: an |
 | 25 | Bock nach 120 zu 120 | Haben beide Parteien genau 120 Augen, folgt eine Bockrunde. | öfter | ✔ einstellbar, Vorgabe: aus |
 | 26 | Bock nach verlorener Ansage | Wer etwas ansagt und verliert, löst eine Bockrunde aus. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 27 | Hyperschweinchen | Sind auch Superschweinchen angesagt, stechen beide Karo-Könige alles. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 28 | Wann Schweinchen gelten | Beide sofort, erst das zweite nach dem ersten Fuchs, oder nur mit Ansage vor der eigenen ersten Karte. | öfter | ✔ einstellbar, Vorgabe: Beide sofort |
+| 29 | Gemischtes Solo und Köhler | Damen und Buben sind Trumpf, beim Köhler auch die Könige. | öfter | ✔ einstellbar, Vorgabe: Aus |
+| 30 | Nullsolo | Der Alleinspieler darf keinen einzigen Stich bekommen. | selten | ✔ einstellbar, Vorgabe: aus |
+| 31 | Farbsolo ohne Dullen | Im Farbsolo gehören die Herz-Zehnen zur Farbe Herz. | öfter | ✔ einstellbar, Vorgabe: an |
+| 32 | Aufspiel im Solo | Links vom Geber spielt aus, oder immer der Alleinspieler. | häufig | ✔ einstellbar, Vorgabe: Links vom Geber |
+| 33 | Weitere Anlässe zum Schmeißen | Sehr viele oder sehr wenige Augen, fünf Asse, acht Könige und Neunen, höchstens drei Trümpfe. | häufig | ✔ einstellbar, Vorgabe: Nur die üblichen |
+| 34 | Armut ohne Trumpf zurück | Der Partner behält alle Trümpfe und gibt nur Fehlkarten zurück. | öfter | ✔ einstellbar, Vorgabe: Beliebige Karten |
+| 35 | Hochzeit nur bis zum zweiten Stich | Findet sich bis dahin kein Partner, spielt die Hochzeit allein. | selten | ✔ einstellbar, Vorgabe: Bis zum dritten Stich |
+| 36 | Herzdurchlauf | Ein Punkt für einen Stich, in dem alle vier Herz bedienen. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 37 | Ohne Punkt gegen die Alten | Gewinnt Kontra, gibt es dafür keinen Extrapunkt. | öfter | ✔ einstellbar, Vorgabe: an |
+| 38 | Was Re und Kontra bringen | Zwei Punkte, einen Punkt oder nichts. | öfter | ✔ einstellbar, Vorgabe: 2 Punkte |
+| 39 | Fristen für Ansagen | Turnier, streng nur vor der ersten eigenen Karte, oder locker mit 11, 9, 6, 3 und 1 Karten. | häufig | ✔ einstellbar, Vorgabe: Turnier |
+| 40 | Bock nach verlorenem Solo | Verliert ein Alleinspieler, folgt eine Bockrunde. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 41 | Doppelter Bock | Eine neue Bockrunde legt sich über die laufende, dann zählt es vierfach. | öfter | ✔ einstellbar, Vorgabe: Hinten anhängen |
+| 42 | Solo zählt dreifach | Der Alleinspieler gewinnt oder verliert gegen jeden der drei anderen. | häufig | ✔ gilt immer |
+| 43 | Doppelkopf ab 40 Augen | Ein Stich mit 40 Augen oder mehr bringt einen Sonderpunkt. | häufig | ✔ gilt immer |
+| 44 | Kontra gewinnt bei 120 zu 120 | Re braucht 121 Augen, außer nur Kontra hat etwas angesagt. | häufig | ✔ gilt immer |
+| 45 | Stilles Solo | Wer beide Kreuz-Damen hat und nichts sagt, spielt heimlich allein. | häufig | ✔ gilt immer |
 
 <a id="texas-holdem"></a>
 ## Poker
