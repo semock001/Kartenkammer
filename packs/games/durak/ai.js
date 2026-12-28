@@ -295,7 +295,7 @@ export default (kit, tune) => {
     const plain = got.find((x) => x.m === root.usual);              // kein sichtbarer Unterschied: dann der gewöhnliche Zug
     return plain && plain.v > 60 && plain.mean > got[0].mean - T4.lean * Math.sqrt(0.25 / plain.v) ? [plain, ...got] : got;
   }
-  const BASE = { reach: 0.3, shy: 0.05, wise: 1, lean: 0.5, root: 0.3, share: 1, fix: 0, ...tune }; const T4 = { ...BASE };   // Neugier, Abzug für nie Probiertes, gelernte Spielweise statt Faustregeln, Neigung zum gewöhnlichen Zug in Standardfehlern, Neugier an der Wurzel, ab diesem Anteil der Besuche des Ersten zählt der Schnitt, feste Zahl von Durchgängen statt der Uhr (Tests)
+  const BASE = { reach: 0.3, shy: 0.05, wise: 1, lean: 0.5, root: 0.8, share: 0.3, fix: 0, ...tune }; const T4 = { ...BASE };   // Neugier, Abzug für nie Probiertes, gelernte Spielweise statt Faustregeln, Neigung zum gewöhnlichen Zug in Standardfehlern, Neugier an der Wurzel, ab diesem Anteil der Besuche des Ersten zählt der Schnitt, feste Zahl von Durchgängen statt der Uhr (Tests)
   /** Gedachte Verteilungen in einem Rutsch: Welche Karten offen sind, bleibt gleich, nur der Rest wird neu gemischt. */
   function dealerOf(state, seat, x, rng) {
     const base = world(state, x); const spots = []; state.hands.forEach((h, s) => { if (s !== seat) h.forEach((c, i) => { if (state.known[c] !== s) spots.push([base.H[s], s, i]); }); }); const tail = state.offen ? 1 : 0; for (let i = 0; i < base.S.length - tail; i++) spots.push([base.S, -1, i]);

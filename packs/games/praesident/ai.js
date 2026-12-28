@@ -213,7 +213,7 @@ export default (kit, tune) => {
     const plain = got.find((x) => x.m === root.usual);              // kein sichtbarer Unterschied: dann der gewöhnliche Zug
     return plain && plain.v > 60 && plain.mean > got[0].mean - T4.lean * Math.sqrt(0.25 / plain.v) ? [plain, ...got] : got;
   }
-  const BASE = { reach: 0.35, shy: 0.05, wise: 1, lean: 0.5, root: 0.35, share: 1, fix: 0, ...tune }; const T4 = { ...BASE };   // Neugier, Abzug für nie Probiertes, gelernte Spielweise statt Faustregeln, Neigung zum gewöhnlichen Zug in Standardfehlern, Neugier an der Wurzel, ab diesem Anteil der Besuche des Ersten zählt der Schnitt, feste Zahl von Durchgängen statt der Uhr (Tests)
+  const BASE = { reach: 0.35, shy: 0.05, wise: 1, lean: 0.5, root: 0.8, share: 0.3, fix: 0, ...tune }; const T4 = { ...BASE };   // Neugier, Abzug für nie Probiertes, gelernte Spielweise statt Faustregeln, Neigung zum gewöhnlichen Zug in Standardfehlern, Neugier an der Wurzel, ab diesem Anteil der Besuche des Ersten zählt der Schnitt, feste Zahl von Durchgängen statt der Uhr (Tests)
 
   return {
     top: 4,

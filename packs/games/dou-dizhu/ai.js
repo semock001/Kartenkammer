@@ -186,7 +186,7 @@ export default (kit, tune) => {
    */
   function tree(state, seat, game, sample, rng, ms, tries) {
     const size = state.hands[seat].length; const root = { n: 0, sum: 0, kids: tries.map(() => null) }; const until = performance.now() + ms; const dice = kit.makeRng(Math.floor(rng() * 2 ** 31)); let rounds = 0;
-    const pick = (node, list, first) => { let best = -1; let top = -1e9; const mean = node.n ? node.sum / node.n : 0.5; const log = Math.log(node.n + 1); list.forEach((k, i) => { const v = !k ? mean + (i === first ? 0.25 : -T4.shy) + T4.reach * Math.sqrt(log / 2) + dice() * 1e-3 : k.w / k.v + T4.reach * Math.sqrt(log / k.v); if (v > top) { top = v; best = i; } }); return best; };
+    const pick = (node, list, first) => { const reach = node === root ? T4.root : T4.reach; let best = -1; let top = -1e9; const mean = node.n ? node.sum / node.n : 0.5; const log = Math.log(node.n + 1); list.forEach((k, i) => { const v = !k ? mean + (i === first ? 0.25 : -T4.shy) + reach * Math.sqrt(log / 2) + dice() * 1e-3 : k.w / k.v + reach * Math.sqrt(log / k.v); if (v > top) { top = v; best = i; } }); return best; };
     const fresh = () => ({ n: 0, sum: 0, v: 0, w: 0, kids: new Map() });
     let base = null; while (T4.fix ? rounds < T4.fix : rounds < T4.most && (rounds < 20 || performance.now() < until)) {
       if (!T4.fix && rounds > 200 && rounds % 64 === 0 && settled(root.kids, rounds, until - ms, until)) break;
@@ -197,9 +197,9 @@ export default (kit, tune) => {
       }
       const v = gain(end >= 0 ? score(w, end) : T4.wise ? finishWise(w, dice) : finish(w, dice)); for (const [up, kid, p] of path) { const g = p === w.herr ? v : 1 - v; up.n += 1; up.sum += g; kid.v += 1; kid.w += g; }
     }
-    let best = 0; root.kids.forEach((k, i) => { if (k && k.v > (root.kids[best]?.v || 0)) best = i; }); T4.rounds = rounds; return tries[best].x;
+    const lot = Math.max(...root.kids.map((k) => k?.v || 0)); let best = 0; let high = -1; root.kids.forEach((k, i) => { if (k && k.v >= T4.share * lot && k.w / k.v > high) { high = k.w / k.v; best = i; } }); return tries[best].x;
   }
-  const BASE = { reach: 0.3, shy: 0.05, wise: 1, again: 3, most: 30000, fix: 0, ...tune }; const T4 = { ...BASE };   // Neugier, Abzug für nie Probiertes, gelernte Spielweise statt Faustregeln, Durchgänge je Verteilung, Höchstzahl, feste Zahl statt der Uhr (Tests)
+  const BASE = { flat: 1, reach: 0.3, root: 0.8, share: 0.3, shy: 0.05, wise: 1, again: 3, most: 30000, fix: 0, ...tune }; const T4 = { ...BASE };   // Neugier, Abzug für nie Probiertes, gelernte Spielweise statt Faustregeln, Durchgänge je Verteilung, Höchstzahl, feste Zahl statt der Uhr (Tests)
 
   function search(state, seat, game, sample, rng, time, pro = null) {
     const hand = state.hands[seat]; const all = candidates(state, seat, game, 14); if (all[0]?.v === 1e6) return all[0].x;
