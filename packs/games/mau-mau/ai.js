@@ -19,15 +19,17 @@ export default (kit, tune) => {
   /*
    * Gewichte der Faustregeln. OLD spielen die Stufen 2 und 3, PRO hat sich im Selbstspiel gegen OLD durchgesetzt und spielt in Profis gedachten Partien.
    * follow: Anschlusskarten auf der Hand, more: mehrere auf einmal, wish, wishEnd: Wünscher sparen, worth: Teures zuerst, seven, sevenNear, skip,
-   * skipNear, duo: Strafkarten und Aussetzen, vor allem wenn der Nächste fast fertig ist (höchstens close Karten), last: Wünscher als letzte Karte.
+   * skipNear, duo: Strafkarten und Aussetzen, vor allem wenn der Nächste fast fertig ist (höchstens close Karten), wishLack: eine Farbe wünschen, die dem Nächsten fehlt.
    */
-  const OLD = { follow: 1.6, more: 8, wish: 9, wishEnd: 2, worth: 0.3, seven: 0.5, sevenNear: 10, skip: 0.5, skipNear: 8, duo: 3, close: 2, noise: 1.5, suitBonus: 0, danger: 0 };
-  let PRO = { ...OLD, most: 6000, least: 8, cut: 2.6, margin: 0.5, ...tune };
+  const OLD = { follow: 1.6, more: 8, wish: 9, wishEnd: 2, worth: 0.3, seven: 0.5, sevenNear: 10, skip: 0.5, skipNear: 8, duo: 3, close: 2, noise: 1.5, wishLack: 0 };
+  let PRO = { ...OLD, seven: 0.2, close: 1, wishLack: 0.6, most: 6000, least: 8, cut: 2.6, margin: 0.5, ...tune };
+  /** Welche Farbe hat der Nächste wohl nicht? Wer ziehen musste, hatte sie nicht. */
+  function missing(game, s, me) { const p = game.next(s, me); const m = s.mies?.[p]; return m && m.n > 0 && m.n >= s.hands[p].length - 1 ? m.s : null; }
   /** Vernünftiger Zug nach Faustregeln. dice streut ein wenig. */
   function habit(game, s, dice, r, W = OLD) {
     const me = s.turn; const hand = s.hands[me]; const list = game.moves(s);
     if (s.phase === 'wish') {
-      let best = 0; let top = -1; for (let i = 0; i < 4; i++) { let v = dice() * 0.5; for (const c of hand) if (suit(c) === SUITS[i] && !game.wishes(c)) v += 1; if (r.art === 'rueckwaerts') v = -v; if (i === 0 || v > top) { top = v; best = i; } }
+      let best = 0; let top = -1; for (let i = 0; i < 4; i++) { let v = dice() * 0.5; for (const c of hand) if (suit(c) === SUITS[i] && !game.wishes(c)) v += 1; if (W.wishLack && r.art !== 'rueckwaerts' && missing(game, s, me) === SUITS[i]) v += W.wishLack; if (r.art === 'rueckwaerts') v = -v; if (i === 0 || v > top) { top = v; best = i; } }
       return list[best];
     }
     const back = r.art === 'rueckwaerts'; const near = s.hands[game.next(s, me)].length; const two = s.hands.length === 2; let best = null; let top = -1e9;
@@ -39,7 +41,7 @@ export default (kit, tune) => {
       if (back) v += (game.wishes(card) ? 6 : 0) - follow * 2 - cards.length * 8 - game.penalty(r, card) - (game.skips(r, card) ? 2 : 0);   // was immer passt, zwingt später zum Legen
       else {
         v += follow * W.follow + (cards.length - 1) * W.more;
-        if (game.wishes(card)) v -= left > 1 ? W.wish : W.wishEnd; else v += game.worth(card) * (W.worth + (near <= 2 ? W.danger : 0));
+        if (game.wishes(card)) v -= left > 1 ? W.wish : W.wishEnd; else v += game.worth(card) * W.worth;
         if (game.penalty(r, card)) v += near <= W.close ? W.sevenNear : W.seven;
         if (game.skips(r, card)) v += (near <= W.close ? W.skipNear : W.skip) + (two ? W.duo : 0);
         if (card[1] === 'A' && r.ass === 'nochmal') v += follow ? 4 : 0;
