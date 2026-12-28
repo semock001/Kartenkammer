@@ -107,3 +107,23 @@ test('Tipp: Von zwei gleichen Karten ist jede recht, der Tipp dreht sich nicht i
   let id = null; for (let i = 0; i < 6; i++) { id = think(t, 0, brain, 3, makeRng(1)); if (id === 'abwerfen') break; t.act(0, id); } const { goal } = brain; assert.equal(id, 'abwerfen'); assert.ok(goal().cards.length === 1);
   const why = game.explain(s, 0, `wahl:${goal().cards[0]}`, goal()); assert.ok(why.de.length > 8);
 });
+
+/* ------------------------------------------------------------ Profi (Stufe 4) */
+/** Fragt Profi direkt, mit fester Zahl gedachter Verteilungen statt Uhr. Fehler im Gehirn fallen so auf. */
+const fixed = (most) => makeBrain(kit, { most, least: most });
+const ask4 = (t, mind, seed = 1, ms = 20, s = t.turns()[0]) => { const legal = t.legal(s); const rng = makeRng(seed); const id = legal.length < 2 ? legal[0].id : mind.choose({ legal, seat: s, level: 4, rng, ms, view: t.view(s), game, options: t.options, sample: () => t.sample(s, rng) }); assert.ok(legal.some((a) => a.id === id), `${id} ist nicht erlaubt`); return id; };
+/** Der ganze Zug von Profi. Liefert, was er am Ende abwirft (Blatt), oder null, wenn er vorher Schluss macht. */
+const turn4 = (t, seed, most = 120) => { const mind = fixed(most); const s = t.state.turn; for (let i = 0; i < 60 && !t.roundOver && t.state.turn === s; i++) { const id = ask4(t, mind, seed); const card = t.state.pick.at(-1); t.act(s, id); if (id === 'abwerfen') return kit.face(card); } return null; };
+test('Profi: spielt in allen Spielweisen nur Erlaubtes und kommt zu Ende', () => {
+  const mind = fixed(2); let k = 0; for (const [n, options] of [[4, {}], [2, {}], [3, { dritt: 'solo' }], [6, { sechs: 'dreier' }], [4, { art: 'samba' }], [4, { art: 'handfuss' }], [4, { art: 'bolivia' }], [4, { art: 'uruguay', joker: 1000 }], [4, { gefroren: true, fragen: 'muss', wilde: 2 }]]) {
+    const t = newTable(n, options, 20 + k); k += 1; let steps = 0; while (!t.roundOver) { assert.ok(steps++ < 4000, JSON.stringify(options)); if (t.auto()) t.runAuto(); else t.act(t.turns()[0], ask4(t, mind, steps)); }
+  }
+});
+test('Profi: nimmt ein großes Paket, macht Schluss, wenn er kann, und wirft dem Gegner kein volles Paket zu', () => {
+  const stock = 'S5 S6 S7 S8 S9 ST SJ SQ C4 C5 C6 C7 C8 C9'; for (const seed of [1, 2, 3]) {
+    assert.equal(ask4(setup({ hands: ['CK HK C7 C6 C5', 'C8 C4 D4 D5 D6', 'D8 S4 S5 S6 D7', 'H8 H4 H5 H6 H7'], melds: [{ A: 'SA HA DA' }], pile: 'S4 H5 D9 C9 CT D8 DK', stock }), fixed(120), seed), 'paket');
+    const give = setup({ hands: ['CK C7 H7 C6 H5 SA', 'C8 C4 D4 D5 D6 DQ', 'D8 S4 S5 S6 D7', 'H8 H4 H5 H6 H7'], melds: [{ A: 'HA DA CA' }, { K: 'SK HK DK' }], pile: 'S4 H5 D9 C9 CT D8 DJ C9', stock, phase: 'spielen' }); assert.notEqual(turn4(give, seed), 'CK', 'Könige liegen beim Gegner, das Paket hat acht Karten');
+    const out = setup({ hands: ['CK HK C7', 'C8', 'D8 S4', 'H8'], melds: [{ A: 'SA HA DA CA SA HA CA', K: 'SK DK SK' }, { Q: 'SQ HQ DQ CQ SQ HQ CQ', 9: 'S9 H9 D9' }], pile: 'S4', stock, phase: 'spielen' }); turn4(out, seed); assert.ok(out.roundOver, 'die Gegner haben je eine Karte: Schluss, solange es geht');
+  }
+});
+test('Profi: hält sich an die Uhr', () => { const t = newTable(4, {}, 3); t.act(t.turns()[0], 'stapel'); const start = performance.now(); ask4(t, makeBrain(kit), 1, 40); assert.ok(performance.now() - start < 1500); });
