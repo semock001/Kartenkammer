@@ -4776,11 +4776,11 @@
    "entry": "game.js",
    "ai": "ai.js",
    "lessons": "lektionen.json",
-   "players": [
-    2,
-    3,
-    4
-   ],
+   "players": {
+    "min": 2,
+    "max": 4,
+    "usual": 2
+   },
    "deck": {
     "suits": [
      "C",
@@ -9834,6 +9834,7 @@
     4,
     6
    ],
+   "usual": 4,
    "teams": [
     {
      "needs": {

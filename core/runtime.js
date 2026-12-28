@@ -414,6 +414,8 @@ export function playerCounts(manifest) {
   for (let n = p.min; n <= p.max; n++) out.push(n);
   return out;
 }
+/** Übliche Spielerzahl: "usual" im Manifest (in players oder daneben), sonst vier oder drei, wo es geht. */
+export function usualPlayers(manifest) { const counts = playerCounts(manifest).filter((n) => n > 1 || playerCounts(manifest).length === 1); const own = manifest.players?.usual ?? manifest.usual; return counts.includes(own) ? own : counts.includes(4) && !counts.includes(3) ? 4 : counts.length > 2 && counts.includes(3) ? 3 : counts[0]; }
 
 /* ------------------------------------------------------------------ */
 /* KI                                                                   */
