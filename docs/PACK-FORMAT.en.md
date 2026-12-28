@@ -287,6 +287,10 @@ When the clock rings, `choose()` is asked about the table as it is then. A slow 
 
 Boards for several players: `board.plates` places the opponents' plates, zones take `size`, `deep` and `fixed`, and `choose: true` on an action makes a tap select the card first. Details are in the German version, sections 3.3 and 3.5.
 
+### Time to think
+
+If your game should not wait forever, `limit(state, seat)` returns the time for the move that is due, otherwise `null`: `{ ms: 30000, id: 'check', key: 'move12' }`. After `ms` milliseconds the action `id` happens by itself, so it has to be in `legal()` at that moment. As long as `key` stays the same, the same time keeps running, even while the player picks cards. It only applies to people, against the AI as well as online. Against the AI the clock rests while the menu is open. Template: `packs/games/texas-holdem`.
+
 ## 4. Opponents (`kind: "ai"`)
 
 An opponent pack brings **characters**: name, picture, strength, lines. Without `entry` they play with the brain of the respective game. With `entry` they think for themselves. See `examples/ki-zocker/` for a complete example.

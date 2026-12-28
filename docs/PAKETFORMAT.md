@@ -145,6 +145,8 @@ Der **Zustand** ist ein gewöhnliches Objekt, das sich als JSON speichern lässt
 
 Optional ist `live(state, seat, level)` für Spiele, in denen alle gleichzeitig handeln, siehe 3.11.
 
+Optional ist auch `limit(state, seat)` für eine Bedenkzeit, siehe 3.12.
+
 Hängt die Zahl der Runden von Hausregeln oder der Spielerzahl ab, nennt sie `rounds({ players, options })`. Sie geht vor die Angabe im Manifest, dort steht dann `"rounds": { "default": 99 }`. Der Tisch zeigt „Runde 3 von 13“ und beendet die Partie von selbst. Vorlage: `packs/games/oh-hell`.
 
 Optional ist außerdem `explain(state, seat, actionId)`: ein halber Satz, der den Tipp-Knopf begründet, z. B. `{ de: 'damit holst du 21 Augen', en: 'this wins 21 card points' }`.
@@ -462,6 +464,23 @@ Was der Tisch dazu tut (`view.live` setzt er selbst):
 - Gegen die KI ruht das Spiel, solange das Menü offen ist oder das Handy schläft.
 - Online misst der Server die Leitungen und hält Züge über schnelle Leitungen so lange zurück, wie die langsamste mehr braucht, höchstens 250 ms. So zählt, wer schneller reagiert. Darüber hinaus und bei schwankender Verbindung spielt die Leitung mit. Schreib das in die Regeln.
 - `tools/pruefen.mjs --ki` lässt die Stärken nach dieser Uhr gegeneinander antreten.
+
+### 3.12 Bedenkzeit
+
+Will ein Spiel, dass niemand ewig überlegt, liefert `limit(state, seat)` die Zeit für den Zug, der gerade ansteht, sonst `null`:
+
+```js
+limit(state, seat) {
+  if (!state.zeit || state.turn !== seat) return null;
+  return { ms: state.zeit * 1000, id: 'schieben', key: `zug${state.nr}` };
+}
+```
+
+- `ms`: so lange darf dieser Sitz überlegen. Der Tisch zeigt die Restzeit als Balken.
+- `id`: was danach von selbst geschieht. Es muss gerade in `legal()` stehen.
+- `key`: Solange er gleich bleibt, läuft dieselbe Zeit weiter, auch wenn der Spieler zwischendurch Karten an- und abwählt. Mit einem neuen `key` beginnt sie von vorn.
+
+Das gilt nur für Menschen, gegen die KI genauso wie online. Gegen die KI ruht die Zeit, solange das Menü offen ist oder das Handy schläft. Online kommt sie zur üblichen Frist des Servers dazu, die kürzere zählt. Wer dreimal nacheinander die Zeit verstreichen lässt, für den spielt die KI weiter. Biete die Bedenkzeit als Hausregel an, voreingestellt ohne Grenze. Vorlage: `packs/games/texas-holdem`.
 
 ---
 

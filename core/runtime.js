@@ -303,6 +303,9 @@ export class Table {
   /** Echtzeit: { key, wait, react } für eine KI auf diesem Platz (siehe LiveClock), null im gewöhnlichen Ablauf. */
   live(seat = 0, level = 2) { return this.roundOver || !this.game.live ? null : this.game.live(this.state, Math.max(0, seat), level) || null; }
 
+  /** Bedenkzeit: { ms, id, key }, wenn das Spiel für diesen Sitz gerade eine setzt. Nach ms Millisekunden geschieht id von selbst. Mit einem neuen key beginnt die Zeit von vorn. */
+  limit(seat) { return this.roundOver || !this.game.limit || this.auto() || !this.turns().includes(seat) ? null : this.game.limit(this.state, seat) || null; }
+
   act(seat, actionId, at) {
     if (this.roundOver) throw new RuleError('round-over');
     if (this.auto()) throw new RuleError('busy');
@@ -572,13 +575,27 @@ export class Runner {
     this.stopped = true;
     this.clock = new LiveClock();
     this.halted = null;                                // Echtzeit angehalten seit
+    this.due = new Map();                              // Bedenkzeit je Sitz: { key, at, ms }, siehe Table.limit
+    this.bell = null;
   }
 
   start(events = []) { this.stopped = false; this._changed(events); }
-  stop() { this.stopped = true; this.token += 1; clearTimeout(this.timer); }
+  stop() { this.stopped = true; this.token += 1; clearTimeout(this.timer); clearTimeout(this.bell); }
   setPace(pace) { this.pace = pace; }
-  /** Hält einen Tisch in Echtzeit an, z. B. solange das Menü offen ist. */
-  halt(on) { if (on === (this.halted != null)) return; if (on) { this.halted = Date.now(); this.token += 1; clearTimeout(this.timer); return; } this.clock.shift(Date.now() - this.halted); this.halted = null; this.kick(); }
+  /** Hält einen Tisch in Echtzeit oder mit Bedenkzeit an, z. B. solange das Menü offen ist. */
+  halt(on) {
+    if (on === (this.halted != null)) return; if (on) { this.halted = Date.now(); this.token += 1; clearTimeout(this.timer); clearTimeout(this.bell); return; }
+    const gap = Date.now() - this.halted; this.clock.shift(gap); for (const e of this.due.values()) e.at += gap; this.halted = null; if (this.due.size) this.onUpdate({ events: [] }); this.kick();
+  }
+  /** Bis wann muss dieser Mensch ziehen? { at, ms } oder null. */
+  deadline(seat) { return this.due.get(seat) || null; }
+  /** Bedenkzeit gilt nur für Menschen. Solange der Schlüssel gleich bleibt, läuft sie weiter. */
+  _limits() { this.seats.forEach((s, seat) => { const l = s.kind === 'human' ? this.table.limit(seat) : null; if (!l) this.due.delete(seat); else if (this.due.get(seat)?.key !== l.key) this.due.set(seat, { key: l.key, at: Date.now() + l.ms, ms: l.ms }); }); }
+  /** Stellt den Wecker für die Bedenkzeit, die zuerst abläuft. */
+  _ring() {
+    clearTimeout(this.bell); if (!this.due.size) return; const [seat, e] = [...this.due].reduce((a, b) => (b[1].at < a[1].at ? b : a));
+    this.bell = setTimeout(() => { const l = !this.stopped && this.halted == null && this.table.limit(seat); if (l && l.key === e.key && this.table.legal(seat).some((a) => a.id === l.id)) this.act(seat, l.id); }, Math.max(0, e.at - Date.now()));
+  }
 
   act(seat, actionId) {
     const events = this.table.act(seat, actionId);
@@ -592,14 +609,14 @@ export class Runner {
   setSeat(seat, info) { this.seats[seat] = info; this.kick(); }
 
   _changed(events) {
-    this.onUpdate({ events });
+    this._limits(); this.onUpdate({ events });
     this.kick();
   }
 
   /** Prüft, ob als Nächstes eine Pause oder ein KI-Zug ansteht. */
   kick() {
     if (this.stopped || this.halted != null) return;
-    clearTimeout(this.timer);
+    clearTimeout(this.timer); this._limits(); this._ring();
     const token = ++this.token;
     const table = this.table;
     if (table.roundOver) return;

@@ -56,9 +56,31 @@ Mit dem Schieber wählst du die Höhe, „½ Topf“ und „Topf“ springen dir
 
 ## Hausregeln
 
+Oben im Startdialog wählst du die **Spielweise**. Die Einsätze laufen immer gleich.
+
+- **Omaha:** Du hast vier eigene Karten, auf Wunsch fünf oder sechs. Es zählen genau zwei davon und genau drei vom Tisch.
+- **Pineapple:** Du bekommst drei Karten und legst eine weg, vor dem Flop oder nach der Setzrunde darauf (Crazy Pineapple). Oder du behältst alle und benutzt höchstens zwei.
+- **Kurzes Blatt:** ohne Zwei bis Fünf. Der Flush schlägt das Full House, die kleinste Straße ist Ass, 6, 7, 8, 9. Auf Wunsch schlägt der Drilling die Straße.
+- **Royal Hold'em:** nur Zehn bis Ass. Zu acht kommen die Neunen dazu.
+- **Fünf Karten ziehen:** Alle fünf Karten gehören dir. Nach der ersten Setzrunde tauschst du, danach wird noch einmal gesetzt. Einstellbar ist, wie viele Karten und wie oft. Mit **Buben oder besser** zahlt jeder einen Small Blind, und eröffnen darf nur, wer mindestens ein Paar Buben hat.
+- **Der Geber wählt** oder **alle im Wechsel**
+
+**Hoch und Tief:** Der halbe Topf geht an das beste Blatt, der andere an das niedrigste. Dafür brauchst du fünf verschiedene Karten, das Ass ist die Eins, Straßen und Flushs stören nicht. Verglichen wird von der höchsten Karte abwärts. Üblich ist „Acht oder besser“: Ohne fünf Karten bis zur Acht geht alles an das hohe Blatt. Oder es gewinnt nur das niedrigste.
+
+**Joker:** Ein Joker oder jede Zwei ersetzt die Karte, die dir fehlt. Fünf Gleiche schlagen alles. Der halbe Joker ist nur ein Ass oder füllt Straße und Flush auf.
+
+**Einsätze**
+
 - **Einsatzgrenze:** ohne Limit, höchstens der Topf oder feste Beträge
-- **Ante** und **Straddle:** zusätzliche Grundeinsätze
-- **Nachkaufen**, Länge der Partie, wie oft die Blinds steigen
+- **Ante** und **Straddle:** zusätzliche Grundeinsätze. Der freiwillige Straddle wird vor dem Geben gefragt, und der Nächste darf noch einmal verdoppeln.
+- **Blinds:** wie oft sie steigen
+
+**Partie und Extras**
+
+- **Nachkaufen** und Länge der Partie
+- **Kopfgeld:** Ein Teil deiner Münzen liegt als Prämie bereit. Sie bekommt, wer dir die letzte Münze abnimmt. Sonst bekommst du sie am Ende zurück.
+- **Bedenkzeit:** Danach schiebst du von selbst, oder du steigst aus, wenn Mitgehen etwas kostet. Im Menü steht die Uhr still, online nicht.
+- **Zweimal aufdecken:** Sind alle Münzen drin, kommen die restlichen Tischkarten zwei- oder dreimal. Jede Reihe entscheidet über einen gleichen Teil des Topfs.
 - **Bomb Pot:** Alle zahlen, los geht es mit dem Flop.
 - **Prämie für Sieben-Zwei:** Wer mit dem schwächsten Blatt gewinnt, kassiert bei allen.
 - Geschlagene Blätter verdeckt lassen oder zeigen, was noch gekommen wäre

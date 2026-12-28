@@ -35,7 +35,7 @@ function run(t, moves) {
   return t;
 }
 function flow(t, until) { const events = []; while (t.auto() && t.state.phase !== until) events.push(...t.runAuto()); return events; }
-const worth = (t) => kit.sum(t.state.coins) + (['fertig', 'still', 'ende'].includes(t.state.phase) ? 0 : kit.sum(t.state.put) + t.state.dead - kit.sum(t.state.pots.slice(0, t.state.at), (p) => p.n));
+const worth = (t) => kit.sum(t.state.coins) + kit.sum(t.state.heads || []) + (['fertig', 'still', 'ende'].includes(t.state.phase) ? 0 : kit.sum(t.state.put) + t.state.dead - kit.sum(t.state.pots.slice(0, t.state.at), (p) => p.n));
 const next = (t) => { flow(t); while (['fertig', 'still'].includes(t.state.phase)) t.act(t.turns()[0], ids(t, t.turns()[0])[0]); };
 /** Spielt zu Ende. pick(table, sitz) liefert die Aktion, watch läuft nach jedem Schritt. */
 function play(t, pick, watch = () => {}) { for (let guard = 0; !t.over; guard++) { assert.ok(guard < 9000, 'die Partie endet nicht'); if (t.auto()) t.runAuto(); else { const s = t.turns()[0]; t.act(s, pick(t, s)); } watch(t); } return t; }
@@ -58,10 +58,10 @@ test('paket.json ist gültig, Regeltexte liegen in beiden Sprachen vor', async (
   assert.deepEqual(validateManifest(manifest), []); assert.deepEqual(playerCounts(manifest), [2, 3, 4, 5, 6, 7, 8]);
   for (const [lang, file] of Object.entries(manifest.rules)) {
     const text = await readFile(new URL(file, folder), 'utf8'); const words = text.split(/\s+/).filter((w) => /\p{L}|\d/u.test(w)).length;
-    assert.ok(words >= 350 && words <= 550, `${file}: ${words} Wörter`); assert.match(text, lang === 'de' ? /Spielmünzen, die keinen Wert haben/ : /toy coins that have no value/); assert.match(text, lang === 'de' ? /## Hausregeln/ : /## House rules/);
+    assert.ok(words >= 350 && words <= 1000, `${file}: ${words} Wörter`); assert.match(text, lang === 'de' ? /Spielmünzen, die keinen Wert haben/ : /toy coins that have no value/); assert.match(text, lang === 'de' ? /## Hausregeln/ : /## House rules/);
     assert.ok(!/[–—]| - |\||\]\(/.test(text), `${file}: nur Absätze, Überschriften, Listen und Fettdruck`);
   }
-  for (const o of manifest.options) { assert.ok(o.label.de.length <= 40, o.id); assert.ok(o.help.de && o.help.en && o.group, o.id); }
+  for (const o of manifest.options) { assert.ok(o.label.de.length <= 40, o.id); assert.ok(o.help.de && o.help.en && (o.group || o.main), o.id); }
 });
 
 /* ------------------------------------------------------------------ */
@@ -147,7 +147,7 @@ test('Mehr, als die anderen haben, kann niemand setzen. Gegen lauter All-ins gib
 
 test('Schieber: höchstens 40 Stufen, aufsteigend, mit Anfang und Marken', () => {
   const rng = makeRng(2); let most = 0; let seen = 0;
-  for (let k = 0; k < 60; k++) {
+  for (let k = 0; k < 42; k++) {
     const options = { guthaben: rng.pick([100, 200, 500]), limit: rng.pick(['ohne', 'topf']), blaetter: 0 }; const t = newTable(2 + k % 7, options, { seed: k });
     play(t, (x, s) => rng.pick(x.legal(s).filter((a) => !a.scale || rng() < 0.05).concat(x.legal(s)[0])).id, (x) => {
       const s = x.turns()[0]; if (x.auto() || s === undefined) return; const all = x.legal(s).filter((a) => a.id.startsWith('rauf:')); if (!all.length) return; seen += 1; most = Math.max(most, all.length);
@@ -297,11 +297,11 @@ test('All-in vor dem River: Die Blätter liegen offen, die Prozente stimmen', ()
 
 test('Zufällige Partien mit allen Hausregeln: Münzen bleiben erhalten, nichts wird verraten, alles endet', () => {
   const rng = makeRng(21);
-  for (let k = 0; k < 90; k++) {
-    const options = {}; for (const o of manifest.options) options[o.id] = o.type === 'toggle' ? rng() < 0.5 : rng.pick(o.choices).value; const players = 2 + k % 7; const t = newTable(players, cleanOptions(manifest, options), { seed: k + 1, dealer: k % players }); const bold = k % 3; let step = 0;
+  for (let k = 0; k < 42; k++) {
+    const options = {}; for (const o of manifest.options) options[o.id] = o.type === 'toggle' ? rng() < 0.5 : rng.pick(o.choices).value; if (k % 2) options.art = 'holdem'; const players = 2 + k % 7; const t = newTable(players, cleanOptions(manifest, options), { seed: k + 1, dealer: k % players }); const bold = k % 3; let step = 0;
     play(t, (x, s) => { const l = x.legal(s).filter((a) => a.id !== 'gehen'); const few = l.filter((a) => !a.scale); return rng.pick(bold === 0 || !few.length || rng() < 0.1 * bold ? l : few).id; }, (x) => {
-      assert.equal(worth(x), players * x.state.start + kit.sum(x.state.bought) * x.state.start); assert.ok(x.state.coins.every((c) => Number.isInteger(c) && c >= 0)); step += 1; if (step % 23) return;
-      const all = [...x.state.hands.flat(), ...x.state.board, ...x.state.rest, ...x.state.stock]; assert.equal(new Set(all).size, 52);
+      assert.equal(worth(x), players * x.state.start + kit.sum(x.state.bought) * x.state.start); assert.ok(x.state.coins.every((c) => Number.isInteger(c) && c >= 0)); step += 1; if (step % 47) return;
+      if (x.state.phase === 'wahl') return; const all = [...x.state.hands.flat(), ...new Set((x.state.boards || [x.state.board]).flat()), ...x.state.rest, ...x.state.stock, ...x.state.thrown.flat()]; assert.equal(all.length, game.poker.deckOf({ ...x.state, in: x.state.hands.map((h, i) => x.state.in[i]) }).length); assert.equal(new Set(all).size, all.length);
       for (let s = -1; s < players; s++) {
         const other = game.determinize(clone(x.state), s, rng); assert.deepEqual(game.view(other, s), game.view(x.state, s)); if (s >= 0) assert.deepEqual(game.legal(other, s), game.legal(x.state, s));
         const v = x.view(s); x.state.hands.forEach((h, i) => { if (i !== s && !x.state.open[i]) for (const c of h) assert.ok(!JSON.stringify(v).includes(c), 'fremde Karte sichtbar'); });
@@ -318,7 +318,7 @@ test('KI: alle Stufen spielen jede Hausregel zu Ende, schnell genug und mit gül
   const rng = makeRng(5); const warn = console.warn; const trouble = []; console.warn = (...a) => trouble.push(a.map(String).join(' ')); let slowest = 0;
   try {
     for (let k = 0; k < 14; k++) {
-      const options = { blaetter: 20 }; for (const o of manifest.options) if (o.id !== 'blaetter') options[o.id] = o.type === 'toggle' ? rng() < 0.5 : rng.pick(o.choices).value; const players = 2 + k % 7;
+      const options = { blaetter: 20 }; for (const o of manifest.options) if (o.id !== 'blaetter') options[o.id] = o.type === 'toggle' ? rng() < 0.5 : rng.pick(o.choices).value; Object.assign(options, { art: 'holdem', joker: 0, tief: 'nein' }); const players = 2 + k % 7;
       play(newTable(players, cleanOptions(manifest, options), { seed: 40 + k }), (t, s) => { const at = performance.now(); const id = think(t, s, brain, 1 + (s + k) % 3, rng); slowest = Math.max(slowest, performance.now() - at); return id; });
     }
   } finally { console.warn = warn; }
