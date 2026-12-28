@@ -152,9 +152,10 @@ export default (kit) => {
   /* ---------------------------------------------------------- Profi: gelenkte Baumsuche bis zum Ende der Runde */
   /**
    * c: Neugier · tau, floor: wie sehr die Faustregel lenkt · first: Abschlag für noch nie Geprüftes · noise: Streuung in den gedachten Runden (alles in Punkten) ·
-   * fear: wie sehr die Faustregel eine Scopa des Nächsten fürchtet · sure: so viele Standardfehler werden vom Mittel abgezogen, bevor der beste Zug gewinnt
+   * fear: wie sehr die Faustregel eine Scopa des Nächsten fürchtet · sure: so viele Standardfehler werden vom Mittel abgezogen, bevor der beste Zug gewinnt ·
+   * margin: um so viele Standardfehler muss er vor dem Vorschlag der Faustregel liegen
    */
-  const PROFI = { c: 0.5, tau: 0.35, floor: 0.04, first: 0.05, noise: 0.25, fear: 1, sure: 1, rounds: 1e7 }; const START = { ...PROFI };
+  const PROFI = { c: 0.5, tau: 0.35, floor: 0.04, first: 0.05, noise: 0.25, fear: 1, sure: 1, margin: 1, rounds: 1e7 }; const START = { ...PROFI };
   const NODES = 60000; const seen = new Int32Array(NODES); const won = new Float64Array(NODES); let used = 1; const kids = new Map(); const keyOf = (node, c, m) => (node * 0x80000 + (m & 0x7ffff)) * 64 + c;
   // Die gedachte Runde: Tisch, Hände, Stapel, Beute je Seite, noch nicht gespielte Karten je Wert
   const T = new Int8Array(44); let tn = 0; const HA = Array.from({ length: 6 }, () => new Int8Array(14)); const HN = new Int32Array(6); const deck = new Int8Array(40); let dn = 0; let at = 0; const A = new Int32Array(6 * W); let holder = -1; let who = 0; const free = new Float64Array(10); let open = 0;
@@ -196,23 +197,28 @@ export default (kit) => {
     if (holder >= 0) for (let i = 0; i < tn; i++) gain(A, holder, T[i]); settle(A, w.S, w.R, OUT);
   }
   const share = (w, k) => { let o = 0; for (let i = 0; i < w.S; i++) if (i !== k) o += OUT[i]; return OUT[k] - o / (w.S - 1); };
+  /** Der beste Zug an der Wurzel. at(i) ist sein Knoten. Liegt er nicht sichtbar vor dem Vorschlag der Faustregel, gilt der. */
+  function favourite(size, at, base) {
+    let pickAt = -1; let high = -1e9; for (let i = 0; i < size; i++) { const x = at(i); if (!x) continue; const v = won[x] / seen[x] - PROFI.sure * 0.4 / Math.sqrt(seen[x]); if (v > high) { high = v; pickAt = i; } }
+    const a = pickAt < 0 ? 0 : at(pickAt); const b = base < 0 ? 0 : at(base); if (a && b && a !== b && won[a] / seen[a] - won[b] / seen[b] < PROFI.margin * 0.4 * Math.sqrt(1 / seen[a] + 1 / seen[b])) return base; return pickAt;
+  }
   /** Alle Verteilungen teilen sich einen Baum: Wer am Zug ist, entscheidet nach dem, was offen liegt, und nicht nach den Karten der anderen. Rückgabe wie moves(): { c, m }. */
   function ponder(w, rng, ms) {
-    seen.fill(0, 0, used); won.fill(0, 0, used); kids.clear(); used = 1; const stop = performance.now() + ms; const { c, tau, floor, first, noise, sure } = PROFI; const val = worth(w.R);
+    seen.fill(0, 0, used); won.fill(0, 0, used); kids.clear(); used = 1; const stop = performance.now() + ms; const { c, tau, floor, first, noise } = PROFI; const val = worth(w.R);
     let mean = 0; let square = 0; const tries = 32; for (let i = 0; i < tries; i++) { lay(w, rng); finish(w, val, rng, noise * 2); const v = share(w, w.team[w.me]); mean += v / tries; square += v * v / tries; } const unit = 0.4 / Math.max(0.4, Math.sqrt(Math.max(0, square - mean * mean)));
-    const path = []; const actor = []; let runs = 0; const from = [];
+    const path = []; const actor = []; let runs = 0; let base = -1; const from = [];
     for (; runs < PROFI.rounds; runs++) {
       if ((runs & 7) === 7 && performance.now() > stop) break; lay(w, rng); path.length = 0; actor.length = 0; let node = 0; let grown = false;
       while (HN[who] && !grown && used < NODES - 2) {
         const p = who; const k = weigh(w, val); if (!runs && !node) for (let i = 0; i < k; i++) from.push({ c: optC[i], m: optM[i] }); if (k === 1) { put(w, optC[0], optM[0]); continue; }
-        let high = -1e9; for (let i = 0; i < k; i++) if (mark[i] > high) high = mark[i]; let all = 0; let some = 0; let sum = 0; for (let i = 0; i < k; i++) { all += prior[i] = Math.exp((mark[i] - high) / tau); const x = ids[i] = kids.get(keyOf(node, optC[i], optM[i])) || 0; if (x) { some += seen[x]; sum += won[x]; } }
+        let high = -1e9; for (let i = 0; i < k; i++) if (mark[i] > high) { high = mark[i]; if (!node && !runs) base = i; } let all = 0; let some = 0; let sum = 0; for (let i = 0; i < k; i++) { all += prior[i] = Math.exp((mark[i] - high) / tau); const x = ids[i] = kids.get(keyOf(node, optC[i], optM[i])) || 0; if (x) { some += seen[x]; sum += won[x]; } }
         const usual = some ? sum / some : 0; const root = c * Math.sqrt(some + 1); const low = Math.min(floor, 0.5 / k); let b = 0; let score = -1e9;
         for (let i = 0; i < k; i++) { const x = ids[i]; const q = low + (1 - low * k) * prior[i] / all; const u = x ? won[x] / seen[x] + root * q / (1 + seen[x]) : usual - first + root * q; if (u > score) { score = u; b = i; } }
         let kid = ids[b]; if (!kid) { kid = used++; kids.set(keyOf(node, optC[b], optM[b]), kid); grown = true; } path.push(kid); actor.push(w.team[p]); node = kid; put(w, optC[b], optM[b]);
       }
       finish(w, val, rng, noise); for (let i = 0; i < path.length; i++) { seen[path[i]]++; won[path[i]] += share(w, actor[i]) * unit; }
     }
-    ponder.rounds = runs; let best = null; let high = -1e9; for (const x of from) { const id = kids.get(keyOf(0, x.c, x.m)); if (!id) continue; const v = won[id] / seen[id] - sure * 0.4 / Math.sqrt(seen[id]); if (v > high) { high = v; best = x; } } return best;
+    ponder.rounds = runs; return from[favourite(from.length, (i) => kids.get(keyOf(0, from[i].c, from[i].m)), base)] || null;
   }
   const ids = new Int32Array(80);
 

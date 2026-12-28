@@ -95,9 +95,10 @@ export default (kit) => {
   /* ---------------------------------------------------------- Profi: gelenkte Baumsuche bis zum Ende der Runde */
   /**
    * c: Neugier · tau, floor: wie sehr die Faustregel lenkt · first: Abschlag für noch nie Geprüftes · noise: Streuung in den gedachten Runden ·
-   * sure: so viele Standardfehler werden vom Mittel abgezogen, bevor der beste Zug gewinnt
+   * sure: so viele Standardfehler werden vom Mittel abgezogen, bevor der beste Zug gewinnt ·
+   * margin: um so viele Standardfehler muss er vor dem Vorschlag der Faustregel liegen
    */
-  const PROFI = { c: 0.5, tau: 1.2, floor: 0.06, first: 0.05, noise: 0.8, sure: 1, rounds: 1e7 }; const START = { ...PROFI };
+  const PROFI = { c: 0.5, tau: 1.2, floor: 0.06, first: 0.05, noise: 0.8, sure: 1, margin: 1, rounds: 1e7 }; const START = { ...PROFI };
   const NODES = 60000; const WIDE = 26; let kids = null; let seen = null; let won = null; let used = 1;
   // Die gedachte Runde: Hände, Rest des Stapels, der Haufen in drei Zahlen, Karten und Punkte je Seite, noch nicht gespielte Karten je Wert
   const HA = Array.from({ length: 4 }, () => new Int8Array(4)); const HN = new Int32Array(4); const deck = new Int8Array(52); let dn = 0; let at = 0; let pn = 0; let pv = 0; let top = -1; let holder = -1; let who = 0; const cs = new Int32Array(4); const ps = new Int32Array(4); const free = new Float64Array(13); const un = new Float64Array(13); let open = 0;
@@ -129,23 +130,28 @@ export default (kit) => {
     const heirs = w.R.rest === 'niemand' ? -1 : w.R.rest === 'geber' ? w.dealer : holder; let best = 0; let lead = -1; for (let i = 0; i < w.S; i++) { const x = cs[i] + (i === heirs ? pn : 0); OUT[i] = ps[i] + (i === heirs ? pv : 0); if (x > best) { best = x; lead = i; } else if (x === best) lead = -1; } if (lead >= 0) OUT[lead] += 3;
   }
   const worthOf = (w, k) => { let o = 0; for (let i = 0; i < w.S; i++) if (i !== k) o += OUT[i]; return OUT[k] - o / (w.S - 1); };
+  /** Der beste Zug an der Wurzel. at(i) ist sein Knoten. Liegt er nicht sichtbar vor dem Vorschlag der Faustregel, gilt der. */
+  function favourite(size, at, base) {
+    let pickAt = -1; let high = -1e9; for (let i = 0; i < size; i++) { const x = at(i); if (!x) continue; const v = won[x] / seen[x] - PROFI.sure * 0.4 / Math.sqrt(seen[x]); if (v > high) { high = v; pickAt = i; } }
+    const a = pickAt < 0 ? 0 : at(pickAt); const b = base < 0 ? 0 : at(base); if (a && b && a !== b && won[a] / seen[a] - won[b] / seen[b] < PROFI.margin * 0.4 * Math.sqrt(1 / seen[a] + 1 / seen[b])) return base; return pickAt;
+  }
   /** Alle Verteilungen teilen sich einen Baum: Wer am Zug ist, entscheidet nach dem, was offen liegt, und nicht nach den Karten der anderen. next: liefert eine neue Lage, denn auch die verdeckten Karten unten im Haufen sind geraten. */
   function ponder(w, next, rng, ms) {
-    if (!kids) { kids = new Int32Array(NODES * WIDE); seen = new Int32Array(NODES); won = new Float64Array(NODES); } kids.fill(0, 0, used * WIDE); seen.fill(0, 0, used); won.fill(0, 0, used); used = 1; const stop = performance.now() + ms; const { c, tau, floor, first, noise, sure } = PROFI;
+    if (!kids) { kids = new Int32Array(NODES * WIDE); seen = new Int32Array(NODES); won = new Float64Array(NODES); } kids.fill(0, 0, used * WIDE); seen.fill(0, 0, used); won.fill(0, 0, used); used = 1; const stop = performance.now() + ms; const { c, tau, floor, first, noise } = PROFI;
     let mean = 0; let square = 0; const tries = 32; for (let i = 0; i < tries; i++) { lay(w, rng); finish(w, rng, noise * 2); const v = worthOf(w, w.team[w.me]); mean += v / tries; square += v * v / tries; } const unit = 0.4 / Math.max(1, Math.sqrt(Math.max(0, square - mean * mean)));
-    const path = []; const actor = []; let runs = 0;
+    const path = []; const actor = []; let runs = 0; let base = -1;
     for (; runs < PROFI.rounds; runs++) {
       if ((runs & 7) === 7) { if (performance.now() > stop) break; w = next(); } lay(w, rng); path.length = 0; actor.length = 0; let node = 0; let grown = false;
       while (HN[who] && !grown && used < NODES - 2) {
         const p = who; const k = weigh(w); if (k === 1) { put(w, optC[0]); continue; }
-        let high = -1e9; for (let i = 0; i < k; i++) if (mark[i] > high) high = mark[i]; let all = 0; let some = 0; let sum = 0; for (let i = 0; i < k; i++) { all += prior[i] = Math.exp((mark[i] - high) / tau); const x = kids[node * WIDE + slotOf(optC[i])]; if (x) { some += seen[x]; sum += won[x]; } }
+        let high = -1e9; for (let i = 0; i < k; i++) if (mark[i] > high) { high = mark[i]; if (!node && !runs) base = slotOf(optC[i]); } let all = 0; let some = 0; let sum = 0; for (let i = 0; i < k; i++) { all += prior[i] = Math.exp((mark[i] - high) / tau); const x = kids[node * WIDE + slotOf(optC[i])]; if (x) { some += seen[x]; sum += won[x]; } }
         const usual = some ? sum / some : 0; const root = c * Math.sqrt(some + 1); let b = 0; let score = -1e9;
         for (let i = 0; i < k; i++) { const x = kids[node * WIDE + slotOf(optC[i])]; const q = floor + (1 - floor * k) * prior[i] / all; const u = x ? won[x] / seen[x] + root * q / (1 + seen[x]) : usual - first + root * q; if (u > score) { score = u; b = i; } }
         const to = node * WIDE + slotOf(optC[b]); let kid = kids[to]; if (!kid) { kid = kids[to] = used++; grown = true; } path.push(kid); actor.push(w.team[p]); node = kid; put(w, optC[b]);
       }
       finish(w, rng, noise); for (let i = 0; i < path.length; i++) { seen[path[i]]++; won[path[i]] += worthOf(w, actor[i]) * unit; }
     }
-    ponder.rounds = runs; let slot = -1; let high = -1e9; for (let i = 0; i < WIDE; i++) { const x = kids[i]; if (!x) continue; const v = won[x] / seen[x] - sure * 0.4 / Math.sqrt(seen[x]); if (v > high) { high = v; slot = i; } } return slot;
+    ponder.rounds = runs; return favourite(WIDE, (i) => kids[i], base);
   }
 
   /* ---------------------------------------------------------- Bluff-Pişti */

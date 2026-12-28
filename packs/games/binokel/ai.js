@@ -363,9 +363,10 @@ export default (kit) => {
   /**
    * heat, doubt: Wie streng gespielte Karten auf das Blatt schließen lassen (in Augen) und wie oft jemand ganz anders denkt ·
    * share: Anteil der Zeit für die Verteilungen · c: Neugier · tau, floor: wie sehr die Faustregel lenkt · first: Abschlag für noch nie Geprüftes ·
-   * noise: Streuung in den gedachten Runden · tail: ab so vielen offenen Karten wird jede gedachte Runde genau zu Ende gerechnet · sure: so viele Standardfehler werden vom Mittel abgezogen, bevor der beste Zug gewinnt
+   * noise: Streuung in den gedachten Runden · tail: ab so vielen offenen Karten wird jede gedachte Runde genau zu Ende gerechnet · sure: so viele Standardfehler werden vom Mittel abgezogen, bevor der beste Zug gewinnt ·
+   * margin: um so viele Standardfehler muss er vor dem Vorschlag der Faustregel liegen
    */
-  const PROFI = { heat: 10, doubt: 0.12, share: 0.3, most: 3000, c: 0.5, tau: 10, floor: 0.03, first: 0.05, noise: 8, tail: 0, sure: 1, rounds: 1e7 }; const START = { ...PROFI };
+  const PROFI = { heat: 10, doubt: 0.12, share: 0.3, most: 3000, c: 0.5, tau: 10, floor: 0.03, first: 0.05, noise: 8, tail: 0, sure: 1, margin: 1, rounds: 1e7 }; const START = { ...PROFI };
   const was = new Int32Array(16);
   /** Logarithmus der Chance, dass die anderen mit diesen Blättern so gespielt hätten. */
   function playFits(h, state, me) {
@@ -421,28 +422,33 @@ export default (kit) => {
     }
   }
   function runOut(noise, rng) { while (left && !broken) { if (!art && n * left - tn <= PROFI.tail) { finishExact(); return; } const k = weigh(who); let b = 0; let high = -1e9; if (k > 1) for (let i = 0; i < k; i++) { const v = mark[i] + (rng() + rng() - 1) * noise; if (v > high) { high = v; b = i; } } play(who, optX[b], optB[b]); } }
+  /** Der beste Zug an der Wurzel. at(i) ist sein Knoten. Liegt er nicht sichtbar vor dem Vorschlag der Faustregel, gilt der. */
+  function favourite(size, at, base) {
+    let pickAt = -1; let high = -1e9; for (let i = 0; i < size; i++) { const x = at(i); if (!x) continue; const v = wins[x] / seen[x] - PROFI.sure * 0.4 / Math.sqrt(seen[x]); if (v > high) { high = v; pickAt = i; } }
+    const a = pickAt < 0 ? 0 : at(pickAt); const b = base < 0 ? 0 : at(base); if (a && b && a !== b && wins[a] / seen[a] - wins[b] / seen[b] < PROFI.margin * 0.4 * Math.sqrt(1 / seen[a] + 1 / seen[b])) return base; return pickAt;
+  }
   /**
    * Alle Verteilungen teilen sich einen Baum: Wer am Zug ist, entscheidet nach dem, was offen liegt, und nicht nach den Karten der anderen.
    * So fällt niemand darauf herein, dass in der gedachten Runde alle alles wissen.
    */
   function ponder(state, me, rng, skill, until) {
-    const begun = now(); const { c, tau, floor, first, noise, share, sure } = PROFI; const bag = crowd(state, me, rng, skill, begun + (until - begun) * share); load(bag[0]); if (weigh(me) === 1) return { x: optX[0], b: optB[0] };
+    const begun = now(); const { c, tau, floor, first, noise, share } = PROFI; const bag = crowd(state, me, rng, skill, begun + (until - begun) * share); load(bag[0]); if (weigh(me) === 1) return { x: optX[0], b: optB[0] };
     if (!kids) { kids = new Int32Array(NODES * WIDE); seen = new Int32Array(NODES); wins = new Float64Array(NODES); } kids.fill(0, 0, used * WIDE); seen.fill(0, 0, used); wins.fill(0, 0, used); used = 1;
     // Wie weit streut das Ergebnis? Daran misst sich, was ein großer Unterschied ist.
     const mean = [0, 0, 0, 0]; const square = [0, 0, 0, 0]; const tries = 24; for (let i = 0; i < tries; i++) { load(bag[i % bag.length]); runOut(noise * 2, rng); reward(state); for (const x of state.seats) { mean[x] += val[x] / tries; square[x] += val[x] * val[x] / tries; } } for (const x of state.seats) unit[x] = 0.4 / Math.max(15, Math.sqrt(Math.max(0, square[x] - mean[x] * mean[x])));
-    const path = []; const actor = []; let runs = 0;
+    const path = []; const actor = []; let runs = 0; let base = -1;
     for (; runs < PROFI.rounds; runs++) {
       if ((runs & 7) === 7 && now() > until) break; load(bag[runs % bag.length]); path.length = 0; actor.length = 0; let node = 0; let grown = false;
       while (left && !broken && !grown && used < NODES - 2) {
         const p = who; const k = weigh(p); if (k === 1) { play(p, optX[0], optB[0]); continue; }
-        let high = -1e9; for (let i = 0; i < k; i++) if (mark[i] > high) high = mark[i]; let all = 0; let some = 0; let sum = 0; for (let i = 0; i < k; i++) { all += prior[i] = Math.exp((mark[i] - high) / tau); const x = kids[node * WIDE + optX[i] * 6 + (optB[i] >> 1)]; if (x) { some += seen[x]; sum += wins[x]; } }
+        let high = -1e9; for (let i = 0; i < k; i++) if (mark[i] > high) { high = mark[i]; if (!node && !runs) base = optX[i] * 6 + (optB[i] >> 1); } let all = 0; let some = 0; let sum = 0; for (let i = 0; i < k; i++) { all += prior[i] = Math.exp((mark[i] - high) / tau); const x = kids[node * WIDE + optX[i] * 6 + (optB[i] >> 1)]; if (x) { some += seen[x]; sum += wins[x]; } }
         const usual = some ? sum / some : 0; const root = c * Math.sqrt(some + 1); let best = 0; let score = -1e9;
         for (let i = 0; i < k; i++) { const x = kids[node * WIDE + optX[i] * 6 + (optB[i] >> 1)]; const q = floor + (1 - floor * k) * prior[i] / all; const u = x ? wins[x] / seen[x] + root * q / (1 + seen[x]) : usual - first + root * q; if (u > score) { score = u; best = i; } }
         const at = node * WIDE + optX[best] * 6 + (optB[best] >> 1); let kid = kids[at]; if (!kid) { kid = kids[at] = used++; grown = true; } path.push(kid); actor.push(p); node = kid; play(p, optX[best], optB[best]);
       }
       runOut(noise, rng); reward(state); for (let i = 0; i < path.length; i++) { const p = actor[i]; seen[path[i]]++; wins[path[i]] += val[p] * unit[p]; }
     }
-    ponder.rounds = runs; ponder.worlds = bag.length; let pickAt = -1; let high = -1e9; for (let i = 0; i < WIDE; i++) { const x = kids[i]; if (!x) continue; const v = wins[x] / seen[x] - sure * 0.4 / Math.sqrt(seen[x]); if (v > high) { high = v; pickAt = i; } }
+    ponder.rounds = runs; ponder.worlds = bag.length; const pickAt = favourite(WIDE, (i) => kids[i], base);
     if (pickAt < 0) { load(bag[0]); weigh(me); return { x: optX[0], b: optB[0] }; } return { x: (pickAt / 6) | 0, b: (pickAt % 6) * 2 };
   }
 

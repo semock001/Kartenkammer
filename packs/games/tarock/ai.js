@@ -525,9 +525,10 @@ export default (kit) => {
   /* ---------------------------------------------------------------- */
   /**
    * share: Anteil der Zeit für die Verteilungen · c: Neugier · tau, floor: wie sehr die Faustregel lenkt · first: Abschlag für noch nie Geprüftes ·
-   * noise: Streuung in den gedachten Runden · tail: ab so vielen offenen Karten wird jede gedachte Runde genau zu Ende gerechnet · sure: so viele Standardfehler werden vom Mittel abgezogen, bevor der beste Zug gewinnt
+   * noise: Streuung in den gedachten Runden · tail: ab so vielen offenen Karten wird jede gedachte Runde genau zu Ende gerechnet · sure: so viele Standardfehler werden vom Mittel abgezogen, bevor der beste Zug gewinnt ·
+   * margin: um so viele Standardfehler muss er vor dem Vorschlag der Faustregel liegen
    */
-  const PROFI = { share: 0.35, c: 0.5, tau: 6, floor: 0.03, first: 0.05, noise: 4, tail: 8, sure: 1, most: 1600, rounds: 1e7 }; const START = { ...PROFI };
+  const PROFI = { share: 0.35, c: 0.5, tau: 6, floor: 0.03, first: 0.05, noise: 4, tail: 8, sure: 1, margin: 1, most: 1600, rounds: 1e7 }; const START = { ...PROFI };
   const NODES = 50000; const WIDE = 54; const spot = (c) => (c >= PAGAT ? c - 96 : (c >> 5) * 8 + (c & 31)); const cardAt = (i) => (i < 32 ? (i >> 3) * 32 + (i & 7) : i + 96);
   let kids = null; let seen = null; let won = null; let used = 1; const prior = new Float64Array(32); const val = new Float64Array(4); const unit = new Float64Array(4);
   /** Ergebnis der fertig gedachten Runde für jeden Sitz. exact: Wert aus solve() oder null. */
@@ -540,6 +541,11 @@ export default (kit) => {
     }
     return null;
   }
+  /** Der beste Zug an der Wurzel. at(i) ist sein Knoten. Liegt er nicht sichtbar vor dem Vorschlag der Faustregel, gilt der. */
+  function favourite(size, at, base) {
+    let pickAt = -1; let high = -1e9; for (let i = 0; i < size; i++) { const x = at(i); if (!x) continue; const v = won[x] / seen[x] - PROFI.sure * 0.4 / Math.sqrt(seen[x]); if (v > high) { high = v; pickAt = i; } }
+    const a = pickAt < 0 ? 0 : at(pickAt); const b = base < 0 ? 0 : at(base); if (a && b && a !== b && won[a] / seen[a] - won[b] / seen[b] < PROFI.margin * 0.4 * Math.sqrt(1 / seen[a] + 1 / seen[b])) return base; return pickAt;
+  }
   /**
    * Alle Verteilungen teilen sich einen Baum: Wer am Zug ist, entscheidet nach dem, was offen liegt, und nicht nach den Karten der anderen.
    * So fällt niemand darauf herein, dass in der gedachten Runde alle alles wissen. Rückgabe: der meistbesuchte Zug.
@@ -550,20 +556,19 @@ export default (kit) => {
     // Wie weit streut das Ergebnis? Daran misst sich, was ein großer Unterschied ist.
     const mean = [0, 0, 0, 0]; const square = [0, 0, 0, 0]; const tries = 24; for (let i = 0; i < tries; i++) { S.set(slots[bag[i % bag.length]]); assign(); reward(runOut(tail, noise * 2, rng)); for (let p = 0; p < 4; p++) { mean[p] += val[p] / tries; square[p] += val[p] * val[p] / tries; } }
     for (let p = 0; p < 4; p++) unit[p] = 0.4 / Math.max(0.3 * G.value, Math.sqrt(Math.max(0, square[p] - mean[p] * mean[p])));
-    const path = []; const actor = []; let runs = 0;
+    const path = []; const actor = []; let runs = 0; let base = -1;
     for (; runs < PROFI.rounds; runs++) {
       if ((runs & 7) === 7 && now() > until) break; S.set(slots[bag[runs % bag.length]]); assign(); path.length = 0; actor.length = 0; let node = 0; let grown = false;
       while (!S[OVER] && !grown && used < NODES - 2) {
         const p = seatAt(S[TN]); const n = weighAll(p); if (n === 1) { play(p, opts[0]); continue; }
-        let high = -1e9; for (let k = 0; k < n; k++) if (marks[k] > high) high = marks[k]; let all = 0; let some = 0; let sum = 0; for (let k = 0; k < n; k++) { all += prior[k] = Math.exp((marks[k] - high) / tau); const x = kids[node * WIDE + spot(opts[k])]; if (x) { some += seen[x]; sum += won[x]; } }
+        let high = -1e9; for (let k = 0; k < n; k++) if (marks[k] > high) { high = marks[k]; if (!node && !runs) base = spot(opts[k]); } let all = 0; let some = 0; let sum = 0; for (let k = 0; k < n; k++) { all += prior[k] = Math.exp((marks[k] - high) / tau); const x = kids[node * WIDE + spot(opts[k])]; if (x) { some += seen[x]; sum += won[x]; } }
         const usual = some ? sum / some : 0; const root = c * Math.sqrt(some + 1); let best = 0; let score = -1e9;
         for (let k = 0; k < n; k++) { const x = kids[node * WIDE + spot(opts[k])]; const q = floor + (1 - floor * n) * prior[k] / all; const u = x ? won[x] / seen[x] + root * q / (1 + seen[x]) : usual - first + root * q; if (u > score) { score = u; best = k; } }
         const at = node * WIDE + spot(opts[best]); let kid = kids[at]; if (!kid) { kid = kids[at] = used++; grown = true; } path.push(kid); actor.push(p); node = kid; play(p, opts[best]);
       }
       reward(S[OVER] ? null : runOut(tail, noise, rng)); for (let i = 0; i < path.length; i++) { const p = actor[i]; seen[path[i]]++; won[path[i]] += val[p] * unit[p]; }
     }
-    ponder.rounds = runs; ponder.worlds = worlds.length; let card = -1; let high = -1e9; for (let i = 0; i < WIDE; i++) { const x = kids[i]; if (!x) continue; const v = won[x] / seen[x] - PROFI.sure * 0.4 / Math.sqrt(seen[x]); if (v > high) { high = v; card = cardAt(i); } }
-    if (card < 0) { S.set(slots[bag[0]]); assign(); card = pick(me); } return card;
+    ponder.rounds = runs; ponder.worlds = worlds.length; const best = favourite(WIDE, (i) => kids[i], base); if (best >= 0) return cardAt(best); S.set(slots[bag[0]]); assign(); return pick(me);
   }
 
   /* ---------------------------------------------------------------- */
