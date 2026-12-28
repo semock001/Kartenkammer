@@ -54,7 +54,7 @@ Besides the common fields:
 | `entry` | file with the rules, e.g. `game.js` |
 | `ai` | own AI brain for this game (optional) |
 | `players` | `{ "min": 2, "max": 5 }` or a list such as `[3, 4]` |
-| `deck` | `{ "suits": ["C","S","H","D"], "ranks": ["7", …], "copies": 1, "jokers": 0 }` |
+| `deck` | `{ "suits": ["C","S","H","D"], "ranks": ["7", …], "copies": 1, "jokers": 0 }`. If the ranks differ by suit, `"faces": ["C7", …, "HA"]` lists every face and replaces `suits` and `ranks`. `"tarock": true` adds the trumps `T1` to `T21` and the Fool `T0`; the knight has rank `N` |
 | `difficulty` | 1 (play right away) to 5 (years of learning) |
 | `minutes` | rough length of a match |
 | `category` | `stich` tricks, `ablegen` shedding, `sammeln` melding, `casino`, `familie` family, `patience` solitaire |
