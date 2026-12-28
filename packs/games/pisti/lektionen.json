@@ -1,0 +1,58 @@
+{
+  "lessons": [
+    {
+      "id": "grundlagen",
+      "name": { "de": "Stapel nehmen und Pişti", "en": "Taking the pile and pişti" },
+      "summary": { "de": "Gleicher Wert nimmt alles, der Bube auch, und eine einzelne Karte bringt einen Pişti.", "en": "The same value takes everything, so does a jack, and a single card makes a pişti." },
+      "minutes": 3,
+      "players": 2,
+      "dealer": 1,
+      "hands": [["D7", "SJ", "H3", "C3"], ["H8", "SA", "S3", "D5"]],
+      "rest": ["S4", "HA", "CQ", "C7", "DT", "S6", "HK", "D2", "C9", "H4", "SQ", "D9"],
+      "steps": [
+        { "say": { "de": "In der Mitte liegen vier Karten, drei davon verdeckt. Oben liegt eine 7. Reihum legt jeder eine Karte auf diesen Stapel.", "en": "Four cards lie in the middle, three of them face down. A 7 is on top. In turn, everyone plays one card onto this pile." }, "mark": ["stapel"] },
+        { "do": "leg:D7.0", "say": { "de": "Passt der Wert zur obersten Karte, gehört dir der ganze Stapel. Du hast eine 7. Greif zu!", "en": "If the value matches the top card, the whole pile is yours. You have a 7. Go for it!" }, "no": { "leg:SJ.0": { "de": "Der Bube nähme auch alles. Aber die 7 schafft das genauso, und den Buben brauchst du noch.", "en": "The jack would take it all too. But the 7 does the same job, and you will need the jack later." }, "any": { "de": "Eine 3 passt nicht auf die 7. Leg deine 7.", "en": "A 3 does not match the 7. Play your 7." } } },
+        { "say": { "de": "Weil du den Stapel nimmst, darfst nur du sehen, was verdeckt darunter lag. Ein Ass ist dabei, das ist am Ende einen Punkt wert.", "en": "Because you take the pile, only you may see what was hidden underneath. There is an ace, worth a point at the end." }, "mark": ["unten"], "hold": true },
+        { "then": ["leg:H8.0"], "say": { "de": "Der Tisch war leer, also musste {s1} etwas hinlegen: eine 8. Du hast keine 8.", "en": "The table was empty, so {s1} had to put something down: an 8. You have no 8." } },
+        { "do": "leg:H3.0", "say": { "de": "Der Bube nimmt jeden Stapel. Für eine einzige Karte ist er aber zu schade. Leg lieber eine 3, dann hast du noch eine zweite.", "en": "A jack takes any pile. But it is too good for just one card. Better play a 3, that leaves you with another one." }, "no": { "leg:C3.0": { "de": "Genau so. Nimm für diese Übung bitte die 3 in Herz.", "en": "That is it. For this exercise please use the 3 of hearts." }, "any": { "de": "Heb den Buben noch auf, gleich wird es besser. Leg eine 3.", "en": "Save the jack, things will get better in a moment. Play a 3." } } },
+        { "then": ["leg:SA.0"], "say": { "de": "{s1} legt ein Ass. Jetzt liegen drei Karten da, und das Ass zählt einen Punkt.", "en": "{s1} plays an ace. There are three cards now, and the ace counts a point." } },
+        { "do": "leg:SJ.0", "say": { "de": "Nun lohnt sich der Bube. Er nimmt alles, egal was oben liegt, und zählt selbst auch einen Punkt.", "en": "Now the jack pays off. It takes everything, whatever is on top, and is worth a point itself." }, "no": { "any": { "de": "Die 3 passt nicht auf das Ass. Mit dem Buben gehört dir der Stapel.", "en": "The 3 does not match the ace. The jack gets you the pile." } } },
+        { "then": ["leg:S3.0"], "say": { "de": "Wieder war der Tisch leer. {s1} legt eine 3, und sie liegt ganz allein da.", "en": "The table was empty again. {s1} plays a 3, and it lies there all alone." } },
+        { "do": "leg:C3.0", "say": { "de": "Eine einzelne Karte mit dem gleichen Wert zu nehmen heißt Pişti und bringt sofort zehn Punkte. Los!", "en": "Taking a single card with the same value is called pişti and earns ten points at once. Go!" } },
+        { "then": ["leg:D5.0"], "say": { "de": "Zehn Punkte! Bube auf Bube zählt sogar doppelt. {s1} legt die letzte Karte, dann gibt es vier neue für jeden.", "en": "Ten points! Jack on jack even counts double. {s1} plays a last card, then everyone gets four new ones." } },
+        { "say": { "de": "Am Ende zählen auch die Karten: 3 Punkte für die meisten, 3 für die Karo-Zehn, 2 für die Kreuz-Zwei und 1 für jedes Ass und jeden Buben.", "en": "Cards count at the end too: 3 points for the most, 3 for the ten of diamonds, 2 for the two of clubs and 1 for each ace and jack." } },
+        { "do": ["leg:S6.0", "leg:HK.0", "leg:D2.0"], "say": { "de": "Auf die 5 passt keine deiner Karten. Eine musst du trotzdem hergeben. Welche ist nichts wert?", "en": "None of your cards matches the 5, but you have to give one away. Which one is worth nothing?" }, "no": { "leg:DT.0": { "de": "Die Karo-Zehn bringt drei Punkte. Behalte sie, bis du damit einen Stapel nehmen kannst.", "en": "The ten of diamonds earns three points. Keep it until it can take a pile." } } },
+        { "free": { "de": "Spiel die Runde allein zu Ende. Ist der Tisch leer, leg am besten einen Wert, von dem schon viele weg sind.", "en": "Finish the round by yourself. When the table is empty, it is best to play a value of which many cards are gone." } },
+        { "end": { "de": "Mehr brauchst du nicht zu wissen. Wer gern flunkert, macht mit dem Bluff-Pişti weiter.", "en": "That is all you need to know. If you enjoy a bit of fibbing, go on with bluff pişti." } }
+      ]
+    },
+    {
+      "id": "bluff",
+      "name": { "de": "Bluff-Pişti", "en": "Bluff pişti" },
+      "summary": { "de": "Verdeckt legen, „Pişti!“ rufen und erkennen, wann der andere flunkert.", "en": "Play face down, call “Pişti!” and tell when the other player is fibbing." },
+      "minutes": 3,
+      "players": 2,
+      "dealer": 1,
+      "options": { "bluff": true },
+      "hands": [["HK", "C9", "H2", "H9"], ["S9", "C5", "S2", "D8"]],
+      "rest": ["C4", "D6", "HQ", "SK", "S7", "C8", "HA", "D3", "C6", "HT", "SQ", "D4"],
+      "steps": [
+        { "do": "leg:HK.0", "say": { "de": "Diese Hausregel ist sehr beliebt. Sie gilt, sobald nur eine Karte daliegt. Räum erst einmal den Stapel ab.", "en": "This house rule is very popular. It applies whenever there is just one card. First of all, clear the pile." }, "no": { "any": { "de": "Oben liegt ein König. Mit deinem König gehört dir der ganze Stapel.", "en": "A king is on top. Your own king gets you the whole pile." } } },
+        { "then": ["leg:S9.0"], "say": { "de": "{s1} legt eine 9 auf den leeren Tisch. Und du hast auch eine.", "en": "{s1} plays a 9 onto the empty table. And you have one too." } },
+        { "do": "bluff:C9.0", "say": { "de": "Offen wären das zehn Punkte. Tipp eine 9 an und leg sie verdeckt. Zweifelt {s1}, gibt es das Doppelte.", "en": "Played face up that is ten points. Tap a 9 and play it face down. If {s1} doubts you, you get double." }, "no": { "leg:C9.0": { "de": "Auch gut, aber mehr als zehn Punkte gibt es so nicht. Leg sie verdeckt.", "en": "That is fine, but it will never be more than ten points. Play it face down." }, "bluff:H9.0": { "de": "Richtige Idee. Nimm für diese Übung bitte die andere 9, die in Kreuz.", "en": "Right idea. For this exercise please use the other 9, the one of clubs." }, "leg:H9.0": { "de": "Auch gut, aber mehr als zehn Punkte gibt es so nicht. Leg die Kreuz-9 verdeckt.", "en": "That is fine, but it will never be more than ten points. Play the 9 of clubs face down." }, "any": { "de": "Bleib beim ersten Mal lieber ehrlich und nimm die 9.", "en": "Better stay honest the first time and use the 9." } } },
+        { "then": ["zweifeln"], "say": { "de": "{s1} glaubt dir nicht, und die Karte wird aufgedeckt. Es stimmt, also bekommst du 20 Punkte statt zehn.", "en": "{s1} does not believe you, so the card is turned over. It is true, and you get 20 points instead of ten." } },
+        { "then": ["leg:C5.0"], "say": { "de": "Die nächste einzelne Karte ist eine 5. Dazu hast du nichts.", "en": "The next single card is a 5. You have no match." } },
+        { "do": "leg:H2.0", "say": { "de": "Jetzt könntest du bluffen. Wirst du erwischt, bekommt {s1} 20 Punkte. Leg diesmal lieber die 2 offen hin.", "en": "You could bluff now. If you get caught, {s1} earns 20 points. This time, better play the 2 face up." }, "no": { "any": { "de": "Ab und zu geht das gut. Für heute reicht die offene 2.", "en": "That works now and then. For today, playing the 2 face up will do." } } },
+        { "then": ["leg:S2.0"], "say": { "de": "{s1} hat auch eine 2 und nimmt beide Karten. Es lagen zwei da, also war das kein Pişti.", "en": "{s1} has a 2 as well and takes both cards. There were two of them, so that was no pişti." } },
+        { "do": "leg:H9.0", "say": { "de": "Du hast nur noch die 9. Leg sie hin.", "en": "All you have left is the 9. Put it down." } },
+        { "then": ["bluff:D8.0"], "say": { "de": "{s1} legt verdeckt und ruft „Pişti!“. Soll das wirklich eine 9 sein?", "en": "{s1} plays face down and calls “Pişti!”. Is that really supposed to be a 9?" }, "mark": ["karte"] },
+        { "ask": { "de": "Zwei Neunen liegen schon auf deinem Haufen, eine hast du gerade gelegt. Wie viele kann {s1} noch haben?", "en": "Two nines are on your pile already, and you have just played another. How many can {s1} still have?" }, "answers": [ { "text": { "de": "Drei", "en": "Three" }, "say": { "de": "Von jedem Wert gibt es vier Karten. Drei Neunen kennst du, also bleibt nur eine.", "en": "There are four cards of each value. You know three of the nines, so only one is left." } }, { "text": { "de": "Höchstens eine", "en": "One at most" }, "right": true, "say": { "de": "Genau, und die kann auch noch im Stapel stecken. Das ist sehr unwahrscheinlich.", "en": "Exactly, and that one may still be in the stock. It is very unlikely." } }, { "text": { "de": "Gar keine", "en": "None at all" }, "say": { "de": "Fast. Drei Neunen kennst du, eine fehlt noch.", "en": "Almost. You know three of the nines, one is still missing." } } ] },
+        { "do": "zweifeln", "say": { "de": "Dann glaub es nicht!", "en": "Then do not believe it!" }, "no": { "any": { "de": "Dann bekäme {s1} zehn Punkte, und das wahrscheinlich für einen Bluff.", "en": "That would give {s1} ten points, most likely for a bluff." } } },
+        { "say": { "de": "Erwischt, es war eine 8! Du bekommst 20 Punkte und beide Karten.", "en": "Caught, it was an 8! You get 20 points and both cards." }, "hold": "geben" },
+        { "ask": { "de": "Wann lohnt es sich, selbst zu bluffen?", "en": "When is it worth bluffing yourself?" }, "answers": [ { "text": { "de": "Immer", "en": "Always" }, "say": { "de": "Dann glaubt dir bald niemand mehr, und jedes Mal sind 20 Punkte weg.", "en": "Soon nobody will believe you, and it costs 20 points every time." } }, { "text": { "de": "Ab und zu", "en": "Now and then" }, "right": true, "say": { "de": "Ja, am besten mit einer wertlosen Karte und bei einem Wert, von dem noch viele fehlen.", "en": "Yes, best of all with a worthless card and a value of which many are still missing." } }, { "text": { "de": "Mit einem Ass", "en": "With an ace" }, "say": { "de": "Wirst du erwischt, ist auch das Ass weg. Nimm lieber eine wertlose Karte.", "en": "If you get caught, the ace is gone as well. Better use a worthless card." } } ] },
+        { "free": { "de": "Spiel die Runde zu Ende. Tippst du eine Karte an, wählst du immer zwischen offen und verdeckt, solange nur eine Karte daliegt.", "en": "Finish the round. As long as there is just one card, tapping a card lets you choose between face up and face down." } },
+        { "end": { "de": "Den Bluff-Pişti schaltest du vor dem Spiel bei den Hausregeln ein.", "en": "You can turn on bluff pişti among the house rules before a game." } }
+      ]
+    }
+  ]
+}

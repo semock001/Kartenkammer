@@ -350,7 +350,7 @@ export default (kit) => {
     const r = bid(own); const t = r.strain;
     if (t === s || t === 4) {   // gehoben oder Ohne Trumpf: Der Partner ist jetzt gut bekannt
       if (t === s && major) {
-        list.push({ call: '4N', ...ace(), fit: [33 - P.lo, 40], len: { [s]: [5, 13] }, set: s, if: (h) => h.aces > 0 }, { call: `4${L}`, fit: [Math.min(g, 18), 32 - P.lo] }); if (r.level === 2) list.push({ call: `3${L}`, fit: [16, 17], if: () => free || !x.their }, { call: `3${L}`, fit: [12, 17], len: { [s]: [6, 13] }, art: x.their ? MIT : null, if: () => x.their }); list.push({ call: 'P' }); return list;
+        list.push({ call: '4N', ...ace(), fit: [33 - P.lo, 40], len: { [s]: [5, 13] }, set: s, if: (h) => h.aces > 0 }, { call: `4${L}`, fit: [Math.min(g - 1, 17), 32 - P.lo] }); if (r.level === 2) list.push({ call: `3${L}`, fit: [15, 16], if: () => free || !x.their }, { call: `3${L}`, fit: [12, 17], len: { [s]: [6, 13] }, art: x.their ? MIT : null, if: () => x.their }); list.push({ call: 'P' }); return list;
       }
       if (t === s) { list.push({ call: '3N', hcp: [Math.min(g, 18), 40], stop, if: (h) => h.stop.filter(Boolean).length > 2 }, { call: `5${L}`, fit: [29 - P.lo, 40], if: (h) => !h.even }); if (r.level === 2) list.push({ call: '2N', hcp: [16, 18], stop, if: (h) => h.stop.filter(Boolean).length > 2 }, { call: `3${L}`, fit: [16, 40] }); list.push({ call: 'P' }); return list; }
       if (r.level === 1) {
@@ -439,13 +439,13 @@ export default (kit) => {
     /* Vollspiel */
     for (const s of [3, 2]) if (P.min[s] >= 2 || M.min[s] >= 5) {
       const n = need(s); if (n > 7) continue; const c4 = `4${LETTER[s]}`;
-      if (top.num === num('3N') && !x.their) { if (P.min[s] >= 5 || (P.bal && M.min[s] < 6)) list.push({ call: c4, len: { [s]: [P.min[s] >= 5 ? 3 : 6, 13] } }); } else if (!done) list.push({ call: c4, fit: [P.lo === P.hi || hi - lo < 4 ? g : g - 1, 33 - lo], len: { [s]: [n, 13] } });
+      if (top.num === num('3N') && !x.their) { if (P.min[s] >= 5 || (P.bal && M.min[s] < 6)) list.push({ call: c4, len: { [s]: [P.min[s] >= 5 ? 3 : 6, 13] } }); } else if (!done) list.push({ call: c4, fit: [hi - lo < 4 ? g - 1 : g - 2, 33 - lo], len: { [s]: [n, 13] } });   // mit Fit genügt etwas weniger
     }
     if (!done && num('3N') > top.num) list.push({ call: '3N', hcp: [Math.max(0, g), 33 - lo], stop: their, if: (h) => sound(h) && (h.even || !M.named.some((s) => s > 1 && h.len[s] > 6)) });
     /* Einladung */
     if (!done && hi - lo > 1 && 25 - hi < g) {
       const inv = [Math.max(0, 25 - hi, g - 3), g - 1];
-      for (const s of [3, 2]) if (P.min[s] >= 3 || F === s) list.push({ call: `3${LETTER[s]}`, fit: inv, len: { [s]: [need(s), 13] }, if: () => x.at(s) !== `3${LETTER[s]}` || !x.their });
+      for (const s of [3, 2]) if (P.min[s] >= 3 || F === s) list.push({ call: `3${LETTER[s]}`, fit: [Math.max(0, inv[0] - 1), Math.max(inv[0], inv[1] - 1)], len: { [s]: [need(s), 13] }, if: () => x.at(s) !== `3${LETTER[s]}` || !x.their });
       list.push({ call: '2N', hcp: inv, stop: their, if: (h) => sound(h) && h.even }); for (const s of M.named) if (s > 1 && P.min[s] < 3) list.push({ call: `3${LETTER[s]}`, pts: inv, len: { [s]: [6, 13] }, if: () => !x.their });
     }
     /* Stark, aber noch ohne Ziel: weitererzählen */
@@ -716,7 +716,7 @@ export default (kit) => {
       if (phase === 'kontrakt') return seat === turn ? wahl(state).flatMap((row, i) => cells(state, row, i, 'kontrakt')) : [];
       if (phase !== 'spiel' || state.log.length >= 48) return [];
       if (state.frage) return seat === c.seat ? [{ id: 'ja', label: both('Ja, spiel du', 'Yes, you play'), tone: 'gold', pace: 0.5 }, { id: 'nein', label: both('Nein, ich spiele selbst', 'No, I play myself'), tone: 'muted', pace: 0.5 }] : [];
-      const out = player(state, turn) === seat ? follows(state.hands[turn], state.trick).map((card) => ({ id: `karte:${card}`, card })) : [];
+      const out = player(state, turn) === seat ? follows(state.hands[turn], state.trick).map((card) => ({ id: `karte:${card}`, card, title: cardName(card) })) : [];
       if (opt.dummy === 'wahl' && seat === dummy(state)) out.push(state.fuer ? { id: 'abgeben', label: both(`${s(c.seat)} spielen lassen`, `Let ${s(c.seat)} play`), quiet: true, tone: 'muted' } : { id: 'uebernehmen', label: both('Selbst spielen', 'Play it myself'), quiet: true, tone: 'blue' });
       return out;
     },
@@ -758,7 +758,7 @@ export default (kit) => {
       const danger = vul[0] && vul[1] ? both('alle', 'both') : vul[me] ? both('ihr', 'you') : vul[1 - me] ? both('die Gegner', 'opponents') : both('niemand', 'nobody'); if (playing && !over && (vul[0] || vul[1])) facts.push({ label: both('Gefahr', 'Vulnerable'), value: seat < 0 && vul[0] !== vul[1] ? both(`${pair(vul[0] ? 0 : 1)}`, `${pair(vul[0] ? 0 : 1, 'and')}`) : danger });
       const line = (opt.wertung === 'rubber' || (opt.wertung === 'chicago' && opt.teil)); if (opt.wertung === 'rubber' && !playing) facts.push({ label: both('Vollspiele', 'Games'), value: `${match.games[me]} : ${match.games[1 - me]}` });
       let meters = []; const us = seat < 0 ? [both(pair(0), pair(0, 'and')), both(pair(1), pair(1, 'and'))] : [both('Ihr', 'You'), both('Gegner', 'Opponents')];
-      if (playing && !over) meters = [me, 1 - me].map((t, i) => ({ label: both(`${us[i].de} bis ${t === team ? goalOf(c) : 14 - goalOf(c)}`, `${us[i].en} to ${t === team ? goalOf(c) : 14 - goalOf(c)}`), value: tricksOf(state, t), max: 13, goal: t === team ? goalOf(c) : 14 - goalOf(c), mine: i === 0 && seat >= 0 })); else if (line && !playing) meters = [me, 1 - me].map((t, i) => ({ label: both(`${us[i].de}, unterm Strich`, `${us[i].en}, below the line`), value: match.below[t], max: 100, goal: 100, mine: i === 0 && seat >= 0 }));
+      if (playing && !over) meters = [me, 1 - me].map((t, i) => ({ label: both(`${us[i].de} bis ${t === team ? goalOf(c) : 14 - goalOf(c)}`, `${us[i].en} to ${t === team ? goalOf(c) : 14 - goalOf(c)}`), value: tricksOf(state, t), max: 13, goal: t === team ? goalOf(c) : 14 - goalOf(c), mine: i === 0 && seat >= 0 })); else if (line && !playing) meters = [me, 1 - me].map((t, i) => ({ label: us[i], value: match.below[t], max: 100, goal: 100, mine: i === 0 && seat >= 0 }));
       const mine = phase === 'spiel' && !state.frage && player(state, state.turn) === seat; const reasons = mine ? why(state, state.turn) : null; const n = state.winners.length;
       const out = { phase: playing ? 'play' : phase, prompt: prompt(state, seat), tip: tip(state, seat), seats, zones, facts, meters, round: title(state), ...(playing ? { dealer: null } : {}), ...(reasons && Object.keys(reasons).length ? { why: reasons } : {}), ...(phase === 'spiel' && seat === d && !state.fuer && !state.frage ? { idle: true } : {}) };
       if (n) out.lastTrick = { winner: state.winners[n - 1], cards: state.log.slice((n - 1) * 4, n * 4).map((x) => show(x.card, { by: x.seat })) };

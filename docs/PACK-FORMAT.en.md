@@ -151,6 +151,7 @@ A seat may also carry `coins: 12`, shown with a coin from the selected coin set,
 | `row` | cards side by side |
 | `stack` | pile; `cards` holds only the top card, `count` the number. On a solitaire board `badge: '5×'` replaces the number on the label |
 | `grid` | fixed spots; each card has a `slot`, `cols` sets the columns, `under: true` lies below the other card of the same spot. Without an `owner` the grid fills the middle, as large as possible: `slots` is the number of spots, `lift: true` keeps room for cards with `up: true`, which stick out a little |
+| `tray` | cards laid out in front of a seat (`owner`): `slots` fixed spots side by side, each card has a `slot`, `under: true` lies below and peeks out at the bottom. Small under the opponents' plates (tiny cards show just a large rank and suit), your own above your hand. Once your hand is empty it moves into its place at full size. Template: `packs/games/palace` |
 | `pairs` | centre only: cards with the same `slot` overlap with an offset, the one listed later on top, e.g. attack and defence. Other zones (the stock) stand to the left. With `drop: { card, zone: 'zone-id.2' }` on an action the card can be dragged onto spot 2. Template: `packs/games/durak` |
 
 `owner` is the seat a zone belongs to; without it the zone lies in the centre. Cards: `{ id, face, by, slot, under, dim, mark, tone, set, turned, from }`, `face: null` is face down. `set: 1` (to 4) draws a coloured line over cards that belong together, `turned: true` lays a card crosswise under a stack, `from` names the zone a new card comes from. `mark` is a short note such as `'!'`; `mark: { rank: 'J' }` shows the letter the selected card set uses for that rank. **Never reveal the real id of a hidden card.** Use `kit.hide(count, prefix)`. A card whose `id` turns up in another zone flies there by itself. `tone` (`blue`, `green`, `gold`, `muted`) colours that note. Zones in the centre are arranged in lines and shrunk until everything fits. Optional hints: `line: 2` starts a new line in portrait if the zone before it has another number, `step: 0.6` is the distance between the cards of a `row` in card widths, `room: 4` keeps space for four cards so that nothing jumps.
@@ -194,6 +195,7 @@ Everybody sees them, so no secrets. Speech bubbles (`say`) have room for one to 
 ctx.emit({ type: 'say', seat: 1, text: { de: 'Achtzehn', en: 'Eighteen' } });   // speech bubble
 ctx.emit({ type: 'trick', seat: 2, value: 21 });                               // trick won
 ctx.emit({ type: 'bonus', seat: 2, text: { de: 'Fuchs gefangen', en: 'Fox caught' }, value: 1 });
+ctx.emit({ type: 'bonus', seat: 2, text: 'Pişti!', value: 10, big: true });   // the same, and the table shakes for a moment
 ctx.emit({ type: 'deal' });  ctx.emit({ type: 'flip' });
 ```
 

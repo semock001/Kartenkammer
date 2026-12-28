@@ -17,7 +17,7 @@ Die Tage sind Schätzungen in Personentagen für jemanden, der das Paketformat u
 | L | 7 bis 12 |
 | XL | ab 13 |
 
-Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 34 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 16 sind zusammen auf 101 Personentage geschätzt.
+Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 38 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 12 sind zusammen auf 84 Personentage geschätzt.
 
 ## Übersicht
 
@@ -38,7 +38,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 13 | [Schwarzer Peter](#schwarzer-peter) ★ | 32 | 2–6 | 1 | S | 2 |
 | 14 | [Spider](#spider) ★ | 104 | 1 | 3 | S | 3 |
 | 15 | [Bridge](#bridge) ★ | 52 | 4 | 5 | XL | 20 |
-| 16 | [Jass (Schieber)](#jass) | 36 | 4 | 4 | L | 9 |
+| 16 | [Jass (Schieber)](#jass) ★ | 36 | 4 | 4 | L | 9 |
 | 17 | [Quartett](#quartett) ★ | 32 | 2–5 | 1 | S | 3 |
 | 18 | [Schnapsen](#schnapsen) ★ | 20 | 2 | 3 | M | 5 |
 | 19 | [Lügen](#luegen) ★ | 52 | 3–8 | 1 | S | 3 |
@@ -67,9 +67,9 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 42 | [Whist](#whist) | 52 | 4 | 3 | S | 3 |
 | 43 | [Französisches Tarot](#tarot) | 78 | 3–5 | 4 | XL | 13 |
 | 44 | [Baccarat](#baccarat) | 416 | 1–7 | 1 | S | 2 |
-| 45 | [Pişti](#pisti) | 52 | 2 oder 4 | 1 | S | 2 |
-| 46 | [Briscola](#briscola) | 40 | 2–4 | 2 | S | 2 |
-| 47 | [Palace](#palace) | 52 | 2–5 | 2 | M | 4 |
+| 45 | [Pişti](#pisti) ★ | 52 | 2–4 | 1 | S | 2 |
+| 46 | [Briscola](#briscola) ★ | 40 | 2–5 | 2 | S | 2 |
+| 47 | [Palace](#palace) ★ | 52 | 2–6 | 2 | M | 4 |
 | 48 | [Speed](#speed) | 52 | 2 | 2 | M | 6 |
 | 49 | [Fan Tan](#fan-tan) | 52 | 3–8 | 1 | S | 2 |
 | 50 | [Pikett](#piquet) | 32 | 2 | 4 | L | 7 |
@@ -336,6 +336,7 @@ Erst mit dem Partner eine Sprache finden, dann jeden Stich verdienen.
 
 Das Schweizer Nationalspiel: Trumpf wählen oder zum Partner schieben.
 
+- **Stand:** spielbar
 - **Art:** Stichspiel
 - **Auch bekannt als oder nah verwandt:** Schieber, Schieberjass
 - **Karten:** 36
@@ -815,11 +816,12 @@ Punto oder Banco? Neun ist das Maß aller Dinge.
 
 Gleicher Wert nimmt den Stapel. Liegt nur eine Karte da, ruft alles Pişti!
 
+- **Stand:** spielbar
 - **Art:** Sammelspiel
 - **Auch bekannt als oder nah verwandt:** Pishti, Pisti
 - **Karten:** 52
 - **Blatt:** 52 Blatt, französisch
-- **Spieler:** 2 oder 4, etwa 15 Minuten, Schwierigkeit 1 von 5
+- **Spieler:** 2–4, etwa 15 Minuten, Schwierigkeit 1 von 5
 - **Herkunft:** Türkei
 - **Aufwand:** S, 2 Tage
   - Regeln: Sehr kurz. Nur die Sonderfälle bei der letzten Karte und beim Buben beachten.
@@ -831,10 +833,11 @@ Gleicher Wert nimmt den Stapel. Liegt nur eine Karte da, ruft alles Pişti!
 
 Drei Karten auf der Hand, Trumpf auf dem Tisch und nichts muss bedient werden.
 
+- **Stand:** spielbar
 - **Art:** Stichspiel
 - **Karten:** 40
 - **Blatt:** 40 Blatt, italienisch oder französisch ohne 8, 9 und 10
-- **Spieler:** 2–4, etwa 10 Minuten, Schwierigkeit 2 von 5
+- **Spieler:** 2–5, etwa 10 Minuten, Schwierigkeit 2 von 5
 - **Herkunft:** Italien
 - **Aufwand:** S, 2 Tage
   - Regeln: Kurz und ohne Bedienpflicht, dadurch sehr wenige Sonderfälle.
@@ -846,11 +849,12 @@ Drei Karten auf der Hand, Trumpf auf dem Tisch und nichts muss bedient werden.
 
 Erst die Hand, dann die offenen, dann die Karten, die niemand kennt.
 
+- **Stand:** spielbar
 - **Art:** Ablegespiel
 - **Auch bekannt als oder nah verwandt:** Palast
 - **Karten:** 52
 - **Blatt:** 52 Blatt, französisch
-- **Spieler:** 2–5, etwa 15 Minuten, Schwierigkeit 2 von 5
+- **Spieler:** 2–6, etwa 15 Minuten, Schwierigkeit 2 von 5
 - **Aufwand:** M, 4 Tage
   - Regeln: Kurz, aber drei Spielphasen und mehrere Sonderkarten, die je nach Runde anders gelten.
   - KI: Einfach bis mittel: Sonderkarten sparen und beim Tausch am Anfang gut wählen.
