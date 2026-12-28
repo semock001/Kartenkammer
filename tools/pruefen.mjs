@@ -8,7 +8,7 @@ import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { kit, validateManifest, checkLessons, Table, playerCounts, makeRng, think, defaultOptions, face, clone } from '../core/runtime.js';
+import { kit, validateManifest, checkLessons, Table, playerCounts, makeRng, think, defaultOptions, face, clone, LiveClock } from '../core/runtime.js';
 
 const args = process.argv.slice(2);
 const dir = args.find((a) => !a.startsWith('--') && !/^\d+$/.test(a));
@@ -124,16 +124,17 @@ export function duel({ game, manifest, brain }, levelA, levelB, rounds = 60, see
   const rng = makeRng(seed);
   let a = 0; let na = 0; let b = 0; let nb = 0; const diffs = []; let slowest = 0; let time = 0; let moves = 0;
   for (let n = 0; n < rounds; n++) {
-    const table = new Table({ game, manifest, players, rounds: 1, seed: seed * 1000 + (n >> 1), dealer: (n >> 1) % players });
-    const isA = (s) => (s + n) % 2 === 0;
+    const table = new Table({ game, manifest, players, rounds: 1, single: true, seed: seed * 1000 + (n >> 1), dealer: (n >> 1) % players });   // auch bei Spielen mit Punktziel nur eine Runde
+    const isA = (s) => (s + n) % 2 === 0; const clock = new LiveClock(rng); let now = 0;   // Echtzeit: gespielt wird nach der Uhr, nicht reihum
     while (!table.over) {
-      if (table.auto()) { table.runAuto(); continue; }
-      const s = table.turns()[0];
+      const auto = table.auto(); if (auto) { now += auto.delay ?? 700; table.runAuto({ now }); continue; }
+      const next = table.live() && clock.next(table, (x) => (isA(x) ? levelA : levelB), now); if (next) { now = Math.max(now, next.at); clock.done(next.seat); }
+      const s = next ? next.seat : table.turns()[0];
       const start = performance.now();
       const id = think(table, s, brain, isA(s) ? levelA : levelB, rng);
       const ms = performance.now() - start;
       time += ms; moves++; slowest = Math.max(slowest, ms);
-      table.act(s, id);
+      table.act(s, id, { now });
     }
     const side = [[], []]; table.totals.forEach((p, s) => { side[isA(s) ? 0 : 1].push(p); if (isA(s)) { a += p; na++; } else { b += p; nb++; } });
     const mid = (l) => l.reduce((x, y) => x + y, 0) / Math.max(1, l.length); diffs.push(mid(side[0]) - mid(side[1]));

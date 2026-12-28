@@ -535,7 +535,8 @@ export default (kit) => {
     view(state, seat) {
       const { phase, top, hands, herr, regel: R, haus, n } = state; const over = phase === 'ende'; const zones = []; const fresh = (c) => !state.zuege[herr] && state.neu.includes(c); const known = herr !== null && (!haus.geheim || seat === herr || over);
       const mine = (c) => ({ ...(isWild(R, c) ? { set: 1 } : {}), ...(fresh(c) ? { mark: n === 4 ? '+' : { de: 'neu', en: 'new' } } : {}) });
-      hands.forEach((h, i) => zones.push({ id: `hand${i}`, kind: 'hand', owner: i, ...(i === seat ? { sweep: phase === 'spiel' } : {}), cards: i === seat || over || state.offen[i] ? h.map((c) => show(c, i === seat ? mine(c) : {})) : hide(h.length, `h${i}-`) }));
+      const shown = hands.map((_, i) => i).filter((i) => i !== seat && state.offen[i]); const wide = !over && shown.length === 1 ? shown[0] : -1;   // ein offenes Blatt liegt über die ganze Breite, für zwei ist kein Platz
+      hands.forEach((h, i) => zones.push({ id: `hand${i}`, kind: 'hand', owner: i, ...(i === seat ? { sweep: phase === 'spiel' } : wide === i ? { open: true } : {}), cards: i === seat || over || state.offen[i] ? h.map((c) => show(c, i === seat ? mine(c) : {})) : hide(h.length, `h${i}-`) }));
       const early = phase === 'spiel' && !top && !state.zuege[herr];
       if (['zeigen', 'bieten', 'neu', 'nehmen', 'offen', 'doppeln'].includes(phase) || early) zones.push({ id: 'zusatz', kind: 'row', label: { de: 'Zusatzkarten', en: 'Extra cards' }, cards: known ? state.zusatz.map((c) => ({ ...show(c), id: phase === 'nehmen' ? c : `${c.split('.')[0]}.z${c.split('.')[1]}` })) : hide(state.zusatz.length, 'z-') });
       if (phase === 'spiel' || phase === 'raeumen' || over) {

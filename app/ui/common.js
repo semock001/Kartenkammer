@@ -9,7 +9,7 @@ import { deviations, optionOpen } from '../../core/runtime.js';
 
 export function suitIcon(code) {
   const german = 'CSHD'.includes(code) && packs.suitRename()?.[code];
-  return h('i.suit', { style: { backgroundImage: `url("assets/suits/${'CSHDGN'.includes(code) ? code : 'G'}${german ? '-de' : ''}.png")` }, 'aria-hidden': 'true' });
+  return h('i.suit', { style: { backgroundImage: `url("${packs.suitImage(code) || `assets/suits/${'CSHDGN'.includes(code) ? code : 'G'}${german ? '-de' : ''}.png`}")` }, 'aria-hidden': 'true' });
 }
 /** Farbnamen an das gewählte Kartenset anpassen („Kreuz“ → „Eichel“), wenn ein Farbsymbol dabei ist. */
 export function suitText(text, code) {
@@ -20,10 +20,10 @@ export function suitText(text, code) {
 /** Farb- und Bildnamen in Spieltexten an ein deutsches Blatt anpassen („Kreuz-Dame“ → „Eichel-Ober“). */
 export function deckWords(text) {
   const names = packs.suitRename(); if (!names) return text;
-  const pick = (k) => { const n = names[k]; return n && (typeof n === 'string' ? n : tx(n)); };
+  const usual = { J: tr('Bube', 'Jack'), Q: tr('Dame', 'Queen') }; const pick = (k) => { const n = names[k]; const x = n && (typeof n === 'string' ? n : tx(n)); return x === usual[k] ? null : x; };   // heißt der Bube auch hier Bube, bleibt „mit dem Buben“ stehen
   const words = tr('Kreuz C|Pik S|Herz H|Karo D|Buben J|Bube J|Damen Q|Dame Q', 'clubs C|spades S|hearts H|diamonds D|jacks J|jack J|queens Q|queen Q').split('|').map((w) => w.split(' '));
   let out = /er$/.test(tr(pick('Q') || '', '')) ? masculine(text) : text; words.forEach(([w, k], i) => { if (pick(k)) out = out.replace(new RegExp(`(?<![\\p{L}])${w}(?![\\p{L}])`, 'giu'), (m) => (m[0] === m[0].toLowerCase() ? `\u0001${i}l\u0002` : `\u0001${i}u\u0002`)); });
-  out = out.replace(/\u0003/g, () => `${pick('Q')}n`).replace(/\u0004/g, () => (pick('J') ? `${pick('J')}n` : 'Buben')); return out.replace(/\u0001(\d)([lu])\u0002/g, (_, i, c) => { const n = pick(words[i][1]); return !tr(false, true) ? n : 'JQ'.includes(words[i][1]) ? n + (words[i][0].endsWith('s') ? 's' : '') : c === 'l' ? n.toLowerCase() : n; });
+  out = out.replace(/\u0003/g, () => `${pick('Q')}n`).replace(/\u0004/g, () => (pick('J') ? `${pick('J')}n` : 'Buben')); return out.replace(/\u0001(\d)([lu])\u0002/g, (_, i, c) => { const n = pick(words[i][1]); return !tr(false, true) ? n : 'JQ'.includes(words[i][1]) ? (c === 'l' && n === 'Knight' ? 'knight' : n) + (words[i][0].endsWith('s') ? 's' : '') : c === 'l' ? n.toLowerCase() : n; });
 }
 
 export const btn = (label, onclick, cls = '', props = {}) => h(`button.btn${cls ? `.${cls.split(' ').join('.')}` : ''}`, { type: 'button', ...props, onclick: (e) => { play('tap'); onclick?.(e); } }, label);

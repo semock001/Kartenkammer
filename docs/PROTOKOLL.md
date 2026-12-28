@@ -68,6 +68,7 @@ Server → `{ t:'lobby.left', reason:'left'|'kicked'|'closed' }`
 Server → `{ t:'game', seq, seat, view, legal, events, deadline }` nach jeder Änderung, für jeden Spieler die eigene Sicht. `seat` ist der eigene Sitz, `deadline` ein Zeitstempel in ms oder `null`.
 
 App → `{ t:'act', seq, action }` — `seq` ist die Nummer des Standes, auf den sich der Zug bezieht. Veraltete Züge werden mit `stale` abgewiesen, außer die Aktion ist weiterhin erlaubt.
+App → `{ t:'seen', seq }` — nur bei Spielen in Echtzeit (`view.live`): Der Stand `seq` ist angekommen. Der Server misst daran die Leitung und gleicht Unterschiede bis 250 ms aus. Keine Antwort. Die App schickt das höchstens alle 1,5 Sekunden.
 App → `{ t:'try', seq, id }` — ein unerlaubter Versuch bei abgeschalteter Spielhilfe. `id` stammt aus `view.tries` (`?karte`, `!aktion`) oder heißt in Patiencen `?karte>zone`. Antwort ist `game` mit dem Ereignis `fail` (nur an diesen Spieler, `seq` bleibt) oder `foul` (an alle).
 App → `{ t:'help', value }` — eigene Spielhilfe: `aktiv`, `aus` oder `faul`. Sie gilt an Tischen mit `help:'frei'`. Bei jedem anderen Wert von `Lobby.help` gilt dieser für alle.
 App → `{ t:'ready' }` — bereit für die nächste Runde. Weiter geht es, wenn alle bereit sind, spätestens nach 25 Sekunden.

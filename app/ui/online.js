@@ -2,7 +2,7 @@
 import { h, fill } from '../dom.js';
 import { tr, tx, countryName } from '../i18n.js';
 import { settings, setSetting } from '../store.js';
-import { cleanOptions, defaultOptions, playerCounts } from '../../core/runtime.js';
+import { cleanOptions, defaultOptions, playerCounts, usualPlayers } from '../../core/runtime.js';
 import * as packs from '../packs.js';
 import { theme } from '../backdrop.js';
 import { play } from '../audio.js';
@@ -14,7 +14,7 @@ import { chatParts } from './chat.js';
 import { nearbySign, hostLeaves } from './nearby.js';
 
 /** „3 Runden“ oder „bis 7 Punkte“ */
-const lengthText = (l) => (l.goal ? tr(`bis ${l.goal} Punkte`, `to ${l.goal} points`) : tr(`${l.rounds} ${l.rounds === 1 ? 'Runde' : 'Runden'}`, `${l.rounds} ${l.rounds === 1 ? 'round' : 'rounds'}`));
+const lengthText = (l) => (l.goal ? tr(`bis ${l.goal} Punkte`, `to ${l.goal} points`) : l.rounds >= 99 ? tr('ohne feste Rundenzahl', 'no fixed number of rounds') : tr(`${l.rounds} ${l.rounds === 1 ? 'Runde' : 'Runden'}`, `${l.rounds} ${l.rounds === 1 ? 'round' : 'rounds'}`));
 
 function noServer(app) {
   const s = sheet(tr('Noch kein Spielserver', 'No game server yet'));
@@ -92,7 +92,7 @@ export function openCreate(app, gameId, enter, wish = {}, { nearby = false, make
   const pass = h('input.input', { maxlength: '40', placeholder: tr('Leer lassen für einen offenen Tisch', 'Leave empty for an open table'), autocomplete: 'off', 'aria-label': tr('Passwort', 'Password'), oninput: () => { note(); } });
   const info = h('p.note'); const note = () => { info.textContent = pass.value || !st.listed ? tr('Private Runde: freier Text im Chat ist erlaubt.', 'Private table: free text in the chat is allowed.') : tr('Offene Runde: Im Chat gibt es nur fertige Sätze.', 'Open table: ready-made phrases only in the chat.'); };
   const draw = () => {
-    const m = games.find((g) => g.id === st.game); const counts = playerCounts(m).filter((n) => n > 1); const wanted = st.game === gameId ? wish : {}; st.players = counts.includes(wanted.players) ? wanted.players : counts.includes(4) && !counts.includes(3) ? 4 : counts[0]; st.rounds = null; st.options = cleanOptions(m, wanted.options); const rounds = roundsField(m, st);
+    const m = games.find((g) => g.id === st.game); const counts = playerCounts(m).filter((n) => n > 1); const wanted = st.game === gameId ? wish : {}; st.players = counts.includes(wanted.players) ? wanted.players : usualPlayers(m); st.rounds = null; st.options = cleanOptions(m, wanted.options); const rounds = roundsField(m, st);
     const drawer = m.options?.length > 0 && rulesDrawer(m, st.options, () => rounds.redraw());
     fill(rest, m.options?.some((o) => o.main) && drawer.firstChild, counts.length > 1 && field(tr('Plätze', 'Seats'), chips(counts.map((n) => ({ value: n, label: String(n) })), st.players, (n) => { st.players = n; rounds.redraw(); })), rounds, helpField(st.help, (v) => { st.help = v; }, m, true), drawer);
   };

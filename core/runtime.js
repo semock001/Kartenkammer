@@ -166,10 +166,10 @@ export class Table {
     this.manifest = cfg.manifest;
     this.players = cfg.players;
     this.options = { ...defaultOptions(cfg.manifest), ...(cfg.options || {}) };
-    this.rounds = cfg.rounds || roundChoices(cfg.manifest, cfg.players).default;
+    this.rounds = (!cfg.single && cfg.game.rounds?.({ players: cfg.players, options: this.options })) || cfg.rounds || roundChoices(cfg.manifest, cfg.players).default;   // ein Spiel kann seine Länge selbst nennen
     this.goal = cfg.single ? null : goalOf(cfg.manifest, this.options);
     if (this.goal) this.rounds = Math.max(this.rounds, 99);      // gespielt wird bis zum Punktziel, nicht über feste Runden
-    this.teams = teamsOf(cfg.manifest, cfg.players);
+    this.teams = teamsOf(cfg.manifest, cfg.players, this.options);
     this.help = Array.from({ length: cfg.players }, (_, i) => cleanHelp(cfg.help?.[i]));   // Spielhilfe je Sitz
     this.fails = new Array(cfg.players).fill(0);                                         // Fehlversuche in dieser Partie
     this.fouls = new Array(cfg.players).fill(0);                                         // davon in dieser Runde bestraft
@@ -203,8 +203,9 @@ export class Table {
     return { ...clone(rest), rng: rng.state };
   }
 
-  _ctx(events) {
+  _ctx(events, at = {}) {
     return {
+      now: at.now ?? Date.now(), lag: at.lag || 0,      // Uhrzeit des Tischs und Verzögerung der Leitung in ms, nur um Reaktionszeiten zu zeigen
       players: this.players, options: this.options, dealer: this.dealer, round: this.round,
       rounds: this.rounds, goal: this.goal, teams: this.teams, totals: this.totals.slice(), carry: this.carry, rng: this.rng, manifest: this.manifest, guided: !!this.guided,
       emit: (event) => { events.push(event); },
@@ -246,9 +247,9 @@ export class Table {
    * Mit der Hilfe „aktiv“ ist die Liste leer, denn dann ist Unerlaubtes ohnehin gesperrt.
    */
   tries(seat, view) {
-    if (this.help[seat] === 'aktiv' || this.help[seat] === undefined || this.roundOver || this.auto() || !this.turns().includes(seat)) return [];
+    if (this.help[seat] === 'aktiv' || this.help[seat] === undefined || this.roundOver || this.auto() || !(this.turns().includes(seat) || this.live(seat))) return [];
     const legal = this.legal(seat); const v = view || this.game.view(this.state, seat); const may = new Set(legal.map((a) => a.card).filter(Boolean)); const out = [];
-    const cards = v.zones.filter((z) => (v.board ? true : z.owner === seat && z.kind !== 'trick')).flatMap((z) => z.cards).filter((c) => c.face != null).map((c) => c.id);
+    const cards = v.zones.filter((z) => (v.board ? !z.fixed : z.owner === seat && z.kind !== 'trick')).flatMap((z) => z.cards).filter((c) => c.face != null).map((c) => c.id);
     const choosing = legal.some((a) => a.selected !== undefined);                            // Auswählen (drei Karten weitergeben) ist kein Spielzug
     if (!choosing && (v.board || cards.some((c) => may.has(c)))) for (const card of cards) if (!may.has(card)) out.push({ id: `?${card}`, card, why: v.why?.[card] || v.board?.why?.[card] || null });
     const ids = new Set(legal.map((a) => a.id)); for (const a of this.game.tempting?.(this.state, seat) || []) if (!ids.has(a.id)) out.push({ ...a, id: `!${a.id}` });
@@ -275,8 +276,8 @@ export class Table {
   }
 
   get roundOver() { return this.result !== null; }
-  /** Die Partie ist vorbei: alle Runden gespielt, Punktziel erreicht oder das Spiel beendet sie selbst (result.matchOver). */
-  get over() { return this.roundOver && (this.round >= this.rounds || this.reached || !!this.result.matchOver); }
+  /** Die Partie ist vorbei: alle Runden gespielt, Punktziel erreicht oder das Spiel beendet sie selbst (result.matchOver). Mit matchOver: false sagt es, dass es trotz Ziel weitergeht, mit reset beginnt die nächste Runde dabei wieder bei null. */
+  get over() { return this.roundOver && this.result.matchOver !== false && (this.round >= this.rounds || this.reached || !!this.result.matchOver); }
   /** Punktziel erreicht, und zwar von einem (oder einem Team) allein vorn. Bei Gleichstand geht es weiter. Gibt es nur Minus- oder Strafpunkte (manifest.penalty), endet es, wenn der Letzte das Ziel erreicht. */
   get reached() {
     if (!this.goal) return false; const best = Math.max(...this.totals); const ahead = this.totals.map((_, i) => i).filter((i) => this.totals[i] === best);
@@ -298,22 +299,25 @@ export class Table {
     return this.game.legal(this.state, seat) || [];
   }
 
-  act(seat, actionId) {
+  /** Echtzeit: { key, wait, react } für eine KI auf diesem Platz (siehe LiveClock), null im gewöhnlichen Ablauf. */
+  live(seat = 0, level = 2) { return this.roundOver || !this.game.live ? null : this.game.live(this.state, Math.max(0, seat), level) || null; }
+
+  act(seat, actionId, at) {
     if (this.roundOver) throw new RuleError('round-over');
     if (this.auto()) throw new RuleError('busy');
     if (!this.legal(seat).some((a) => a.id === actionId)) throw new RuleError('illegal');
     const events = [];
-    this.game.apply(this.state, seat, actionId, this._ctx(events));
+    this.game.apply(this.state, seat, actionId, this._ctx(events, at));
     this.moves += 1;
     this._settle();
     return events;
   }
 
-  runAuto() {
+  runAuto(at) {
     const auto = this.auto();
     if (!auto) return [];
     const events = [];
-    this.game.apply(this.state, null, auto.id, this._ctx(events));
+    this.game.apply(this.state, null, auto.id, this._ctx(events, at));
     this.moves += 1;
     this._settle();
     return events;
@@ -322,6 +326,7 @@ export class Table {
   nextRound() {
     if (!this.roundOver || this.over) throw new RuleError('not-ready');
     this.dealer = this.result.nextDealer ?? (this.dealer + 1) % this.players;
+    if (this.result.reset) this.totals.fill(0);
     return this._startRound();
   }
 
@@ -329,7 +334,7 @@ export class Table {
     const v = this.game.view(this.state, seat ?? -1);
     const turns = this.turns(); const tries = seat >= 0 ? this.tries(seat, v) : [];
     return {
-      ...v, ...(tries.length ? { tries } : {}),
+      ...v, ...(tries.length ? { tries } : {}), ...(this.live(seat) ? { live: true } : {}),
       turns,
       result: this.result,
       table: {
@@ -371,8 +376,8 @@ export function cleanOptions(manifest, given = {}) {
   return out;
 }
 
-/** Punktziel einer Partie: der Wert der Option, die im Manifest unter "goal" steht. null heißt feste Rundenzahl (auch der Wert 0). */
-export const goalOf = (manifest, options = {}) => (manifest.goal ? (options[manifest.goal] ?? defaultOptions(manifest)[manifest.goal]) || null : null);
+/** Punktziel einer Partie: der Wert der Option, die im Manifest unter "goal" steht. null heißt feste Rundenzahl (auch der Wert 0, oder wenn die Option in dieser Spielart nicht gilt). */
+export const goalOf = (manifest, options = {}) => { const all = { ...defaultOptions(manifest), ...options }; const o = (manifest.options || []).find((x) => x.id === manifest.goal); return !o || !optionOpen(o, all) ? null : all[o.id] || null; };
 /** Spielhilfe: aktiv (nur Erlaubtes geht), aus (Fehler werden geblockt und gezählt), faul (Foul: Fehler haben Folgen). */
 export const HELP = ['aktiv', 'aus', 'faul'];
 export const cleanHelp = (mode) => (HELP.includes(mode) ? mode : 'aktiv');
@@ -385,8 +390,11 @@ export function deviations(manifest, options = {}) {
   }));
 }
 
-/** Feste Teams: Team je Sitz oder null. Im Manifest steht je Spielerzahl, wie viele Teams es gibt, z. B. { "4": 2 }. Partner sitzen sich gegenüber. */
-export const teamsOf = (manifest, players) => { const n = manifest.teams?.[players]; return n ? Array.from({ length: players }, (_, i) => i % n) : null; };
+/**
+ * Feste Teams: Team je Sitz oder null. Im Manifest steht je Spielerzahl, wie viele Teams es gibt, z. B. { "4": 2 }. Partner sitzen sich gegenüber.
+ * Hängt es an einer Option, steht dort eine Liste, und die erste passende Angabe gilt: [{ "needs": { "partner": "einzeln" } }, { "4": 2 }].
+ */
+export const teamsOf = (manifest, players, options) => { const values = { ...defaultOptions(manifest), ...options }; const n = [manifest.teams || {}].flat().find((x) => optionOpen(x, values))?.[players]; return n ? Array.from({ length: players }, (_, i) => i % n) : null; };
 
 /** Dieselben Optionen ohne die, die nur für eine einzelne Partie gelten (once: true). */
 export function withoutOnce(manifest, options) {
@@ -407,6 +415,8 @@ export function playerCounts(manifest) {
   for (let n = p.min; n <= p.max; n++) out.push(n);
   return out;
 }
+/** Übliche Spielerzahl: "usual" im Manifest (in players oder daneben), sonst vier oder drei, wo es geht. */
+export function usualPlayers(manifest) { const counts = playerCounts(manifest).filter((n) => n > 1 || playerCounts(manifest).length === 1); const own = manifest.players?.usual ?? manifest.usual; return counts.includes(own) ? own : counts.includes(4) && !counts.includes(3) ? 4 : counts.length > 2 && counts.includes(3) ? 3 : counts[0]; }
 
 /* ------------------------------------------------------------------ */
 /* KI                                                                   */
@@ -435,6 +445,39 @@ export function think(table, seat, brain, level = 2, rng = makeRng(Math.floor(Ma
   if (legal.some((a) => a.id === choice)) return choice;
   return fallbackBrain.choose({ seat, level: 1, rng, legal, game: table.game, options: table.options, sample: () => table.sample(seat, rng) });
 }
+
+/**
+ * Uhr für Spiele in Echtzeit: Jede KI hat ihren eigenen Wecker, und der läuft weiter, egal was die anderen tun.
+ * Das Spiel nennt dafür mit live(state, seat, level) drei Dinge:
+ *   key    die Aufgabe dieser KI. Solange der Text gleich bleibt, läuft der Wecker weiter, sonst wird er neu gestellt
+ *   wait   so viele Millisekunden braucht sie dafür im Mittel
+ *   react  Reaktionszeit: So lange muss die letzte Änderung dessen, was sie tun darf, mindestens her sein
+ * Die Zeiten streuen wie bei Menschen: meist etwas kürzer, manchmal deutlich länger. Der Zug selbst wird erst
+ * überlegt, wenn der Wecker klingelt, also mit dem Stand, der dann gilt.
+ */
+export class LiveClock {
+  constructor(random = Math.random) { this.random = random; this.seats = new Map(); }
+  scatter(ms, most) {
+    const bell = Math.sqrt(-2 * Math.log(1 - this.random())) * Math.cos(2 * Math.PI * this.random());
+    return Math.min(most, ms * Math.min(2.4, Math.max(0.55, Math.exp(0.28 * bell))));
+  }
+  /** Wer kommt als Nächster? { seat, at } oder null. levelOf(seat) nennt die Stärke, null heißt Mensch. */
+  next(table, levelOf, now, pace = 1) {
+    const turns = table.turns(); let first = null; for (const seat of [...this.seats.keys()]) if (!turns.includes(seat)) this.seats.delete(seat);
+    for (const seat of turns) {
+      const level = levelOf(seat); const task = level ? table.live(seat, level) : null; if (!task) { this.seats.delete(seat); continue; }
+      const may = table.legal(seat).map((a) => a.id).join(); let e = this.seats.get(seat);
+      if (e?.key !== task.key) { e = { key: task.key, may, at: now + this.scatter(task.wait, 8000) * pace }; this.seats.set(seat, e); } else if (e.may !== may) { e.may = may; e.at = Math.max(e.at, now + this.scatter(task.react || 0, 4000) * pace); }
+      if (!first || e.at < first.at) first = { seat, at: e.at };
+    }
+    return first;
+  }
+  done(seat) { this.seats.delete(seat); }
+  /** Nach einer Pause: alle Wecker um diese Zeit nach hinten. */
+  shift(ms) { for (const e of this.seats.values()) e.at += ms; }
+}
+/** Spieltempo in Echtzeit: Wer es langsam mag, bekommt langsamere Gegner. Schneller als Menschen werden sie nie. 0 heißt sofort (Tests, Abrechnung). */
+export const livePace = (pace) => (pace > 1 ? Math.sqrt(pace) : pace && 1);
 
 /** Spielt eine Stichprobe zufällig zu Ende. Liefert das Rundenergebnis oder null. */
 export function playout(game, state, rng, maxSteps = 600, options = {}) {
@@ -526,11 +569,15 @@ export class Runner {
     this.timer = null;
     this.token = 0;
     this.stopped = true;
+    this.clock = new LiveClock();
+    this.halted = null;                                // Echtzeit angehalten seit
   }
 
   start(events = []) { this.stopped = false; this._changed(events); }
   stop() { this.stopped = true; this.token += 1; clearTimeout(this.timer); }
   setPace(pace) { this.pace = pace; }
+  /** Hält einen Tisch in Echtzeit an, z. B. solange das Menü offen ist. */
+  halt(on) { if (on === (this.halted != null)) return; if (on) { this.halted = Date.now(); this.token += 1; clearTimeout(this.timer); return; } this.clock.shift(Date.now() - this.halted); this.halted = null; this.kick(); }
 
   act(seat, actionId) {
     const events = this.table.act(seat, actionId);
@@ -550,7 +597,7 @@ export class Runner {
 
   /** Prüft, ob als Nächstes eine Pause oder ein KI-Zug ansteht. */
   kick() {
-    if (this.stopped) return;
+    if (this.stopped || this.halted != null) return;
     clearTimeout(this.timer);
     const token = ++this.token;
     const table = this.table;
@@ -563,6 +610,7 @@ export class Runner {
       }, (auto.delay ?? 700) * this.pace);
       return;
     }
+    if (table.live()) { this._live(token); return; }
     const seat = table.turns().find((s) => this.seats[s]?.kind === 'ai');
     if (seat === undefined) return;
     const started = Date.now();
@@ -578,6 +626,20 @@ export class Runner {
       }, wait);
     });
   }
+
+  /** Echtzeit: Es zieht die KI, deren Wecker zuerst klingelt. Kommt ihr jemand zuvor, bleibt der Wecker gestellt. */
+  _live(token) {
+    const { table } = this; const now = Date.now();
+    const alone = this.seats.every((s, i) => s.kind === 'ai' || table.game.view(table.state, i).idle);   // sieht nur zu: Dann gilt das Tempo zum Vorspulen
+    const next = this.clock.next(table, (s) => (this.seats[s]?.kind === 'ai' ? this.seats[s].level || 2 : null), now, alone ? this.pace : livePace(this.pace)); if (!next) return;
+    this.timer = setTimeout(() => {
+      if (token !== this.token || this.stopped) return;
+      Promise.resolve(this.thinkFn(next.seat, this.seats[next.seat])).then((id) => {
+        if (token !== this.token || this.stopped) return;
+        this.clock.done(next.seat); if (table.legal(next.seat).some((a) => a.id === id)) this._changed(table.act(next.seat, id)); else this.kick();
+      });
+    }, Math.max(0, next.at - now));
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -592,7 +654,7 @@ const longId = (card) => (/\.\d+$/.test(card) ? card : `${card}.0`);
  * stock: dasselbe vom Ende her, für Spiele, die mit pop() ziehen: erst die offene Karte, dann die erste gezogene …
  */
 export function stackFor({ game, manifest, players, options = {}, dealer = 0, hands = [], rest = [], stock = [], carry = null }) {
-  const all = { ...defaultOptions(manifest), ...options }; const deal = (rng) => game.setup({ players, options: all, dealer, round: 1, rounds: 1, goal: goalOf(manifest, all), teams: teamsOf(manifest, players), totals: new Array(players).fill(0), carry: carry && clone(carry), rng, manifest, emit() {} });
+  const all = { ...defaultOptions(manifest), ...options }; const rounds = game.rounds?.({ players, options: all }) || 1; const deal = (rng) => game.setup({ players, options: all, dealer, round: 1, rounds, goal: goalOf(manifest, all), teams: teamsOf(manifest, players, all), totals: new Array(players).fill(0), carry: carry && clone(carry), rng, manifest, emit() {} });
   let deck = null; const spy = makeRng(1); spy.look = (list) => { deck ||= list.slice(); }; deal(spy); if (!deck) throw new Error('setup() mischt nicht mit kit.shuffle(karten, ctx.rng)');
   const fixed = makeRng(1); fixed.stack = deck.slice(); const state = deal(fixed); const owner = new Map(); (state.hands || []).forEach((h, s) => [h].flat(3).forEach((c) => { if (typeof c === 'string') owner.set(c, s); }));
   const want = hands.map((h) => h.map(longId)); const loose = rest.map(longId); const tail = stock.map(longId); const named = [...want.flat(), ...loose, ...tail];
@@ -666,7 +728,12 @@ export class Tutor {
       this._later(s.fast ? 260 : 850, () => { const id = this.queue.shift(); const events = this._play(id); if (!this.queue.length) { if (s.say) this.waits = true; else this._forward(); } this._show(events); }); return;
     }
     if (s.free) {
-      if (table.roundOver) { this._forward(); this._show(); return; } const seat = table.turns().find((x) => x !== this.me);
+      if (table.roundOver) { this._forward(); this._show(); return; }
+      if (table.live()) {
+        this.clock ||= new LiveClock(); const next = this.clock.next(table, (x) => (x === this.me ? null : s.level || 1), Date.now(), livePace(this.pace)); if (!next) return;
+        this._later(Math.max(0, next.at - Date.now()) / (this.pace || 1), () => { this.clock.done(next.seat); const id = think(table, next.seat, this.brain, s.level || 1); if (id) this._show(table.act(next.seat, id)); else this._go(); }); return;
+      }
+      const seat = table.turns().find((x) => x !== this.me);
       if (seat !== undefined && !table.turns().includes(this.me)) this._later(800, () => this._show(table.act(seat, think(table, seat, this.brain, s.level || 2))));
     }
   }
@@ -743,7 +810,7 @@ export function validateManifest(m, lang = 'de') {
     need(isText(m.summary), '"summary" fehlt.', '"summary" is missing.');
     need(m.rounds === undefined || (m.rounds && isInt(m.rounds.default, 1, 200) && (m.rounds.choices === undefined || isList(m.rounds.choices, (n) => isInt(n, 1, 200)))), '"rounds": { "default": 3, "choices": [1, 3, 5] }.', '"rounds": { "default": 3, "choices": [1, 3, 5] }.');
     need(m.phrases === undefined || isList(m.phrases, (x) => x && typeof x.id === 'string' && isText(x.text)), '"phrases": Liste aus { "id", "text" }.', '"phrases": list of { "id", "text" }.');
-    need(m.teams === undefined || (m.teams && typeof m.teams === 'object' && Object.entries(m.teams).every(([n, k]) => isInt(k, 2, 8) && Number(n) % k === 0)), '"teams": Spielerzahl zu Zahl der Teams, z. B. { "4": 2 }.', '"teams": player count to number of teams, e.g. { "4": 2 }.');
+    need(m.teams === undefined || (m.teams && typeof m.teams === 'object' && [m.teams].flat().every((x) => x && typeof x === 'object' && Object.entries(x).every(([n, k]) => (n === 'needs' ? k && typeof k === 'object' && [k].flat().every((all) => all && Object.keys(all).every((id) => m.options?.some((o) => o?.id === id))) : isInt(k, 2, 8) && Number(n) % k === 0)))), '"teams": Spielerzahl zu Zahl der Teams, z. B. { "4": 2 }, oder eine Liste davon mit "needs".', '"teams": player count to number of teams, e.g. { "4": 2 }, or a list of these with "needs".');
     need(m.lessons === undefined || isFile(m.lessons), '"lessons": Dateiname, z. B. "lektionen.json".', '"lessons": file name, e.g. "lektionen.json".');
     need(m.feats === undefined || (isList(m.feats, (x) => x && typeof x.id === 'string' && /^[a-z0-9-]+$/.test(x.id) && isText(x.name) && isText(x.text)) && new Set(m.feats.map((x) => x.id)).size === m.feats.length), '"feats": Liste besonderer Erfolge aus { "id", "name", "text" }, jede id nur einmal, aus kleinen Buchstaben, Ziffern und Strichen.', '"feats": list of special achievements { "id", "name", "text" }, each id once, made of lower-case letters, digits and hyphens.');
     need(m.foul === undefined || (m.foul && isText(m.foul.text) && (m.foul.points === undefined || isInt(m.foul.points, 1, 1e6))), '"foul": { "text": {…}, "points": 25 }.', '"foul": { "text": {…}, "points": 25 }.');
@@ -779,6 +846,7 @@ export function validateManifest(m, lang = 'de') {
     const sheetOk = m.sheet && isImage(m.sheet.image) && isInt(m.sheet.columns, 1, 200) && isList(m.sheet.order, (x) => typeof x === 'string') && m.sheet.order.length > 0;
     const facesOk = m.faces && typeof m.faces === 'object' && Object.keys(m.faces).length > 0 && Object.values(m.faces).every(isImage);
     need(m.titles === undefined || (m.titles && typeof m.titles === 'object' && Object.values(m.titles).every(isText)), '"titles": eigener Name je Blatt, z. B. { "C7": { "de": "…", "en": "…" } }.', '"titles": own name per face, e.g. { "C7": { "de": "…", "en": "…" } }.');
+    need(m.suits === undefined || (m.suits && typeof m.suits === 'object' && Object.entries(m.suits).every(([s, f]) => SUITS.includes(s) && isImage(f))), '"suits": kleine Bilder der Farben, z. B. { "C": "eichel.png" }.', '"suits": small images of the suits, e.g. { "C": "acorn.png" }.');
     need(m.for === undefined || typeof m.for === 'string' || isList(m.for, (x) => typeof x === 'string'), '"for": id des Spiels, zu dem dieses Blatt gehört, oder eine Liste.', '"for": id of the game this deck belongs to, or a list.');
     need(sheetOk || facesOk, 'Entweder "sheet" (image, columns, order) oder "faces" (Blatt zu Bilddatei) angeben. Bilder als PNG, JPG, WebP oder GIF.', 'Give either "sheet" (image, columns, order) or "faces" (face to image file). Images as PNG, JPG, WebP or GIF.');
   }

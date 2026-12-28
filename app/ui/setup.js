@@ -2,7 +2,7 @@
 import { h, fill } from '../dom.js';
 import { tr, tx } from '../i18n.js';
 import { read, write, saves, settings, setSetting } from '../store.js';
-import { defaultOptions, cleanOptions, withoutOnce, playerCounts, roundChoices, goalOf, teamsOf } from '../../core/runtime.js';
+import { defaultOptions, cleanOptions, withoutOnce, playerCounts, usualPlayers, roundChoices, goalOf, teamsOf } from '../../core/runtime.js';
 import * as packs from '../packs.js';
 import { btn, sheet, chips, field, optionControls, rulesDrawer, helpField, levelMark, toggle, toast, errorText } from './common.js';
 
@@ -14,7 +14,6 @@ export function pickOpponent(gameId, current) {
   });
 }
 /** Übliche Spielerzahl: vier, wenn drei nicht geht, sonst drei, wenn es Auswahl gibt. */
-const usual = (counts, m) => (counts.includes(m?.players?.usual) ? m.players.usual : counts.includes(4) && !counts.includes(3) ? 4 : counts.length > 2 && counts.includes(3) ? 3 : counts[0]);
 export function defaultCrew(gameId, n) {
   const all = packs.characters(gameId); const easy = all.filter((c) => c.level === 1); const mid = all.filter((c) => c.level === 2);
   return [...new Set([easy[0], mid[0], easy[1], mid[1], ...all].filter(Boolean).map((c) => c.key))].slice(0, n);
@@ -24,7 +23,7 @@ export function defaultCrew(gameId, n) {
 export function quickStart(app) {
   const last = read('last', null); const id = packs.game(last) ? last : 'offiziersskat';
   if (saves.get(id)) { app.resume(id); return; }
-  const m = packs.game(id).manifest; const counts = playerCounts(m); const old = read(`setup.${id}`, null); const players = counts.includes(old?.players) ? old.players : usual(counts, m);
+  const m = packs.game(id).manifest; const counts = playerCounts(m); const old = read(`setup.${id}`, null); const players = counts.includes(old?.players) ? old.players : usualPlayers(m);
   const known = packs.characters(id).map((c) => c.key); const crew = (old?.crew || []).filter((k) => known.includes(k)); while (crew.length < players - 1) crew.push(defaultCrew(id, 8).find((k) => !crew.includes(k)) || known[0]);
   const seats = [{ kind: 'human' }, ...crew.slice(0, players - 1).map((key) => { const c = packs.character(key); return { kind: 'ai', key, name: tx(c.name), level: c.level, pack: c.pack }; })];
   app.playLocal({ gameId: id, seats, options: old ? cleanOptions(m, old.options) : defaultOptions(m), rounds: goodRounds(m, players, old?.rounds) });
@@ -42,17 +41,17 @@ export function roundsField(m, state) {
 
 export function openSetup(app, book, go) {
   const m = book.pack.manifest; const counts = playerCounts(m); const last = read(`setup.${book.id}`, null);
-  const state = { players: counts.includes(last?.players) ? last.players : usual(counts, m), rounds: last?.rounds, options: last ? cleanOptions(m, last.options) : defaultOptions(m), crew: last?.crew || [], ranked: false };
+  const state = { players: counts.includes(last?.players) ? last.players : usualPlayers(m), rounds: last?.rounds, options: last ? cleanOptions(m, last.options) : defaultOptions(m), crew: last?.crew || [], ranked: false };
   const s = sheet(tr('Neue Partie', 'New game')); const opp = h('div.opponents');
   const crew = () => { const known = packs.characters(book.id).map((c) => c.key); state.crew = state.crew.filter((k) => known.includes(k)); const fallback = defaultCrew(book.id, 8).filter((k) => !state.crew.includes(k)); while (state.crew.length < state.players - 1) state.crew.push(fallback.shift() || known[0]); return state.crew.slice(0, state.players - 1); };
   const people = h('div');
   const online = h('div');
   const draw = () => { online.hidden = state.players === 1 && Math.max(...counts) > 1; fill(people, state.players > 1 && field(state.players > 2 ? tr('Deine Mitspieler', 'Your opponents') : tr('Dein Gegner', 'Your opponent'), opp)); drawCrew(); };
-  const partner = (seat) => { const t = teamsOf(m, state.players); return !!t && t[seat] === t[0]; };
+  const partner = (seat) => { const t = teamsOf(m, state.players, state.options); return !!t && t[seat] === t[0]; };
   const drawCrew = () => fill(opp, crew().map((key, i) => { const c = packs.character(key); return h('button.opp', { type: 'button', 'aria-label': tr(`Gegner ${i + 1}: ${tx(c.name)}, ändern`, `Opponent ${i + 1}: ${tx(c.name)}, change`), onclick: async () => { const pick = await pickOpponent(book.id, key); if (pick) { const j = state.crew.indexOf(pick.key); if (j >= 0) state.crew[j] = key; state.crew[i] = pick.key; draw(); } } }, h('img.pix', { src: c.url, alt: '' }), h('b', tx(c.name), partner(i + 1) && h('span.tag.gold', { style: { marginLeft: '8px' } }, tr('dein Partner', 'your partner'))), levelMark(c.level), h('small', tr('Antippen zum Wechseln', 'Tap to change'))); }));
   draw();
   const rounds = roundsField(m, state);
-  const main = m.options?.some((o) => o.main); const drawer = m.options?.length && Math.max(...counts) > 1 && rulesDrawer(m, state.options, () => rounds.redraw()); if (main) s.body.append(drawer.firstChild);
+  const main = m.options?.some((o) => o.main); const drawer = m.options?.length && Math.max(...counts) > 1 && rulesDrawer(m, state.options, () => { rounds.redraw(); if ([m.teams].flat().some((x) => x?.needs)) draw(); }); if (main) s.body.append(drawer.firstChild);
   if (counts.length > 1) s.body.append(field(tr('Spieler am Tisch', 'Players at the table'), chips(counts.map((n) => ({ value: n, label: String(n) })), state.players, (n) => { state.players = n; draw(); rounds.redraw(); })));
   s.body.append(people);
   s.body.append(rounds);

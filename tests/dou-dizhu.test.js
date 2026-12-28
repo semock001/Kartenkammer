@@ -232,7 +232,7 @@ test('Ansage „Verdoppeln“: Bauern für sich, der Gutsherr hält dagegen oder
 test('Offenes Blatt: der Gutsherr verdoppelt, vor dem Bieten verdreifacht es', () => {
   const t = newTable(3, { offen: 'gutsherr', anfang: 'reihum' }, 3, 3, { dealer: 2 }); t.act(0, 'bieten:2'); t.act(1, 'passen'); t.act(2, 'passen'); settle(t); assert.equal(t.state.phase, 'offen'); t.act(0, 'offen'); assert.equal(t.state.phase, 'spiel'); assert.equal(t.view(1).score.total, 4); assert.ok(t.view(1).zones.find((z) => z.id === 'hand0').cards.every((c) => c.face)); assert.ok(t.view(0).zones.find((z) => z.id === 'hand1').cards.every((c) => !c.face));
   const other = game.determinize(clone(t.state), 1, makeRng(4)); assert.deepEqual(other.hands[0], t.state.hands[0], 'ein offenes Blatt kennt jeder');
-  const u = newTable(3, { offen: 'frueh' }, 3); assert.deepEqual(u.turns(), [0, 1, 2]); u.act(1, 'offen'); u.act(0, 'verdeckt'); u.act(2, 'offen'); assert.equal(u.state.phase, 'bieten'); assert.equal(game.factor(u.state), 3, 'nur einmal dreifach'); assert.ok(u.view(0).zones.find((z) => z.id === 'hand1').cards.every((c) => c.face));
+  const u = newTable(3, { offen: 'frueh' }, 3); assert.deepEqual(u.turns(), [0, 1, 2]); u.act(1, 'offen'); u.act(0, 'verdeckt'); u.act(2, 'offen'); assert.equal(u.state.phase, 'bieten'); assert.equal(game.factor(u.state), 3, 'nur einmal dreifach'); assert.ok(u.view(0).zones.find((z) => z.id === 'hand1').cards.every((c) => c.face)); const flat = (x, s) => x.view(s).zones.filter((z) => z.open).map((z) => z.id); assert.deepEqual([flat(t, 1), flat(t, 0), flat(u, 0), flat(u, 1)], [['hand0'], [], [], ['hand2']], 'über die ganze Breite passt nur ein offenes Blatt');
 });
 
 test('Glückliche Zusatzkarten', () => {

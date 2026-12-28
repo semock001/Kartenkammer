@@ -30,10 +30,13 @@ test('Nur echte Fehlgriffe zählen: nicht am Zug, erlaubte oder fremde Karten we
   assert.equal(t.fails.reduce((a, b) => a + b), 0);
 });
 
+const STRICT = { watten: { zugeben: 'farbe' } };   // hier ist sonst kaum eine Karte verboten
+const MILD = ['bridge'];   // hier kostet ein Foul einen Stich, nicht die ganze Runde
+const STRICT = { briscola: { bedienen: 'immer' } };   // sonst darf man dort jede Karte legen, und es gibt kein Foul
 test('Foul: Bei Stichspielen ist die Runde für den Fehler verloren', () => {
-  for (const id of Object.keys(packs).filter((k) => packs[k].manifest.category === 'stich')) {
+  for (const id of Object.keys(packs).filter((k) => packs[k].manifest.category === 'stich' && !MILD.includes(k))) {
     for (let seed = 1; seed < 6; seed++) {
-      const t = table(id, 'faul', { seed }); const x = untilTry(t, makeRng(seed)); assert.ok(x, id); const events = t.attempt(x.seat, x.id); assert.equal(events[0].type, 'foul');
+      const t = table(id, 'faul', { seed, options: STRICT[id] }); const x = untilTry(t, makeRng(seed)); assert.ok(x, id); const events = t.attempt(x.seat, x.id); assert.equal(events[0].type, 'foul');
       assert.ok(t.roundOver, `${id}: Runde vorbei`); const p = t.result.points; assert.ok(!t.result.winners.includes(x.seat), `${id}: ${x.seat} gewinnt nicht`); assert.ok(p[x.seat] <= Math.min(...p) || p[x.seat] < Math.max(...p), `${id}: ${p}`); assert.equal(t.view(0).table.help.fails[x.seat], 1);
     }
   }

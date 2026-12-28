@@ -8,11 +8,11 @@ export class RemoteSession extends Emitter {
     super();
     this.kind = 'remote'; this.backend = backend; this.lobby = lobby; this.gameId = lobby.game;
     this.pack = packs.game(lobby.game) || { id: lobby.game, manifest: backend.games.find((g) => g.id === lobby.game), imported: false };
-    this.can = { hint: false, chat: true, pause: false };
+    this.can = { hint: false, chat: true, pause: false, halt: false };
     this.seq = backend.lastGame?.seq || 0; this.last = backend.lastGame || null; this.match = null;
     this.#seats();
     this.off = [
-      backend.on('game', (m) => { this.seq = m.seq; this.last = m; this.emit('game', m); }),
+      backend.on('game', (m) => { this.seq = m.seq; this.last = m; if (m.view.live && Date.now() - (this.told || 0) > 1500) { this.told = Date.now(); backend.seen?.(m.seq); } this.emit('game', m); }),   // Echtzeit: Der Server misst daran die Leitung
       backend.on('match', (m) => { this.match = m; this.emit('match', m); }),
       backend.on('lobby', (m) => { this.lobby = m.lobby; this.#seats(); this.emit('lobby', m.lobby); }),
       backend.on('lobbyLeft', (m) => this.emit('left', m)),

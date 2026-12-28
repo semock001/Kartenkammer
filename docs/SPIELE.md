@@ -17,7 +17,7 @@ Die Tage sind Schätzungen in Personentagen für jemanden, der das Paketformat u
 | L | 7 bis 12 |
 | XL | ab 13 |
 
-Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 22 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 28 sind zusammen auf 163 Personentage geschätzt.
+Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 38 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 12 sind zusammen auf 84 Personentage geschätzt.
 
 ## Übersicht
 
@@ -35,10 +35,10 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 10 | [Blackjack](#blackjack) ★ | 312 | 1–7 | 2 | S | 3 |
 | 11 | [Präsident](#praesident) ★ | 52 | 3–7 | 2 | M | 4 |
 | 12 | [Bauernskat](#offiziersskat) ★ | 32 | 2 | 2 | M | 5 |
-| 13 | [Schwarzer Peter](#schwarzer-peter) | 31 | 2–6 | 1 | S | 2 |
+| 13 | [Schwarzer Peter](#schwarzer-peter) ★ | 32 | 2–6 | 1 | S | 2 |
 | 14 | [Spider](#spider) ★ | 104 | 1 | 3 | S | 3 |
-| 15 | [Bridge](#bridge) | 52 | 4 | 5 | XL | 20 |
-| 16 | [Jass (Schieber)](#jass) | 36 | 4 | 4 | L | 9 |
+| 15 | [Bridge](#bridge) ★ | 52 | 4 | 5 | XL | 20 |
+| 16 | [Jass (Schieber)](#jass) ★ | 36 | 4 | 4 | L | 9 |
 | 17 | [Quartett](#quartett) ★ | 32 | 2–5 | 1 | S | 3 |
 | 18 | [Schnapsen](#schnapsen) ★ | 20 | 2 | 3 | M | 5 |
 | 19 | [Lügen](#luegen) ★ | 52 | 3–8 | 1 | S | 3 |
@@ -47,29 +47,29 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 22 | [Gin Rommé](#gin-rummy) ★ | 52 | 2 | 2 | S | 3 |
 | 23 | [FreeCell](#freecell) ★ | 52 | 1 | 3 | S | 2 |
 | 24 | [Hearts](#hearts) ★ | 52 | 3–5 | 3 | M | 5 |
-| 25 | [Krieg](#krieg) | 52 | 2 | 1 | S | 1 |
-| 26 | [Durak](#durak) | 36 | 2–6 | 2 | M | 5 |
+| 25 | [Krieg](#krieg) ★ | 52 | 2 | 1 | S | 1 |
+| 26 | [Durak](#durak) ★ | 36 | 2–6 | 2 | M | 5 |
 | 27 | [Binokel](#binokel) | 40 | 3 oder 4 | 4 | L | 10 |
 | 28 | [Tarock (Königrufen)](#tarock) | 54 | 4 | 5 | XL | 20 |
 | 29 | [Siebzehn und Vier](#siebzehn-und-vier) ★ | 32 | 2–7 | 1 | S | 2 |
-| 30 | [Go Fish](#go-fish) | 52 | 2–6 | 1 | S | 2 |
-| 31 | [Spades](#spades) | 52 | 4 | 3 | M | 5 |
-| 32 | [Paare finden](#paare-finden) | 52 | 2–6 | 1 | S | 2 |
-| 33 | [Belote](#belote) | 32 | 4 | 3 | M | 6 |
+| 30 | [Go Fish](#go-fish) ★ | 52 | 2–6 | 1 | S | 2 |
+| 31 | [Spades](#spades) ★ | 54 | 2–4 | 3 | M | 5 |
+| 32 | [Paare finden](#paare-finden) ★ | 52 | 1–6 | 1 | S | 2 |
+| 33 | [Belote](#belote) ★ | 32 | 2–4 | 3 | M | 6 |
 | 34 | [Pyramide](#pyramide) ★ | 52 | 1 | 2 | S | 2 |
 | 35 | [Dou Dizhu](#dou-dizhu) | 54 | 3 | 3 | L | 8 |
-| 36 | [Schlafmütze](#schlafmuetze) | 32 | 3–8 | 1 | M | 5 |
+| 36 | [Schlafmütze](#schlafmuetze) ★ | 54 | 3–8 | 1 | M | 5 |
 | 37 | [Oh Hell](#oh-hell) | 52 | 3–7 | 2 | S | 3 |
-| 38 | [Cribbage](#cribbage) | 52 | 2–4 | 3 | M | 6 |
+| 38 | [Cribbage](#cribbage) ★ | 54 | 2–4 | 3 | M | 6 |
 | 39 | [Euchre](#euchre) | 24 | 4 | 3 | M | 4 |
-| 40 | [Scopa](#scopa) | 40 | 2–4 | 2 | S | 3 |
-| 41 | [Katz und Maus](#katz-und-maus) | 104 | 2 | 2 | M | 5 |
+| 40 | [Scopa](#scopa) ★ | 40 | 2, 3, 4 oder 6 | 2 | S | 3 |
+| 41 | [Katz und Maus](#katz-und-maus) ★ | 108 | 2–4 | 2 | M | 5 |
 | 42 | [Whist](#whist) | 52 | 4 | 3 | S | 3 |
 | 43 | [Französisches Tarot](#tarot) | 78 | 3–5 | 4 | XL | 13 |
 | 44 | [Baccarat](#baccarat) | 416 | 1–7 | 1 | S | 2 |
-| 45 | [Pişti](#pisti) | 52 | 2 oder 4 | 1 | S | 2 |
-| 46 | [Briscola](#briscola) | 40 | 2–4 | 2 | S | 2 |
-| 47 | [Palace](#palace) | 52 | 2–5 | 2 | M | 4 |
+| 45 | [Pişti](#pisti) ★ | 52 | 2–4 | 1 | S | 2 |
+| 46 | [Briscola](#briscola) ★ | 40 | 2–5 | 2 | S | 2 |
+| 47 | [Palace](#palace) ★ | 52 | 2–6 | 2 | M | 4 |
 | 48 | [Speed](#speed) | 52 | 2 | 2 | M | 6 |
 | 49 | [Fan Tan](#fan-tan) | 52 | 3–8 | 1 | S | 2 |
 | 50 | [Pikett](#piquet) | 32 | 2 | 4 | L | 7 |
@@ -284,10 +284,11 @@ Skat für zwei, die Hälfte des Blatts liegt offen auf dem Tisch.
 
 Paare ablegen und bloß nicht auf dem Pik-Buben sitzen bleiben.
 
+- **Stand:** spielbar
 - **Art:** Familienspiel
 - **Englisch:** Old Maid (Black Peter)
 - **Auch bekannt als oder nah verwandt:** Old Maid, Black Peter
-- **Karten:** 31
+- **Karten:** 32
 - **Blatt:** 32 Blatt ohne den Kreuz-Buben
 - **Spieler:** 2–6, etwa 10 Minuten, Schwierigkeit 1 von 5
 - **Aufwand:** S, 2 Tage
@@ -317,6 +318,7 @@ Zehn Reihen, 104 Karten und ein Netz, das du selbst entwirren musst.
 
 Erst mit dem Partner eine Sprache finden, dann jeden Stich verdienen.
 
+- **Stand:** spielbar
 - **Art:** Stichspiel
 - **Englisch:** Contract Bridge
 - **Auch bekannt als oder nah verwandt:** Kontrakt-Bridge
@@ -334,6 +336,7 @@ Erst mit dem Partner eine Sprache finden, dann jeden Stich verdienen.
 
 Das Schweizer Nationalspiel: Trumpf wählen oder zum Partner schieben.
 
+- **Stand:** spielbar
 - **Art:** Stichspiel
 - **Auch bekannt als oder nah verwandt:** Schieber, Schieberjass
 - **Karten:** 36
@@ -486,6 +489,7 @@ Stiche sind hier selten ein Geschenk, schon gar nicht mit der Pik-Dame.
 
 Aufdecken, vergleichen, einkassieren. Mehr muss man nicht können.
 
+- **Stand:** spielbar
 - **Art:** Familienspiel
 - **Englisch:** War
 - **Auch bekannt als oder nah verwandt:** Leben und Tod, Tod und Leben
@@ -502,6 +506,7 @@ Aufdecken, vergleichen, einkassieren. Mehr muss man nicht können.
 
 Es gibt keinen Gewinner, nur einen, der am Ende noch Karten hat.
 
+- **Stand:** spielbar
 - **Art:** Ablegespiel
 - **Auch bekannt als oder nah verwandt:** Podkidnoi Durak
 - **Karten:** 36
@@ -566,6 +571,7 @@ Die deutsche Kneipenschwester von Blackjack, mit 32 Karten und strenger Bank.
 
 Hast du Siebenen? Nein? Dann geh fischen.
 
+- **Stand:** spielbar
 - **Art:** Familienspiel
 - **Auch bekannt als oder nah verwandt:** Fish
 - **Karten:** 52
@@ -581,10 +587,11 @@ Hast du Siebenen? Nein? Dann geh fischen.
 
 Pik sticht immer. Sag vorher, wie viele Stiche ihr schafft.
 
+- **Stand:** spielbar
 - **Art:** Stichspiel
-- **Karten:** 52
+- **Karten:** 54
 - **Blatt:** 52 Blatt, französisch
-- **Spieler:** 4, etwa 30 Minuten, Schwierigkeit 3 von 5
+- **Spieler:** 2–4, etwa 30 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** USA, 1930er Jahre
 - **Aufwand:** M, 5 Tage
   - Regeln: Klar und kurz. Optionen für Nil, überzählige Stiche und verdeckte Ansagen.
@@ -596,12 +603,13 @@ Pik sticht immer. Sag vorher, wie viele Stiche ihr schafft.
 
 Zwei Karten umdrehen und sich merken, wo die anderen lagen.
 
+- **Stand:** spielbar
 - **Art:** Familienspiel
 - **Englisch:** Concentration
 - **Auch bekannt als oder nah verwandt:** Pairs, Pelmanism
 - **Karten:** 52
 - **Blatt:** 52 oder 32 Blatt
-- **Spieler:** 2–6, etwa 10 Minuten, Schwierigkeit 1 von 5
+- **Spieler:** 1–6, etwa 10 Minuten, Schwierigkeit 1 von 5
 - **Aufwand:** S, 2 Tage
   - Regeln: Winzig. Ein kurzer automatischer Schritt dreht falsche Karten wieder um.
   - KI: Einfach: ein Gedächtnis, das je nach Stufe mehr oder weniger vergisst.
@@ -612,10 +620,11 @@ Zwei Karten umdrehen und sich merken, wo die anderen lagen.
 
 Frankreichs Stammtischspiel: Der Bube regiert, aber nur im Trumpf.
 
+- **Stand:** spielbar
 - **Art:** Stichspiel
 - **Karten:** 32
 - **Blatt:** 32 Blatt (7 bis Ass), französisch
-- **Spieler:** 4, etwa 30 Minuten, Schwierigkeit 3 von 5
+- **Spieler:** 2–4, etwa 30 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** Frankreich, frühes 20. Jahrhundert
 - **Aufwand:** M, 6 Tage
   - Regeln: Eigene Trumpfordnung und strenge Pflichten beim Stechen. Ansagen von Folgen und Vierlingen als Option.
@@ -661,10 +670,11 @@ Zwei gegen den Gutsherrn, mit Bomben, Raketen und langen Straßen.
 
 Vier Gleiche, Finger an die Nase, und einer merkt es garantiert zu spät.
 
+- **Stand:** spielbar
 - **Art:** Familienspiel
 - **Englisch:** Pig
 - **Auch bekannt als oder nah verwandt:** Pig, Spoons, Löffeln
-- **Karten:** 32
+- **Karten:** 54
 - **Blatt:** Je Person ein Vierling, zu acht also 32 Karten
 - **Spieler:** 3–8, etwa 5 Minuten, Schwierigkeit 1 von 5
 - **Aufwand:** M, 5 Tage
@@ -693,9 +703,10 @@ Sag genau, wie viele Stiche du machst. Einer zu viel ist auch daneben.
 
 Fünfzehn für zwei: ein Wettlauf auf dem Holzbrett, seit Jahrhunderten.
 
+- **Stand:** spielbar
 - **Art:** Sammelspiel
 - **Auch bekannt als oder nah verwandt:** Crib
-- **Karten:** 52
+- **Karten:** 54
 - **Blatt:** 52 Blatt, französisch
 - **Spieler:** 2–4, etwa 25 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** England, 17. Jahrhundert
@@ -724,10 +735,11 @@ Fünf Karten, fünf Stiche und zwei Buben, die alles schlagen.
 
 Fege den Tisch leer und schnapp dir die goldene Sieben.
 
+- **Stand:** spielbar
 - **Art:** Sammelspiel
 - **Karten:** 40
 - **Blatt:** 40 Blatt, italienisch oder französisch ohne 8, 9 und 10
-- **Spieler:** 2–4, etwa 15 Minuten, Schwierigkeit 2 von 5
+- **Spieler:** 2, 3, 4 oder 6, etwa 15 Minuten, Schwierigkeit 2 von 5
 - **Herkunft:** Italien
 - **Aufwand:** S, 3 Tage
   - Regeln: Kurz. Alle möglichen Summen finden und die Primiera berechnen.
@@ -739,12 +751,13 @@ Fege den Tisch leer und schnapp dir die goldene Sieben.
 
 Eine Patience zu zweit, bei der du dem anderen gern im Weg stehst.
 
+- **Stand:** spielbar
 - **Art:** Ablegespiel
 - **Englisch:** Spite and Malice
 - **Auch bekannt als oder nah verwandt:** Spite and Malice, Cat and Mouse
-- **Karten:** 104
+- **Karten:** 108
 - **Blatt:** 2 × 52 Blatt
-- **Spieler:** 2, etwa 20 Minuten, Schwierigkeit 2 von 5
+- **Spieler:** 2–4, etwa 20 Minuten, Schwierigkeit 2 von 5
 - **Aufwand:** M, 5 Tage
   - Regeln: Überschaubar. Viele Karten sind im Umlauf, fertige Stapel werden wieder eingemischt.
   - KI: Mittel: Lange Zugfolgen suchen und den Gegner blockieren.
@@ -803,11 +816,12 @@ Punto oder Banco? Neun ist das Maß aller Dinge.
 
 Gleicher Wert nimmt den Stapel. Liegt nur eine Karte da, ruft alles Pişti!
 
+- **Stand:** spielbar
 - **Art:** Sammelspiel
 - **Auch bekannt als oder nah verwandt:** Pishti, Pisti
 - **Karten:** 52
 - **Blatt:** 52 Blatt, französisch
-- **Spieler:** 2 oder 4, etwa 15 Minuten, Schwierigkeit 1 von 5
+- **Spieler:** 2–4, etwa 15 Minuten, Schwierigkeit 1 von 5
 - **Herkunft:** Türkei
 - **Aufwand:** S, 2 Tage
   - Regeln: Sehr kurz. Nur die Sonderfälle bei der letzten Karte und beim Buben beachten.
@@ -819,10 +833,11 @@ Gleicher Wert nimmt den Stapel. Liegt nur eine Karte da, ruft alles Pişti!
 
 Drei Karten auf der Hand, Trumpf auf dem Tisch und nichts muss bedient werden.
 
+- **Stand:** spielbar
 - **Art:** Stichspiel
 - **Karten:** 40
 - **Blatt:** 40 Blatt, italienisch oder französisch ohne 8, 9 und 10
-- **Spieler:** 2–4, etwa 10 Minuten, Schwierigkeit 2 von 5
+- **Spieler:** 2–5, etwa 10 Minuten, Schwierigkeit 2 von 5
 - **Herkunft:** Italien
 - **Aufwand:** S, 2 Tage
   - Regeln: Kurz und ohne Bedienpflicht, dadurch sehr wenige Sonderfälle.
@@ -834,11 +849,12 @@ Drei Karten auf der Hand, Trumpf auf dem Tisch und nichts muss bedient werden.
 
 Erst die Hand, dann die offenen, dann die Karten, die niemand kennt.
 
+- **Stand:** spielbar
 - **Art:** Ablegespiel
 - **Auch bekannt als oder nah verwandt:** Palast
 - **Karten:** 52
 - **Blatt:** 52 Blatt, französisch
-- **Spieler:** 2–5, etwa 15 Minuten, Schwierigkeit 2 von 5
+- **Spieler:** 2–6, etwa 15 Minuten, Schwierigkeit 2 von 5
 - **Aufwand:** M, 4 Tage
   - Regeln: Kurz, aber drei Spielphasen und mehrere Sonderkarten, die je nach Runde anders gelten.
   - KI: Einfach bis mittel: Sonderkarten sparen und beim Tausch am Anfang gut wählen.

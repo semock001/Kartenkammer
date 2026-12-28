@@ -1,0 +1,197 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "watten",
+  "version": "1.0.0",
+  "name": { "de": "Watten", "en": "Watten" },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "lessons": "lektionen.json",
+  "players": { "min": 2, "max": 4, "usual": 4 },
+  "teams": { "4": 2 },
+  "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["7", "8", "9", "T", "J", "Q", "K", "A"], "copies": 1, "jokers": 0 },
+  "cards": {
+    "prefer": "deutsches-blatt",
+    "names": { "S": { "de": "Gras", "en": "Leaves" }, "H": { "de": "Herz", "en": "Hearts" } }
+  },
+  "difficulty": 3,
+  "minutes": 20,
+  "category": "stich",
+  "summary": {
+    "de": "Drei Stiche genügen, und oft gewinnt, wer am überzeugendsten erhöht.",
+    "en": "Three tricks are enough, and the boldest raise often wins."
+  },
+  "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
+  "rounds": { "default": 99 },
+  "goal": "ziel",
+  "unit": { "de": "Punkte", "en": "points" },
+  "foul": { "text": { "de": "Wer eine falsche Karte spielt oder gespannt erhöht, verliert die Runde für seine Seite.", "en": "Playing a wrong card, or raising within two points of winning, loses the round for your side." } },
+  "feats": [
+    { "id": "erhoeht", "name": { "de": "Ausgeschafft", "en": "Raised and won" }, "text": { "de": "Erhöh selbst und hol dann mit deiner Seite die drei Stiche.", "en": "Raise yourself, then take the three tricks with your side." } },
+    { "id": "bluff", "name": { "de": "Eiskalt geblufft", "en": "Cold-blooded bluff" }, "text": { "de": "Bring die Gegner mit einer Erhöhung zum Aufgeben, ohne einen Schlag oder Kritischen gehabt zu haben.", "en": "Raise and make the others give up without having held a Schlag or a critical card." } },
+    { "id": "maschin", "name": { "de": "Maschin", "en": "The machine" }, "text": { "de": "Hab Maxi, Belli und Spitz zugleich in der Hand.", "en": "Hold Maxi, Belli and Spitz all at once." } }
+  ],
+  "options": [
+    {
+      "id": "spielart", "type": "choice", "default": "bayern", "main": true,
+      "label": { "de": "Spielart", "en": "Style of play" },
+      "help": {
+        "de": "Bayerisch: 32 Karten, und Maxi, Belli und Spitz stechen immer. Ohne Kritische: Nur Schlag und Trumpf zählen. Tirol: 33 Karten mit dem Weli (Schellen-Sechs) gleich unter dem Rechten. Südtirol: Über dem Rechten steht noch der Gute, der Weli ist der kleinste Trumpf, und auf Trumpf muss Trumpf fallen.",
+        "en": "Bavaria: 32 cards, and Maxi, Belli and Spitz beat everything. No critical cards: only trump rank and trump suit count. Tyrol: 33 cards with the Weli (six of bells) just below the Rechter. South Tyrol: the Guter ranks above the Rechter, the Weli is the lowest trump, and a trump lead must be answered with a trump."
+      },
+      "choices": [
+        { "value": "bayern", "label": { "de": "Bayerisch", "en": "Bavaria" } },
+        { "value": "ohne", "label": { "de": "Ohne Kritische", "en": "No critical cards" } },
+        { "value": "tirol", "label": { "de": "Tirol", "en": "Tyrol" } },
+        { "value": "suedtirol", "label": { "de": "Südtirol", "en": "South Tyrol" } }
+      ]
+    },
+    {
+      "id": "ziel", "type": "choice", "default": 15,
+      "label": { "de": "Gespielt wird bis", "en": "Play to" },
+      "help": { "de": "Eine Runde zählt zwei Punkte, mit jedem Erhöhen einen mehr.", "en": "A round is worth two points, and one more for every raise." },
+      "choices": [
+        { "value": 11, "label": { "de": "11 Punkte", "en": "11 points" } },
+        { "value": 12, "label": { "de": "12 Punkte", "en": "12 points" } },
+        { "value": 13, "label": { "de": "13 Punkte", "en": "13 points" } },
+        { "value": 15, "label": { "de": "15 Punkte", "en": "15 points" } },
+        { "value": 18, "label": { "de": "18 Punkte", "en": "18 points" } },
+        { "value": 21, "label": { "de": "21 Punkte", "en": "21 points" } }
+      ]
+    },
+    {
+      "id": "serie", "type": "choice", "default": 1,
+      "label": { "de": "Guter und Bummerl", "en": "Match length" },
+      "help": { "de": "Wer das Punktziel erreicht, schreibt einen Guten, die anderen bekommen den Bummerl. Hier stellst du ein, wie viele Gute die Partie entscheiden.", "en": "Whoever reaches the target wins a game, the others get the Bummerl. Choose how many games decide the match." },
+      "choices": [
+        { "value": 1, "label": { "de": "ein Spiel", "en": "one game" } },
+        { "value": 2, "label": { "de": "zwei Gute", "en": "two games won" } },
+        { "value": 3, "label": { "de": "drei Gute", "en": "three games won" } }
+      ]
+    },
+    {
+      "id": "guter", "type": "choice", "default": "ueblich", "group": { "de": "Karten", "en": "Cards" },
+      "label": { "de": "Der Gute", "en": "The Guter" },
+      "help": { "de": "Der Gute ist die Trumpfkarte eine Stufe über dem Rechten. Er sticht den Rechten. Ist das Ass Schlag, ist es die Trumpf-Sieben. Üblich ist er nur in Südtirol.", "en": "The Guter is the trump one step above the Rechter, and it beats the Rechter. If aces are the Schlag, it is the seven of trumps. Usually only played in South Tyrol." },
+      "choices": [
+        { "value": "ueblich", "label": { "de": "wie üblich", "en": "as usual" } },
+        { "value": "mit", "label": { "de": "mit Gutem", "en": "with Guter" } },
+        { "value": "ohne", "label": { "de": "ohne Guten", "en": "without Guter" } }
+      ]
+    },
+    {
+      "id": "weli", "type": "choice", "default": "ueblich", "group": { "de": "Karten", "en": "Cards" },
+      "label": { "de": "Weli (Schellen-Sechs)", "en": "Weli (six of bells)" },
+      "help": { "de": "Die 33. Karte. Üblich ist: in Tirol gleich unter dem Rechten, in Südtirol kleinster Trumpf, sonst gibt es sie nicht.", "en": "The 33rd card. As usual means: just below the Rechter in Tyrol, lowest trump in South Tyrol, otherwise not used." },
+      "choices": [
+        { "value": "ueblich", "label": { "de": "wie üblich", "en": "as usual" } },
+        { "value": "kein", "label": { "de": "kein Weli", "en": "no Weli" } },
+        { "value": "zweit", "label": { "de": "gleich unter dem Rechten", "en": "just below the Rechter" } },
+        { "value": "trumpf", "label": { "de": "immer kleinster Trumpf", "en": "always the lowest trump" } },
+        { "value": "schellen", "label": { "de": "nur kleinste Schellen", "en": "just the lowest bell" } }
+      ]
+    },
+    {
+      "id": "abheben", "type": "toggle", "default": false, "group": { "de": "Karten", "en": "Cards" }, "needs": { "spielart": "bayern" },
+      "label": { "de": "Kritische beim Abheben behalten", "en": "Keep critical cards from the cut" },
+      "help": { "de": "Liegt beim Abheben ein Kritischer unten, darf ihn der Abhebende behalten. Er sitzt rechts vom Geber. Alle sehen die Karte, sie zählt zu seinen fünf.", "en": "If a critical card shows up at the bottom of the cut, the player who cut may keep it. That is the player to the dealer's right. Everybody sees the card, and it counts as one of their five." }
+    },
+    {
+      "id": "nennt", "type": "choice", "default": "geteilt", "group": { "de": "Schlag und Trumpf", "en": "Naming trumps" },
+      "label": { "de": "Wer bestimmt", "en": "Who decides" },
+      "help": { "de": "Vorhand sitzt links vom Geber. Zu dritt bestimmt immer Vorhand beides und spielt dafür allein gegen die anderen zwei.", "en": "Forehand sits to the dealer's left. With three players forehand always decides both and plays alone against the other two." },
+      "choices": [
+        { "value": "geteilt", "label": { "de": "Vorhand den Schlag, Geber die Farbe", "en": "forehand the rank, dealer the suit" } },
+        { "value": "getauscht", "label": { "de": "Vorhand die Farbe, Geber den Schlag", "en": "forehand the suit, dealer the rank" } },
+        { "value": "vorhand", "label": { "de": "Vorhand beides", "en": "forehand both" } }
+      ]
+    },
+    {
+      "id": "ansage", "type": "choice", "default": "laut", "group": { "de": "Schlag und Trumpf", "en": "Naming trumps" },
+      "label": { "de": "Ansagen oder zeigen", "en": "Say it or show it" },
+      "help": { "de": "Laut: Du nennst, was du willst. Karte zeigen: Du legst eine eigene Karte vor, die alle sehen. Blind: Nur Vorhand und Geber zeigen sich je eine Karte. Ihre Partner müssen Schlag und Trumpf aus den Stichen erraten. Das gibt es nur zu viert, und zugeben muss dann niemand.", "en": "Aloud: name whatever you like. Show a card: you present one of your own cards to everybody. Blind: only forehand and dealer show each other a card, and their partners have to work out trumps from the tricks. Blind needs four players, and nobody has to follow then." },
+      "choices": [
+        { "value": "laut", "label": { "de": "laut ansagen", "en": "say it aloud" } },
+        { "value": "zeigen", "label": { "de": "Karte zeigen", "en": "show a card" } },
+        { "value": "blind", "label": { "de": "blind watten", "en": "blind" } }
+      ]
+    },
+    {
+      "id": "schoener", "type": "toggle", "default": false, "group": { "de": "Schlag und Trumpf", "en": "Naming trumps" },
+      "label": { "de": "Schönere Karten", "en": "Asking for better cards" },
+      "help": { "de": "Vorhand darf vor dem Ansagen um neue Karten bitten. Ist der Geber einverstanden, wird neu gegeben, höchstens zweimal.", "en": "Before naming anything, forehand may ask for new cards. If the dealer agrees, the cards are dealt again, twice at most." }
+    },
+    {
+      "id": "zugeben", "type": "choice", "default": "ueblich", "group": { "de": "Spielen", "en": "Play" },
+      "label": { "de": "Zugeben", "en": "Following suit" },
+      "help": { "de": "Üblich ist: Wird der Rechte ausgespielt, muss jeder Trumpf oder einen Kritischen zugeben, wenn er kann. In Südtirol gilt das bei jedem Trumpf, nur Rechten und Guten darf man zurückhalten. Mit Farbzwang musst du auch einfache Farben bedienen oder stechen.", "en": "As usual means: when the Rechter is led, everyone must play a trump or a critical card if they can. In South Tyrol this holds for every trump lead, but the Rechter and the Guter may be held back. With full following you must also follow plain suits or trump them." },
+      "choices": [
+        { "value": "ueblich", "label": { "de": "wie üblich", "en": "as usual" } },
+        { "value": "hauptschlag", "label": { "de": "wenn der Rechte kommt", "en": "when the Rechter is led" } },
+        { "value": "erster", "label": { "de": "nur beim Rechten im ersten Stich", "en": "only if it opens the first trick" } },
+        { "value": "trumpf", "label": { "de": "bei jedem Trumpf", "en": "on every trump lead" } },
+        { "value": "farbe", "label": { "de": "immer, auch einfache Farben", "en": "always, plain suits too" } },
+        { "value": "nie", "label": { "de": "nie", "en": "never" } }
+      ]
+    },
+    {
+      "id": "signale", "type": "toggle", "default": true, "group": { "de": "Spielen", "en": "Play" },
+      "label": { "de": "Zeichen geben", "en": "Signals" },
+      "help": { "de": "Beim Watten darf man dem Partner etwas zurufen. Am Zug sagst du „Hab was“, „Stich du“ oder „Hab nix“, einmal je Stich. Die Gegner hören mit, und stimmen muss es nicht.", "en": "In Watten you may call out to your partner. On your turn you can say “Got something”, “You take it” or “Got nothing”, once per trick. The opponents hear it too, and it need not be true." }
+    },
+    {
+      "id": "erhoehen", "type": "choice", "default": "zug", "group": { "de": "Erhöhen", "en": "Raising" },
+      "label": { "de": "Erhöhen (Ausschaffen)", "en": "Raising" },
+      "help": { "de": "Eine Erhöhung macht die Runde um einen Punkt teurer. Danach ist die andere Seite mit Erhöhen dran.", "en": "A raise makes the round one point dearer. After that only the other side may raise again." },
+      "choices": [
+        { "value": "zug", "label": { "de": "wenn man am Zug ist", "en": "on your turn" } },
+        { "value": "jederzeit", "label": { "de": "jederzeit", "en": "at any time" } },
+        { "value": "nie", "label": { "de": "gar nicht", "en": "not at all" } }
+      ]
+    },
+    {
+      "id": "grenze", "type": "choice", "default": 0, "group": { "de": "Erhöhen", "en": "Raising" }, "needs": { "erhoehen": ["zug", "jederzeit"] },
+      "label": { "de": "Höchstens", "en": "Limit" },
+      "help": { "de": "So viele Punkte kann eine Runde höchstens wert werden. Ohne Grenze ist erst beim Punktziel Schluss.", "en": "The most a round can be worth. Without a limit, raising only stops at the target score." },
+      "choices": [
+        { "value": 0, "label": { "de": "ohne Grenze", "en": "no limit" } },
+        { "value": 3, "label": { "de": "3 Punkte", "en": "3 points" } },
+        { "value": 4, "label": { "de": "4 Punkte", "en": "4 points" } },
+        { "value": 5, "label": { "de": "5 Punkte", "en": "5 points" } }
+      ]
+    },
+    {
+      "id": "antwort", "type": "choice", "default": "gemeinsam", "group": { "de": "Erhöhen", "en": "Raising" }, "needs": { "erhoehen": ["zug", "jederzeit"] },
+      "label": { "de": "Wer antwortet", "en": "Who answers" },
+      "help": { "de": "Gemeinsam: Will der Erste aufgeben, entscheidet sein Partner. Einer: Wer als Nächster nach dem Erhöhenden sitzt, entscheidet allein für beide.", "en": "Together: if the first one wants to give up, the partner decides. One player: whoever sits next after the raiser decides for both." },
+      "choices": [
+        { "value": "gemeinsam", "label": { "de": "beide gemeinsam", "en": "both together" } },
+        { "value": "einer", "label": { "de": "der Nächste allein", "en": "the next player alone" } }
+      ]
+    },
+    {
+      "id": "gespannt", "type": "choice", "default": "sperre", "group": { "de": "Erhöhen", "en": "Raising" },
+      "label": { "de": "Gespannt", "en": "Close to winning" },
+      "help": { "de": "Gespannt ist, wem zwei Punkte zum Sieg genügen. Üblich ist, dass er nicht mehr erhöhen darf. Andere spielen dann jede Runde um 3, ohne Erhöhen. Oder die gespannte Seite schaut ihre Karten an und gibt 2 Punkte her, wenn sie nicht um 3 spielen will.", "en": "You are “gespannt” when two points are enough to win. Usually you may not raise any more. Others then play every round for 3, without raising. Or the side that is close looks at its cards and gives away 2 points if it does not want to play for 3." },
+      "choices": [
+        { "value": "sperre", "label": { "de": "darf nicht erhöhen", "en": "may not raise" } },
+        { "value": "drei", "label": { "de": "jede Runde zählt 3", "en": "every round counts 3" } },
+        { "value": "wahl", "label": { "de": "um 3 spielen oder 2 hergeben", "en": "play for 3 or give away 2" } },
+        { "value": "frei", "label": { "de": "ohne Folgen", "en": "no effect" } }
+      ]
+    },
+    {
+      "id": "aufdecken", "type": "toggle", "default": false, "group": { "de": "Erhöhen", "en": "Raising" }, "needs": { "erhoehen": ["zug", "jederzeit"] },
+      "label": { "de": "Karten zeigen nach dem Aufgeben", "en": "Show the cards after giving up" },
+      "help": { "de": "Gibt eine Seite auf, werden alle Karten aufgedeckt. Sonst bleibt geheim, ob es ein Bluff war.", "en": "When a side gives up, all cards are turned over. Otherwise nobody learns whether it was a bluff." }
+    }
+  ],
+  "phrases": [
+    { "id": "hochstecken", "text": { "de": "Trau dich halt!", "en": "Go on, dare!" } },
+    { "id": "maxi", "text": { "de": "Wer hat den Maxi?", "en": "Who has the Maxi?" } },
+    { "id": "bluff", "text": { "de": "Du hast doch gar nichts!", "en": "You have got nothing!" } },
+    { "id": "fast", "text": { "de": "Der eine Stich hat gefehlt.", "en": "One trick short." } }
+  ]
+}

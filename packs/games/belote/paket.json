@@ -1,0 +1,237 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "belote",
+  "version": "1.0.0",
+  "name": { "de": "Belote", "en": "Belote" },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "lessons": "lektionen.json",
+  "players": { "min": 2, "max": 4, "usual": 4 },
+  "teams": { "4": 2 },
+  "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["7", "8", "9", "T", "J", "Q", "K", "A"], "copies": 1, "jokers": 0 },
+  "difficulty": 3,
+  "minutes": 30,
+  "category": "stich",
+  "summary": {
+    "de": "Frankreichs Stammtischspiel: Der Bube regiert, aber nur im Trumpf.",
+    "en": "The French café classic: the jack rules, but only in trumps."
+  },
+  "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
+  "rounds": { "default": 2, "choices": [1, 2, 3, 4], "perPlayer": true },
+  "goal": "ziel",
+  "unit": { "de": "Punkte", "en": "points" },
+  "foul": { "text": { "de": "Wer eine falsche Karte spielt, verliert das Blatt. Die anderen bekommen alle Punkte.", "en": "Playing a wrong card loses the deal. The other side gets all the points." } },
+  "feats": [
+    { "id": "belote", "name": { "de": "Belote und Rebelote", "en": "Belote and rebelote" }, "text": { "de": "Gewinne ein Blatt, in dem du König und Dame im Trumpf hattest.", "en": "Win a deal in which you held the king and queen of trumps." } },
+    { "id": "kontra", "name": { "de": "Dagegen gewettet", "en": "Called their bluff" }, "text": { "de": "Sag Kontra, oder lass deinen Partner Kontra sagen, und bring das Gebot der Gegner zu Fall.", "en": "Bring down the opponents’ bid after you or your partner doubled it." } },
+    { "id": "capot", "name": { "de": "Capot", "en": "Capot" }, "text": { "de": "Hol mit deinem Partner alle acht Stiche.", "en": "Win all eight tricks together with your partner." } }
+  ],
+  "options": [
+    {
+      "id": "art", "type": "choice", "default": "klassisch", "main": true,
+      "label": { "de": "Spielart", "en": "Version" },
+      "help": {
+        "de": "Klassisch: Eine offene Karte schlägt den Trumpf vor. Moderne: zusätzlich sans atout und tout atout. Coinchée: Punkte bieten, mit sans und tout atout. Contrée: Punkte bieten, nur mit Farben. Bulgarisch: Trumpfarten überbieten sich. Sechs Karten: ohne offene Karte, wie bei der kroatischen Bela.",
+        "en": "Classic: an open card suggests trumps. Moderne: adds no trumps and all trumps. Coinchée: bid points, with no trumps and all trumps. Contrée: bid points, suits only. Bulgarian: kinds of trumps outbid each other. Six cards: no open card, as in Croatian bela."
+      },
+      "choices": [
+        { "value": "klassisch", "label": { "de": "Klassisch", "en": "Classic" } },
+        { "value": "modern", "label": { "de": "Moderne", "en": "Moderne" } },
+        { "value": "coinche", "label": { "de": "Coinchée", "en": "Coinchée" } },
+        { "value": "contree", "label": { "de": "Contrée", "en": "Contrée" } },
+        { "value": "bulgarisch", "label": { "de": "Bulgarisch", "en": "Bulgarian" } },
+        { "value": "bela", "label": { "de": "Sechs Karten", "en": "Six cards" } }
+      ]
+    },
+    {
+      "id": "ziel", "type": "choice", "default": 1000,
+      "label": { "de": "Gespielt wird bis", "en": "Play to" },
+      "help": { "de": "501 ist eine kurze Partie, 1000 die übliche, 2000 passt zur Coinchée. In Bulgarien schreibt man Zehner und spielt bis 151, das entspricht etwa 1500.", "en": "501 makes a short game, 1000 is usual and 2000 suits coinchée. In Bulgaria people write tens and play to 151, which is about 1500 here." },
+      "choices": [
+        { "value": 0, "label": { "de": "feste Rundenzahl", "en": "fixed number of deals" } },
+        { "value": 501, "label": { "de": "501 Punkte", "en": "501 points" } },
+        { "value": 1000, "label": { "de": "1000 Punkte", "en": "1000 points" } },
+        { "value": 1500, "label": { "de": "1500 Punkte", "en": "1500 points" } },
+        { "value": 2000, "label": { "de": "2000 Punkte", "en": "2000 points" } }
+      ]
+    },
+    {
+      "id": "passen", "type": "choice", "default": "ueblich", "group": { "de": "Trumpf bestimmen", "en": "Choosing trumps" }, "needs": { "art": ["klassisch", "modern", "bela"] },
+      "label": { "de": "Alle passen", "en": "Everyone passes" },
+      "help": { "de": "Üblich ist: neu geben. Bei „Sechs Karten“ muss stattdessen der Geber Trumpf bestimmen, wenn alle vor ihm gepasst haben.", "en": "Usually the cards are dealt again. With “Six cards” the dealer has to choose trumps instead if everyone before them has passed." },
+      "choices": [
+        { "value": "ueblich", "label": { "de": "wie üblich", "en": "as usual" } },
+        { "value": "neu", "label": { "de": "neu geben", "en": "deal again" } },
+        { "value": "muss", "label": { "de": "der Geber muss", "en": "the dealer must choose" } }
+      ]
+    },
+    {
+      "id": "bube", "type": "toggle", "default": false, "group": { "de": "Trumpf bestimmen", "en": "Choosing trumps" }, "needs": { "art": ["klassisch", "modern"] },
+      "label": { "de": "Offener Bube muss genommen werden", "en": "An open jack must be taken" },
+      "help": { "de": "Liegt ein Bube offen, muss der erste Spieler nach dem Geber ihn nehmen. Gilt nicht zu zweit.", "en": "If the open card is a jack, the first player after the dealer has to take it. Not with two players." }
+    },
+    {
+      "id": "frueh", "type": "toggle", "default": false, "group": { "de": "Trumpf bestimmen", "en": "Choosing trumps" }, "needs": { "art": "modern" },
+      "label": { "de": "Sans und tout atout sofort", "en": "No trumps and all trumps at once" },
+      "help": { "de": "Beides darf man schon im ersten Durchgang ansagen, nicht erst im zweiten.", "en": "Both may be called in the first round already, not only in the second." }
+    },
+    {
+      "id": "start", "type": "choice", "default": 80, "group": { "de": "Trumpf bestimmen", "en": "Choosing trumps" }, "needs": { "art": ["coinche", "contree"] },
+      "label": { "de": "Niedrigstes Gebot", "en": "Lowest bid" },
+      "help": { "de": "Geboten wird in Zehnern bis 160, danach kommt Capot.", "en": "Bids go up in tens to 160, then comes capot." },
+      "choices": [ { "value": 80, "label": "80" }, { "value": 90, "label": "90" }, { "value": 100, "label": "100" } ]
+    },
+    {
+      "id": "kontra", "type": "choice", "default": "voll", "group": { "de": "Trumpf bestimmen", "en": "Choosing trumps" }, "needs": { "art": ["coinche", "contree", "bulgarisch"] },
+      "label": { "de": "Kontra (coinche)", "en": "Doubling (coinche)" },
+      "help": { "de": "Mit Kontra verdoppeln die Gegner das Blatt. Mit Überkontra (surcoinche) zählt es vierfach. In beiden Fällen bekommt der Gewinner alle Punkte.", "en": "The opponents may double the deal. Redoubling (surcoinche) makes it count four times. Either way the winners take all the points." },
+      "choices": [
+        { "value": "voll", "label": { "de": "Kontra und Überkontra", "en": "double and redouble" } },
+        { "value": "einfach", "label": { "de": "nur Kontra", "en": "double only" } },
+        { "value": "ohne", "label": { "de": "gibt es nicht", "en": "not allowed" } }
+      ]
+    },
+    {
+      "id": "volee", "type": "toggle", "default": false, "group": { "de": "Trumpf bestimmen", "en": "Choosing trumps" }, "needs": { "art": ["coinche", "contree"], "kontra": ["voll", "einfach"] },
+      "label": { "de": "Kontra jederzeit", "en": "Double at any time" },
+      "help": { "de": "Kontra darf man auch rufen, wenn man gerade nicht dran ist (coinche à la volée).", "en": "You may double even when it is not your turn (coinche à la volée)." }
+    },
+    {
+      "id": "generale", "type": "toggle", "default": false, "group": { "de": "Trumpf bestimmen", "en": "Choosing trumps" }, "needs": { "art": ["coinche", "contree"] },
+      "label": { "de": "Générale", "en": "Générale" },
+      "help": { "de": "Ein Gebot über Capot, für 500 Punkte: Der Ansager muss alle acht Stiche selbst machen, ohne Hilfe des Partners. Gilt nicht zu zweit.", "en": "A bid above capot, worth 500 points: the declarer has to win all eight tricks alone, without the partner’s help. Not with two players." }
+    },
+    {
+      "id": "capotvor", "type": "toggle", "default": false, "group": { "de": "Trumpf bestimmen", "en": "Choosing trumps" }, "needs": { "art": ["coinche", "contree"] },
+      "label": { "de": "Bei Capot spielt der Ansager aus", "en": "Capot bidder leads" },
+      "help": { "de": "Wer Capot oder Générale bietet, legt die erste Karte. Sonst beginnt immer der Spieler nach dem Geber.", "en": "Whoever bids capot or générale leads to the first trick. Otherwise the player after the dealer always starts." }
+    },
+    {
+      "id": "ansagen", "type": "choice", "default": "ueblich", "group": { "de": "Folgen und Vierlinge", "en": "Sequences and fours" },
+      "label": { "de": "Folgen und Vierlinge ansagen", "en": "Declaring sequences and fours" },
+      "help": {
+        "de": "Drei in Folge (Tierce) zählen 20, vier (Cinquante) 50, fünf (Cent) 100. Vier Buben 200, vier Neunen 150, vier Asse, Zehnen, Könige oder Damen 100. Nur das Team mit der höchsten Ansage bekommt Punkte. Üblich bei „Bulgarisch“ und „Sechs Karten“. Gilt nicht zu zweit.",
+        "en": "Three in sequence (tierce) score 20, four (cinquante) 50, five (cent) 100. Four jacks 200, four nines 150, four aces, tens, kings or queens 100. Only the team with the highest declaration scores. Usual in “Bulgarian” and “Six cards”. Not with two players."
+      },
+      "choices": [
+        { "value": "ueblich", "label": { "de": "wie üblich", "en": "as usual" } },
+        { "value": "mit", "label": { "de": "ja", "en": "yes" } },
+        { "value": "ohne", "label": { "de": "nein", "en": "no" } }
+      ]
+    },
+    {
+      "id": "gleichauf", "type": "toggle", "default": false, "group": { "de": "Folgen und Vierlinge", "en": "Sequences and fours" }, "needs": { "ansagen": ["ueblich", "mit"] },
+      "label": { "de": "Gleich hohe Ansagen heben sich auf", "en": "Equal declarations cancel out" },
+      "help": { "de": "Sonst gewinnt bei Gleichstand die Folge im Trumpf, danach wer zuerst dran war.", "en": "Otherwise a tie goes to the sequence in trumps, then to whoever played first." }
+    },
+    {
+      "id": "belot8", "type": "toggle", "default": false, "group": { "de": "Folgen und Vierlinge", "en": "Sequences and fours" }, "needs": { "ansagen": ["ueblich", "mit"] },
+      "label": { "de": "Acht in einer Reihe gewinnt die Partie", "en": "Eight in a row wins the game" },
+      "help": { "de": "Wer alle acht Karten einer Farbe hat, gewinnt sofort die ganze Partie. Das kommt fast nie vor. Gilt nur zu viert.", "en": "Whoever holds all eight cards of a suit wins the whole game at once. It hardly ever happens. Four players only." }
+    },
+    {
+      "id": "dedans", "type": "choice", "default": "gegner", "group": { "de": "Folgen und Vierlinge", "en": "Sequences and fours" }, "needs": { "ansagen": ["ueblich", "mit"] },
+      "label": { "de": "Ansagen, wenn der Ansager verliert", "en": "Declarations when the declarer fails" },
+      "help": { "de": "Was mit seinen Folgen und Vierlingen geschieht, wenn er nicht genug Punkte holt.", "en": "What happens to their sequences and fours if they do not make enough points." },
+      "choices": [
+        { "value": "gegner", "label": { "de": "gehen an die Gegner", "en": "go to the opponents" } },
+        { "value": "verfallen", "label": { "de": "verfallen", "en": "are lost" } },
+        { "value": "behalten", "label": { "de": "behält er", "en": "are kept" } }
+      ]
+    },
+    {
+      "id": "belote", "type": "choice", "default": "normal", "group": { "de": "Folgen und Vierlinge", "en": "Sequences and fours" },
+      "label": { "de": "Belote und Rebelote", "en": "Belote and rebelote" },
+      "help": { "de": "König und Dame im Trumpf bringen 20 Punkte. Üblich ist: Sie zählen mit, wenn man die Hälfte oder das Gebot erreichen muss, und man behält sie immer.", "en": "King and queen of trumps score 20 points. Usually they count towards the half or the bid, and you always keep them." },
+      "choices": [
+        { "value": "normal", "label": { "de": "zählen mit", "en": "count in full" } },
+        { "value": "extra", "label": { "de": "nur als Zugabe", "en": "extra only" } },
+        { "value": "mit", "label": { "de": "gehen mit verloren", "en": "are lost with the deal" } }
+      ]
+    },
+    {
+      "id": "unterfrei", "type": "toggle", "default": false, "group": { "de": "Bedienen und stechen", "en": "Following and trumping" },
+      "label": { "de": "Untertrumpfen freiwillig", "en": "Undertrumping optional" },
+      "help": { "de": "Kannst du einen gegnerischen Trumpf nicht überbieten, darfst du auch eine andere Farbe abwerfen. Sonst musst du trotzdem Trumpf legen.", "en": "If you cannot beat an opponent’s trump, you may discard another suit. Otherwise you must play a trump anyway." }
+    },
+    {
+      "id": "steigen", "type": "toggle", "default": false, "group": { "de": "Bedienen und stechen", "en": "Following and trumping" },
+      "label": { "de": "Den Partner nicht überbieten müssen", "en": "No need to beat your partner" },
+      "help": { "de": "Führt dein Partner mit einem Trumpf, darfst du auch einen niedrigeren legen.", "en": "If your partner is winning with a trump, you may play a lower one." }
+    },
+    {
+      "id": "stechen", "type": "toggle", "default": false, "group": { "de": "Bedienen und stechen", "en": "Following and trumping" },
+      "label": { "de": "Trumpfen, auch wenn der Partner führt", "en": "Trump even your partner" },
+      "help": { "de": "Kannst du nicht bedienen, musst du immer Trumpf legen. Üblich ist: Führt dein Partner, darfst du abwerfen.", "en": "If you cannot follow suit you must always trump. Usually you may discard while your partner is winning." }
+    },
+    {
+      "id": "hoeher", "type": "toggle", "default": false, "group": { "de": "Bedienen und stechen", "en": "Following and trumping" },
+      "label": { "de": "In jeder Farbe höher legen", "en": "Play higher in every suit" },
+      "help": { "de": "Wer die ausgespielte Farbe überbieten kann, muss es tun, nicht nur bei Trumpf.", "en": "Whoever can beat the suit led must do so, not only in trumps." }
+    },
+    {
+      "id": "gleichstand", "type": "choice", "default": "offen", "group": { "de": "Abrechnung", "en": "Scoring" }, "needs": { "art": ["klassisch", "modern", "bulgarisch", "bela"] },
+      "label": { "de": "Gleichstand (litige)", "en": "A tie (litige)" },
+      "help": { "de": "Beide Seiten haben gleich viel, meist 81 zu 81. Offen heißt: Die Gegner schreiben ihre Punkte, die des Ansagers bekommt der Gewinner des nächsten Blatts.", "en": "Both sides have the same, usually 81 each. Open means: the opponents score theirs, and the declarer’s points go to the winners of the next deal." },
+      "choices": [
+        { "value": "offen", "label": { "de": "bleibt offen", "en": "stays open" } },
+        { "value": "verloren", "label": { "de": "Ansager verliert", "en": "declarer loses" } },
+        { "value": "teilen", "label": { "de": "jeder behält seine Punkte", "en": "each side keeps its points" } }
+      ]
+    },
+    {
+      "id": "wertung", "type": "choice", "default": "beides", "group": { "de": "Abrechnung", "en": "Scoring" }, "needs": { "art": ["coinche", "contree"] },
+      "label": { "de": "Was gezählt wird", "en": "What is counted" },
+      "help": { "de": "Bei „beides“ schreibt der Ansager sein Gebot und die Punkte aus seinen Stichen. Verfehlt er es, bekommen die Gegner beides.", "en": "With “both”, the declarer scores the bid plus the points from their tricks. If they fail, the opponents get both." },
+      "choices": [
+        { "value": "beides", "label": { "de": "Gebot und Stiche", "en": "bid and tricks" } },
+        { "value": "vertrag", "label": { "de": "nur das Gebot", "en": "the bid only" } },
+        { "value": "gemacht", "label": { "de": "nur die Stiche", "en": "tricks only" } }
+      ]
+    },
+    {
+      "id": "faktor", "type": "choice", "default": "ohne", "group": { "de": "Abrechnung", "en": "Scoring" },
+      "label": { "de": "Trumpfarten zählen mehr", "en": "Some trumps count more" },
+      "help": { "de": "Mancherorts zählt ein Blatt mit Pik als Trumpf doppelt. Oder sans atout zählt doppelt und tout atout dreifach.", "en": "In some places a deal with spades as trumps counts double. Or no trumps counts double and all trumps three times." },
+      "choices": [
+        { "value": "ohne", "label": { "de": "nein", "en": "no" } },
+        { "value": "pik", "label": { "de": "Pik doppelt", "en": "spades double" } },
+        { "value": "stufen", "label": { "de": "sans atout × 2, tout atout × 3", "en": "no trumps × 2, all trumps × 3" } }
+      ]
+    },
+    {
+      "id": "werte", "type": "choice", "default": "ueblich", "group": { "de": "Abrechnung", "en": "Scoring" }, "needs": { "art": ["modern", "bulgarisch"] },
+      "label": { "de": "Punkte bei sans und tout atout", "en": "Points in no trumps and all trumps" },
+      "help": { "de": "Angepasst heißt: Es bleiben 162 Punkte im Spiel, dafür zählen Asse 19 oder Buben 14. Voll heißt: 260 Punkte bei sans atout und 258 bei tout atout, so ist es bei „Bulgarisch“ üblich.", "en": "Adjusted keeps 162 points in play, so aces count 19 or jacks 14. Full means 260 points in no trumps and 258 in all trumps, which is usual in “Bulgarian”." },
+      "choices": [
+        { "value": "ueblich", "label": { "de": "wie üblich", "en": "as usual" } },
+        { "value": "gleich", "label": { "de": "angepasst", "en": "adjusted" } },
+        { "value": "voll", "label": { "de": "voll", "en": "full" } }
+      ]
+    },
+    {
+      "id": "runden", "type": "choice", "default": "ueblich", "group": { "de": "Abrechnung", "en": "Scoring" },
+      "label": { "de": "Punkte runden", "en": "Rounding" },
+      "help": { "de": "Auf Zehner gerundet rechnet es sich leichter: Aus 162 werden 160. Üblich ist das bei „Bulgarisch“.", "en": "Rounded to tens the sums are easier: 162 become 160. This is usual in “Bulgarian”." },
+      "choices": [
+        { "value": "ueblich", "label": { "de": "wie üblich", "en": "as usual" } },
+        { "value": "genau", "label": { "de": "genau", "en": "exact" } },
+        { "value": "zehner", "label": { "de": "auf Zehner", "en": "to tens" } }
+      ]
+    },
+    {
+      "id": "dritt", "type": "toggle", "default": false, "group": { "de": "Abrechnung", "en": "Scoring" }, "needs": { "art": ["klassisch", "modern", "bulgarisch", "bela"] },
+      "label": { "de": "Zu dritt: mehr als jeder Einzelne genügt", "en": "Three players: beating each one is enough" },
+      "help": { "de": "Der Ansager braucht nur mehr Punkte als jeder der beiden Gegner für sich. Sonst muss er mehr haben als beide zusammen.", "en": "The declarer only needs more points than each opponent separately. Otherwise they need more than both together." }
+    }
+  ],
+  "phrases": [
+    { "id": "nimm", "text": { "de": "Nimm sie doch!", "en": "Go on, take it!" } },
+    { "id": "bube", "text": { "de": "Wer hat den Buben?", "en": "Who has the jack?" } },
+    { "id": "dedans", "text": { "de": "Ihr seid dedans!", "en": "You are dedans!" } },
+    { "id": "der", "text": { "de": "Der letzte Stich gehört uns!", "en": "The last trick is ours!" } }
+  ]
+}

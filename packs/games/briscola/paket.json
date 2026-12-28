@@ -1,0 +1,126 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "briscola",
+  "version": "1.0.0",
+  "name": { "de": "Briscola", "en": "Briscola" },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "lessons": "lektionen.json",
+  "players": { "min": 2, "max": 5, "usual": 2 },
+  "teams": { "4": 2 },
+  "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["2", "3", "4", "5", "6", "7", "J", "Q", "K", "A"], "copies": 1, "jokers": 0 },
+  "cards": { "prefer": "italienisches-blatt" },
+  "difficulty": 2,
+  "minutes": 10,
+  "category": "stich",
+  "summary": {
+    "de": "Drei Karten auf der Hand, Trumpf auf dem Tisch und nichts muss bedient werden.",
+    "en": "Three cards in hand, trumps on the table and no need to follow suit."
+  },
+  "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
+  "rounds": { "default": 2, "choices": [1, 2, 3, 5], "perPlayer": true },
+  "goal": "ziel",
+  "unit": { "de": "Punkte", "en": "points" },
+  "foul": { "text": { "de": "Wer eine falsche Karte spielt, verliert die Runde. Das geht nur mit der Hausregel, dass bedient werden muss.", "en": "Playing a wrong card loses the round. This is only possible with the house rule that you must follow suit." } },
+  "feats": [
+    { "id": "hundert", "name": { "de": "Hundert Augen", "en": "One hundred" }, "text": { "de": "Hol in einer Runde mindestens 100 der 120 Augen, zu viert oder zu fünft mit deiner Partei.", "en": "Take at least 100 of the 120 points in one round, with four or five players as a side." } },
+    { "id": "knapp", "name": { "de": "Um ein Auge", "en": "By a single point" }, "text": { "de": "Gewinne eine Runde mit genau 61 Augen.", "en": "Win a round with exactly 61 points." } },
+    { "id": "gerufen", "name": { "de": "Gut gerufen", "en": "Well called" }, "text": { "de": "Gewinne zu fünft eine Runde als Rufer.", "en": "Win a round with five players as the caller." } }
+  ],
+  "options": [
+    {
+      "id": "ziel", "type": "choice", "default": 3,
+      "label": { "de": "Gewinnen braucht", "en": "Points to win" },
+      "help": { "de": "Jede gewonnene Runde bringt einen Punkt. Zu fünft bekommt der Rufer zwei, sein Partner einen, und wer verliert, dem werden Punkte abgezogen.", "en": "Every round won is worth one point. With five players the caller gets two and the partner one, and the losers lose points." },
+      "choices": [
+        { "value": 0, "label": { "de": "feste Rundenzahl", "en": "fixed number of rounds" } },
+        { "value": 2, "label": { "de": "2 Punkte", "en": "2 points" } },
+        { "value": 3, "label": { "de": "3 Punkte", "en": "3 points" } },
+        { "value": 5, "label": { "de": "5 Punkte", "en": "5 points" } },
+        { "value": 7, "label": { "de": "7 Punkte", "en": "7 points" } }
+      ]
+    },
+    {
+      "id": "cappotto", "type": "toggle", "default": false,
+      "label": { "de": "Cappotto zählt doppelt", "en": "Cappotto counts twice" },
+      "help": { "de": "Holt eine Seite alle 120 Augen, bringt die Runde doppelt so viele Punkte.", "en": "If one side takes all 120 card points, the round is worth twice as much." }
+    },
+    {
+      "id": "karten", "type": "choice", "default": 3, "group": { "de": "Karten und Trumpf", "en": "Cards and trumps" },
+      "label": { "de": "Karten auf der Hand", "en": "Cards in hand" },
+      "help": { "de": "Mit fünf Karten heißt das Spiel Briscolone. Du hast mehr Auswahl und musst weiter vorausdenken. Gilt nicht zu fünft.", "en": "With five cards the game is called briscolone. You have more choice and must think further ahead. Not with five players." },
+      "choices": [ { "value": 3, "label": { "de": "drei", "en": "three" } }, { "value": 5, "label": { "de": "fünf (Briscolone)", "en": "five (briscolone)" } } ]
+    },
+    {
+      "id": "blank", "type": "toggle", "default": false, "group": { "de": "Karten und Trumpf", "en": "Cards and trumps" },
+      "label": { "de": "Ohne Trumpf", "en": "No trumps" },
+      "help": { "de": "Es wird keine Karte aufgedeckt. Die höchste Karte der ausgespielten Farbe gewinnt immer. So spielen manche das Briscolone. Gilt nicht zu fünft.", "en": "No card is turned up. The highest card of the suit led always wins. Some people play briscolone this way. Not with five players." }
+    },
+    {
+      "id": "leiter", "type": "choice", "default": "drei", "group": { "de": "Karten und Trumpf", "en": "Cards and trumps" },
+      "label": { "de": "Zweithöchste Karte", "en": "Second-highest card" },
+      "help": { "de": "In Italien und Spanien steht die Drei gleich unter dem Ass und zählt 10. In Portugal ist es die Sieben, und die Drei ist dann eine kleine Karte.", "en": "In Italy and Spain the three ranks just below the ace and counts 10. In Portugal it is the seven, and the three is then a low card." },
+      "choices": [ { "value": "drei", "label": { "de": "die Drei", "en": "the three" } }, { "value": "sieben", "label": { "de": "die Sieben", "en": "the seven" } } ]
+    },
+    {
+      "id": "tausch", "type": "choice", "default": "ohne", "group": { "de": "Karten und Trumpf", "en": "Cards and trumps" }, "needs": { "blank": false },
+      "label": { "de": "Offenen Trumpf tauschen", "en": "Swapping the open trump" },
+      "help": { "de": "Bist du dran, darfst du die Trumpf-Sieben gegen ein offenes Bild, die Drei oder das Ass tauschen. Mit der Trumpf-Zwei holst du eine niedrige Karte bis zur Sieben. Gilt die Zwei allein, holt sie jede Karte.", "en": "On your turn you may swap the seven of trumps for an open court card, three or ace. The two of trumps fetches a low card up to the seven. If only the two may swap, it fetches any card." },
+      "choices": [
+        { "value": "ohne", "label": { "de": "nein", "en": "no" } },
+        { "value": "sieben", "label": { "de": "mit der Sieben", "en": "with the seven" } },
+        { "value": "zwei", "label": { "de": "mit der Zwei", "en": "with the two" } },
+        { "value": "beide", "label": { "de": "mit Sieben und Zwei", "en": "with seven and two" } }
+      ]
+    },
+    {
+      "id": "bedienen", "type": "choice", "default": "nie", "group": { "de": "Karten und Trumpf", "en": "Cards and trumps" },
+      "label": { "de": "Bedienen ist Pflicht", "en": "Following suit" },
+      "help": { "de": "Üblich ist: nie. Manche verlangen es, sobald der Stapel leer ist, oder beim Briscolone von Anfang an.", "en": "Usually you never have to. Some demand it once the stock is empty, or right from the start in briscolone." },
+      "choices": [
+        { "value": "nie", "label": { "de": "nie", "en": "never required" } },
+        { "value": "ende", "label": { "de": "wenn der Stapel leer ist", "en": "once the stock is empty" } },
+        { "value": "immer", "label": { "de": "immer", "en": "always" } }
+      ]
+    },
+    {
+      "id": "offen", "type": "toggle", "default": false, "group": { "de": "Was man sieht", "en": "What you can see" },
+      "label": { "de": "Briscola scoperta (alles offen)", "en": "Briscola scoperta (all open)" },
+      "help": { "de": "Alle Hände liegen offen, dazu die oberste Karte des Stapels. Dann zählt nur noch das Rechnen. Gilt nicht zu fünft.", "en": "All hands are face up, and so is the top card of the stock. Then only calculation counts. Not with five players." }
+    },
+    {
+      "id": "zaehlen", "type": "choice", "default": "tisch", "group": { "de": "Was man sieht", "en": "What you can see" },
+      "label": { "de": "Augen zählt", "en": "Points are counted by" },
+      "help": { "de": "Zählst du selbst, zeigt der Tisch erst am Ende, wer wie viele Augen hat.", "en": "If you count yourself, the table shows the points only at the end." },
+      "choices": [ { "value": "tisch", "label": { "de": "der Tisch", "en": "the table" } }, { "value": "selbst", "label": { "de": "jeder selbst", "en": "the players" } } ]
+    },
+    {
+      "id": "blick", "type": "toggle", "default": false, "group": { "de": "Zu viert und zu fünft", "en": "Four and five players" },
+      "label": { "de": "Am Ende das Blatt des Partners sehen", "en": "See your partner’s last cards" },
+      "help": { "de": "Zu viert: Ist der Stapel leer, zeigen sich die Partner gegenseitig ihre letzten Karten.", "en": "Four players: once the stock is empty, partners show each other their last cards." }
+    },
+    {
+      "id": "zeichen", "type": "toggle", "default": false, "group": { "de": "Zu viert und zu fünft", "en": "Four and five players" },
+      "label": { "de": "Zeichen geben", "en": "Signals" },
+      "help": { "de": "Zu viert: Am Tisch zwinkert man oder verzieht den Mund, um hohe Trümpfe zu verraten. Hier gibt es dafür einen Knopf. Nur dein Partner sieht das Zeichen.", "en": "Four players: at a real table you wink or twist your mouth to reveal high trumps. Here there is a button for it. Only your partner sees the signal." }
+    },
+    {
+      "id": "hoch", "type": "toggle", "default": true, "group": { "de": "Zu viert und zu fünft", "en": "Four and five players" },
+      "label": { "de": "Über die Zwei hinaus bieten", "en": "Bidding beyond the two" },
+      "help": { "de": "Zu fünft: Hat jemand die Zwei gerufen, darf man noch mehr Augen versprechen, in Fünferschritten von 65 bis 120.", "en": "Five players: once somebody has called the two, you may still promise more points, in steps of five from 65 to 120." }
+    },
+    {
+      "id": "dunkel", "type": "toggle", "default": false, "group": { "de": "Zu viert und zu fünft", "en": "Four and five players" },
+      "label": { "de": "Trumpf erst nach dem ersten Stich", "en": "Trumps after the first trick" },
+      "help": { "de": "Zu fünft: Der Rufer nennt die Farbe erst, wenn alle eine Karte gelegt haben. Der erste Stich läuft ohne Trumpf.", "en": "Five players: the caller names the suit only after everyone has played one card. The first trick has no trumps." }
+    }
+  ],
+  "phrases": [
+    { "id": "last", "text": { "de": "Schwer beladen, der Stich!", "en": "That trick is loaded!" } },
+    { "id": "trumpf", "text": { "de": "Ist noch Trumpf unterwegs?", "en": "Any trumps still out there?" } },
+    { "id": "ass", "text": { "de": "Wo steckt das Ass?", "en": "Where is that ace?" } }
+  ]
+}

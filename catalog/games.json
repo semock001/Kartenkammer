@@ -623,7 +623,7 @@
       5,
       6
     ],
-    "cards": 31,
+    "cards": 32,
     "deck": {
       "de": "32 Blatt ohne den Kreuz-Buben",
       "en": "32 cards without the jack of clubs"
@@ -1487,9 +1487,11 @@
     "aka": [],
     "category": "stich",
     "players": [
+      2,
+      3,
       4
     ],
-    "cards": 52,
+    "cards": 54,
     "deck": {
       "de": "52 Blatt, französisch",
       "en": "52 cards, French suits"
@@ -1536,6 +1538,7 @@
     ],
     "category": "familie",
     "players": [
+      1,
       2,
       3,
       4,
@@ -1582,6 +1585,8 @@
     "aka": [],
     "category": "stich",
     "players": [
+      2,
+      3,
       4
     ],
     "cards": 32,
@@ -1734,7 +1739,7 @@
       7,
       8
     ],
-    "cards": 32,
+    "cards": 54,
     "deck": {
       "de": "Je Person ein Vierling, zu acht also 32 Karten",
       "en": "One set of four per player, so 32 cards for eight"
@@ -1835,7 +1840,7 @@
       3,
       4
     ],
-    "cards": 52,
+    "cards": 54,
     "deck": {
       "de": "52 Blatt, französisch",
       "en": "52 cards, French suits"
@@ -1929,7 +1934,8 @@
     "players": [
       2,
       3,
-      4
+      4,
+      6
     ],
     "cards": 40,
     "deck": {
@@ -1978,9 +1984,11 @@
     ],
     "category": "ablegen",
     "players": [
-      2
+      2,
+      3,
+      4
     ],
-    "cards": 104,
+    "cards": 108,
     "deck": {
       "de": "2 × 52 Blatt",
       "en": "2 × 52 cards"
@@ -2177,6 +2185,7 @@
     "category": "sammeln",
     "players": [
       2,
+      3,
       4
     ],
     "cards": 52,
@@ -2225,7 +2234,8 @@
     "players": [
       2,
       3,
-      4
+      4,
+      5
     ],
     "cards": 40,
     "deck": {
@@ -2276,7 +2286,8 @@
       2,
       3,
       4,
-      5
+      5,
+      6
     ],
     "cards": 52,
     "deck": {

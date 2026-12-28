@@ -82,6 +82,8 @@ test('Hausregeln, die von einer anderen abhängen, gelten nur mit ihr. Punktziel
 
 test('Teams: Partner sitzen sich gegenüber, gemeinsam vorn ist kein Gleichstand', () => {
   assert.deepEqual(teamsOf({ teams: { 4: 2 } }, 4), [0, 1, 0, 1]); assert.equal(teamsOf({ teams: { 4: 2 } }, 3), null);
+  const wahl = { options: [{ id: 'partner', type: 'choice', default: 'paare', choices: [{ value: 'paare' }, { value: 'einzeln' }] }, { id: 'ziel', type: 'choice', default: 500, choices: [{ value: 500 }], needs: { partner: 'paare' } }], goal: 'ziel', teams: [{ needs: { partner: 'einzeln' } }, { 4: 2 }] };
+  assert.deepEqual(teamsOf(wahl, 4, {}), [0, 1, 0, 1]); assert.equal(teamsOf(wahl, 4, { partner: 'einzeln' }), null); assert.equal(goalOf(wahl, {}), 500); assert.equal(goalOf(wahl, { partner: 'einzeln' }), null);
   const punkte = [[60, 40, 60, 40], [40, 60, 40, 60]]; let n = 0; const game = { setup: () => ({ n: n++ }), turn: () => null, legal: () => [], apply() {}, view: () => ({ zones: [], seats: [] }), result: (s) => ({ points: punkte[s.n % 2], winners: [] }) };
   const t = new Table({ game, manifest: { goal: 'z', teams: { 4: 2 }, options: [{ id: 'z', type: 'choice', default: 100, choices: [{ value: 100 }] }] }, players: 4, seed: 1 });
   assert.ok(!t.over); t.nextRound(); assert.deepEqual(t.totals, [100, 100, 100, 100]); assert.ok(!t.over, 'beide Teams gleichauf: weiter'); t.nextRound(); assert.ok(t.over, 'ein Team vorn');
