@@ -2,7 +2,7 @@
 
 # Hausregeln
 
-Alle Hausregeln, die wir für unsere 38 Spiele kennen und die sich als Einstellung einbauen lassen. 457 von 604 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
+Alle Hausregeln, die wir für unsere 40 Spiele kennen und die sich als Einstellung einbauen lassen. 494 von 641 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
 
 Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die Nummern bleiben gleich, neue Regeln kommen immer unten dazu.
 
@@ -36,6 +36,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Schnapsen](#schnapsen) | 2 | 7 | 5 |
 | [Lügen](#luegen) | 3 | 8 | 3 |
 | [Sechsundsechzig](#sechsundsechzig) | 3 | 5 | 3 |
+| [Watten](#watten) | 19 | 0 | 0 |
 | [Gin Rommé](#gin-rummy) | 2 | 9 | 7 |
 | [FreeCell](#freecell) | 3 | 4 | 0 |
 | [Hearts](#hearts) | 9 | 7 | 4 |
@@ -48,6 +49,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Belote](#belote) | 32 | 0 | 0 |
 | [Pyramide](#pyramide) | 2 | 4 | 0 |
 | [Schlafmütze](#schlafmuetze) | 13 | 0 | 0 |
+| [Oh Hell](#oh-hell) | 18 | 0 | 0 |
 | [Cribbage](#cribbage) | 19 | 0 | 0 |
 | [Scopa](#scopa) | 20 | 0 | 0 |
 | [Katz und Maus](#katz-und-maus) | 18 | 0 | 0 |
@@ -496,6 +498,31 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 7 | Zu dritt | Der Geber setzt aus und bekommt, was der Sieger bekommt. | selten | offen, mittel |
 | 8 | Kreuz-Sechsundsechzig | Zu viert in zwei festen Paaren mit 32 Karten. | selten | offen, groß |
 
+<a id="watten"></a>
+## Watten
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Ohne Kritische | Nur Schlag und Trumpffarbe zählen, Maxi, Belli und Spitz sind gewöhnliche Karten. | häufig | ✔ einstellbar, Vorgabe: Bayerisch |
+| 2 | Tiroler Watten | 33 Karten mit dem Weli gleich unter dem Rechten, ohne Kritische. | öfter | ✔ bei „Spielart“ |
+| 3 | Südtiroler Watten | Der Gute steht über dem Rechten, der Weli ist kleinster Trumpf, auf Trumpf muss Trumpf fallen. | öfter | ✔ bei „Spielart“ |
+| 4 | Punktziel | Gespielt wird bis 11, 12, 13, 15, 18 oder 21. | häufig | ✔ einstellbar, Vorgabe: 15 Punkte |
+| 5 | Guter und Bummerl | Erst zwei oder drei gewonnene Spiele entscheiden die Partie. | öfter | ✔ einstellbar, Vorgabe: ein Spiel |
+| 6 | Mit Gutem | Die Trumpfkarte eine Stufe über dem Rechten sticht auch ihn. | öfter | ✔ einstellbar, Vorgabe: wie üblich |
+| 7 | Weli | Die Schellen-Sechs als zweithöchster, als kleinster Trumpf oder als einfache Schelle. | öfter | ✔ einstellbar, Vorgabe: wie üblich |
+| 8 | Kritische abheben | Liegt beim Abheben ein Kritischer unten, darf ihn der Abhebende behalten. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 9 | Wer Schlag und Farbe nennt | Vorhand und Geber tauschen, oder Vorhand bestimmt beides. | selten | ✔ einstellbar, Vorgabe: Vorhand den Schlag, Geber die Farbe |
+| 10 | Trumpf zeigen | Schlag und Farbe werden mit einer eigenen Karte gezeigt statt angesagt. | öfter | ✔ einstellbar, Vorgabe: laut ansagen |
+| 11 | Blind watten | Nur Vorhand und Geber kennen Schlag und Trumpf, die Partner müssen raten. | öfter | ✔ bei „Ansagen oder zeigen“ |
+| 12 | Schönere | Vorhand bittet um neue Karten, der Geber muss einverstanden sein. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 13 | Trumpf oder Kritisch | Zugeben muss man nur beim Rechten, bei jedem Trumpf, immer oder nie. | häufig | ✔ einstellbar, Vorgabe: wie üblich |
+| 14 | Zeichen geben | Der Partner darf etwas zurufen, alle hören mit. | häufig | ✔ einstellbar, Vorgabe: an |
+| 15 | Jederzeit erhöhen | Ausschaffen auch, wenn man nicht am Zug ist, oder gar nicht. | öfter | ✔ einstellbar, Vorgabe: wenn man am Zug ist |
+| 16 | Erhöhen bis zur Grenze | Mehr als 3, 4 oder 5 Punkte kann eine Runde nicht wert werden. | selten | ✔ einstellbar, Vorgabe: ohne Grenze |
+| 17 | Einer antwortet | Der Nächste entscheidet allein, ob beide mitgehen. | selten | ✔ einstellbar, Vorgabe: beide gemeinsam |
+| 18 | Gespannt | Wem zwei Punkte zum Sieg genügen, der darf nicht erhöhen, oder es geht um 3. | häufig | ✔ einstellbar, Vorgabe: darf nicht erhöhen |
+| 19 | Karten zeigen | Nach dem Aufgeben werden alle Karten aufgedeckt. | selten | ✔ einstellbar, Vorgabe: aus |
+
 <a id="gin-rummy"></a>
 ## Gin Rommé
 
@@ -619,7 +646,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 
 | Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
 |---:|---|---|---|---|
-| 1 | Paare statt Vierlinge | Schon zwei gleiche Karten zählen, das ist leichter und geht schneller. | häufig | ✔ einstellbar, Vorgabe: vier gleiche |
+| 1 | Paare statt Vierlinge | Schon zwei gleiche Karten zählen, das ist leichter und geht schneller. | häufig | ✔ einstellbar, Vorgabe: Vier gleiche |
 | 2 | Größe des Blatts | Mit 32 oder 52 Karten. | öfter | ✔ einstellbar, Vorgabe: 52 Karten |
 | 3 | Karten am Anfang | Sieben, ab vier Personen fünf, oder immer fünf oder sieben. | häufig | ✔ einstellbar, Vorgabe: wie üblich |
 | 4 | Was man auf eine Frage bekommt | Alle Karten mit dem Wert, nur eine davon, oder man fragt nach einer bestimmten Karte. | öfter | ✔ einstellbar, Vorgabe: alle Karten davon |
@@ -758,6 +785,30 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 11 | Buchstaben sammeln | Jede verlorene Runde bringt einen Buchstaben, bis ein Wort wie Esel oder Schlafmütze voll ist, oder man scheidet sofort aus. | häufig | ✔ einstellbar, Vorgabe: Feste Rundenzahl |
 | 12 | Ausscheiden | Wer das Wort voll hat, scheidet aus, und die anderen spielen weiter. | öfter | ✔ einstellbar, Vorgabe: an |
 | 13 | Zwei Verlierer | Es fehlen zwei Löffel, also verlieren die letzten beiden. | selten | ✔ einstellbar, Vorgabe: Nur der Letzte |
+
+<a id="oh-hell"></a>
+## Oh Hell
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Verlauf der Kartenzahl | Erst mehr, dann weniger Karten, umgekehrt, nur in eine Richtung oder immer gleich viele. | häufig | ✔ einstellbar, Vorgabe: rauf und runter |
+| 2 | Größte Kartenzahl | Fünf, sieben, zehn oder so viele Karten, wie das Blatt hergibt. | häufig | ✔ einstellbar, Vorgabe: 7 |
+| 3 | Runde am Wendepunkt | Die größte oder kleinste Runde wird einmal, zweimal oder so oft gespielt, wie Leute am Tisch sitzen. | öfter | ✔ einstellbar, Vorgabe: einmal |
+| 4 | Extrarunden | Zum Schluss eine Runde ohne Trumpf und eine blinde. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 5 | Mit 32 Karten | Stiche raten mit dem Skatblatt. | öfter | ✔ einstellbar, Vorgabe: 52 Karten |
+| 6 | Trumpf bestimmen | Eine Karte aufdecken, die Farben der Reihe nach, die höchste Ansage wählt oder ganz ohne Trumpf. | häufig | ✔ einstellbar, Vorgabe: Karte aufdecken |
+| 7 | Runden ohne Trumpf | Die kleinsten oder größten Runden werden ohne Trumpf gespielt. | öfter | ✔ einstellbar, Vorgabe: keine |
+| 8 | Trumpf erst nach dem Stechen | Trumpf darf erst ausgespielt werden, wenn schon damit gestochen wurde. | selten | ✔ einstellbar, Vorgabe: aus |
+| 9 | Stechzwang | Wer nicht bedienen kann, muss Trumpf legen oder sogar höher trumpfen. | selten | ✔ einstellbar, Vorgabe: darf alles legen |
+| 10 | Zwei Joker | Zwei Joker kommen dazu und sind die höchsten Trümpfe. | selten | ✔ einstellbar, Vorgabe: aus |
+| 11 | Der Haken | Der Letzte darf die Summe der Ansagen nicht aufgehen lassen. | häufig | ✔ einstellbar, Vorgabe: immer |
+| 12 | Alle sagen zugleich an | Alle wählen verdeckt und zeigen ihre Zahl gleichzeitig. | öfter | ✔ einstellbar, Vorgabe: reihum |
+| 13 | Karte an die Stirn | In der Runde mit einer Karte sieht jeder nur die Karten der anderen. | öfter | ✔ einstellbar, Vorgabe: ganz normal |
+| 14 | Höchste Ansage spielt aus | Den ersten Stich beginnt, wer am meisten angesagt hat, oder der Geber. | öfter | ✔ einstellbar, Vorgabe: links vom Geber |
+| 15 | Punkte für Treffer | Meist zehn und ein Punkt je Stich. Andere geben 20 und zehn je Stich oder rechnen im Quadrat. | häufig | ✔ einstellbar, Vorgabe: 10 und 1 je Stich |
+| 16 | Strafe für Fehlansagen | Von keiner Strafe bis zu zehn Punkten je Stich daneben. Manche zählen die Stiche trotzdem. | häufig | ✔ einstellbar, Vorgabe: nichts |
+| 17 | Null zählt anders | Eine geschaffte Null bringt nur fünf Punkte, oder fünf und einen je Karte. | öfter | ✔ einstellbar, Vorgabe: wie jede Ansage |
+| 18 | Alle Stiche | Wer alle Stiche ansagt und holt, bekommt zehn Punkte extra. | selten | ✔ einstellbar, Vorgabe: aus |
 
 <a id="cribbage"></a>
 ## Cribbage
