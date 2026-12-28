@@ -84,6 +84,7 @@ try {
     say(p.name, p.serial, 'Android', p.sh('getprop ro.build.version.release'), 'API', p.sh('getprop ro.build.version.sdk'), p.sh('dumpsys package com.google.android.webview | grep versionName | head -1'));
     p.sh('cmd bluetooth_manager enable || svc bluetooth enable'); p.sh('settings put global stay_on_while_plugged_in 7; settings put system screen_off_timeout 1800000; wm dismiss-keyguard');
     if (process.env.KK_WEBVIEW) p.sh(`echo 'webview ${process.env.KK_WEBVIEW}' > /data/local/tmp/webview-command-line; chmod 644 /data/local/tmp/webview-command-line`);   // Emulatoren ohne Grafikkarte stürzen bei WebGL gern ab
+    if (+p.sh('getprop ro.build.version.sdk') < 35) try { p.sh('pm disable-user --user 0 com.google.android.gms'); } catch { /* ohne Google-Dienste */ }   // sie aktualisieren sich hier mitten im Test und reißen dabei die App mit
     p.adb('install', '-r', '-t', apk); if (p === ben) for (const x of ['SCAN', 'ADVERTISE', 'CONNECT']) p.sh(`pm grant ${APP} android.permission.BLUETOOTH_${x}`);   // Anna wird gefragt, Ben hat schon alles erlaubt
     p.sh('logcat -c'); p.start(); await p.attach();
     await p.eval(`import('./app/store.js').then(({ setSetting }) => { setSetting('lang', 'de'); setSetting('motion', false); })`); await p.call('Page.reload'); await sleep(1500); await p.attach(); await p.look('01-start');
