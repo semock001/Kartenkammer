@@ -21,7 +21,7 @@
 export default (kit) => {
   /** Uhr für alle Zeitgrenzen. Mit der Stellschraube fix steht sie still: Dann zählen feste Stückzahlen, und gleiche Lagen ergeben gleiche Züge (Tests, Messungen). */
   // TAPE-ANFANG (nur zum Lernen, kommt vor der Übergabe wieder heraus)
-  const tape = []; const record = (x) => { tape.push(x); if (tape.length >= 50) { console.error(`DATA ${tape.join('|')}`); tape.length = 0; } }; const sign = (n) => String.fromCharCode(65 + n);
+  const tape = []; const record = (x) => { tape.push(x); if (tape.length >= 50) { process.getBuiltinModule('fs').writeSync(2, `DATA ${tape.join('|')}\n`); tape.length = 0; } }; const sign = (n) => String.fromCharCode(65 + n);
   // TAPE-ENDE
   let frozen = false; const clock = () => (frozen ? 0 : performance.now());
   /** Stufe 4 bekommt ihre Bedenkzeit vom Tisch, und die kann kürzer sein als die Zeiten von Stufe 3, die sie mitbenutzt. */
@@ -966,8 +966,17 @@ export default (kit) => {
   }
   const hands = new Int32Array(3);
   /** Logarithmus der Chance, dass alle anderen mit diesen Anfangsblättern (in hands) so gespielt hätten. */
-  function playFits(steps, seat, d, nul) {
+  function playFits(steps, seat, d, nul, laid = 0) {
     let sum = 0; let gone = 0;
+    if (GELERNT.length && P.learned && !nul && steps.length) {
+      dawn(steps[0].p, laid);
+      for (const { p, c } of steps) {
+        const n = p === seat ? 0 : gauge(p);
+        if (n > 1) { let high = -1e9; for (let i = 0; i < n; i++) if (taste[i] > high) high = taste[i]; let all = 0; let own = 0; for (let i = 0; i < n; i++) { const v = Math.exp((taste[i] - high) / P.read); all += v; if (pickC[i] === c) own = v; } sum += Math.log((1 - READ.doubt) * own / all + READ.doubt / n); }
+        lay(p, c);
+      }
+      return sum;
+    }
     for (const x of steps) {
       const { p, c } = x; const h = hands[p];
       if (p !== seat) {
@@ -983,6 +992,63 @@ export default (kit) => {
     return sum;
   }
 
+  /* ---------------- Gelernte Spielweise ---------------- */
+  /*
+   * Eine Karte bekommt die Summe weniger Zahlen aus einer Tabelle: je Blickwinkel (wem gehört der Stich, wer kommt noch, wie hoch steht die
+   * Karte, wie lang ist die Farbe …) eine Zeile. Die Tabelle stammt aus Zehntausenden Lagen, die die Rechnung mit vielen Verteilungen
+   * bewertet hat. Sie sagt, wie ein starker Spieler hier wohl gespielt hätte. Nur für Farbspiel und Grand.
+   */
+  const GELERNT = [];
+  const NT = 7; let TOP = 0; const room = (n) => { const o = TOP; TOP += n; return o; };
+  const L1 = room(18 * 3 * 2 * 4); const L2 = room(2 * 5 * 5 * 5 * 3 * 2); const L3 = room(2 * 5 * 4 * 3 * 2 * 3); const L4 = room(2 * 3 * 6 * 2 * 3 * 2); const L5 = room(3 * 3 * 4 * 3 * 5); const L6 = room(6 * 5 * 4 * 3 * 2); const L7 = room(18 * 4 * 5 * 3);
+  const F1 = room(2 * 2 * 4 * 6 * 5 * 2); const F2 = room(18 * 2 * 2 * 4 * 2); const F3 = room(2 * 5 * 4 * 5 * 2 * 2); const F4 = room(6 * 2 * 4 * 5 * 2); const F5 = room(18 * 3 * 4 * 2 * 2); const F6 = room(5 * 2 * 2 * 4 * 6); const F7 = room(6 * 5 * 5 * 3 * 2);
+  const V1 = room(3 * 2 * 4 * 6 * 5); const V2 = room(3 * 4 * 6 * 5 * 3); const V3 = room(18 * 3 * 2 * 4 * 2); const V4 = room(3 * 5 * 4 * 5 * 2); const V5 = room(3 * 4 * 5 * 2 * 4); const V6 = room(18 * 3 * 4 * 2); const V7 = room(4 * 6 * 3 * 5 * 3);
+  const TAB = GELERNT.length ? Float32Array.from(atob(GELERNT[1]), (x) => (x.charCodeAt(0) << 24 >> 24) * GELERNT[0]) : new Float32Array(TOP);
+  const pickC = new Uint8Array(12); const rows = new Int32Array(12 * NT); const taste = new Float64Array(12); const EC = [0, 0, 1, 2, 3, 0, 0, 0, 0, 0, 4, 5]; const five = (n) => (n > 4 ? 4 : n > 2 ? 3 : n);
+  const cardKind = (b) => { const g = GR[b]; if (g) { const r = b - 4 - 7 * g; return 11 + r; } return shifts[0] ? (b > 6 ? b - 7 : 4 + b) : b; };     // Buben 0 bis 3, Trumpffarbe 4 bis 10, Fehl 11 bis 17
+  // Laufende gedachte Partie: Blätter in hands, dazu was alle sehen
+  let gone_ = 0; let known_ = 0; let ks = 0; let gs = 0; let bs = 0; let ws = 0; let ps = 0; let turn_ = 0; const none_ = new Uint8Array(3); const led_ = new Uint8Array(5); let lay_ = 0;
+  function dawn(first, laid) { gone_ = 0; known_ = laid; ks = 0; ps = 0; turn_ = first; none_.fill(0); led_.fill(0); }
+  /** p spielt b. Liefert -1 oder, wenn der Stich voll ist, seine Augen; der Gewinner steht dann in turn_. */
+  function lay(p, b) {
+    const g = GR[b]; hands[p] &= ~(1 << b); gone_ |= 1 << b;
+    if (!ks) { gs = g; bs = b; ws = p; ps = EY[b]; led_[g]++; } else { if (g !== gs) none_[p] |= 1 << gs; ps += EY[b]; if (g === GR[bs] ? b > bs : g === 0) { bs = b; ws = p; } }
+    if (++ks < 3) { turn_ = p === 2 ? 0 : p + 1; return -1; } ks = 0; turn_ = ws; return ps;
+  }
+  /** Alle erlaubten Karten von p mit der Neigung zu jeder. Sieht nur, was p sieht. Liefert die Anzahl. */
+  function gauge(p) {
+    const h = hands[p]; const can = ks && h & GM[gs] || h; let n = 0; for (let m = can; m;) { const b = 31 - Math.clz32(m); m ^= 1 << b; pickC[n++] = b; } if (n < 2) { taste[0] = 0; return n; }
+    const d = solo; const alone = p === d; const role = alone ? 0 : (d - p + 3) % 3; const grand = shifts[0] ? 0 : 1; const all = ALL32 & ~gone_ & ~h & ~(alone ? known_ : 0); const cards = bitCount(h); const phase = cards > 8 ? 0 : cards > 5 ? 1 : cards > 2 ? 2 : 3; const tc = five(bitCount(h & GM[0])); const lt = bitCount(all & GM[0]); const left = lt > 5 ? 3 : lt > 2 ? 2 : lt ? 1 : 0;
+    if (!ks) {
+      lay_ = 0; const q1 = p === 2 ? 0 : p + 1; const q2 = p === 0 ? 2 : p - 1;
+      for (let i = 0; i < n; i++) {
+        const b = pickC[i]; const g = GR[b]; const tr = g ? 0 : 1; const c = cardKind(b); const ec = EC[EY[b]]; const hb = five(bitCount(all & GM[g] & ~((2 << b) - 1))); const own = five(bitCount(h & GM[g])); const o = five(bitCount(all & GM[g])); const h3 = hb > 2 ? 2 : hb; const run = led_[g] > 2 ? 2 : led_[g]; let mv = 0; let fv = 0;
+        if (!tr) for (const q of [q1, q2]) if (none_[q] >> g & 1) { if (!alone && q !== d) mv = none_[q] & 1 ? 0 : 1; else if (!(none_[q] & 1)) fv++; }
+        const k = i * NT; rows[k] = L1 + ((c * 3 + role) * 2 + grand) * 4 + phase; rows[k + 1] = L2 + ((((tr * 5 + hb) * 5 + own) * 5 + o) * 3 + role) * 2 + grand; rows[k + 2] = L3 + ((((tr * 5 + tc) * 4 + left) * 3 + role) * 2 + grand) * 3 + h3; rows[k + 3] = L4 + ((((mv * 3 + fv) * 6 + ec) * 2 + tr) * 3 + role) * 2 + grand;
+        rows[k + 4] = L5 + (((run * 3 + h3) * 4 + (own > 3 ? 3 : own ? own - 1 : 0)) * 3 + role) * 5 + tc; rows[k + 5] = L6 + (((ec * 5 + own) * 4 + left) * 3 + role) * 2 + tr; rows[k + 6] = L7 + ((c * 4 + left) * 5 + own) * 3 + role;
+      }
+    } else {
+      const hold = alone ? 0 : ws === d ? 0 : 1; const r = p === 2 ? 0 : p + 1; const after = ks === 2 ? 0 : alone ? 1 : r === d ? 2 : 3; const pt = ps < 4 ? 0 : ps < 8 ? 1 : ps < 12 ? 2 : ps < 18 ? 3 : 4; const trL = gs ? 0 : 1; const bt = five(bitCount(all & GM[GR[bs]] & ~((2 << bs) - 1)));
+      if (h & GM[gs]) {
+        lay_ = 1; let hw = -1; let lw = -1; let hl = -1; let ll = -1; for (let i = 0; i < n; i++) { const b = pickC[i]; if (GR[b] === GR[bs] ? b > bs : GR[b] === 0) { if (hw < 0) hw = i; lw = i; } else { if (hl < 0) hl = i; ll = i; } }
+        for (let i = 0; i < n; i++) {
+          const b = pickC[i]; const g = GR[b]; const w = g === GR[bs] ? (b > bs ? 1 : 0) : g ? 0 : 1; const c = cardKind(b); const ec = EC[EY[b]]; const hb = five(bitCount(all & GM[g] & ~((2 << b) - 1))); const own = five(bitCount(h & GM[g])); const line = w ? (i === lw ? 0 : i === hw ? 2 : 1) : i === ll ? 3 : i === hl ? 5 : 4; const k = i * NT;
+          rows[k] = F1 + ((((hold * 2 + w) * 4 + after) * 6 + ec) * 5 + pt) * 2 + trL; rows[k + 1] = F2 + (((c * 2 + w) * 2 + hold) * 4 + after) * 2 + grand; rows[k + 2] = F3 + ((((w * 5 + hb) * 4 + after) * 5 + pt) * 2 + hold) * 2 + trL; rows[k + 3] = F4 + (((line * 2 + hold) * 4 + after) * 5 + pt) * 2 + trL;
+          rows[k + 4] = F5 + (((c * 3 + role) * 4 + phase) * 2 + w) * 2 + grand; rows[k + 5] = F6 + (((bt * 2 + w) * 2 + hold) * 4 + after) * 6 + ec; rows[k + 6] = F7 + (((line * 5 + own) * 5 + tc) * 3 + role) * 2 + grand;
+        }
+      } else {
+        lay_ = 2;
+        for (let i = 0; i < n; i++) {
+          const b = pickC[i]; const g = GR[b]; const type = g ? 2 : GR[bs] === 0 && b < bs ? 1 : 0; const c = cardKind(b); const ec = EC[EY[b]]; const hb = five(bitCount(all & GM[g] & ~((2 << b) - 1))); const own = bitCount(h & GM[g]); const len = own > 3 ? 3 : own - 1; const o = bitCount(all & GM[g]); const o4 = o > 4 ? 3 : o > 2 ? 2 : o ? 1 : 0; const k = i * NT;
+          rows[k] = V1 + (((type * 2 + hold) * 4 + after) * 6 + ec) * 5 + pt; rows[k + 1] = V2 + (((type * 4 + len) * 6 + ec) * 5 + tc) * 3 + role; rows[k + 2] = V3 + (((c * 3 + type) * 2 + hold) * 4 + after) * 2 + grand; rows[k + 3] = V4 + (((type * 5 + hb) * 4 + after) * 5 + pt) * 2 + hold;
+          rows[k + 4] = V5 + (((type * 4 + o4) * 5 + tc) * 2 + (ks - 1)) * 4 + phase; rows[k + 5] = V6 + ((c * 3 + role) * 4 + phase) * 2 + grand; rows[k + 6] = V7 + (((len * 6 + ec) * 3 + type) * 5 + hb) * 3 + role;
+        }
+      }
+    }
+    for (let i = 0, k = 0; i < n; i++) { let v = 0; for (let j = 0; j < NT; j++) v += TAB[rows[k++]]; taste[i] = v; } return n;
+  }
+  const ALL32 = -1;
+
   /** Zieht Verteilungen und gewichtet sie. Gleiche Verteilungen werden zusammengelegt. Liefert [{ h: [a, b, c], skat, s, w }], die wahrscheinlichsten zuerst. */
   function imagine(sample, seat, s0, steps, count, rng, until) {
     const { game, declarer: d } = s0; const nul = game === 'N'; const past = s0.played.map(maskOf); const found = new Map(); let high = -1e9;
@@ -997,7 +1063,7 @@ export default (kit) => {
         if (seat !== d) w += Math.log(gameFits(s, s.played[d].concat(s.hands[d]), s.skat, game));
       }
       for (let p = 0; p < 3; p++) hands[p] = h[p] | past[p];
-      w += playFits(steps, seat, d, nul);
+      w += playFits(steps, seat, d, nul, maskOf(s.skat));
       if (w > high) high = w; found.set(key, { h, s, w, n: 1 });
     }
     const out = [...found.values()]; for (const x of out) x.w = Math.exp(x.w - high) * x.n; return out.sort((a, b) => b.w - a.w);
@@ -1077,7 +1143,7 @@ export default (kit) => {
     return best;
   }
 
-  const PRO = { look: 1, courage: -24, alone: 0, tries: 90, shy: 0.16, foe: 0.25, plans: 9, prior: 8, bids: true };
+  const PRO = { look: 1, courage: -24, alone: 0, tries: 90, shy: 0.16, foe: 0.25, plans: 9, prior: 8, bids: true, learned: true, read: 1.3 };
   let P = PRO;
   function proCard({ seat, cards: all, sample, rng, ms }) {
     const from = clock(); const until = from + ms; const s0 = sample(); const cards = spitzeCards(s0, seat, all); if (cards.length === 1) return cards[0];

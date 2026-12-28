@@ -21,7 +21,7 @@
 export default (kit) => {
   /** Uhr für alle Zeitgrenzen. Mit der Stellschraube fix steht sie still: Dann zählen feste Stückzahlen, und gleiche Lagen ergeben gleiche Züge (Tests, Messungen). */
   // TAPE-ANFANG (nur zum Lernen, kommt vor der Übergabe wieder heraus)
-  const tape = []; const record = (x) => { tape.push(x); if (tape.length >= 50) { console.error(`DATA ${tape.join('|')}`); tape.length = 0; } }; const sign = (n) => String.fromCharCode(65 + n);
+  const tape = []; const record = (x) => { tape.push(x); if (tape.length >= 50) { process.getBuiltinModule('fs').writeSync(2, `DATA ${tape.join('|')}\n`); tape.length = 0; } }; const sign = (n) => String.fromCharCode(65 + n);
   // TAPE-ENDE
   let frozen = false; const clock = () => (frozen ? 0 : performance.now());
   function freeze(rng, what) { frozen = true; let h = 2166136261; const text = JSON.stringify(what); for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); rng.state = h; }
@@ -394,7 +394,69 @@ export default (kit) => {
     }
     return n;
   }
+  /* ---------------------------------------------------------------- */
+  /* Gelernte Spielweise (Stufe 4)                                      */
+  /* ---------------------------------------------------------------- */
+  /*
+   * Die Faustregeln oben sagen, was eine Karte in Augen wert ist. Was die Suche in vielen Tausend Lagen besser gefunden hat, steht als
+   * Zuschlag in einer Tabelle: je Blickwinkel (wem gehört der Stich, wer kommt noch, wie lang ist die Farbe …) eine Zeile, die Summe
+   * entscheidet. So spielen in den gedachten Partien alle, und so prüft Stufe 4, ob eine Verteilung zu dem passt, was gelegt wurde.
+   */
+  const GELERNT = [];
+  const NT = 7; let TOP = 0; const room = (n) => { const o = TOP; TOP += n; return o; };
+  const L1 = room(22 * 9 * 4); const L2 = room(2 * 6 * 6 * 5 * 9); const L3 = room(3 * 3 * 4 * 6 * 2 * 3); const L4 = room(2 * 3 * 6 * 2 * 9); const L5 = room(6 * 2 * 6 * 9 * 2); const L6 = room(5 * 22 * 2 * 4); const L7 = room(5 * 6 * 4 * 9);
+  const F1 = room(3 * 2 * 5 * 6 * 4 * 2); const F2 = room(22 * 2 * 3 * 5); const F3 = room(2 * 6 * 5 * 4 * 3 * 2); const F4 = room(6 * 3 * 5 * 4 * 2); const F5 = room(22 * 9 * 4 * 2); const F6 = room(6 * 2 * 3 * 5 * 6); const F7 = room(5 * 6 * 3 * 9);
+  const V1 = room(3 * 3 * 5 * 6 * 4); const V2 = room(3 * 4 * 6 * 6 * 2); const V3 = room(22 * 3 * 3 * 5); const V4 = room(3 * 6 * 5 * 4 * 3); const V5 = room(3 * 4 * 6 * 3 * 4); const V6 = room(22 * 9 * 4); const V7 = room(5 * 6 * 3 * 9);
+  const HINTS = room(3 * 9);        // wie viel die Faustregel zählt: Ausspiel, bedienen, frei, je nach Spielart und Rolle
+  const TAB = GELERNT.length ? Float32Array.from(atob(GELERNT[1]), (x) => (x.charCodeAt(0) << 24 >> 24) * GELERNT[0]) : new Float32Array(TOP);
+  const rows = new Int32Array(32 * NT); const level_ = new Float64Array(32); const taste = new Float64Array(32); const UP = [0, 1, 2, 3, 3, 4, 4, 4]; const up6 = (n) => (n > 7 ? 5 : UP[n]); const EC = [0, 0, 1, 2, 3, 0, 0, 0, 0, 0, 4, 5];
+  let style = 0; let sort_ = 0;     // Spielart und Rolle, dazu die Lage (ausspielen, bedienen, frei)
+  /** Kartenklasse: Ober und Unter als Trumpf 0 bis 7, andere Trümpfe 8 bis 13, Fehl 14 bis 21. */
+  const kindOf = (i) => { const c = T.back[i]; const r = c & 7; return grp[i] !== TRUMP ? 14 + r : r === 4 ? c >> 3 : r === 3 ? 4 + (c >> 3) : 8 + (r > 4 ? r - 2 : r); };
+  /** Bewertet alle erlaubten Karten wie weighAll(), dazu mit der Tabelle: taste ist die Neigung zu jeder Karte. Sieht nur, was p sieht. */
+  function gauge(p) {
+    const n = weighAll(p); if (n < 2) { taste[0] = 0; return n; } if (nix || kind === 'ramsch') { for (let i = 0; i < n; i++) taste[i] = marks[i] / 4; return n; }
+    let top_ = marks[0]; for (let i = 1; i < n; i++) if (marks[i] > top_) top_ = marks[i];
+    style = (pairs ? 0 : kind === 'wenz' || kind === 'geier' ? 6 : 3) + (side[p] !== 1 ? 2 : p === seat ? 0 : 1); const phase = nr < 1 ? 0 : nr < size - 5 ? 1 : nr < size - 2 ? 2 : 3; const h = hand[p]; const tn_ = count(h & GM[TRUMP]); const tc = tn_ > 6 ? 5 : tn_ > 4 ? 4 : tn_ > 3 ? 3 : tn_ > 1 ? 2 : tn_; const rest = N - 1 - tn;
+    let foes = 0; let blind = 0; let sure = 0; for (let i = 1; i < N; i++) { const r = rel[p * 4 + (p + i) % N]; if (i <= rest) { if (r === -1) foes++; else if (r === 0) blind++; } if (r === 1) sure = 1; }
+    const after = !rest ? 0 : !foes && !blind ? 1 : !foes ? 2 : foes === rest ? 4 : 3; const far = (seat - p + N) % N;
+    for (let i = 0; i < n; i++) { const d = top_ - marks[i]; let r = 0; for (let j = 0; j < n; j++) if (marks[j] > marks[i]) r++; level_[i] = (r > 4 ? 4 : r) * 6 + (d <= 0 ? 0 : d < 1.5 ? 1 : d < 4 ? 2 : d < 8 ? 3 : d < 15 ? 4 : 5); }
+    if (tn === 0) {
+      sort_ = 0; const left = open[TRUMP] > 8 ? 4 : open[TRUMP] > 5 ? 3 : open[TRUMP] > 2 ? 2 : open[TRUMP] ? 1 : 0;
+      for (let j = 0; j < n; j++) {
+        const i = options[j]; const g = grp[i]; const tr = g === TRUMP ? 1 : 0; const ec = EC[eye[i]]; const hb = up6(count(unseen & above[i])); const own = count(h & GM[g]); const l6 = own > 5 ? 5 : own; const o = open[g]; const o5 = tr ? left : o > 4 ? 4 : o; const len = own > 3 ? 3 : own - 1; const run = runs[g] > 2 ? 2 : runs[g]; let mv = 0; let fv = 0; const cf = g === called && !searched ? 2 : secret ? 1 : 0;
+        if (!tr) for (let k = 1; k < N; k++) { const q = (p + k) % N; if (none[q] >> g & 1 && !(none[q] >> TRUMP & 1)) { const r = rel[p * 4 + q]; if (r === 1) mv = 1; else if (r === -1) fv = 2; else if (!fv) fv = 1; } }
+        const k = j * NT; const c = kindOf(i); rows[k] = L1 + (c * 9 + style) * 4 + phase; rows[k + 1] = L2 + (((tr * 6 + hb) * 6 + l6) * 5 + o5) * 9 + style; rows[k + 2] = L3 + ((((run * 3 + (hb > 2 ? 2 : hb)) * 4 + len) * 6 + tc) * 2 + tr) * 3 + cf; rows[k + 3] = L4 + (((mv * 3 + fv) * 6 + ec) * 2 + tr) * 9 + style;
+        rows[k + 4] = L5 + (((tc * 2 + tr) * 6 + hb) * 9 + style) * 2 + sure; rows[k + 5] = L6 + ((left * 22 + c) * 2 + (side[p] === 1 ? 1 : 0)) * 4 + far; rows[k + 6] = L7 + (level_[j] * 4 + phase) * 9 + style;
+      }
+    } else {
+      const lg = grp[trick[0]]; const hold = rel[p * 4 + (leader + best) % N] + 1; const pt = pot < 6 ? 0 : pot < 12 ? 1 : pot < 20 ? 2 : 3; const trLed = lg === TRUMP ? 1 : 0; const pos = tn - 1;
+      if (h & GM[lg]) {
+        sort_ = 1; let lw = -1; let hw = -1; let ll = -1; let hl = -1; for (let j = 0; j < n; j++) { if (beats(options[j], trick[best])) { if (hw < 0) hw = j; lw = j; } else { if (hl < 0) hl = j; ll = j; } } const bt = grp[trick[best]] === lg ? up6(count(unseen & above[trick[best]])) : 5;   // options kommen von oben nach unten
+        for (let j = 0; j < n; j++) {
+          const i = options[j]; const w = beats(i, trick[best]) ? 1 : 0; const ec = EC[eye[i]]; const hb = up6(count(unseen & above[i])); const line = w ? (j === lw ? 0 : j === hw ? 2 : 1) : j === ll ? 3 : j === hl ? 5 : 4; const k = j * NT; const c = kindOf(i);
+          rows[k] = F1 + ((((hold * 2 + w) * 5 + after) * 6 + ec) * 4 + pt) * 2 + trLed; rows[k + 1] = F2 + ((c * 2 + w) * 3 + hold) * 5 + after; rows[k + 2] = F3 + ((((w * 6 + hb) * 5 + after) * 4 + pt) * 3 + hold) * 2 + trLed; rows[k + 3] = F4 + (((line * 3 + hold) * 5 + after) * 4 + pt) * 2 + trLed;
+          rows[k + 4] = F5 + ((c * 9 + style) * 4 + phase) * 2 + w; rows[k + 5] = F6 + (((bt * 2 + w) * 3 + hold) * 5 + after) * 6 + ec; rows[k + 6] = F7 + (level_[j] * 3 + pos) * 9 + style;
+        }
+      } else {
+        sort_ = 2;
+        for (let j = 0; j < n; j++) {
+          const i = options[j]; const g = grp[i]; const type = g !== TRUMP ? 2 : beats(i, trick[best]) ? 0 : 1; const ec = EC[eye[i]]; const hb = up6(count(unseen & above[i])); const own = count(h & GM[g]); const len = own > 3 ? 3 : own - 1; const k = j * NT; const o = open[g] > 4 ? 3 : open[g] > 2 ? 2 : open[g] ? 1 : 0; const c = kindOf(i);
+          rows[k] = V1 + (((type * 3 + hold) * 5 + after) * 6 + ec) * 4 + pt; rows[k + 1] = V2 + (((type * 4 + len) * 6 + ec) * 6 + tc) * 2 + sure; rows[k + 2] = V3 + ((c * 3 + type) * 3 + hold) * 5 + after; rows[k + 3] = V4 + (((type * 6 + hb) * 5 + after) * 4 + pt) * 3 + hold;
+          rows[k + 4] = V5 + (((type * 4 + o) * 6 + tc) * 3 + pos) * 4 + phase; rows[k + 5] = V6 + (c * 9 + style) * 4 + phase; rows[k + 6] = V7 + (level_[j] * 3 + pos) * 9 + style;
+        }
+      }
+    }
+    const a = 0.12 + TAB[HINTS + sort_ * 9 + style]; for (let i = 0, k = 0; i < n; i++) { let v = a * (marks[i] - top_); for (let j = 0; j < NT; j++) v += TAB[rows[k++]]; taste[i] = v; }
+    return n;
+  }
+  let wise = null;                 // Stufe 4 spielt nach der gelernten Spielweise durch: { luck } sagt, wie sehr der Zufall mitredet
+  let seed_ = 1; const roll = () => { seed_ = (Math.imul(seed_, 1664525) + 1013904223) | 0; return (seed_ >>> 0) / 4294967296; };
   function pick(p) {
+    if (wise) {
+      const n = gauge(p); if (n < 2) return options[0]; let top_ = taste[0]; let b = 0; for (let i = 1; i < n; i++) if (taste[i] > top_) { top_ = taste[i]; b = i; }
+      if (!wise.luck) return options[b]; let sum = 0; for (let i = 0; i < n; i++) sum += taste[i] = Math.exp((taste[i] - top_) / wise.luck); let x = roll() * sum; for (let i = 0; i < n; i++) { x -= taste[i]; if (x < 0) return options[i]; } return options[b];
+    }
     const n = weighAll(p);
     let b = 0;
     for (let k = 1; k < n; k++) if (marks[k] > marks[b]) b = k;
@@ -760,12 +822,12 @@ export default (kit) => {
     for (const x of ctx.log) {
       const i = T.at[CODE[x.card]];
       if (judging && x.seat !== me) {
-        const n = weighAll(x.seat);
+        const n = wise ? gauge(x.seat) : weighAll(x.seat); const like = wise ? taste : marks; const heat = wise ? wise.read : BELIEF.heat;
         if (n > 1) {
           let high = -1e9;
-          for (let k = 0; k < n; k++) if (marks[k] > high) high = marks[k];
+          for (let k = 0; k < n; k++) if (like[k] > high) high = like[k];
           let all = 0; let own = 0;
-          for (let k = 0; k < n; k++) { const v = Math.exp((marks[k] - high) / BELIEF.heat); all += v; if (options[k] === i) own = v; }
+          for (let k = 0; k < n; k++) { const v = Math.exp((like[k] - high) / heat); all += v; if (options[k] === i) own = v; }
           sum += Math.log(0.9 * own / all + 0.1 / n);
         }
       }
@@ -955,10 +1017,10 @@ export default (kit) => {
       if (P.fix ? rounds >= P.fix : (rounds & 15) === 15 && now() > until) break; const w = worlds[rounds % worlds.length]; load(pool[w]); laufende = laufendeOf[w]; assignRules();
       let node = 0; let depth = 0; let fresh = false; let first = -1;
       while (!over && !fresh) {
-        const p = (leader + tn) % N; const k = weighAll(p); let pick_ = 0;
+        const p = (leader + tn) % N; const k = wise ? gauge(p) : weighAll(p); const like = wise ? taste : marks; const heat = wise ? P.warm : P.heat; let pick_ = 0;
         if (k > 1) {
-          let top_ = -1e9; for (let i = 0; i < k; i++) if (marks[i] > top_) top_ = marks[i]; let sum = 0; let visits = 0;
-          for (let i = 0; i < k; i++) { const t = options[i]; const c = kid[node * 32 + t]; wish[i] = node || open_[t] ? Math.exp((marks[i] - top_) / P.heat) : 0; sum += wish[i]; if (c) visits += seen[c]; }
+          let top_ = -1e9; for (let i = 0; i < k; i++) if (like[i] > top_) top_ = like[i]; let sum = 0; let visits = 0;
+          for (let i = 0; i < k; i++) { const t = options[i]; const c = kid[node * 32 + t]; wish[i] = node || open_[t] ? Math.exp((like[i] - top_) / heat) : 0; sum += wish[i]; if (c) visits += seen[c]; }
           const root = Math.sqrt(visits + 1); let score = -1e9; const mean = mass[node * 4 + p] / Math.max(1, seen[node]) - P.fresh * unit;   // Neues gilt erst einmal als etwas schlechter als der Schnitt
           for (let i = 0; i < k; i++) {
             if (!node && !open_[options[i]]) continue; const c = kid[node * 32 + options[i]]; const m = c ? seen[c] : 0; const q = m ? won[c] / m : mean;
@@ -977,7 +1039,7 @@ export default (kit) => {
     globalThis.PROBE?.(all.length, rounds);
     return all.filter((o) => o.w > 0).sort((a, b) => b.w - a.w || b.hint - a.hint);
   }
-  const PRO = { tree: true, c: 1, heat: 5, fresh: 0.2, habit: 1, race: true };
+  const PRO = { tree: true, c: 1, heat: 5, fresh: 0.2, habit: 1, race: true, learned: true, luck: 0.7, read: 1.3, warm: 1.5 };
 
   /* ---------------------------------------------------------------- */
   /* Ansagen                                                            */
@@ -1254,7 +1316,8 @@ export default (kit) => {
     top: 4,
     choose({ view, legal, seat: me, level: asked, rng, sample, ms = 400, options: rules }) {
       const level = Math.min(3, asked); const pro = asked > 3 ? { ...PRO, ...rules?.probe?.[asked] } : null; const skill = pro ? { ...SKILL[3], ms, ...pro } : SKILL[level] || SKILL[2]; firm = skill.firm || 1;
-      frozen = false; if (pro?.fix) { const one = sample(); freeze(rng, [me, legal.map((a) => a.id), one.hands[me], one.log, one.bids, one.stoss]); }
+      wise = pro?.learned && GELERNT.length ? { luck: pro.luck, read: pro.read } : null; frozen = false; if (pro?.fix) { const one = sample(); freeze(rng, [me, legal.map((a) => a.id), one.hands[me], one.log, one.bids, one.stoss]); }
+      if (pro) seed_ = (rng() * 2 ** 32) | 0;
       const until = now() + skill.ms;
       const can = (id) => legal.some((a) => a.id === id);
 
