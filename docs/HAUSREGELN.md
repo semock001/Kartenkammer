@@ -2,7 +2,7 @@
 
 # Hausregeln
 
-Alle Hausregeln, die wir für unsere 46 Spiele kennen und die sich als Einstellung einbauen lassen. 635 von 782 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
+Alle Hausregeln, die wir für unsere 47 Spiele kennen und die sich als Einstellung einbauen lassen. 656 von 803 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
 
 Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die Nummern bleiben gleich, neue Regeln kommen immer unten dazu.
 
@@ -57,6 +57,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Euchre](#euchre) | 16 | 0 | 0 |
 | [Scopa](#scopa) | 20 | 0 | 0 |
 | [Katz und Maus](#katz-und-maus) | 18 | 0 | 0 |
+| [Baccarat](#baccarat) | 21 | 0 | 0 |
 | [Pişti](#pisti) | 10 | 0 | 0 |
 | [Briscola](#briscola) | 14 | 0 | 0 |
 | [Palace](#palace) | 26 | 0 | 0 |
@@ -1016,6 +1017,33 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 16 | Sieg eines Paares | Ein Paar gewinnt, wenn beide Vorräte leer sind oder schon einer. | selten | ✔ einstellbar, Vorgabe: Beide leer |
 | 17 | Punkte für übrige Karten | Der Sieger bekommt die übrigen Vorratskarten der Gegner und fünf Punkte, oder nur einen Punkt je Sieg. | öfter | ✔ einstellbar, Vorgabe: Übrige Karten + 5 |
 | 18 | Punktziel | Gespielt wird bis 25, 50 oder 100 Punkte statt über feste Runden. | selten | ✔ einstellbar, Vorgabe: Feste Runden |
+
+<a id="baccarat"></a>
+## Baccarat
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Spielart | Punto Banco, das schnelle Mini-Baccarat oder Chemin de Fer mit wandernder Bank. | häufig | ✔ einstellbar, Vorgabe: punto |
+| 2 | Spielmünzen zu Beginn | 500, 1000 oder 2000. | häufig | ✔ einstellbar, Vorgabe: 1000 |
+| 3 | Coups je Runde | 5 oder 10 Coups, dann wird abgerechnet. | öfter | ✔ einstellbar, Vorgabe: 10 |
+| 4 | Höchsteinsatz | Höchstens 100, 200 oder 500 je Feld, oder ohne Grenze. Der kleinste Einsatz ist 20. | häufig | ✔ einstellbar, Vorgabe: 200 |
+| 5 | Gewinn auf Banco | 5 oder 4 % Abzug, halber Gewinn mit 6, Einsatz zurück mit 7 aus drei Karten (Banco-Sieben und Punto-Acht) oder ganz ohne Abzug. | häufig | ✔ einstellbar, Vorgabe: 5 % Abzug |
+| 6 | Gleichstand zahlt | 8:1 oder 9:1. | häufig | ✔ einstellbar, Vorgabe: 8 |
+| 7 | Wetten auf Paare | Punto-Paar und Banco-Paar, auf Wunsch dazu irgendein Paar und zweimal dieselbe Karte. | häufig | ✔ einstellbar, Vorgabe: keine |
+| 8 | Abstandswette | Wette auf einen hohen Sieg von Punto oder Banco, je nach Vorsprung bis 30:1. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 9 | Groß und Klein | Wette darauf, ob es bei vier Karten bleibt. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 10 | Wette auf Banco 6 | Banco gewinnt mit genau sechs: 12:1, oder 20:1 mit drei Karten. | öfter | ✔ einstellbar, Vorgabe: keine |
+| 11 | Kartenspiele im Schlitten | 8 oder 6 wie im Casino, zu Hause auch 4 oder 2. | häufig | ✔ einstellbar, Vorgabe: wie üblich: 8, bei Chemin de Fer 6 |
+| 12 | Neu mischen | 14 oder 52 Karten vor Schluss, oder vor jedem Coup. | öfter | ✔ einstellbar, Vorgabe: 14 Karten vor Schluss |
+| 13 | Karten verbrennen | So viele, wie die erste Karte zählt, nur eine, eine vor jedem Coup oder keine. | öfter | ✔ einstellbar, Vorgabe: so viele, wie die erste zählt |
+| 14 | Aufdecken | Karte für Karte, alle auf einmal, oder der höchste Einsatz dreht die Karten um. | häufig | ✔ einstellbar, Vorgabe: Karte für Karte |
+| 15 | Punto entscheidet | Beim Chemin de Fer: nur bei fünf, immer frei oder nie. | häufig | ✔ einstellbar, Vorgabe: nur bei fünf |
+| 16 | Die Bank entscheidet | Beim Chemin de Fer: immer frei, nur in Grenzfällen oder nach der festen Tabelle. | öfter | ✔ einstellbar, Vorgabe: immer frei |
+| 17 | 5 % Abgabe der Bank | Beim Chemin de Fer gehen 5 % vom Gewinn der Bank an das Haus. | öfter | ✔ einstellbar, Vorgabe: an |
+| 18 | Die Bank wandert | Beim Chemin de Fer: wenn sie verliert, erst wenn sie leer ist oder nach jedem Coup. | häufig | ✔ einstellbar, Vorgabe: wenn sie verliert |
+| 19 | Vorrang nach verlorenem Banco | Wer gerade mit Banco verloren hat, darf vor allen anderen wieder Banco rufen. | öfter | ✔ einstellbar, Vorgabe: an |
+| 20 | Banco rufen | Einer übernimmt die ganze Bank allein, der Erste nach der Bank hat Vorrang. | häufig | ✔ immer beim Chemin de Fer |
+| 21 | Nachschub | Wer fast nichts mehr hat, bekommt Münzen nachgelegt, und das zählt am Ende als Minus. | öfter | ✔ immer |
 
 <a id="pisti"></a>
 ## Pişti
