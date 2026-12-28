@@ -47,6 +47,26 @@ Tipp eine Karte an, um sie zu legen. Steht 20 oder 40 an einer Karte, sagst du d
 - Behalte König und Dame, bis du sie ansagen kannst.
 - Deck, wenn du die fehlenden Augen mit sicheren Stichen holst und dein Gegner noch wenig hat.
 
+## Zu dritt
+
+Der Geber setzt aus, die beiden anderen spielen wie zu zweit. Er bekommt dieselben Punkte wie der Sieger der Runde. Den letzten Punkt zum Gewinn der Partie muss man aber selbst holen. Gegeben wird reihum.
+
+## Zu viert: Kreuz-Sechsundsechzig
+
+Zwei spielen gegen zwei, Partner sitzen sich gegenüber. Siebenen und Achten kommen dazu, zählen aber nichts. Jeder bekommt acht Karten, einen Talon gibt es nicht. Die letzte Karte des Gebers wird aufgedeckt und bestimmt Trumpf. Wer nach dem Geber sitzt, spielt aus.
+
+Vom ersten Stich an gelten die strengen Regeln: bedienen und höher legen, wenn du kannst, auch über deinen Partner. Fehlt dir die Farbe, musst du Trumpf spielen, und wenn es geht einen höheren.
+
+Gespielt wird bis zum letzten Stich, der zehn Augen extra bringt. Paare gibt es nicht. Ab 66 Augen gewinnt ihr **einen Punkt**, ab 100 **zwei** und mit allen Stichen **drei**. Bei 65 zu 65 bekommt niemand etwas.
+
 ## Hausregeln
 
-Vor dem Spiel wählst du, ob bis 3, 7 oder 11 Punkte gespielt wird und ob Paare auch nach dem Decken und bei leerem Talon zählen. Ihr könnt die Augen auch **selbst mitzählen**: Dann zeigt der Tisch nichts an, und du musst „66 melden“, wenn du am Ausspielen bist oder ein Paar ansagst. Meldest du zu früh, bekommt dein Gegner zwei Punkte, ohne eigenen Stich drei.
+- **Gespielt wird bis** 3, 7 oder 11 Punkte, auf Wunsch über mehrere **Sätze**. Ein Satz **zu null** kann doppelt zählen.
+- **Herunter zählen:** Alle beginnen beim Punktziel und schreiben bis null herunter.
+- **Trumpf-Neun:** Ihr könnt erlauben, dass man auch ohne eigenen Stich tauscht, und dass man noch schnell tauschen darf, wenn der Gegner deckt.
+- **Paare auch später:** Sie zählen dann auch nach dem Decken und bei leerem Talon.
+- **Decken vor dem Nachziehen:** Der Sieger des Stichs darf schließen, bevor beide ziehen.
+- **Augen selbst zählen:** Der Tisch zeigt nichts an, und du musst „66 melden“, wenn du ausspielst oder ein Paar ansagst. Meldest du zu früh, bekommt dein Gegner zwei Punkte, ohne eigenen Stich drei. Nach der Regel „je nach Stand“ sind es einer bis drei.
+- **Nach dem Decken** zählt für die Wertung auf Wunsch der Stand beim Decken statt am Ende.
+- **Hat niemand 66,** gewinnen mehr Augen, mit oder ohne die zehn für den letzten Stich, oder der letzte Stich selbst.
+- **Zu viert** könnt ihr mit 24 Karten spielen, oder nur bis 66: Dann zählen Paare, und wer 66 hat, beendet die Runde wie zu zweit.

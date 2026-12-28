@@ -71,6 +71,35 @@
         {"ask": {"de": "Noch eine Frage: Jemand vor dir legt die letzten Karten. Solltest du zweifeln?", "en": "One more question: someone right before you plays their last cards. Should you doubt them?"}, "answers": [{"text": {"de": "Ja, fast immer", "en": "Yes, nearly always"}, "right": true, "say": {"de": "Genau. Glaubst du es, ist die Runde sofort verloren. Beim Zweifeln hast du noch eine Chance.", "en": "Right. If you believe them, the round is lost at once. A doubt still gives you a chance."}}, {"text": {"de": "Nein, zu gefährlich", "en": "No, too risky"}, "say": {"de": "Was soll passieren? Glaubst du es, ist die Runde auch vorbei.", "en": "What could go wrong? If you believe them, the round is over as well."}}]},
         {"end": {"de": "Merk dir: ehrlich nachlegen, wenn es geht. Lüg mit Werten, die du selbst hast. Und heb dir für den Schluss etwas Echtes auf.", "en": "Remember: add real cards when you can. Lie about ranks you hold yourself. And save something real for the finish."}}
       ]
+    },
+    {
+      "id": "aufwaerts",
+      "name": {"de": "Hausregel: Immer einen höher", "en": "House rule: always one higher"},
+      "summary": {"de": "Jeder muss den nächsten Wert ansagen, ob er ihn hat oder nicht.", "en": "Everyone has to claim the next rank, whether they hold it or not."},
+      "minutes": 3,
+      "players": 4,
+      "dealer": 3,
+      "options": {"karten": "32", "ansage": "hoch"},
+      "hands": [["C7", "S7", "D9", "H9", "CJ", "HK", "SA", "CA"], ["C8", "D8", "DQ", "S8", "ST", "CQ", "H7", "HA"], ["CK", "SK", "HJ", "CT", "SQ", "D7", "SJ", "C9"], ["DT", "HT", "S9", "DK", "DA", "H8", "DJ", "HQ"]],
+      "steps": [
+        {"say": {"de": "Bei dieser Hausregel bleibt der Wert nicht stehen. Nach Siebenen muss der Nächste Achten ansagen, dann kommen Neunen und so weiter.", "en": "With this house rule the rank does not stay the same. After sevens, the next player has to claim eights, then nines and so on."}},
+        {"all": ["wahl:C7.0", "wahl:S7.0"], "say": {"de": "Wer eröffnet, darf sich den Wert aussuchen. Wähle deine beiden Siebenen.", "en": "Whoever leads may choose the rank. Pick your two sevens."}, "no": {"any": {"de": "Nimm für den Anfang die beiden Siebenen.", "en": "Take the two sevens for a start."}}},
+        {"do": "leg:7", "say": {"de": "Sag sie ehrlich an: zwei Siebenen.", "en": "Claim them honestly: two sevens."}, "no": {"any": {"de": "Heute bleibst du ehrlich. Sag „2 × Sieben“.", "en": "Stay honest this time. Say “2 × Seven”."}}},
+        {"then": ["wahl:C8.0", "leg"], "say": {"de": "{s1} hat keine Wahl, nach der Sieben kommt die Acht. Ob das stimmt, siehst du nicht.", "en": "{s1} has no choice, after seven comes eight. You cannot see whether it is true."}, "mark": ["gelegt"]},
+        {"then": ["wahl:CK.0", "leg"]},
+        {"ask": {"de": "{s2} musste eine Neun ansagen. Du hast selbst zwei Neunen. Was heißt das?", "en": "{s2} had to claim a nine. You hold two nines yourself. What does that mean?"}, "mark": ["D9", "H9"], "answers": [{"text": {"de": "Es ist sicher gelogen", "en": "It is surely a lie"}, "say": {"de": "Sicher ist es nicht: Zwei Neunen sind ja noch irgendwo.", "en": "It is not certain: two nines are still out there somewhere."}}, {"text": {"de": "Es ist verdächtig", "en": "It is suspicious"}, "right": true, "say": {"de": "Genau. Wer einen bestimmten Wert ansagen muss, hat ihn oft gar nicht.", "en": "Right. Players who have to claim a certain rank often do not hold it."}}]},
+        {"then": ["zweifel"], "say": {"de": "{s3} ist als Nächstes dran und zweifelt.", "en": "{s3} is next and doubts it."}},
+        {"say": {"de": "Ein König statt einer Neun! {s2} nimmt den Stapel, und {s3} eröffnet mit einem neuen Wert.", "en": "A king instead of a nine! {s2} takes the pile, and {s3} leads with a new rank."}, "mark": ["gelegt"], "hold": "nehmen"},
+        {"then": ["wahl:DT.0", "wahl:HT.0", "leg:T"]},
+        {"all": ["wahl:CJ.0"], "say": {"de": "{s3} sagt zwei Zehnen. Danach kommt der Bube, und einen hast du. Wähle ihn.", "en": "{s3} claims two tens. Next is the jack, and you have one. Pick it."}, "mark": ["gelegt"], "no": {"any": {"de": "Nimm den Kreuz-Buben, der passt genau.", "en": "Take the jack of clubs, it is just right."}}},
+        {"do": "leg", "say": {"de": "Leg ihn ehrlich als Buben.", "en": "Play it honestly as a jack."}},
+        {"then": ["wahl:DQ.0", "leg", "wahl:SK.0", "leg", "wahl:DA.0", "leg"]},
+        {"ask": {"de": "Dame, König, Ass sind durch. Gespielt wird mit 32 Karten. Was musst du jetzt ansagen?", "en": "Queen, king and ace are done. The game uses 32 cards. What do you have to claim now?"}, "answers": [{"text": {"de": "Wieder Ass", "en": "Aces again"}, "say": {"de": "Nein, es geht immer weiter. Nach dem Ass beginnt es von vorn.", "en": "No, it always moves on. After the ace it starts again."}}, {"text": {"de": "Sieben", "en": "Sevens"}, "right": true, "say": {"de": "Ja, nach dem Ass kommt die niedrigste Karte. Oben steht es auch.", "en": "Yes, after the ace comes the lowest card. It also says so at the top."}}]},
+        {"all": ["wahl:D9.0"], "say": {"de": "Eine Sieben hast du nicht mehr, also musst du schwindeln. Nimm die Karo-Neun.", "en": "You have no seven left, so you have to bluff. Take the nine of diamonds."}, "no": {"any": {"de": "Nimm die Karo-Neun. Asse und König kannst du später ehrlich legen.", "en": "Take the nine of diamonds. You can play the aces and the king honestly later."}}},
+        {"do": "leg", "say": {"de": "Leg sie als Sieben und mach ein unschuldiges Gesicht.", "en": "Play it as a seven and look innocent."}, "no": {"any": {"de": "Zweifeln könntest du auch, aber versuch es jetzt mit dem Schwindel.", "en": "You could doubt too, but try the bluff now."}}},
+        {"then": ["wahl:S8.0", "leg"], "say": {"de": "{s1} glaubt dir und legt eine Acht. Geschafft!", "en": "{s1} believes you and plays an eight. You did it!"}},
+        {"end": {"de": "Merk dir: Rechne aus, wann du wieder dran bist. Dann weißt du vorher, welchen Wert du brauchst, und hebst dir diese Karten auf.", "en": "Remember: work out what comes up on your next turn. Then you know which rank you need and can save those cards."}}
+      ]
     }
   ]
 }

@@ -300,8 +300,14 @@ export class Table {
     return this.game.legal(this.state, seat) || [];
   }
 
+  /** Sitze, die nebenher etwas tun können, ohne am Zug zu sein (aside im Spiel). Für die KI in Echtzeit. Der Tisch zeigt sie nicht, sonst verriete er etwas. */
+  asides() { return this.roundOver || !this.game.aside ? [] : this.game.aside(this.state) || []; }
+
   /** Echtzeit: { key, wait, react } für eine KI auf diesem Platz (siehe LiveClock), null im gewöhnlichen Ablauf. */
   live(seat = 0, level = 2) { return this.roundOver || !this.game.live ? null : this.game.live(this.state, Math.max(0, seat), level) || null; }
+
+  /** Bedenkzeit: { ms, id, key }, wenn das Spiel für diesen Sitz gerade eine setzt. Nach ms Millisekunden geschieht id von selbst. Mit einem neuen key beginnt die Zeit von vorn. */
+  limit(seat) { return this.roundOver || !this.game.limit || this.auto() || !this.turns().includes(seat) ? null : this.game.limit(this.state, seat) || null; }
 
   act(seat, actionId, at) {
     if (this.roundOver) throw new RuleError('round-over');
@@ -377,8 +383,8 @@ export function cleanOptions(manifest, given = {}) {
   return out;
 }
 
-/** Punktziel einer Partie: der Wert der Option, die im Manifest unter "goal" steht. null heißt feste Rundenzahl (auch der Wert 0, oder wenn die Option in dieser Spielart nicht gilt). */
-export const goalOf = (manifest, options = {}) => { const all = { ...defaultOptions(manifest), ...options }; const o = (manifest.options || []).find((x) => x.id === manifest.goal); return !o || !optionOpen(o, all) ? null : all[o.id] || null; };
+/** Punktziel einer Partie: der Wert der Option, die im Manifest unter "goal" steht, bei einer Liste der ersten, die gerade gilt. null heißt feste Rundenzahl (auch der Wert 0, oder wenn die Option in dieser Spielart nicht gilt). */
+export const goalOf = (manifest, options = {}) => { const all = { ...defaultOptions(manifest), ...options }; const o = [manifest.goal].flat().map((id) => (manifest.options || []).find((x) => x.id === id)).find((x) => x && optionOpen(x, all)); return o ? all[o.id] || null : null; };
 /** Spielhilfe: aktiv (nur Erlaubtes geht), aus (Fehler werden geblockt und gezählt), faul (Foul: Fehler haben Folgen). */
 export const HELP = ['aktiv', 'aus', 'faul'];
 export const cleanHelp = (mode) => (HELP.includes(mode) ? mode : 'aktiv');
@@ -452,7 +458,7 @@ export function think(table, seat, brain, level = 2, rng = makeRng(Math.floor(Ma
  * Uhr für Spiele in Echtzeit: Jede KI hat ihren eigenen Wecker, und der läuft weiter, egal was die anderen tun.
  * Das Spiel nennt dafür mit live(state, seat, level) drei Dinge:
  *   key    die Aufgabe dieser KI. Solange der Text gleich bleibt, läuft der Wecker weiter, sonst wird er neu gestellt
- *   wait   so viele Millisekunden braucht sie dafür im Mittel
+ *   wait   so viele Millisekunden braucht sie dafür im Mittel. null heißt: Sie hat gerade nichts vor
  *   react  Reaktionszeit: So lange muss die letzte Änderung dessen, was sie tun darf, mindestens her sein
  * Die Zeiten streuen wie bei Menschen: meist etwas kürzer, manchmal deutlich länger. Der Zug selbst wird erst
  * überlegt, wenn der Wecker klingelt, also mit dem Stand, der dann gilt.
@@ -465,9 +471,9 @@ export class LiveClock {
   }
   /** Wer kommt als Nächster? { seat, at } oder null. levelOf(seat) nennt die Stärke, null heißt Mensch. */
   next(table, levelOf, now, pace = 1) {
-    const turns = table.turns(); let first = null; for (const seat of [...this.seats.keys()]) if (!turns.includes(seat)) this.seats.delete(seat);
+    const turns = [...new Set([...table.turns(), ...table.asides()])]; let first = null; for (const seat of [...this.seats.keys()]) if (!turns.includes(seat)) this.seats.delete(seat);
     for (const seat of turns) {
-      const level = levelOf(seat); const task = level ? table.live(seat, level) : null; if (!task) { this.seats.delete(seat); continue; }
+      const level = levelOf(seat); const task = level ? table.live(seat, level) : null; if (!task || task.wait === null) { this.seats.delete(seat); continue; }
       const may = table.legal(seat).map((a) => a.id).join(); let e = this.seats.get(seat);
       if (e?.key !== task.key) { e = { key: task.key, may, at: now + this.scatter(task.wait, 8000) * pace }; this.seats.set(seat, e); } else if (e.may !== may) { e.may = may; e.at = Math.max(e.at, now + this.scatter(task.react || 0, 4000) * pace); }
       if (!first || e.at < first.at) first = { seat, at: e.at };
@@ -573,13 +579,27 @@ export class Runner {
     this.stopped = true;
     this.clock = new LiveClock();
     this.halted = null;                                // Echtzeit angehalten seit
+    this.due = new Map();                              // Bedenkzeit je Sitz: { key, at, ms }, siehe Table.limit
+    this.bell = null;
   }
 
   start(events = []) { this.stopped = false; this._changed(events); }
-  stop() { this.stopped = true; this.token += 1; clearTimeout(this.timer); }
+  stop() { this.stopped = true; this.token += 1; clearTimeout(this.timer); clearTimeout(this.bell); }
   setPace(pace) { this.pace = pace; }
-  /** Hält einen Tisch in Echtzeit an, z. B. solange das Menü offen ist. */
-  halt(on) { if (on === (this.halted != null)) return; if (on) { this.halted = Date.now(); this.token += 1; clearTimeout(this.timer); return; } this.clock.shift(Date.now() - this.halted); this.halted = null; this.kick(); }
+  /** Hält einen Tisch in Echtzeit oder mit Bedenkzeit an, z. B. solange das Menü offen ist. */
+  halt(on) {
+    if (on === (this.halted != null)) return; if (on) { this.halted = Date.now(); this.token += 1; clearTimeout(this.timer); clearTimeout(this.bell); return; }
+    const gap = Date.now() - this.halted; this.clock.shift(gap); for (const e of this.due.values()) e.at += gap; this.halted = null; if (this.due.size) this.onUpdate({ events: [] }); this.kick();
+  }
+  /** Bis wann muss dieser Mensch ziehen? { at, ms } oder null. */
+  deadline(seat) { return this.due.get(seat) || null; }
+  /** Bedenkzeit gilt nur für Menschen. Solange der Schlüssel gleich bleibt, läuft sie weiter. */
+  _limits() { this.seats.forEach((s, seat) => { const l = s.kind === 'human' ? this.table.limit(seat) : null; if (!l) this.due.delete(seat); else if (this.due.get(seat)?.key !== l.key) this.due.set(seat, { key: l.key, at: Date.now() + l.ms, ms: l.ms }); }); }
+  /** Stellt den Wecker für die Bedenkzeit, die zuerst abläuft. */
+  _ring() {
+    clearTimeout(this.bell); if (!this.due.size) return; const [seat, e] = [...this.due].reduce((a, b) => (b[1].at < a[1].at ? b : a));
+    this.bell = setTimeout(() => { const l = !this.stopped && this.halted == null && this.table.limit(seat); if (l && l.key === e.key && this.table.legal(seat).some((a) => a.id === l.id)) this.act(seat, l.id); }, Math.max(0, e.at - Date.now()));
+  }
 
   act(seat, actionId) {
     const events = this.table.act(seat, actionId);
@@ -593,14 +613,14 @@ export class Runner {
   setSeat(seat, info) { this.seats[seat] = info; this.kick(); }
 
   _changed(events) {
-    this.onUpdate({ events });
+    this._limits(); this.onUpdate({ events });
     this.kick();
   }
 
   /** Prüft, ob als Nächstes eine Pause oder ein KI-Zug ansteht. */
   kick() {
     if (this.stopped || this.halted != null) return;
-    clearTimeout(this.timer);
+    clearTimeout(this.timer); this._limits(); this._ring();
     const token = ++this.token;
     const table = this.table;
     if (table.roundOver) return;
@@ -819,7 +839,7 @@ export function validateManifest(m, lang = 'de') {
     need(m.feats === undefined || (isList(m.feats, (x) => x && typeof x.id === 'string' && /^[a-z0-9-]+$/.test(x.id) && isText(x.name) && isText(x.text)) && new Set(m.feats.map((x) => x.id)).size === m.feats.length), '"feats": Liste besonderer Erfolge aus { "id", "name", "text" }, jede id nur einmal, aus kleinen Buchstaben, Ziffern und Strichen.', '"feats": list of special achievements { "id", "name", "text" }, each id once, made of lower-case letters, digits and hyphens.');
     need(m.foul === undefined || (m.foul && isText(m.foul.text) && (m.foul.points === undefined || isInt(m.foul.points, 1, 1e6))), '"foul": { "text": {…}, "points": 25 }.', '"foul": { "text": {…}, "points": 25 }.');
     need(m.penalty === undefined || typeof m.penalty === 'boolean', '"penalty" ist true oder false.', '"penalty" is true or false.');
-    need(m.goal === undefined || (Array.isArray(m.options) && m.options.some((o) => o?.id === m.goal && o.type === 'choice' && isList(o.choices, (c) => isInt(c?.value, 0, 1e6)))), '"goal": id einer choice-Option, deren Werte ganze Zahlen sind.', '"goal": id of a choice option whose values are whole numbers.');
+    need(m.goal === undefined || ([m.goal].flat().length > 0 && Array.isArray(m.options) && [m.goal].flat().every((id) => m.options.some((o) => o?.id === id && o.type === 'choice' && isList(o.choices, (c) => isInt(c?.value, 0, 1e6))))), '"goal": id einer choice-Option, deren Werte ganze Zahlen sind, oder eine Liste davon.', '"goal": id of a choice option whose values are whole numbers, or a list of them.');
     if (need(m.options === undefined || Array.isArray(m.options), '"options" muss eine Liste sein.', '"options" must be a list.')) {
       for (const o of m.options || []) {
         if (!need(o && typeof o.id === 'string' && isText(o.label), 'Jede Option braucht "id" und "label".', 'Every option needs "id" and "label".')) continue;

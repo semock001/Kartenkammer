@@ -24,29 +24,29 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | Platz | Spiel | Karten | Spieler | Schwierigkeit | Aufwand | Tage |
 |---:|---|---:|---|---:|---|---:|
 | 1 | [Skat](#skat) | 32 | 3 oder 4 | 4 | L | 12 |
-| 2 | [Mau-Mau](#mau-mau) | 32 | 2–5 | 1 | S | 2 |
+| 2 | [Mau-Mau](#mau-mau) | 32 | 2–8 | 1 | S | 2 |
 | 3 | [Rommé](#romme) | 110 | 2–6 | 2 | L | 9 |
 | 4 | [Solitär](#solitaer) | 52 | 1 | 2 | M | 5 |
 | 5 | [Doppelkopf](#doppelkopf) | 48 | 4 oder 5 | 4 | XL | 14 |
 | 6 | [Poker](#texas-holdem) | 52 | 2–8 | 3 | L | 8 |
-| 7 | [Schafkopf](#schafkopf) | 32 | 4 | 4 | L | 10 |
-| 8 | [Canasta](#canasta) | 108 | 2–4 | 3 | L | 8 |
+| 7 | [Schafkopf](#schafkopf) | 32 | 2–4 | 4 | L | 10 |
+| 8 | [Canasta](#canasta) | 108 | 2, 3, 4 oder 6 | 3 | L | 8 |
 | 9 | [Schwimmen](#schwimmen) | 32 | 2–8 | 1 | S | 3 |
 | 10 | [Blackjack](#blackjack) | 312 | 1–7 | 2 | S | 3 |
-| 11 | [Präsident](#praesident) | 52 | 3–7 | 2 | M | 4 |
+| 11 | [Präsident](#praesident) | 52 | 3–8 | 2 | M | 4 |
 | 12 | [Bauernskat](#offiziersskat) | 32 | 2 | 2 | M | 5 |
 | 13 | [Schwarzer Peter](#schwarzer-peter) | 32 | 2–6 | 1 | S | 2 |
 | 14 | [Spider](#spider) | 104 | 1 | 3 | S | 3 |
 | 15 | [Bridge](#bridge) | 52 | 4 | 5 | XL | 20 |
 | 16 | [Jass (Schieber)](#jass) | 36 | 4 | 4 | L | 9 |
 | 17 | [Quartett](#quartett) | 32 | 2–5 | 1 | S | 3 |
-| 18 | [Schnapsen](#schnapsen) | 20 | 2 | 3 | M | 5 |
+| 18 | [Schnapsen](#schnapsen) | 20 | 2–4 | 3 | M | 5 |
 | 19 | [Lügen](#luegen) | 52 | 3–8 | 1 | S | 3 |
-| 20 | [Sechsundsechzig](#sechsundsechzig) | 24 | 2 | 2 | S | 2 |
+| 20 | [Sechsundsechzig](#sechsundsechzig) | 24 | 2–4 | 2 | S | 2 |
 | 21 | [Watten](#watten) | 32 | 2–4 | 3 | M | 6 |
 | 22 | [Gin Rommé](#gin-rummy) | 52 | 2 | 2 | S | 3 |
 | 23 | [FreeCell](#freecell) | 52 | 1 | 3 | S | 2 |
-| 24 | [Hearts](#hearts) | 52 | 3–5 | 3 | M | 5 |
+| 24 | [Hearts](#hearts) | 52 | 3–8 | 3 | M | 5 |
 | 25 | [Krieg](#krieg) | 52 | 2 | 1 | S | 1 |
 | 26 | [Durak](#durak) | 36 | 2–6 | 2 | M | 5 |
 | 27 | [Binokel](#binokel) | 40 | 2–4 | 4 | L | 10 |
@@ -103,7 +103,7 @@ Karten loswerden, Sieben kontern und das letzte Wort nicht vergessen.
 - **Auch bekannt als oder nah verwandt:** Tschau Sepp, Crazy Eights
 - **Karten:** 32
 - **Blatt:** 32 Blatt (7 bis Ass), französisch oder deutsch
-- **Spieler:** 2–5, etwa 8 Minuten, Schwierigkeit 1 von 5
+- **Spieler:** 2–8, etwa 8 Minuten, Schwierigkeit 1 von 5
 - **Aufwand:** S, 2 Tage
   - Regeln: Wenige Regeln. Aufwand machen nur die Hausregeln als Optionen: Sieben stapeln, Bube auf Bube, Ziehen bis es passt.
   - KI: Einfach. Die allgemeine KI reicht zum Start, wenn das Spiel determinize anbietet.
@@ -187,7 +187,7 @@ Ruf ein Ass und finde heraus, wer es in der Hand hält.
 - **Auch bekannt als oder nah verwandt:** Schafkopfen, Bayerischer Schafkopf
 - **Karten:** 32
 - **Blatt:** 32 Blatt (7 bis Ass), bayerisches Bild
-- **Spieler:** 4, etwa 20 Minuten, Schwierigkeit 4 von 5
+- **Spieler:** 2–4, etwa 20 Minuten, Schwierigkeit 4 von 5
 - **Herkunft:** Bayern
 - **Aufwand:** L, 10 Tage
   - Regeln: Rufspiel mit Sonderregeln fürs gerufene Ass, Davonlaufen, Wenz, Solo, Laufende, Stoß. Kurze Karte mit 24 Blatt als Option.
@@ -203,7 +203,7 @@ Sieben gleiche Karten, zwei Teams und ein Ablagestapel, den alle haben wollen.
 - **Art:** Sammelspiel
 - **Karten:** 108
 - **Blatt:** 2 × 52 Blatt und 4 Joker
-- **Spieler:** 2–4, etwa 60 Minuten, Schwierigkeit 3 von 5
+- **Spieler:** 2, 3, 4 oder 6, etwa 60 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** Uruguay, 1939
 - **Aufwand:** L, 8 Tage
   - Regeln: Viele Einzelheiten: eingefrorener Stapel, Erstmeldung nach Punktestand, rote und schwarze Dreien, verdecktes Ausmachen, Varianten zu zweit und zu dritt.
@@ -256,7 +256,7 @@ Heute Präsident, morgen Bettler. Die Rangordnung entscheidet den Kartentausch.
 - **Auch bekannt als oder nah verwandt:** Bettler, Kapitalismus
 - **Karten:** 52
 - **Blatt:** 52 Blatt, französisch
-- **Spieler:** 3–7, etwa 15 Minuten, Schwierigkeit 2 von 5
+- **Spieler:** 3–8, etwa 15 Minuten, Schwierigkeit 2 von 5
 - **Aufwand:** M, 4 Tage
   - Regeln: Fertig. Tausch, Beginn, Passen und Vierlinge sind Hausregeln, auch die Revolution.
   - KI: Fertig. Die starke Stufe spielt jede Möglichkeit in vielen denkbaren Verteilungen bis zum Ende durch.
@@ -375,7 +375,7 @@ Zwanzig Karten, zwei Köpfe und ein Rennen bis 66.
 - **Auch bekannt als oder nah verwandt:** Schnapser
 - **Karten:** 20
 - **Blatt:** 20 Blatt (Zehn, Bube, Dame, König, Ass)
-- **Spieler:** 2, etwa 15 Minuten, Schwierigkeit 3 von 5
+- **Spieler:** 2–4, etwa 15 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** Österreich
 - **Aufwand:** M, 5 Tage
   - Regeln: Fertig, mit Tauschen, Zudrehen, 20 und 40 und Bummerl bis 7. Auf Wunsch zählt jeder selbst mit.
@@ -410,7 +410,7 @@ Ein Duell um 66 Augen, bei dem der richtige Moment mehr zählt als das Blatt.
 - **Auch bekannt als oder nah verwandt:** 66
 - **Karten:** 24
 - **Blatt:** 24 Blatt (9 bis Ass)
-- **Spieler:** 2, etwa 15 Minuten, Schwierigkeit 2 von 5
+- **Spieler:** 2–4, etwa 15 Minuten, Schwierigkeit 2 von 5
 - **Herkunft:** Deutschland
 - **Aufwand:** S, 2 Tage
   - Regeln: Fertig. Gleicher Regelkern wie Schnapsen, dazu Neunen, letzter Stich mit 10 Augen und Paare nur bei offenem Talon.
@@ -478,7 +478,7 @@ Stiche sind hier selten ein Geschenk, schon gar nicht mit der Pik-Dame.
 - **Auch bekannt als oder nah verwandt:** Black Lady
 - **Karten:** 52
 - **Blatt:** 52 Blatt, französisch (zu dritt 51, zu fünft 50)
-- **Spieler:** 3–5, etwa 25 Minuten, Schwierigkeit 3 von 5
+- **Spieler:** 3–8, etwa 25 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** USA, 19. Jahrhundert
 - **Aufwand:** M, 5 Tage
   - Regeln: Klar und gut dokumentiert. Dazu die Varianten für drei und fünf Personen und das gleichzeitige Weitergeben.
