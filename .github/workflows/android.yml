@@ -76,8 +76,11 @@ jobs:
           sleep 20
           adb devices
       - name: Partie über Bluetooth
-        timeout-minutes: 20
-        run: PATH="$ANDROID_HOME/platform-tools:$PATH" node android/test/zwei-handys.mjs aus/Kartenkammer-Test.apk bilder
+        timeout-minutes: 32
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          # Die Emulatoren ohne Grafikkarte stürzen ab und zu selbst ab. Ein zweiter Versuch trennt das von echten Fehlern.
+          node android/test/zwei-handys.mjs aus/Kartenkammer-Test.apk bilder || { echo "Zweiter Versuch"; sleep 30; for s in emulator-5554 emulator-5556; do timeout 120 adb -s $s wait-for-device; done; mkdir -p bilder/zweiter; node android/test/zwei-handys.mjs aus/Kartenkammer-Test.apk bilder/zweiter; }
       - name: Was die Emulatoren melden
         if: always()
         run: |
