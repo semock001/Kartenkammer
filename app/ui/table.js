@@ -331,7 +331,8 @@ export class TableView {
     const low = wide && H < 430; let ts = myGrid ? 1.04 : low ? 0.8 : 1;   // Stichkarten im flachen Querformat kleiner
     const laid = !wide && !tight && v.zones.some((z) => z.owner != null && z.owner !== this.me && z.kind !== 'hand' && z.kind !== 'grid' && z.cards.length);   // Auslage eines Gegners unter seinem Fächer
     const wideOpen = v.zones.find((z) => z.open && z.owner !== this.me && z.cards.length); const os = wide ? (low ? 0.62 : 0.72) : clamp(0.62, H / ch / 8.6, 0.84); const topOpen = wideOpen && (!wide || spots.get(wideOpen.owner).side === 'top') ? ch * os + (wide ? 8 : 12) : 0;   // offenes Blatt über die ganze Breite
-    const top = 4 + plateH + (topOpen || (net && !v.zones.some((z) => z.owner != null && z.owner !== this.me && z.cards.length) ? 6 : laid ? ch * 0.98 : myGrid ? gridRows * ch * 1.07 + 8 : tight && !fans ? 6 : !wide ? ch * 0.42 : n === 4 || rowTop ? ch * (low && !fans ? 0.38 : 0.44) : 0)) + (v.seats.some((x, i) => x.bet && i !== this.me) || (v.pot != null && !low) ? 26 : 0);
+    const logAt = 4 + plateH + (bare && v.log?.grid ? (H > 560 ? 40 : 22) : bare || low ? 8 : ch * 0.44 + 14); let board = 0; if (talk && v.log.grid && !low) { this.drawLog(true, { W, H, wide, low, handH, y: logAt }); board = logAt + this.logEl.offsetHeight + 6; }   // Übersicht (log.grid): Was sonst in der Mitte liegt, rückt darunter
+    const top = Math.max(board, 4 + plateH + (topOpen || (net && !v.zones.some((z) => z.owner != null && z.owner !== this.me && z.cards.length) ? 6 : laid ? ch * 0.98 : myGrid ? gridRows * ch * 1.07 + 8 : tight && !fans ? 6 : !wide ? ch * 0.42 : n === 4 || rowTop ? ch * (low && !fans ? 0.38 : 0.44) : 0)) + (v.seats.some((x, i) => x.bet && i !== this.me) || (v.pot != null && !low) ? 26 : 0));
     // Knöpfe während eines Stichs (Ansagen) sollen die Karten nicht verdecken: Der Stich rückt hoch und wird bei Bedarf kleiner
     const over = !wide && !this.lesson && v.zones.some((z) => z.kind === 'trick' && z.cards.length) ? [...this.dock.children].filter((x) => x.classList.contains('acts')).reduce((n, x) => n + x.offsetHeight + 7, 0) + Math.max(0, tail - dockH) : 0;
     const taught = !!this.lesson && !wide && !myGrid; const bottom = H - handH - dockH - 6 - over - (taught ? ch * 0.2 : 0); if (over) ts = clamp(0.7, (bottom - top) / (ch * 1.45), ts); else if (taught) ts = clamp(0.6, (bottom - top) / (ch * 1.64), ts);   // im Tutorial braucht die Tafel Platz
@@ -352,8 +353,9 @@ export class TableView {
     if (!trickOn) {
       // Leere Zonen brauchen keinen Platz, außer man kann gerade etwas hineinlegen
       const aims = new Set((this.legal || []).map((a) => a.zone).filter(Boolean));
+      const beside = low && talk && v.log.grid ? Math.min(310, W * 0.37) + 10 : 0;   // flaches Querformat: Die Übersicht steht links, alles andere rechts davon
       const flank = low ? (this.dock.querySelector('.acts.side')?.offsetWidth || 0) + 10 : 0;
-      if (net) this.net(net, loose.filter((z) => z !== net && (z.cards.length || aims.has(z.id))), put, label, W, top, H - handH - this.dock.offsetHeight - (alone ? 6 : ch * 0.2), wide, flank); else if (loose.some((z) => z.band)) this.bands(loose, put, label, W, top, H - handH - this.dock.offsetHeight - ch * 0.2, wide); else this.flow(loose.filter((z) => z.cards.length || z.keep || aims.has(z.id)), put, label, W, top + (fans && !wide && loose.some((z) => z.line) ? ch * 0.14 : 0), H - handH - this.dock.offsetHeight - ch * 0.2, wide, flank);
+      if (net) this.net(net, loose.filter((z) => z !== net && (z.cards.length || aims.has(z.id))), put, label, W, top, H - handH - this.dock.offsetHeight - (alone ? 6 : ch * 0.2), wide, flank); else if (loose.some((z) => z.band)) this.bands(loose, put, label, W, top, H - handH - this.dock.offsetHeight - ch * 0.2, wide); else this.flow(loose.filter((z) => z.cards.length || z.keep || aims.has(z.id)), beside ? (c, x, ...rest) => put(c, x + beside, ...rest) : put, beside ? (text, x, y) => label(text, x + beside, y) : label, W - beside, top + (fans && !wide && loose.some((z) => z.line) ? ch * 0.14 : 0), H - handH - this.dock.offsetHeight - ch * 0.2, wide, flank);
     } else loose.forEach((z, i) => {
       const duel = n === 2 && !myGrid; const s = duel ? (low ? 0.66 : 0.76) : 0.5;   // zu zweit ist neben dem Stich Platz für einen großen Stapel
       const x = duel ? (wide ? cx - cw * 2.7 : cw * s * 0.5 + 12) : cx - W * 0.5 + 14 + cw * s * (0.7 + i * 1.3); const y = duel ? cy : wide ? bottom + dockH - ch * s * 0.75 : top + ch * s * 0.6;
@@ -383,7 +385,7 @@ export class TableView {
       z.cards.forEach((c, i) => put(c, x0 + i * step, y + (second ? ch * s * 0.9 : 0), (i - (m - 1) / 2) * (open ? 0 : 2.2), s, 2 + i, i < m - 1 ? { vis: step / s } : null));
     }
     for (const [i, p] of spots) { const n = v.seats[i]?.bet; if (!n) continue; const el = this.bet(n); el.classList.add('put'); this.labels.push(el); this.layer.append(el); el.style.left = `${p.x}px`; el.style.top = `${top - 25}px`; }
-    this.place(want, deal, spots); this.drawLog(talk, { W, H, wide, low, handH, y: 4 + plateH + (bare || low ? 8 : ch * 0.44 + 14) });
+    this.place(want, deal, spots); this.drawLog(talk, { W, H, wide, low, handH, y: logAt });
     this.spots = spots; this.targets();
   }
   /** Offenes Blatt eines Mitspielers (Dummy): so breit wie möglich, damit man es lesen und antippen kann. */
@@ -394,7 +396,7 @@ export class TableView {
   /** Laufender Verlauf (Reizung) zwischen den Schildern und den Knöpfen. */
   drawLog(on, { W, H, wide, low, handH, y }) {
     this.logEl?.remove(); this.logEl = null; if (!on) return; const el = this.logEl = logBoard(this); this.felt.append(el); const box = this.dock.querySelector('.bidbox'); const end = H - handH - this.ch * 0.2 - this.dock.offsetHeight;
-    const width = low ? Math.max(150, (W - (box?.offsetWidth || 0)) / 2 - 16) : Math.min(wide ? 460 : 420, W - 12); el.style.width = `${width}px`; el.style.left = `${low ? 6 + width / 2 : W / 2}px`; el.style.top = `${y}px`; const room = (low ? H - handH - this.ch * 0.2 : end) - y - 6; el.style.maxHeight = `${Math.max(30, room)}px`; el.classList.toggle('short', room < 74); const cells = el.querySelector('.cells'); cells.scrollTop = cells.scrollHeight;
+    const width = low && this.view.log.grid ? Math.min(310, W * 0.37) : low ? Math.max(150, (W - (box?.offsetWidth || 0)) / 2 - 16) : Math.min(wide ? 460 : 420, W - 12); el.style.width = `${width}px`; el.style.left = `${low ? 6 + width / 2 : W / 2}px`; el.style.top = `${y}px`; const room = (low ? H - handH - this.ch * 0.2 : end) - y - 6; el.style.maxHeight = `${Math.max(30, room)}px`; el.classList.toggle('short', room < 74); const cells = el.querySelector('.cells'); cells.scrollTop = cells.scrollHeight;
   }
   /**
    * Auslagen je Team (Canasta): hochkant oben die Gegner, dann Stapel und Paket, unten die eigenen. Im Breitformat
