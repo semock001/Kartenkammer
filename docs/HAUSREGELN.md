@@ -2,7 +2,7 @@
 
 # Hausregeln
 
-Alle Hausregeln, die wir für unsere 29 Spiele kennen und die sich als Einstellung einbauen lassen. 257 von 404 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
+Alle Hausregeln, die wir für unsere 32 Spiele kennen und die sich als Einstellung einbauen lassen. 342 von 489 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
 
 Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die Nummern bleiben gleich, neue Regeln kommen immer unten dazu.
 
@@ -42,9 +42,12 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Durak](#durak) | 23 | 0 | 0 |
 | [Siebzehn und Vier](#siebzehn-und-vier) | 4 | 8 | 6 |
 | [Go Fish](#go-fish) | 11 | 0 | 0 |
+| [Spades](#spades) | 38 | 0 | 0 |
+| [Belote](#belote) | 29 | 0 | 0 |
 | [Pyramide](#pyramide) | 2 | 4 | 0 |
 | [Schlafmütze](#schlafmuetze) | 13 | 0 | 0 |
 | [Scopa](#scopa) | 20 | 0 | 0 |
+| [Katz und Maus](#katz-und-maus) | 18 | 0 | 0 |
 
 ## Womit wir anfangen würden
 
@@ -582,6 +585,85 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 10 | Ende der Runde | Wenn alles gesammelt ist, der Teich leer ist oder jemand keine Karten mehr hat. | häufig | ✔ einstellbar, Vorgabe: wenn alles gesammelt ist |
 | 11 | Punkte | Ein Punkt je Vierling oder Paar, oder nach dem Wert der Karten. | selten | ✔ einstellbar, Vorgabe: einen je Vierling oder Paar |
 
+<a id="spades"></a>
+## Spades
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Spielart | Klassisch, Spiegel (Zahl der Pik), Whiz (Zahl der Pik oder Nil) oder Suicide (einer im Paar spielt Nil). | öfter | ✔ einstellbar, Vorgabe: Klassisch |
+| 2 | Punktziel | 200, 300, 500 oder 1000 Punkte. | häufig | ✔ einstellbar, Vorgabe: 500 Punkte |
+| 3 | Jeder für sich | Auch zu viert ohne Partner, im Englischen Cutthroat. | öfter | ✔ einstellbar, Vorgabe: in Paaren |
+| 4 | Schluss im Minus | Bei −200 oder −500 Punkten ist die Partie vorbei. | öfter | ✔ einstellbar, Vorgabe: geht weiter |
+| 5 | Zweimal verfehlt heißt verloren | Wer seine Ansage zwei- oder dreimal nacheinander verfehlt, verliert die Partie. | öfter | ✔ einstellbar, Vorgabe: ist erlaubt |
+| 6 | Boston | Alle Stiche bringen 200 Punkte oder gleich den Sieg. | öfter | ✔ einstellbar, Vorgabe: nichts Besonderes |
+| 7 | Joker und hohe Zweien | Joker und bestimmte Zweien stehen über dem Pik-Ass. | häufig | ✔ einstellbar, Vorgabe: Pik-Ass |
+| 8 | Zwei übrige Karten | Mit Jokern und allen Zweien bleiben zwei Karten übrig: Der Geber tauscht damit, oder sie bleiben verdeckt. | selten | ✔ einstellbar, Vorgabe: zwei Zweien raus |
+| 9 | Zu zweit | Jeder stellt sein Blatt durch Ziehen selbst zusammen, oder es werden einfach 13 Karten gegeben. | öfter | ✔ einstellbar, Vorgabe: Karten ziehen |
+| 10 | Drei Karten weitergeben | Vor den Ansagen gibt jeder drei Karten an den Partner oder nach links. | selten | ✔ einstellbar, Vorgabe: nein |
+| 11 | Neu geben ohne Pik | Wer kein Pik oder nur kleine Karten hat, darf neu geben lassen. | öfter | ✔ einstellbar, Vorgabe: gibt es nicht |
+| 12 | Mindestansage | Beide Partner müssen zusammen mindestens zwei bis fünf Stiche ansagen, meistens vier. | öfter | ✔ einstellbar, Vorgabe: keine |
+| 13 | Die Summe geht nie auf | Der Letzte darf die Summe der Ansagen nicht genau auf 13 bringen. | selten | ✔ einstellbar, Vorgabe: aus |
+| 14 | Keine Eins | Eine Ansage von nur einem Stich ist verboten. | selten | ✔ einstellbar, Vorgabe: aus |
+| 15 | Zweite Ansagerunde | Nach der ersten Runde darf jeder seine Ansage noch erhöhen. | selten | ✔ einstellbar, Vorgabe: aus |
+| 16 | Erste Runde ohne Ansagen | In der ersten Runde zählt einfach jeder Stich zehn Punkte. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 17 | Blind ansagen | Wer ansagt, bevor er seine Karten sieht, spielt um das Doppelte. | öfter | ✔ einstellbar, Vorgabe: nein |
+| 18 | Die ersten sechs oder neun | Zusätzliche Ansage: Die eigene Seite holt die ersten sechs oder neun Stiche. Im Englischen Bemo. | selten | ✔ einstellbar, Vorgabe: aus |
+| 19 | Nil | Wer keinen Stich ansagt und keinen bekommt, erhält 100 oder 50 Punkte. Manche spielen ohne. | häufig | ✔ einstellbar, Vorgabe: 100 Punkte |
+| 20 | Nil nur bei Rückstand | Nil darf nur ansagen, wer 50 oder 100 Punkte zurückliegt. | selten | ✔ einstellbar, Vorgabe: jederzeit |
+| 21 | Tauschen beim Nil | Der Nil-Spieler tauscht eine bis drei Karten mit seinem Partner. | öfter | ✔ einstellbar, Vorgabe: keine |
+| 22 | Blindes Nil | Nil vor dem Aufnehmen der Karten zählt doppelt, meist nur bei 100 Punkten Rückstand. | häufig | ✔ einstellbar, Vorgabe: ab 100 Punkten Rückstand |
+| 23 | Tauschen beim blinden Nil | Üblich sind zwei Karten, die mit dem Partner getauscht werden. | öfter | ✔ einstellbar, Vorgabe: 2 Karten |
+| 24 | Stiche nach geplatztem Nil | Sie zählen als Überstiche, helfen dem Partner oder zählen gar nicht. | öfter | ✔ einstellbar, Vorgabe: zählen als Überstiche |
+| 25 | Geplatztes Nil verdirbt alles | Mit dem Nil ist auch die Ansage des Partners verloren. | selten | ✔ einstellbar, Vorgabe: aus |
+| 26 | Doppeltes Nil | Beide Partner spielen Nil: verboten, einzeln gezählt, 500 Punkte oder der Sieg. | öfter | ✔ einstellbar, Vorgabe: zählt einzeln |
+| 27 | Pik ausspielen | Erst nach dem Aufbrechen, ab dem zweiten oder vierten Stich oder jederzeit. | häufig | ✔ einstellbar, Vorgabe: wenn schon gestochen wurde |
+| 28 | Wer beginnt | Links vom Geber, der Geber, die höchste Ansage, oder jeder legt sein kleinstes Kreuz. | öfter | ✔ einstellbar, Vorgabe: links vom Geber |
+| 29 | Kein Pik im ersten Stich | Im ersten Stich darf niemand mit Pik stechen. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 30 | Höher spielen ist Pflicht | Wer überbieten kann, muss es tun, notfalls mit Pik. | selten | ✔ einstellbar, Vorgabe: aus |
+| 31 | Der große Joker fordert | Wird er ausgespielt, muss jeder sein höchstes Pik legen. | selten | ✔ einstellbar, Vorgabe: aus |
+| 32 | Überstiche | Zehn gesammelte Überstiche kosten 100 Punkte. Andere ziehen jeden einzeln ab oder zählen sie gar nicht. | häufig | ✔ einstellbar, Vorgabe: je zehn kosten 100 |
+| 33 | Zehn für 200 | Eine Ansage ab zehn Stichen bringt oder kostet 200 Punkte. | häufig | ✔ einstellbar, Vorgabe: nein |
+| 34 | Zu viele Stiche | Drei Stiche zu viel oder doppelt so viele wie angesagt gelten als verfehlt. | selten | ✔ einstellbar, Vorgabe: sind erlaubt |
+| 35 | Strafe für verfehlte Ansagen | Zehn Punkte je angesagtem oder nur je fehlendem Stich, oder gar keine. | öfter | ✔ einstellbar, Vorgabe: 10 je angesagtem Stich |
+| 36 | Jeder muss selbst treffen | Die Ansagen der Partner werden einzeln abgerechnet. | selten | ✔ einstellbar, Vorgabe: aus |
+| 37 | Genau getroffen | Eine genau getroffene Ansage bringt zehn Punkte extra. | selten | ✔ einstellbar, Vorgabe: aus |
+| 38 | Letzter Stich | Der letzte Stich der Runde bringt zehn Punkte extra. | selten | ✔ einstellbar, Vorgabe: aus |
+
+<a id="belote"></a>
+## Belote
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Belote coinchée | Ihr bietet Punkte von 80 bis Capot, auch mit sans atout und tout atout. Die Gegner dürfen Kontra sagen. | häufig | ✔ einstellbar, Vorgabe: Klassisch |
+| 2 | Belote contrée | Wie die Coinchée, aber nur mit Farben als Trumpf. | häufig | ✔ bei „Spielart“ |
+| 3 | Belote moderne | Im zweiten Durchgang darf man auch sans atout oder tout atout ansagen. | öfter | ✔ bei „Spielart“ |
+| 4 | Bulgarische Belote | Trumpfarten überbieten sich in fester Reihenfolge, gerechnet wird in Zehnern. | häufig | ✔ bei „Spielart“ |
+| 5 | Sechs Karten ohne offene Karte | Man sieht sechs von acht Karten und nennt eine Farbe, notfalls muss der Geber. So beginnt die kroatische Bela. | öfter | ✔ bei „Spielart“ |
+| 6 | Punktziel | 501, 1000, 1500 oder 2000 Punkte, oder eine feste Rundenzahl. | häufig | ✔ einstellbar, Vorgabe: 1000 Punkte |
+| 7 | Folgen und Vierlinge | Tierce 20, Cinquante 50, Cent 100, Carré 100 bis 200. Nur die höchste Ansage zählt. | häufig | ✔ einstellbar, Vorgabe: wie üblich |
+| 8 | Der Geber muss Trumpf bestimmen | Passen alle, wird nicht neu gegeben. | öfter | ✔ einstellbar, Vorgabe: wie üblich |
+| 9 | Offener Bube muss genommen werden | Der Erste nach dem Geber muss ihn nehmen. | selten | ✔ einstellbar, Vorgabe: aus |
+| 10 | Sans und tout atout sofort | In der Moderne schon im ersten Durchgang erlaubt. | selten | ✔ einstellbar, Vorgabe: aus |
+| 11 | Mindestgebot | Geboten wird ab 80, 90 oder 100. | öfter | ✔ einstellbar, Vorgabe: 80 |
+| 12 | Kontra und Überkontra | Verdoppelt das Blatt oder zählt vierfach. Der Gewinner bekommt alles. | häufig | ✔ einstellbar, Vorgabe: Kontra und Überkontra |
+| 13 | Coinche à la volée | Kontra darf man jederzeit rufen, auch wenn man nicht dran ist. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 14 | Générale | Der Ansager holt alle acht Stiche ganz allein, für 500 Punkte. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 15 | Bei Capot spielt der Ansager aus | Sonst beginnt immer der Spieler nach dem Geber. | selten | ✔ einstellbar, Vorgabe: aus |
+| 16 | Gleich hohe Ansagen heben sich auf | Dann bekommt keine Seite Punkte für Folgen. | selten | ✔ einstellbar, Vorgabe: aus |
+| 17 | Acht in einer Reihe gewinnt | Alle acht Karten einer Farbe gewinnen sofort die Partie. | selten | ✔ einstellbar, Vorgabe: aus |
+| 18 | Ansagen bei Dedans | Sie gehen an die Gegner, verfallen oder bleiben beim Ansager. | öfter | ✔ einstellbar, Vorgabe: gehen an die Gegner |
+| 19 | Belote als Zugabe | Die 20 Punkte zählen nicht für die nötige Hälfte, oder sie gehen mit verloren. | öfter | ✔ einstellbar, Vorgabe: zählen mit |
+| 20 | Untertrumpfen freiwillig | Wer nicht höher trumpfen kann, darf abwerfen. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 21 | Den Partner nicht überbieten | Führt der Partner mit Trumpf, darf man niedriger bedienen. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 22 | Immer trumpfen müssen | Auch wenn der Partner den Stich schon hat. | selten | ✔ einstellbar, Vorgabe: aus |
+| 23 | In jeder Farbe höher legen | Die Pflicht zum Überbieten gilt nicht nur bei Trumpf. | selten | ✔ einstellbar, Vorgabe: aus |
+| 24 | Litige | Bei 81 zu 81 bleibt die Hälfte offen, der Ansager verliert, oder jeder behält seine Punkte. | häufig | ✔ einstellbar, Vorgabe: bleibt offen |
+| 25 | Gemachte oder gebotene Punkte | Bei der Coinchée zählen Gebot und Stiche, nur das Gebot oder nur die Stiche. | häufig | ✔ einstellbar, Vorgabe: Gebot und Stiche |
+| 26 | Pik zählt doppelt | Oder sans atout zählt doppelt und tout atout dreifach. | selten | ✔ einstellbar, Vorgabe: nein |
+| 27 | Volle Punkte bei sans und tout atout | 260 und 258 Punkte im Spiel statt 162. | öfter | ✔ einstellbar, Vorgabe: wie üblich |
+| 28 | Auf Zehner runden | Aus 162 Punkten werden 160. | häufig | ✔ einstellbar, Vorgabe: wie üblich |
+| 29 | Zu dritt: mehr als jeder Einzelne | Der Ansager muss nicht beide Gegner zusammen schlagen. | selten | ✔ einstellbar, Vorgabe: aus |
+
 <a id="pyramide"></a>
 ## Pyramide
 
@@ -638,6 +720,30 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 18 | Gute Blätter ansagen | Drei Karten unter 10 bringen drei Punkte, drei gleiche zehn. | öfter | ✔ einstellbar, Vorgabe: aus |
 | 19 | Geber nimmt 15 und 30 | Ergeben die ersten vier Karten 15 oder 30, zählen sie für den Geber als eine oder zwei Scope. | selten | ✔ einstellbar, Vorgabe: aus |
 | 20 | Zu viert und zu sechst | Zwei Teams, zu sechst auch drei Paare, oder jeder für sich. | häufig | ✔ einstellbar, Vorgabe: zwei Teams |
+
+<a id="katz-und-maus"></a>
+## Katz und Maus
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Größe des Vorrats | 5, 10, 13, 15, 20, 26 oder 30 Karten müssen weg. | häufig | ✔ einstellbar, Vorgabe: 20 |
+| 2 | Könige sind Joker | Könige ersetzen jede Karte, oder sie sind normale Karten und jeder Stapel geht bis zum König. | häufig | ✔ einstellbar, Vorgabe: an |
+| 3 | Zusätzliche Joker | Je Kartenspiel kommen ein oder zwei echte Joker dazu. | häufig | ✔ einstellbar, Vorgabe: Keine |
+| 4 | Joker nie als Ass | Ein neuer Stapel beginnt nur mit einem echten Ass. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 5 | Joker nicht ablegen | Joker dürfen nicht auf die eigenen Ablagen, solange man etwas anderes hat. | öfter | ✔ einstellbar, Vorgabe: aus |
+| 6 | Stapel in der Mitte | Drei, vier oder acht gemeinsame Stapel wachsen zugleich. | häufig | ✔ einstellbar, Vorgabe: 3 |
+| 7 | Zahl der Ablagen | Jeder hat drei, vier oder fünf Ablagen. | öfter | ✔ einstellbar, Vorgabe: 4 |
+| 8 | Handkarten | Vier bis sieben Karten auf der Hand. | öfter | ✔ einstellbar, Vorgabe: 5 |
+| 9 | Wer beginnt | Es beginnt die höhere Vorratskarte oder der Spieler links vom Geber. | öfter | ✔ einstellbar, Vorgabe: Höhere Vorratskarte |
+| 10 | Leere Hand auffüllen | Wer alle Handkarten anlegt, zieht sofort neue oder erst im nächsten Zug. | häufig | ✔ einstellbar, Vorgabe: an |
+| 11 | Asse und Zweien müssen | Spielbare Asse (und Zweien) müssen in die Mitte, bevor der Zug endet. | öfter | ✔ einstellbar, Vorgabe: Keine |
+| 12 | Streng ablegen | Auf eine Ablage passt nur eine gleiche oder eine um eins niedrigere Karte. | öfter | ✔ einstellbar, Vorgabe: Beliebig |
+| 13 | Beenden ohne abzulegen | Man darf aufhören und seine Handkarten behalten. | selten | ✔ einstellbar, Vorgabe: aus |
+| 14 | Partner zu viert | Zu viert spielen zwei gegen zwei oder jeder für sich. | öfter | ✔ einstellbar, Vorgabe: Zwei gegen zwei |
+| 15 | Karten des Partners | Man darf Vorrat und Ablagen des Partners anlegen, nur den Vorrat oder gar nichts. | öfter | ✔ einstellbar, Vorgabe: Vorrat und Ablagen |
+| 16 | Sieg eines Paares | Ein Paar gewinnt, wenn beide Vorräte leer sind oder schon einer. | selten | ✔ einstellbar, Vorgabe: Beide leer |
+| 17 | Punkte für übrige Karten | Der Sieger bekommt die übrigen Vorratskarten der Gegner und fünf Punkte, oder nur einen Punkt je Sieg. | öfter | ✔ einstellbar, Vorgabe: Übrige Karten + 5 |
+| 18 | Punktziel | Gespielt wird bis 25, 50 oder 100 Punkte statt über feste Runden. | selten | ✔ einstellbar, Vorgabe: Feste Runden |
 
 ## Woher die Regeln kommen
 
