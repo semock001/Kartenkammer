@@ -10,7 +10,7 @@
  * Eine Frage besteht aus mehreren Schritten. Damit sie zusammenpassen, hängt der Zufall nur am Spielstand.
  */
 export default (kit, tune) => {
-  let W = { most: 5000, least: 24, cut: 2.6, twice: 2, deals: 40, fresh: 5, again: 0.35, quiet: 0.35, step: [0, 0.12, 0.3, 0.6, 1.3], ...tune };
+  let W = { most: 5000, least: 24, cut: 2.6, twice: 2, tries: 5, doubt: 0.4, deals: 40, fresh: 5, again: 0.35, quiet: 0.35, step: [0, 0.12, 0.3, 0.6, 1.3], ...tune };
   const { rank } = kit;
 
   /** Alle Fragen, die gerade möglich sind: Person, Wert und vielleicht eine bestimmte Karte. */
@@ -79,16 +79,28 @@ export default (kit, tune) => {
       set(x) { if (x.seed !== undefined) seed = x.seed | 0 || 1; if (x.deep !== undefined) deep = x.deep; if (x.turn !== undefined) turn = x.turn; if (x.asks !== undefined) asks = x.asks; over = false; }, run() { for (let i = 0; i < 400 && !over; i++) step(); } };
   }
   const FAST = {have: 0.4, sure: 0.5, told: 0.5, noise: 0.1};
+  /**
+   * Wer hat etwas wohl nicht? Wer dran war und einen Wert liegen ließ, von dem alle wussten, wo er steckt, hat ihn selbst nicht: Sonst hätte er ihn
+   * geholt. Seine letzte Frage erkennt man daran, dass er den Wert seither sicher hat. Liefert je Sitz die Werte.
+   */
+  function without(state, seat) {
+    const R = [...kit.RANKS]; return state.hands.map((_, q) => {
+      if (q === seat) return []; const { wann, min } = state; const last = Math.max(-1, ...R.map((r) => (min[q][r] > 0 ? wann[q][r] : -1))); if (last < 1) return [];
+      return R.filter((r) => !min[q][r] && wann[q][r] !== last && min.some((m, x) => x !== q && m[r] > 0 && wann[x][r] < last));
+    });
+  }
+  /** Eine gedachte Verteilung, die eher dazu passt. Er kann die Karte ja seither geangelt haben: Nachgezählt kommt das 0,4-mal so oft vor, wie der Zufall sagt. */
+  function likely(sample, none, dice) { let x = null; for (let t = 0; t < W.tries; t++) { x = sample(); let odd = 0; none.forEach((list, q) => { if (list.length) for (const c of x.hands[q]) if (list.includes(rank(c))) odd += 1; }); if (!odd || dice() < W.doubt ** odd) return x; } return x; }
   /** Profi: jede Frage in vielen Verteilungen zu Ende spielen, die zu allem passen, was bisher zu hören war. Wer deutlich zurückliegt, scheidet aus. */
   function plan4(state, seat, game, dice, sample, ms) {
     const { regeln } = state; const n = state.hands.length; const until = performance.now() + ms; const R = kit.RANKS; const byRank = regeln.wertung === 'wert';
     const o = { n, set: regeln.satz, one: regeln.frage === 'eine', again: regeln.weiter, luck: regeln.glueck, left: regeln.danach !== 'gefragt', empty: regeln.leer, fresh: regeln.start, end: regeln.ende, worth: [...R].map((r) => (byRank ? (r === 'A' ? 1 : 'TJQK'.includes(r) ? 10 : Number(r)) : 1)) }; const w = makeWorld(o, FAST);
     const pond = 1 << n; const know = new Uint8Array(n * 13); const may = new Uint8Array(n * 13); const gone = new Uint8Array(13);
     [...R].forEach((r, k) => { const cards = kit.SUITS.map((s) => `${s}${r}.0`); gone[k] = cards.filter((c) => !state.wer[c]).length; for (let p = 0; p < n; p++) { const i = p * 13 + k; know[i] = state.min[p][r]; const free = cards.some((c) => state.wer[c] & (1 << p) && state.wer[c] & pond || (state.wer[c] & (1 << p) && state.wer[c] & (state.wer[c] - 1))); const age = state.wann[p][r]; may[i] = know[i] ? state.hands[p].length : !free ? 0 : age >= 0 && age < state.fragen ? Math.min(state.hands[p].length, 1 + Math.floor((state.fragen - age) / n / 2)) : state.hands[p].length; } });
-    let arms = questions(state, seat, game).map((q) => ({ ...q, r: q.r, k: R.indexOf(q.r), got: [] })); let count = 0;
+    let arms = questions(state, seat, game).map((q) => ({ ...q, r: q.r, k: R.indexOf(q.r), got: [] })); let count = 0; const none = without(state, seat);
     const gap = (a, b) => { let m = 0; let q = 0; for (let k = 0; k < count; k++) { const d = a.got[k] - b.got[k]; m += d; q += d * d; } m /= count; return { m, se: Math.sqrt(Math.max(1e-9, q / count - m * m) / count) }; }; const best = () => arms.reduce((a, b) => (gap(b, a).m > 0 ? b : a));
     while (count < W.most && arms.length > 1 && (count < W.least || performance.now() < until)) {
-      const x = count ? sample() : state; const hands = x.hands.map((h) => h.map((c) => R.indexOf(rank(c)))); const deck = x.stock.map((c) => R.indexOf(rank(c)));
+      const x = likely(sample, none, dice); const hands = x.hands.map((h) => h.map((c) => R.indexOf(rank(c)))); const deck = x.stock.map((c) => R.indexOf(rank(c)));
       for (let twice = 0; twice < W.twice; twice++) {
         const seed = 1 + Math.floor(dice() * 2 ** 31); for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(dice() * (i + 1)); const t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
         for (const a of arms) {

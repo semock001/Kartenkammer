@@ -24,10 +24,13 @@ export default (kit, tune) => {
     trust: 0.1,                      // ein wenig zählt auch die Trefferaussicht selbst, das glättet den Zufall
     step: [0, 0.1, 0.24, 0.45, 1],   // was eins, zwei, drei, vier Karten einer Gruppe wert sind
     fresh: 4, whim: 0.45,            // so viele Fragen lang erinnert sich Stufe 2, so sehr fragt sie nach Laune
-    most: 5000, least: 24, broad: 16, cut: 2.6, thrift: 0.3,      // Profi: Verteilungen höchstens und mindestens, Fragen zur Auswahl, ab wann eine ausscheidet und wie viel ein sicherer Treffer zusätzlich zählt
+    most: 5000, least: 24, broad: 16, cut: 2.6, thrift: 0.3, doubt: 0.4,      // Profi: Verteilungen höchstens und mindestens, Fragen zur Auswahl, ab wann eine ausscheidet und wie viel ein sicherer Treffer zusätzlich zählt
     ...tune,
   };
   const BASIS = W; const PROBE = (o, level) => { const p = o?.probe; W = p ? { ...BASIS, ...(level > 4 ? p.b : p.a) } : BASIS; };
+  /** So fragen die Mitspieler in der ausgedachten Partie. asked: hat selbst danach gefragt, step: nahe am Quartett, tell: verrät eine neue Gruppe. OLD spielt für Stufe 3, PRO hat sich im Selbstspiel durchgesetzt. */
+  const OLD = { asked: 0.2, step: 0.5, noise: 0.1, tell: 0 };
+  const PRO = { asked: 0.59, step: 0.03, noise: 0.19, tell: 0.65 };
   const bit = (i) => 1 << i;
   const bits = (m) => { let n = 0; for (let x = m; x; x &= x - 1) n++; return n; };
 
@@ -67,7 +70,7 @@ export default (kit, tune) => {
    * Spielt eine ausgedachte Verteilung zügig zu Ende: Alle holen, was sie sicher wissen, und raten sonst vernünftig.
    * first ist die erste Frage von seat. Liefert die Quartette von seat minus den Schnitt der anderen.
    */
-  function playOut(state, where0, seat, first, dice) {
+  function playOut(state, where0, seat, first, dice, V = OLD, all4 = false) {
     const n = state.hands.length; const { platz, regeln } = state; const where = where0.slice(); const wer = state.wer.slice(); const all = bit(n); const room = Array(n + 1).fill(0); const own = Array(n * 8).fill(0); const min = state.min.flat(); const score = Array(n).fill(0);
     let stock = 0; let left = 0; for (let g = 0; g < 8; g++) for (let k = 0; k < 4; k++) { const i = platz[g * 4 + k]; if (i < 0 || !wer[i]) continue; if (!k) left++; room[where[i]]++; if (where[i] < n) own[where[i] * 8 + g]++; else stock++; }
     const move = (i, g, to) => { room[where[i]]--; if (where[i] < n) own[where[i] * 8 + g]--; where[i] = to; room[to]++; own[to * 8 + g]++; };
@@ -80,12 +83,12 @@ export default (kit, tune) => {
       while (stock && room.some((r, p) => p < n && !r)) draw(room.findIndex((r, p) => p < n && !r));
       if (!left || empty()) break; if (!room[turn]) { do turn = (turn + 1) % n; while (!room[turn]); }
       if (!ask) {
-        let best = -1; let bi = 0; let bg = 0; let bp = 0; let people = 0; for (let p = 0; p < n; p++) if (p !== turn && room[p]) people |= bit(p); if (!people) break;
+        let best = -1; let bi = 0; let bg = 0; let bp = 0; let people = 0; for (let p = 0; p < n; p++) if (p !== turn && room[p]) people |= bit(p); if (!people) break; const Q = V[turn] || V;
         for (let g = 0; g < 8; g++) {
           const have = own[turn * 8 + g]; if (have ? have > 3 : !regeln.jede || platz[g * 4] < 0 || !wer[platz[g * 4]]) continue;
           for (let k = 0; k < 4; k++) {
             const i = platz[g * 4 + k]; if (where[i] === turn) continue; const m = wer[i] & people; if (!m) continue; const sure = (wer[i] & ~bit(turn)) === m && !(m & (m - 1)); let sum = 0; for (let p = 0; p < n; p++) if (m & bit(p)) sum += room[p];
-            for (let p = 0; p < n; p++) if (m & bit(p)) { const v = (sure ? 1.5 : room[p] / sum + (min[p * 8 + g] ? 0.2 : 0)) + W.step[have + 1] * 0.5 + dice() * 0.1; if (v > best) { best = v; bi = i; bg = g; bp = p; } }
+            for (let p = 0; p < n; p++) if (m & bit(p)) { const hope = sure ? 1 : room[p] / sum; const v = (sure ? 1.5 : hope + (min[p * 8 + g] ? Q.asked : 0)) + W.step[have + 1] * Q.step + dice() * Q.noise - (1 - hope) * (min[turn * 8 + g] ? 0 : Q.tell); if (v > best) { best = v; bi = i; bg = g; bp = p; } }
           }
         }
         if (best < 0) { const g = own.findIndex((x, at) => x && Math.floor(at / 8) === turn) % 8; bg = g; bi = platz[g * 4 + [0, 1, 2, 3].find((k) => where[platz[g * 4 + k]] !== turn)]; bp = 0; while (!(people & bit(bp))) bp++; }
@@ -99,7 +102,7 @@ export default (kit, tune) => {
     }
     // Notbremse: Offene Gruppen bekommt, wer die meisten Karten davon hat
     if (left && !empty()) for (let g = 0; g < 8; g++) { let best = 0; let who = -1; for (let p = 0; p < n; p++) { const k = own[p * 8 + g]; if (k > best) { best = k; who = p; } else if (k === best) who = -1; } if (who >= 0) score[who]++; }
-    return score[seat] - (kit.sum(score) - score[seat]) / (n - 1);
+    if (all4) return score; return score[seat] - (kit.sum(score) - score[seat]) / (n - 1);
   }
 
   /** Stufe 3: die aussichtsreichsten Fragen auswählen und jede in denselben Verteilungen zu Ende spielen. */
@@ -116,11 +119,25 @@ export default (kit, tune) => {
   }
 
   /**
+   * Was der letzte Fragende wohl nicht hat: Gruppen, in denen für alle sichtbar war, wo eine Karte steckt. Hätte er selbst eine daraus, hätte er sie sich
+   * geholt, statt auf ein Nein zu raten. Man erkennt ihn an der jüngsten Frage nach einer Karte, die ich nicht habe. Liefert { p, groups } oder null.
+   */
+  function without(state, t, seat, game) {
+    if (!t.exact || state.regeln.bluff) return null; let last = 0; let at = -1; state.cards.forEach((c, i) => { if (state.wer[i] && !t.hand.includes(c) && state.wann[i] > last) { last = state.wann[i]; at = i; } }); if (at < 0) return null;
+    const g = game.groupOf(state.cards[at]); const by = t.people.filter((p) => state.min[p][g] > 0 && !(state.wer[at] & bit(p))); if (by.length !== 1) return null; const [p] = by;
+    const groups = [0, 1, 2, 3, 4, 5, 6, 7].filter((h) => h !== g && !state.min[p][h] && [0, 1, 2, 3].some((k) => { const i = state.platz[h * 4 + k]; return i >= 0 && state.wer[i] && bits(state.wer[i]) === 1 && !(state.wer[i] & bit(p)) && state.wann[i] < last; })); return groups.length ? { p, groups } : null;
+  }
+  /** Eine Verteilung, die eher auch dazu passt. Nachgezählt kommt so eine Gruppe dann 0,4-mal so oft vor, wie der Zufall sagt. */
+  function likely(state, t, seat, dice, game, none) {
+    let w = deal(state, t, seat, dice, game); if (!none) return w; for (let k = 0; k < 5; k++) { let odd = 0; for (const g of none.groups) if ([0, 1, 2, 3].some((j) => w[state.platz[g * 4 + j]] === none.p)) odd += 1; if (!odd || dice() < W.doubt ** odd) return w; w = deal(state, t, seat, dice, game); } return w;
+  }
+
+  /**
    * Profi: alle Fragen, die etwas bringen können, in denselben Verteilungen zu Ende spielen, so lange die Zeit reicht. Wer deutlich zurückliegt, scheidet
    * aus. So zählt mit, was eine Frage den anderen verrät und wer nach einem Nein dran ist.
    */
   function plan4(state, seat, t, dice, game, ms) {
-    const until = performance.now() + ms; const deals = Array.from({ length: W.deals }, () => deal(state, t, seat, dice, game)); let arms = [];
+    const until = performance.now() + ms; const none = W.doubt < 1 ? without(state, t, seat, game) : null; const deals = Array.from({ length: W.deals }, () => likely(state, t, seat, dice, game, none)); let arms = [];
     for (const g of t.mine) {
       const cards = game.cardsOf(g).filter((c) => !t.hand.includes(c)).map(t.index);
       for (const i of t.exact ? cards : cards.slice(0, 1)) for (const p of t.people) { let hit = 0; for (const w of deals) if (t.exact ? w[i] === p : cards.some((x) => w[x] === p)) hit++; const q = hit / deals.length; if (q) arms.push({ g, i, p, q, value: q * (1 + W.step[t.own[g] + 1]), got: [] }); }
@@ -128,7 +145,7 @@ export default (kit, tune) => {
     if (!arms.length) return plan12(state, seat, t, dice, game, 2); arms.sort((a, b) => b.value - a.value || a.i - b.i || a.p - b.p); arms = arms.slice(0, W.broad); let n = 0; const bonus = (o) => o.value * W.trust * W.thrift;
     const gap = (a, b) => { let m = 0; let q = 0; for (let k = 0; k < n; k++) { const d = a.got[k] - b.got[k]; m += d; q += d * d; } m /= n; return { m: m + bonus(a) - bonus(b), se: Math.sqrt(Math.max(1e-9, q / n - m * m) / n) }; }; const best = () => arms.reduce((a, b) => (gap(b, a).m > 0 ? b : a));
     while (n < W.most && arms.length > 1 && (n < W.least || performance.now() < until)) {
-      const w = n < deals.length ? deals[n] : deal(state, t, seat, dice, game); const seed = Math.floor(dice() * 1e9); for (const o of arms) o.got.push(playOut(state, w, seat, o, kit.makeRng(seed))); n += 1;
+      const w = n < deals.length ? deals[n] : likely(state, t, seat, dice, game, none); const seed = Math.floor(dice() * 1e9); for (const o of arms) o.got.push(playOut(state, w, seat, o, kit.makeRng(seed), PRO)); n += 1;
       if (n >= 40 && n % 20 === 0) { const top = best(); arms = arms.filter((o) => { if (o === top) return true; const g = gap(top, o); return g.m < W.cut * g.se; }); }
     }
     const o = arms.length > 1 ? best() : arms[0]; return { g: o.g, to: o.p, card: t.exact ? state.cards[o.i] : null };
@@ -229,7 +246,7 @@ export default (kit, tune) => {
   }
 
   return {
-    top: 4,
+    top: 4, lab: { playOut, table, PRO },
     choose({ legal, seat, level, game, sample, rng, ms = 400, options }) {
       PROBE(options, level); const state = sample(); const job = { legal, seat, level: Math.min(3, level), state, game, rng };
       return state.phase === 'wahl' ? name(job) : state.phase === 'legen' ? answer(job) : ask({ ...job, level, ms });
