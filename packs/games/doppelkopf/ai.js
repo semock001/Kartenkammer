@@ -848,6 +848,62 @@ export default (kit) => {
     return list;
   }
 
+  /* ---------------------------------------------------------------- */
+  /* Profi: ein gemeinsamer Suchbaum über alle Verteilungen             */
+  /* ---------------------------------------------------------------- */
+  /*
+   * Stufe 3 lässt nach der eigenen Karte alle nach Faustregeln weiterspielen. Hier wächst dazu ein Baum: Jeder Knoten ist ein
+   * Verlauf, den alle am Tisch sehen könnten, und gilt für alle Verteilungen zugleich. So lernt die Suche auch, wie die anderen
+   * am besten antworten und was ich danach spiele, ohne dass jemand fremde Karten kennt. Die Faustregeln geben die Richtung
+   * vor (Vorwissen), was sich in den Durchläufen bewährt, bekommt mehr Besuche.
+   */
+  const NODES = 1 << 15; let kid = null; let seen; let won; let forRe; let grown = 1;
+  const path = new Int32Array(64); const mover = new Uint8Array(64); const wish = new Float64Array(24);
+  function plant() {
+    if (!kid) { kid = new Int32Array(NODES * 24); seen = new Int32Array(NODES); won = new Float64Array(NODES); forRe = new Float64Array(NODES); }
+    kid.fill(0, 0, grown * 24); seen.fill(0, 0, grown); won.fill(0, 0, grown); forRe.fill(0, 0, grown); grown = 1;
+  }
+  function tree(me, worlds, calls, until, P) {
+    const re = callOf(calls, 're'); const ko = callOf(calls, 'kontra'); load(pool[worlds[0]]);
+    const n = weighAll(me, brain[me]); const all = Array.from(options.subarray(0, n), (t, i) => ({ t, sum: 0, w: 0, hint: n > 1 ? marks[i] : 0, ends: [], bias: 0 }));
+    const holder = (leader + best) & 3; let mates = 0; let mass = 0; for (const i of worlds) { mass += heavy[i]; if (pool[i].i[holder] === party[me]) mates += heavy[i]; }
+    const risky = foxes && tn > 0 && rel[me * 4 + holder] === -1 && !beats(DA, trick[best]);
+    const calm = sensible(me, all, mates / mass); if (calm.length < 2) { const slot = pool[worlds[0]]; for (const i of worlds.slice(0, 120)) { load(pool[i]); play(me, calm[0].t); finishGame(); note(calm[0], me, re, ko, heavy[i]); } load(slot); return calm; }
+    const at = new Int8Array(24).fill(-1); all.forEach((o, i) => { at[o.t] = i; }); const open_ = new Uint8Array(24); let high = -1e9; for (const o of calm) high = Math.max(high, o.hint);
+    for (const o of calm) { open_[o.t] = 1; o.bias = BELIEF.prior * (o.hint - high) - (risky && o.t === DA ? BELIEF.fox : 0); }
+    plant(); let rounds = 0;
+    for (;; rounds++) {
+      if ((rounds & 15) === 15 && now() > until) break; const w = worlds[rounds % worlds.length]; load(pool[w]);
+      let node = 0; let depth = 0; let fresh = false; let first = -1;
+      while (nr < size && !fresh && depth < 60 && !(nil && tricksRe)) {
+        const p = (leader + tn) & 3; const k = weighAll(p, brain[p]); let pick_ = 0;
+        if (k > 1) {
+          let top_ = -1e9; for (let i = 0; i < k; i++) if (marks[i] > top_) top_ = marks[i]; let sum = 0; let visits = 0;
+          for (let i = 0; i < k; i++) { const t = options[i]; const c = kid[node * 24 + t]; wish[i] = node || open_[t] ? Math.exp((marks[i] - top_) / P.heat) : 0; sum += wish[i]; if (c) visits += seen[c]; }
+          const root = Math.sqrt(visits + 1); let score = -1e9; const mean = party[p] * forRe[node] / Math.max(1, seen[node]) - P.fresh;   // Neues gilt erst einmal als etwas schlechter als der Schnitt
+          for (let i = 0; i < k; i++) {
+            if (!node && !open_[options[i]]) continue; const c = kid[node * 24 + options[i]]; const m = c ? seen[c] : 0; const q = m ? won[c] / m : mean;
+            const v = q + (node ? 0 : all[at[options[i]]].bias) + P.c * (0.9 * wish[i] / sum + 0.1 / k) * root / (1 + m); if (v > score) { score = v; pick_ = i; }
+          }
+        }
+        const t = options[pick_]; const place = node * 24 + t; let c = kid[place];
+        if (!c) { if (grown >= NODES - 1) { play(p, t); if (!depth) first = t; break; } c = kid[place] = grown++; fresh = true; }
+        path[depth] = c; mover[depth++] = p; if (first < 0) first = t; node = c; play(p, t);
+      }
+      finishGame();
+      const v = points(eyesRe, eyesKo, tricksRe, tricksKo, bonus, solo >= 0, raise(re, force > 0), raise(ko, force < 0)) + (nil ? 0 : (eyesRe - 120) * BELIEF.eye);
+      seen[0]++; forRe[0] += v; for (let d = 0; d < depth; d++) { const c = path[d]; seen[c]++; forRe[c] += v; won[c] += party[mover[d]] * v; }
+      note(all[at[first]], me, re, ko, 1);
+    }
+    const list = all.filter((o) => o.w > 0); list.sort((a, b) => b.w - a.w || b.hint - a.hint); globalThis.PROBE?.(size * 4 - nr * 4 - tn, rounds);
+    return list;
+  }
+  /** Schreibt das Ende einer gedachten Partie zu der Karte, mit der sie anfing. */
+  function note(o, me, re, ko, w) { o.sum += (mine(me, re, ko) + (nil ? 0 : party[me] * (eyesRe - 120) * BELIEF.eye)) * w; o.w += w; o.ends.push([w, eyesRe, eyesKo, tricksRe, tricksKo, bonus, solo, party[me], force]); }
+  const now = () => performance.now();
+  const nr_ = (state) => state.log.length;
+  const PRO = { 4: { tree: true, c: 3, heat: 5, fresh: 0.5 }, 5: {}, 6: { tree: true, c: 1.5, heat: 5, fresh: 0.5 }, 7: { tree: true, c: 6, heat: 8, fresh: 0.5 } };
+
   /** Was brächte die nächste Ansage im Mittel, wenn ich danach so weiterspiele? */
   function callGain(ends, me, calls, action) {
     const re = callOf(calls, 're');
@@ -1070,8 +1126,8 @@ export default (kit) => {
     }).reduce((a, b) => (b.mean > a.mean ? b : a));
   }
 
-  function choose({ view, legal, seat, level, rng, options: rules, sample, game: rulebook }) {
-    const skill = SKILL[level] || SKILL[2];
+  function choose({ view, legal, seat, level: asked, rng, options: rules, sample, game: rulebook, ms = 400 }) {
+    const level = Math.min(3, asked); const pro = asked > 3 ? PRO[asked] : null; const skill = pro ? { ...SKILL[3], ms, tries: 900, keep: 450 } : SKILL[level] || SKILL[2];
     const until = Date.now() + skill.ms;
     const can = (id) => legal.some((a) => a.id === id);
 
@@ -1104,7 +1160,7 @@ export default (kit) => {
 
     const worlds = imagine(sample, seat, skill.tries, skill.keep, rng, until - skill.ms * 0.6);
     if (asking) return `partner:${swapValues(seat, worlds.slice(0, 200), state.calls).mate}`;
-    const found = explore(seat, worlds, state.calls, until);
+    const found = pro?.tree && !(size * 4 - nr_(state) <= EXACT) ? tree(seat, worlds, state.calls, performance.now() + Math.max(20, until - Date.now()), pro) : explore(seat, worlds, state.calls, until);
     if (can('genscher')) {
       const swap = swapValues(seat, worlds.slice(0, 100), state.calls);
       if (swap.mean > found[0].sum / found[0].w + (level === 3 ? 0.3 : 0.8)) return 'genscher';
@@ -1120,6 +1176,7 @@ export default (kit) => {
   }
 
   return {
+    top: 4,
     choose(input) {
       if (input.view.seats.length !== 5) return choose(input);
       // Zu fünft setzt der Geber aus, innen sitzen vier (siehe game.js)
