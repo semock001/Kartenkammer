@@ -313,13 +313,13 @@ export default (kit) => {
    * Liefert die Karten nach ihrem Mittelwert: [[Karte, Durchgänge, Mittel]].
    */
   function deep(w, rng, { rounds = 1e9, ms = 1e9, c: wide = 0.35, shooter = -1, least = 24, cut = 3.2, depth = 99, worlds = null }) {
-    reset(); const g = fresh(w); g.shooter = shooter; const stop = performance.now() + ms; deal(w, rng, g); rate(g); let arms = []; const root = Math.max(1, CN);
+    reset(); const g = fresh(w); g.shooter = shooter; const stop = performance.now() + ms; deal(w, rng, g); rate(g); let arms = [];
     { let sum = 0; let top = -1e9; for (let i = 0; i < CN; i++) top = Math.max(top, CV[i]); for (let i = 0; i < CN; i++) sum += Math.exp(HEAT * (CV[i] - top)); for (let i = 0; i < CN; i++) arms.push({ c: CC[i], kid: used++, got: [], sum: 0, p: Math.exp(HEAT * (CV[i] - top)) / sum }); }
-    const every = arms.slice(); const path = []; const actor = []; let n = 0;
+    const every = arms.slice(); const path = []; let n = 0;
     for (; n < rounds && arms.length > 1; n++) {
       if ((n & 3) === 3 && n > 7 && performance.now() > stop) break; const seed = (rng() * 2 ** 32) | 0;
       for (const arm of arms) {
-        if (worlds) { g.hand.set(worlds[n % worlds.length]); g.all.set(w.all); begin(w, g); } else deal(w, dice(seed), g); path.length = 0; actor.length = 0; let node = arm.kid; const me = g.turn; play(g, arm.c); let grown = false; const r = dice(seed + 77);
+        if (worlds) { g.hand.set(worlds[n % worlds.length]); g.all.set(w.all); begin(w, g); } else deal(w, dice(seed), g); path.length = 0; let node = arm.kid; const me = g.turn; play(g, arm.c); let grown = false; const r = dice(seed + 77);
         while (!g.done) {
           if (grown || used >= SIZE - 2 || path.length >= depth) { play(g, wise(g, r)); continue; }
           const k = rate(g); let top = CV[0]; for (let i = 1; i < k; i++) if (CV[i] > top) top = CV[i]; let sum = 0; for (let i = 0; i < k; i++) sum += CV[i] = Math.exp(HEAT * 0.5 * (CV[i] - top)); const root2 = Math.sqrt(seen[node] + 1); const p = g.turn; let best = -1; let score = -1e9; let kid = 0; const mean = seen[node] ? paid[node * 8 + p] / seen[node] : 0;
@@ -330,7 +330,7 @@ export default (kit) => {
       }
       if (n + 1 >= least && (n & 7) === 7) { const lead = arms.reduce((a, b) => (b.sum > a.sum ? b : a)); arms = arms.filter((a) => { if (a === lead) return true; let v = 0; const m = (lead.sum - a.sum) / (n + 1); for (let i = 0; i <= n; i++) v += (lead.got[i] - a.got[i] - m) ** 2; return m < cut * Math.sqrt(v / n / (n + 1)) || (v === 0 && n < 40); }); }
     }
-    void root; void actor; last.n = n; return every.map((a) => [a.c, a.got.length, a.sum / Math.max(1, a.got.length), a.p]).sort((a, b) => b[1] - a[1] || b[2] - a[2]);
+    last.n = n; return every.map((a) => [a.c, a.got.length, a.sum / Math.max(1, a.got.length), a.p]).sort((a, b) => b[1] - a[1] || b[2] - a[2]);
   }
   const last = { n: 0, ess: 0 };
   /** Kleiner schneller Zufall mit festem Anfang, damit jede Karte dieselbe Verteilung sieht. */
@@ -415,10 +415,11 @@ export default (kit) => {
   }
 
   /** Lohnt es sich, eine Karte offen anzumelden? Dieselben gedachten Partien einmal mit und einmal ohne. */
-  function expose(state, seat, game, rng, rounds) {
-    const can = state.hands[seat].filter((c) => game.showable(state.rules, c)); const seed = Math.floor(rng() * 2 ** 31);
-    const mean = (cards) => { const w = world({ ...state, doppelt: cards }, seat, game); const g = fresh(w); let sum = 0; for (let k = 0; k < rounds; k++) { const dice = kit.makeRng(seed + k); deal(w, dice, g); rollout(g, state, dice); sum += g.val[seat] * w.total; } return sum / rounds; };   // in Strafpunkten, denn verdoppelt ist mehr im Spiel
-    if (!can.length) return []; const base = mean([]); return can.filter((c) => mean([c]) > base + 0.35);
+  function expose(state, seat, game, rng, rounds, ms = 1e9) {
+    const can = state.hands[seat].filter((c) => game.showable(state.rules, c)); if (!can.length) { rng(); return []; } const seed = Math.floor(rng() * 2 ** 31); const stop = performance.now() + ms; let k = 0;
+    const arms = [[], ...can.map((c) => [c])].map((cards) => { const w = world({ ...state, doppelt: cards }, seat, game); return { w, g: fresh(w), sum: 0 }; });
+    for (; k < rounds && (k < 8 || performance.now() < stop); k++) for (const a of arms) { const dice = kit.makeRng(seed + k); deal(a.w, dice, a.g); rollout(a.g, state, dice); a.sum += a.g.val[seat] * a.w.total; }   // in Strafpunkten, denn verdoppelt ist mehr im Spiel
+    return can.filter((c, i) => arms[i + 1].sum / k > arms[0].sum / k + 0.35);
   }
 
   /** Durchmarsch: den anderen geben oder selbst abziehen? Es zählt, wie die Partie danach steht. */
@@ -440,7 +441,7 @@ export default (kit) => {
       if (state.phase === 'geben' || state.phase === 'melden') {
         const giving = state.phase === 'geben'; const size = state.zahl || 3; const key = `${state.phase}|${seat}|${level}|${state.hands[seat].join()}`; const dice = kit.makeRng([...key].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, 7));   // jeder Tipp wird neu gefragt, auch von einem anderen Rechen-Thread: gleiche Lage, gleiche Wahl
         if (memo?.key !== key) {
-          const want = () => { if (!giving) return level === 1 ? state.hands[seat].filter((c) => game.showable(state.rules, c) && dice() < 0.25) : expose(state, seat, game, dice, level > 3 ? 400 : level > 2 ? 90 : 24); const w = world(state, seat, game); if (level > 3 && w.plain && w.n === 4 && state.weit && !state.wie && (state.zahl || 3) === 3 && w.first >= 0 && BEHALTEN.length) return present(state, seat, w, dice2(key), (PROFI.ms || ms) * 0.9, game); return level > 2 ? gift(state, seat, w, dice, level > 3 ? ms * 0.9 : 320, game) : burden(w.own, 0, w).map((x) => ({ c: name(x.c), v: x.v + (level === 1 ? dice() * 9 : 0) })).sort((a, b) => b.v - a.v).slice(0, size).map((x) => x.c); };
+          const want = () => { if (!giving) return level === 1 ? state.hands[seat].filter((c) => game.showable(state.rules, c) && dice() < 0.25) : expose(state, seat, game, dice, level > 3 ? 400 : level > 2 ? 90 : 24, level > 3 ? (PROFI.ms || ms) * 0.8 : 1e9); const w = world(state, seat, game); if (level > 3 && w.plain && w.n === 4 && state.weit && !state.wie && (state.zahl || 3) === 3 && w.first >= 0 && BEHALTEN.length) return present(state, seat, w, dice2(key), (PROFI.ms || ms) * 0.9, game); return level > 2 ? gift(state, seat, w, dice, level > 3 ? ms * 0.9 : 320, game) : burden(w.own, 0, w).map((x) => ({ c: name(x.c), v: x.v + (level === 1 ? dice() * 9 : 0) })).sort((a, b) => b.v - a.v).slice(0, size).map((x) => x.c); };
           memo = { key, want: want() };
         }
         const have = state.wahl[seat]; const { want } = memo; const verb = giving ? 'wahl' : 'zeig'; const wrong = have.find((c) => !want.includes(c)); if (wrong && (level > 2 || !giving || have.length === size)) return `${verb}:${wrong}`;

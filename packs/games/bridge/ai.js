@@ -294,22 +294,22 @@ export default (kit) => {
   const NF = 53; const GEWICHT = { suit: [2.1, 1.58, 0.82, 0.27, 0.28, 0.07, 0.05, -0.13, 0.12, -0.16, -0.15, -0.02, -0.09, 0, 0, 0, 0, 0, 0, 0, 0, 2.06, 1.51, 0.94, 0.5, 0.24, -0.38, 0.2, -0.51, -0.03, -0.05, 0.17, 0.12, -0.4, -0.12, -0.43, 0, 0, 0, 0, -1.09, -1.03, -0.45, 0.45, 0.95, 1.25, 1.21, 0.8, 0.23, -0.01, -0.01, 0.02, 0.03], nt: [-3.06, 1.22, 1.56, 0.95, 0.46, 0.17, 0.08, -0.18, 0.3, -0.15, -0.04, 0.21, -0.13, -0.09, 1.22, -0.26, 0.01, -0.09, 0.02, -0.06, 0.11, 0, 0, 0, 0, 0, 0, 0.38, -0.3, -0.09, 0.04, 0, 0, 0, 0, 0, 0.04, -0.02, -0.21, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }; const TR = new Float64Array(64); const SPREAD = [0.85, 1.1];
   /** Merkmale von vier offenen Blättern. h: Alleinspieler auf Platz 0, t: Trumpf oder 4. */
   function traits(h, t, f) {
-    f.fill(0); f[0] = 1; const min = Math.min; const max = Math.max; let k = 1; let on = 0; let off = 0; let kOn = 0; let kOff = 0; let quick = 0; let slow = 0; let run = 0; let theirs = 0; let stops = 0; const nt = t === 4; let lead = 0;
+    f.fill(0); f[0] = 1; const min = Math.min; const max = Math.max; let on = 0; let off = 0; let kOn = 0; let kOff = 0; let quick = 0; let slow = 0; let run = 0; let theirs = 0; let stops = 0; const nt = t === 4; let lead = 0;
     const tA = nt ? 0 : pop[h[t]]; const tB = nt ? 0 : pop[h[8 + t]];
     for (let s = 0; s < 4; s++) {
       const a = h[s]; const l = h[4 + s]; const b = h[8 + s]; const r = h[12 + s]; const us = a | b; const them = l | r; const la = pop[a]; const lb = pop[b]; const n = max(la, lb); const tr = s === t; const at = tr ? 21 : 1;
       for (let j = 0; j < 5; j++) if (us >> (12 - j) & 1) f[at + j] += 1;                     // hohe Karten
       // sichere Stiche von oben, gedeckelt durch die Länge
-      let x = us; let top = 0; for (let c = 12; c >= 0 && us >> c & 1; c--) top++; const q = min(top, n); quick += q; const need = max(pop[l], pop[r]); if (top >= need && n > need) run += n - min(n, max(q, need)); if (q >= need) run += 0; void x;
-      let up = 0; for (let c = 12; c >= 0 && them >> c & 1; c--) up++; const ln = max(pop[l], pop[r]); if (nt) { theirs = max(theirs, up ? ln : 0); if (!up) stops++; lead = max(lead, ln - (top ? 1 : 0) - (hi[us & ~(us & (us - 1))] >= 0 ? 0 : 0)); }
+      let top = 0; for (let c = 12; c >= 0 && us >> c & 1; c--) top++; const q = min(top, n); quick += q; const need = max(pop[l], pop[r]); if (top >= need && n > need) run += n - min(n, max(q, need));
+      let up = 0; for (let c = 12; c >= 0 && them >> c & 1; c--) up++; const ln = max(pop[l], pop[r]); if (nt) { theirs = max(theirs, up ? ln : 0); if (!up) stops++; lead = max(lead, ln - (top ? 1 : 0)); }
       for (let c = 11; c >= 9; c--) if (them >> c & 1) {                                     // fehlende Figur: sitzt sie vor oder hinter unserer Gabel?
-        const above = us & ~((2 << c) - 1); if (!above) { continue; } const under = c > 0 ? us >> (c - 1) & 1 : 0; const w = l >> c & 1 ? 1 : 3; const inB = pop[b & ~((1 << (c - 1)) - 1)] > pop[a & ~((1 << (c - 1)) - 1)]; const good = inB ? w === 1 : w === 3; const len = pop[w === 1 ? l : r]; if (c >= 10) { if (good) on += under ? 1 : 0.5; else off += under ? 1 : 0.5; } if (len < 3 && c >= 10) f[27] += len === 1 ? 1 : 0.5; }
+        const above = us & ~((2 << c) - 1); if (!above) continue; const under = c > 0 ? us >> (c - 1) & 1 : 0; const w = l >> c & 1 ? 1 : 3; const inB = pop[b & ~((1 << (c - 1)) - 1)] > pop[a & ~((1 << (c - 1)) - 1)]; const good = inB ? w === 1 : w === 3; const len = pop[w === 1 ? l : r]; if (c >= 10) { if (good) on += under ? 1 : 0.5; else off += under ? 1 : 0.5; } if (len < 3 && c >= 10) f[27] += len === 1 ? 1 : 0.5; }
       if (them >> 12 & 1 && us >> 11 & 1 && !tr) { const w = l >> 12 & 1 ? 1 : 3; const inB = b >> 11 & 1; const bare = pop[inB ? b : a] === 1; if (bare) f[28] += 1; else if (inB ? w === 1 : w === 3) kOn++; else kOff++; }
       if (us >> 11 & 1 && us >> 10 & 1) slow++; const tot = la + lb; f[29] += max(0, tot - 7) * (tr ? 0 : 1); if (!tr) { f[30] += max(0, n - 4); if (!nt) {
         const shortB = tB <= tA; const lens = shortB ? lb : la; const tt = min(tA, tB); f[31] += lens === 0 ? min(tt, 3) : lens === 1 ? min(tt, 2) : lens === 2 ? min(tt, 1) : 0; const o = shortB ? la : lb; f[32] += o === 0 ? 2 : o === 1 ? 1 : 0; const t1 = pop[h[4 + t]]; const t3 = pop[h[12 + t]]; if (pop[l] < 2 && t1) f[33] += 1; if (pop[r] < 2 && t3) f[33] += 1; if (!lens) f[34] += us >> 12 & 1 ? 1 : 0; const lose = min(min(la, lb), [3, 3, 2, 2, 1, 2, 1, 1, 0][0] - (us >> 12 & 1) - (us >> 11 & 1) - (us >> 10 & 1)); f[35] += max(0, lose); } }
-      if (nt) { const loseN = max(la, lb); f[36] += min(loseN, 3 - 0); const holes = 3 - (us >> 12 & 1) - (us >> 11 & 1) - (us >> 10 & 1); f[37] += tot >= 8 ? max(0, n - holes) : 0; f[38] += tot >= 7 && holes <= 1 ? 1 : 0; }
+      if (nt) { const loseN = max(la, lb); f[36] += min(loseN, 3); const holes = 3 - (us >> 12 & 1) - (us >> 11 & 1) - (us >> 10 & 1); f[37] += tot >= 8 ? max(0, n - holes) : 0; f[38] += tot >= 7 && holes <= 1 ? 1 : 0; }
     }
-    void k; f[6] = on; f[7] = off; f[8] = kOn; f[9] = kOff; f[10] = quick; f[11] = run; f[12] = slow;
+    f[6] = on; f[7] = off; f[8] = kOn; f[9] = kOff; f[10] = quick; f[11] = run; f[12] = slow;
     if (nt) { f[13] = theirs; f[14] = stops; f[15] = lead; const hc = f[1] * 4 + f[2] * 3 + f[3] * 2 + f[4]; f[16] = max(0, hc - 20); f[17] = max(0, hc - 26); f[18] = max(0, 16 - hc); f[19] = min(quick, 9); f[20] = stops === 0 ? 1 : 0; }
     else { const n = tA + tB; f[40 + max(0, min(7, n - 4))] = 1; const need = max(pop[h[4 + t]], pop[h[12 + t]]); f[26] = need; f[48] = max(tA, tB); f[49] = f[35] >= 4 ? f[35] - 4 : 0; const hc = (f[1] + f[21]) * 4 + (f[2] + f[22]) * 3 + (f[3] + f[23]) * 2 + f[4] + f[24]; f[50] = max(0, hc - 26); f[51] = max(0, 16 - hc); f[52] = min(quick, 8); }
   }
@@ -357,7 +357,7 @@ export default (kit) => {
       }
       if ((n & 7) === 7 && n > 14) { const lead = arms.reduce((a, b) => (b.sum > a.sum ? b : a)); arms = arms.filter((a) => a === lead || a === mine || gap(lead, a) < 2.5); if (arms.length === 2 && arms[1 - arms.indexOf(lead)] === mine && gap(lead, mine) > 4 && n > 60) { n++; break; } }
     }
-    const lead = arms.reduce((a, b) => (b.sum > a.sum ? b : a)); const m = (lead.sum - mine.sum) / Math.max(1, n); void every; bids.n = n; bids.list = every.map((a) => [a.c, a.got.length, Math.round(a.sum / Math.max(1, a.got.length))]); return lead !== mine && n >= BID.least && m > strictness(game, now0, look, lead.c) && gap(lead, mine) > BID.sure ? lead.c : calm(own, calls, false);
+    const lead = arms.reduce((a, b) => (b.sum > a.sum ? b : a)); const m = (lead.sum - mine.sum) / Math.max(1, n); bids.n = n; bids.list = every.map((a) => [a.c, a.got.length, Math.round(a.sum / Math.max(1, a.got.length))]); return lead !== mine && n >= BID.least && m > strictness(game, now0, look, lead.c) && gap(lead, mine) > BID.sure ? lead.c : calm(own, calls, false);
   }
   /** Abstand zweier Möglichkeiten in Standardfehlern, in denselben Verteilungen gemessen. */
   function gap(a, b) { const n = Math.min(a.got.length, b.got.length); let m = 0; for (let i = 0; i < n; i++) m += a.got[i] - b.got[i]; m /= n; let v = 0; for (let i = 0; i < n; i++) v += (a.got[i] - b.got[i] - m) ** 2; return v ? m / Math.sqrt(v / (n - 1) / n) : m ? 99 : 0; }
