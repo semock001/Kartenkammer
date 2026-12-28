@@ -11,11 +11,11 @@ cd android
 gradle :app:assembleProbe
 ```
 
-Die App liegt danach unter `app/build/outputs/apk/probe/`. GitHub baut sie auch selbst: Reiter **Actions → Android → Run workflow**, die Datei hängt danach unten am Lauf („Kartenkammer-Test“). `KK_BUILD` setzt die laufende Nummer, damit neuere Fassungen über ältere installiert werden können.
+Die App liegt danach unter `app/build/outputs/apk/probe/`. GitHub baut sie auch selbst: Reiter **Actions → Android → Run workflow**, die Datei hängt danach unten am Lauf („Kartenkammer-Test“). Mit dem Haken „veroeffentlichen“ landet sie nach bestandenem Test mit zwei Emulatoren auch unter Releases. `KK_BUILD` setzt die laufende Nummer, damit neuere Fassungen über ältere installiert werden können.
 
 ## Installieren
 
-APK auf dem Handy öffnen und „Unbekannte Apps installieren“ für den Browser oder Dateimanager erlauben. Die Testversion heißt „Kartenkammer Test“ und hat eine eigene Kennung (`…kartenkammer.test`). Sie stört eine spätere richtige App also nicht. Spielstände aus dem Browser wandern nicht mit.
+Die aktuelle Testversion liegt unter [Releases](https://github.com/semock001/Kartenkammer/releases/tag/android-test). APK auf dem Handy öffnen und „Unbekannte Apps installieren“ für den Browser oder Dateimanager erlauben. Die Testversion heißt „Kartenkammer Test“ und hat eine eigene Kennung (`…kartenkammer.test`). Sie stört eine spätere richtige App also nicht. Spielstände aus dem Browser wandern nicht mit.
 
 ## Der Schlüssel
 

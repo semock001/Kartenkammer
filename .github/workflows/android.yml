@@ -5,6 +5,8 @@ on:
     branches: [main, android]
     paths: ['android/**', 'app/nearby/**', 'app/ui/nearby.js', 'app/net/**', 'server/hub.js', 'server/match.js', '.github/workflows/android.yml']
   workflow_dispatch:
+    inputs:
+      veroeffentlichen: { description: 'Nach bestandenem Test als Download unter Releases ablegen', type: boolean, default: false }
 permissions:
   contents: read
 concurrency:
@@ -88,3 +90,34 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'bilder-${{ matrix.api }}', path: bilder/ }
+  # Nur auf Knopfdruck und nur vom Hauptzweig: legt die geprüfte App unter „Releases“ ab. Allein dieser Schritt darf schreiben.
+  veroeffentlichen:
+    needs: [apk, zwei-handys]
+    if: github.event_name == 'workflow_dispatch' && inputs.veroeffentlichen && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: Kartenkammer-Test, path: aus }
+      - name: Ablegen
+        run: |
+          cd aus && sha256sum Kartenkammer-Test.apk | tee Kartenkammer-Test.apk.sha256
+          cat > notiz.md <<ENDE
+          Testversion der Android-App, Fassung 1.0.0-test.${{ github.run_number }}, gebaut aus ${{ github.sha }}.
+
+          **Installieren:** \`Kartenkammer-Test.apk\` auf dem Handy öffnen und „Unbekannte Apps installieren“ erlauben. Nötig ist Android 8 oder neuer, für Tische über Bluetooth Android 10.
+          Ein Update wird einfach über die alte Fassung installiert, Spielstände bleiben.
+
+          Es ist eine Testversion mit einem öffentlichen Testschlüssel. Lade sie nur von hier.
+
+          SHA-256: \`$(cut -d' ' -f1 Kartenkammer-Test.apk.sha256)\`
+
+          ---
+
+          Test version of the Android app. Open \`Kartenkammer-Test.apk\` on your phone and allow installing unknown apps. Tables over Bluetooth need Android 10.
+          ENDE
+          gh release delete android-test --yes --cleanup-tag 2>/dev/null || true
+          gh release create android-test Kartenkammer-Test.apk Kartenkammer-Test.apk.sha256 --prerelease --target ${{ github.sha }} --title "Android-Testversion ${{ github.run_number }}" --notes-file notiz.md
