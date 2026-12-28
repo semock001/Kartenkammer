@@ -684,3 +684,29 @@ test('KI: Als Letzter dem Partner eine Volle geben, dem Gegner nichts schenken, 
     assert.ok(['H9.0', 'CJ.0'].includes(answer('SA ST SK', 'H9 CJ D7 D8 C9 C7 DK DT', level)), `Stufe ${level}: fetten Stich stechen`);
   }
 });
+
+/* ------------------------------------------------------------------ */
+/* Profi (Stufe 4)                                                      */
+/* ------------------------------------------------------------------ */
+/** Mit fix zählen feste Stichproben statt der Uhr: Gleiche Lagen ergeben gleiche Züge, egal wie schnell der Rechner ist. */
+const { PROFI } = brain._lab; const usual = { ...PROFI }; const steady = () => Object.assign(PROFI, { fix: 300, tries: 120, keep: 60 }); const byClock = () => { delete PROFI.tries; delete PROFI.keep; Object.assign(PROFI, usual, { fix: 0 }); };
+test('Profi: gültige Züge in allen Spielarten, ohne Ersatzzug, auch zu zweit und zu dritt', () => {
+  steady(); const warnings = []; const warn = console.warn; console.warn = (...args) => warnings.push(args.map((a) => a?.stack || a).join(' '));
+  try {
+    [[{}, 4], [{ geier: true, farbwenz: true, farbgeier: true, bettel: 'mit', bettelopen: true, hochzeit: true }, 4], [{ weiter: 'ramsch', schieben: true, legen: true, stossbis: 'hirsch' }, 4], [{ kurz: true, weiter: 'muss', kreuz: 'immer' }, 4], [{}, 3], [{}, 2]].forEach(([options, players], i) => {
+      const table = new Table({ game, manifest, players, options: { ...defaultOptions(manifest), ...options }, rounds: 1, seed: 70 + i }); const rng = makeRng(i); let steps = 0;
+      while (!table.over) { assert.ok(++steps < 900); if (table.roundOver) { table.nextRound(); continue; } if (table.auto()) { table.runAuto(); continue; } const seat = table.turns()[0]; const id = think(table, seat, brain, 4, rng, { ms: 40 }); assert.ok(table.legal(seat).some((a) => a.id === id)); table.act(seat, id); }
+    });
+  } finally { console.warn = warn; }
+  assert.deepEqual(warnings, []);
+});
+
+test('Profi: spielt ein starkes Blatt, passt mit einem schwachen, schmiert, sticht fette Stiche und hält die Bedenkzeit ein', () => {
+  steady(); const rng = makeRng(6); const deck = kit.buildDeck(manifest.deck);
+  const ask4 = (state, seat, more = {}) => { const legal = game.legal(state, seat); const id = brain.choose({ view: game.view(state, seat), legal, seat, level: 4, rng, game, sample: () => game.determinize(state, seat, rng), ...more }); assert.ok(legal.some((a) => a.id === id)); return id; };
+  const deal = (hand) => { const s = setup(); const mine = cards(hand); const rest = kit.shuffle(deck.filter((c) => !mine.includes(c)), rng); s.hands = [mine, rest.slice(0, 8), rest.slice(8, 16), rest.slice(16)]; return s; };
+  assert.equal(ask4(deal('C7 C8 S7 S9 D7 D8 DK H7'), 0), 'weiter'); assert.equal(ask4(deal('CQ SQ HQ CJ HA HT CA S7'), 0), 'spielen'); const wenz = deal('CJ SJ HJ CA CT SA ST HA'); game.apply(wenz, 0, 'spielen', ctx()); assert.match(ask4(wenz, 0), /^(wenz|tout)$/);
+  const answer = (led, hand, more) => { const fixed = [...led.split(' ').map((f) => [`${f}.0`]), cards(hand)]; const rest = kit.shuffle(deck.filter((c) => !fixed.flat().includes(c)), rng); const s = playing(['', '', '', ''], SOLO('H'), { stoss: false }); s.bids[0] = 'solo:H'; s.hands = fixed.map((h) => h.concat(rest.splice(0, 8 - h.length))); for (const f of led.split(' ')) game.apply(s, s.turn, `karte:${f}.0`, ctx()); return ask4(s, 3, more).slice(6); };
+  for (let i = 0; i < 3; i++) { assert.ok(kit.eyes(answer('H9 H8 CQ', 'CT CA SK S9 D7 D8 C9 C7')) >= 10, 'schmieren'); assert.ok(kit.eyes(answer('CQ H8 H7', 'CT CK SK S9 D7 D8 C9 ST')) < 10, 'nichts schenken'); assert.ok(['H9.0', 'CJ.0'].includes(answer('SA ST SK', 'H9 CJ D7 D8 C9 C7 DK DT')), 'fetten Stich stechen'); }
+  byClock(); const from = performance.now(); answer('H9 H8 CQ', 'CT CA SK S9 D7 D8 C9 C7', { ms: 60 }); assert.ok(performance.now() - from < 2500, 'die Uhr gilt');
+});

@@ -15,10 +15,15 @@
  *  5. Bettel (untouched): Hier zählt nur, ob der Spieler einen Stich bekommt. Das lässt sich für eine
  *     gedachte Verteilung vom ersten Stich an genau ausrechnen.
  *  6. Zu zweit (duel): offene und verdeckte Karten auf dem Tisch, eigene Vorausrechnung.
+ *  7. Stufe 4 („Profi“): ein gemeinsamer Suchbaum über alle Verteilungen (tree). Er prüft auch, wie die
+ *     anderen am besten antworten und was ich danach spiele. Die Faustregeln lenken ihn und spielen den Rest.
  *
  * Alles Wissen stammt aus sample(). Dort ist Verborgenes neu gemischt.
  */
 export default (kit) => {
+  /** Uhr für alle Zeitgrenzen. In den Tests steht sie still (PROFI.fix): Dann zählen feste Stückzahlen, und gleiche Lagen ergeben gleiche Züge. */
+  let frozen = false; const clock = () => (frozen ? 0 : performance.now());
+  function freeze(rng, what) { frozen = true; let h = 2166136261; const text = JSON.stringify(what); for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); rng.state = h; }
   /* ---------------------------------------------------------------- */
   /* Karten als Bits                                                    */
   /* ---------------------------------------------------------------- */
@@ -772,7 +777,7 @@ export default (kit) => {
   const pool = Array.from({ length: MOST }, slotOf);
   const laufendeOf = new Uint8Array(MOST);
   const heavy = new Float64Array(MOST);
-  const now = () => performance.now();
+  const now = clock;
   /** Zieht mögliche Verteilungen und behält sie danach, wie gut sie zum Verlauf passen. Rückgabe: Nummern in pool. */
   function imagine(sample, me, tries, keep, rng, until) {
     const fits = [];
@@ -915,6 +920,63 @@ export default (kit) => {
     const score = (o) => o.sum / o.w + unit * (BELIEF.prior * o.hint + o.habit - (calm.has(o) ? 0 : exact ? BELIEF.calm / 3 : BELIEF.calm));
     return list.sort((a, b) => score(b) - score(a));
   }
+
+  /* ---------------------------------------------------------------- */
+  /* Profi: ein gemeinsamer Suchbaum über alle Verteilungen             */
+  /* ---------------------------------------------------------------- */
+  /*
+   * Stufe 3 lässt nach der eigenen Karte alle nach Faustregeln weiterspielen. Hier wächst dazu ein Baum: Jeder Knoten ist ein
+   * Verlauf, den alle am Tisch sehen könnten, und gilt für alle Verteilungen zugleich. So lernt die Suche auch, wie die anderen
+   * am besten antworten und was ich danach spiele, ohne dass jemand fremde Karten kennt. Die Faustregeln geben die Richtung
+   * vor (Vorwissen), was sich in den Durchläufen bewährt, bekommt mehr Besuche.
+   */
+  const NODES = 1 << 15; let kid = null; let seen; let won; let mass; let grown = 1;
+  const path = new Int32Array(40); const mover = new Uint8Array(40); const wish = new Float64Array(32); const pay = new Float64Array(4);
+  function plant() {
+    if (!kid) { kid = new Int32Array(NODES * 32); seen = new Int32Array(NODES); won = new Float64Array(NODES); mass = new Float64Array(NODES * 4); }
+    kid.fill(0, 0, grown * 32); seen.fill(0, 0, grown); won.fill(0, 0, grown); mass.fill(0, 0, grown * 4); grown = 1;
+  }
+  function tree(me, worlds, until, P) {
+    unit = pairs ? rate.ruf : 5; load(pool[worlds[0]]); assignRules(); const n = weighAll(me); const free = deck & ~gone & ~hand[me]; let onTable = 0; for (let j = 0; j < tn; j++) onTable |= 1 << trick[j];
+    const all = []; const at = new Int8Array(32).fill(-1); const open_ = new Uint8Array(32);
+    for (let k = 0; k < n; k++) {
+      const i = options[k]; const o = all.at(-1);
+      if (o && grp[o.i] === grp[i] && eye[o.i] === eye[i] && (above[i] & ~above[o.i] & (free | onTable)) === 0) { at[o.i] = -1; o.i = i; o.hint = marks[k]; at[i] = all.length - 1; continue; }   // von gleichwertigen Karten nur die niedrigste
+      at[i] = all.length; all.push({ i, hint: n > 1 ? marks[k] : 0, sum: 0, w: 0, wins: 0, gain: 0, bias: 0 });
+    }
+    const calm = new Set(sensible(me, all)); let high = -1e9; for (const o of all) high = Math.max(high, o.hint);
+    for (const o of all) {
+      open_[o.i] = 1; const habit = tn > 0 || kind === 'ramsch' ? 0 : grp[o.i] === TRUMP ? firm * (side[me] === 1 ? BELIEF.draw : -BELIEF.keep) : side[me] === -1 && grp[o.i] === called && !searched ? firm * BELIEF.search : 0;
+      o.bias = unit * (BELIEF.prior * (o.hint - high) + habit - (calm.has(o) ? 0 : BELIEF.calm));
+    }
+    plant(); let rounds = 0;
+    for (;; rounds++) {
+      if (P.fix ? rounds >= P.fix : (rounds & 15) === 15 && now() > until) break; const w = worlds[rounds % worlds.length]; load(pool[w]); laufende = laufendeOf[w]; assignRules();
+      let node = 0; let depth = 0; let fresh = false; let first = -1;
+      while (!over && !fresh) {
+        const p = (leader + tn) % N; const k = weighAll(p); let pick_ = 0;
+        if (k > 1) {
+          let top_ = -1e9; for (let i = 0; i < k; i++) if (marks[i] > top_) top_ = marks[i]; let sum = 0; let visits = 0;
+          for (let i = 0; i < k; i++) { const t = options[i]; const c = kid[node * 32 + t]; wish[i] = node || open_[t] ? Math.exp((marks[i] - top_) / P.heat) : 0; sum += wish[i]; if (c) visits += seen[c]; }
+          const root = Math.sqrt(visits + 1); let score = -1e9; const mean = mass[node * 4 + p] / Math.max(1, seen[node]) - P.fresh * unit;   // Neues gilt erst einmal als etwas schlechter als der Schnitt
+          for (let i = 0; i < k; i++) {
+            if (!node && !open_[options[i]]) continue; const c = kid[node * 32 + options[i]]; const m = c ? seen[c] : 0; const q = m ? won[c] / m : mean;
+            const v = q + (node ? 0 : all[at[options[i]]].bias) + P.c * unit * (0.9 * wish[i] / sum + 0.1 / k) * root / (1 + m); if (v > score) { score = v; pick_ = i; }
+          }
+        }
+        const t = options[pick_]; const place = node * 32 + t; let c = kid[place];
+        if (!c) { if (grown >= NODES - 1) { if (!depth) first = t; play(p, t); break; } c = kid[place] = grown++; fresh = true; }
+        path[depth] = c; mover[depth++] = p; if (first < 0) first = t; node = c; play(p, t);
+      }
+      finishGame(); let g;
+      if (kind === 'ramsch') { for (let p = 0; p < N; p++) pay[p] = payoff(p) - eyesOf[p] * 0.02; g = payoff(me); } else { const v = valueD(eyesD, tricksD); g = side[me] * v; for (let p = 0; p < N; p++) pay[p] = side[p] * (v + (eyesD - 60) * BELIEF.eye * unit); }
+      for (let d = -1; d < depth; d++) { const c = d < 0 ? 0 : path[d]; seen[c]++; for (let p = 0; p < N; p++) mass[c * 4 + p] += pay[p]; if (d >= 0) won[c] += pay[mover[d]]; }
+      const o = all[at[first]]; o.sum += pay[me]; o.gain += g; o.w++; if (g > 0) o.wins++;
+    } 
+    return all.filter((o) => o.w > 0).sort((a, b) => b.w - a.w || b.hint - a.hint);
+  }
+  /** c: Neugier des Suchbaums · heat: wie sehr die Faustregeln lenken · fresh: Abschlag für Unerprobtes */
+  const PROFI = { c: 1, heat: 5, fresh: 0.2 };
 
   /* ---------------------------------------------------------------- */
   /* Ansagen                                                            */
@@ -1187,8 +1249,10 @@ export default (kit) => {
   }
 
   return {
-    choose({ view, legal, seat: me, level, rng, sample }) {
-      const skill = SKILL[level] || SKILL[2]; firm = skill.firm || 1;
+    top: 4,
+    choose({ view, legal, seat: me, level: asked, rng, sample, ms = 400 }) {
+      const level = Math.min(3, asked); const pro = asked > 3 ? PROFI : null; const skill = pro ? { ...SKILL[3], ms, ...PROFI } : SKILL[level] || SKILL[2]; firm = skill.firm || 1;
+      frozen = false; if (pro?.fix) { const one = sample(); freeze(rng, [me, legal.map((a) => a.id), one.hands[me], one.log, one.bids, one.stoss]); }
       const until = now() + skill.ms;
       const can = (id) => legal.some((a) => a.id === id);
 
@@ -1246,11 +1310,11 @@ export default (kit) => {
         return chosen(options[b]);
       }
       const worlds = imagine(sample, me, skill.tries, skill.keep, rng, until - skill.ms * 0.5);
-      const found = explore(me, worlds, until, skill.exact);
+      const found = pro && !nix && state.size * state.hands.length - state.log.length > skill.exact ? tree(me, worlds, until, pro) : explore(me, worlds, until, skill.exact);
       if (call && found[0].wins / found[0].w >= skill.stoss + (nix ? 0.15 : pairs ? 0 : skill.wary || 0) + (call.id === 'sub' ? 0.1 : call.id === 'hirsch' ? 0.15 : 0) && found[0].gain > 0) return call.id;
       return chosen(found[0].i);
     },
     /** Nur für tests/schafkopf*.test.js und zum Messen: prüft, dass der Rechenkern wie game.js spielt und abrechnet. */
-    _lab: { contract, begin, countRuns, payoff, play, legalOf, maskOf, staysClean, bettelRisk, forecast, bit: (card) => T.at[CODE[card]], next: () => (leader + tn) % N, setSize: (n) => { size = n; }, table: () => T },
+    _lab: { PROFI, contract, begin, countRuns, payoff, play, legalOf, maskOf, staysClean, bettelRisk, forecast, bit: (card) => T.at[CODE[card]], next: () => (leader + tn) % N, setSize: (n) => { size = n; }, table: () => T },
   };
 };

@@ -20,9 +20,15 @@
  *  6. Nullsolo: Dieselbe Vorausrechnung, aber mit eigenen Faustregeln (judgeNull), denn
  *     dort will niemand Augen, sondern der Alleinspieler keinen Stich.
  *
+ *  7. Stufe 4 („Profi“): ein gemeinsamer Suchbaum über alle Verteilungen (tree). Er prüft auch, wie die
+ *     anderen am besten antworten und was ich danach spiele. Die Faustregeln lenken ihn und spielen den Rest.
+ *
  * Alles Wissen stammt aus sample(). Dort ist Verborgenes neu gemischt.
  */
 export default (kit) => {
+  /** Uhr für alle Zeitgrenzen. In den Tests steht sie still (PROFI.fix): Dann zählen feste Stückzahlen, und gleiche Lagen ergeben gleiche Züge. */
+  let frozen = false; const clock = () => (frozen ? 0 : performance.now());
+  function freeze(rng, what) { frozen = true; let h = 2166136261; const text = JSON.stringify(what); for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); rng.state = h; }
   /* ---------------------------------------------------------------- */
   /* Karten als Zahlen                                                  */
   /* ---------------------------------------------------------------- */
@@ -673,7 +679,7 @@ export default (kit) => {
       }
       states.push(i); fits.push(fit);
       if (fit > top) top = fit;
-      if (i >= 20 && Date.now() > until) break;
+      if (i >= 20 && clock() > until) break;
     }
     if (tries <= keep) { heavy.fill(1, 0, states.length); return states; }
     // Ziehen mit Gewicht, gleichmäßig gestaffelt; Mehrfachtreffer werden zu einem höheren Gewicht
@@ -837,7 +843,7 @@ export default (kit) => {
         const lead = list[0].sum / list[0].w;
         list = list.filter((o, k) => k < 3 || lead - o.sum / o.w < 0.5 * cut / (i + 1) * 2);
       }
-      if ((i & 7) === 7 && Date.now() > until) break;
+      if ((i & 7) === 7 && clock() > until) break;
     }
     // Bei fast gleichem Ergebnis entscheidet die Faustregel, nicht der Zufall der Stichprobe
     const score = (o) => o.sum / o.w + BELIEF.prior * o.hint - (risky && o.t === DA ? BELIEF.fox : 0);
@@ -847,6 +853,62 @@ export default (kit) => {
     if (plain > 0 && score(list[0]) - score(list[plain]) < 0.5) list.unshift(...list.splice(plain, 1));
     return list;
   }
+
+  /* ---------------------------------------------------------------- */
+  /* Profi: ein gemeinsamer Suchbaum über alle Verteilungen             */
+  /* ---------------------------------------------------------------- */
+  /*
+   * Stufe 3 lässt nach der eigenen Karte alle nach Faustregeln weiterspielen. Hier wächst dazu ein Baum: Jeder Knoten ist ein
+   * Verlauf, den alle am Tisch sehen könnten, und gilt für alle Verteilungen zugleich. So lernt die Suche auch, wie die anderen
+   * am besten antworten und was ich danach spiele, ohne dass jemand fremde Karten kennt. Die Faustregeln geben die Richtung
+   * vor (Vorwissen), was sich in den Durchläufen bewährt, bekommt mehr Besuche.
+   */
+  const NODES = 1 << 15; let kid = null; let seen; let won; let forRe; let grown = 1;
+  const path = new Int32Array(64); const mover = new Uint8Array(64); const wish = new Float64Array(24);
+  function plant() {
+    if (!kid) { kid = new Int32Array(NODES * 24); seen = new Int32Array(NODES); won = new Float64Array(NODES); forRe = new Float64Array(NODES); }
+    kid.fill(0, 0, grown * 24); seen.fill(0, 0, grown); won.fill(0, 0, grown); forRe.fill(0, 0, grown); grown = 1;
+  }
+  function tree(me, worlds, calls, until, P) {
+    const re = callOf(calls, 're'); const ko = callOf(calls, 'kontra'); load(pool[worlds[0]]);
+    const n = weighAll(me, brain[me]); const all = Array.from(options.subarray(0, n), (t, i) => ({ t, sum: 0, w: 0, hint: n > 1 ? marks[i] : 0, ends: [], bias: 0 }));
+    const holder = (leader + best) & 3; let mates = 0; let mass = 0; for (const i of worlds) { mass += heavy[i]; if (pool[i].i[holder] === party[me]) mates += heavy[i]; }
+    const risky = foxes && tn > 0 && rel[me * 4 + holder] === -1 && !beats(DA, trick[best]);
+    const calm = sensible(me, all, mates / mass); if (calm.length < 2) { const slot = pool[worlds[0]]; for (const i of worlds.slice(0, 120)) { load(pool[i]); play(me, calm[0].t); finishGame(); note(calm[0], me, re, ko, heavy[i]); } load(slot); return calm; }
+    const at = new Int8Array(24).fill(-1); all.forEach((o, i) => { at[o.t] = i; }); const open_ = new Uint8Array(24); let high = -1e9; for (const o of calm) high = Math.max(high, o.hint);
+    for (const o of calm) { open_[o.t] = 1; o.bias = BELIEF.prior * (o.hint - high) - (risky && o.t === DA ? BELIEF.fox : 0); }
+    plant(); let rounds = 0;
+    for (;; rounds++) {
+      if (P.fix ? rounds >= P.fix : (rounds & 15) === 15 && now() > until) break; const w = worlds[rounds % worlds.length]; load(pool[w]);
+      let node = 0; let depth = 0; let fresh = false; let first = -1;
+      while (nr < size && !fresh && depth < 60 && !(nil && tricksRe)) {
+        const p = (leader + tn) & 3; const k = weighAll(p, brain[p]); let pick_ = 0;
+        if (k > 1) {
+          let top_ = -1e9; for (let i = 0; i < k; i++) if (marks[i] > top_) top_ = marks[i]; let sum = 0; let visits = 0;
+          for (let i = 0; i < k; i++) { const t = options[i]; const c = kid[node * 24 + t]; wish[i] = node || open_[t] ? Math.exp((marks[i] - top_) / P.heat) : 0; sum += wish[i]; if (c) visits += seen[c]; }
+          const root = Math.sqrt(visits + 1); let score = -1e9; const mean = party[p] * forRe[node] / Math.max(1, seen[node]) - P.fresh;   // Neues gilt erst einmal als etwas schlechter als der Schnitt
+          for (let i = 0; i < k; i++) {
+            if (!node && !open_[options[i]]) continue; const c = kid[node * 24 + options[i]]; const m = c ? seen[c] : 0; const q = m ? won[c] / m : mean;
+            const v = q + (node ? 0 : all[at[options[i]]].bias) + P.c * (0.9 * wish[i] / sum + 0.1 / k) * root / (1 + m); if (v > score) { score = v; pick_ = i; }
+          }
+        }
+        const t = options[pick_]; const place = node * 24 + t; let c = kid[place];
+        if (!c) { if (grown >= NODES - 1) { play(p, t); if (!depth) first = t; break; } c = kid[place] = grown++; fresh = true; }
+        path[depth] = c; mover[depth++] = p; if (first < 0) first = t; node = c; play(p, t);
+      }
+      finishGame();
+      const v = points(eyesRe, eyesKo, tricksRe, tricksKo, bonus, solo >= 0, raise(re, force > 0), raise(ko, force < 0)) + (nil ? 0 : (eyesRe - 120) * BELIEF.eye);
+      seen[0]++; forRe[0] += v; for (let d = 0; d < depth; d++) { const c = path[d]; seen[c]++; forRe[c] += v; won[c] += party[mover[d]] * v; }
+      note(all[at[first]], me, re, ko, 1);
+    }
+    const list = all.filter((o) => o.w > 0); list.sort((a, b) => b.w - a.w || b.hint - a.hint); 
+    return list;
+  }
+  /** Schreibt das Ende einer gedachten Partie zu der Karte, mit der sie anfing. */
+  function note(o, me, re, ko, w) { o.sum += (mine(me, re, ko) + (nil ? 0 : party[me] * (eyesRe - 120) * BELIEF.eye)) * w; o.w += w; o.ends.push([w, eyesRe, eyesKo, tricksRe, tricksKo, bonus, solo, party[me], force]); }
+  const now = clock;
+  /** tries, keep: gezogene und behaltene Verteilungen · c: Neugier des Suchbaums · heat: wie sehr die Faustregeln lenken · fresh: Abschlag für Unerprobtes */
+  const PROFI = { tries: 900, keep: 450, c: 3, heat: 5, fresh: 0.5 };
 
   /** Was brächte die nächste Ansage im Mittel, wenn ich danach so weiterspiele? */
   function callGain(ends, me, calls, action) {
@@ -1008,9 +1070,9 @@ export default (kit) => {
       const own_ = first.hands[seat].map(code).filter((t) => !isFehl(t));
       if (level === 1) return own_.length >= 7 && own_.filter((t) => pow[t] >= 70).length >= 3 ? 'nehmen' : 'ablehnen';
       let sum = 0;
-      const until = Date.now() + skill.ms * 0.8;
+      const until = clock() + skill.ms * 0.8;
       let n = 0;
-      while (n < skill.bid && (n < 12 || Date.now() < until)) {
+      while (n < skill.bid && (n < 12 || clock() < until)) {
         const state = n ? sample() : first;
         const { cards } = state.armut;
         const hand = state.hands[seat].concat(cards);
@@ -1070,9 +1132,10 @@ export default (kit) => {
     }).reduce((a, b) => (b.mean > a.mean ? b : a));
   }
 
-  function choose({ view, legal, seat, level, rng, options: rules, sample, game: rulebook }) {
-    const skill = SKILL[level] || SKILL[2];
-    const until = Date.now() + skill.ms;
+  function choose({ view, legal, seat, level: asked, rng, options: rules, sample, game: rulebook, ms = 400 }) {
+    const level = Math.min(3, asked); const pro = asked > 3 ? PROFI : null; const skill = pro ? { ...SKILL[3], ms, ...PROFI } : SKILL[level] || SKILL[2];
+    frozen = false; if (pro?.fix) { const one = sample(); freeze(rng, [seat, legal.map((a) => a.id), one.hands[seat], one.log, one.said, one.calls]); }
+    const until = clock() + skill.ms;
     const can = (id) => legal.some((a) => a.id === id);
 
     if (view.phase === 'vorbehalt') return bid({ can, legal, seat, level, sample, skill, rules });
@@ -1104,7 +1167,7 @@ export default (kit) => {
 
     const worlds = imagine(sample, seat, skill.tries, skill.keep, rng, until - skill.ms * 0.6);
     if (asking) return `partner:${swapValues(seat, worlds.slice(0, 200), state.calls).mate}`;
-    const found = explore(seat, worlds, state.calls, until);
+    const found = pro && size * 4 - state.log.length > EXACT ? tree(seat, worlds, state.calls, until, pro) : explore(seat, worlds, state.calls, until);
     if (can('genscher')) {
       const swap = swapValues(seat, worlds.slice(0, 100), state.calls);
       if (swap.mean > found[0].sum / found[0].w + (level === 3 ? 0.3 : 0.8)) return 'genscher';
@@ -1120,6 +1183,7 @@ export default (kit) => {
   }
 
   return {
+    top: 4,
     choose(input) {
       if (input.view.seats.length !== 5) return choose(input);
       // Zu fünft setzt der Geber aus, innen sitzen vier (siehe game.js)
@@ -1127,6 +1191,6 @@ export default (kit) => {
       return choose({ ...input, seat: sits.indexOf(input.seat), sample: () => input.sample().inner });
     },
     /** Nur für tests/doppelkopf.test.js: prüft, dass der Rechenkern wie game.js abrechnet. */
-    _lab: { build, mine, forecast },
+    _lab: { build, mine, forecast, PROFI },
   };
 };

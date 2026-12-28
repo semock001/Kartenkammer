@@ -109,3 +109,19 @@ test('KI: spielt alle Fassungen zu Ende, reizt nur mit gutem Blatt und sagt fast
   // Gegen Null spielt sie die Karte aus, die der Ansager nehmen muss
   const n = table({ nullspiel: true, trumpf: 'acht', kontra: false }); n.act(0, 'trump:N'); const lay = (seat, cards) => { n.state.slots[seat] = c(cards).map((top) => ({ top, under: null, open: true })); }; lay(0, 'HK C7 S9'); lay(1, 'H7 CA SA'); n.state.turn = 1; assert.equal(think(n, 1, brain, 3, makeRng(1)), 'play:H7.0');
 });
+
+test('KI Profi: gültige Züge in allen Fassungen, zieht den letzten Trumpf zuerst, hält sich an die Bedenkzeit', () => {
+  brain.PROFI.fix = 3; const warnings = []; const warn = console.warn; console.warn = (...x) => warnings.push(x.join(' '));   // fix: feste Stückzahl statt Uhr
+  try {
+    for (let seed = 1; seed <= 10; seed++) {
+      const options = { karten: ['tisch', 'hand'][seed % 2], trumpf: ['vier', 'reizen', 'acht', 'karte'][seed % 4], buben: seed % 3 ? 'trumpf' : 'farbe', nullspiel: seed % 5 === 0, wertung: ['skat', 'einfach', 'augen'][seed % 3], aufdecken: seed % 2 ? 'stich' : 'sofort' }; const t = table(options, seed); const rng = makeRng(seed);
+      while (!t.roundOver) { if (t.auto()) t.runAuto(); else { const s = t.turns()[0]; const id = think(t, s, brain, 4, rng, { ms: 30 }); assert.ok(t.legal(s).some((a) => a.id === id)); t.act(s, id); } }
+    }
+  } finally { console.warn = warn; } assert.deepEqual(warnings, []);
+  // Herz ist Trumpf, der andere hat nur noch die Sieben. Wer zuerst das Kreuz-Ass spielt, verliert es an sie.
+  const end_ = table({ trumpf: 'acht', kontra: false }); end_.act(0, 'trump:H'); const lay = (seat, cards) => { end_.state.slots[seat] = c(cards).map((top) => ({ top, under: null, open: true })); }; lay(0, 'HA CA'); lay(1, 'H7 S9'); end_.state.turn = 0; end_.state.eyes = [45, 53];
+  for (let i = 1; i < 6; i++) assert.equal(think(end_, 0, brain, 4, makeRng(i)), 'play:HA.0');
+  // Der wertlose Stich darf weg, der letzte Trumpf wartet auf das Ass
+  lay(0, 'C8 SA'); lay(1, 'HJ S7'); end_.act(0, 'play:C8.0'); for (let i = 1; i < 6; i++) assert.equal(think(end_, 1, brain, 4, makeRng(i)), 'play:S7.0');
+  brain.PROFI.fix = 0; const slow = table({}, 5); while (slow.auto()) slow.runAuto(); const from = performance.now(); think(slow, 0, brain, 4, makeRng(1), { ms: 60 }); assert.ok(performance.now() - from < 2500);
+});
