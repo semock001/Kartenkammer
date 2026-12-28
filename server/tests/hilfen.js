@@ -20,6 +20,9 @@ export class FakeClock {
     this.now = () => this.time;
   }
 
+  /** Springt vor, als hätte der Rechner geschlafen: Was fällig wurde, klingelt danach einmal. Tage in Schritten von Sekunden dauern sonst lange. */
+  jump(ms) { this.time += ms; }
+
   /** Lässt alle schon angestoßenen Zusagen (Promises) fertig werden. */
   async settle() { for (let i = 0; i < 4; i++) await new Promise((r) => { setImmediate(r); }); }
 
@@ -110,4 +113,24 @@ export async function playOut(clock, clients, limit = 2000) {
     await clock.advance(moved ? 50 : 400);
   }
   throw new Error('Die Partie endet nicht.');
+}
+
+/** Für Tests mit vielen Leuten hinter einer Adresse. */
+export const NO_BRAKES = Object.fromEntries(['message', 'messageIp', 'hello', 'newPlayer', 'profile', 'create', 'createIp', 'tournament', 'look', 'circle', 'circleNew', 'circleNewIp', 'secret', 'secretIp'].map((name) => [name, { size: 1e6, perMinute: 1e6 }]));
+
+/** Spielt von allein: antwortet auf jeden Stand mit irgendeinem erlaubten Zug. Merkt sich vom Spiel nur den letzten Stand, das spart viel Zeit. */
+export function robot(c, rng = Math.random) {
+  const { conn } = c.link;
+  const keep = conn.send;
+  c.idle = false;   // true: sitzt nur da
+  conn.send = (m) => {
+    if (m.t !== 'game') { keep(m); return; }
+    c.latest = m;
+    if (c.idle) return;
+    setImmediate(() => {
+      if (m.view.result && !m.view.table.over) c.link.receive({ t: 'ready' });
+      else if (m.legal.length && m.view.turns.includes(m.seat)) c.link.receive({ t: 'act', seq: m.seq, action: m.legal[Math.floor(rng() * m.legal.length)].id });
+    });
+  };
+  return c;
 }

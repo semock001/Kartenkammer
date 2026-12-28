@@ -24,6 +24,8 @@ Die Logik kennt weder WebSocket noch Datenbank:
 | `server/rating.js`, `checks.js`, `errors.js` | Elo, Eingaben prüfen, Fehlertexte | bleibt | bleibt | bleibt |
 | `server/match.js` | Ablauf einer Partie, Zeitlimits | bleibt | bleibt | Wecker werden zu Cloud Tasks |
 | `server/hub.js` | Lobbys, Chat, Wertung | bleibt | bleibt | wird in Funktionen zerlegt |
+| `server/turnierplan.js`, `paarung.js` | Termine, Auslosung, Tabelle | bleibt | bleibt | bleibt |
+| `server/turniere.js`, `tischrunden.js` | Ablauf der Turniere, Tischrunden | bleibt | bleibt | Wecker werden zu Cloud Tasks, der Rest zu Funktionen |
 | `server/store.js` | Datenbank | bleibt | **ersetzt** durch `store-firestore.js` | wie Stufe 2 |
 | `server/index.js`, `http.js` | WebSocket, Dateien | bleibt | bleibt, Dateien kommen von Hosting | entfällt |
 | `server/think-pool.js`, `think-worker.js` | KI in Threads | bleibt | bleibt | eigene Funktion |
@@ -68,12 +70,21 @@ Neue Datei `server/store-firestore.js` mit denselben Methoden wie `SqliteStore`.
 | `circles` | Runden-ID | `name, game, options, results, entry, codeHash, members` (Liste der Spieler-IDs), Tabelle, `lastAt, expiresAt` |
 | `circles/{id}/games` | Partie-ID | `at, seats, points, placement, score` |
 | `reports` | automatisch | `at, game, reporter, offender, offenderName, text, reason, expiresAt` |
+| `tournaments` | Turnier-ID | `plan, game, state, starts, data, expiresAt`, dazu `winner` als Kopie für die Liste |
+| `tournaments/{id}/people` | Nummer | `player, place, data`, dazu Kopien von `name, country, avatar` |
+| `orders` | automatisch | `at, tournament, action, detail`, Aufträge von `server/turniere.mjs` |
+| `notes` | Schlüssel | `value` |
+| `circles` | Runden-ID | `code, name, game, open, closed, created, last, games, members, data, expiresAt` |
+| `circles/{id}/people` | Nummer | `player, state, owner, joined`, dazu Kopien von `name, country, avatar` |
+| `circles/{id}/scores` | `zeitraum_nummer` | `games, wins, score, points, best` |
+| `circles/{id}/games` | Partie-ID | `at, data` |
 
 Turniere und Tischrunden liest und schreibt nur der Server, die App bekommt sie wie bisher über ihn. Teilnehmer stehen als Liste im Turnier: Ein Dokument darf 1 MiB groß sein, 200 Teilnehmer brauchen davon etwa 40 KB. Jede Änderung ist ein Schreibvorgang, ein Turnier mit 48 Leuten und vier Durchgängen kommt auf ein paar Hundert.
 
 Unterschiede zu SQLite:
 
-- **Keine Verknüpfungen.** Name, Land und Figur stehen deshalb als Kopie in `ratings`. Ändert jemand sein Profil, muss `updatePlayer` alle seine Zeilen mitändern.
+- **Keine Verknüpfungen.** Name, Land und Figur stehen deshalb als Kopie in `ratings` und bei den Teilnehmern von Turnieren und Runden (`people`). Ändert jemand sein Profil, muss `updatePlayer` alle seine Zeilen mitändern. Löscht er sich, muss `deletePlayer` sie dort überall leeren, sonst bleibt der Name stehen. Dafür braucht `people` einen Index über alle Sammlungen dieses Namens (`collectionGroup`) auf `player`.
+- **`saveTournament` und `saveCircle`** ersetzen immer den ganzen Stand. In Firestore besser nur schreiben, was sich geändert hat, denn jedes Dokument kostet. `addCircleGame` wird eine `runTransaction` mit `increment()`.
 - **`recordMatch`** wird eine `runTransaction`: erst alles lesen (Partie, Tageszähler, alle Wertungen), dann mit `settle()` aus `store.js` rechnen, dann schreiben. Firestore verlangt genau diese Reihenfolge.
 - **Der eigene Platz** ist eine `count()`-Abfrage über alle mit höherer Wertung.
 - **Zusammengesetzte Indizes** auf `game, mode, period, rating, best`, einmal mit und einmal ohne `country`.
