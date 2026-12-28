@@ -65,10 +65,6 @@ Neue Datei `server/store-firestore.js` mit denselben Methoden wie `SqliteStore`.
 | `ratings` | `spiel_modus_zeitraum_spieler` | `game, mode, period, player, rating, games, wins, best`, dazu Kopien von `name, country, avatar` |
 | `matches` | Partie-ID | `game, mode, at, expiresAt` |
 | `days` | `gruppe_tag_spiel` | `count, expiresAt` |
-| `tournaments` | Turnier-ID | Plan, Zeiten, Zustand, Teilnehmer mit Punkten als Liste, `startsAt, state, expiresAt` |
-| `tournaments/{id}/legs` | Nummer des Durchgangs | Begegnungen mit Plätzen, Punkten und Platzierung |
-| `circles` | Runden-ID | `name, game, options, results, entry, codeHash, members` (Liste der Spieler-IDs), Tabelle, `lastAt, expiresAt` |
-| `circles/{id}/games` | Partie-ID | `at, seats, points, placement, score` |
 | `reports` | automatisch | `at, game, reporter, offender, offenderName, text, reason, expiresAt` |
 | `tournaments` | Turnier-ID | `plan, game, state, starts, data, expiresAt`, dazu `winner` als Kopie für die Liste |
 | `tournaments/{id}/people` | Nummer | `player, place, data`, dazu Kopien von `name, country, avatar` |
@@ -79,7 +75,7 @@ Neue Datei `server/store-firestore.js` mit denselben Methoden wie `SqliteStore`.
 | `circles/{id}/scores` | `zeitraum_nummer` | `games, wins, score, points, best` |
 | `circles/{id}/games` | Partie-ID | `at, data` |
 
-Turniere und Tischrunden liest und schreibt nur der Server, die App bekommt sie wie bisher über ihn. Teilnehmer stehen als Liste im Turnier: Ein Dokument darf 1 MiB groß sein, 200 Teilnehmer brauchen davon etwa 40 KB. Jede Änderung ist ein Schreibvorgang, ein Turnier mit 48 Leuten und vier Durchgängen kommt auf ein paar Hundert.
+Turniere und Tischrunden liest und schreibt nur der Server, die App bekommt sie wie bisher über ihn. Jede Änderung ist ein Schreibvorgang, ein Turnier mit 48 Leuten und vier Durchgängen kommt auf ein paar Hundert.
 
 Unterschiede zu SQLite:
 

@@ -22,8 +22,6 @@ Erst wenn du unter „Online“ oder in einer weltweiten Bestenliste auf „Verb
 - wenn du einer Tischrunde beitrittst: deine Mitgliedschaft und die Partien, die du dort spielst
 - der Zeitpunkt deiner letzten Anmeldung
 - die Prüfsumme eines zufälligen Kennzeichens, mit dem dich der Server beim nächsten Mal wiedererkennt. Das Kennzeichen selbst liegt nur auf deinem Gerät.
-- deine Anmeldungen zu Turnieren mit Ergebnissen, Begegnungen und Platz
-- deine Mitgliedschaft in Tischrunden und die Ergebnisse der dort gespielten Partien
 - der Text von Chatnachrichten, die jemand gemeldet hat, ohne Namen
 
 Der Server speichert keine IP-Adressen und keine E-Mail-Adressen. Deine IP-Adresse steht nur als Prüfsumme im Arbeitsspeicher, um Missbrauch zu bremsen. Chatnachrichten bleiben höchstens eine Stunde im Arbeitsspeicher, damit man sie melden kann. Name, Avatar, Land und Wertung sind in der Bestenliste für alle sichtbar. Auch Turniere mit Teilnehmern und Ergebnissen sind öffentlich, ebenso Tischrunden, deren Ergebnisse auf „öffentlich“ stehen. Beides lässt sich auch ohne App im Internet abrufen. Die Ergebnisse privater Tischrunden sehen nur ihre Mitglieder.
@@ -35,8 +33,6 @@ Der Server speichert keine IP-Adressen und keine E-Mail-Adressen. Deine IP-Adres
 | einzelne Partien | 40 Tage |
 | Profil ohne gewertete Partie | 90 Tage nach der letzten Anmeldung |
 | Profil mit Wertung | 2 Jahre nach der letzten Anmeldung |
-| Turniere mit Teilnehmern und Ergebnissen | 2 Jahre |
-| Tischrunden | bis der Gründer sie löscht, sonst 1 Jahr nach der letzten Partie |
 | gemeldete Nachrichten | 180 Tage |
 | Turniere mit Ergebnissen | 2 Jahre nach dem Turnier |
 | Tischrunden | bis der Gründer sie löscht oder ein Jahr lang niemand dort gespielt hat |
