@@ -1,0 +1,59 @@
+{
+  "lessons": [
+    {
+      "id": "grundlagen",
+      "name": {"de": "Aufdecken und stechen", "en": "Turning up and going to war"},
+      "summary": {"de": "Wer gewinnt die Karten, und was passiert bei Gleichstand?", "en": "Who wins the cards, and what happens in a tie?"},
+      "minutes": 3,
+      "players": 2,
+      "dealer": 1,
+      "options": {"schluss": 30},
+      "hands": [["HQ", "C5", "H8", "D3", "SK", "D9", "DT", "S4", "D6", "C2", "SA", "DK", "D8", "CT", "D2", "C3", "HA", "H4", "HK", "S6", "H9", "S8", "S2", "H6", "CQ", "D4"], ["S9", "DA", "C8", "HJ", "D7", "C4", "CJ", "H7", "H2", "H3", "CK", "ST", "DQ", "C6", "D5", "SQ", "H5", "HT", "S7", "CA", "C9", "SJ", "C7", "S3", "DJ", "S5"]],
+      "steps": [
+        {"say": {"de": "Jeder hat 26 Karten als verdeckten Stapel. Unten liegt deiner. Keiner weiß, was als Nächstes kommt.", "en": "Each of you has a face-down pile of 26 cards. Yours is at the bottom. Nobody knows what comes next."}, "mark": ["hand0"]},
+        {"do": "auf", "say": {"de": "Tipp auf deinen Stapel. {s1} deckt gleichzeitig auf.", "en": "Tap your pile. {s1} turns up a card at the same time."}, "no": {"any": {"de": "Das kommt gleich. Deck erst einmal selbst auf.", "en": "That comes later. Turn up a card yourself first."}}},
+        {"then": ["1|auf"]},
+        {"say": {"de": "Deine Dame schlägt die Neun. Beide Karten gehören dir und kommen unter deinen Stapel. Die Farbe ist egal.", "en": "Your queen beats the nine. Both cards are yours and go under your pile. Suits do not matter."}, "hold": "werten"},
+        {"do": "auf", "say": {"de": "Und gleich noch einmal.", "en": "And once more."}, "no": {"any": {"de": "Deck noch einmal selbst auf.", "en": "Turn up another card yourself."}}},
+        {"then": ["1|auf"]},
+        {"say": {"de": "Pech. Das Ass ist die höchste Karte. Deine Fünf ist weg, aber du kannst alles zurückgewinnen.", "en": "Bad luck. The ace is the highest card. Your five is gone, but you can win everything back."}, "hold": "werten"},
+        {"do": "auf", "say": {"de": "Weiter geht es.", "en": "On we go."}, "no": {"any": {"de": "Einmal noch selbst aufdecken.", "en": "Turn up one more card yourself."}}},
+        {"then": ["1|auf"]},
+        {"say": {"de": "Zwei Achten! Beide sind gleich hoch, also gewinnt niemand. Jetzt wird gestochen.", "en": "Two eights! They are equal, so nobody wins. This means war."}, "hold": "werten"},
+        {"do": "stechen", "say": {"de": "Jeder legt eine Karte verdeckt und eine obendrauf. Tipp auf „Stechen!“", "en": "Each player lays one card face down and one on top. Tap “War!”"}},
+        {"then": ["1|stechen"]},
+        {"do": "um", "say": {"de": "Jetzt liegen sechs Karten auf dem Tisch. Dreh deine oberste um. Die höhere gewinnt alle sechs.", "en": "Now there are six cards on the table. Turn over your top one. The higher card wins all six."}},
+        {"then": ["1|um"]},
+        {"say": {"de": "Dein König schlägt die Sieben. So viele Karten auf einmal gibt es nur beim Stechen.", "en": "Your king beats the seven. Only a war gets you that many cards at once."}, "hold": "werten"},
+        {"say": {"de": "Sogar ein Bube von {s1} lag verdeckt dabei. Alles deins!", "en": "Even a jack of {s1} was hiding there. It is all yours!"}, "mark": ["HJ"], "hold": "einsammeln"},
+        {"free": {"de": "Zu langsam? „Bis zum Stechen“ deckt von allein auf, bis es wieder spannend wird. Spiel die Runde zu Ende.", "en": "Too slow? “Until a war” keeps turning up cards until it gets exciting again. Play the round to its end."}},
+        {"end": {"de": "Wer am Schluss mehr Karten hat, gewinnt. Mehr muss man nicht können.", "en": "Whoever has more cards at the end wins. That is all you need to know."}}
+      ]
+    },
+    {
+      "id": "koepfchen",
+      "name": {"de": "Krieg mit Köpfchen", "en": "War with brains"},
+      "summary": {"de": "Hausregel: drei Karten auf der Hand. Welche opferst du, welche hebst du auf?", "en": "House rule: three cards in hand. Which one do you give up, which one do you save?"},
+      "minutes": 3,
+      "players": 2,
+      "dealer": 1,
+      "options": {"hand": 3, "schluss": 30},
+      "hands": [["HA", "C3", "H9", "D6", "SQ", "S5", "C7"], ["SK", "D9", "H4", "C8", "DJ", "H3", "S7"]],
+      "steps": [
+        {"say": {"de": "Mit dieser Hausregel hast du immer drei Karten auf der Hand. Jeder sucht verdeckt eine aus, dann wird aufgedeckt.", "en": "With this house rule you always hold three cards. Each player secretly picks one, then both turn up."}, "mark": ["hand0"]},
+        {"do": "karte:C3.0", "say": {"de": "Am Anfang weißt du nichts über {s1}. Opfere deine schlechteste Karte, die Drei.", "en": "At the start you know nothing about {s1}. Give up your worst card, the three."}, "no": {"karte:HA.0": {"de": "Das Ass heb dir auf. Es kommt noch etwas Wichtigeres.", "en": "Save the ace. Something more important is coming."}, "any": {"de": "Die Neun ist noch zu gut dafür. Nimm die Drei.", "en": "The nine is too good for that. Take the three."}}},
+        {"then": ["1|karte:SK.0"]},
+        {"say": {"de": "Glück im Unglück: {s1} hat einen König verbraucht, nur um eine Drei zu schlagen.", "en": "A blessing in disguise: {s1} spent a king just to beat a three."}, "hold": "werten"},
+        {"do": "karte:H9.0", "say": {"de": "Eine neue Karte ist nachgerückt. Spiel jetzt die Neun.", "en": "A new card has moved up. Now play the nine."}, "no": {"karte:HA.0": {"de": "Noch nicht. Für zwei Karten ist das Ass zu schade.", "en": "Not yet. The ace is too good for just two cards."}, "any": {"de": "Nimm diesmal die Neun.", "en": "Take the nine this time."}}},
+        {"then": ["1|karte:D9.0"]},
+        {"say": {"de": "Auch eine Neun, also Gleichstand. Darauf hast du gewartet.", "en": "Another nine, so it is a tie. This is what you have been waiting for."}, "hold": "werten"},
+        {"ask": {"de": "Im Stechen liegen gleich sechs Karten auf dem Tisch. Welche deiner Karten soll entscheiden?", "en": "In a war there will soon be six cards on the table. Which of your cards shall decide?"}, "mark": ["hand0"], "answers": [{"text": {"de": "Die Sechs", "en": "The six"}, "say": {"de": "Zu niedrig. Hier geht es um dreimal so viel wie sonst.", "en": "Too low. Three times as much is at stake as usual."}}, {"text": {"de": "Die Dame", "en": "The queen"}, "say": {"de": "Gut, aber du hast etwas Besseres.", "en": "Good, but you have something better."}}, {"text": {"de": "Das Ass", "en": "The ace"}, "right": true, "say": {"de": "Genau dafür hast du es aufgehoben.", "en": "This is what you saved it for."}}]},
+        {"do": "karte:HA.0", "say": {"de": "Dann los, spiel das Ass.", "en": "Go on then, play the ace."}, "no": {"any": {"de": "Nimm das Ass, mehr geht nicht.", "en": "Take the ace, nothing beats it."}}},
+        {"then": ["1|karte:C8.0"]},
+        {"say": {"de": "Das Ass schlägt die Acht. Du hast eine Drei geopfert und dafür sechs Karten geholt.", "en": "The ace beats the eight. You gave up a three and won six cards for it."}, "hold": "werten"},
+        {"free": {"de": "So geht es weiter: Niedriges opfern, das Beste fürs Stechen sparen. Spiel die Runde zu Ende.", "en": "Keep it up: give away the low cards and save the best for a war. Play the round to its end."}},
+        {"end": {"de": "Merk dir auch, welche hohen Karten {s1} gewinnt. Sie kommen später wieder.", "en": "Also remember which high cards {s1} wins. They will come back later."}}
+      ]
+    }
+  ]
+}

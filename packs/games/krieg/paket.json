@@ -1,0 +1,117 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "krieg",
+  "version": "1.0.0",
+  "name": { "de": "Krieg", "en": "War" },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "lessons": "lektionen.json",
+  "players": [2],
+  "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["2", "3", "4", "5", "6", "7", "8", "9", "T", "J", "Q", "K", "A"], "copies": 1, "jokers": 0 },
+  "difficulty": 1,
+  "minutes": 10,
+  "category": "familie",
+  "summary": {
+    "de": "Aufdecken, vergleichen, einkassieren. Mehr muss man nicht können.",
+    "en": "Turn up, compare, collect. That is all you need to know."
+  },
+  "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
+  "rounds": { "default": 1, "choices": [1, 3, 5] },
+  "unit": { "de": "Punkte", "en": "points" },
+  "feats": [
+    { "id": "ass", "name": { "de": "Fette Beute", "en": "Rich pickings" }, "text": { "de": "Gewinne ein Stechen, bei dem ein Ass auf dem Tisch liegt.", "en": "Win a war with an ace on the table." } },
+    { "id": "doppelt", "name": { "de": "Doppelt hält besser", "en": "Double trouble" }, "text": { "de": "Gewinne ein Stechen, das zweimal gleich ausging.", "en": "Win a war that ended in another tie first." } },
+    { "id": "alles", "name": { "de": "Alles meins", "en": "All mine" }, "text": { "de": "Hol dir alle Karten.", "en": "Take every single card." } }
+  ],
+  "options": [
+    {
+      "id": "blatt", "type": "choice", "default": 52, "group": { "de": "Karten", "en": "Cards" },
+      "label": { "de": "Größe des Blatts", "en": "Size of the deck" },
+      "help": { "de": "Mit 32 Karten kommt es viel öfter zum Stechen. Die kleinste Karte ist dann die Sieben.", "en": "With 32 cards there are more wars. The lowest card is then the seven." },
+      "choices": [ { "value": 32, "label": { "de": "32 Karten", "en": "32 cards" } }, { "value": 52, "label": { "de": "52 Karten", "en": "52 cards" } } ]
+    },
+    {
+      "id": "joker", "type": "toggle", "default": false, "group": { "de": "Karten", "en": "Cards" },
+      "label": { "de": "Mit zwei Jokern", "en": "With two jokers" },
+      "help": { "de": "Ein Joker schlägt alles, auch das Ass.", "en": "A joker beats everything, even an ace." }
+    },
+    {
+      "id": "kleinste", "type": "choice", "default": "normal", "group": { "de": "Karten", "en": "Cards" },
+      "label": { "de": "Die kleinste Karte", "en": "The lowest card" },
+      "help": { "de": "Das ist die Zwei, mit 32 Karten die Sieben. Schlägt sie das Ass, ist niemand mehr sicher.", "en": "That is the two, or the seven with 32 cards. If it beats the ace, nobody is safe any more." },
+      "choices": [ { "value": "normal", "label": { "de": "ist einfach klein", "en": "is simply low" } }, { "value": "ass", "label": { "de": "schlägt das Ass", "en": "beats the ace" } }, { "value": "krieg", "label": { "de": "löst immer ein Stechen aus", "en": "always starts a war" } } ]
+    },
+    {
+      "id": "trumpf", "type": "toggle", "default": false, "group": { "de": "Karten", "en": "Cards" },
+      "label": { "de": "Eine Farbe ist Trumpf", "en": "One suit is trumps" },
+      "help": { "de": "In jeder Runde wird eine Farbe ausgelost. Sie schlägt alle anderen Farben.", "en": "A suit is picked at random every round. It beats all the other suits." }
+    },
+    {
+      "id": "frieden", "type": "toggle", "default": false, "group": { "de": "Karten", "en": "Cards" },
+      "label": { "de": "Die niedrigere Karte gewinnt", "en": "The lower card wins" },
+      "help": { "de": "Verkehrte Welt, auch „Frieden“ genannt. Jetzt freut man sich über eine Zwei.", "en": "The world upside down, also known as “Peace”. Now a two is good news." }
+    },
+    {
+      "id": "krieg", "type": "choice", "default": 1, "group": { "de": "Stechen", "en": "War" },
+      "label": { "de": "Bei Gleichstand", "en": "If there is a tie" },
+      "help": { "de": "So viele Karten legt jeder verdeckt, bevor die entscheidende kommt. Je mehr, desto größer die Beute.", "en": "This is how many cards each player lays face down before the one that decides. The more, the bigger the prize." },
+      "choices": [
+        { "value": 1, "label": { "de": "eine Karte verdeckt", "en": "one card face down" } },
+        { "value": 2, "label": { "de": "zwei Karten verdeckt", "en": "two cards face down" } },
+        { "value": 3, "label": { "de": "drei Karten verdeckt", "en": "three cards face down" } },
+        { "value": "mehr", "label": { "de": "jedes Mal eine mehr", "en": "one more each time" } },
+        { "value": 0, "label": { "de": "gleich die nächste Karte", "en": "straight to the next card" } },
+        { "value": "farbe", "label": { "de": "entscheidet die Farbe", "en": "the suit decides" } }
+      ]
+    },
+    {
+      "id": "aussuchen", "type": "toggle", "default": false, "needs": { "krieg": [1, 2, 3, "mehr"], "hand": 1 }, "group": { "de": "Stechen", "en": "War" },
+      "label": { "de": "Karte im Stechen aussuchen", "en": "Pick your card in a war" },
+      "help": { "de": "Alle neuen Karten liegen verdeckt. Du tippst an, welche davon zählen soll.", "en": "All the new cards lie face down. You tap the one that shall count." }
+    },
+    {
+      "id": "retter", "type": "toggle", "default": false, "needs": { "krieg": [1, 2, 3, "mehr"] }, "group": { "de": "Stechen", "en": "War" },
+      "label": { "de": "Eine Sechs rettet dich", "en": "A six saves you" },
+      "help": { "de": "Hast du das Stechen verloren, aber unter deinen verdeckten Karten liegt eine Sechs, gewinnst du doch. Mit 32 Karten ist es die Sieben.", "en": "If you lost the war but one of your face-down cards is a six, you win after all. With 32 cards it is the seven." }
+    },
+    {
+      "id": "rest", "type": "choice", "default": "verliert", "group": { "de": "Stechen", "en": "War" },
+      "label": { "de": "Wer zu wenig Karten zum Stechen hat", "en": "Too few cards for a war" },
+      "help": { "de": "Entweder ist die Runde dann sofort verloren, oder die letzte Karte darf noch entscheiden.", "en": "Either the round is lost at once, or the last card may still decide." },
+      "choices": [ { "value": "verliert", "label": { "de": "verliert sofort", "en": "loses at once" } }, { "value": "letzte", "label": { "de": "sticht mit der letzten Karte", "en": "fights with the last card" } } ]
+    },
+    {
+      "id": "hand", "type": "choice", "default": 1, "group": { "de": "Ablauf", "en": "Play" },
+      "label": { "de": "Karten auf der Hand", "en": "Cards in hand" },
+      "help": { "de": "Mit zwei oder drei Karten auf der Hand suchst du selbst aus, welche du spielst. Dann zählt auch Köpfchen.", "en": "With two or three cards in hand you choose which one to play. Then brains count as well as luck." },
+      "choices": [ { "value": 1, "label": { "de": "keine, nur aufdecken", "en": "none, just turn up" } }, { "value": 2, "label": { "de": "zwei zur Auswahl", "en": "choose from two" } }, { "value": 3, "label": { "de": "drei zur Auswahl", "en": "choose from three" } } ]
+    },
+    {
+      "id": "beute", "type": "choice", "default": "unten", "group": { "de": "Ablauf", "en": "Play" },
+      "label": { "de": "Gewonnene Karten kommen", "en": "Cards you win go" },
+      "help": { "de": "Vom Extrahaufen spielst du erst weiter, wenn dein Stapel leer ist. Er wird vorher gemischt.", "en": "You only play from the extra pile once your own is empty. It is shuffled first." },
+      "choices": [ { "value": "unten", "label": { "de": "unter den Stapel", "en": "under your pile" } }, { "value": "haufen", "label": { "de": "auf einen Extrahaufen", "en": "to an extra pile" } } ]
+    },
+    {
+      "id": "schluss", "type": "choice", "default": 60, "group": { "de": "Ablauf", "en": "Play" },
+      "label": { "de": "Die Runde endet", "en": "The round ends" },
+      "help": { "de": "Dann gewinnt, wer mehr Karten hat. Ohne Grenze kann es lange dauern, spätestens nach 300 Mal ist aber Schluss.", "en": "Whoever has more cards then wins. Without a limit it can take long, but it always ends after 300 turns." },
+      "choices": [ { "value": 30, "label": { "de": "nach 30 Mal (1 Minute)", "en": "after 30 turns (1 minute)" } }, { "value": 60, "label": { "de": "nach 60 Mal (2 Minuten)", "en": "after 60 turns (2 minutes)" } }, { "value": 120, "label": { "de": "nach 120 Mal (4 Minuten)", "en": "after 120 turns (4 minutes)" } }, { "value": 0, "label": { "de": "wenn jemand alle Karten hat", "en": "when somebody has every card" } } ]
+    },
+    {
+      "id": "wertung", "type": "choice", "default": "sieg", "group": { "de": "Ablauf", "en": "Play" },
+      "label": { "de": "Punkte gibt es", "en": "Points are given" },
+      "help": { "de": "Das ist nur wichtig, wenn ihr mehrere Runden spielt.", "en": "This only matters if you play several rounds." },
+      "choices": [ { "value": "sieg", "label": { "de": "einen für die Runde", "en": "one for the round" } }, { "value": "karten", "label": { "de": "für jede Karte mehr", "en": "for every extra card" } } ]
+    }
+  ],
+  "phrases": [
+    { "id": "revanche", "text": { "de": "Die hol ich mir zurück!", "en": "I will get that back!" } },
+    { "id": "ass", "text": { "de": "Und gleich kommt mein Ass.", "en": "Here comes my ace." } },
+    { "id": "glueck", "text": { "de": "Alles Können, kein Glück!", "en": "Pure skill, no luck!" } },
+    { "id": "gleich", "text": { "de": "Schon wieder gleich?", "en": "A tie again?" } }
+  ]
+}
