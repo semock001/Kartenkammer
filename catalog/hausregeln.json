@@ -848,6 +848,32 @@
       {"name": "Gleiche Karten zusammenlegen", "spread": 2, "option": "zusammen", "text": "Bei Spit darf man gleiche offene Karten aufeinanderlegen und deckt so eine neue auf."},
       {"name": "Spit endet mit leeren Reihen", "spread": 1, "option": "spitende", "text": "Die Runde gewinnt, wer seine fünf Reihen zuerst leer hat, statt bis zur letzten Karte zu spielen."},
       {"name": "Punkte für übrige Karten", "spread": 1, "option": "wertung", "text": "Der Sieger bekommt so viele Punkte, wie der andere noch Karten hat."}
+    ],
+    "fan-tan": [
+      {"name": "Links vom Geber beginnt", "spread": 3, "option": "anfang", "text": "Wer keine Startkarte hat, passt, bis jemand eine legt."},
+      {"name": "Alle Siebenen liegen schon", "spread": 2, "text": "Die vier Startkarten kommen vor dem ersten Zug auf den Tisch.", "builtin": "bei „Wer fängt an“"},
+      {"name": "Herz-, Pik- oder Kreuz-Sieben", "spread": 2, "option": "startfarbe", "text": "Eine andere Sieben als die in Karo macht den Anfang."},
+      {"name": "Anderer Startwert", "spread": 2, "option": "startwert", "text": "Die Reihen beginnen mit Sechs, Acht, Zehn oder Bube, oder der Erste wählt frei."},
+      {"name": "Fünf oder Neun", "spread": 1, "text": "Der Erste legt eine Fünf oder Neun, und ihr Wert gilt für alle Reihen.", "builtin": "bei „Reihen beginnen mit“"},
+      {"name": "32 Karten", "spread": 2, "option": "blatt", "text": "Kurze Reihen von der Sieben bis zum Ass, die mit dem Buben beginnen."},
+      {"name": "Ass hoch, tief oder beides", "spread": 3, "option": "ass", "text": "Das Ass liegt unter der Zwei, über dem König oder an beiden Enden."},
+      {"name": "Tunnel", "spread": 2, "text": "Ist eine Seite zu Ende, wächst die andere nur noch von außen nach innen.", "builtin": "bei „Das Ass“"},
+      {"name": "Im Kreis", "spread": 2, "option": "aufbau", "text": "Es geht nur aufwärts, nach dem König kommen Ass und Zwei."},
+      {"name": "Erst die Sechs, dann die Acht", "spread": 1, "option": "untenzuerst", "text": "Nach oben wächst eine Reihe erst, wenn unten eine Karte liegt."},
+      {"name": "Eine Farbe nach der anderen", "spread": 1, "option": "nacheinander", "text": "Eine neue Reihe beginnt erst, wenn die alte voll ist."},
+      {"name": "Volle Farbe belohnt", "spread": 1, "option": "farbe", "text": "Wer eine Farbe fertig macht, bekommt einen Punkt oder legt noch einmal."},
+      {"name": "Joker", "spread": 2, "option": "joker", "text": "Ein Joker vertritt eine passende Karte, und wer die echte hat, muss sie dagegen tauschen."},
+      {"name": "Mehrere Karten legen", "spread": 2, "option": "zug", "text": "In einem Zug darf man beliebig viele passende Karten legen."},
+      {"name": "Am Ende noch einmal", "spread": 2, "text": "Wer ein Ende der Reihe erreicht, ist gleich wieder dran.", "builtin": "bei „Karten je Zug“"},
+      {"name": "Freiwillig passen", "spread": 2, "option": "muss", "text": "Man darf auch passen, wenn man legen könnte."},
+      {"name": "Passen kostet", "spread": 3, "option": "passen", "text": "Jedes Passen kostet einen Punkt oder eine Münze."},
+      {"name": "Karte statt Passen", "spread": 2, "text": "Wer nicht legen kann, zieht dem Spieler vor ihm eine Karte aus der Hand.", "builtin": "bei „Passen kostet“"},
+      {"name": "Nur dreimal passen", "spread": 2, "option": "limit", "text": "Wer öfter passt, ist raus, und seine Karten kommen auf den Tisch."},
+      {"name": "Topf mit Münzen", "spread": 3, "option": "wertung", "text": "Jeder setzt eine Münze, der Sieger bekommt den Topf und eine Münze je übriger Karte."},
+      {"name": "Kartenwerte zählen", "spread": 2, "text": "Übrige Karten zählen nach ihrem Wert, Bilder zehn.", "builtin": "bei „Abrechnung“"},
+      {"name": "Alle Plätze ausspielen", "spread": 2, "text": "Gespielt wird bis zum Vorletzten, jeder Platz zählt.", "builtin": "bei „Abrechnung“"},
+      {"name": "Weniger Karten, mehr Einsatz", "spread": 1, "option": "ungleich", "text": "Wer eine Karte weniger bekommt, setzt eine Münze mehr."},
+      {"name": "Punktziel", "spread": 2, "option": "ziel", "text": "Schluss ist, sobald jemand 25, 50 oder 100 Punkte im Plus oder im Minus hat."}
     ]
   },
   "next": [{"game": "romme", "name": "Joker sofort legen", "why": "Vielerorts die Normalregel. Zusammen mit „Letzte Karte abwerfen“ und „Zahl der Joker“ passt Rommé dann an die meisten Küchentische."}, {"game": "romme", "name": "Letzte Karte abwerfen", "why": "Kleine Änderung, große Wirkung auf den Schluss."}, {"game": "romme", "name": "Klopfen auch ohne Nutzen", "why": "Macht das Klopfen so, wie viele es vom Tisch kennen."}, {"game": "mau-mau", "name": "Mau selbst ansagen", "why": "Das Vergessen ist für viele der halbe Spaß."}, {"game": "mau-mau", "name": "Neun dreht die Richtung", "why": "Mit „Bube auf Bube“ zusammen die häufigste Schulhofregel."}, {"game": "mau-mau", "name": "Bube auf Bube", "why": "Darüber streitet jede Runde. Besser, man kann es einstellen."}, {"game": "schwimmen", "name": "Alle drei tauschen heißt klopfen", "why": "Verändert das Spiel spürbar und kostet kaum Aufwand."}, {"game": "schwimmen", "name": "Klopfen erst ab der zweiten Runde", "why": "Verhindert, dass ein Blatt vorbei ist, bevor alle dran waren."}, {"game": "praesident", "name": "Gleicher Wert setzt aus", "why": "Schnell gebaut, und jede Runde läuft anders."}, {"game": "praesident", "name": "Nicht mit der Zwei enden", "why": "Verbreitet, und das Ende wird spannender."}, {"game": "skat", "name": "Schieberamsch", "why": "Für viele Runden gehört das Schieben zum Ramsch dazu."}, {"game": "skat", "name": "Bockrunden", "why": "Gibt es bei Doppelkopf schon, die Technik ist also da."}, {"game": "schafkopf", "name": "Farbwenz", "why": "Baut auf Wenz und Geier auf. Neu ist vor allem, wie die KI das Blatt einschätzt."}, {"game": "blackjack", "name": "Europäische Bank", "why": "In Europa die übliche Form."}, {"game": "texas-holdem", "name": "Omaha", "why": "Nach Texas Hold'em das meistgespielte Poker. Setzen, Töpfe und Tisch sind fertig, neu ist nur der Handvergleich."}]

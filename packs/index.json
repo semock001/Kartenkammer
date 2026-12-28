@@ -7335,6 +7335,817 @@
   }
  },
  {
+  "path": "packs/games/fan-tan/",
+  "manifest": {
+   "format": "kartenkammer/paket@1",
+   "kind": "game",
+   "id": "fan-tan",
+   "version": "1.0.0",
+   "name": {
+    "de": "Fan Tan",
+    "en": "Fan Tan (Sevens)"
+   },
+   "author": "semock001",
+   "license": "AGPL-3.0-only",
+   "entry": "game.js",
+   "ai": "ai.js",
+   "lessons": "lektionen.json",
+   "players": {
+    "min": 3,
+    "max": 8,
+    "usual": 4
+   },
+   "deck": {
+    "suits": [
+     "C",
+     "S",
+     "H",
+     "D"
+    ],
+    "ranks": [
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "T",
+     "J",
+     "Q",
+     "K",
+     "A"
+    ],
+    "copies": 1,
+    "jokers": 0
+   },
+   "difficulty": 1,
+   "minutes": 10,
+   "category": "ablegen",
+   "summary": {
+    "de": "Die Sieben macht den Anfang, und gemeine Leute halten die Acht zurück.",
+    "en": "The seven opens the row, and mean people hold back the eight."
+   },
+   "rules": {
+    "de": "regeln.de.md",
+    "en": "regeln.en.md"
+   },
+   "rounds": {
+    "default": 3,
+    "choices": [
+     1,
+     3,
+     5,
+     10
+    ]
+   },
+   "goal": "ziel",
+   "unit": {
+    "de": "Punkte",
+    "en": "points"
+   },
+   "foul": {
+    "text": {
+     "de": "Wer eine Karte legen will, die nicht passt, oder passt, obwohl er legen kann, zahlt drei Punkte.",
+     "en": "Trying to play a card that does not fit, or passing although you could play, costs three points."
+    },
+    "points": 3
+   },
+   "feats": [
+    {
+     "id": "voll",
+     "name": {
+      "de": "Schlussstein",
+      "en": "Keystone"
+     },
+     "text": {
+      "de": "Leg die letzte Karte einer Farbe.",
+      "en": "Play the last card of a suit."
+     }
+    },
+    {
+     "id": "glatt",
+     "name": {
+      "de": "Immer etwas dabei",
+      "en": "Never stuck"
+     },
+     "text": {
+      "de": "Werde als Erster fertig, ohne ein einziges Mal zu passen.",
+      "en": "Finish first without passing even once."
+     }
+    },
+    {
+     "id": "weit",
+     "name": {
+      "de": "Weit voraus",
+      "en": "Miles ahead"
+     },
+     "text": {
+      "de": "Werde fertig, während jeder andere noch mindestens vier Karten hat.",
+      "en": "Finish while everyone else still holds at least four cards."
+     }
+    }
+   ],
+   "options": [
+    {
+     "id": "ziel",
+     "type": "choice",
+     "default": 0,
+     "label": {
+      "de": "Gespielt wird bis",
+      "en": "Play to"
+     },
+     "help": {
+      "de": "Ohne Ziel zählt die Rundenzahl. Sonst ist Schluss, sobald jemand so viele Punkte im Plus hat, oder so viele im Minus, wenn es nur Minuspunkte gibt.",
+      "en": "Without a target the number of rounds counts. Otherwise the match ends when somebody is this many points up, or this many down if there are only minus points."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "feste Rundenzahl",
+        "en": "fixed number of rounds"
+       }
+      },
+      {
+       "value": 25,
+       "label": {
+        "de": "25 Punkte",
+        "en": "25 points"
+       }
+      },
+      {
+       "value": 50,
+       "label": {
+        "de": "50 Punkte",
+        "en": "50 points"
+       }
+      },
+      {
+       "value": 100,
+       "label": {
+        "de": "100 Punkte",
+        "en": "100 points"
+       }
+      }
+     ]
+    },
+    {
+     "id": "blatt",
+     "type": "choice",
+     "default": 52,
+     "group": {
+      "de": "Anfang",
+      "en": "The start"
+     },
+     "label": {
+      "de": "Blatt",
+      "en": "Deck"
+     },
+     "help": {
+      "de": "Mit 32 Karten von der Sieben an sind die Reihen kurz und beginnen mit dem Buben. Gut für drei oder vier.",
+      "en": "With 32 cards from the seven up the rows are short and start with the jack. Good for three or four."
+     },
+     "choices": [
+      {
+       "value": 52,
+       "label": {
+        "de": "52 Karten",
+        "en": "52 cards"
+       }
+      },
+      {
+       "value": 32,
+       "label": {
+        "de": "32 Karten",
+        "en": "32 cards"
+       }
+      }
+     ]
+    },
+    {
+     "id": "startwert",
+     "type": "choice",
+     "default": "ueblich",
+     "group": {
+      "de": "Anfang",
+      "en": "The start"
+     },
+     "label": {
+      "de": "Reihen beginnen mit",
+      "en": "Rows start with"
+     },
+     "help": {
+      "de": "Üblich ist die Sieben, bei 32 Karten der Bube. Beim freien Anfang legt der Erste eine beliebige Karte, und ihr Wert gilt für alle Reihen. Bei Fünf oder Neun muss es einer dieser Werte sein.",
+      "en": "Usually the seven, with 32 cards the jack. With a free start the first player plays any card and its rank counts for all rows. With five or nine it has to be one of those."
+     },
+     "choices": [
+      {
+       "value": "ueblich",
+       "label": {
+        "de": "wie üblich",
+        "en": "as usual"
+       }
+      },
+      {
+       "value": "sechs",
+       "label": {
+        "de": "Sechs",
+        "en": "six"
+       }
+      },
+      {
+       "value": "acht",
+       "label": {
+        "de": "Acht",
+        "en": "eight"
+       }
+      },
+      {
+       "value": "zehn",
+       "label": {
+        "de": "Zehn",
+        "en": "ten"
+       }
+      },
+      {
+       "value": "bube",
+       "label": {
+        "de": "Bube",
+        "en": "jack"
+       }
+      },
+      {
+       "value": "frei",
+       "label": {
+        "de": "der Erste wählt",
+        "en": "first player chooses"
+       }
+      },
+      {
+       "value": "fuenfneun",
+       "label": {
+        "de": "Fünf oder Neun",
+        "en": "five or nine"
+       }
+      }
+     ]
+    },
+    {
+     "id": "anfang",
+     "type": "choice",
+     "default": "karte",
+     "group": {
+      "de": "Anfang",
+      "en": "The start"
+     },
+     "needs": {
+      "startwert": [
+       "ueblich",
+       "sechs",
+       "acht",
+       "zehn",
+       "bube"
+      ]
+     },
+     "label": {
+      "de": "Wer fängt an",
+      "en": "Who starts"
+     },
+     "help": {
+      "de": "Startkarte: Wer sie hat, legt sie als Erster. Links vom Geber: Der beginnt, wenn er eine Startkarte hat, sonst passt er. Alle liegen schon: Die vier Startkarten kommen sofort auf den Tisch, und wer die Startkarte hatte, legt weiter.",
+      "en": "Start card: whoever holds it plays it first. Left of the dealer: that player begins if they have a start card, otherwise they pass. All laid out: the four start cards go straight to the table, and whoever held the start card continues."
+     },
+     "choices": [
+      {
+       "value": "karte",
+       "label": {
+        "de": "wer die Startkarte hat",
+        "en": "holder of the start card"
+       }
+      },
+      {
+       "value": "vorhand",
+       "label": {
+        "de": "links vom Geber",
+        "en": "left of the dealer"
+       }
+      },
+      {
+       "value": "alle",
+       "label": {
+        "de": "alle Startkarten liegen schon",
+        "en": "all start cards laid out"
+       }
+      }
+     ]
+    },
+    {
+     "id": "startfarbe",
+     "type": "choice",
+     "default": "D",
+     "group": {
+      "de": "Anfang",
+      "en": "The start"
+     },
+     "needs": {
+      "anfang": [
+       "karte",
+       "alle"
+      ]
+     },
+     "label": {
+      "de": "Farbe der Startkarte",
+      "en": "Suit of the start card"
+     },
+     "help": {
+      "de": "Meist ist es die Karo-Sieben, in Indien die Herz-Sieben.",
+      "en": "Mostly it is the seven of diamonds, in India the seven of hearts."
+     },
+     "choices": [
+      {
+       "value": "D",
+       "label": {
+        "de": "Karo",
+        "en": "diamonds"
+       }
+      },
+      {
+       "value": "H",
+       "label": {
+        "de": "Herz",
+        "en": "hearts"
+       }
+      },
+      {
+       "value": "S",
+       "label": {
+        "de": "Pik",
+        "en": "spades"
+       }
+      },
+      {
+       "value": "C",
+       "label": {
+        "de": "Kreuz",
+        "en": "clubs"
+       }
+      }
+     ]
+    },
+    {
+     "id": "aufbau",
+     "type": "choice",
+     "default": "beide",
+     "group": {
+      "de": "Reihen",
+      "en": "Rows"
+     },
+     "label": {
+      "de": "Die Reihe wächst",
+      "en": "The row grows"
+     },
+     "help": {
+      "de": "Üblich ist: von der Startkarte aus nach oben und nach unten. Im Kreis heißt: nur aufwärts, nach dem König kommt das Ass und dann die Zwei.",
+      "en": "Usually up and down from the start card. In a circle means upwards only: after the king comes the ace, then the two."
+     },
+     "choices": [
+      {
+       "value": "beide",
+       "label": {
+        "de": "in beide Richtungen",
+        "en": "in both directions"
+       }
+      },
+      {
+       "value": "rund",
+       "label": {
+        "de": "nur aufwärts, im Kreis",
+        "en": "upwards only, in a circle"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ass",
+     "type": "choice",
+     "default": "tief",
+     "group": {
+      "de": "Reihen",
+      "en": "Rows"
+     },
+     "needs": {
+      "aufbau": "beide"
+     },
+     "label": {
+      "de": "Das Ass",
+      "en": "The ace"
+     },
+     "help": {
+      "de": "Tief liegt es unter der Zwei, hoch über dem König. An beiden Enden heißt: Es passt, sobald eine Seite fertig ist. Tunnel: Ist eine Seite zu Ende, wächst die andere nur noch von außen, nach dem Ass also vom König abwärts.",
+      "en": "Low puts it below the two, high above the king. At either end means it fits as soon as one side is finished. Tunnel: once one side is complete, the other only grows from the outside, so after the ace it goes down from the king."
+     },
+     "choices": [
+      {
+       "value": "tief",
+       "label": {
+        "de": "tief",
+        "en": "low"
+       }
+      },
+      {
+       "value": "hoch",
+       "label": {
+        "de": "hoch",
+        "en": "high"
+       }
+      },
+      {
+       "value": "beide",
+       "label": {
+        "de": "an beiden Enden",
+        "en": "at either end"
+       }
+      },
+      {
+       "value": "tunnel",
+       "label": {
+        "de": "tief mit Tunnel",
+        "en": "low with a tunnel"
+       }
+      }
+     ]
+    },
+    {
+     "id": "untenzuerst",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Reihen",
+      "en": "Rows"
+     },
+     "needs": {
+      "aufbau": "beide"
+     },
+     "label": {
+      "de": "Erst die Sechs, dann die Acht",
+      "en": "First the six, then the eight"
+     },
+     "help": {
+      "de": "Nach oben geht eine Reihe erst weiter, wenn unten eine Karte liegt.",
+      "en": "A row may only grow upwards once there is a card below the start card."
+     }
+    },
+    {
+     "id": "nacheinander",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Reihen",
+      "en": "Rows"
+     },
+     "label": {
+      "de": "Eine Farbe nach der anderen",
+      "en": "One suit at a time"
+     },
+     "help": {
+      "de": "Eine neue Reihe darf erst beginnen, wenn die angefangene voll ist.",
+      "en": "A new row may only begin when the current one is complete."
+     }
+    },
+    {
+     "id": "farbe",
+     "type": "choice",
+     "default": "nichts",
+     "group": {
+      "de": "Reihen",
+      "en": "Rows"
+     },
+     "label": {
+      "de": "Volle Farben",
+      "en": "Complete suits"
+     },
+     "help": {
+      "de": "Wer die letzte Karte einer Farbe legt, bekommt nichts, einen Punkt oder darf noch einmal legen.",
+      "en": "Whoever plays the last card of a suit gets nothing, one point, or another turn."
+     },
+     "choices": [
+      {
+       "value": "nichts",
+       "label": {
+        "de": "kein Vorteil",
+        "en": "no reward"
+       }
+      },
+      {
+       "value": "bonus",
+       "label": {
+        "de": "ein Punkt",
+        "en": "one point"
+       }
+      },
+      {
+       "value": "nochmal",
+       "label": {
+        "de": "noch einmal legen",
+        "en": "play again"
+       }
+      }
+     ]
+    },
+    {
+     "id": "joker",
+     "type": "choice",
+     "default": 0,
+     "group": {
+      "de": "Reihen",
+      "en": "Rows"
+     },
+     "label": {
+      "de": "Joker",
+      "en": "Jokers"
+     },
+     "help": {
+      "de": "Ein Joker vertritt eine Karte, die gerade passt. Wer die echte Karte hat, muss sie sofort legen und nimmt dafür den Joker.",
+      "en": "A joker stands in for a card that fits right now. Whoever holds the real card must play it at once and takes the joker instead."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "keine",
+        "en": "none"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "de": "einer",
+        "en": "one"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "de": "zwei",
+        "en": "two"
+       }
+      }
+     ]
+    },
+    {
+     "id": "zug",
+     "type": "choice",
+     "default": "eine",
+     "group": {
+      "de": "Legen und passen",
+      "en": "Playing and passing"
+     },
+     "label": {
+      "de": "Karten je Zug",
+      "en": "Cards per turn"
+     },
+     "help": {
+      "de": "Üblich ist eine. Beliebig viele heißt: Nach der ersten Karte darf man weiterlegen, solange etwas passt. Am Ende der Reihe noch einmal: Wer ein Ass oder einen König am Rand legt, ist gleich wieder dran.",
+      "en": "Usually one. As many as you like: after the first card you may go on as long as something fits. Again at the end of a row: whoever plays the last card on one side of a row goes again."
+     },
+     "choices": [
+      {
+       "value": "eine",
+       "label": {
+        "de": "eine",
+        "en": "one"
+       }
+      },
+      {
+       "value": "folge",
+       "label": {
+        "de": "beliebig viele",
+        "en": "as many as you like"
+       }
+      },
+      {
+       "value": "ende",
+       "label": {
+        "de": "am Ende der Reihe noch einmal",
+        "en": "again at the end of a row"
+       }
+      }
+     ]
+    },
+    {
+     "id": "muss",
+     "type": "toggle",
+     "default": true,
+     "group": {
+      "de": "Legen und passen",
+      "en": "Playing and passing"
+     },
+     "label": {
+      "de": "Wer kann, muss legen",
+      "en": "If you can play, you must"
+     },
+     "help": {
+      "de": "Ausgeschaltet darfst du auch passen, obwohl etwas passt. Passen alle nacheinander, muss der Nächste legen, der kann.",
+      "en": "When off, you may pass although something fits. If everybody passes in a row, the next one who can play must do so."
+     }
+    },
+    {
+     "id": "passen",
+     "type": "choice",
+     "default": "ueblich",
+     "group": {
+      "de": "Legen und passen",
+      "en": "Playing and passing"
+     },
+     "label": {
+      "de": "Passen kostet",
+      "en": "Passing costs"
+     },
+     "help": {
+      "de": "Üblich ist nichts, beim Spiel um den Topf eine Münze. Eine Karte heißt: Wer passt, zieht dem Spieler vor ihm eine aus der Hand, wenn der mehr als eine hat.",
+      "en": "Usually nothing, or one coin when you play for the pot. A card means: whoever passes draws one from the hand of the player before them, if that player has more than one."
+     },
+     "choices": [
+      {
+       "value": "ueblich",
+       "label": {
+        "de": "wie üblich",
+        "en": "as usual"
+       }
+      },
+      {
+       "value": "nichts",
+       "label": {
+        "de": "nichts",
+        "en": "nothing"
+       }
+      },
+      {
+       "value": "zahlt",
+       "label": {
+        "de": "einen Punkt",
+        "en": "one point"
+       }
+      },
+      {
+       "value": "karte",
+       "label": {
+        "de": "eine Karte ziehen",
+        "en": "draw a card"
+       }
+      }
+     ]
+    },
+    {
+     "id": "limit",
+     "type": "choice",
+     "default": 0,
+     "group": {
+      "de": "Legen und passen",
+      "en": "Playing and passing"
+     },
+     "label": {
+      "de": "Zu oft gepasst",
+      "en": "Too many passes"
+     },
+     "help": {
+      "de": "Wer öfter passt als erlaubt, ist raus. Seine Karten kommen alle auf den Tisch, auch wenn Lücken entstehen.",
+      "en": "Whoever passes more often than allowed is out. All their cards go on the table, even if that leaves gaps."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "kein Limit",
+        "en": "no limit"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "de": "dreimal erlaubt",
+        "en": "three allowed"
+       }
+      },
+      {
+       "value": 5,
+       "label": {
+        "de": "fünfmal erlaubt",
+        "en": "five allowed"
+       }
+      }
+     ]
+    },
+    {
+     "id": "wertung",
+     "type": "choice",
+     "default": "karten",
+     "group": {
+      "de": "Wertung",
+      "en": "Scoring"
+     },
+     "label": {
+      "de": "Abrechnung",
+      "en": "Scoring"
+     },
+     "help": {
+      "de": "Üblich ist ein Minuspunkt je übriger Karte. Kartenwerte: Bilder zählen 10, das Ass 1, ein Joker 20. Alles für den Sieger: Er bekommt einen Punkt je Karte der anderen. Topf: Jeder setzt eine Münze, und der Sieger bekommt alles, dazu eine je übriger Karte. Alle Plätze: Es wird bis zum Vorletzten gespielt, jeder überholte Gegner zählt einen Punkt.",
+      "en": "Usually one minus point per card left. Card values: court cards count 10, the ace 1, a joker 20. All to the winner: one point for every card the others hold. Pot: everybody antes one coin, and the winner takes it all plus one coin per card left. All places: play goes on until one is left, and every opponent you beat is worth a point."
+     },
+     "choices": [
+      {
+       "value": "karten",
+       "label": {
+        "de": "minus eins je Karte",
+        "en": "minus one per card"
+       }
+      },
+      {
+       "value": "augen",
+       "label": {
+        "de": "minus Kartenwerte",
+        "en": "minus card values"
+       }
+      },
+      {
+       "value": "plus",
+       "label": {
+        "de": "alles für den Sieger",
+        "en": "all to the winner"
+       }
+      },
+      {
+       "value": "topf",
+       "label": {
+        "de": "Topf mit Münzen",
+        "en": "pot of coins"
+       }
+      },
+      {
+       "value": "platz",
+       "label": {
+        "de": "alle Plätze ausspielen",
+        "en": "play for all places"
+       }
+      },
+      {
+       "value": "sieg",
+       "label": {
+        "de": "ein Punkt für den Sieg",
+        "en": "one point for winning"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ungleich",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Wertung",
+      "en": "Scoring"
+     },
+     "needs": {
+      "wertung": "topf"
+     },
+     "label": {
+      "de": "Weniger Karten, mehr Einsatz",
+      "en": "Fewer cards, higher ante"
+     },
+     "help": {
+      "de": "Gehen die Karten nicht auf, bekommt mancher eine weniger. Er setzt dafür eine Münze mehr.",
+      "en": "If the cards do not divide evenly, some players get one less. They put in an extra coin for that."
+     }
+    }
+   ],
+   "phrases": [
+    {
+     "id": "acht",
+     "text": {
+      "de": "Wer sitzt auf der Acht?",
+      "en": "Who is sitting on the eight?"
+     }
+    },
+    {
+     "id": "danke",
+     "text": {
+      "de": "Danke fürs Öffnen!",
+      "en": "Thanks for opening that!"
+     }
+    },
+    {
+     "id": "hab",
+     "text": {
+      "de": "Ich hab da was, aber ich sag nichts.",
+      "en": "I have something, but I am not telling."
+     }
+    }
+   ]
+  }
+ },
+ {
   "path": "packs/games/freecell/",
   "manifest": {
    "format": "kartenkammer/paket@1",

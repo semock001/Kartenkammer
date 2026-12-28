@@ -17,7 +17,7 @@ Die Tage sind Schätzungen in Personentagen für jemanden, der das Paketformat u
 | L | 7 bis 12 |
 | XL | ab 13 |
 
-Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 45 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 5 sind zusammen auf 27 Personentage geschätzt.
+Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 46 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 4 sind zusammen auf 25 Personentage geschätzt.
 
 ## Übersicht
 
@@ -71,7 +71,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 46 | [Briscola](#briscola) ★ | 40 | 2–5 | 2 | S | 2 |
 | 47 | [Palace](#palace) ★ | 52 | 2–6 | 2 | M | 4 |
 | 48 | [Speed](#speed) ★ | 52 | 2 | 2 | M | 6 |
-| 49 | [Fan Tan](#fan-tan) | 52 | 3–8 | 1 | S | 2 |
+| 49 | [Fan Tan](#fan-tan) ★ | 52 | 3–8 | 1 | S | 2 |
 | 50 | [Pikett](#piquet) | 32 | 2 | 4 | L | 7 |
 
 ## Alle Spiele im Einzelnen
@@ -887,6 +887,7 @@ Kein Warten, kein Zug: Wer schneller ist, legt zuerst.
 
 Die Sieben macht den Anfang, und gemeine Leute halten die Acht zurück.
 
+- **Stand:** spielbar
 - **Art:** Ablegespiel
 - **Englisch:** Fan Tan (Sevens)
 - **Auch bekannt als oder nah verwandt:** Sevens, Parliament

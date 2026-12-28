@@ -2,7 +2,7 @@
 
 # Hausregeln
 
-Alle Hausregeln, die wir für unsere 45 Spiele kennen und die sich als Einstellung einbauen lassen. 611 von 758 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
+Alle Hausregeln, die wir für unsere 46 Spiele kennen und die sich als Einstellung einbauen lassen. 635 von 782 gibt es schon, sie sind mit ✔ markiert. Die übrigen 147 sind Vorschläge.
 
 Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die Nummern bleiben gleich, neue Regeln kommen immer unten dazu.
 
@@ -61,6 +61,7 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | [Briscola](#briscola) | 14 | 0 | 0 |
 | [Palace](#palace) | 26 | 0 | 0 |
 | [Speed](#speed) | 15 | 0 | 0 |
+| [Fan Tan](#fan-tan) | 24 | 0 | 0 |
 
 ## Womit wir anfangen würden
 
@@ -1104,6 +1105,36 @@ Zum Bestellen reichen Spiel und Nummer, zum Beispiel „Rommé 9 und 11“. Die 
 | 13 | Gleiche Karten zusammenlegen | Bei Spit darf man gleiche offene Karten aufeinanderlegen und deckt so eine neue auf. | öfter | ✔ einstellbar, Vorgabe: aus |
 | 14 | Spit endet mit leeren Reihen | Die Runde gewinnt, wer seine fünf Reihen zuerst leer hat, statt bis zur letzten Karte zu spielen. | selten | ✔ einstellbar, Vorgabe: Alle Karten weg |
 | 15 | Punkte für übrige Karten | Der Sieger bekommt so viele Punkte, wie der andere noch Karten hat. | selten | ✔ einstellbar, Vorgabe: 1 je Runde |
+
+<a id="fan-tan"></a>
+## Fan Tan
+
+| Nr. | Hausregel | Was sie bedeutet | Verbreitung | Stand |
+|---:|---|---|---|---|
+| 1 | Links vom Geber beginnt | Wer keine Startkarte hat, passt, bis jemand eine legt. | häufig | ✔ einstellbar, Vorgabe: wer die Startkarte hat |
+| 2 | Alle Siebenen liegen schon | Die vier Startkarten kommen vor dem ersten Zug auf den Tisch. | öfter | ✔ bei „Wer fängt an“ |
+| 3 | Herz-, Pik- oder Kreuz-Sieben | Eine andere Sieben als die in Karo macht den Anfang. | öfter | ✔ einstellbar, Vorgabe: Karo |
+| 4 | Anderer Startwert | Die Reihen beginnen mit Sechs, Acht, Zehn oder Bube, oder der Erste wählt frei. | öfter | ✔ einstellbar, Vorgabe: wie üblich |
+| 5 | Fünf oder Neun | Der Erste legt eine Fünf oder Neun, und ihr Wert gilt für alle Reihen. | selten | ✔ bei „Reihen beginnen mit“ |
+| 6 | 32 Karten | Kurze Reihen von der Sieben bis zum Ass, die mit dem Buben beginnen. | öfter | ✔ einstellbar, Vorgabe: 52 Karten |
+| 7 | Ass hoch, tief oder beides | Das Ass liegt unter der Zwei, über dem König oder an beiden Enden. | häufig | ✔ einstellbar, Vorgabe: tief |
+| 8 | Tunnel | Ist eine Seite zu Ende, wächst die andere nur noch von außen nach innen. | öfter | ✔ bei „Das Ass“ |
+| 9 | Im Kreis | Es geht nur aufwärts, nach dem König kommen Ass und Zwei. | öfter | ✔ einstellbar, Vorgabe: in beide Richtungen |
+| 10 | Erst die Sechs, dann die Acht | Nach oben wächst eine Reihe erst, wenn unten eine Karte liegt. | selten | ✔ einstellbar, Vorgabe: aus |
+| 11 | Eine Farbe nach der anderen | Eine neue Reihe beginnt erst, wenn die alte voll ist. | selten | ✔ einstellbar, Vorgabe: aus |
+| 12 | Volle Farbe belohnt | Wer eine Farbe fertig macht, bekommt einen Punkt oder legt noch einmal. | selten | ✔ einstellbar, Vorgabe: kein Vorteil |
+| 13 | Joker | Ein Joker vertritt eine passende Karte, und wer die echte hat, muss sie dagegen tauschen. | öfter | ✔ einstellbar, Vorgabe: keine |
+| 14 | Mehrere Karten legen | In einem Zug darf man beliebig viele passende Karten legen. | öfter | ✔ einstellbar, Vorgabe: eine |
+| 15 | Am Ende noch einmal | Wer ein Ende der Reihe erreicht, ist gleich wieder dran. | öfter | ✔ bei „Karten je Zug“ |
+| 16 | Freiwillig passen | Man darf auch passen, wenn man legen könnte. | öfter | ✔ einstellbar, Vorgabe: an |
+| 17 | Passen kostet | Jedes Passen kostet einen Punkt oder eine Münze. | häufig | ✔ einstellbar, Vorgabe: wie üblich |
+| 18 | Karte statt Passen | Wer nicht legen kann, zieht dem Spieler vor ihm eine Karte aus der Hand. | öfter | ✔ bei „Passen kostet“ |
+| 19 | Nur dreimal passen | Wer öfter passt, ist raus, und seine Karten kommen auf den Tisch. | öfter | ✔ einstellbar, Vorgabe: kein Limit |
+| 20 | Topf mit Münzen | Jeder setzt eine Münze, der Sieger bekommt den Topf und eine Münze je übriger Karte. | häufig | ✔ einstellbar, Vorgabe: minus eins je Karte |
+| 21 | Kartenwerte zählen | Übrige Karten zählen nach ihrem Wert, Bilder zehn. | öfter | ✔ bei „Abrechnung“ |
+| 22 | Alle Plätze ausspielen | Gespielt wird bis zum Vorletzten, jeder Platz zählt. | öfter | ✔ bei „Abrechnung“ |
+| 23 | Weniger Karten, mehr Einsatz | Wer eine Karte weniger bekommt, setzt eine Münze mehr. | selten | ✔ einstellbar, Vorgabe: aus |
+| 24 | Punktziel | Schluss ist, sobald jemand 25, 50 oder 100 Punkte im Plus oder im Minus hat. | öfter | ✔ einstellbar, Vorgabe: feste Rundenzahl |
 
 ## Woher die Regeln kommen
 
