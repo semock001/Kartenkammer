@@ -1,5 +1,5 @@
 /*
- * KI für Poker. Drei Stufen:
+ * KI für Poker. Vier Stufen:
  *   1  spielt fast jedes Blatt mit und geht zu oft mit. Setzt selbst nur mit guten Karten.
  *   2  wählt ihre Startblätter aus und kennt Topfchancen, rechnet aber gegen irgendein Blatt:
  *      Dass eine Erhöhung etwas bedeutet, merkt sie kaum.
@@ -7,6 +7,12 @@
  *      dagegen. Für jede Einsatzhöhe wägt sie ab: Wie oft steigen alle aus, und was gewinne ich
  *      sonst? Bluffs entstehen dabei von selbst, dort wo sie sich lohnen. Wer nie aussteigt, wird
  *      nicht geblufft: Dafür führt sie Buch, wie jeder an diesem Tisch spielt.
+ *
+ *   4  rechnet nach dem Flop gegen einen einzelnen Gegner alle Setzfolgen bis zum River durch: Schieben, um ihn setzen zu lassen,
+ *      setzen, erhöhen, all-in. Der Gegner spielt darin, wie es vernünftige Spieler in vielen tausend beobachteten Entscheidungen
+ *      getan haben, verschoben um das, was er in dieser Partie gezeigt hat. Jede seiner Antworten verrät etwas über sein Blatt, und
+ *      sie nimmt jedes Mal das Beste dagegen. Fast gleich gute Züge wechseln sich ab. Gegen mehrere rechnet sie wie Stufe 3, aber mit
+ *      denselben geeichten Gegnern, und vor dem Flop spielt sie deren Startblätter und Push-oder-Fold bei kurzen Stapeln.
  *
  * Die KI liest nur ihr eigenes Blatt und was am Tisch zu sehen war: sample() würfelt alles andere
  * neu aus, und diese Karten benutzt sie nie. Ihr Zufall hängt an der Lage und am eigenen Blatt.
@@ -25,6 +31,7 @@ export default (kit, tune) => {
     push: 0.06, seat: 0.01,           // was starke Blätter in späteren Runden dazugewinnen, was der letzte Platz wert ist
     heat: 0.025,                      // wie oft sie auch den zweitbesten Zug nimmt, in Topfgrößen
     ip: 0.03, oop: 0.06,              // so viel mehr als die Topfchance muss es vor dem Flop sein
+    fix: 0,                           // feste Zahl von Stichproben in Stufe 4 statt der Uhr (Tests)
     heat4: 0.012, most4: 2.3,         // dasselbe für Stufe 4, und mehr als so viele Töpfe schiebt sie nicht auf einmal hinein
     set: 0.04, wide: 1, loose: 2,                  // Zugabe für Paare, die ein Drilling werden können; wie breit sie eröffnet, und wie viel breiter, wenn die anderen zu viel mitgehen
     ...tune,
@@ -521,8 +528,8 @@ export default (kit, tune) => {
     const sum = ways.map(() => 0); const sq = ways.map(() => 0); let n = 0; const rate = look.poker.rate;
     do {
       const v = forecast(rate, look, foe, ways, dice, size); v.forEach((x, i) => { sum[i] += x; sq[i] += x * x; }); n += 1; if (n < 3) continue;
-      const best = sum.indexOf(Math.max(...sum)); const clear = ways.every((_, i) => { if (i === best) return true; const gap = (sum[best] - sum[i]) / n; const err = Math.sqrt(Math.max(0, sq[i] / n - (sum[i] / n) ** 2 + sq[best] / n - (sum[best] / n) ** 2) / (n - 1)); return gap > 3 * err && gap > 0.05 * pot; }); if (clear) break;
-    } while (n < size.most && performance.now() < until);
+      const best = sum.indexOf(Math.max(...sum)); const clear = ways.every((_, i) => { if (i === best) return true; const gap = (sum[best] - sum[i]) / n; const err = Math.sqrt(Math.max(0, sq[i] / n - (sum[i] / n) ** 2 + sq[best] / n - (sum[best] / n) ** 2) / (n - 1)); return gap > 3 * err && gap > 0.05 * pot; }); if (clear && !T.fix) break;
+    } while (T.fix ? n < T.fix : n < size.most && performance.now() < until);
     look.plans = ways.map((x, i) => ({ id: x.id, v: sum[i] / n })); look.rounds = n; return soft(look.plans, dice, T.heat4 * pot);
   }
 
