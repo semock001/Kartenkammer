@@ -608,7 +608,7 @@ export default (kit) => {
 
   /** Ansagen: Kontra und Prämien, die sich lohnen. Rückgabe: Aktionen, beste zuerst. */
   function announce(state, sample, me, level, skill, rng, game, all) {
-    const worlds = imagine(sample, 0, sayWorlds[level], rng, now() + skill.ms * 0.3); const r = survey(worlds, me); const out = []; const side = S[SIDE + me]; const { calls } = state;
+    const worlds = imagine(sample, 0, sayWorlds[Math.min(3, level)], rng, now() + skill.ms * 0.3); const r = survey(worlds, me); const out = []; const side = S[SIDE + me]; const { calls } = state;
     for (const a of all) {
       if (!a.id.startsWith('kontra:')) continue; const k = a.id.slice(7); let p;
       if (k === 'spiel') p = r.win / r.n; else if (k.startsWith('mit')) continue; else if (k === 'valat') p = calls[k].side === (side === 1) ? r.sweep / r.n : 1 - r.sweep / r.n; else { const i = ORDER.indexOf(k); p = calls[k].side === (side === 1) ? r.up[i] / r.n : 1 - r.down[i] / r.n; }
@@ -616,7 +616,7 @@ export default (kit) => {
     }
     if (G.kind) return out;
     // Ist die Liste schon offen, war die Entscheidung gefallen: Kleine Schwankungen der Stichprobe werfen sie nicht mehr um.
-    const slack = state.choosing ? (level === 3 ? 0.12 : 0.25) : 0; const least = state.choosing ? -0.25 : 0.15;
+    const slack = state.choosing ? (level > 2 ? 0.12 : 0.25) : 0; const least = state.choosing ? -0.25 : 0.15;
     for (const k of game.announcable(state, me)) {
       const i = ORDER.indexOf(k); let p; let quiet;
       if (k === 'valat') { p = r.sweep / r.n; quiet = 4 * p; const gain = G.value * (8 * (2 * p - 1) - quiet - (1 - p) * 2); if (p > 0.8 - slack && gain > least * 4 - 0.6) out.push({ id: 'ansage:valat', gain }); continue; }
@@ -633,8 +633,9 @@ export default (kit) => {
   const LAB = { launch, callFor, S, G, rules, contract, begin, play, legal, look, opts, codeOf, idOf, payoff, pick, finishGame, assign, RULES, LOW, lowOf, weights, NAMES, SIDE, HAND, OVER, TN, seatAt, count, top, marks, weighAll };
 
   return {
-    choose({ view, legal: list, seat: me, level, rng, sample, game }) {
-      KINDS = game.KINDS; const skill = SKILL[level] || SKILL[2]; const begun = now(); const until = begun + skill.ms; const can = (id) => list.some((a) => a.id === id); const state = sample(); const { phase } = view; belief = !!skill.belief || phase === 'ansagen'; prepare(state, me, game);
+    top: 4,
+    choose({ view, legal: list, seat: me, level, rng, sample, game, ms = 1200 }) {
+      KINDS = game.KINDS; const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.88, tries: 1600, keep: 700, deals: Math.round(ms * 1.6) } : SKILL[level] || SKILL[2]; const begun = now(); const until = begun + skill.ms; const can = (id) => list.some((a) => a.id === id); const state = sample(); const { phase } = view; belief = !!skill.belief || phase === 'ansagen'; prepare(state, me, game);
       if (phase === 'lizit' || phase === 'wahl') {
         const r = auction(state, sample, me, skill, rng, until, game); const good = r.list.filter((x) => phase === 'wahl' || state.choosing || x.v > r.pass + skill.bid);
         // Erst die Art wählen, dann das Spiel

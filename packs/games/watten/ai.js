@@ -14,9 +14,9 @@ export default (kit) => {
   const SUITS = 'CSHD'; const RANKS = '789TJQKA'; const WELI = 32;
   const CARDS = Array.from({ length: 33 }, (_, c) => (c === WELI ? 'D6.0' : `${SUITS[c >> 3]}${RANKS[c & 7]}.0`)); const CODE = Object.fromEntries(CARDS.map((id, c) => [id, c]));
   const suitOf = (c) => (c === WELI ? 3 : c >> 3);
-  const LIMIT = { 1: 30, 2: 60, 3: 105 };        // Rechenzeit je Zug in ms
-  const DRAWS = { 1: 12, 2: 60, 3: 260 };        // gemischte Verteilungen
-  const WORLDS = { 1: 3, 2: 8, 3: 70 };        // davon durchgerechnete
+  const LIMIT = { 1: 30, 2: 60, 3: 105, 4: 300 };        // Rechenzeit je Zug in ms
+  const DRAWS = { 1: 12, 2: 60, 3: 260, 4: 1200 };        // gemischte Verteilungen
+  const WORLDS = { 1: 3, 2: 8, 3: 70, 4: 300 };        // davon durchgerechnete
 
   /* ---------------------------------------------------------------- */
   /* Tabellen je Schlag und Trumpffarbe                                 */
@@ -267,7 +267,7 @@ const folds = (q, nth) => { const [floor, at, steep] = HABIT.fold[Math.min(1, nt
     if (!later && laid) return null; if (level === 2 && rng() < 0.5) return null;
     if (now.best >= 0 && st.side[now.best] !== st.side[seat] && wins <= now.power) return 'sag:du';
     if (best > 0.72 && second > 0.35) return 'sag:hab';
-    return best < 0.22 && level === 3 && st.won.length < 2 && rng() < 0.35 ? 'sag:nix' : null;
+    return best < 0.22 && level > 2 && st.won.length < 2 && rng() < 0.35 ? 'sag:nix' : null;
   }
 
   function answer({ state, st, worlds, legal, seat, level, rng, end }) {
@@ -275,8 +275,8 @@ const folds = (q, nth) => { const [floor, at, steep] = HABIT.fold[Math.min(1, nt
     for (const w of worlds) { if (win.length >= 3 && performance.now() > end) break; load(w.t, w.hands); win.push(outcome(st, w, seat, state.turn, -1)); }
     const p = calm(win.reduce((x, y) => x + y, 0) / win.length); brainLab.trace?.('antwort', p, seat); const { win: W, lose: L, unit } = scale(state, seat); const r = ask.value;
     if (level === 1) return p < 0.34 || handValue(worlds[0].t, worlds[0].hands[seat]) < 0.45 ? giveUp : 'mit';
-    const go = (p * W(r) + (1 - p) * L(r) - L(r - 1)) / unit + (level === 3 ? 0.12 : -0.15);      // danach darf nur noch die eigene Seite erhöhen
-    if (may('mehr') && level === 3) { const { gain, fold } = raiseGain(state, st, worlds, win, seat, r, level); const nth = state.talk.filter((x) => x.what === 'mehr').length; if (gain > 0.2 + nth * 0.1 && (p > 0.6 + nth * 0.08 || (fold > 0.4 && rng() < 0.5))) return 'mehr'; } else if (may('mehr') && p > 0.9) return 'mehr';
+    const go = (p * W(r) + (1 - p) * L(r) - L(r - 1)) / unit + (level > 2 ? 0.12 : -0.15);      // danach darf nur noch die eigene Seite erhöhen
+    if (may('mehr') && level > 2) { const { gain, fold } = raiseGain(state, st, worlds, win, seat, r, level); const nth = state.talk.filter((x) => x.what === 'mehr').length; if (gain > 0.2 + nth * 0.1 && (p > 0.6 + nth * 0.08 || (fold > 0.4 && rng() < 0.5))) return 'mehr'; } else if (may('mehr') && p > 0.9) return 'mehr';
     return go > (giveUp === 'eher' ? 0.15 : 0) ? 'mit' : giveUp;
   }
 
@@ -303,8 +303,9 @@ const folds = (q, nth) => { const [floor, at, steep] = HABIT.fold[Math.min(1, nt
     /** Für Messungen und Tests. */
     lab: brainLab,
 
-    choose({ legal, seat, level, rng, game: g, sample }) {
-      if (legal.length === 1) return legal[0].id;
+    top: 4,
+    choose({ legal, seat, level, rng, game: g, sample, ms = 1200 }) {
+      if (legal.length === 1) return legal[0].id; LIMIT[4] = ms * 0.9;
       const start = performance.now(); const end = start + LIMIT[level]; const state = sample(); useRules(g, state.opt); const ctx = { state, legal, seat, level, rng, end };
       Object.assign(ctx, imagine(sample, seat, level, start + LIMIT[level] * 0.45));
       if (state.phase === 'nennen' || state.phase === 'schoener') {

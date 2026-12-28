@@ -407,8 +407,9 @@ export default (kit) => {
   const cardsIn = (m) => { const out = []; for (let x = 0; x < 4; x++) for (let b = 0; b < 12; b++) if (m[x] >> b & 1) out.push(`${SUITS[x]}${RANK[b >> 1]}.${b & 1}`); return out; };
 
   return {
-    choose({ legal: list, seat: me, level, rng, sample, game }) {
-      const skill = SKILL[level] || SKILL[2]; const until = now() + skill.ms; const can = (id) => list.some((a) => a.id === id); const state = sample(); state._limits = game.limits(state); sums = state.sum; goal = state.goal;
+    top: 4,
+    choose({ legal: list, seat: me, level, rng, sample, game, ms = 1200 }) {
+      const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.9, worlds: 20000, deals: 20000, ideas: 8 } : SKILL[level] || SKILL[2]; const until = now() + skill.ms; const can = (id) => list.some((a) => a.id === id); const state = sample(); state._limits = game.limits(state); sums = state.sum; goal = state.goal;
       const { phase } = state;
       if (phase === 'melden') return 'melden';
       if (phase === 'zeigen' && !can('spielen')) return 'weiter';

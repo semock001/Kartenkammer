@@ -83,7 +83,7 @@ export default (kit) => {
     const count = kit.sum(w.size); const stop = performance.now() + ms; const sum = cards.map(() => 0); const out = new Float64Array(w.S); const exact = !w.stock && w.n === 2; const small = count <= (w.S === 2 ? 9 : 7);
     G = { w, side: w.team[w.me], hand: Array(w.n), later: Array(w.n), live: new Int32Array(w.n), cnt: new Int32Array(4), pts: new Int32Array(4), coin: 0, left: new Float64Array(13), total: Math.max(1, w.pool.length) }; for (const c of w.pool) G.left[c % 13] += 1;
     CNT[0].fill(0); PTS[0].fill(0); w.cnt.forEach((x, k) => { CNT[0][k] = x; PTS[0][k] = w.pts[k]; }); N[0] = w.pile; PV[0] = w.pv; TOP[0] = w.top; LAST[0] = w.last; let runs = 0;
-    for (; runs < (exact ? 1 : 6000) && (runs < 8 || performance.now() < stop); runs++) {
+    for (; runs < (exact ? 1 : ms > 90 ? 1e6 : 6000) && (runs < 8 || performance.now() < stop); runs++) {
       deal(w, rng); for (let i = 0; i < cards.length; i++) {
         const j = w.hand.indexOf(cards[i]); const all = G.live.slice(); G.live[w.me] &= ~(1 << j); step(0, w.me, cards[i], count === 1 && !w.stock); const q = (w.me + 1) % w.n;
         if (!small) sum[i] += roll(1, q, count - 1); else if (w.S === 2) sum[i] += duel(1, q, count - 1, -999, 999); else { round(1, q, count - 1, out); sum[i] += out[G.side]; } G.live.set(all);
@@ -102,11 +102,12 @@ export default (kit) => {
 
   return {
     engine: { world, num, name, think, rate },
-    choose({ seat, level = 2, rng, legal, sample, game }) {
+    top: 4,
+    choose({ seat, level = 2, rng, legal, sample, game, ms = 1200 }) {
       const state = sample(); if (state.phase === 'frage') return doubt(state, seat, level, rng) ? 'zweifeln' : 'glauben';
       const w = world(state, seat, game); const cards = w.hand.filter((c, i) => w.hand.findIndex((x) => x % 13 === c % 13 && w.worth[x] === w.worth[c]) === i); const id = (c) => `leg:${name(c)}`; const bluff = legal.some((a) => a.id.startsWith('bluff:'));
       const left = new Float64Array(13); if (level > 2) for (const c of w.pool) left[c % 13] += 1; else { left.fill(4); for (const c of w.hand) left[c % 13] -= 1; if (w.top >= 0) left[w.top] -= 1; } const next = w.size[(seat + 1) % w.n]; const last = !w.stock && kit.sum(w.size) === 1; const total = kit.sum(left);
-      let score = cards.map((c) => rate(w, c, w.pile, w.pv, w.top, left, total, next, last) + (level === 1 ? rng() * 3 : rng() * 0.02)); if (level > 2 && cards.length > 1) { const deep = think(w, cards, rng, 90); score = deep.map((x, i) => x + score[i] * 0.02); }
+      let score = cards.map((c) => rate(w, c, w.pile, w.pv, w.top, left, total, next, last) + (level === 1 ? rng() * 3 : rng() * 0.02)); if (level > 2 && cards.length > 1) { const deep = think(w, cards, rng, level > 3 ? ms * 0.9 : 90); score = deep.map((x, i) => x + score[i] * 0.02); }
       let best = 0; for (let i = 1; i < cards.length; i++) if (score[i] > score[best]) best = i; const pick = level === 1 && rng() < 0.15 ? rng.pick(cards) : cards[best];
       if (bluff) {
         const match = cards.find((c) => c % 13 === w.top); if (match !== undefined && (match % 13 !== J || w.R.bube !== 'nein')) return rng() < (level === 1 ? 0.5 : 0.9) ? `bluff:${name(match)}` : id(match);

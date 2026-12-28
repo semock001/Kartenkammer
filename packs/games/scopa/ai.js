@@ -139,7 +139,7 @@ export default (kit) => {
     const hands = kit.sum(w.size); const known = !w.stock && w.fixed.filter((h) => !h).length < 2; const stop = performance.now() + ms; const sum = list.map(() => 0);
     G = { n: w.n, S: w.S, R: w.R, team: w.team, side: w.team[w.me], stock: w.stock, hand: Array(w.n), later: Array(w.n), live: new Int32Array(w.n), owner: new Int8Array(40), roll: hands > (w.S === 2 ? 12 : 9), limit: 0, val: worth(w.R), left: new Float64Array(10), total: Math.max(1, w.pool.length) };
     for (const c of w.pool) G.left[c % 10] += 1; G.limit = G.roll ? 1 : DEEP - 1; const out = new Float64Array(w.S); let runs = 0;
-    for (; runs < (known ? 1 : 4000) && (runs < 6 || performance.now() < stop); runs++) {
+    for (; runs < (known ? 1 : ms > 105 ? 1e6 : 4000) && (runs < 6 || performance.now() < stop); runs++) {
       deal(w, rng);
       for (let i = 0; i < list.length; i++) {
         const { c, m } = list[i]; const j = G.hand[w.me].indexOf(c); G.live[w.me] &= ~(1 << j); step(0, w.me, c, m, hands);
@@ -150,12 +150,12 @@ export default (kit) => {
   }
 
   /* ---------------------------------------------------------- Entscheiden */
-  function decide(state, seat, level, seed) {
+  function decide(state, seat, level, seed, ms) {
     const w = world(state, seat); const rng = kit.makeRng(seed); const hand = w.fixed[seat]; const list = moves(w, hand); const val = worth(w.R); if (list.length === 1) return list[0];
     // Stufe 3 weiß, was schon weg ist. Stufe 2 sieht nur die eigene Hand und den Tisch
     const left = new Float64Array(10); if (level > 2) for (const c of w.pool) left[c % 10] += 1; else { left.fill(4); for (const c of [...hand, ...w.table]) left[c % 10] -= 1; }
     const score = list.map((x) => rate(w, x, val, left, level > 1) + (level === 1 ? rng() * 0.55 : rng() * 0.01)); if (level === 1 && rng() < 0.2) return rng.pick(list);
-    if (level > 2) { const deep = think(w, list, rng, 105); for (let i = 0; i < list.length; i++) score[i] = deep[i] + score[i] * 0.02; }
+    if (level > 2) { const deep = think(w, list, rng, level > 3 ? ms * 0.9 : 105); for (let i = 0; i < list.length; i++) score[i] = deep[i] + score[i] * 0.02; }
     let best = 0; for (let i = 1; i < list.length; i++) if (score[i] > score[best]) best = i; return list[best];
   }
 
@@ -165,9 +165,10 @@ export default (kit) => {
     goal: () => last.plan,
     /** Nur für Tests und Messungen. */
     engine: { caps, num, name, settle, world },
-    choose({ seat, level = 2, legal, sample }) {
+    top: 4,
+    choose({ seat, level = 2, legal, sample, ms = 1200 }) {
       const state = sample(); const { pick } = state; const key = JSON.stringify([seat, level, state.hands[seat], state.table, state.stock.length, state.scope, state.piles.map((p) => p.length), state.rules]);
-      if (last.key !== key) { let seed = 7; for (let i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) | 0; const x = decide(state, seat, level, seed >>> 0); last = { key, plan: { card: name(x.c), cards: state.table.filter((_, i) => x.m & (1 << i)) } }; }
+      if (last.key !== key) { let seed = 7; for (let i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) | 0; const x = decide(state, seat, level, seed >>> 0, ms); last = { key, plan: { card: name(x.c), cards: state.table.filter((_, i) => x.m & (1 << i)) } }; }
       const { card, cards } = last.plan; const can = new Set(legal.map((a) => a.id)); if (can.has(`leg:${card}`)) return `leg:${card}`; if (pick?.card !== card) return `wahl:${card}`;
       const wrong = pick.sel.find((c) => !cards.includes(c)); if (wrong) return `dazu:${wrong}`; const all = `nimm:${cards.map(kit.face).join('+')}`; return can.has(all) ? all : `dazu:${cards.find((c) => !pick.sel.includes(c))}`;
     },

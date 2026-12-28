@@ -465,8 +465,9 @@ flat: { own: [0, 0.47, 16.8, 1.17, 26.7, 4, 1, 4, 6, -18, 16.8, 6, -6], foes: [1
   }
 
   return {
-    choose({ view, legal, seat, level, rng, sample, game }) {
-      const skill = SKILL[level] || SKILL[2]; const until = now() + skill.ms;
+    top: 4,
+    choose({ view, legal, seat, level, rng, sample, game, ms = 1200 }) {
+      const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.9, tries: 1200, keep: 600, deals: Math.round(1.2 * ms) } : SKILL[level] || SKILL[2]; const until = now() + skill.ms;
       if (view.phase !== 'play') {
         // Hat sie die Farbe schon gewählt, steht das Gebot fest: Es wird nur noch einmal nachgerechnet
         return chooseTrump({ view, legal, seat, skill, rng, sample, game, level });
@@ -476,7 +477,7 @@ flat: { own: [0, 0.47, 16.8, 1.17, 26.7, 4, 1, 4, 6, -18, 16.8, 6, -6], foes: [1
       const idOf = (i) => `karte:${CARD[T.back[i]]}`; let worlds;
       const both = [0, 0]; state.decl.forEach((v, s) => { both[side[s]] += v; });
       if (state.n === 2) {
-        const few = state.slots.flat().filter((x) => x.under).length; const many = few ? (level === 3 ? 120 : 12) : 1; worlds = [];
+        const few = state.slots.flat().filter((x) => x.under).length; const many = few ? (level > 2 ? skill.ms : 12) : 1; worlds = [];
         for (let k = 0; k < (level === 1 ? 1 : many); k++) {
           const s = k ? sample() : state; begin(s.hands.map(maskOf), state.log.length ? 0 : state.turn, s.slots.flat().filter((x) => x.under && x.top).map((x) => [CODE[x.top], CODE[x.under]]));
           setTable(s); belows[k] = under.slice(); heavy[k] = 1; save(slots[k]); worlds.push(k);
@@ -491,7 +492,7 @@ flat: { own: [0, 0.47, 16.8, 1.17, 26.7, 4, 1, 4, 6, -18, 16.8, 6, -6], foes: [1
         return idOf(options[b]);
       }
       pricing(game, state.opt, state.trump, state.value, state.kontra, both, state.pot);
-      return idOf(explore(seat, worlds, until, state.n === 2 ? (level === 3 ? 10 : 6) : skill.exact)[0].i);
+      return idOf(explore(seat, worlds, until, state.n === 2 ? (level > 2 ? 10 : 6) : skill.exact)[0].i);
     },
     /** Für Tests und zum Einstellen. */
     _lab: { NAMES, RULES, HANDS, SKILL, buildGuess, guess, contract, begin, play, pick, legalOf, finishGame, payoff, pricing, tableOf, maskOf, forecast, expect, CARD, CODE, solved, solve, fresh: () => { world++; }, state: () => ({ eyes: [...eyes], tricks: [...tricks], bel: [bel0, bel1], next: (leader + tn) % n, nr, tn, bit: T.at }), setRules: (r) => { rules = r; } },

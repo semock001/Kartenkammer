@@ -167,8 +167,9 @@ export default (kit) => {
   function dealsFor(state, mix, tries) { const out = []; for (let k = 0; k < tries; k++) { mix(); out.push({ hand: hand.slice(), first: state.first, follow }); } return out; }
 
   return {
-    choose({ legal, seat, level = 2, rng, sample, game }) {
-      const has = (id) => legal.some((a) => a.id === id); const state = sample(); const ladder = game.LADDER[state.opt.leiter]; const skill = SKILL[level] || SKILL[2];
+    top: 4,
+    choose({ legal, seat, level = 2, rng, sample, game, ms = 1200 }) {
+      const has = (id) => legal.some((a) => a.id === id); const state = sample(); const ladder = game.LADDER[state.opt.leiter]; const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.9, worlds: 20000, tries: ms } : SKILL[level] || SKILL[2];
       if (has('tauschen') && (level > 1 || rng() < 0.7)) return 'tauschen';
       if (has('zeichen') && (level > 1 || rng() < 0.7)) return 'zeichen';
 
