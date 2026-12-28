@@ -9,6 +9,7 @@
  *     die KI voraus, wer aufgibt, und deutet, was eine Erhöhung bedeutet. So entstehen auch die Bluffs: Erhöht wird,
  *     wenn sich das über alle möglichen Blätter der Gegner lohnt, nicht nach Zufall.
  *  4. Gerechnet wird in Gewinnchancen der Partie (worth), damit der Punktestand mitzählt.
+ *  5. Profi (Stufe 4) rechnet mit viel mehr Verteilungen und erhöht und geht mit nach strengeren, gemessenen Grenzen.
  */
 export default (kit) => {
   const SUITS = 'CSHD'; const RANKS = '789TJQKA'; const WELI = 32;
@@ -220,6 +221,13 @@ const folds = (q, nth) => { const [floor, at, steep] = HABIT.fold[Math.min(1, nt
     return { rate: Array.from(sum, (x) => x / Math.max(1, k)), each };
   }
 
+  /**
+   * Profi rechnet mit viel mehr Verteilungen und entscheidet strenger, an Tausenden Runden gemessen:
+   * high, freq, edge: Erhöhen ab dieser Aussicht, so oft, bei so viel erwartetem Vorteil · bluff, trick, fold: Was ein Bluff im Schnitt kosten darf, wie oft er gemacht wird, wie oft die anderen dafür aufgeben müssen ·
+   * stay: Zuschlag fürs Mitgehen · back: ab dieser Aussicht selbst noch einmal erhöhen · most: so viele gemischte Verteilungen, davon wird jede vierte durchgerechnet
+   */
+  const PROFI = { high: 0.86, freq: 0.65, edge: 0.18, bluff: -0.12, trick: 0.25, fold: 0.17, stay: -0.25, back: 0.6, most: 1200 };
+
   /** Mit offenen Karten gerechnet wirkt alles etwas eindeutiger, als es ist. */
   const calm = (p) => 0.5 + (p - 0.5) * 0.92;
   /** Lohnt sich eine Erhöhung? win[i]: gewinnt die eigene Seite in Welt i, value: was die Runde jetzt wert ist. */
@@ -252,7 +260,8 @@ const folds = (q, nth) => { const [floor, at, steep] = HABIT.fold[Math.min(1, nt
         const { gain, fold } = raiseGain(state, st, worlds, win, seat, state.value, level); const bluff = p < 0.42;
         // Ein Bluff braucht eine gute Aussicht, dass die anderen aufgeben. Und nicht jeder, der sich lohnt, wird auch gemacht.
         const nth = state.talk.filter((x) => x.what === 'mehr').length;
-        if (level === 2 ? (p > 0.7 + nth * 0.09 && gain > 0.2) || (bluff && !nth && fold > 0.05 && rng() < 0.08) : gain > (bluff ? BLUFF : 0.18) + nth * 0.1 && (bluff ? fold > 0.17 && nth < 2 && !told(state, seat, 'nix') && rng() < 0.25 : p > SURE + nth * 0.05 && rng() < (st.won.length > 2 ? 0.45 : 0.65))) return 'mehr';
+        if (level === 2 ? (p > 0.7 + nth * 0.09 && gain > 0.2) || (bluff && !nth && fold > 0.05 && rng() < 0.08) : level === 3 ? gain > (bluff ? BLUFF : 0.18) + nth * 0.1 && (bluff ? fold > 0.17 && nth < 2 && !told(state, seat, 'nix') && rng() < 0.25 : p > SURE + nth * 0.05 && rng() < (st.won.length > 2 ? 0.45 : 0.65))
+          : gain > (bluff ? PROFI.bluff : PROFI.edge) + nth * 0.1 && (bluff ? fold > PROFI.fold && nth < 2 && !told(state, seat, 'nix') && rng() < PROFI.trick : p > PROFI.high + nth * 0.05 && rng() < PROFI.freq)) return 'mehr';
       }
     }
     if (level > 1) { const sign = signal({ state, st, worlds, seat, legal, card: cards[b], level, rng }); if (sign) return sign; }
@@ -267,7 +276,7 @@ const folds = (q, nth) => { const [floor, at, steep] = HABIT.fold[Math.min(1, nt
     if (!later && laid) return null; if (level === 2 && rng() < 0.5) return null;
     if (now.best >= 0 && st.side[now.best] !== st.side[seat] && wins <= now.power) return 'sag:du';
     if (best > 0.72 && second > 0.35) return 'sag:hab';
-    return best < 0.22 && level === 3 && st.won.length < 2 && rng() < 0.35 ? 'sag:nix' : null;
+    return best < 0.22 && level > 2 && st.won.length < 2 && rng() < 0.35 ? 'sag:nix' : null;
   }
 
   function answer({ state, st, worlds, legal, seat, level, rng, end }) {
@@ -275,8 +284,8 @@ const folds = (q, nth) => { const [floor, at, steep] = HABIT.fold[Math.min(1, nt
     for (const w of worlds) { if (win.length >= 3 && performance.now() > end) break; load(w.t, w.hands); win.push(outcome(st, w, seat, state.turn, -1)); }
     const p = calm(win.reduce((x, y) => x + y, 0) / win.length); brainLab.trace?.('antwort', p, seat); const { win: W, lose: L, unit } = scale(state, seat); const r = ask.value;
     if (level === 1) return p < 0.34 || handValue(worlds[0].t, worlds[0].hands[seat]) < 0.45 ? giveUp : 'mit';
-    const go = (p * W(r) + (1 - p) * L(r) - L(r - 1)) / unit + (level === 3 ? 0.12 : -0.15);      // danach darf nur noch die eigene Seite erhöhen
-    if (may('mehr') && level === 3) { const { gain, fold } = raiseGain(state, st, worlds, win, seat, r, level); const nth = state.talk.filter((x) => x.what === 'mehr').length; if (gain > 0.2 + nth * 0.1 && (p > 0.6 + nth * 0.08 || (fold > 0.4 && rng() < 0.5))) return 'mehr'; } else if (may('mehr') && p > 0.9) return 'mehr';
+    const go = (p * W(r) + (1 - p) * L(r) - L(r - 1)) / unit + (level > 3 ? PROFI.stay : level > 2 ? 0.12 : -0.15);      // danach darf nur noch die eigene Seite erhöhen
+    if (may('mehr') && level > 2) { const { gain, fold } = raiseGain(state, st, worlds, win, seat, r, level); const nth = state.talk.filter((x) => x.what === 'mehr').length; if (gain > 0.2 + nth * 0.1 && (p > (level > 3 ? PROFI.back : 0.6) + nth * 0.08 || (fold > 0.4 && rng() < 0.5))) return 'mehr'; } else if (may('mehr') && p > 0.9) return 'mehr';
     return go > (giveUp === 'eher' ? 0.15 : 0) ? 'mit' : giveUp;
   }
 
@@ -297,14 +306,15 @@ const folds = (q, nth) => { const [floor, at, steep] = HABIT.fold[Math.min(1, nt
      score.forEach((x, i) => { if (x > score[b]) b = i; }); return { id: list[b].a.id, rate: wins[b] / k };
   }
 
-  const brainLab = { features, guess, publicOf, useRules, tableOf, CODE, load, legalMask, setTables: (w, h) => { WEIGHTS = w; Object.assign(HABIT, h || {}); }, HABIT, trace: null };
+  const brainLab = { PROFI, features, guess, publicOf, useRules, tableOf, CODE, load, legalMask, setTables: (w, h) => { WEIGHTS = w; Object.assign(HABIT, h || {}); }, HABIT, trace: null };
 
   return {
     /** Für Messungen und Tests. */
     lab: brainLab,
 
-    choose({ legal, seat, level, rng, game: g, sample }) {
-      if (legal.length === 1) return legal[0].id;
+    top: 4,
+    choose({ legal, seat, level, rng, game: g, sample, ms = 1200 }) {
+      if (legal.length === 1) return legal[0].id; if (level > 3) { LIMIT[level] = ms * 0.9; DRAWS[level] = PROFI.most; WORLDS[level] = PROFI.most >> 2; }
       const start = performance.now(); const end = start + LIMIT[level]; const state = sample(); useRules(g, state.opt); const ctx = { state, legal, seat, level, rng, end };
       Object.assign(ctx, imagine(sample, seat, level, start + LIMIT[level] * 0.45));
       if (state.phase === 'nennen' || state.phase === 'schoener') {

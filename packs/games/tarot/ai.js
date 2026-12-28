@@ -10,6 +10,8 @@
  *     bisherigen Karten passt, zählt mehr.
  *  4. Vorausrechnung (explore): jede erlaubte Karte in vielen Verteilungen zu Ende spielen.
  *  5. Bieten, Rufen und Ablegen rechnen genauso: viele mögliche Hunde und Gegner, jedes Mal zu Ende gespielt.
+ *  6. Profi (Stufe 4): mehr Verteilungen, strenger nach den gespielten Karten gewogen, und je Karte ein Baum (deep), in dem
+ *     jeder Mitspieler Zügen nachgeht, die ihm bisher gut bekommen sind.
  *
  * Gerechnet wird in halben Augen wie in game.js. Alles Wissen stammt aus sample(), dort ist Verborgenes neu gemischt.
  */
@@ -306,12 +308,13 @@ export default (kit) => {
   function blankPetit() { safe = -1; if (c0.shy) for (let p = 0; p < N; p++) if ((H[p * 5 + T]) === 2) safe = p; }
 
   /** heat, secret: So streng lassen Karten der anderen auf ihr Blatt schließen, secret gilt, solange der Partner geheim ist (kleiner ist strenger) · prior, shrink: Gewicht der Faustregeln, groß bei wenigen Stichproben */
+  let smart = false;   // Stufe 4 urteilt schärfer darüber, welche Verteilung zum Verlauf passt
   const BELIEF = { heat: 30, secret: 18, prior: 0.05, shrink: 2 };
   /** Baut die Welt zur aktuellen Verteilung auf und spielt den Verlauf nach. Rückgabe: wie gut die Karten der anderen dazu passen. */
   function replay(judging) {
     hands(); blankPetit(); begin(c0.first, c0.down || listOf(cur, N * 5), c0.ownAside); let sum = 0;
     for (const [p, c] of c0.log) {
-      if (judging && p !== c0.me) { const heat = secret ? BELIEF.secret : BELIEF.heat; const n = weigh(p); if (n > 1) { let hi = -1e9; let all = 0; let own = -1; for (let k = 0; k < n; k++) if (marks[k] > hi) hi = marks[k]; for (let k = 0; k < n; k++) { const v = Math.exp((marks[k] - hi) / heat); all += v; if (cands[k] === c) own = v; } if (own < 0) { own = Math.exp(Math.min(0, judge(p, c) - hi) / heat); all += own; } sum += Math.log(0.85 * own / all + 0.15 / n); } }
+      if (judging && smart) { if (p !== c0.me) sum += chanceOf(p, c); } else if (judging && p !== c0.me) { const heat = secret ? BELIEF.secret : BELIEF.heat; const n = weigh(p); if (n > 1) { let hi = -1e9; let all = 0; let own = -1; for (let k = 0; k < n; k++) if (marks[k] > hi) hi = marks[k]; for (let k = 0; k < n; k++) { const v = Math.exp((marks[k] - hi) / heat); all += v; if (cands[k] === c) own = v; } if (own < 0) { own = Math.exp(Math.min(0, judge(p, c) - hi) / heat); all += own; } sum += Math.log(0.85 * own / all + 0.15 / n); } }
       play(p, c);
     }
     return sum;
@@ -347,6 +350,64 @@ export default (kit) => {
       if ((k & 3) === 3 && now() > until) break;
     }
     const trust = f * (BELIEF.prior + BELIEF.shrink / (10 + list[0].w)); const score = (o) => o.sum / o.w + trust * o.hint; return list.sort((a, b) => score(b) - score(a));
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Profi: glaubhafte Verteilungen und ein Baum je Karte                */
+  /* ---------------------------------------------------------------- */
+  /**
+   * heat: wie entschieden in gedachten Runden gespielt wird · trust, doubt: wie viel eine gespielte Karte über das Blatt verrät und wie oft jemand ganz anders denkt ·
+   * share: Anteil der Zeit für die Verteilungen · broad: Neugier im Baum · cut, least: ab so vielen Durchgängen scheidet aus, wer so viele Standardfehler zurückliegt ·
+   * most, rounds: so viele Verteilungen und Durchgänge höchstens (für Tests, sonst entscheidet die Uhr)
+   */
+  const PROFI = { heat: 0.1, trust: 0.8, doubt: 0.1, share: 0.3, broad: 0.35, cut: 2.6, least: 24, most: 900, rounds: 1e7 };
+  const CC = new Uint8Array(40); const CV = new Float64Array(40);
+  /** Alle Karten, die für mich in Frage kommen, von gleichwertigen nur die niedrigste, mit der Wertung der Faustregel. */
+  function wide(me) {
+    look(me); legalOf(me); let n = 0; const table = [0, 0, 0, 0, 0]; for (let k = 0; k < tn; k++) table[trick[k] >> 5] |= 1 << (trick[k] & 31);
+    for (let g = 0; g < 5; g++) { let m = allow[g]; let old = -1; while (m) { const i = lowest(m); m &= m - 1; const flat = g < T ? i < COURT : i > 1 && i < 21; if (flat && old >= 0 && !((U[g] | table[g]) & over(old) & ((1 << i) - 1))) { old = i; continue; } old = flat ? i : -1; cands[n++] = g * 32 + i; } }
+    if (n > 1) for (let k = 0; k < n; k++) marks[k] = judge(me, cands[k]); return n;
+  }
+  /** Bewertet die Karten von p nach Faustregel: CC Karten, CV Werte. all: alles Erlaubte statt nur, was sich lohnt. Rückgabe: Anzahl. */
+  function gauge(p, all = false) { const n = all ? wide(p) : weigh(p); for (let k = 0; k < n; k++) { CC[k] = cands[k]; CV[k] = n > 1 ? marks[k] : 0; } return n; }
+  /** Kleiner schneller Zufall mit festem Anfang, damit jede Karte dieselbe Runde sieht. */
+  const dice = (seed) => { let x = seed | 0; return () => { x = (x + 0x6D2B79F5) | 0; let t = Math.imul(x ^ (x >>> 15), 1 | x); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  /** Würfelt eine Karte nach diesen Werten, die besseren viel häufiger. */
+  function wise(p, r) {
+    const k = gauge(p); if (k < 2) return CC[0]; const { heat } = PROFI; let high = CV[0]; for (let i = 1; i < k; i++) if (CV[i] > high) high = CV[i]; let sum = 0; for (let i = 0; i < k; i++) sum += CV[i] = Math.exp(heat * (CV[i] - high));
+    let x = r() * sum; for (let i = 0; i < k; i++) { x -= CV[i]; if (x < 0) return CC[i]; } return CC[k - 1];
+  }
+  /** Logarithmus der Chance, dass p in dieser Lage gerade die Karte c legt. */
+  function chanceOf(p, c) {
+    const k = gauge(p); if (k < 2) return 0; const heat = PROFI.heat * PROFI.trust; let high = CV[0]; let own = -1; for (let i = 0; i < k; i++) { if (CV[i] > high) high = CV[i]; if (CC[i] <= c && CC[i] >> 5 === c >> 5 && EYE[CC[i]] === EYE[c] && (own < 0 || CC[i] > CC[own])) own = i; }   // von gleichwertigen Karten steht nur eine in der Liste
+    let all = 0; for (let i = 0; i < k; i++) all += Math.exp(heat * (CV[i] - high)); return Math.log((1 - PROFI.doubt) * (own < 0 ? 0.5 / k : Math.exp(heat * (CV[own] - high)) / all) + PROFI.doubt / k);
+  }
+
+  const NODES = 40000; const WIDE = 78; const spot = (c) => (c >> 5 === T ? 56 + (c & 31) : (c >> 5) * 14 + (c & 31)); let kids = null; let seen = null; let paid = null; let used = 1;
+  /**
+   * Alle Karten bekommen dieselben Verteilungen, darunter wächst je Karte ein Baum: Jeder Mitspieler geht Zügen nach, die ihm bisher gut bekommen sind
+   * oder die er nach der Faustregel gern macht, ohne die Karten der anderen zu kennen. Wer sichtlich zurückliegt, scheidet aus.
+   * Liefert [{ c, n, mean }], die beste Karte zuerst, mean in Punkten beim Faktor 1.
+   */
+  function deep(worlds, until, rng) {
+    if (!kids) { kids = new Int32Array(NODES * WIDE); seen = new Int32Array(NODES); paid = new Float64Array(NODES); } kids.fill(0, 0, used * WIDE); seen.fill(0, 0, used); paid.fill(0, 0, used); used = 1;
+    const { me } = c0; const bag = []; for (const k of worlds) for (let i = 0; i < heavy[k] && bag.length < 4000; i++) bag.push(k); kit.shuffle(bag, rng); const path = []; const { heat } = PROFI; const { broad, cut } = PROFI; const scale = 0.01 / rules.f;
+    load(pool[bag[0]]); const mine = side[me]; const k0 = gauge(me, true); let arms = []; { let high = -1e9; let all = 0; for (let i = 0; i < k0; i++) high = Math.max(high, CV[i]); for (let i = 0; i < k0; i++) { const p = Math.exp(heat * (CV[i] - high)); all += p; arms.push({ c: CC[i], kid: used++, p, got: [], sum: 0 }); } for (const a of arms) a.p /= all; } const every = arms.slice(); let runs = 0;
+    for (; runs < PROFI.rounds && arms.length > 1; runs++) {
+      if ((runs & 1) && runs > 5 && now() > until) break; const w = pool[bag[runs % bag.length]]; const seed = rng.int(2 ** 31);
+      for (const arm of arms) {
+        load(w); const r = dice(seed); path.length = 0; let node = arm.kid; let grown = false; play(me, arm.c);
+        while (nr < SIZE) {
+          const p = (leader + tn) % N; if (grown || used >= NODES - 2) { play(p, wise(p, r)); continue; } const k = gauge(p); if (k === 1) { play(p, CC[0]); continue; }
+          let high = CV[0]; for (let i = 1; i < k; i++) if (CV[i] > high) high = CV[i]; let sum = 0; for (let i = 0; i < k; i++) sum += CV[i] = Math.exp(heat * 0.5 * (CV[i] - high)); const root = Math.sqrt(seen[node] + 1); const sign = side[p]; const mean = seen[node] ? sign * paid[node] / seen[node] : 0; let good = 0; let score = -1e9;
+          for (let i = 0; i < k; i++) { const q = kids[node * WIDE + spot(CC[i])]; const m = q ? seen[q] : 0; const u = (m ? sign * paid[q] / m : mean - 0.02) + broad * CV[i] / sum * root / (1 + m); if (u > score) { score = u; good = i; } }
+          const at = node * WIDE + spot(CC[good]); let kid = kids[at]; if (!kid) { kid = kids[at] = used++; grown = true; } path.push(kid); node = kid; play(p, CC[good]);
+        }
+        const x = value(c0.ownAside) * scale; arm.got.push(x * mine); arm.sum += x * mine; path.push(arm.kid); for (const q of path) { seen[q]++; paid[q] += x; }
+      }
+      if (runs + 1 >= PROFI.least && (runs & 7) === 7) { const lead = arms.reduce((a, b) => (b.sum > a.sum ? b : a)); arms = arms.filter((a) => { if (a === lead) return true; let v = 0; const m = (lead.sum - a.sum) / (runs + 1); for (let i = 0; i <= runs; i++) v += (lead.got[i] - a.got[i] - m) ** 2; return m < cut * Math.sqrt(v / runs / (runs + 1)) || (v === 0 && runs < 40); }); }
+    }
+    deep.rounds = runs; deep.worlds = worlds.length; deep.list = every.map((a) => ({ c: a.c, n: a.got.length, mean: 100 * a.sum / Math.max(1, a.got.length), p: a.p })).sort((a, b) => b.n - a.n || b.mean - a.mean || b.p - a.p); return deep.list;
   }
 
   /* ---------------------------------------------------------------- */
@@ -419,8 +480,10 @@ export default (kit) => {
   };
 
   return {
-    choose({ legal, seat, level, rng, sample, game }) {
-      const skill = SKILL[level] || SKILL[2]; const until = now() + skill.ms; const can = (id) => legal.some((a) => a.id === id); const st = sample();
+    top: 4,
+    choose({ legal, seat, level, rng, sample, game, ms = 1200 }) {
+      smart = level > 3;
+      const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.88, tries: 900, keep: 450, sims: Math.min(PROFI.most * 3, Math.round(ms * 3)) } : SKILL[level] || SKILL[2]; const until = now() + skill.ms; const can = (id) => legal.some((a) => a.id === id); const st = sample();
       if (st.phase === 'sec') return 'neugeben';
       if (st.phase === 'bieten') { const b = bestBid(st, seat, game, sample, skill, rng, until, (x) => can(`biete:${x}`)); if (b && can(`biete:${b}`)) return `biete:${b}`; return can('pass') ? 'pass' : legal[0].id; }
       if (st.phase === 'ruf') return planCall(st, seat, game, sample, skill, rng, until, legal.map((a) => a.id));
@@ -435,10 +498,12 @@ export default (kit) => {
       if (level === 1) {
         startDeal(st); replay(false); if (rng() < 0.1) return rng.pick(cards).id; const n = weigh(c0.me); let b = 0; let hi = -1e9; for (let k = 0; k < n; k++) { const v = (n > 1 ? marks[k] : 0) + (rng() + rng() - 1) * 16; if (v > hi) { hi = v; b = k; } } return chosen(cands[b]);
       }
-      const worlds = imagine(sample, skill.tries, skill.keep, rng, until - skill.ms * 0.55); const found = explore(worlds, until); const show = extra.filter((a) => a.id.startsWith('poignee')).at(-1);
+      const show = extra.filter((a) => a.id.startsWith('poignee')).at(-1); const top = level > 3 && !show;
+      const worlds = imagine(sample, top ? Math.min(PROFI.most, skill.tries) : skill.tries, top ? Math.min(PROFI.most, skill.keep) : skill.keep, rng, until - skill.ms * (top ? 1 - PROFI.share : 0.55)); if (top) return chosen(deep(worlds, until, rng)[0].c);
+      const found = explore(worlds, until);
       if (show && found[0].wins / found[0].w >= skill.show) return show.id; return chosen(found[0].c);
     },
     /** Nur für die Tests: prüft, dass der Rechenkern wie game.js spielt und abrechnet. */
-    _lab: { H, begin, play, pick, finishGame, value, cut, options, weigh, cands, marks, legalOf, allow, codeOf, idOf, count, RULES, START, NAMES, pack, CUT, SKILL, BELIEF, LEAST, BAR, strength, set(o) { if ('N' in o) N = o.N; if ('SIZE' in o) SIZE = o.SIZE; if ('decl' in o) decl = o.decl; if ('called' in o) called = o.called; if ('rules' in o) rules = { ...rules, ...o.rules }; if ('entame' in o) entame = o.entame; if ('safe' in o) safe = o.safe; }, get: () => ({ N, SIZE, decl, called, mate, tn, leader, nr, eyesD, boutsD, tricksD, petitEnd, secret }) },
+    _lab: { PROFI, deep, H, begin, play, pick, finishGame, value, cut, options, weigh, cands, marks, legalOf, allow, codeOf, idOf, count, RULES, START, NAMES, pack, CUT, SKILL, BELIEF, LEAST, BAR, strength, set(o) { if ('N' in o) N = o.N; if ('SIZE' in o) SIZE = o.SIZE; if ('decl' in o) decl = o.decl; if ('called' in o) called = o.called; if ('rules' in o) rules = { ...rules, ...o.rules }; if ('entame' in o) entame = o.entame; if ('safe' in o) safe = o.safe; }, get: () => ({ N, SIZE, decl, called, mate, tn, leader, nr, eyesD, boutsD, tricksD, petitEnd, secret }) },
   };
 };

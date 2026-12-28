@@ -231,3 +231,30 @@ test('KI: spielt jede Stufe, jede Spielerzahl und bunte Hausregeln ohne Fehler z
     while (!t.roundOver && ++guard < 200) { if (t.auto()) { t.runAuto(); continue; } const s = t.turns()[0]; t.act(s, think(t, s, brain, level, rng)); } assert.ok(t.roundOver);
   }
 });
+
+/* ---------------------------------------------------------------- Profi (Stufe 4) */
+/** Feste Zahl von Verteilungen und Runden statt Uhr, damit ein voller Rechner nichts ändert. Fehler im Gehirn fängt think() ab, deshalb werden sie hier gesammelt. */
+const makeBrain = (await import(new URL('ai.js', folder).href)).default; const profi = makeBrain(kit); Object.assign(profi.lab.PROFI, { most: 60 }); const failed = [];
+const steady = { top: 4, choose(x) { try { const id = profi.choose(x); if (!x.legal.some((a) => a.id === id)) failed.push(`unerlaubt: ${id}`); return id; } catch (e) { failed.push(e.stack); throw e; } } };
+const pro = (t, seat = t.turns()[0], seed = 5) => think(t, seat, steady, 4, makeRng(seed), { ms: 60000 });
+
+test('Profi: spielt in jeder Spielart erlaubt zu Ende', () => {
+  for (const [players, options] of [[4, {}], [3, {}], [2, {}], [4, { ansage: 'blind' }], [4, { spielart: 'suedtirol', antwort: 'einer' }]]) {
+    const t = new Table({ game, manifest, players, options, rounds: 1, single: true, seed: 11 }); let steps = 0;
+    while (!t.roundOver) { assert.ok(steps++ < 600, 'hängt'); if (t.auto()) { t.runAuto(); continue; } const s = t.turns()[0]; t.act(s, pro(t, s, steps)); } assert.deepEqual(failed, [], JSON.stringify(options));
+  }
+});
+
+test('Profi: hält die Zeit ein', (ctx) => {
+  // Eine erfundene Uhr, die bei jedem Blick weiterläuft: So hängt nichts daran, wie schnell der Rechner ist.
+  let clock = 0; ctx.mock.method(performance, 'now', () => (clock += 0.5)); const own = makeBrain(kit); const t = new Table({ game, manifest, players: 4, rounds: 1, single: true, seed: 12 }); const rng = makeRng(3); let steps = 0;
+  while (!t.roundOver && steps++ < 60) { if (t.auto()) { t.runAuto(); continue; } const s = t.turns()[0]; const from = clock; const id = think(t, s, own, 4, rng, { ms: 40 }); assert.ok(clock - from <= 44, `${id}: ${clock - from}`); t.act(s, id); }
+});
+
+test('Profi: gibt den sicheren Sieg nicht auf, erhöht damit und lässt sich von nichts halten, wenn alles verloren ist', () => {
+  const top = (s, seat, seed = 1) => { const t = new Table({ game, manifest, players: 4, seed: 1 }); t.state = s; return pro(t, seat, seed); };
+  let s = playing(['H8 H9 HT HJ C8', 'HK D7 C7 S8 S9', 'C9 CT CJ SK SA', 'D8 D9 DT DJ DK'], 'Q', 'S', { antwort: 'einer' }); act(s, 'mehr'); assert.ok(['mit', 'mehr'].includes(top(s, 1)));
+  s = playing(['HK D7 C7 S8 S9', 'H8 H9 HT HJ C8', 'C9 CT CJ SK SA', 'D8 D9 DT DJ DK'], 'Q', 'S', { antwort: 'einer' }); go(s, 'HK H8 C9 D8 D7 H9 CT D9'); act(s, 'mehr'); assert.equal(top(s, 1), 'auf');
+  let raised = 0; for (let i = 0; i < 8; i++) { const x = playing(STRONG, 'Q', 'S', { signale: false }); go(x, 'HK H8 C9 D8'); raised += top(x, 0, i) === 'mehr'; } assert.ok(raised >= 2, `${raised} von 8`);
+  s = playing(['H8 H9 HT HJ D8', 'HA C8 C9 CT CJ', 'D9 DT DJ DK DA', 'HK SA S7 H7 CK'], 'Q', 'S', { signale: false, erhoehen: 'nie' }); go(s, 'H8 HA D9'); assert.ok(!['karte:HK.0', 'karte:SA.0'].includes(top(s, 3)), 'die hohen Trümpfe bleiben auf der Hand');
+});

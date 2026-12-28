@@ -217,3 +217,27 @@ test('KI: klare Lagen', () => {
 });
 
 test('Lektionen laufen durch', () => { for (const l of read('lektionen.json').lessons) assert.deepEqual(runLesson({ game, manifest, brain }, l), []); });
+
+/* ---------------------------------------------------------------- Profi (Stufe 4) */
+/** Feste Zahl von Verteilungen und Runden statt Uhr, damit ein voller Rechner nichts ändert. Fehler im Gehirn fängt think() ab, deshalb werden sie hier gesammelt. */
+const profi = makeBrain(kit); Object.assign(profi._lab.PROFI, { rounds: 50, most: 40 }); const failed = [];
+const steady = { top: 4, choose(x) { try { const id = profi.choose(x); if (!x.legal.some((a) => a.id === id)) failed.push(`unerlaubt: ${id}`); return id; } catch (e) { failed.push(e.stack); throw e; } } };
+const pro = (t, seat = t.turns()[0], seed = 5) => think(t, seat, steady, 4, makeRng(seed), { ms: 60000 });
+
+test('Profi: spielt in jeder Spielart erlaubt zu Ende', () => {
+  for (const [players, options] of [[3, {}], [2, {}], [4, {}], [3, { blatt: 48, offen: false }]]) {
+    const t = new Table({ game, manifest, players, options, rounds: 1, single: true, seed: 11 }); let steps = 0;
+    while (!t.roundOver) { assert.ok(steps++ < 600, 'hängt'); if (t.auto()) { t.runAuto(); continue; } const s = t.turns()[0]; t.act(s, pro(t, s, steps)); } assert.deepEqual(failed, [], JSON.stringify(options));
+  }
+});
+
+test('Profi: hält die Zeit ein', (ctx) => {
+  // Eine erfundene Uhr, die bei jedem Blick weiterläuft: So hängt nichts daran, wie schnell der Rechner ist.
+  let clock = 0; ctx.mock.method(performance, 'now', () => (clock += 0.5)); const own = makeBrain(kit); const t = new Table({ game, manifest, players: 3, rounds: 1, single: true, seed: 12 }); const rng = makeRng(3); let steps = 0;
+  while (!t.roundOver && steps++ < 70) { if (t.auto()) { t.runAuto(); continue; } const s = t.turns()[0]; const from = clock; const id = think(t, s, own, 4, rng, { ms: 40 }); assert.ok(clock - from <= 44, `${id}: ${clock - from}`); t.act(s, id); }
+});
+
+test('Profi: klare Lagen beim Reizen und Spielen', () => {
+  let t = setup(['CA SJ DJ', 'CJ SQ HJ', 'CT CK SA', 'CQ DK DQ']); go(t, 'CA CJ'); assert.equal(pro(t), 'play:CT.0', 'dem Partner die Zehn'); t = setup(['CA SJ DJ', 'CJ CT HJ', 'CQ CK SA', 'CQ DK DQ']); go(t, 'CA'); assert.equal(pro(t), 'play:CJ.0', 'den Gegnern den Buben');
+  const weak = newTable(3, {}, 4, { dealer: 2 }); const poor = deal(['CJ CT SJ ST HJ HQ DT DQ CQ SK DK SJ'])[0]; const left = kit.buildDeck(manifest.deck).filter((c) => !poor.includes(c)); Object.assign(weak.state, { hands: [poor, left.slice(0, 12), left.slice(12, 24)], dabb: left.slice(24), bid: 300, boss: 1, bids: [null, 300, null] }); assert.equal(pro(weak, 0), 'weg');
+});

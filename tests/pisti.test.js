@@ -113,3 +113,28 @@ test('Lektionen: laufen durch und bleiben kurz', () => {
   const file = read('lektionen.json'); assert.deepEqual(checkLessons(file), []); assert.equal(file.lessons.length, 2); for (const l of file.lessons) assert.deepEqual(runLesson({ game, manifest, brain }, l), []);
   for (const l of file.lessons) for (const s of l.steps) for (const x of [s.say, s.ask, s.free, s.end].filter(Boolean)) for (const lang of ['de', 'en']) assert.ok(x[lang].length <= 170, `${l.id}: ${x[lang].length} ${x[lang]}`);
 });
+
+/* ---------------------------------------------------------------- Profi (Stufe 4) */
+/** Feste Zahl von Verteilungen und Runden statt Uhr, damit ein voller Rechner nichts ändert. Fehler im Gehirn fängt think() ab, deshalb werden sie hier gesammelt. */
+const profi = makeBrain(kit); Object.assign(profi._lab.PROFI, { rounds: 200, most: 60 }); const failed = [];
+const steady = { top: 4, choose(x) { try { const id = profi.choose(x); if (!x.legal.some((a) => a.id === id)) failed.push(`unerlaubt: ${id}`); return id; } catch (e) { failed.push(e.stack); throw e; } } };
+const pro = (t, seat = t.turns()[0], seed = 5) => think(t, seat, steady, 4, makeRng(seed), { ms: 60000 });
+
+test('Profi: spielt in jeder Spielart erlaubt zu Ende', () => {
+  for (const [players, options] of [[3, {}], [2, {}], [4, {}], [2, { bluff: true }], [3, { zaehlung: 'xeri', rest: 'geber' }]]) {
+    const t = new Table({ game, manifest, players, options, rounds: 1, single: true, seed: 11 }); let steps = 0;
+    while (!t.roundOver) { assert.ok(steps++ < 600, 'hängt'); if (t.auto()) { t.runAuto(); continue; } const s = t.turns()[0]; t.act(s, pro(t, s, steps)); } assert.deepEqual(failed, [], JSON.stringify(options));
+  }
+});
+
+test('Profi: hält die Zeit ein', (ctx) => {
+  // Eine erfundene Uhr, die bei jedem Blick weiterläuft: So hängt nichts daran, wie schnell der Rechner ist.
+  let clock = 0; ctx.mock.method(performance, 'now', () => (clock += 0.5)); const own = makeBrain(kit); const t = new Table({ game, manifest, players: 3, rounds: 1, single: true, seed: 12 }); const rng = makeRng(3); let steps = 0;
+  while (!t.roundOver && steps++ < 70) { if (t.auto()) { t.runAuto(); continue; } const s = t.turns()[0]; const from = clock; const id = think(t, s, own, 4, rng, { ms: 40 }); assert.ok(clock - from <= 44, `${id}: ${clock - from}`); t.act(s, id); }
+});
+
+test('Profi: zählt mit und hebt Buben und die Karo-Zehn auf', () => {
+  const rest = (used) => deck.filter((c) => !used.split(' ').includes(c)).join(' '); const zug = (hands, pile, more = {}) => pro(setup({ hands, pile, stock: rest(`${hands.join(' ')} ${pile} ${more.used || ''}`), piles: more.piles }), 0);
+  assert.equal(zug(['C7 CJ D3 DT', 'HK HQ C5 C6'], 'S7'), 'leg:C7.0', 'der Pişti geht vor'); assert.notEqual(zug(['C7 CJ D3 DT', 'HK HQ C5 C6'], 'S5'), 'leg:CJ.0', 'kein Bube für eine einzelne Karte'); assert.equal(zug(['C7 CJ D3 D4', 'HK HQ C5 C6'], 'S5 SA HA DA ST CT S6'), 'leg:CJ.0', 'ein großer Stapel ist den Buben wert');
+  assert.equal(zug(['C8 C4 HK', 'H5 H6 H7'], '', { used: 'S8 H8 D8 C3 C5 C9', piles: ['S8 H8 D8 C3', 'C5 C9'] }), 'leg:C8.0', 'drei Achten sind weg, also nimmt sie niemand mehr');
+});

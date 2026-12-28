@@ -7,6 +7,8 @@
  *  3. Vorausrechnung: jede Karte in vielen gedachten Verteilungen (sample) zu Ende spielen. Sind nur noch wenige Karten
  *     da, rechnet sie genau. Zu zweit kennt sie am Ende jede Karte des Gegners, denn alle anderen sind gefallen.
  *  4. Zu fünft probiert sie jeden Ruf in gedachten Verteilungen aus und bietet nur, was meistens gut geht.
+ *  5. Profi (Stufe 4) sucht in einem Baum, den sich alle Verteilungen teilen (ponder): Jeder entscheidet nach dem, was offen
+ *     liegt. Das Ende rechnet sie genau.
  */
 export default (kit) => {
   const SUITS = 'CSHD'; const EYES = [0, 0, 0, 0, 0, 2, 3, 4, 10, 11]; const FULL = 1023;
@@ -155,29 +157,74 @@ export default (kit) => {
     const lean = sure ? 0 : skill.lean; return list.sort((a, b) => b.sum / b.k - a.sum / a.k + ((b.hint || 0) - (a.hint || 0)) * lean)[0].id;
   }
 
+  /* ------------------------------------------------------------ Profi: gelenkte Baumsuche */
+  /**
+   * c: Neugier · tau, floor: wie sehr die Faustregel lenkt · first: Abschlag für noch nie Geprüftes · noise: Streuung in den gedachten Runden ·
+   * tail: ab so vielen Karten (Hände und Stapel) wird jede gedachte Runde genau zu Ende gerechnet · sure: so viele Standardfehler werden vom Mittel abgezogen, bevor der beste Zug gewinnt
+   */
+  const PROFI = { c: 0.5, tau: 5, floor: 0.05, first: 0.05, noise: 3, tail: 6, sure: 1, most: 600, rounds: 1e7 };
+  const NODES = 60000; let kids = null; let seen = null; let won = null; let used = 1; const prior = new Float64Array(40); const val = new Float64Array(5); const unit = new Float64Array(5);
+  /** Zu Ende spielen und das Ergebnis je Sitz in val schreiben. */
+  function runOut(noise, rng, tail) {
+    while (!over()) {
+      if (tail) { let total = left; for (let q = 0; q < n; q++) total += cnt[q]; if (total <= tail) { const v = solved(0); for (let q = 0; q < n; q++) val[q] = side[q] === side[0] ? v : -v; return; } }
+      const p = (leader + tn) % n; if (cnt[p] === 1) { play(p, pick(p)); continue; } const k = weighAll(p); let b = 0; let high = -1e9; for (let i = 0; i < k; i++) { const v = marks[i] + (rng() + rng() - 1) * noise; if (v > high) { high = v; b = i; } } play(p, cards[b]);
+    }
+    for (let q = 0; q < n; q++) val[q] = payoff(q);
+  }
+  /** Der beste Zug an der Wurzel: at(i) ist sein Knoten. Wenig Geprüftes muss dafür deutlicher vorn liegen. */
+  function favourite(size, at) {
+    let best = -1; let high = -1e9; for (let i = 0; i < size; i++) { const x = at(i); if (!x) continue; const v = won[x] / seen[x] - PROFI.sure * 0.4 / Math.sqrt(seen[x]); if (v > high) { high = v; best = i; } } return best;
+  }
+  /**
+   * Alle Verteilungen teilen sich einen Baum: Wer am Zug ist, entscheidet nach dem, was offen liegt, und nicht nach den Karten der anderen.
+   * So fällt niemand darauf herein, dass in der gedachten Runde alle alles wissen.
+   */
+  function ponder(mix, until, rng) {
+    if (!kids) { kids = new Int32Array(NODES * 40); seen = new Int32Array(NODES); won = new Float64Array(NODES); } kids.fill(0, 0, used * 40); seen.fill(0, 0, used); won.fill(0, 0, used); used = 1; const { c, tau, floor, first, noise } = PROFI; const tail = n === 2 ? PROFI.tail : 0;
+    // Wie weit streut das Ergebnis? Daran misst sich, was ein großer Unterschied ist.
+    const mean = [0, 0, 0, 0, 0]; const square = [0, 0, 0, 0, 0]; const tries = 24; for (let i = 0; i < tries; i++) { mix(); runOut(noise * 2, rng, tail); for (let q = 0; q < n; q++) { mean[q] += val[q] / tries; square[q] += val[q] * val[q] / tries; } } for (let q = 0; q < n; q++) unit[q] = 0.4 / Math.max(0.15, Math.sqrt(Math.max(0, square[q] - mean[q] * mean[q])));
+    const path = []; const actor = []; let runs = 0;
+    for (; runs < PROFI.rounds; runs++) {
+      if ((runs & 7) === 7 && now() > until) break; mix(); path.length = 0; actor.length = 0; let node = 0; let grown = false;
+      while (!over() && !grown && used < NODES - 2) {
+        const p = (leader + tn) % n; const k = weighAll(p); if (k === 1) { play(p, cards[0]); continue; }
+        let high = -1e9; for (let i = 0; i < k; i++) if (marks[i] > high) high = marks[i]; let all = 0; let some = 0; let sum = 0; for (let i = 0; i < k; i++) { all += prior[i] = Math.exp((marks[i] - high) / tau); const x = kids[node * 40 + cards[i]]; if (x) { some += seen[x]; sum += won[x]; } }
+        const usual = some ? sum / some : 0; const root = c * Math.sqrt(some + 1); let b = 0; let score = -1e9;
+        for (let i = 0; i < k; i++) { const x = kids[node * 40 + cards[i]]; const q = floor + (1 - floor * k) * prior[i] / all; const u = x ? won[x] / seen[x] + root * q / (1 + seen[x]) : usual - first + root * q; if (u > score) { score = u; b = i; } }
+        const at = node * 40 + cards[b]; let kid = kids[at]; if (!kid) { kid = kids[at] = used++; grown = true; } path.push(kid); actor.push(p); node = kid; play(p, cards[b]);
+      }
+      runOut(noise, rng, tail); for (let i = 0; i < path.length; i++) { const p = actor[i]; seen[path[i]]++; won[path[i]] += val[p] * unit[p]; }
+    }
+    ponder.rounds = runs; return favourite(40, (i) => kids[i]);
+  }
+
   /** Siegchance, wenn seat die Karte vom Rang r in Farbe s ruft und goal Augen braucht. */
-  function chanceOf(seat, deals, s, r, goal) {
-    let ok = 0; const card = s * 10 + r;
+  function chanceOf(seat, deals, s, r, goal, until = Infinity) {
+    let ok = 0; let k = 0; const card = s * 10 + r;
     for (const d of deals) {
+      if (k >= 40 && (k & 7) === 0 && now() > until) break; k++;
       n = 5; T = s; follow = d.follow; need = goal; caller = seat; calledCard = card; hand.set(d.hand); cnt.fill(8); gone.fill(0); eyes.fill(0); left = 0; up = -1; tn = 0; best = 0; pot = 0; shown = false; leader = d.first;
       for (let p = 0; p < 5; p++) side[p] = p === seat || hand[p * 4 + s] >> r & 1 ? 0 : 1; finish(); let e = 0; for (let p = 0; p < 5; p++) if (!side[p]) e += eyes[p]; if (e >= goal) ok++;
     }
-    return ok / deals.length;
+    return ok / k;
   }
   function dealsFor(state, mix, tries) { const out = []; for (let k = 0; k < tries; k++) { mix(); out.push({ hand: hand.slice(), first: state.first, follow }); } return out; }
 
   return {
-    choose({ legal, seat, level = 2, rng, sample, game }) {
-      const has = (id) => legal.some((a) => a.id === id); const state = sample(); const ladder = game.LADDER[state.opt.leiter]; const skill = SKILL[level] || SKILL[2];
+    top: 4,
+    choose({ legal, seat, level = 2, rng, sample, game, ms = 1200 }) {
+      const has = (id) => legal.some((a) => a.id === id); const state = sample(); const ladder = game.LADDER[state.opt.leiter]; const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.9, worlds: 20000, tries: Math.min(PROFI.most, ms) } : SKILL[level] || SKILL[2];
       if (has('tauschen') && (level > 1 || rng() < 0.7)) return 'tauschen';
       if (has('zeichen') && (level > 1 || rng() < 0.7)) return 'zeichen';
 
+      const until = level > 3 ? now() + skill.ms : Infinity;
       if (state.phase === 'ruf') {
         const deals = dealsFor(state, dealer(game, state, seat, sample, ladder, rng), skill.tries); const own = state.hands[seat]; const steps = game.ladderOf(state); const first = state.bid === null ? 0 : state.bid + 1; const noise = () => (level === 1 ? (rng() - 0.5) * 0.3 : 0);
         // So hoch wie möglich rufen: Je tiefer die Karte, desto schwächer der Partner
         for (let i = first; i < Math.min(steps.length, first + 4); i++) {
           if (!has(`ruf:${i}`)) break; let good = 0;
-          for (let s = 0; s < 4; s++) { if (own.includes(`${SUITS[s]}${steps[i].rank}.0`) || own.filter((c) => c[0] === SUITS[s]).length < 2) continue; good = Math.max(good, chanceOf(seat, deals, s, ladder.indexOf(steps[i].rank), steps[i].need) + noise()); }
+          for (let s = 0; s < 4; s++) { if (own.includes(`${SUITS[s]}${steps[i].rank}.0`) || own.filter((c) => c[0] === SUITS[s]).length < 2) continue; good = Math.max(good, chanceOf(seat, deals, s, ladder.indexOf(steps[i].rank), steps[i].need, until) + noise()); }
           if (good > skill.call) return `ruf:${i}`;
         }
         return 'passe';
@@ -186,7 +233,7 @@ export default (kit) => {
         const r = ladder.indexOf(state.wanted); let good = 'farbe:C'; let high = -9;
         if (state.log.length) { const count = (s) => state.hands[seat].filter((c) => c[0] === s).reduce((a, c) => a + 2 + ladder.indexOf(c[1]), 0) - (state.hands[seat].includes(`${s}${state.wanted}.0`) ? 12 : 0); for (const s of SUITS) if (count(s) > high) { high = count(s); good = `farbe:${s}`; } return good; }
         const deals = dealsFor(state, dealer(game, state, seat, sample, ladder, rng), skill.tries * 2);
-        for (let s = 0; s < 4; s++) { const alone = state.hands[seat].includes(`${SUITS[s]}${state.wanted}.0`); const x = (chanceOf(seat, deals, s, r, state.need) - 0.5) * (alone ? 2 : 1); if (x > high) { high = x; good = `farbe:${SUITS[s]}`; } }
+        for (let s = 0; s < 4; s++) { const alone = state.hands[seat].includes(`${SUITS[s]}${state.wanted}.0`); const x = (chanceOf(seat, deals, s, r, state.need, until) - 0.5) * (alone ? 2 : 1); if (x > high) { high = x; good = `farbe:${SUITS[s]}`; } }
         return good;
       }
 
@@ -195,9 +242,12 @@ export default (kit) => {
         if (rng() < 0.15) return rng.pick(plays).id; world(state, ladder); const k = weighAll(seat); let b = 0; let high = -1e9; for (let i = 0; i < k; i++) { const v = marks[i] + (rng() + rng() - 1) * 9; if (v > high) { high = v; b = i; } }
         const id = `karte:${SUITS[(cards[b] / 10) | 0]}${ladder[cards[b] % 10]}.0`; return has(id) ? id : plays[0].id;
       }
+      if (level > 3 && !(state.n === 2 && !state.talon.length)) {
+        const c = ponder(dealer(game, state, seat, sample, ladder, rng), now() + skill.ms, rng); const id = `karte:${SUITS[(c / 10) | 0]}${ladder[c % 10]}.0`; if (has(id)) return id;
+      }
       return explore(seat, state, dealer(game, state, seat, sample, ladder, rng), ladder, skill, plays);
     },
     /** Für Tests und zum Einstellen. */
-    _lab: { NAMES, RULES, SKILL, world, play, pick, finish, payoff, solve, over, save, load, chanceOf, state: () => ({ eyes: [...eyes], next: (leader + tn) % n, left, tn }), side: () => [...side] },
+    _lab: { PROFI, ponder, NAMES, RULES, SKILL, world, play, pick, finish, payoff, solve, over, save, load, chanceOf, state: () => ({ eyes: [...eyes], next: (leader + tn) % n, left, tn }), side: () => [...side] },
   };
 };

@@ -240,3 +240,29 @@ test('Texte: Hinweise und Gründe in allen Phasen, zu jeder Karte ein Name', () 
 test('Die Lektionen laufen, und die Zahlen darin stimmen', () => {
   const { lessons } = JSON.parse(read('lektionen.json')); assert.equal(lessons.length, 4); for (const l of lessons) { const out = []; assert.deepEqual(runLesson({ game, manifest, brain }, l, { print: (x) => out.push(x) }), []); if (l.id === 'verteidigung') assert.match(out.join('\n'), /Nötig 51 \(1 Bout\)/); }
 });
+
+/* ---------------------------------------------------------------- Profi (Stufe 4) */
+/** Feste Zahl von Verteilungen und Runden statt Uhr, damit ein voller Rechner nichts ändert. Fehler im Gehirn fängt think() ab, deshalb werden sie hier gesammelt. */
+const profi = makeBrain(kit); Object.assign(profi._lab.PROFI, { rounds: 40, most: 40 }); const failed = [];
+const steady = { top: 4, choose(x) { try { const id = profi.choose(x); if (!x.legal.some((a) => a.id === id)) failed.push(`unerlaubt: ${id}`); return id; } catch (e) { failed.push(e.stack); throw e; } } };
+const pro = (t, seat = t.turns()[0], seed = 5) => think(t, seat, steady, 4, makeRng(seed), { ms: 60000 });
+
+test('Profi: spielt in jeder Spielart erlaubt zu Ende', () => {
+  for (const [players, options] of [[4, {}], [3, { gebote: 'ohne' }], [5, {}]]) {
+    const t = new Table({ game, manifest, players, options, rounds: 1, single: true, seed: 11 }); let steps = 0;
+    while (!t.roundOver) { assert.ok(steps++ < 600, 'hängt'); if (t.auto()) { t.runAuto(); continue; } const s = t.turns()[0]; t.act(s, pro(t, s, steps)); } assert.deepEqual(failed, [], JSON.stringify(options));
+  }
+});
+
+test('Profi: hält die Zeit ein', (ctx) => {
+  // Eine erfundene Uhr, die bei jedem Blick weiterläuft: So hängt nichts daran, wie schnell der Rechner ist.
+  let clock = 0; ctx.mock.method(performance, 'now', () => (clock += 0.5)); const own = makeBrain(kit); const t = new Table({ game, manifest, players: 4, rounds: 1, single: true, seed: 12 }); const rng = makeRng(3); let steps = 0;
+  while (!t.roundOver && steps++ < 40) { if (t.auto()) { t.runAuto(); continue; } const s = t.turns()[0]; const from = clock; const id = think(t, s, own, 4, rng, { ms: 40 }); assert.ok(clock - from <= 44, `${id}: ${clock - from}`); t.act(s, id); }
+});
+
+test('Profi: rettet das Petit, schmiert dem Freund, schenkt dem Spieler nichts', () => {
+  const aside = 'D2 D3 D4 D5 D6 D7'; const a = lage(['HQ H2 S4 C4', 'H3 S2 S3 C2', 'HK S5 S6 C3', 'H5 S7 S8 C5'], { taker: 3, first: 3, aside }); play(a, 'H5 HK H3'); assert.equal(pro(a), 'karte:HQ.0');
+  const b = lage(['HQ H2 S4 C4', 'H3 S2 S3 C2', 'H6 S5 S6 C3', 'HK S7 S8 C5'], { taker: 3, first: 3, aside }); play(b, 'HK H6 H3'); assert.equal(pro(b), 'karte:H2.0');
+  const c = lage(['T1 T9 T12 S4', 'H3 T5 T8 T14', 'H6 T6 T7 T15', 'HK T4 T10 T20'], { taker: 0, first: 3, aside }); play(c, 'HK H6 H3'); assert.equal(pro(c), 'karte:T1.0');
+  const d = lage(['T0 T20 H2', 'H3 T5 T8', 'H6 T6 T7', 'H9 T4 T10'], { taker: 3, first: 3, aside }); play(d, 'H9 H6 H3 H2 T4 T6 T8'); assert.equal(d.turns()[0], 0); assert.match(pro(d), /karte:T0|karte:T20/, 'die Excuse verliert im letzten Stich');
+});

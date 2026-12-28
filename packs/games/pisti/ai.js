@@ -3,6 +3,7 @@
  * Stufe 1 und 2 spielen nach Faustregeln, Stufe 1 mit groben Fehlern, Stufe 2 ohne Gedächtnis für gefallene Karten.
  * Stufe 3 weiß, was noch fehlt, und merkt sich, wer einen Wert nicht genommen hat. Sie verteilt die unbekannten Karten
  * viele Male und rechnet die Hände bis zum nächsten Geben durch. Sind es zu viele Karten, spielt sie sie nach Faustregeln aus.
+ * Stufe 4 (Profi) denkt bis zum Ende der Runde voraus, in einem Baum, den sich alle Verteilungen teilen (ponder).
  * Beim Bluff-Pişti rechnet sie, wie wahrscheinlich die Behauptung ist, und blufft selbst nur ab und zu.
  *
  * Karten sind Zahlen: Farbe × 13 + Wert, Farben C S H D, Werte 2 bis Ass als 0 bis 12. Der Bube ist 9.
@@ -83,13 +84,73 @@ export default (kit) => {
     const count = kit.sum(w.size); const stop = performance.now() + ms; const sum = cards.map(() => 0); const out = new Float64Array(w.S); const exact = !w.stock && w.n === 2; const small = count <= (w.S === 2 ? 9 : 7);
     G = { w, side: w.team[w.me], hand: Array(w.n), later: Array(w.n), live: new Int32Array(w.n), cnt: new Int32Array(4), pts: new Int32Array(4), coin: 0, left: new Float64Array(13), total: Math.max(1, w.pool.length) }; for (const c of w.pool) G.left[c % 13] += 1;
     CNT[0].fill(0); PTS[0].fill(0); w.cnt.forEach((x, k) => { CNT[0][k] = x; PTS[0][k] = w.pts[k]; }); N[0] = w.pile; PV[0] = w.pv; TOP[0] = w.top; LAST[0] = w.last; let runs = 0;
-    for (; runs < (exact ? 1 : 6000) && (runs < 8 || performance.now() < stop); runs++) {
+    for (; runs < (exact ? 1 : ms > 90 ? 1e6 : 6000) && (runs < 8 || performance.now() < stop); runs++) {
       deal(w, rng); for (let i = 0; i < cards.length; i++) {
         const j = w.hand.indexOf(cards[i]); const all = G.live.slice(); G.live[w.me] &= ~(1 << j); step(0, w.me, cards[i], count === 1 && !w.stock); const q = (w.me + 1) % w.n;
         if (!small) sum[i] += roll(1, q, count - 1); else if (w.S === 2) sum[i] += duel(1, q, count - 1, -999, 999); else { round(1, q, count - 1, out); sum[i] += out[G.side]; } G.live.set(all);
       }
     }
     return sum.map((x) => x / runs);
+  }
+
+  /* ---------------------------------------------------------- Profi: gelenkte Baumsuche bis zum Ende der Runde */
+  /**
+   * c: Neugier · tau, floor: wie sehr die Faustregel lenkt · first: Abschlag für noch nie Geprüftes · noise: Streuung in den gedachten Runden ·
+   * sure: so viele Standardfehler werden vom Mittel abgezogen, bevor der beste Zug gewinnt
+   */
+  const PROFI = { c: 0.5, tau: 1.2, floor: 0.06, first: 0.05, noise: 0.8, sure: 1, rounds: 1e7 };
+  const NODES = 60000; const WIDE = 26; let kids = null; let seen = null; let won = null; let used = 1;
+  // Die gedachte Runde: Hände, Rest des Stapels, der Haufen in drei Zahlen, Karten und Punkte je Seite, noch nicht gespielte Karten je Wert
+  const HA = Array.from({ length: 4 }, () => new Int8Array(4)); const HN = new Int32Array(4); const deck = new Int8Array(52); let dn = 0; let at = 0; let pn = 0; let pv = 0; let top = -1; let holder = -1; let who = 0; const cs = new Int32Array(4); const ps = new Int32Array(4); const free = new Float64Array(13); const un = new Float64Array(13); let open = 0;
+  const optC = new Int32Array(4); const mark = new Float64Array(4); const prior = new Float64Array(4); const special = (c) => c === 47 || c === 0; const slotOf = (c) => c % 13 + (special(c) ? 13 : 0);   // Karo-Zehn und Kreuz-Zwei zählen mehr als ihresgleichen
+  const isLast = (w, p) => { if (at < dn || HN[p] !== 1) return false; for (let q = 0; q < w.n; q++) if (q !== p && HN[q]) return false; return true; };
+  function lay(w, rng) {
+    const { pool } = w; for (let i = pool.length - 1; i > 0; i--) { const j = (rng() * (i + 1)) | 0; const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+    let k = 0; open = 0; free.fill(0); for (const c of pool) free[c % 13]++; for (const c of w.hand) free[c % 13]++; open = pool.length + w.hand.length;
+    for (let i = 0; i < w.n; i++) {
+      if (i === w.me) { HN[i] = w.hand.length; for (let j = 0; j < w.hand.length; j++) HA[i][j] = w.hand[j]; continue; } const end = k + w.size[i];
+      // Wer einen Wert hat liegen lassen, hat ihn wohl nicht: solche Karten gegen andere tauschen
+      for (let j = k; j < end; j++) for (let t = 0; t < 6 && w.miss[i].includes(pool[j] % 13); t++) { const q = end + ((rng() * (pool.length - end)) | 0); if (q >= pool.length) break; const x = pool[j]; pool[j] = pool[q]; pool[q] = x; }
+      HN[i] = w.size[i]; for (let j = 0; j < w.size[i]; j++) HA[i][j] = pool[k++];
+    }
+    dn = 0; at = 0; while (k < pool.length) deck[dn++] = pool[k++]; pn = w.pile; pv = w.pv; top = w.top; holder = w.last; who = w.me; for (let i = 0; i < w.S; i++) { cs[i] = w.cnt[i]; ps[i] = w.pts[i]; }
+  }
+  /** Bewertet die Karten des Sitzes am Zug. Er weiß, was gefallen ist und was er selbst hat. */
+  function weigh(w) {
+    const p = who; const h = HA[p]; const m = HN[p]; const q = (p + 1) % w.n; const size = HN[q] || (at < dn ? 4 : 0); const last = isLast(w, p); for (let r = 0; r < 13; r++) un[r] = free[r]; for (let j = 0; j < m; j++) un[h[j] % 13]--; let k = 0;
+    for (let j = 0; j < m; j++) { let twice = false; for (let i = 0; i < k; i++) if (slotOf(optC[i]) === slotOf(h[j])) twice = true; if (twice) continue; optC[k] = h[j]; mark[k++] = rate(w, h[j], pn, pv, top, un, open - m, size, last); } return k;
+  }
+  function put(w, c) {
+    const p = who; const h = HA[p]; const r = c % 13; const k = w.team[p]; const last = isLast(w, p); let j = 0; while (h[j] !== c) j++; h[j] = h[--HN[p]]; free[r]--; open--;
+    if (pn && (r === J || r === top)) { cs[k] += pn + 1; ps[k] += pv + w.worth[c] + (pn === 1 && r === top ? fire(w.R, r, last) : 0); pn = 0; pv = 0; top = -1; holder = k; } else { pn++; pv += w.worth[c]; top = r; }
+    who = (p + 1) % w.n; if (!HN[who] && at < dn) for (let i = 0; i < w.n; i++) for (HN[i] = 0; HN[i] < 4 && at < dn;) HA[i][HN[i]++] = deck[at++];
+  }
+  function finish(w, rng, noise) {
+    while (HN[who]) { const k = weigh(w); let b = 0; let high = -1e9; for (let i = 0; i < k; i++) { const v = mark[i] + (rng() + rng() - 1) * noise; if (v > high) { high = v; b = i; } } put(w, optC[b]); }
+    const heirs = w.R.rest === 'niemand' ? -1 : w.R.rest === 'geber' ? w.dealer : holder; let best = 0; let lead = -1; for (let i = 0; i < w.S; i++) { const x = cs[i] + (i === heirs ? pn : 0); OUT[i] = ps[i] + (i === heirs ? pv : 0); if (x > best) { best = x; lead = i; } else if (x === best) lead = -1; } if (lead >= 0) OUT[lead] += 3;
+  }
+  const worthOf = (w, k) => { let o = 0; for (let i = 0; i < w.S; i++) if (i !== k) o += OUT[i]; return OUT[k] - o / (w.S - 1); };
+  /** Der beste Zug an der Wurzel: at(i) ist sein Knoten. Wenig Geprüftes muss dafür deutlicher vorn liegen. */
+  function favourite(size, at) {
+    let best = -1; let high = -1e9; for (let i = 0; i < size; i++) { const x = at(i); if (!x) continue; const v = won[x] / seen[x] - PROFI.sure * 0.4 / Math.sqrt(seen[x]); if (v > high) { high = v; best = i; } } return best;
+  }
+  /** Alle Verteilungen teilen sich einen Baum: Wer am Zug ist, entscheidet nach dem, was offen liegt, und nicht nach den Karten der anderen. next: liefert eine neue Lage, denn auch die verdeckten Karten unten im Haufen sind geraten. */
+  function ponder(w, next, rng, ms) {
+    if (!kids) { kids = new Int32Array(NODES * WIDE); seen = new Int32Array(NODES); won = new Float64Array(NODES); } kids.fill(0, 0, used * WIDE); seen.fill(0, 0, used); won.fill(0, 0, used); used = 1; const stop = performance.now() + ms; const { c, tau, floor, first, noise } = PROFI;
+    let mean = 0; let square = 0; const tries = 32; for (let i = 0; i < tries; i++) { lay(w, rng); finish(w, rng, noise * 2); const v = worthOf(w, w.team[w.me]); mean += v / tries; square += v * v / tries; } const unit = 0.4 / Math.max(1, Math.sqrt(Math.max(0, square - mean * mean)));
+    const path = []; const actor = []; let runs = 0;
+    for (; runs < PROFI.rounds; runs++) {
+      if ((runs & 7) === 7) { if (performance.now() > stop) break; w = next(); } lay(w, rng); path.length = 0; actor.length = 0; let node = 0; let grown = false;
+      while (HN[who] && !grown && used < NODES - 2) {
+        const p = who; const k = weigh(w); if (k === 1) { put(w, optC[0]); continue; }
+        let high = -1e9; for (let i = 0; i < k; i++) if (mark[i] > high) high = mark[i]; let all = 0; let some = 0; let sum = 0; for (let i = 0; i < k; i++) { all += prior[i] = Math.exp((mark[i] - high) / tau); const x = kids[node * WIDE + slotOf(optC[i])]; if (x) { some += seen[x]; sum += won[x]; } }
+        const usual = some ? sum / some : 0; const root = c * Math.sqrt(some + 1); let b = 0; let score = -1e9;
+        for (let i = 0; i < k; i++) { const x = kids[node * WIDE + slotOf(optC[i])]; const q = floor + (1 - floor * k) * prior[i] / all; const u = x ? won[x] / seen[x] + root * q / (1 + seen[x]) : usual - first + root * q; if (u > score) { score = u; b = i; } }
+        const to = node * WIDE + slotOf(optC[b]); let kid = kids[to]; if (!kid) { kid = kids[to] = used++; grown = true; } path.push(kid); actor.push(w.team[p]); node = kid; put(w, optC[b]);
+      }
+      finish(w, rng, noise); for (let i = 0; i < path.length; i++) { seen[path[i]]++; won[path[i]] += worthOf(w, actor[i]) * unit; }
+    }
+    ponder.rounds = runs; return favourite(WIDE, (i) => kids[i]);
   }
 
   /* ---------------------------------------------------------- Bluff-Pişti */
@@ -101,13 +162,14 @@ export default (kit) => {
   }
 
   return {
-    engine: { world, num, name, think, rate },
-    choose({ seat, level = 2, rng, legal, sample, game }) {
+    _lab: { PROFI, ponder }, engine: { world, num, name, think, rate },
+    top: 4,
+    choose({ seat, level = 2, rng, legal, sample, game, ms = 1200 }) {
       const state = sample(); if (state.phase === 'frage') return doubt(state, seat, level, rng) ? 'zweifeln' : 'glauben';
       const w = world(state, seat, game); const cards = w.hand.filter((c, i) => w.hand.findIndex((x) => x % 13 === c % 13 && w.worth[x] === w.worth[c]) === i); const id = (c) => `leg:${name(c)}`; const bluff = legal.some((a) => a.id.startsWith('bluff:'));
       const left = new Float64Array(13); if (level > 2) for (const c of w.pool) left[c % 13] += 1; else { left.fill(4); for (const c of w.hand) left[c % 13] -= 1; if (w.top >= 0) left[w.top] -= 1; } const next = w.size[(seat + 1) % w.n]; const last = !w.stock && kit.sum(w.size) === 1; const total = kit.sum(left);
-      let score = cards.map((c) => rate(w, c, w.pile, w.pv, w.top, left, total, next, last) + (level === 1 ? rng() * 3 : rng() * 0.02)); if (level > 2 && cards.length > 1) { const deep = think(w, cards, rng, 90); score = deep.map((x, i) => x + score[i] * 0.02); }
-      let best = 0; for (let i = 1; i < cards.length; i++) if (score[i] > score[best]) best = i; const pick = level === 1 && rng() < 0.15 ? rng.pick(cards) : cards[best];
+      let score = cards.map((c) => rate(w, c, w.pile, w.pv, w.top, left, total, next, last) + (level === 1 ? rng() * 3 : rng() * 0.02)); const tree = level > 3 && cards.length > 1 && !(w.n === 2 && !w.stock); if (level > 2 && cards.length > 1 && !tree) { const deep = think(w, cards, rng, level > 3 ? ms * 0.9 : 90); score = deep.map((x, i) => x + score[i] * 0.02); }
+      let best = 0; for (let i = 1; i < cards.length; i++) if (score[i] > score[best]) best = i; let pick = level === 1 && rng() < 0.15 ? rng.pick(cards) : cards[best]; if (tree) { const slot = ponder(w, () => world(sample(), seat, game), rng, ms * 0.9); pick = cards.find((c) => slotOf(c) === slot) ?? pick; }
       if (bluff) {
         const match = cards.find((c) => c % 13 === w.top); if (match !== undefined && (match % 13 !== J || w.R.bube !== 'nein')) return rng() < (level === 1 ? 0.5 : 0.9) ? `bluff:${name(match)}` : id(match);
         const free = left[w.top]; const low = cards.filter((c) => !w.worth[c]); if (low.length && level > 1 && free > 1 && rng() < 0.09) return `bluff:${name(low[0])}`; if (level === 1 && rng() < 0.05) return `bluff:${name(rng.pick(cards))}`;
