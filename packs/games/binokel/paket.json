@@ -1,0 +1,263 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "binokel",
+  "version": "1.0.0",
+  "name": { "de": "Binokel", "en": "Binokel" },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "lessons": "lektionen.json",
+  "players": { "min": 2, "max": 4, "usual": 3 },
+  "teams": { "4": 2, "needs": { "vier": "kreuz" } },
+  "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["J", "Q", "K", "T", "A"], "copies": 2, "jokers": 0 },
+  "cards": {
+    "prefer": "deutsches-blatt",
+    "names": { "S": { "de": "Schippen", "en": "Leaves" }, "H": { "de": "Herz", "en": "Hearts" }, "D": { "de": "Bollen", "en": "Bells" } }
+  },
+  "difficulty": 4,
+  "minutes": 40,
+  "category": "stich",
+  "summary": {
+    "de": "Erst melden, dann stechen: Schwabens Kartenspiel mit doppeltem Blatt.",
+    "en": "First meld, then take tricks: the Swabian game with a double deck."
+  },
+  "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
+  "rounds": { "default": 1, "choices": [1, 2, 4, 8], "perPlayer": true },
+  "goal": "ziel",
+  "unit": { "de": "Punkte", "en": "points" },
+  "foul": { "text": { "de": "Wer eine falsche Karte spielt, verliert das Spiel für seine Seite.", "en": "Playing a wrong card loses the game for your side." } },
+  "feats": [
+    { "id": "familie", "name": { "de": "Trumpf-Familie", "en": "Trump family" }, "text": { "de": "Melde als Spieler die Familie in Trumpf und schaff dein Gebot.", "en": "As declarer, meld the family in trumps and make your bid." } },
+    { "id": "gross", "name": { "de": "Große Meldung", "en": "Grand meld" }, "text": { "de": "Melde einen Rundgang, einen doppelten Binokel oder acht Gleiche und bekomm die Punkte dafür.", "en": "Meld a roundabout, a double Binokel or eight of a kind and score the points for it." } },
+    { "id": "durch", "name": { "de": "Alles oder nichts", "en": "All or nothing" }, "text": { "de": "Gewinne ein Durch oder ein Untendurch.", "en": "Win a Durch or an Untendurch." } }
+  ],
+  "options": [
+    {
+      "id": "ziel", "type": "choice", "default": 1000, "group": { "de": "Partie", "en": "Match" },
+      "label": { "de": "Gespielt wird bis", "en": "Play to" },
+      "help": { "de": "Zu dritt sind 1000 Punkte üblich, im Kreuz oft 1500. Bei Turnieren wird eine feste Zahl von Runden gespielt.", "en": "With three players 1000 points is usual, with two pairs often 1500. Tournaments play a fixed number of rounds." },
+      "choices": [
+        { "value": 500, "label": { "de": "500 Punkte", "en": "500 points" } },
+        { "value": 1000, "label": { "de": "1000 Punkte", "en": "1000 points" } },
+        { "value": 1500, "label": { "de": "1500 Punkte", "en": "1500 points" } },
+        { "value": 0, "label": { "de": "feste Rundenzahl", "en": "fixed number of rounds" } }
+      ]
+    },
+    {
+      "id": "vier", "type": "choice", "default": "kreuz", "group": { "de": "Partie", "en": "Match" },
+      "label": { "de": "Zu viert", "en": "With four players" },
+      "help": { "de": "Im Kreuz spielen die Gegenübersitzenden zusammen. Sonst setzt der Geber aus, und die anderen drei spielen jeder für sich.", "en": "As pairs, players facing each other are partners. Otherwise the dealer sits out and the other three play for themselves." },
+      "choices": [
+        { "value": "kreuz", "label": { "de": "Kreuzbinokel, zwei Paare", "en": "two pairs" } },
+        { "value": "aussetzen", "label": { "de": "Geber setzt aus", "en": "dealer sits out" } }
+      ]
+    },
+    {
+      "id": "blatt", "type": "choice", "default": 40, "group": { "de": "Karten", "en": "Cards" },
+      "label": { "de": "Blatt", "en": "Deck" },
+      "help": { "de": "Mit Siebenen hat jeder mehr Karten auf der Hand. Die Siebenen zählen nichts und verlieren gegen alles andere in ihrer Farbe.", "en": "With sevens everyone holds more cards. Sevens are worth nothing and lose to everything else in their suit." },
+      "choices": [
+        { "value": 40, "label": { "de": "40 Karten, ohne Siebenen", "en": "40 cards, no sevens" } },
+        { "value": 48, "label": { "de": "48 Karten, mit Siebenen", "en": "48 cards, with sevens" } }
+      ]
+    },
+    {
+      "id": "dabb", "type": "choice", "default": "normal", "group": { "de": "Karten", "en": "Cards" },
+      "label": { "de": "Größe des Dabbs", "en": "Size of the Dabb" },
+      "help": { "de": "Der Dabb sind die Karten in der Mitte. Normal sind es 4, zu dritt mit Siebenen 3. Groß sind es zu dritt 7 oder mit Siebenen 6, zu viert 8. Jeder bekommt dafür weniger auf die Hand.", "en": "The Dabb is the set of cards in the middle. Normally there are 4, or 3 with three players and sevens. A big one has 7, or 6 with sevens, and 8 with four players. Everyone gets fewer cards in return." },
+      "choices": [
+        { "value": "normal", "label": { "de": "normal", "en": "normal" } },
+        { "value": "gross", "label": { "de": "groß", "en": "big" } }
+      ]
+    },
+    {
+      "id": "offen", "type": "toggle", "default": true, "group": { "de": "Karten", "en": "Cards" },
+      "label": { "de": "Dabb wird allen gezeigt", "en": "Everybody sees the Dabb" },
+      "help": { "de": "Sonst sieht ihn nur der Spieler, der ihn bekommt.", "en": "Otherwise only the declarer who gets it sees it." }
+    },
+    {
+      "id": "mindest", "type": "choice", "default": 150, "group": { "de": "Reizen", "en": "Bidding" },
+      "label": { "de": "Kleinstes Gebot", "en": "Lowest bid" },
+      "help": { "de": "Hier fängt das Reizen an.", "en": "This is where the bidding starts." },
+      "choices": [
+        { "value": 100, "label": "100" },
+        { "value": 150, "label": "150" },
+        { "value": 200, "label": "200" },
+        { "value": 250, "label": "250" }
+      ]
+    },
+    {
+      "id": "schritt", "type": "choice", "default": 10, "group": { "de": "Reizen", "en": "Bidding" },
+      "label": { "de": "Reizen in Schritten von", "en": "Bids rise in steps of" },
+      "help": { "de": "Um so viel muss ein Gebot mindestens steigen. Überspringen darf man immer.", "en": "A bid has to rise by at least this much. Jumping higher is always allowed." },
+      "choices": [
+        { "value": 10, "label": "10" },
+        { "value": 20, "label": "20" },
+        { "value": 50, "label": "50" }
+      ]
+    },
+    {
+      "id": "reizart", "type": "choice", "default": "reihum", "group": { "de": "Reizen", "en": "Bidding" },
+      "label": { "de": "Wer reizt wann", "en": "Order of bidding" },
+      "help": { "de": "Reihum bietet einer nach dem anderen. Zu zweit gegeneinander heißt: Erst reizen die beiden links vom Geber, wer übrig bleibt, reizt gegen den Nächsten.", "en": "In turn means one player after the other. Two at a time means the two players left of the dealer bid first, and whoever is left bids against the next." },
+      "choices": [
+        { "value": "reihum", "label": { "de": "reihum", "en": "in turn" } },
+        { "value": "duell", "label": { "de": "zu zweit gegeneinander", "en": "two at a time" } }
+      ]
+    },
+    {
+      "id": "passen", "type": "choice", "default": "neu", "group": { "de": "Reizen", "en": "Bidding" },
+      "label": { "de": "Wenn alle weg sind", "en": "If everyone passes" },
+      "help": { "de": "Will niemand spielen, wird neu gegeben, oder einer muss für das kleinste Gebot ran.", "en": "If nobody wants to play, the cards are dealt again, or one player has to play for the lowest bid." },
+      "choices": [
+        { "value": "neu", "label": { "de": "neu geben", "en": "deal again" } },
+        { "value": "geber", "label": { "de": "der Geber muss spielen", "en": "the dealer must play" } },
+        { "value": "vorhand", "label": { "de": "links vom Geber muss spielen", "en": "left of the dealer must play" } }
+      ]
+    },
+    {
+      "id": "ab", "type": "choice", "default": "nach", "group": { "de": "Abgehen und verlieren", "en": "Conceding and losing" },
+      "label": { "de": "Abgehen", "en": "Conceding" },
+      "help": { "de": "Wer abgeht, gibt auf, bevor der erste Stich gespielt wird, und verliert sein Gebot nur einfach. Erlaubt ist das nach dem Melden oder schon vorher.", "en": "Conceding means giving up before the first trick and losing the bid only once. It is allowed after the melds are shown, or already before that." },
+      "choices": [
+        { "value": "nach", "label": { "de": "nach dem Melden", "en": "after melding" } },
+        { "value": "vor", "label": { "de": "vor dem Melden", "en": "before melding" } },
+        { "value": "nie", "label": { "de": "gibt es nicht", "en": "not allowed" } }
+      ]
+    },
+    {
+      "id": "abgeld", "type": "choice", "default": 30, "group": { "de": "Abgehen und verlieren", "en": "Conceding and losing" }, "needs": { "ab": ["nach", "vor"] },
+      "label": { "de": "Beim Abgehen für die Gegner", "en": "Opponents’ bonus for a concession" },
+      "help": { "de": "Geht der Spieler ab, bekommt jede gegnerische Seite ihre Meldung und so viele Punkte dazu.", "en": "If the declarer concedes, each opposing side scores its meld plus this many points." },
+      "choices": [
+        { "value": 0, "label": { "de": "nichts", "en": "nothing" } },
+        { "value": 30, "label": "30" },
+        { "value": 40, "label": "40" },
+        { "value": 50, "label": "50" }
+      ]
+    },
+    {
+      "id": "doppelt", "type": "toggle", "default": true, "group": { "de": "Abgehen und verlieren", "en": "Conceding and losing" },
+      "label": { "de": "Verlorenes Gebot zählt doppelt", "en": "A missed bid counts twice" },
+      "help": { "de": "Wer spielt und sein Gebot nicht erreicht, bekommt es doppelt abgezogen. Sonst nur einfach.", "en": "If you play and miss your bid, twice its value is taken off. Otherwise only once." }
+    },
+    {
+      "id": "durch", "type": "choice", "default": 1000, "group": { "de": "Sonderspiele", "en": "Special games" },
+      "label": { "de": "Durch", "en": "Durch" },
+      "help": { "de": "Der Spieler will allein jeden einzelnen Stich machen. Meldungen zählen nicht. Er bekommt den Wert, oder er verliert ihn.", "en": "The declarer alone tries to win every single trick. Melds do not count. They score the value, or lose it." },
+      "choices": [
+        { "value": 0, "label": { "de": "gibt es nicht", "en": "not played" } },
+        { "value": 500, "label": { "de": "500 Punkte", "en": "500 points" } },
+        { "value": 1000, "label": { "de": "1000 Punkte", "en": "1000 points" } }
+      ]
+    },
+    {
+      "id": "durchtrumpf", "type": "choice", "default": "mit", "group": { "de": "Sonderspiele", "en": "Special games" }, "needs": { "durch": [500, 1000] },
+      "label": { "de": "Trumpf beim Durch", "en": "Trumps in a Durch" },
+      "help": { "de": "Mit Trumpf ist ein Durch leichter. Manche Runden spielen es ohne.", "en": "A Durch is easier with trumps. Some tables play it without." },
+      "choices": [
+        { "value": "mit", "label": { "de": "der Spieler wählt Trumpf", "en": "declarer names trumps" } },
+        { "value": "ohne", "label": { "de": "ohne Trumpf", "en": "no trumps" } }
+      ]
+    },
+    {
+      "id": "untendurch", "type": "choice", "default": 500, "group": { "de": "Sonderspiele", "en": "Special games" },
+      "label": { "de": "Untendurch (Bettel)", "en": "Untendurch (Bettel)" },
+      "help": { "de": "Der Spieler darf allein keinen einzigen Stich machen. Es gibt keinen Trumpf, und Meldungen zählen nicht. Oft heißt das auch Bettel. An manchen Tischen zählt es so viel wie ein Durch.", "en": "Playing alone, the declarer must not win a single trick. There are no trumps, and melds do not count. It is often called Bettel. Some tables value it as highly as a Durch." },
+      "choices": [
+        { "value": 0, "label": { "de": "gibt es nicht", "en": "not played" } },
+        { "value": 500, "label": { "de": "500 Punkte", "en": "500 points" } },
+        { "value": 1000, "label": { "de": "1000 Punkte", "en": "1000 points" } }
+      ]
+    },
+    {
+      "id": "stichzwang", "type": "choice", "default": "voll", "group": { "de": "Stiche", "en": "Tricks" },
+      "label": { "de": "Stichzwang", "en": "Duty to beat" },
+      "help": { "de": "Bedienen musst du immer, und ohne die Farbe musst du Trumpf spielen. Mit vollem Stichzwang musst du außerdem jeden Stich überstechen, wenn du kannst.", "en": "You always have to follow suit, and without the suit you have to trump. With the full duty you must also beat every trick if you can." },
+      "choices": [
+        { "value": "voll", "label": { "de": "in jeder Farbe", "en": "in every suit" } },
+        { "value": "trumpf", "label": { "de": "nur bei Trumpf", "en": "only in trumps" } },
+        { "value": "nein", "label": { "de": "kein Überstechen nötig", "en": "no need to beat" } }
+      ]
+    },
+    {
+      "id": "ausspiel", "type": "choice", "default": "spieler", "group": { "de": "Stiche", "en": "Tricks" },
+      "label": { "de": "Den ersten Stich eröffnet", "en": "The first lead is made by" },
+      "help": { "de": "Meist kommt der Spieler selbst heraus. Vorhand ist der Platz links vom Geber.", "en": "Usually the declarer leads. The alternative is the player left of the dealer." },
+      "choices": [
+        { "value": "spieler", "label": { "de": "der Spieler", "en": "the declarer" } },
+        { "value": "vorhand", "label": { "de": "Vorhand", "en": "left of the dealer" } }
+      ]
+    },
+    {
+      "id": "letzter", "type": "toggle", "default": true, "group": { "de": "Stiche", "en": "Tricks" },
+      "label": { "de": "Letzter Stich zählt 10 extra", "en": "Last trick is worth 10 extra" },
+      "help": { "de": "Damit sind 250 statt 240 Punkte in den Stichen.", "en": "This makes 250 instead of 240 points in the tricks." }
+    },
+    {
+      "id": "nurstich", "type": "toggle", "default": true, "group": { "de": "Melden", "en": "Melding" },
+      "label": { "de": "Meldung zählt nur mit Stich", "en": "A meld needs a trick" },
+      "help": { "de": "Wer keinen einzigen Stich macht, verliert seine Meldung. Im Kreuz genügt ein Stich des Paares.", "en": "If you win no trick at all, your meld is lost. In pairs one trick by either partner is enough." }
+    },
+    {
+      "id": "familie", "type": "choice", "default": "immer", "group": { "de": "Melden", "en": "Melding" },
+      "label": { "de": "Familie melden", "en": "Melding a family" },
+      "help": { "de": "Eine Familie sind Ass, Zehn, König, Dame und Bube einer Farbe. In Trumpf zählt sie 150, sonst 100 oder gar nicht.", "en": "A family is ace, ten, king, queen and jack of one suit. It counts 150 in trumps, and 100 or nothing in other suits." },
+      "choices": [
+        { "value": "immer", "label": { "de": "in jeder Farbe", "en": "in every suit" } },
+        { "value": "trumpf", "label": { "de": "nur in Trumpf", "en": "only in trumps" } }
+      ]
+    },
+    {
+      "id": "familienpaar", "type": "toggle", "default": false, "group": { "de": "Melden", "en": "Melding" },
+      "label": { "de": "Paar in der Familie zählt extra", "en": "Pair inside a family counts too" },
+      "help": { "de": "König und Dame einer Familie bringen dann noch einmal 20 Punkte, in Trumpf 40.", "en": "King and queen of a family then score another 20 points, or 40 in trumps." }
+    },
+    {
+      "id": "doppelbinokel", "type": "choice", "default": 300, "group": { "de": "Melden", "en": "Melding" },
+      "label": { "de": "Doppelter Binokel", "en": "Double Binokel" },
+      "help": { "de": "Ein Binokel sind Pik-Dame und Karo-Bube, das zählt 40. Wer beide Karten doppelt hat, bekommt diesen Wert.", "en": "A Binokel is the queen of spades with the jack of diamonds, worth 40. Holding both cards twice earns this value." },
+      "choices": [
+        { "value": 80, "label": "80" },
+        { "value": 300, "label": "300" },
+        { "value": 500, "label": "500" }
+      ]
+    },
+    {
+      "id": "acht", "type": "choice", "default": "tausend", "group": { "de": "Melden", "en": "Melding" },
+      "label": { "de": "Acht Gleiche", "en": "Eight of a kind" },
+      "help": { "de": "Gemeint sind alle acht Asse, Könige, Damen oder Buben. Abgestuft gibt es 1000, 800, 600 und 400 Punkte.", "en": "This means all eight aces, kings, queens or jacks. Graded values are 1000, 800, 600 and 400 points." },
+      "choices": [
+        { "value": "tausend", "label": { "de": "immer 1000", "en": "always 1000" } },
+        { "value": "staffel", "label": { "de": "abgestuft", "en": "graded" } }
+      ]
+    },
+    {
+      "id": "augen", "type": "choice", "default": "deutsch", "group": { "de": "Zählen", "en": "Counting" },
+      "label": { "de": "Kartenwerte", "en": "Card values" },
+      "help": { "de": "Genau: Ass 11, Zehn 10, König 4, Dame 3, Bube 2. Einfach: Ass und Zehn 10, König und Dame 5, Bube nichts. Zusammen sind es immer 240.", "en": "Exact: ace 11, ten 10, king 4, queen 3, jack 2. Simple: ace and ten 10, king and queen 5, jack nothing. Either way they add up to 240." },
+      "choices": [
+        { "value": "deutsch", "label": { "de": "genau", "en": "exact" } },
+        { "value": "einfach", "label": { "de": "einfach", "en": "simple" } }
+      ]
+    },
+    {
+      "id": "runden", "type": "choice", "default": "fuenf", "group": { "de": "Zählen", "en": "Counting" },
+      "label": { "de": "Stiche auf Zehner runden", "en": "Round tricks to tens" },
+      "help": { "de": "Die Augen aus den Stichen werden auf volle Zehner gerundet. Ab 5 oder erst ab 6 geht es nach oben.", "en": "Card points from tricks are rounded to full tens. They go up from 5, or only from 6." },
+      "choices": [
+        { "value": "fuenf", "label": { "de": "ab 5 nach oben", "en": "up from 5" } },
+        { "value": "sechs", "label": { "de": "ab 6 nach oben", "en": "up from 6" } },
+        { "value": "genau", "label": { "de": "nicht runden", "en": "no rounding" } }
+      ]
+    }
+  ],
+  "phrases": [
+    { "id": "dabb", "text": { "de": "Der Dabb war für die Katz!", "en": "That Dabb was no use at all!" } },
+    { "id": "melden", "text": { "de": "Das nenn ich eine Meldung!", "en": "Now that is a meld!" } },
+    { "id": "ab", "text": { "de": "Geh lieber ab!", "en": "You had better concede!" } },
+    { "id": "stich", "text": { "de": "Der letzte Stich gehört mir!", "en": "The last trick is mine!" } }
+  ]
+}
