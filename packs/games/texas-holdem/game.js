@@ -301,7 +301,7 @@ export default (kit) => {
   function pay(state, seat, n) { const k = Math.min(n, state.coins[seat]); state.coins[seat] -= k; state.bet[seat] += k; state.put[seat] += k; return k; }
   const blindsFor = (state, blatt) => {
     const steps = state.rise ? Math.floor((blatt - 1) / state.rise) : 0;
-    const must = state.total ? 0 : Math.floor((blatt - 21) / 10);   // ohne feste Zahl Blätter steigen sie ab Blatt 31 auf jeden Fall, damit es ein Ende gibt
+    const must = state.total ? 0 : state.art === 'ziehen' ? Math.floor((blatt - 7) / 4) : Math.floor((blatt - 21) / 10);   // ohne feste Zahl Blätter steigen sie ab Blatt 31 auf jeden Fall, damit es ein Ende gibt. Beim Ziehen dauert jedes Blatt länger, darum dort ab Blatt 11
     return BLINDS[Math.min(BLINDS.length - 1, Math.max(steps, must))];
   };
   const anteFor = (big) => Math.max(1, Math.round(big / 5));
