@@ -9,7 +9,7 @@
  *    bekommt darin nichts, was gepasst hätte, und getauschte Joker bleiben, wo sie sind.
  */
 export default (kit, tune) => {
-  const P = { zeit: 330, welten: 6000, ...tune };
+  const P = { zeit: 330, welten: 2500, ...tune };
   const { suit, rank } = kit;
   const LIMIT = 90;                                    // Rechenzeit je Zug in ms
   const quiet = (rng) => ({ rng, emit() {} });
