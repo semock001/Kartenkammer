@@ -15,7 +15,7 @@
  * Wahrscheinlichkeiten gelten für frische Kartenspiele ohne die Karten, die gerade offen liegen, und bleiben
  * beim Weiterrechnen gleich. Das genügt: Die Abweichung ist viel kleiner als der Unterschied zwischen zwei Zügen.
  */
-export default (kit, tune) => {
+const bau = (kit, tune) => {
   const GOAL = 21; const P = { rang: 1, laenge: 14, kosten: 0.05, muenze: 0.5, ...tune };
 
   /** Rechnet für eine Lage. left: Zahl der Karten je Wert 1 bis 10 (Ass ist 1), bank: Werte der bekannten Bankkarten. */
@@ -297,3 +297,4 @@ export default (kit, tune) => {
     },
   };
 };
+/*PROBE*/ export default (kit) => { const V = {"5": {"muenze": 0.1}, "6": {"muenze": 1.5}, "7": {"muenze": 4}}; const b = bau(kit); const alt = Object.fromEntries(Object.entries(V).map(([k, t]) => [k, bau(kit, t)])); return { ...b, choose: (x) => (alt[x.level] ? alt[x.level].choose({ ...x, level: 4 }) : b.choose(x)) }; };

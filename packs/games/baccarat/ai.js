@@ -15,7 +15,7 @@
  * außerdem nach dem Stand am Tisch. Mit fünf mischt sie Ziehen und Bleiben so, dass die Bank nichts lernt.
  * Alles beruht auf offenen Karten. Verdecktes aus sample() ist gewürfelt und zählt hier nur als Menge.
  */
-export default (kit, tune) => {
+const bau = (kit, tune) => {
   const P = { weit: 14, muenze: 0.0002, voll: 300, ...tune };
   const DRAW_FIVE = 9 / 11;                                         // so oft zieht ein perfekter Punto mit fünf
   const worth = (card) => { const r = kit.rank(card); return r === 'A' ? 1 : Number(r) || 0; };
@@ -224,3 +224,4 @@ export default (kit, tune) => {
     },
   };
 };
+/*PROBE*/ export default (kit) => { const V = {"5": {"muenze": 0.001}, "6": {"muenze": 0.003}}; const b = bau(kit); const alt = Object.fromEntries(Object.entries(V).map(([k, t]) => [k, bau(kit, t)])); return { ...b, choose: (x) => (alt[x.level] ? alt[x.level].choose({ ...x, level: 4 }) : b.choose(x)) }; };

@@ -13,7 +13,7 @@
  * Alle Rechnungen kennen die Hausregeln: Kartenwerte, Ass 1 oder 11, Gleichstand, sofort gewinnende
  * Blätter und was sie bringen. Eine Hand ist dabei { sum, aces, n, sevens }.
  */
-export default (kit, tune) => {
+const bau = (kit, tune) => {
   const P = { welten: 40000, zeit: 260, weit: 12, rang: 1, muenze: 1.5, ...tune };
   const GOAL = 21; const BUST = 22; const FIRE = 23; const TOP = 24;  // TOP: Die Bank hat drei Siebenen oder fünf Karten
   const BANK_STOP = 17;                                             // so spielt eine vernünftige Bank
@@ -271,3 +271,4 @@ export default (kit, tune) => {
     },
   };
 };
+/*PROBE*/ export default (kit) => { const V = {"5": {"muenze": 0.5}, "6": {"muenze": 4}}; const b = bau(kit); const alt = Object.fromEntries(Object.entries(V).map(([k, t]) => [k, bau(kit, t)])); return { ...b, choose: (x) => (alt[x.level] ? alt[x.level].choose({ ...x, level: 4 }) : b.choose(x)) }; };
