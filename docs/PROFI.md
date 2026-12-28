@@ -43,7 +43,13 @@ So liest du die Tabelle: **Vorsprung** sind die Punkte je Runde mehr als „Star
 | Blackjack | −0,7 Münzen | +23,7 | 75 (Siege) | setzt wie im Turnier: vorn liegen zählt, nicht der Schnitt |
 | Siebzehn und Vier | ±0 | +8,5 | 18 (Siege) | ebenso |
 | Baccarat | −17 Münzen | +35,1 | 59 (Siege) | ebenso |
-STICH3
+| Jass | +27 | +2,5 | 7,3 | |
+| Belote | +4,5 | +1,9 | 3,9 | zu dritt mehr Siege, aber nicht mehr Punkte |
+| Tarock | +1,2 | +3,8 | 6,2 (Siege) | |
+| Französisches Tarot | +8 | +1,8 | 2,9 | zu dritt 3,0, zu fünft 2,0 |
+| Watten | +0,18 | +1,6 | 7,8 | |
+| Briscola | +0,1 | +5,1 | 3,3 | |
+
 ## Nicht oder nicht sicher stärker
 
 | Spiel | Stand |
@@ -52,7 +58,10 @@ STICH3
 | Schafkopf | Neuer Rechenweg, aber gleich stark wie „Stark“ (−0,1 ± 0,2 Punkte). |
 | Go Fish | Kleiner Vorsprung bei den Siegen (+4,7 Punkte bei 0,4 Sekunden), mit kürzerer Bedenkzeit nicht sicher. |
 | Krieg | Ohne Handkarten gibt es nichts zu entscheiden. Mit drei Handkarten (Hausregel) +0,2 (4,1). |
-STICH3B
+| Binokel | LANG_BINOKEL |
+| Scopa | LANG_SCOPA |
+| Pişti | LANG_PISTI |
+
 Patiencen haben keine Gegner.
 
 **Hausregeln:** Nicht jede der über 950 Einstellungen ist gemessen. Wo der eigene Rechenweg nicht passt oder nicht besser war, spielt Profi wie „Stark“.
