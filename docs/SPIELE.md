@@ -17,7 +17,7 @@ Die Tage sind Schätzungen in Personentagen für jemanden, der das Paketformat u
 | L | 7 bis 12 |
 | XL | ab 13 |
 
-Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 36 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 14 sind zusammen auf 90 Personentage geschätzt.
+Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 38 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 12 sind zusammen auf 84 Personentage geschätzt.
 
 ## Übersicht
 
@@ -68,8 +68,8 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 43 | [Französisches Tarot](#tarot) | 78 | 3–5 | 4 | XL | 13 |
 | 44 | [Baccarat](#baccarat) | 416 | 1–7 | 1 | S | 2 |
 | 45 | [Pişti](#pisti) ★ | 52 | 2–4 | 1 | S | 2 |
-| 46 | [Briscola](#briscola) | 40 | 2–4 | 2 | S | 2 |
-| 47 | [Palace](#palace) | 52 | 2–5 | 2 | M | 4 |
+| 46 | [Briscola](#briscola) ★ | 40 | 2–5 | 2 | S | 2 |
+| 47 | [Palace](#palace) ★ | 52 | 2–6 | 2 | M | 4 |
 | 48 | [Speed](#speed) | 52 | 2 | 2 | M | 6 |
 | 49 | [Fan Tan](#fan-tan) | 52 | 3–8 | 1 | S | 2 |
 | 50 | [Pikett](#piquet) | 32 | 2 | 4 | L | 7 |
@@ -833,10 +833,11 @@ Gleicher Wert nimmt den Stapel. Liegt nur eine Karte da, ruft alles Pişti!
 
 Drei Karten auf der Hand, Trumpf auf dem Tisch und nichts muss bedient werden.
 
+- **Stand:** spielbar
 - **Art:** Stichspiel
 - **Karten:** 40
 - **Blatt:** 40 Blatt, italienisch oder französisch ohne 8, 9 und 10
-- **Spieler:** 2–4, etwa 10 Minuten, Schwierigkeit 2 von 5
+- **Spieler:** 2–5, etwa 10 Minuten, Schwierigkeit 2 von 5
 - **Herkunft:** Italien
 - **Aufwand:** S, 2 Tage
   - Regeln: Kurz und ohne Bedienpflicht, dadurch sehr wenige Sonderfälle.
@@ -848,11 +849,12 @@ Drei Karten auf der Hand, Trumpf auf dem Tisch und nichts muss bedient werden.
 
 Erst die Hand, dann die offenen, dann die Karten, die niemand kennt.
 
+- **Stand:** spielbar
 - **Art:** Ablegespiel
 - **Auch bekannt als oder nah verwandt:** Palast
 - **Karten:** 52
 - **Blatt:** 52 Blatt, französisch
-- **Spieler:** 2–5, etwa 15 Minuten, Schwierigkeit 2 von 5
+- **Spieler:** 2–6, etwa 15 Minuten, Schwierigkeit 2 von 5
 - **Aufwand:** M, 4 Tage
   - Regeln: Kurz, aber drei Spielphasen und mehrere Sonderkarten, die je nach Runde anders gelten.
   - KI: Einfach bis mittel: Sonderkarten sparen und beim Tausch am Anfang gut wählen.
