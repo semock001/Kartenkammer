@@ -8,7 +8,7 @@
  *  - Stufe 4 (Profi) rechnet dasselbe mit Bits statt Karten und schafft damit Tausende Verteilungen je Zug. Wer passen musste,
  *    bekommt darin nichts, was gepasst hätte, und getauschte Joker bleiben, wo sie sind.
  */
-const bau = (kit, tune) => {
+export default (kit, tune) => {
   const P = { zeit: 330, welten: 6000, ...tune };
   const { suit, rank } = kit;
   const LIMIT = 90;                                    // Rechenzeit je Zug in ms
@@ -86,9 +86,6 @@ const bau = (kit, tune) => {
       }
       return false;
     }
-    const wurf = new Uint16Array(n * 4); const lage = new Uint16Array(4); const M = { own: 1.06, far: 0.04, next: -0.4, gift: -0.39, foe: 0.45, end: 1.35, ...tune?.wahl };
-    const V = (p, s, at) => { const paths = T.paths[at]; const own = wurf[p * 4 + s] & ~(1 << at); const on = lage[s]; let v = 0; let beyond = 0; for (const path of paths) { let open = 0; let far = 0; for (const x of path) { const b = 1 << x; if (on & b) continue; far += 1; if (own & b) { v += M.own + M.far * far; if (!open) v += M.next; } else { open += 1; v -= open === 1 ? M.gift : M.foe; } } beyond += far; } return beyond ? v : v + M.end; };
-    function gewicht(ev) { wurf.set(hand); lage.set(base.laid); let lw = 0; for (let i = ev.length - 1; i >= 0; i--) { const e = ev[i]; lage[e.s] &= ~(1 << e.at); wurf[e.p * 4 + e.s] |= 1 << e.at; if (e.p === seat) continue; let z = 0; let own = 0; for (let s = 0; s < 4; s++) for (let m = (T.fits(lage[s])) & wurf[e.p * 4 + s]; m; m &= m - 1) { const at = 31 - Math.clz32(m & -m); const x = Math.exp(V(e.p, s, at) / (tune?.tau || 1)); z += x; if (s === e.s && at === e.at) own = x; } lw += Math.log((own / z) * 0.95 + 0.02); } return lw; }
     /** Faustregel wie rate(), nur mit eigenen Gewichten. */
     function value(p, s, at) {
       const f = faust ? faust[p] : F; const paths = T.paths[at]; if (!paths.length) return 0.4; const own = hand[p * 4 + s] & ~(1 << at); const on = laid[s]; let v = 0; let beyond = 0;
@@ -133,14 +130,14 @@ const bau = (kit, tune) => {
       return score(whole ? [] : null);
     }
     const lostWorth = state.lost.map((l) => (l ? kit.sum(l, (c) => (joker(c) ? 20 : EYES[names.indexOf(rank(c))])) : 0));
-    return { deal, play, hand, wild, names, gewicht };
+    return { deal, play, hand, wild, names };
   }
   function master({ legal, seat, rng, ms }, state) {
-    const end = performance.now() + Math.min(P.zeit, ms * 0.85); const { n } = state; const { deal, play, hand, wild, names, gewicht } = stage(state, seat, rng); const EV = (tune?.lesen ? state.spur : []).map((e) => ({ p: e.p, s: SUIT.indexOf(e.c[0]), at: names.indexOf(e.c[1]) })); const pool = []; { let sum = 0; for (let i = 0; i < (tune?.lesen ? 500 : 1); i++) { if (!deal()) break; const lw = gewicht(EV); pool.push({ lw, h: hand.slice() }); } const m = Math.max(...pool.map((x) => x.lw)); for (const x of pool) { x.w = Math.exp(x.lw - m); sum += x.w; } let a = 0; for (const x of pool) { a += x.w / sum; x.c = a; } } const ziehe = () => { const u = rng(); let lo = 0; let hi = pool.length - 1; while (lo < hi) { const k = (lo + hi) >> 1; if (pool[k].c < u) lo = k + 1; else hi = k; } hand.set(pool[lo].h); return true; };
+    const end = performance.now() + Math.min(P.zeit, ms * 0.85); const { n } = state; const { deal, play, hand, wild, names } = stage(state, seat, rng);
     let arms = []; for (const a of legal) { const [verb, c] = a.id.split(':'); const kind = c ? 1 : verb === 'fertig' ? 2 : 0; arms.push({ id: a.id, kind, s: c ? SUIT.indexOf(suit(c)) : 0, at: c ? names.indexOf(rank(c)) : 0, joker: verb === 'joker', sum: 0, sq: 0 }); }
     let k = 0; const saved = new Uint16Array(n * 4); const savedWild = new Uint8Array(n);
     for (let i = 1; i <= P.welten; i++) {
-      if ((i & 7) === 0 && performance.now() > end) break; if (!(tune?.lesen ? ziehe() : deal())) break; saved.set(hand); savedWild.set(wild); for (const a of arms) { const x = play(a, saved, savedWild); a.sum += x; a.sq += x * x; } k = i;
+      if ((i & 7) === 0 && performance.now() > end) break; if (!deal()) break; saved.set(hand); savedWild.set(wild); for (const a of arms) { const x = play(a, saved, savedWild); a.sum += x; a.sq += x * x; } k = i;
       if (i >= 64 && i % 32 === 0) { const top = arms.reduce((p, q) => (q.sum > p.sum ? q : p)); const err = (x) => (x.sq / i - (x.sum / i) ** 2) / i; arms = arms.filter((x) => x === top || (top.sum - x.sum) / i < 2.8 * Math.sqrt(err(x) + err(top) + 1e-9)); if (arms.every((x) => x.id === top.id)) break; }
     }
     return k ? arms.reduce((p, q) => (q.sum > p.sum ? q : p)).id : null;
@@ -167,4 +164,3 @@ const bau = (kit, tune) => {
     },
   };
 };
-/*PROBE*/ export default (kit) => { const V = {"5": {"lesen": 1, "welten": 500}, "6": {"welten": 500}, "7": {"lesen": 1, "welten": 500, "tau": 0.6}}; const b = bau(kit); const alt = Object.fromEntries(Object.entries(V).map(([k, t]) => [k, bau(kit, t)])); return { ...b, choose: (x) => (alt[x.level] ? alt[x.level].choose({ ...x, level: 4 }) : b.choose(x)) }; };
