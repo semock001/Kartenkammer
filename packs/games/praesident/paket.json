@@ -14,7 +14,7 @@
   "lessons": "lektionen.json",
   "players": {
     "min": 3,
-    "max": 7
+    "max": 8
   },
   "deck": {
     "suits": [
@@ -65,51 +65,285 @@
     "de": "Punkte",
     "en": "points"
   },
-  "foul": { "text": { "de": "Falsche Karten bleiben auf der Hand, aber alle sehen den Fehler.", "en": "Wrong cards stay in your hand, but everybody sees the mistake." } },
+  "foul": {
+    "text": {
+      "de": "Falsche Karten bleiben auf der Hand, aber alle sehen den Fehler.",
+      "en": "Wrong cards stay in your hand, but everybody sees the mistake."
+    }
+  },
   "feats": [
-    { "id": "dreimal", "name": { "de": "Dritte Amtszeit", "en": "Third term" }, "text": { "de": "Werde dreimal hintereinander Präsident.", "en": "Become President three times in a row." } },
-    { "id": "aufstieg", "name": { "de": "Steiler Aufstieg", "en": "Rags to riches" }, "text": { "de": "Werde vom Bettler direkt zum Präsidenten.", "en": "Go straight from Beggar to President." } },
-    { "id": "fuenfmal", "name": { "de": "Ewiger Präsident", "en": "President for life" }, "text": { "de": "Werde fünfmal hintereinander Präsident.", "en": "Become President five times in a row." } }
-  ],
-  "options": [
     {
-      "id": "tausch",
-      "type": "toggle",
-      "default": true,
-      "label": {
-        "de": "Karten tauschen",
-        "en": "Swap cards"
+      "id": "dreimal",
+      "name": {
+        "de": "Dritte Amtszeit",
+        "en": "Third term"
       },
-      "help": {
-        "de": "Ab der zweiten Runde bekommt der Präsident vom Bettler die zwei besten Karten und gibt zwei beliebige zurück. Vize und Knecht tauschen eine.",
-        "en": "From the second round on, the President gets the Beggar's two best cards and gives back any two. Vice and Peasant swap one."
+      "text": {
+        "de": "Werde dreimal hintereinander Präsident.",
+        "en": "Become President three times in a row."
       }
     },
     {
-      "id": "anfang",
+      "id": "aufstieg",
+      "name": {
+        "de": "Steiler Aufstieg",
+        "en": "Rags to riches"
+      },
+      "text": {
+        "de": "Werde vom Bettler direkt zum Präsidenten.",
+        "en": "Go straight from Beggar to President."
+      }
+    },
+    {
+      "id": "fuenfmal",
+      "name": {
+        "de": "Ewiger Präsident",
+        "en": "President for life"
+      },
+      "text": {
+        "de": "Werde fünfmal hintereinander Präsident.",
+        "en": "Become President five times in a row."
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "karten",
       "type": "choice",
-      "default": "bettler",
+      "default": "52",
+      "group": {
+        "de": "Karten",
+        "en": "Cards"
+      },
       "label": {
-        "de": "Wer beginnt die nächste Runde?",
-        "en": "Who leads the next round?"
+        "de": "Kartenspiel",
+        "en": "Deck"
       },
       "help": {
-        "de": "In der ersten Runde beginnt immer, wer die Kreuz-Drei hat.",
-        "en": "In the first round, whoever holds the three of clubs always leads."
+        "de": "Mit 32 Karten ist die Sieben am niedrigsten und das Ass am höchsten. Zwei Kartenspiele gelten ab fünf Leuten, darunter bleibt es bei einem.",
+        "en": "With 32 cards, sevens are lowest and aces highest. Two decks are used from five players on, with fewer it stays at one."
       },
       "choices": [
         {
-          "value": "bettler",
+          "value": "52",
+          "label": "52"
+        },
+        {
+          "value": "32",
+          "label": "32"
+        },
+        {
+          "value": "104",
+          "label": "2 × 52"
+        }
+      ]
+    },
+    {
+      "id": "joker",
+      "type": "choice",
+      "default": "ohne",
+      "group": {
+        "de": "Karten",
+        "en": "Cards"
+      },
+      "label": {
+        "de": "Joker",
+        "en": "Jokers"
+      },
+      "help": {
+        "de": "Zwei Joker je Kartenspiel. Sie schlagen auch die höchste Karte. Als Ersatz ergänzen sie dazu Paare, Drillinge und Reihen.",
+        "en": "Two jokers per deck. They beat even the highest card. As wild cards they also complete pairs, triples and runs."
+      },
+      "choices": [
+        {
+          "value": "ohne",
           "label": {
-            "de": "der Bettler",
-            "en": "the Beggar"
+            "de": "Ohne",
+            "en": "None"
           }
         },
         {
-          "value": "praesident",
+          "value": "hoch",
           "label": {
-            "de": "der Präsident",
-            "en": "the President"
+            "de": "Höchste Karte",
+            "en": "Highest card"
+          }
+        },
+        {
+          "value": "ersatz",
+          "label": {
+            "de": "Höchste und Ersatz für jede",
+            "en": "Highest and wild"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reihen",
+      "type": "choice",
+      "default": "keine",
+      "group": {
+        "de": "Legen und Passen",
+        "en": "Playing and passing"
+      },
+      "label": {
+        "de": "Reihen",
+        "en": "Runs"
+      },
+      "help": {
+        "de": "Drei oder mehr aufeinanderfolgende Karten sind ein eigener Zug. Darüber geht nur eine höhere Reihe mit gleich vielen Karten.",
+        "en": "Three or more cards in a row are a play of their own. Only a higher run with the same number of cards beats it."
+      },
+      "choices": [
+        {
+          "value": "keine",
+          "label": {
+            "de": "Keine",
+            "en": "None"
+          }
+        },
+        {
+          "value": "farbe",
+          "label": {
+            "de": "In einer Farbe",
+            "en": "Of one suit"
+          }
+        },
+        {
+          "value": "bunt",
+          "label": {
+            "de": "Straßen, Farbe egal",
+            "en": "Straights of any suits"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gleich",
+      "type": "choice",
+      "default": "nein",
+      "group": {
+        "de": "Legen und Passen",
+        "en": "Playing and passing"
+      },
+      "label": {
+        "de": "Gleich hohe Karten",
+        "en": "Equal cards"
+      },
+      "help": {
+        "de": "Darfst du denselben Wert noch einmal legen? Auf Wunsch setzt der Nächste dann aus.",
+        "en": "May you play the same rank again? If you like, the next player is then skipped."
+      },
+      "choices": [
+        {
+          "value": "nein",
+          "label": {
+            "de": "Nur höher gilt",
+            "en": "Only higher counts"
+          }
+        },
+        {
+          "value": "erlaubt",
+          "label": {
+            "de": "Gleich hoch geht auch",
+            "en": "Equal is fine"
+          }
+        },
+        {
+          "value": "aussetzen",
+          "label": {
+            "de": "Gleich hoch, Nächster setzt aus",
+            "en": "Equal, next player skipped"
+          }
+        }
+      ]
+    },
+    {
+      "id": "viervoll",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Legen und Passen",
+        "en": "Playing and passing"
+      },
+      "needs": {
+        "gleich": [
+          "erlaubt",
+          "aussetzen"
+        ]
+      },
+      "label": {
+        "de": "Vier aufeinander räumen ab",
+        "en": "Four in a row clear the pile"
+      },
+      "help": {
+        "de": "Liegen vier gleiche Karten direkt aufeinander, egal von wem, ist der Stapel weg. Wer die letzte gelegt hat, macht weiter.",
+        "en": "When four equal cards lie on top of each other, no matter who played them, the pile is cleared. Whoever played the last one goes on."
+      }
+    },
+    {
+      "id": "mehrschlaegt",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Legen und Passen",
+        "en": "Playing and passing"
+      },
+      "label": {
+        "de": "Mehr schlägt weniger",
+        "en": "More beats fewer"
+      },
+      "help": {
+        "de": "Ein Paar schlägt jede Einzelkarte, ein Drilling jedes Paar, egal wie hoch.",
+        "en": "A pair beats any single card, three of a kind beat any pair, however high."
+      }
+    },
+    {
+      "id": "farbsperre",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Legen und Passen",
+        "en": "Playing and passing"
+      },
+      "label": {
+        "de": "Farbzwang",
+        "en": "Suit lock"
+      },
+      "help": {
+        "de": "Legen zwei nacheinander genau dieselben Farben, muss jeder diese Farben treffen, bis der Stapel weg ist.",
+        "en": "If two players in a row play exactly the same suits, everyone has to match those suits until the pile is cleared."
+      }
+    },
+    {
+      "id": "passen",
+      "type": "choice",
+      "default": "raus",
+      "group": {
+        "de": "Legen und Passen",
+        "en": "Playing and passing"
+      },
+      "label": {
+        "de": "Wer passt …",
+        "en": "If you pass …"
+      },
+      "help": {
+        "de": "Entweder bist du raus, bis der Stapel abgeräumt wird, oder du darfst später wieder mitlegen.",
+        "en": "Either you are out until the pile is cleared, or you may join in again later."
+      },
+      "choices": [
+        {
+          "value": "raus",
+          "label": {
+            "de": "ist für diesen Stapel raus",
+            "en": "you are out for this pile"
+          }
+        },
+        {
+          "value": "wieder",
+          "label": {
+            "de": "darf später wieder mitlegen",
+            "en": "you may join in again"
           }
         }
       ]
@@ -118,13 +352,17 @@
       "id": "vier",
       "type": "choice",
       "default": "raeumen",
+      "group": {
+        "de": "Besondere Karten",
+        "en": "Special cards"
+      },
       "label": {
         "de": "Vier gleiche Karten",
         "en": "Four of a kind"
       },
       "help": {
-        "de": "Abräumen: Sie schlagen alles, der Stapel geht weg und du machst weiter. Revolution: Bis zum Ende der Runde ist die Drei am höchsten und die Zwei am niedrigsten.",
-        "en": "Clear: they beat anything, the pile goes away and you play on. Revolution: until the end of the round threes are highest and twos lowest."
+        "de": "Abräumen: Sie schlagen alles, der Stapel geht weg und du machst weiter. Revolution: Bis zum Ende der Runde ist die Drei am höchsten und die Zwei am niedrigsten. Mit zwei Kartenspielen gilt das ab vier Karten.",
+        "en": "Clear: they beat anything, the pile goes away and you play on. Revolution: until the end of the round threes are highest and twos lowest. With two decks this goes for four or more."
       },
       "choices": [
         {
@@ -151,33 +389,328 @@
       ]
     },
     {
-      "id": "passen",
+      "id": "raeumt",
       "type": "choice",
-      "default": "raus",
+      "default": "keine",
+      "group": {
+        "de": "Besondere Karten",
+        "en": "Special cards"
+      },
       "label": {
-        "de": "Wer passt …",
-        "en": "If you pass …"
+        "de": "Diese Karte räumt ab",
+        "en": "This card clears the pile"
       },
       "help": {
-        "de": "Entweder bist du raus, bis der Stapel abgeräumt wird, oder du darfst später wieder mitlegen.",
-        "en": "Either you are out until the pile is cleared, or you may join in again later."
+        "de": "Sie beendet den Stapel sofort, und du machst weiter. Mit 32 Karten ist das Ass die höchste Karte.",
+        "en": "It ends the pile at once and you go on. With 32 cards, the ace is the highest card."
       },
       "choices": [
         {
-          "value": "raus",
+          "value": "keine",
           "label": {
-            "de": "ist für diesen Stapel raus",
-            "en": "you are out for this pile"
+            "de": "Keine",
+            "en": "None"
           }
         },
         {
-          "value": "wieder",
+          "value": "zwei",
           "label": {
-            "de": "darf später wieder mitlegen",
-            "en": "you may join in again"
+            "de": "Die Zwei (höchste)",
+            "en": "The two (highest)"
+          }
+        },
+        {
+          "value": "acht",
+          "label": {
+            "de": "Die Acht",
+            "en": "The eight"
+          }
+        },
+        {
+          "value": "beide",
+          "label": {
+            "de": "Zwei und Acht",
+            "en": "Two and eight"
           }
         }
       ]
+    },
+    {
+      "id": "bubedreht",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Besondere Karten",
+        "en": "Special cards"
+      },
+      "label": {
+        "de": "Bube dreht um",
+        "en": "Jacks turn things around"
+      },
+      "help": {
+        "de": "Nach Buben schlägt niedrig hoch, bis der Stapel weg ist.",
+        "en": "After jacks, low beats high until the pile is cleared."
+      }
+    },
+    {
+      "id": "sieben",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Besondere Karten",
+        "en": "Special cards"
+      },
+      "label": {
+        "de": "Sieben gibt weiter",
+        "en": "Sevens pass on"
+      },
+      "help": {
+        "de": "Für jede gelegte Sieben gibst du dem Nächsten eine Karte deiner Wahl.",
+        "en": "For each seven you play, you give the next player a card of your choice."
+      }
+    },
+    {
+      "id": "zehn",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Besondere Karten",
+        "en": "Special cards"
+      },
+      "label": {
+        "de": "Zehn wirft ab",
+        "en": "Tens throw away"
+      },
+      "help": {
+        "de": "Für jede gelegte Zehn wirfst du eine weitere Karte ab.",
+        "en": "For each ten you play, you throw away another card."
+      }
+    },
+    {
+      "id": "dreischlaegt",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Besondere Karten",
+        "en": "Special cards"
+      },
+      "needs": {
+        "joker": [
+          "hoch",
+          "ersatz"
+        ],
+        "karten": [
+          "52",
+          "104"
+        ]
+      },
+      "label": {
+        "de": "Pik-Drei schlägt den Joker",
+        "en": "Three of spades beats the joker"
+      },
+      "help": {
+        "de": "Liegt ein einzelner Joker, geht die Pik-Drei darüber und räumt ab.",
+        "en": "On a single joker you may play the three of spades. It clears the pile."
+      }
+    },
+    {
+      "id": "ende",
+      "type": "choice",
+      "default": "alles",
+      "group": {
+        "de": "Schluss der Runde",
+        "en": "End of the round"
+      },
+      "label": {
+        "de": "Verbotene letzte Karte",
+        "en": "Forbidden last card"
+      },
+      "help": {
+        "de": "Wer damit fertig wird, ist der neue Bettler. Bei einer Revolution ist statt der höchsten Karte die niedrigste verboten.",
+        "en": "Whoever finishes with it becomes the new Beggar. In a revolution, the lowest card is forbidden instead of the highest."
+      },
+      "choices": [
+        {
+          "value": "alles",
+          "label": {
+            "de": "Keine",
+            "en": "None"
+          }
+        },
+        {
+          "value": "zwei",
+          "label": {
+            "de": "Höchste Karte und Joker",
+            "en": "Highest card and jokers"
+          }
+        },
+        {
+          "value": "sonder",
+          "label": {
+            "de": "Dazu jede mit Wirkung",
+            "en": "Also any that do something"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sturz",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Schluss der Runde",
+        "en": "End of the round"
+      },
+      "label": {
+        "de": "Gestürzter Präsident",
+        "en": "Overthrown President"
+      },
+      "help": {
+        "de": "Wird ein anderer zuerst fertig, legt der bisherige Präsident seine Karten weg und wird Bettler.",
+        "en": "If somebody else finishes first, the old President puts their cards away and becomes the Beggar."
+      }
+    },
+    {
+      "id": "tausch",
+      "type": "toggle",
+      "default": true,
+      "group": {
+        "de": "Tausch und Anfang",
+        "en": "Swap and lead"
+      },
+      "label": {
+        "de": "Karten tauschen",
+        "en": "Swap cards"
+      },
+      "help": {
+        "de": "Ab der zweiten Runde bekommt der Präsident vom Bettler die besten Karten und gibt ebenso viele zurück. Üblich sind zwei, Vize und Knecht tauschen eine.",
+        "en": "From the second round on, the President gets the Beggar's best cards and gives back as many. Two are usual, Vice and Peasant swap one."
+      }
+    },
+    {
+      "id": "tauschzahl",
+      "type": "choice",
+      "default": "zwei",
+      "group": {
+        "de": "Tausch und Anfang",
+        "en": "Swap and lead"
+      },
+      "needs": {
+        "tausch": true
+      },
+      "label": {
+        "de": "Karten beim Tausch",
+        "en": "Cards in the swap"
+      },
+      "help": {
+        "de": "Bei drei Karten tauschen Vize und Knecht zwei, und ab sechs Leuten auch die Plätze dazwischen eine.",
+        "en": "With three cards, Vice and Peasant swap two, and from six players on the places in between swap one as well."
+      },
+      "choices": [
+        {
+          "value": "eins",
+          "label": {
+            "de": "Eine, nur ganz oben und unten",
+            "en": "One, only top and bottom"
+          }
+        },
+        {
+          "value": "zwei",
+          "label": {
+            "de": "Zwei und eine",
+            "en": "Two and one"
+          }
+        },
+        {
+          "value": "drei",
+          "label": {
+            "de": "Drei, zwei und eine",
+            "en": "Three, two and one"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rueckgabe",
+      "type": "choice",
+      "default": "frei",
+      "group": {
+        "de": "Tausch und Anfang",
+        "en": "Swap and lead"
+      },
+      "needs": {
+        "tausch": true
+      },
+      "label": {
+        "de": "Was geht zurück?",
+        "en": "What goes back?"
+      },
+      "choices": [
+        {
+          "value": "frei",
+          "label": {
+            "de": "Karten nach Wahl",
+            "en": "Cards of choice"
+          }
+        },
+        {
+          "value": "niedrigste",
+          "label": {
+            "de": "Immer die niedrigsten",
+            "en": "Always the lowest"
+          }
+        }
+      ]
+    },
+    {
+      "id": "anfang",
+      "type": "choice",
+      "default": "bettler",
+      "group": {
+        "de": "Tausch und Anfang",
+        "en": "Swap and lead"
+      },
+      "label": {
+        "de": "Wer beginnt die nächste Runde?",
+        "en": "Who leads the next round?"
+      },
+      "help": {
+        "de": "In der ersten Runde beginnt immer, wer die Kreuz-Drei hat, mit 32 Karten die Kreuz-Sieben.",
+        "en": "In the first round, whoever holds the three of clubs always leads, or the seven of clubs with 32 cards."
+      },
+      "choices": [
+        {
+          "value": "bettler",
+          "label": {
+            "de": "der Bettler",
+            "en": "the Beggar"
+          }
+        },
+        {
+          "value": "praesident",
+          "label": {
+            "de": "der Präsident",
+            "en": "the President"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kreuzdrei",
+      "type": "toggle",
+      "default": false,
+      "group": {
+        "de": "Tausch und Anfang",
+        "en": "Swap and lead"
+      },
+      "label": {
+        "de": "Kreuz-Drei muss dabei sein",
+        "en": "Three of clubs must be included"
+      },
+      "help": {
+        "de": "Der allererste Zug der Partie muss die Kreuz-Drei enthalten.",
+        "en": "The very first play of the match has to include the three of clubs."
+      }
     }
   ]
 }

@@ -64,7 +64,10 @@
       2,
       3,
       4,
-      5
+      5,
+      6,
+      7,
+      8
     ],
     "cards": 32,
     "deck": {
@@ -307,6 +310,8 @@
     ],
     "category": "stich",
     "players": [
+      2,
+      3,
       4
     ],
     "cards": 32,
@@ -527,7 +532,8 @@
       4,
       5,
       6,
-      7
+      7,
+      8
     ],
     "cards": 52,
     "deck": {
@@ -857,7 +863,9 @@
     ],
     "category": "stich",
     "players": [
-      2
+      2,
+      3,
+      4
     ],
     "cards": 20,
     "deck": {
@@ -956,7 +964,9 @@
     ],
     "category": "stich",
     "players": [
-      2
+      2,
+      3,
+      4
     ],
     "cards": 24,
     "deck": {
@@ -1150,7 +1160,10 @@
     "players": [
       3,
       4,
-      5
+      5,
+      6,
+      7,
+      8
     ],
     "cards": 52,
     "deck": {
@@ -1743,7 +1756,7 @@
       7,
       8
     ],
-    "cards": 54,
+    "cards": 52,
     "deck": {
       "de": "Je Person ein Vierling, zu acht also 32 Karten",
       "en": "One set of four per player, so 32 cards for eight"
@@ -1995,7 +2008,7 @@
       3,
       4
     ],
-    "cards": 108,
+    "cards": 104,
     "deck": {
       "de": "2 × 52 Blatt",
       "en": "2 × 52 cards"
@@ -2035,7 +2048,12 @@
     "aka": [],
     "category": "stich",
     "players": [
-      4
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
     ],
     "cards": 52,
     "deck": {
@@ -2342,7 +2360,7 @@
     "players": [
       2
     ],
-    "cards": 56,
+    "cards": 52,
     "deck": {
       "de": "52 Blatt, französisch",
       "en": "52 cards, French suits"

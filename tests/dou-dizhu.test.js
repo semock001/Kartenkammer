@@ -250,6 +250,21 @@ test('Mehrdeutig: vier Drillinge oder drei mit Beigaben, der Knopf entscheidet',
   const t = setup(['3 3 3 4 4 4 5 5 5 6 6 6 K', '7', '8']); select(t, 0, '3 3 3 4 4 4 5 5 5 6 6 6'); const ways = t.legal(0).filter((a) => a.id.startsWith('legen')); assert.deepEqual(ways.map((a) => a.label.de), ['Flugzeug 3 bis 6', 'Flugzeug 4 bis 6 mit 3 Karten']); t.act(0, ways[1].id); assert.deepEqual([t.state.top.m, t.state.top.a, t.state.top.r], [3, 1, 1]);
 });
 
+test('Mehrdeutig mit weichen Karten: jede Lesart hat ihren eigenen Knopf und wird auch so gelegt', () => {
+  const open = (hand, options = {}) => setup([[...ids(hand), ...ids('C3')], ids('C4'), ids('S4')], { weich: 'zwei', kette: true, vierling: 'beides', drilling: 'beides', ...options }, { weich: '78' });
+  const all = [['C5 S5 C7 S7 H7 D7', ['b', '20', '30', '41']], ['C5 S5 H5 D5 C7 S7 H7 D7', ['b', 'k', '42']], ['C5 S5 C7 S7 H7 D7 C8 S8 H8 D8', ['b', '20', '32']]];
+  for (const [hand, kinds] of all) for (const kind of kinds) {
+    const t = open(hand); select(t, 0, hand.split(' ').map((c) => c[1]).join(' ')); const ways = t.legal(0).filter((a) => a.id.startsWith('legen')); assert.equal(ways.length, kinds.length, `${hand}: ${ways.map((a) => a.label.de)}`); assert.equal(new Set(t.legal(0).map((a) => a.id)).size, t.legal(0).length, 'keine Kennung doppelt');
+    const way = ways[kinds.indexOf(kind)]; assert.equal(way.id, kinds.indexOf(kind) ? `legen:${kind}` : 'legen'); t.act(0, way.id); assert.equal(game.kindOf(t.state.top), kind); assert.deepEqual(game.nameOf(t.state.top), way.label, 'gelegt wird, was auf dem Knopf steht');
+  }
+  // Die KI meint immer eine Lesart, die es am Tisch auch gibt
+  const rng = makeRng(4); let many = 0; for (let k = 0; k < 400; k++) {
+    const s = newTable(k % 2 ? 4 : 3, { weich: 'zwei', kette: true, vierling: 'beides', drilling: 'beides', bieten: 'karte' }, k).state; const R = s.regel; const wild = s.hands.flat().filter((c) => R.weich.includes(game.at(c))); const rest = s.hands[0].filter((c) => !wild.includes(c)); const hand = [...kit.shuffle(wild, rng).slice(0, 2 + rng.int(6)), ...kit.shuffle(rest, rng).slice(0, 6)];
+    const { c, w } = game.tally(R, hand); for (const x of game.moves(R, c, w, null)) { const ways = game.match(R, game.pickCards(R, hand, x), null).map(game.kindOf); many += ways.length > 3; assert.ok(ways.includes(game.kindOf(x)), `${faces(hand)}: ${game.nameOf(x).de}`); assert.equal(new Set(ways).size, ways.length); }
+  }
+  assert.ok(many > 20, `nur ${many} Lagen mit mehr als drei Lesarten`);
+});
+
 test('Bombenketten schlagen jede Bombe und verdoppeln für jede', () => {
   const t = setup(['5 5 5 5 6 6 6 6 9', '2 2 2 2 3', '4'], { kette: true }); lay(t, 0, '5 5 5 5 6 6 6 6'); assert.match(game.nameOf(t.state.top).de, /Bombenkette 5 bis 6/); assert.equal(game.factor(t.state), 4); assert.equal(t.auto().id, 'passen', 'auch vier Zweien reichen nicht'); const u = setup(['5 5 5 5 6 6 6 6 9', '3', '4']); select(u, 0, '5 5 5 5 6 6 6 6'); assert.ok(!can(u, 0, 'legen'));
 });

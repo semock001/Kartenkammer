@@ -23,10 +23,16 @@ export function bidBox(table) {
 const said = (table, c) => [table.text(table.flat() && c.short || c.text), c.icon && suitIcon(c.icon)];
 /** Der Verlauf als kleine Tafel auf dem Tisch: eine Spalte je Sitz, in der Reihenfolge am Tisch, man selbst rechts. */
 export function logBoard(table) {
-  const { log } = table.view; const n = table.view.table.players; const order = Array.from({ length: n }, (_, i) => (table.me + 1 + i) % n); const first = log.cells[0]?.seat ?? log.first ?? order[0];
+  const { log } = table.view; const n = table.view.table.players; const order = Array.from({ length: n }, (_, i) => (table.me + 1 + i) % n); if (log.grid) return gridBoard(table, order); const first = log.cells[0]?.seat ?? log.first ?? order[0];
   const cells = [...Array.from({ length: order.indexOf(first) }, () => h('span')), ...log.cells.map((c, i) => h(`span.said${c.tone ? `.${c.tone}` : ''}${i === log.cells.length - 1 ? '.last' : ''}`, said(table, c)))]; const next = table.view.turns[0]; if (log.live && next != null && !table.view.result) cells.push(h('span.said.next', '?'));
   return h('button.verlauf', { type: 'button', style: { '--cols': String(n) }, 'aria-label': `${table.text(log.title)}. ${tr('Antippen erklärt jeden Schritt.', 'Tap to have every step explained.')}`, onclick: () => showLog(table) },
     h('span.heads', order.map((s) => h(`span${s === table.me ? '.self' : ''}`, s === table.me ? tr('Du', 'You') : table.seat(s).name))), h('span.cells', cells));
+}
+/** Übersicht statt Verlauf (log.grid): eine Zeile je Sache, eine Spalte je Sitz. Der Verlauf selbst steht hinter dem Tipp. */
+function gridBoard(table, order) {
+  const { log } = table.view; const cells = log.grid.rows.flatMap((r) => [h('span.rowname', table.text(r.label)), ...order.map((s) => { const c = r.cells[s]; return h(`span.said${c?.tone ? `.${c.tone}` : ''}`, c && said(table, c)); })]);
+  return h('button.verlauf.grid', { type: 'button', style: { '--cols': String(order.length) }, 'aria-label': `${table.text(log.title)}. ${tr('Antippen erklärt jeden Schritt.', 'Tap to have every step explained.')}`, onclick: () => showLog(table) },
+    h('span.heads', h('span'), order.map((s) => h(`span${s === table.me ? '.self' : ''}`, s === table.me ? tr('Du', 'You') : table.seat(s).name))), h('span.cells', cells));
 }
 /** Derselbe Verlauf zum Nachlesen, mit Erklärung zu jedem Schritt. */
 export function showLog(table) {

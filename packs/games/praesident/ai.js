@@ -5,6 +5,9 @@
  *
  * Zum Durchspielen genügt je Sitz die Anzahl der Karten pro Wert (Farben sind egal). i ist der
  * Platz im Wert 3 bis 2 (0 bis 12), h die Höhe, bei einer Revolution also umgekehrt.
+ *
+ * Mit Hausregeln, die mehr als die Anzahl brauchen (Joker, Reihen, Farbzwang, Abräumen …), rechnet sie stattdessen mit den
+ * echten Regeln aus game.js voraus. Das ist langsamer, dafür versteht sie so jede Kombination davon.
  */
 export default (kit) => {
   const { rank } = kit;
@@ -61,21 +64,78 @@ export default (kit) => {
   function spare(state, seat, k, game, level) {
     const hand = state.hands[seat].slice(); const out = [];
     for (let n = 0; n < k; n++) {
-      const worth = (c) => game.ORDER.indexOf(rank(c)) + (level > 1 ? [0, 0, 4.5, 6, 12][hand.filter((x) => rank(x) === rank(c)).length] : 0);
+      const worth = (c) => (game.isJoker(c) ? 30 : game.at(c)) + (level > 1 ? [0, 0, 4.5, 6, 12][Math.min(4, hand.filter((x) => rank(x) === rank(c)).length)] : 0);
       const c = hand.reduce((a, x) => (worth(x) < worth(a) ? x : a)); out.push(c); hand.splice(hand.indexOf(c), 1);
     }
     return out;
   }
 
+  /* ---------------------------------------------------------------- */
+  /* Mit Hausregeln: Vorausrechnen mit den echten Regeln                */
+  /* ---------------------------------------------------------------- */
+  const light = (s) => ({ ...s, hands: s.hands.map((h) => h.slice()), pile: s.pile.slice(-2), passed: s.passed.slice(), order: s.order.slice(), unten: s.unten.slice(), wahl: s.wahl.map(() => []), neu: s.neu.map(() => []), known: null });
+
+  /** Vernünftige Kombination nach Faustregeln oder null (passen). */
+  function usual(game, s, seat, dice, list = game.combos(s, seat)) {
+    if (!list.length) return null; const hand = s.hands[seat]; const goal = game.target(s); const r = game.rules(s); const count = Array(14).fill(0); for (const c of hand) count[game.at(c)] += 1;
+    let near = 99; for (let k = 0; k < s.hands.length; k++) if (k !== seat && s.hands[k].length) near = Math.min(near, s.hands[k].length);
+    const bad = r.ende === 'alles' ? 0 : hand.filter((c) => game.spoils(s, { cards: [c] })).length; let best = null; let top = -1e9; const kinds = count.filter(Boolean).length;
+    for (const m of list) {
+      const rest = hand.length - m.n; const spoilt = bad ? m.cards.filter((c) => game.spoils(s, { cards: [c] })).length : 0; const wild = m.i < 13 ? m.cards.filter(game.isJoker).length : 0;
+      const h = game.hi(s, m.i) + (m.art === 'reihe' ? (m.n - 1) * (s.umgedreht ? -0.5 : 0.5) : 0); const bomb = m.art === 'satz' && m.n >= 4;
+      if (!rest) { if (spoilt) { if (-60 > top) { top = -60; best = m; } continue; } return m; }
+      let torn = 0; if (m.art === 'satz') { if (m.i < 13 && count[m.i] > m.n - wild) torn = 3; } else for (let k = m.i; k < m.i + m.n; k++) if (count[k] > 1) torn += 1.4;
+      let v = -torn - wild * 4 + (dice ? dice() * 1.2 : 0); if (bad && rest <= bad - spoilt) v -= 14; if (spoilt && hand.length < 8) v += 2.5;
+      if (!goal) {
+        v += m.n * 2.6 - h * 0.75; if (bomb) v -= hand.length > 8 ? 6 : 0;
+        if (kinds === 2 && m.art === 'satz' && rest === hand.length - count[m.i] && h >= 11) v += 14;            // erst sichern, dann mit dem Rest fertig werden
+      } else v += 9.5 - h * 0.6 - (h >= 11 ? 3 : 0) + (m.n - goal.n) * 0.8 + (bomb && hand.length > 8 && near > 3 ? -5 : 0) + (near <= 3 ? 4 : 0) + (kinds <= 3 ? 3 : 0) + (r.raeumt !== 'keine' && (m.i === 5 || m.i >= 11) ? 1.5 : 0) + (r.gleich === 'aussetzen' && m.i === goal.i ? 1 : 0);
+      if (v > top) { top = v; best = m; }
+    }
+    return goal && top < 0 ? null : best;
+  }
+  /** Spielt nach Faustregeln weiter, bis der Platz von seat feststeht. */
+  function playOn(game, s, seat, dice) {
+    for (let g = 0; g < 400 && s.phase !== 'ende' && s.hands[seat].length; g++) {
+      if (s.phase === 'raeumen') game.lead(s, game.nextLead(s));
+      else if (s.phase === 'gabe') game.hand7(s, spare(s, s.gabe.seat, s.gabe.n, game, 2), null);
+      else { const who = s.turn; const m = usual(game, s, who, dice); if (m) game.put(s, who, m, null); else if (s.top) { s.passed[who] = true; game.advance(s); } else return 0; }
+    }
+    const n = s.hands.length; const at = s.order.indexOf(seat); const low = s.unten.indexOf(seat); return at >= 0 ? n - 1 - at + (at ? 0 : 0.4) : low >= 0 ? low : 0;
+  }
+  /** Eine Kombination als Aktion. */
+  const actionOf = (legal, m) => (!m ? 'passen' : legal.find((a) => a.card === m.cards[0] && (m.art === 'reihe' ? a.id === `reihe:${a.card}:${m.i}:${m.n}` : a.id === `leg:${a.card}:${m.n}` || a.id === `leg:${a.card}:${m.n}:${m.i}`))?.id || legal.find((a) => a.cards && a.cards.length === m.n && m.cards.every((c) => a.cards.includes(c)))?.id);
+
+  function general({ state, seat, level, rng, legal, game, sample }) {
+    const all = game.combos(state, seat); const may = legal.some((a) => a.id === 'passen');
+    if (level === 1) {
+      if (may && rng() < 0.12) return 'passen';
+      const list = all.filter((m) => m.n < 4 || m.art === 'reihe' || state.top).sort((a, b) => game.hi(state, a.i) - game.hi(state, b.i) || a.n - b.n); const m = rng() < 0.75 ? list[0] : rng.pick(all); return actionOf(legal, m || all[0]);
+    }
+    const plain = usual(game, state, seat, null, all); if (level === 2) return actionOf(legal, plain || (may ? null : all[0]));
+    // Stufe 3: die aussichtsreichsten Möglichkeiten durchspielen
+    let options = all; if (options.length > 9) { const s = new Set(plain ? [plain] : []); for (const m of [...all].sort((a, b) => b.n - a.n || game.hi(state, a.i) - game.hi(state, b.i))) if (s.size < 9) s.add(m); options = [...s]; }
+    if (may) options = [null, ...options]; if (options.length === 1) return actionOf(legal, options[0]);
+    const score = options.map((m) => (m === plain ? 0.6 : 0)); const end = performance.now() + 130;
+    for (let rounds = 0; rounds < 400 && (rounds < 6 || performance.now() < end); rounds++) {
+      const base = sample(); const seed = Math.floor(rng() * 2 ** 31);
+      options.forEach((m, k) => { const s = light(base); const dice = kit.makeRng(seed); if (m) game.put(s, seat, { ...m, cards: m.cards.slice() }, null); else { s.passed[seat] = true; game.advance(s); } score[k] += playOn(game, s, seat, dice); });
+    }
+    let best = 0; for (let k = 1; k < options.length; k++) if (score[k] > score[best] + 1e-9) best = k;
+    return actionOf(legal, options[best]);
+  }
+
   return {
     choose({ seat, level = 2, rng, legal, game, sample }) {
       const state = sample();
+      if (state.phase === 'gabe') { const want = spare(state, seat, state.gabe.n, game, level); const have = state.wahl[seat]; const wrong = have.find((c) => !want.includes(c)); const more = want.find((c) => !have.includes(c)); return wrong || more ? `wahl:${wrong || more}` : 'geben'; }
       if (state.phase === 'geben') {
         const k = state.tausch.find((t) => t.an === seat && !t.fertig).karten.length; const want = spare(state, seat, k, game, level); const have = state.wahl[seat];
         const swap = level > 2 && have.find((c) => !want.includes(c));   // nur der Tippgeber korrigiert, was schon gewählt ist
         const more = have.length < k && want.find((c) => !have.includes(c)); return swap || more ? `wahl:${swap || more}` : 'geben';
       }
-      const hand = state.hands[seat]; const idOf = (m) => (m ? `leg:${hand.find((c) => rank(c) === game.ORDER[m.i])}:${m.n}` : 'passen');
+      if (state.schlicht === false) return general({ state, seat, level, rng, legal, game, sample });
+      const hand = state.hands[seat]; const idOf = (m) => (m ? `leg:${(state.muss && rank(state.muss) === game.ORDER[m.i] && state.muss) || hand.find((c) => rank(c) === game.ORDER[m.i])}:${m.n}` : 'passen');
       const all = game.plays(state, seat).map(({ r, n }) => ({ i: game.ORDER.indexOf(r), n })); const w = world(state, game);
       if (level === 1) {
         if (state.top && rng() < 0.12) return 'passen';

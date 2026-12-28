@@ -324,6 +324,32 @@ export default (kit) => {
   }
 
   /* ---------------------------------------------------------------- */
+  /* Endspiel: die letzten Stiche genau ausrechnen                      */
+  /* ---------------------------------------------------------------- */
+  const stack = Array.from({ length: 32 }, () => new Int32Array(SIZE)); const moves = Array.from({ length: 32 }, () => new Uint8Array(24));
+  const alone = () => { let n = 0; for (let p = 0; p < 4; p++) if (S[SIDE + p] === 1) n++; return n === 1; };
+  const chief = () => { let n = 0; for (let p = 0; p < 4; p++) if (G.aim[p] >= 0) n++; return n; };
+  /** Wert aus Sicht der Spielerpartei. */
+  const leaf = () => (G.kind ? payoff(G.seat) / 3 - S[TRICKS + G.seat] * 0.01 : valueD() + (S[OWN] - 105) * POINT * G.value);
+  /** Bester Ausgang für die Spielerpartei, wenn alle die Karten kennen (Alpha-Beta). */
+  function solve(depth, alpha, beta) {
+    if (S[OVER]) return leaf(); const p = seatAt(S[TN]); look(p); const n = legal(p, true); const list = moves[depth]; for (let k = 0; k < n; k++) list[k] = opts[k]; const max = S[SIDE + p] === 1; let value = max ? -1e9 : 1e9;
+    if (n === 1) { play(p, list[0]); return solve(depth + 1, alpha, beta); }
+    const keep = stack[depth]; keep.set(S);
+    for (let k = 0; k < n; k++) {
+      if (k) S.set(keep); play(p, list[k]); const v = solve(depth + 1, alpha, beta);
+      if (max) { if (v > value) value = v; if (v > alpha) alpha = v; } else { if (v < value) value = v; if (v < beta) beta = v; }
+      if (alpha >= beta) break;
+    }
+    return value;
+  }
+  /** Spielt nach Faustregel weiter, bis nur noch most Karten offen sind, und rechnet dann genau. Rückgabe: Wert für me. */
+  function finishExact(me, most) {
+    while (!S[OVER] && 48 - S[NR] * 4 - S[TN] > most) { const p = seatAt(S[TN]); play(p, pick(p)); }
+    if (S[OVER]) return shaped(me); const v = solve(0, -1e9, 1e9); return S[SIDE + me] === 1 ? v * (alone() ? 3 : 1) : -v;
+  }
+
+  /* ---------------------------------------------------------------- */
   /* Rufen, Talon und Ablegen nach Faustregel                           */
   /* ---------------------------------------------------------------- */
   const mine = new Int32Array(5);      // Hand des Spielers, während er tauscht
@@ -483,13 +509,13 @@ export default (kit) => {
     let x = 0; for (let q = 0; q < 4; q++) if (G.aim[q] >= 0 && q !== me) x += S[TRICKS + q] * 0.02; return v + x;
   }
   /** Spielt jede erlaubte Karte in allen Verteilungen aus. Rückgabe: Liste, beste zuerst. */
-  function explore(me, worlds, until, prior) {
+  function explore(me, worlds, until, prior, exact, tail) {
     S.set(slots[worlds[0]]); assign(); const n = weighAll(me); let list = []; for (let k = 0; k < n; k++) list.push({ c: opts[k], hint: n > 1 ? marks[k] : 0, sum: 0, w: 0 });
-    const cut = Math.max(10, worlds.length >> 2);
+    const cut = Math.max(10, worlds.length >> 2); const fair = G.kind === 0 || (G.kind === 1 && chief() === 1); const most = !fair ? 0 : 48 - S[NR] * 4 - S[TN] <= exact ? exact : tail;
     for (let k = 0; k < worlds.length && list.length > 1; k++) {
-      const w = heavy[worlds[k]]; for (const o of list) { S.set(slots[worlds[k]]); assign(); play(me, o.c); finishGame(); o.sum += shaped(me) * w; o.w += w; }
+      const w = heavy[worlds[k]]; for (const o of list) { S.set(slots[worlds[k]]); assign(); play(me, o.c); if (most) o.sum += finishExact(me, most) * w; else { finishGame(); o.sum += shaped(me) * w; } o.w += w; }
       if (list.length > 2 && (k + 1) % cut === 0) { list.sort((a, b) => b.sum / b.w - a.sum / a.w); const lead = list[0].sum / list[0].w; const gap = (G.kind === 1 ? 2 : 1) * (G.value + 1) * 1.2 * Math.sqrt(cut / (k + 1)) * (cut < 20 ? 1.5 : 1); list = list.filter((o, j) => j < 2 || lead - o.sum / o.w < gap * 0.5); }
-      if (LAB.count_) LAB.count_.done = k + 1; if ((k & 3) === 3 && now() > until) break;
+      if ((k & 3) === 3 && now() > until) break;
     }
     const score = (o) => (o.w ? o.sum / o.w : 0) + prior * G.value * o.hint; return list.sort((a, b) => score(b) - score(a));
   }
@@ -549,16 +575,16 @@ export default (kit) => {
   /**
    * ms: Zeitgrenze · tries, keep: gezogene und behaltene Verteilungen beim Ausspielen · deals: Verteilungen beim Lizitieren · bid: so viel besser als Passen muss ein Gebot sein ·
    * low: Aufschlag für Spiele mit wenigen Stichen · call: nötige Siegchance fürs Kontra und Ansagen · prior: Gewicht der Faustregel ·
-   * belief: zieht aus Geboten und Zügen Schlüsse auf die Blätter
+   * belief: zieht aus Geboten und Zügen Schlüsse auf die Blätter · exact, tail: ab so vielen offenen Karten wird genau gerechnet, am Tisch und in der Vorausrechnung
    */
   const SKILL = {
     1: { ms: 40, deals: 10, bid: 0.9, low: 1.2, call: 2, noise: 9 },
-    2: { ms: 90, tries: 8, keep: 8, deals: 24, bid: 0.5, low: 0.8, call: 0.8, prior: 0.01 },
-    3: { ms: 140, tries: 1600, keep: 500, deals: 300, bid: 0.15, low: 0.3, call: 0.64, prior: 0.002, belief: true },
+    2: { ms: 90, tries: 4, keep: 4, deals: 14, bid: 0.5, low: 0.8, call: 0.74, prior: 0.01 },
+    3: { ms: 130, tries: 1000, keep: 320, deals: 240, bid: 0.15, low: 0.3, call: 0.64, prior: 0.002, belief: true, exact: 14, tail: 10 },
   };
-  const sayWorlds = { 2: 30, 3: 300 };
+  const sayWorlds = { 2: 50, 3: 300 };
   /** Um so viel schätzt die Vorausrechnung diese Spiele zu gut ein, gemessen an ausgespielten Partien: Gegner arbeiten am Tisch besser zusammen als nach Faustregel. */
-  const BIAS = { piccolo: 1, zwiccolo: 1.2, bettler: 2.6, piccolo_offen: 3, zwiccolo_offen: 3, bettler_offen: 3, dreier: 0.6, solodreier: 0.6, solorufer: 0.2 };
+  const BIAS = { piccolo: 1.8, zwiccolo: 2, bettler: 3.6, piccolo_offen: 5.5, zwiccolo_offen: 5.5, bettler_offen: 5, solorufer: 0.2 };
 
   /** Lizitieren: Was bringt welches Spiel, und was bringt es, zu passen? Rückgabe: Liste mit { id, v }, beste zuerst. pass ist dabei. */
   function auction(state, sample, me, skill, rng, until, game) {
@@ -577,7 +603,7 @@ export default (kit) => {
     }
     if (calc.length === 1) calc[0].n = 1;
     for (const c of calc) { if (!c.n) continue; const v = c.sum / c.n; if (c.id === 'pass') pass = Math.max(pass, v); else out.push({ id: c.id, v: v - (BIAS[c.id] || 0) - (KINDS[c.id].low && c.id !== 'trischaken' ? skill.low : 0) }); }
-    LAB.last = { pass, list: out.sort((a, b) => b.v - a.v), me }; return LAB.last;
+    return { pass, list: out.sort((a, b) => b.v - a.v) };
   }
 
   /** Ansagen: Kontra und Prämien, die sich lohnen. Rückgabe: Aktionen, beste zuerst. */
@@ -588,16 +614,17 @@ export default (kit) => {
       if (k === 'spiel') p = r.win / r.n; else if (k.startsWith('mit')) continue; else if (k === 'valat') p = calls[k].side === (side === 1) ? r.sweep / r.n : 1 - r.sweep / r.n; else { const i = ORDER.indexOf(k); p = calls[k].side === (side === 1) ? r.up[i] / r.n : 1 - r.down[i] / r.n; }
       if (G.kind && me === G.seat) p = 1 - p; const wants = Math.min(0.95, skill.call + calls[k].level * 0.11 + (k === 'spiel' ? 0 : 0.13)); if (p > wants) out.push({ id: a.id, gain: (p - wants) * 4 });
     }
-    LAB.odds = { me, p: r.win / r.n, kind: G.kind, seat: G.seat };
     if (G.kind) return out;
+    // Ist die Liste schon offen, war die Entscheidung gefallen: Kleine Schwankungen der Stichprobe werfen sie nicht mehr um.
+    const slack = state.choosing ? (level === 3 ? 0.12 : 0.25) : 0; const least = state.choosing ? -0.25 : 0.15;
     for (const k of game.announcable(state, me)) {
       const i = ORDER.indexOf(k); let p; let quiet;
-      if (k === 'valat') { p = r.sweep / r.n; quiet = 4 * p; const gain = G.value * (8 * (2 * p - 1) - quiet - (1 - p) * 2); if (p > 0.8 && gain > 0) out.push({ id: 'ansage:valat', gain }); continue; }
+      if (k === 'valat') { p = r.sweep / r.n; quiet = 4 * p; const gain = G.value * (8 * (2 * p - 1) - quiet - (1 - p) * 2); if (p > 0.8 - slack && gain > least * 4 - 0.6) out.push({ id: 'ansage:valat', gain }); continue; }
       if (i < 4) {   // Ein angesagter Vogel wird anders gespielt: Er bleibt bis zuletzt auf der Hand.
         const c = G.call[i]; const t = G.times[i]; const own = G.cage[i]; G.call[i] = side; G.times[i] = 2; G.cage[i] = me; const x = survey(worlds, me); p = x.up[i] / x.n; const gain = x.mean / x.n - r.mean / r.n; G.call[i] = c; G.times[i] = t; G.cage[i] = own;
-        if (p > skill.call && gain > 0.15) out.push({ id: `ansage:${k}`, gain }); continue;
+        if (p > skill.call - slack && gain > least) out.push({ id: `ansage:${k}`, gain }); continue;
       }
-      p = r.up[i] / r.n; quiet = p - r.down[i] / r.n; const gain = 2 * (2 * p - 1) - quiet; if (p > skill.call + 0.1 && gain > 0.15) out.push({ id: `ansage:${k}`, gain });
+      p = r.up[i] / r.n; quiet = p - r.down[i] / r.n; const gain = 2 * (2 * p - 1) - quiet; if (p > skill.call + 0.1 - slack && gain > least) out.push({ id: `ansage:${k}`, gain });
     }
     return out.sort((a, b) => b.gain - a.gain);
   }
@@ -605,10 +632,9 @@ export default (kit) => {
   /** Nur für tests/tarock.test.js: prüft, dass der Rechenkern wie game.js spielt und abrechnet. */
   const LAB = { launch, callFor, S, G, rules, contract, begin, play, legal, look, opts, codeOf, idOf, payoff, pick, finishGame, assign, RULES, LOW, lowOf, weights, NAMES, SIDE, HAND, OVER, TN, seatAt, count, top, marks, weighAll };
 
-  LAB.sampleStats = (state, me, sample, game, rng, n, cb, seat) => { KINDS = game.KINDS; const st = sample(); prepare(st, me, game); for (let k = 0; k < n; k++) { if (k % 80 === 0) { startDeal(sample()); shuffleDeal(globalThis.BURN || 500, rng); } else shuffleDeal(50, rng); const h = []; for (let g = 0; g < 5; g++) for (let r = 0; r < 22; r++) if ((base[seat * 5 + g] | cur[seat * 5 + g]) >> r & 1) h.push(idOf(g * 32 + r)); cb(h); } };
   return {
     choose({ view, legal: list, seat: me, level, rng, sample, game }) {
-      KINDS = game.KINDS; const skill = SKILL[level] || SKILL[2]; belief = !!skill.belief; const begun = now(); const until = begun + skill.ms; const can = (id) => list.some((a) => a.id === id); const state = sample(); const { phase } = view; prepare(state, me, game);
+      KINDS = game.KINDS; const skill = SKILL[level] || SKILL[2]; const begun = now(); const until = begun + skill.ms; const can = (id) => list.some((a) => a.id === id); const state = sample(); const { phase } = view; belief = !!skill.belief || phase === 'ansagen'; prepare(state, me, game);
       if (phase === 'lizit' || phase === 'wahl') {
         const r = auction(state, sample, me, skill, rng, until, game); const good = r.list.filter((x) => phase === 'wahl' || state.choosing || x.v > r.pass + skill.bid);
         // Erst die Art wählen, dann das Spiel
@@ -649,7 +675,7 @@ export default (kit) => {
         startDeal(state); replay(false, rng); assign(); if (rng() < 0.12) return rng.pick(list).id; const n = weighAll(me); let b = 0; let high = -1e9;
         for (let k = 0; k < n; k++) { const v = marks[k] + (rng() + rng() - 1) * skill.noise; if (v > high) { high = v; b = k; } } return byCode(opts[b]);
       }
-      const worlds = imagine(sample, skill.tries, skill.keep, rng, begun + skill.ms * 0.4); LAB.count_ && (LAB.count_.worlds = worlds.length); const found = explore(me, worlds, until, skill.prior); return byCode(found[0].c);
+      const worlds = imagine(sample, skill.tries, skill.keep, rng, begun + skill.ms * 0.4); const found = explore(me, worlds, until, skill.prior, skill.exact || 0, skill.tail || 0); return byCode(found[0].c);
     },
     _lab: LAB,
   };

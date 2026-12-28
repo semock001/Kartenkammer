@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { kit, makeRng, Table, Runner, RuleError, validateManifest, cleanOptions, goalOf, teamsOf, buildDeck, trickWinner, fallbackBrain } from '../core/runtime.js';
+import { kit, makeRng, Table, Runner, RuleError, validateManifest, cleanOptions, goalOf, teamsOf, playerCounts, usualPlayers, buildDeck, trickWinner, fallbackBrain } from '../core/runtime.js';
 import { loadPack, checkGame } from '../tools/pruefen.mjs';
 import { zip, unzip } from '../app/zip.js';
 import { SANDBOX_SCRIPT } from '../app/session/sandbox.js';
@@ -79,6 +79,12 @@ test('Hausregeln, die von einer anderen abhängen, gelten nur mit ihr. Punktziel
   assert.deepEqual(cleanOptions(m, { b: true }), { a: false, b: false, ziel: 0 }); assert.deepEqual(cleanOptions(m, { a: true, b: true }).b, true);
   assert.equal(goalOf(m, { ziel: 0 }), null); assert.equal(goalOf(m, { ziel: 50 }), 50);
   const zwei = { goal: ['kurz', 'lang'], options: [{ id: 'art', type: 'choice', default: 'x', choices: [{ value: 'x' }, { value: 'y' }] }, { id: 'kurz', type: 'choice', default: 50, choices: [{ value: 50 }], needs: { art: 'x' } }, { id: 'lang', type: 'choice', default: 500, choices: [{ value: 500 }], needs: { art: 'y' } }] }; assert.equal(goalOf(zwei, {}), 50); assert.equal(goalOf(zwei, { art: 'y' }), 500);
+});
+
+test('Spielerzahl: Eine Spielart kann festlegen, wie viele mitspielen', () => {
+  const m = { players: { min: 2, max: 5, usual: 4 }, options: [{ id: 'art', type: 'choice', default: 'viele', choices: [{ value: 'viele' }, { value: 'duell', players: [2] }] }, { id: 'extra', type: 'choice', default: 'nein', needs: { art: 'viele' }, choices: [{ value: 'nein' }, { value: 'ja', players: [4, 5] }] }] };
+  assert.deepEqual(playerCounts(m), [2, 3, 4, 5]); assert.deepEqual(playerCounts(m, {}), [2, 3, 4, 5]); assert.deepEqual(playerCounts(m, { art: 'duell' }), [2]); assert.equal(usualPlayers(m, { art: 'duell' }), 2); assert.equal(usualPlayers(m, {}), 4);
+  assert.deepEqual(playerCounts(m, { extra: 'ja' }), [4, 5]); assert.deepEqual(playerCounts(m, { art: 'duell', extra: 'ja' }), [2], 'eine verdeckte Option zählt nicht');
 });
 
 test('Teams: Partner sitzen sich gegenüber, gemeinsam vorn ist kein Gleichstand', () => {

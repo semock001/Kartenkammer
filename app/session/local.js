@@ -86,7 +86,7 @@ export class LocalSession extends Emitter {
       this.last = m; this.#watch(m);
       if (this.lesson) { /* eine Lernpartie fasst den Spielstand nicht an */ } else if (m.view?.table?.over) saves.clear(this.slot);
       else saves.set(this.slot, { ...(this.daily && { daily: this.daily, seed: this.seed }), version: this.pack.manifest.version, seats: this.seats, options: this.options, rounds: this.rounds, snapshot: m.snapshot, at: Date.now() });
-      this.emit('game', { ...m, deadline: null });
+      this.emit('game', { ...m, deadline: m.deadline || null });
     } else if (m.t === 'hint') this.emit('hint', m);
     else if (m.t === 'reject') this.emit('error', { code: 'illegal' });
     else if (m.t === 'warn') { console.warn(m.text); this.emit('warned', m.text); }

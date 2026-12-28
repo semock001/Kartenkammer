@@ -77,6 +77,8 @@ export default (kit) => {
     return out;
   }
   const same = (x, y) => x.g === y.g && x.m === y.m && x.a === y.a && !x.b === !y.b;
+  /** Kürzel der Art. Dieselben Karten können mit weichen Karten vieles sein, aber jede Art nur einmal. */
+  const kindOf = (x) => (x.b >= ROCKET ? 'r' : x.b >= CHAIN ? 'k' : x.b ? 'b' : `${x.g}${x.a}`);
   const beats = (x, top) => (x.b ? !top.b || x.b > top.b : !top.b && same(x, top) && x.r > top.r);
   /** Womit könnten diese Karten jetzt gelegt werden? Was genau zur Frage passt, steht vorn. */
   function match(R, cards, top) { const all = read(R, cards); return top ? all.filter((x) => beats(x, top)).sort((x, y) => same(y, top) - same(x, top)) : all; }
@@ -398,7 +400,7 @@ export default (kit) => {
     if (phase === 'raeumen') { const why = top.b >= ROCKET ? { de: 'Die Rakete schlägt alles', en: 'The rocket beats everything' } : { de: 'Alle passen', en: 'Everyone passes' }; return top.seat === seat ? { de: `${why.de}. Du beginnst neu`, en: `${why.en}. You start afresh` } : { de: `${why.de}. ${s(top.seat)} beginnt neu`, en: `${why.en}. ${s(top.seat)} starts afresh` }; }
     if (!me) return { de: `${s(turn)} ist dran`, en: `${s(turn)} to play` };
     if (top && !state.kann) return { de: 'Da kommst du nicht drüber', en: 'You cannot beat that' };
-    if (pick.length) { const x = match(R, pick, top)[0]; return x ? nameOf(x) : fault(state); }
+    if (pick.length) { const ways = match(R, pick, top); return ways.length > 1 ? { de: 'Als was willst du das legen?', en: 'What do you want to play these as?' } : ways.length ? nameOf(ways[0]) : fault(state); }
     if (!top) return { de: 'Du beginnst: Leg eine Kombination', en: 'You lead: play any combination' };
     const x = wanted(top); return top.m > 1 ? x : { de: `${x.de}, oder passen`, en: `${x.en}, or pass` };
   }
@@ -427,7 +429,7 @@ export default (kit) => {
 
   return {
     /* Für ai.js: die KI rechnet mit denselben Regeln. */
-    at, tally, read, match, moves, pickCards, plan, settle, costs, ideas, beats, same, nameOf, power, ROCKET, CHAIN, TWO, ACE, BLACK, RED, factor, mustBid, ally,
+    at, tally, read, match, moves, pickCards, plan, settle, costs, ideas, beats, same, kindOf, nameOf, power, ROCKET, CHAIN, TWO, ACE, BLACK, RED, factor, mustBid, ally,
 
     setup(ctx) {
       const n = ctx.players; const o = ctx.options; const none = (x, three, four) => (x === 'ueblich' ? (n === 4 ? four : three) : { beides: 3, karte: 1, karten: 1, paar: 2, paare: 2, nichts: 0 }[x]);
@@ -470,7 +472,7 @@ export default (kit) => {
       const good = top && state.kann ? useful(R, state.hands[seat], top) : null;
       const list = state.hands[seat].map((card) => ({ id: `wahl:${card}`, card, selected: pick.includes(card), ...(good && !good.has(card) && !pick.includes(card) ? { plain: true } : {}) }));   // mit Spielhilfe sind Karten gesperrt, die in keine Antwort passen
       const ways = pick.length ? match(R, pick, top) : [];
-      ways.slice(0, 3).forEach((x, i) => list.push({ id: i ? `legen:${x.b ? 'b' : `${x.g}${x.a}`}` : 'legen', label: ways.length > 1 ? nameOf(x) : pick.length === state.hands[seat].length ? { de: 'Legen und fertig', en: 'Play and go out' } : { de: 'Legen', en: 'Play' }, tone: i ? 'blue' : 'gold', order: 1 + i, ...(i ? {} : { zone: 'oben' }) }));
+      ways.forEach((x, i) => list.push({ id: i ? `legen:${kindOf(x)}` : 'legen', label: ways.length > 1 ? nameOf(x) : pick.length === state.hands[seat].length ? { de: 'Legen und fertig', en: 'Play and go out' } : { de: 'Legen', en: 'Play' }, tone: i ? 'blue' : 'gold', order: 1 + i / 10, ...(i ? {} : { zone: 'oben' }) }));
       if (top) list.push({ id: 'passen', label: { de: 'Passen', en: 'Pass' }, tone: 'muted', order: 0, pace: 0.9 });
       list.push({ id: 'vorschlag', label: { de: 'Vorschlag', en: 'Suggest' }, tone: 'green', quiet: true, assist: true, order: 5 });
       if (!ways.length && plainRun(state)) list.push({ id: 'folge', label: { de: 'Doppelte weg', en: 'Drop doubles' }, tone: 'blue', quiet: true, assist: true, order: 4 });   // nach dem Wischen über 5 6 6 7 8 9
@@ -514,7 +516,7 @@ export default (kit) => {
       if (verb === 'leeren') { state.pick = []; state.idee = -1; state.steps += 1; return; }
       if (verb === 'folge') { state.pick = plainRun(state); state.steps += 1; return; }
       if (verb === 'vorschlag') { const list = ideas(R, state.hands[seat], state.top); state.idee = (state.idee + 1) % list.length; state.pick = pickCards(R, state.hands[seat], list[state.idee]); return; }
-      const ways = match(R, state.pick, state.top); put(state, seat, state.pick, arg ? ways.find((x) => (x.b ? 'b' : `${x.g}${x.a}`) === arg) : ways[0], ctx);
+      const ways = match(R, state.pick, state.top); put(state, seat, state.pick, arg ? ways.find((x) => kindOf(x) === arg) : ways[0], ctx);
     },
 
     /** goal: was die KI vorhat, { cards, move } aus goal() in ai.js. */

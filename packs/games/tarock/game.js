@@ -577,6 +577,7 @@ export default (kit) => {
   function explain(state, seat, actionId) {
     const [verb, arg] = actionId.split(/:(.*)/); const hand = state.hands[seat]; const { trick, game } = state;
     if (verb === 'weiter') return state.phase === 'ansagen' ? { de: 'mehr anzusagen wäre zu riskant', en: 'announcing more would be too risky' } : { de: 'dein Blatt ist dafür zu schwach', en: 'your hand is too weak for that' };
+    if (verb === 'zurueck') return state.phase === 'ansagen' ? { de: 'nichts davon ist sicher genug', en: 'none of these is safe enough' } : { de: 'davon passt nichts zu deinem Blatt', en: 'none of these suits your hand' };
     if (verb === 'vorhand') return { de: 'so kannst du später immer noch wählen', en: 'you can still choose later' };
     if (verb === 'art') return arg === 'low' ? { de: 'dein Blatt ist klein genug', en: 'your hand is low enough' } : { de: 'dein Blatt ist gut genug', en: 'your hand is good enough' };
     if (verb === 'spiel') return KINDS[arg].low ? { de: 'du hast wenig, das stechen kann', en: 'you hold little that can win tricks' } : KINDS[arg].mate ? { de: 'mit einem Partner reicht dein Blatt', en: 'with a partner your hand is good enough' } : { de: 'deine Tarock sind stark genug für dich allein', en: 'your tarocks are strong enough on your own' };

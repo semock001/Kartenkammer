@@ -1,0 +1,68 @@
+{
+  "lessons": [
+    {
+      "id": "karten",
+      "name": {"de": "Neun gewinnt", "en": "Nine wins"},
+      "summary": {"de": "Was die Karten zählen und wer eine dritte Karte zieht.", "en": "What the cards count and who draws a third one."},
+      "minutes": 4,
+      "players": 1,
+      "dealer": 0,
+      "options": {"coups": 5, "verbrennen": "nein"},
+      "hands": [[]],
+      "stock": ["H9", "D6", "CQ", "S8", "S2", "D3", "HK", "CJ", "H5", "C6", "D4", "HQ", "ST", "C6.1", "S6", "H4", "S7", "DQ", "H3", "S9", "D5", "C2", "HJ", "C8", "S4", "DA", "H7", "SK"],
+      "steps": [
+        {"say": {"de": "Bei Baccarat gibt es zwei Blätter: Punto und Banco. Wer näher an 9 kommt, gewinnt. Du setzt nur darauf, wer es schafft.", "en": "Baccarat has two hands: Punto and Banco. Whoever gets closer to 9 wins. All you do is bet on which one it will be."}},
+        {"do": "auf:punto", "say": {"de": "Tipp auf Punto. Der Jeton mit 20 ist schon gewählt und landet auf dem Feld.", "en": "Tap Punto. The 20 chip is already picked and lands on the field."}, "no": {"any": {"de": "Für diese Übung: tipp auf das Feld, das leuchtet.", "en": "For this exercise, tap the field that lights up."}}},
+        {"do": "fertig", "say": {"de": "Noch ein Tipp würde 20 dazulegen. Für den Anfang reicht das, also Fertig.", "en": "Another tap would add 20 more. This will do for now, so tap Done."}, "no": {"any": {"de": "Alles liegt richtig. Tipp auf Fertig.", "en": "Everything is in place. Tap Done."}}},
+        {"say": {"de": "Punto hat eine Neun und eine Dame. Zehn, Bube, Dame und König zählen 0. Also hat Punto 9, und mehr geht nicht.", "en": "Punto has a nine and a queen. Ten, jack, queen and king count 0. So Punto has 9, and you cannot do better."}, "mark": ["punto"], "hold": "abrechnen"},
+        {"say": {"de": "Banco hat 6 und 8, zusammen 14. Davon gilt nur die letzte Ziffer. Banco hat also 4.", "en": "Banco has 6 and 8, which makes 14. Only the last digit counts. So Banco has 4."}, "mark": ["banco"], "hold": "abrechnen"},
+        {"ask": {"de": "Und was wären eine Sieben und eine Fünf?", "en": "And what would a seven and a five be worth?"}, "answers": [{"text": {"de": "12", "en": "12"}, "say": {"de": "Fast. Gerechnet ist es richtig, aber von 12 zählt nur die letzte Ziffer.", "en": "Almost. The sum is right, but only the last digit of 12 counts."}}, {"text": {"de": "2", "en": "2"}, "right": true, "say": {"de": "Richtig: 7 und 5 sind 12, und davon bleibt die 2.", "en": "Right: 7 and 5 make 12, and that leaves 2."}}, {"text": {"de": "0", "en": "0"}, "say": {"de": "Null gibt es bei 10 oder 20. Hier sind es 12.", "en": "You get zero for 10 or 20. This makes 12."}}], "hold": "abrechnen"},
+        {"say": {"de": "Punto gewinnt 9 zu 4, und du bekommst 20 Münzen dazu. Hat jemand 8 oder 9 mit zwei Karten, zieht niemand mehr.", "en": "Punto wins 9 to 4, and you win 20 coins. If either side has 8 or 9 with two cards, nobody draws any more."}},
+        {"do": "wieder", "say": {"de": "Gleich noch einmal. Mit diesem Knopf setzt du dasselbe wie eben.", "en": "And once more. This button places the same stake again."}, "no": {"any": {"de": "Nimm den Knopf mit Wie eben.", "en": "Use the Same again button."}}},
+        {"say": {"de": "Punto hat 2, Banco hat 3. Punto zieht mit 0 bis 5 eine dritte Karte. Mit 6 oder 7 bleibt es stehen.", "en": "Punto has 2, Banco has 3. Punto draws a third card on 0 to 5. On 6 or 7 it stands."}, "mark": ["punto"], "hold": "ziehen"},
+        {"say": {"de": "Da liegt sie, noch verdeckt. Zu 2 Punkten wäre eine Sieben perfekt.", "en": "There it is, still face down. With 2 points, a seven would be perfect."}, "mark": ["punto"], "hold": "decken"},
+        {"ask": {"de": "Eine Fünf, das macht 7. Banco hat 3. Was sollte Banco tun?", "en": "A five, that makes 7. Banco has 3. What should Banco do?"}, "answers": [{"text": {"de": "Ziehen", "en": "Draw"}, "right": true, "say": {"de": "Genau, denn 3 gegen 7 wäre verloren. Die feste Regel sagt hier dasselbe.", "en": "Right, because 3 against 7 would lose. The fixed rule says the same here."}}, {"text": {"de": "Stehen bleiben", "en": "Stand"}, "say": {"de": "Dann hätte Punto mit 7 zu 3 gewonnen.", "en": "Then Punto would have won 7 to 3."}}], "hold": "ziehen", "mark": ["banco"]},
+        {"say": {"de": "Eine Sechs! Aus 3 werden 9, und Banco gewinnt. Deine 20 Münzen sind weg. So schnell kann es gehen.", "en": "A six! That turns 3 into 9, and Banco wins. Your 20 coins are gone. It can happen that fast."}, "mark": ["banco"]},
+        {"do": "auf:banco", "say": {"de": "Setz diesmal auf Banco. Auch das ist nur ein Blatt, du musst nichts entscheiden.", "en": "Bet on Banco this time. It is just a hand like the other, and you have nothing to decide."}, "no": {"any": {"de": "Für diese Übung: tipp auf das Feld, das leuchtet.", "en": "For this exercise, tap the field that lights up."}}},
+        {"do": "fertig", "say": {"de": "Und Fertig.", "en": "And tap Done."}, "no": {"any": {"de": "Alles liegt richtig. Tipp auf Fertig.", "en": "Everything is in place. Tap Done."}}},
+        {"say": {"de": "Punto hat 4 und zieht. Banco hat 6 und wartet ab.", "en": "Punto has 4 and draws. Banco has 6 and waits."}, "mark": ["punto"], "hold": "ziehen"},
+        {"say": {"de": "Was es wohl wird? Mit einer Fünf hätte Punto 9.", "en": "What will it be? A five would give Punto 9."}, "mark": ["punto"], "hold": "decken"},
+        {"say": {"de": "Eine Sechs: 4 und 6 sind 10, also 0. Banco führt mit 6. Trotzdem muss Banco ziehen!", "en": "A six: 4 and 6 make 10, so 0. Banco leads with 6. And still Banco has to draw!"}, "mark": ["punto", "banco"], "hold": "ziehen"},
+        {"say": {"de": "Mit 6 zieht Banco nur, wenn Puntos dritte Karte 6 oder 7 zählt. Merken musst du dir das nicht, der Tisch macht es von selbst.", "en": "With 6, Banco draws only if Punto’s third card counts 6 or 7. No need to remember it, the table does it for you."}, "mark": ["banco"], "hold": "ziehen"},
+        {"say": {"de": "Eine Vier: 0 zu 0. Bei Gleichstand bekommst du deinen Einsatz zurück, wenn du auf Punto oder Banco gesetzt hast.", "en": "A four: 0 to 0. In a tie you get your stake back if you bet on Punto or Banco."}},
+        {"free": {"de": "Die letzten zwei Coups gehören dir. Rechne mit, bevor alle Karten liegen.", "en": "The last two coups are yours. Add up the points before all the cards are out."}},
+        {"end": {"de": "Merk dir: Nur die letzte Ziffer zählt, Bilder und Zehnen sind 0. Punto zieht bis 5, und 8 oder 9 mit zwei Karten beendet den Coup.", "en": "Remember: only the last digit counts, tens and pictures are 0. Punto draws up to 5, and 8 or 9 with two cards ends the coup."}}
+      ]
+    },
+    {
+      "id": "wetten",
+      "name": {"de": "Was eine Wette kostet", "en": "What a bet costs"},
+      "summary": {"de": "Punto, Banco, Gleichstand und Paare: Was zahlt viel, und was kostet viel?", "en": "Punto, Banco, ties and pairs: what pays a lot, and what costs a lot?"},
+      "minutes": 4,
+      "players": 1,
+      "dealer": 0,
+      "options": {"coups": 5, "verbrennen": "nein", "paare": "zwei"},
+      "hands": [[]],
+      "stock": ["C2", "SK", "H5", "D9", "DK", "S5", "H8", "CT", "H8.1", "S3", "C8", "D4", "CJ", "H6", "S4", "DQ", "H9", "C3", "D2", "SA", "HK", "C7", "ST", "D6"],
+      "steps": [
+        {"say": {"de": "Alle Felder zahlen verschieden viel. Heute siehst du, was dich jede Wette im Schnitt kostet.", "en": "Every field pays differently. Today you will see what each bet costs you on average."}},
+        {"ask": {"de": "Wie oft gewinnt Punto in 100 Coups?", "en": "How often does Punto win in 100 coups?"}, "answers": [{"text": {"de": "Etwa 33 Mal", "en": "About 33 times"}, "say": {"de": "Es sind mehr. Gleichstände kommen seltener vor als ein Sieg.", "en": "It is more than that. Ties are much rarer than wins."}}, {"text": {"de": "Etwa 45 Mal", "en": "About 45 times"}, "right": true, "say": {"de": "Richtig. Banco gewinnt etwa 46 Mal, und 9 oder 10 Mal steht es gleich.", "en": "Right. Banco wins about 46 times, and 9 or 10 times it is a tie."}}, {"text": {"de": "Genau 50 Mal", "en": "Exactly 50 times"}, "say": {"de": "Etwas weniger, denn manchmal geht es gleich aus.", "en": "A little less, because sometimes it is a tie."}}]},
+        {"do": "auf:banco", "say": {"de": "Banco gewinnt also ein klein wenig öfter. Setz 20 Münzen auf Banco.", "en": "So Banco wins slightly more often. Stake 20 coins on Banco."}, "no": {"any": {"de": "Für diese Übung: tipp auf das Feld, das leuchtet.", "en": "For this exercise, tap the field that lights up."}}},
+        {"do": "fertig", "say": {"de": "Fertig, dann kommen die Karten.", "en": "Tap Done, then the cards come."}, "no": {"any": {"de": "Alles liegt richtig. Tipp auf Fertig.", "en": "Everything is in place. Tap Done."}}},
+        {"say": {"de": "Banco gewinnt 9 zu 7. Du bekommst 19 Münzen dazu, nicht 20. Weil Banco öfter gewinnt, gehen vom Gewinn 5 % ab.", "en": "Banco wins 9 to 7. You win 19 coins, not 20. Because Banco wins more often, 5% of the winnings are taken."}, "mark": ["banco"]},
+        {"say": {"de": "Unterm Strich verlierst du auf Banco im Schnitt etwa 1 von 100 gesetzten Münzen. Auf Punto ist es kaum mehr.", "en": "All in all, Banco costs you about 1 in every 100 coins you stake. Punto costs hardly more."}},
+        {"ask": {"de": "Gleichstand zahlt 8:1, kommt aber nur in 9 oder 10 von 100 Coups. Lohnt sich das?", "en": "A tie pays 8:1 but comes in just 9 or 10 out of 100 coups. Is it worth it?"}, "answers": [{"text": {"de": "Ja, 8:1 ist doch viel", "en": "Yes, 8:1 is a lot"}, "say": {"de": "Viel ist es. Aber du verlierst so oft, dass es nicht reicht.", "en": "It is a lot. But you lose so often that it is not enough."}}, {"text": {"de": "Nein, er kommt zu selten", "en": "No, it is too rare"}, "right": true, "say": {"de": "Genau. Damit 8:1 aufgeht, müsste er in 11 von 100 Coups kommen.", "en": "Right. For 8:1 to be fair, it would have to come in 11 out of 100 coups."}}]},
+        {"do": "auf:gleich", "say": {"de": "Probier es trotzdem einmal: 20 Münzen auf Gleich.", "en": "Try it once anyway: 20 coins on Tie."}, "no": {"any": {"de": "Für diese Übung: tipp auf das Feld, das leuchtet.", "en": "For this exercise, tap the field that lights up."}}},
+        {"do": "fertig", "say": {"de": "Fertig. Mal sehen.", "en": "Tap Done. Let us see."}, "no": {"any": {"de": "Alles liegt richtig. Tipp auf Fertig.", "en": "Everything is in place. Tap Done."}}},
+        {"say": {"de": "Punto gewinnt 8 zu 5, deine 20 Münzen sind weg. Auf Gleich verlierst du im Schnitt etwa 14 von 100 Münzen.", "en": "Punto wins 8 to 5, and your 20 coins are gone. On average, Tie costs you about 14 in every 100 coins."}},
+        {"do": "auf:ppaar", "say": {"de": "An diesem Tisch gibt es auch Nebenwetten. Punto-Paar zahlt 11:1, wenn Punto mit zwei gleichen Rängen beginnt. Setz 20.", "en": "This table has side bets too. Punto pair pays 11:1 if Punto starts with two cards of the same rank. Stake 20."}, "no": {"any": {"de": "Für diese Übung: tipp auf das Feld, das leuchtet.", "en": "For this exercise, tap the field that lights up."}}},
+        {"do": "fertig", "say": {"de": "Fertig. Drück dir selbst die Daumen!", "en": "Tap Done and keep your fingers crossed!"}, "no": {"any": {"de": "Alles liegt richtig. Tipp auf Fertig.", "en": "Everything is in place. Tap Done."}}},
+        {"say": {"de": "Zwei Achten! Das bringt dir 220 Münzen, obwohl Punto den Coup mit 6 zu 7 verliert.", "en": "Two eights! That wins you 220 coins, even though Punto loses the coup 6 to 7."}, "mark": ["punto"]},
+        {"say": {"de": "Freu dich, das war Glück. Ein Paar kommt nur etwa jedes 13. Mal. Im Schnitt kostet dich die Wette etwa 10 von 100 Münzen.", "en": "Enjoy it, that was luck. A pair comes only about one time in 13. On average the bet costs you about 10 in every 100 coins."}},
+        {"ask": {"de": "Oben im Verlauf steht jetzt B, P, B. Was kommt als Nächstes?", "en": "The history now shows B, P, B. What comes next?"}, "answers": [{"text": {"de": "Punto, das sieht man doch", "en": "Punto, that is obvious"}, "say": {"de": "Ein Muster ist schnell gefunden. Aber die Karten halten sich nicht daran.", "en": "It is easy to find a pattern. But the cards do not stick to it."}}, {"text": {"de": "Das weiß niemand", "en": "Nobody knows"}, "right": true, "say": {"de": "Genau. Was vorher war, ändert an den Chancen nichts. Der Verlauf ist nur zum Anschauen da.", "en": "Right. What came before does not change the odds. The history is just there to look at."}}]},
+        {"free": {"de": "Zwei Coups hast du noch. Setz, worauf du Lust hast. Kleine Einsätze halten länger.", "en": "You have two coups left. Bet on whatever you like. Small stakes last longer."}},
+        {"end": {"de": "Merk dir: Von 100 Münzen kosten Banco und Punto im Schnitt etwa 1, Paare 10 und Gleichstand 14. Und niemand kennt den nächsten Coup.", "en": "Remember: out of 100 coins, Banco and Punto cost about 1 on average, pairs 10 and ties 14. And nobody knows the next coup."}}
+      ]
+    }
+  ]
+}

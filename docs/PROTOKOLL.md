@@ -65,7 +65,7 @@ Server → `{ t:'lobby.left', reason:'left'|'kicked'|'closed' }`
 
 ## Spielen
 
-Server → `{ t:'game', seq, seat, view, legal, events, deadline }` nach jeder Änderung, für jeden Spieler die eigene Sicht. `seat` ist der eigene Sitz, `deadline` ein Zeitstempel in ms oder `null`.
+Server → `{ t:'game', seq, seat, view, legal, events, deadline }` nach jeder Änderung, für jeden Spieler die eigene Sicht. `seat` ist der eigene Sitz, `deadline` ein Zeitstempel in ms oder `null`. Setzt das Spiel selbst eine Bedenkzeit (Hausregel, `limit()` in docs/PAKETFORMAT.md), steht in `span` ihre ganze Länge in ms. Danach zieht der Tisch, wie das Spiel es vorsieht, auch wenn nur ein Mensch mitspielt.
 
 App → `{ t:'act', seq, action }` — `seq` ist die Nummer des Standes, auf den sich der Zug bezieht. Veraltete Züge werden mit `stale` abgewiesen, außer die Aktion ist weiterhin erlaubt.
 App → `{ t:'seen', seq }` — nur bei Spielen in Echtzeit (`view.live`): Der Stand `seq` ist angekommen. Der Server misst daran die Leitung und gleicht Unterschiede bis 250 ms aus. Keine Antwort. Die App schickt das höchstens alle 1,5 Sekunden.

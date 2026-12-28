@@ -57,6 +57,84 @@
         {"free": {"de": "Zum Glück spielst du aus. Bring die fehlenden 18 Augen allein nach Hause: mit Herz-Zehn und Karo-Ass.", "en": "Luckily it is your lead. Bring home the missing 18 points by yourself, with the ten of hearts and the ace of diamonds."}},
         {"end": {"de": "Zwei Punkte für dich! Nach dem Zudrehen zählt der Stand von diesem Moment, und da hatte {s1} erst 13 Augen. Ab 33 wäre es nur einer.", "en": "Two game points for you! After closing, the score at that moment counts, and {s1} only had 13 then. With 33 or more it would be just one."}}
       ]
+    },
+    {
+      "id": "bauern",
+      "name": {"de": "Zu viert: Bauernschnapsen", "en": "For four: Bauernschnapsen"},
+      "summary": {"de": "Trumpf aus drei Karten rufen, mit dem Partner Augen sammeln und immer stechen.", "en": "Call trumps from three cards, collect points with your partner and always beat the trick."},
+      "minutes": 4,
+      "players": 4,
+      "dealer": 3,
+      "options": {"art": "bauern"},
+      "hands": [["DA", "DK", "CJ"], ["DJ", "CQ", "ST"], ["DT", "CA", "HK"], ["DQ", "CK", "CT"]],
+      "rest": ["SQ", "SJ", "HA", "SK", "HQ", "HJ", "SA", "HT"],
+      "steps": [
+        {"say": {"de": "Beim Bauernschnapsen spielt ihr zu viert, zwei gegen zwei. Dein Partner sitzt dir gegenüber: {s2}. Einen Talon gibt es nicht.", "en": "Bauernschnapsen is for four, two against two. Your partner sits opposite you: {s2}. There is no stock."}, "mark": ["sitz2"]},
+        {"say": {"de": "Du sitzt nach dem Geber und bist damit der Rufer: Du bestimmst Trumpf, siehst dafür aber erst drei deiner fünf Karten.", "en": "You sit after the dealer, so you are the caller: you choose trumps, but you only see three of your five cards."}, "mark": ["hand0"]},
+        {"do": "ruf:D", "say": {"de": "Zwei Karten einer Farbe, darunter das Ass, sind ein guter Anfang. Ruf Karo!", "en": "Two cards of one suit including the ace are a good start. Call diamonds!"}, "no": {"auf": {"de": "Das hilft, wenn dir keine Farbe gefällt: Die nächste Karte bestimmt dann Trumpf. Hier hast du etwas Besseres.", "en": "That helps when you like none of your suits: the next card then sets trumps. Here you have something better."}, "any": {"de": "In Karo hast du Ass und König. Mit einer anderen Farbe verschenkst du das.", "en": "In diamonds you hold the ace and king. Any other suit would waste that."}}},
+        {"say": {"de": "Jetzt hat jeder fünf Karten. Reihum darf man ein besonderes Spiel ansagen. Das kommt in der nächsten Lektion.", "en": "Now everyone holds five cards. In turn you may announce a special game. That comes in the next lesson."}},
+        {"do": "passe", "say": {"de": "Ohne Ansage gilt das normale Spiel: Ihr braucht zusammen 66 Augen. Tippe auf „Normal spielen“.", "en": "Without an announcement you play the plain game: together you need 66 points. Tap “Plain game”."}, "no": {"any": {"de": "Dafür reicht dein Blatt nicht. Wähl das normale Spiel.", "en": "Your hand is not good enough for that. Choose the plain game."}}},
+        {"then": ["1|passe", "2|passe", "3|passe"]},
+        {"do": "play:DA.0", "say": {"de": "Der Rufer spielt aus. Beginn mit dem Trumpf-Ass, das kann niemand schlagen.", "en": "The caller leads. Start with the ace of trumps, nobody can beat it."}, "no": {"any": {"de": "Nimm das Karo-Ass. Der Stich ist dir sicher, und die anderen müssen Trumpf hergeben.", "en": "Use the ace of diamonds. The trick is yours for sure, and the others have to give up trumps."}}},
+        {"then": ["play:DJ.0", "play:DT.0", "play:DQ.0"]},
+        {"say": {"de": "Bedienen und Stechen ist hier von Anfang an Pflicht. {s2} musste die Karo-Zehn legen, und die gehört jetzt euch: 26 Augen.", "en": "Here you must follow suit and win if you can from the very start. {s2} had to play the ten of diamonds, and it is yours now: 26 points."}, "mark": ["trick"], "hold": true},
+        {"do": "play:CJ.0", "say": {"de": "Spiel jetzt den Kreuz-Buben aus. Er ist wenig wert, und vielleicht hat {s2} das Ass.", "en": "Now lead the jack of clubs. It is worth little, and perhaps {s2} has the ace."}, "no": {"any": {"de": "Den Kreuz-Buben wirst du so am billigsten los. Heb dir den Rest auf.", "en": "The jack of clubs is the cheapest card to lose. Keep the rest."}}},
+        {"then": ["play:CQ.0", "play:CA.0", "play:CK.0"]},
+        {"say": {"de": "Jeder musste höher legen, solange er konnte. Das gilt auch, wenn der eigene Partner vorn liegt!", "en": "Everyone had to play higher as long as they could. That holds even when your own partner is winning!"}, "mark": ["trick"], "hold": true},
+        {"ask": {"de": "Ihr hattet 26 Augen. Dazu kommen Ass, König, Dame und Bube in Kreuz. Wie viele habt ihr zusammen?", "en": "You had 26 points. Add the ace, king, queen and jack of clubs. How many do you have together?"}, "answers": [{"text": {"de": "37", "en": "37"}, "say": {"de": "Das war nur das Ass. Die anderen drei Karten zählen auch.", "en": "That was only the ace. The other three cards count as well."}}, {"text": {"de": "46", "en": "46"}, "right": true, "say": {"de": "Richtig: 26 und 20. Es zählt, was beide Partner holen.", "en": "Right: 26 and 20. What both partners win counts together."}}, {"text": {"de": "40", "en": "40"}, "say": {"de": "Ass 11, König 4, Dame 3 und Bube 2 sind 20.", "en": "Ace 11, king 4, queen 3 and jack 2 make 20."}}], "hold": true, "cover": true},
+        {"then": ["play:HQ.0"], "say": {"de": "{s2} spielt aus und sagt ein Paar an: 20 in Herz.", "en": "{s2} leads and announces a pair: 20 in hearts."}},
+        {"end": {"de": "46 und 20 sind genau 66, gewonnen! Die Gegner haben keinen Stich, das bringt drei Punkte. Gespielt wird bis 24.", "en": "46 and 20 make exactly 66, you win! The opponents have no trick, so you score three. The match goes to 24."}}
+      ]
+    },
+    {
+      "id": "ansagen",
+      "name": {"de": "Schnapser, Land und Kontra", "en": "Schnapser, Land and Kontra"},
+      "summary": {"de": "Beim Bauernschnapsen etwas ansagen und es allein schaffen.", "en": "Announce a game in Bauernschnapsen and make it on your own."},
+      "minutes": 3,
+      "players": 4,
+      "dealer": 3,
+      "options": {"art": "bauern"},
+      "hands": [["HA", "HT", "SJ"], ["CA", "CJ", "DK"], ["CK", "HJ", "DT"], ["ST", "CT", "DA"]],
+      "rest": ["HK", "HQ", "SK", "DQ", "SA", "DJ", "CQ", "SQ"],
+      "steps": [
+        {"do": "ruf:H", "say": {"de": "Wieder rufst du Trumpf. Mit Ass und Zehn ist die Wahl leicht: Herz!", "en": "You call trumps again. With the ace and ten the choice is easy: hearts!"}, "no": {"any": {"de": "Schau auf Herz-Ass und Herz-Zehn. Stärker geht es kaum.", "en": "Look at the ace and ten of hearts. It hardly gets any stronger."}}},
+        {"say": {"de": "Was für ein Blatt: vier Trümpfe, darunter König und Dame. Damit kannst du mehr ansagen als ein normales Spiel.", "en": "What a hand: four trumps, king and queen among them. You can announce more than a plain game with that."}, "mark": ["HA", "HT", "HK", "HQ"]},
+        {"say": {"de": "Schnapser: Du machst die ersten drei Stiche allein und hast damit 66 Augen. Bauernschnapser: Du machst alle fünf Stiche.", "en": "Schnapser: you win the first three tricks alone and reach 66 with them. Bauernschnapser: you win all five tricks."}},
+        {"ask": {"de": "Vier Trümpfe stechen sicher. Und der Pik-Bube? Was sagst du an?", "en": "Four trumps are sure tricks. And the jack of spades? What do you announce?"}, "mark": ["SJ"], "answers": [{"text": {"de": "Bauernschnapser", "en": "Bauernschnapser"}, "say": {"de": "Dafür bräuchtest du auch den fünften Stich. Den Pik-Buben schlägt aber jede andere Pik-Karte.", "en": "For that you would need the fifth trick too. But any other spade beats the jack."}}, {"text": {"de": "Schnapser", "en": "Schnapser"}, "right": true, "say": {"de": "Genau. Drei Stiche sind sicher, und die 40 in Trumpf helfen dir auf 66.", "en": "Exactly. Three tricks are safe, and the 40 in trumps will help you to 66."}}]},
+        {"do": "ansage:schnapser", "say": {"de": "Sag Schnapser an. Schaffst du es, bekommt ihr sechs Punkte. Sonst bekommen sie die Gegner.", "en": "Announce Schnapser. If you make it, your side scores six. If not, the opponents do."}, "no": {"any": {"de": "Der Schnapser ist hier sicher und bringt sechs Punkte.", "en": "The Schnapser is safe here and earns six points."}}},
+        {"then": ["1|passe", "2|passe", "3|passe"], "say": {"de": "Die Gegner könnten jetzt Kontra sagen, dann zählt es doppelt. Sie trauen sich nicht.", "en": "The opponents could say Kontra now, and it would count twice. They do not dare."}},
+        {"do": "play:HA.0", "say": {"de": "Wer etwas ansagt, spielt aus. Hol zuerst mit dem Herz-Ass den letzten Trumpf der anderen.", "en": "Whoever announces leads. First draw the last trump from the others with the ace of hearts."}, "no": {"play:HT.0": {"de": "Auch möglich. Zieh hier aber zuerst mit dem Ass den letzten Trumpf.", "en": "Possible as well. But here draw the last trump with the ace first."}, "play:HK.0": {"de": "Auch möglich. Zieh hier aber zuerst mit dem Ass den letzten Trumpf.", "en": "Possible as well. But here draw the last trump with the ace first."}, "play:HQ.0": {"de": "Auch möglich. Zieh hier aber zuerst mit dem Ass den letzten Trumpf.", "en": "Possible as well. But here draw the last trump with the ace first."}, "any": {"de": "Verlierst du auch nur einen Stich, ist der Schnapser verloren. Spiel das Herz-Ass.", "en": "Lose a single trick and the Schnapser is gone. Lead the ace of hearts."}}},
+        {"then": ["play:DQ.0", "play:HJ.0", "play:SQ.0"]},
+        {"say": {"de": "19 Augen, und alle fremden Trümpfe sind weg. Den Rest erledigen König und Dame.", "en": "19 points, and all the other trumps are gone. The king and queen do the rest."}, "mark": ["trick"], "hold": true},
+        {"do": ["play:HK.0", "play:HQ.0"], "say": {"de": "Sag die 40 an: Spiel Herz-König oder Herz-Dame aus.", "en": "Announce the 40: lead the king or queen of hearts."}, "no": {"any": {"de": "Mit der 40 kommst du am schnellsten auf 66.", "en": "The 40 is the fastest way to 66."}}},
+        {"then": ["play:CJ.0", "play:DT.0", "play:CQ.0"], "say": {"de": "19 und 40 sind 59. {s2} hilft und wirft die Karo-Zehn dazu.", "en": "19 and 40 make 59. {s2} helps and throws in the ten of diamonds."}},
+        {"end": {"de": "Über 66 in nur zwei Stichen! Beim Land machst du alle Stiche ohne Trumpf, beim Bettler gar keinen. Es gilt immer die höchste Ansage.", "en": "More than 66 in just two tricks! In Land you win every trick without trumps, in Bettler none at all. The highest announcement always counts."}}
+      ]
+    },
+    {
+      "id": "talon",
+      "name": {"de": "Zu dritt: Talonschnapsen", "en": "For three: Talonschnapsen"},
+      "summary": {"de": "Einer gegen zwei: Trumpf rufen, zwei Karten aufnehmen und zwei weglegen.", "en": "One against two: call trumps, pick up two cards and lay two away."},
+      "minutes": 3,
+      "players": 3,
+      "dealer": 2,
+      "options": {"art": "talon"},
+      "hands": [["SA", "ST", "HQ"], ["SK", "CA", "CK"], ["SQ", "DA", "DK"]],
+      "rest": ["HK", "CJ", "HA", "DJ", "SJ", "DT", "DQ", "CQ", "CT", "HT", "HJ"],
+      "steps": [
+        {"say": {"de": "Beim Talonschnapsen spielt der Rufer allein gegen die beiden anderen. Dafür bekommt er die zwei Karten aus dem Talon.", "en": "In Talonschnapsen the caller plays alone against the other two. In return they get the two cards of the talon."}, "mark": ["talon"]},
+        {"do": "ruf:S", "say": {"de": "Diesmal bist du der Rufer. Pik-Ass und Pik-Zehn, das ist dein Trumpf.", "en": "This time you are the caller. The ace and ten of spades, that is your trump suit."}, "no": {"any": {"de": "Mit den zwei höchsten Pik-Karten bist du besser dran.", "en": "You are better off with the two highest spades."}}},
+        {"say": {"de": "Jeder hat jetzt sechs Karten, und du hast den Talon aufgenommen. Er brachte den Herz-König, also ein Paar!", "en": "Everyone has six cards now, and you have picked up the talon. It brought the king of hearts, so you have a pair!"}, "mark": ["HK", "HQ"]},
+        {"all": ["wahl:DJ.0", "wahl:CJ.0"], "say": {"de": "Zwei Karten müssen weg. Wähl Karo-Bube und Kreuz-Bube, die machen keinen Stich.", "en": "Two cards have to go. Choose the jacks of diamonds and clubs, they will not win a trick."}, "no": {"any": {"de": "Die brauchst du noch. Die beiden Buben in Karo und Kreuz sind nutzlos.", "en": "You still need that one. The jacks of diamonds and clubs are useless."}}},
+        {"do": "weglegen", "say": {"de": "Leg sie weg. Sie bleiben bis zum Schluss liegen und zählen für niemanden.", "en": "Lay them away. They stay out until the end and count for nobody."}},
+        {"do": "passe", "say": {"de": "Auch hier gibt es Schnapser, Land und die anderen Ansagen. Bleib heute beim normalen Spiel.", "en": "Schnapser, Land and the other announcements exist here too. Stay with the plain game today."}, "no": {"any": {"de": "Heute nicht. Spiel erst einmal normal.", "en": "Not today. Play a plain game first."}}},
+        {"then": ["1|passe", "2|passe"]},
+        {"do": "play:SA.0", "say": {"de": "Zieh zuerst Trumpf: Spiel das Pik-Ass.", "en": "Draw trumps first: lead the ace of spades."}, "no": {"any": {"de": "Solange die Gegner Trumpf haben, ist dein Herz in Gefahr. Spiel das Pik-Ass.", "en": "As long as the opponents have trumps, your hearts are in danger. Lead the ace of spades."}}},
+        {"then": ["play:SK.0", "play:SQ.0"]},
+        {"say": {"de": "Beide mussten bedienen. Alle fremden Trümpfe sind weg, und du hast schon 18 Augen.", "en": "Both had to follow suit. All the other trumps are gone, and you already have 18 points."}, "mark": ["trick"], "hold": true},
+        {"free": {"de": "Den Rest schaffst du allein: Du hast noch ein Paar in Herz, das Herz-Ass und die Trumpf-Zehn.", "en": "You can do the rest by yourself: you still have a pair of hearts, the ace of hearts and the ten of trumps."}},
+        {"end": {"de": "Verliert der Rufer, bekommen beide Gegner die Punkte. Danach ist der Nächste dran, und wer zuerst 24 hat, gewinnt.", "en": "If the caller loses, both opponents get the points. Then it is the next player’s turn, and the first to 24 wins."}}
+      ]
     }
   ]
 }
