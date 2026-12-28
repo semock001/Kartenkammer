@@ -445,7 +445,7 @@ function twinOf(brain) { if (!twins.has(brain)) { const f = factories.get(brain)
  * Liefert immer eine gültige Aktions-ID, auch wenn das Gehirn Unsinn antwortet.
  * Stufe 4 („Profi“): Kennt das Gehirn sie selbst (top: 4), entscheidet es allein. Sonst denkt foresee() für es voraus.
  */
-export function think(table, seat, brain, level = 2, rng = makeRng(Math.floor(Math.random() * 2 ** 32)), { ms = PROFI_MS } = {}) {
+export function think(table, seat, brain, level = 2, rng = makeRng(Math.floor(Math.random() * 2 ** 32)), { ms = PROFI_MS, tune = {} } = {}) {
   const legal = table.legal(seat);
   if (legal.length === 0) return null;
   if (legal.length === 1) return legal[0].id;
@@ -456,7 +456,7 @@ export function think(table, seat, brain, level = 2, rng = makeRng(Math.floor(Ma
     frame: { players: table.players, dealer: table.dealer, round: table.round, rounds: table.rounds, goal: table.goal, teams: table.teams, totals: table.totals.slice() },
   };
   try {
-    choice = level < 4 || brain.top >= 4 ? brain.choose(input) : foresee(input, { brain });
+    choice = level < 4 || brain.top >= 4 ? brain.choose(input) : foresee(input, { brain, ...tune });
   } catch (error) {
     if (typeof console !== 'undefined') console.warn('KI-Fehler, Ersatzzug:', error);
   }
