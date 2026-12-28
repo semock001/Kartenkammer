@@ -158,29 +158,33 @@ export default (kit) => {
   const NODES = 60000; const seen = new Int32Array(NODES); const won = new Float64Array(NODES); let used = 1; const kids = new Map(); const keyOf = (node, c, m) => (node * 0x80000 + (m & 0x7ffff)) * 64 + c;
   // Die gedachte Runde: Tisch, Hände, Stapel, Beute je Seite, noch nicht gespielte Karten je Wert
   const T = new Int8Array(44); let tn = 0; const HA = Array.from({ length: 6 }, () => new Int8Array(14)); const HN = new Int32Array(6); const deck = new Int8Array(40); let dn = 0; let at = 0; const A = new Int32Array(6 * W); let holder = -1; let who = 0; const free = new Float64Array(10); let open = 0;
-  const optC = new Int8Array(80); const optM = new Int32Array(80); const mark = new Float64Array(80); const prior = new Float64Array(80); const SUM = new Int16Array(2048); const PAY = new Float64Array(2048);
+  const optC = new Int8Array(80); const optM = new Int32Array(80); const mark = new Float64Array(80); const prior = new Float64Array(80); const has = new Float64Array(10); const SUM = new Int16Array(2048); const PAY = new Float64Array(2048);
   function lay(w, rng) {
     const { pool } = w; for (let i = pool.length - 1; i > 0; i--) { const j = (rng() * (i + 1)) | 0; const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
     let k = 0; free.fill(0); open = 0; for (let i = 0; i < w.n; i++) { HN[i] = w.size[i]; for (let j = 0; j < w.size[i]; j++) { const c = w.fixed[i] ? w.fixed[i][j] : pool[k++]; HA[i][j] = c; free[c % 10]++; open++; } }
     dn = 0; at = 0; while (k < pool.length) { const c = pool[k++]; deck[dn++] = c; free[c % 10]++; open++; } tn = w.table.length; for (let i = 0; i < tn; i++) T[i] = w.table[i]; A.set(w.base); holder = w.last; who = w.turn;
   }
   const atEnd = (w) => { if (at < dn) return false; let k = 0; for (let i = 0; i < w.n; i++) k += HN[i]; return k === 1; };   // die allerletzte Karte der Runde
-  /** Bewertet alles, was der Sitz am Zug tun kann, nur mit dem, was er selbst weiß. */
+  const danger = new Float64Array(16); let nOpt = 0; const note = (c, m, v) => { if (nOpt < 79) { optC[nOpt] = c; optM[nOpt] = m; mark[nOpt++] = v; } };
+  /** Bewertet alles, was der Sitz am Zug tun kann, nur mit dem, was er selbst weiß. Rückgabe: Anzahl der Möglichkeiten. */
   function weigh(w, val) {
-    const { R } = w; const p = who; const h = HA[p]; const q = (p + 1) % w.n; const next = HN[q] || (at < dn ? w.each : 0); const end = atEnd(w); let k = 0; let must = false; let sum = 0; for (let i = 0; i < tn; i++) sum += T[i] % 10 + 1;
-    const small = tn < 12; if (small) { SUM[0] = 0; PAY[0] = 0; const all = 1 << tn; for (let m = 1; m < all; m++) { const i = 31 - Math.clz32(m & -m); SUM[m] = SUM[m & m - 1] + T[i] % 10 + 1; PAY[m] = PAY[m & m - 1] + val[T[i]]; } }
-    const risk = (left, c) => { if (!left || !next) return 0; const b = broom(R, left); let v = 0; const chance = (r) => { let u = free[r]; for (let j = 0; j < HN[p]; j++) if (h[j] % 10 === r && h[j] !== c) u--; if (c >= 0 && c % 10 === r) u--; return u > 0 ? Math.min(0.9, u / Math.max(1, open - HN[p]) * next) : 0; }; if (b) v += chance(b - 1); if (R.art === 'cirulla' && left > 4 && left < 15) v += chance(14 - left); if (R.ass === 'scopa') v += chance(0) * 0.6; return v * PROFI.fear; };
-    for (let j = 0; j < HN[p]; j++) {
-      const c = h[j]; const v = c % 10 + 1; let any = false; const add = (m, pay, sum2, rest) => { any = true; must = true; if (k > 78) return; const flat = c % 10 === 0 && R.ass === 'nimmt' && tn > 1; optC[k] = c; optM[k] = m; mark[k++] = val[c] + pay + (rest ? -risk(sum2, c) : flat || (end && !R.letzte) ? 0 : 1); };
-      if (tn && v === 1 && R.ass) { let ace = false; for (let i = 0; i < tn; i++) if (T[i] % 10 === 0) ace = true; if (!(R.assass && ace)) { let pay = 0; for (let i = 0; i < tn; i++) pay += val[T[i]]; add(-1, pay, 0, 0); continue; } }
+    const { R } = w; const { art } = R; const p = who; const h = HA[p]; const mine = HN[p]; const next = HN[(p + 1) % w.n] || (at < dn ? w.each : 0); const end = atEnd(w); let must = false; let sum = 0; for (let i = 0; i < tn; i++) sum += T[i] % 10 + 1; nOpt = 0;
+    // Chance, dass der Nächste einen Wert hat, den ich nicht sehe. danger[x]: Was droht, wenn Karten mit der Summe x liegen bleiben (15: jede größere)?
+    for (let r = 0; r < 10; r++) has[r] = free[r]; for (let j = 0; j < mine; j++) has[h[j] % 10]--; const size = next / Math.max(1, open - mine) * PROFI.fear; const any = R.ass === 'scopa' ? Math.min(0.9, has[0] * size) * 0.6 : 0;
+    danger[0] = 0; for (let x = 1; x < 16; x++) { const b = art === 'quindici' ? (x > 4 && x < 15 ? 15 - x : 0) : x < 11 ? x : 0; danger[x] = next ? any + (b ? Math.min(0.9, has[b - 1] * size) : 0) + (art === 'cirulla' && x > 4 && x < 15 ? Math.min(0.9, has[14 - x] * size) : 0) : 0; }
+    const sweep = end && !R.letzte ? 0 : 1; const small = tn < 12; const all = 1 << tn; if (small) for (let m = 1; m < all; m++) { const i = 31 - Math.clz32(m & -m); SUM[m] = SUM[m & m - 1] + T[i] % 10 + 1; PAY[m] = PAY[m & m - 1] + val[T[i]]; }
+    for (let j = 0; j < mine; j++) {
+      const c = h[j]; const v = c % 10 + 1; const from = nOpt; const own = val[c];
+      if (tn && v === 1 && R.ass) { let ace = false; for (let i = 0; i < tn; i++) if (T[i] % 10 === 0) ace = true; if (!(R.assass && ace)) { let pay = own + (R.ass === 'nimmt' && (tn > 1 || !ace) ? 0 : sweep); for (let i = 0; i < tn; i++) pay += val[T[i]]; note(c, -1, pay); must = true; continue; } }
+      const flat = v === 1 && R.ass === 'nimmt' && (tn > 1 || T[0] % 10) ? 0 : sweep;
       if (small) {
-        const all = 1 << tn; const want = R.art === 'quindici' ? 15 - v : v; let same = false; if (R.art !== 'quindici') for (let i = 0; i < tn; i++) if (T[i] % 10 + 1 === v) { same = true; add(1 << i, val[T[i]], sum - v, tn - 1); }
-        if (!(same && R.gleich && R.art !== 'cirulla')) for (let m = 1; m < all; m++) if (SUM[m] === want ? R.art === 'quindici' || m & (m - 1) : R.art === 'cirulla' && SUM[m] === 15 - v) add(m, PAY[m], sum - SUM[m], all - 1 - m);
-      } else for (const m of caps(T, tn, v, R)) { let pay = 0; let left = sum; let rest = tn; for (let i = 0; i < tn; i++) if (m >> i & 1) { pay += val[T[i]]; left -= T[i] % 10 + 1; rest--; } add(m, pay, left, rest); }
-      if (!any && k < 79) { optC[k] = c; optM[k] = 0; mark[k++] = -val[c] * 0.55 - risk(sum + v, c); }
+        const want = art === 'quindici' ? 15 - v : v; let same = false; if (art !== 'quindici') for (let i = 0; i < tn; i++) if (T[i] % 10 + 1 === v) { same = true; const x = sum - v; note(c, 1 << i, own + val[T[i]] + (x ? -danger[x > 15 ? 15 : x] : flat)); }
+        if (!(same && R.gleich && art !== 'cirulla')) for (let m = 1; m < all; m++) if (SUM[m] === want ? art === 'quindici' || m & (m - 1) : art === 'cirulla' && SUM[m] === 15 - v) { const x = sum - SUM[m]; note(c, m, own + PAY[m] + (x ? -danger[x > 15 ? 15 : x] : flat)); }
+      } else for (const m of caps(T, tn, v, R)) { let pay = own; let x = sum; for (let i = 0; i < tn; i++) if (m >> i & 1) { pay += val[T[i]]; x -= T[i] % 10 + 1; } note(c, m, pay + (x ? -danger[x > 15 ? 15 : x] : flat)); }
+      if (nOpt > from) must = true; else { const x = sum + v; note(c, 0, -own * 0.55 - danger[x > 15 ? 15 : x]); }
     }
-    if (R.pflicht && must) { let u = 0; for (let i = 0; i < k; i++) if (optM[i]) { optC[u] = optC[i]; optM[u] = optM[i]; mark[u++] = mark[i]; } k = u; }
-    return k;
+    if (R.pflicht && must) { let u = 0; for (let i = 0; i < nOpt; i++) if (optM[i]) { optC[u] = optC[i]; optM[u] = optM[i]; mark[u++] = mark[i]; } nOpt = u; }
+    return nOpt;
   }
   function put(w, c, m) {
     const p = who; const h = HA[p]; const { R } = w; const end = atEnd(w); let j = 0; while (h[j] !== c) j++; h[j] = h[--HN[p]]; free[c % 10]--; open--;
