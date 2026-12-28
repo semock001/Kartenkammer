@@ -6,7 +6,7 @@ Klassische Kartenspiele im Bücherregal. Zieh ein Buch heraus, lies die Regeln u
 
 **Spielbar:** alle 50 Bücher im Regal. Skat, Mau-Mau, Rommé, Solitär, Doppelkopf, Poker, Schafkopf, Canasta, Schwimmen, Blackjack, Präsident, Bauernskat, Schwarzer Peter, Spider, Bridge, Jass (Schieber), Quartett, Schnapsen, Lügen, Sechsundsechzig, Watten, Gin Rommé, FreeCell, Hearts, Krieg, Durak, Binokel, Tarock (Königrufen), Siebzehn und Vier, Go Fish, Spades, Paare finden, Belote, Pyramide, Dou Dizhu, Schlafmütze, Oh Hell, Cribbage, Euchre, Scopa, Katz und Maus, Whist, Französisches Tarot, Baccarat, Pişti, Briscola, Palace, Speed, Fan Tan, Pikett.
 
-**Jeden Tag:** eine Patience und eine Partie mit denselben Karten für alle, mit Kalender, Serie und Ergebnis zum Teilen. **Zum Sammeln:** Erfolge geben Siegel, und Siegel schalten Regalstücke, Tischtücher, Kartenrücken und Avatare frei. **Gut lesbar:** Schrift in drei Größen, dazu ein glattes Kartenset und eines in Großdruck. **Zum Lernen:** Tutorials mit festen Karten für jedes Spiel, dazu ein Tipp-Knopf. **Zum Streiten:** über 950 einstellbare Hausregeln. **Für Könner:** Spielhilfe aus, oder „Foul“, dann haben falsche Karten Folgen.
+**Jeden Tag:** eine Patience und eine Partie mit denselben Karten für alle, mit Kalender, Serie und Ergebnis zum Teilen. **Zum Sammeln:** Erfolge geben Siegel, und Siegel schalten Regalstücke, Tischtücher, Kartenrücken und Avatare frei. **Gut lesbar:** Schrift in drei Größen, dazu ein glattes Kartenset und eines in Großdruck. **Zum Lernen:** Tutorials mit festen Karten für jedes Spiel, dazu ein Tipp-Knopf. **Zum Streiten:** über 950 einstellbare Hausregeln. **Für Könner:** „Profi“ als vierte Stärke der Computergegner, Spielhilfe aus, oder „Foul“, dann haben falsche Karten Folgen. **Mit anderen (eigener Server):** offene Tische, Turniere nach Zeitplan mit Teilnehmern und Begegnungen zum Nachlesen, und Tischrunden, die ihre Ergebnisse über viele Abende sammeln, öffentlich oder nur für Mitglieder.
 
 ## Ausprobieren
 
@@ -23,7 +23,7 @@ npm install
 npm start
 ```
 
-Dann http://localhost:8787 öffnen. Das startet App und Spielserver zusammen (Node ab Version 22.13). Die App allein ist eine statische Webseite ohne Bauschritt und läuft auch auf GitHub Pages. Online-Spiel und weltweite Bestenliste brauchen den Server: [docs/SERVER.md](docs/SERVER.md).
+Dann http://localhost:8787 öffnen. Das startet App und Spielserver zusammen (Node ab Version 22.13). Die App allein ist eine statische Webseite ohne Bauschritt und läuft auch auf GitHub Pages. Online-Spiel, Turniere, Tischrunden und weltweite Bestenliste brauchen den Server: [docs/SERVER.md](docs/SERVER.md). Wann Turniere stattfinden, steht dort in einer Datei, die du mit einem Texteditor änderst.
 
 ## Eigene Spiele, Karten, Münzen und Gegner
 
@@ -42,7 +42,7 @@ Kartensets und Münzen brauchen nur Bilder. Ein Spiel ist eine einzige JavaScrip
 | `core/` | Kern: Karten, Tisch, Taktung, allgemeine KI. Läuft im Browser und auf dem Server |
 | `packs/` | mitgelieferte Spiele, Kartensets, Münzen, Gegner |
 | `app/` | Oberfläche |
-| `server/` | Spielserver mit Lobbys, Chat und Bestenliste |
+| `server/` | Spielserver mit Lobbys, Chat, Bestenliste, Turnieren und Tischrunden |
 | `android/` | Android-App mit Bluetooth-Tischen |
 | `catalog/` | die 50 Spiele im Regal, fertige Chatsätze |
 | `examples/` | Beispielpakete |

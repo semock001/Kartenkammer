@@ -181,12 +181,14 @@ Häkchen bedeuten: im Projekt vorhanden und beim Schreiben dieses Dokuments nach
 - [x] Alle 50 Bücher spielbar: 28 weitere Spiele von Schwarzer Peter bis Pikett, mit KI, Tutorials und Hausregeln
 - [x] Echtzeit am Tisch (Speed, Schlafmütze, Katz und Maus), auch online mit Ausgleich für langsame Leitungen
 - [x] Tarockblatt, Schweizer und italienische Karten
+- [x] „Profi“ als vierte Stärke der Computergegner, je Spiel gegen „stark“ gemessen
+- [x] Tagesaufgaben und Erfolge für alle 50 Spiele
 - [x] Bietkasten, Steckbrett, Setzfelder und Verlauf als Bausteine für eigene Pakete
 
 ### Phase 4: Gemeinschaft und Wachstum
 
 - [ ] Verzeichnis geprüfter Pakete aus der Gemeinschaft
-- [ ] Turniere und wiederkehrende Tischrunden
+- [x] Turniere mit einstellbaren Zeitplänen und wiederkehrende Tischrunden, Ergebnisse auf dem Server
 - [ ] Anbindung an Firebase als zweite Möglichkeit neben dem eigenen Server
 - [ ] Weitere Sprachen
 
