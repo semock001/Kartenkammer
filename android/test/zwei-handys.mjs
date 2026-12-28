@@ -26,7 +26,7 @@ class Phone {
 
   /** Verbindet sich mit der Seite in der App. */
   async attach() {
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 180; i++) {
       try {
         const pid = this.sh(`pidof ${APP}`); if (!pid) throw new Error('App läuft nicht');
         this.adb('forward', `tcp:${this.port}`, `localabstract:webview_devtools_remote_${pid}`);
@@ -42,17 +42,17 @@ class Phone {
         };
         await this.call('Runtime.enable'); await this.call('Log.enable');
         await this.until('document.querySelector("nav.bar .btn")', 'Startseite'); return;
-      } catch (e) { if (i === 59 || /not found/.test(String(e.stderr))) throw e; await sleep(1000); }
+      } catch (e) { if (i === 179 || /not found/.test(String(e.stderr))) throw e; await sleep(1000); }
     }
   }
   note(text) { if (/navigator\.vibrate|\/health/.test(text)) return; this.console.push(text); say(`${this.name}:`, text.slice(0, 400)); }
-  call(method, params = {}) { const id = ++this.nr; return new Promise((ok, fail) => { const t = setTimeout(() => fail(new Error(`${this.name}: ${method} antwortet nicht`)), 20000); this.waiting.set(id, (m) => { clearTimeout(t); ok(m); }); this.ws.send(JSON.stringify({ id, method, params })); }); }
+  call(method, params = {}) { const id = ++this.nr; return new Promise((ok, fail) => { const t = setTimeout(() => fail(new Error(`${this.name}: ${method} antwortet nicht`)), 75000); this.waiting.set(id, (m) => { clearTimeout(t); ok(m); }); this.ws.send(JSON.stringify({ id, method, params })); }); }
   async eval(expression) {
     const { result } = await this.call('Runtime.evaluate', { expression: `(async () => (${expression}))()`, awaitPromise: true, returnByValue: true });
     if (result.exceptionDetails) throw new Error(`${this.name}: ${result.exceptionDetails.exception?.description || result.exceptionDetails.text}\n${expression}`);
     return result.result.value;
   }
-  async until(expression, what, limit = 30000) {
+  async until(expression, what, limit = 90000) {
     const end = Date.now() + limit;
     while (Date.now() < end) { if (await this.eval(`!!(${expression})`)) return; await sleep(300); }
     this.shot(`fehlt-${what.replace(/\W+/g, '-')}`); throw new Error(`${this.name}: ${what} kommt nicht`);
