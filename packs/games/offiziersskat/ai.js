@@ -166,12 +166,114 @@ export default (kit) => {
     const mine = Math.max(...r.slice(0, list.length)); const theirs = Math.min(...r.slice(list.length)); return mine > theirs ? yes : no;
   }
 
+  /* ---------------------------------------------------------------- Profi */
+  /*
+   * Derselbe Gedanke wie oben, aber auf Zahlen: Jede Karte ist ein Bit, nach Farbgruppe und Stärke sortiert (Gruppe 4 ist Trumpf).
+   * below nennt die Karte unter einer Karte. Eine Stellung ist damit durch die offenen Karten beider Seiten bestimmt, und ein
+   * Stellungsspeicher spart das doppelte Rechnen. So reicht die Vorausrechnung etwa doppelt so weit.
+   */
+  const GRP = new Uint8Array(32); const EYE = new Uint8Array(32); const WORTH = new Float64Array(32); const OVER = new Int32Array(32); const GM = new Int32Array(5); let bitOf = {}; let shape = '';
+  const top = (x) => 31 - Math.clz32(x); const count = (x) => { x -= (x >>> 1) & 0x55555555; x = (x & 0x33333333) + ((x >>> 2) & 0x33333333); return Math.imul((x + (x >>> 4)) & 0x0f0f0f0f, 0x01010101) >>> 24; };
+  function sortDeck(trump, jacks) {
+    const key = `${trump}${jacks}`; if (key === shape) return; shape = key; bitOf = {}; GM.fill(0);
+    const cards = ['C', 'S', 'H', 'D'].flatMap((s) => [...'789TJQKA'].map((r) => encode(`${s}${r}.0`, trump, jacks))).sort((a, b) => a.group - b.group || a.power - b.power);
+    cards.forEach((c, i) => { bitOf[c.id] = i; GRP[i] = c.group; EYE[i] = c.eyes; WORTH[i] = c.worth; GM[c.group] |= 1 << i; });
+    for (let i = 0; i < 32; i++) OVER[i] = GM[GRP[i]] & (i === 31 ? 0 : -1 << (i + 1));
+  }
+  const open_ = new Int32Array(2); const below = new Int8Array(32); let hero = 0; let est_ = 0; let work = 0; let bell = 0;
+  const CELLS = 1 << 17; const cellA = new Int32Array(CELLS); const cellB = new Int32Array(CELLS); const cellTag = new Int32Array(CELLS); const cellVal = new Float64Array(CELLS); const cellMove = new Int8Array(CELLS); let world = 1;
+  const LATE = { late: true }; const PLY = Array.from({ length: 40 }, () => new Int8Array(16)); const RATE = Array.from({ length: 40 }, () => new Float64Array(16));
+  const sortIn = (list, rate, n, c, r) => { let k = n; while (k > 0 && rate[k - 1] < r) { list[k] = list[k - 1]; rate[k] = rate[k - 1]; k--; } list[k] = c; rate[k] = r; };
+  /** Vorsprung an Augen für hero ab hier, wenn beide alles sehen; nach depth Karten wird geschätzt. s spielt aus. */
+  function outplay(s, alpha, beta, depth, ply) {
+    const mine = open_[s]; if (!mine) return 0; if (depth <= 0) return est_;
+    if ((++work & 2047) === 0 && performance.now() > bell) throw LATE;
+    const cell = ((Math.imul(open_[0], 0x9e3779b1) ^ Math.imul(open_[1], 0x85ebca77)) >>> 15) ^ (s * 0x1555); const tag = world * 256 + depth * 8 + s * 4; let hint = -1; const a0 = alpha; const b0 = beta;
+    if (cellA[cell] === open_[0] && cellB[cell] === open_[1] && (cellTag[cell] >> 8) === world && (cellTag[cell] >> 2 & 1) === s) {
+      hint = cellMove[cell]; if ((cellTag[cell] >> 3 & 31) === depth) { const kind = cellTag[cell] & 3; const v = cellVal[cell]; if (kind === 3 || (kind === 1 && v >= beta) || (kind === 2 && v <= alpha)) return v; }
+    }
+    const max = s === hero; const sign = max ? 1 : -1; const his = open_[1 - s]; const list = PLY[ply]; const rate = RATE[ply]; let n = 0; let last = -1;
+    for (let m = mine; m;) {
+      const c = top(m); m ^= 1 << c; if (last >= 0 && GRP[last] === GRP[c] && EYE[last] === EYE[c] && below[last] < 0 && below[c] < 0 && !(OVER[c] & ~OVER[last] & his)) { last = c; continue; } last = c;
+      const g = GRP[c]; const follow = his & GM[g]; const beaten = follow ? (follow & OVER[c]) !== 0 : g !== 4 && (his & GM[4]) !== 0;
+      sortIn(list, rate, n++, c, c === hint ? 1000 : beaten ? -EYE[c] - (g === 4 ? 4 : 0) : 20 + EYE[c] - (g === 4 ? 3 : 0));
+    }
+    let best = max ? -1e9 : 1e9; let move = -1;
+    for (let k = 0; k < n; k++) {
+      const c = list[k]; const w = sign * WORTH[c]; open_[s] ^= 1 << c; est_ -= w; const v = answer(1 - s, c, alpha, beta, depth - 1, ply + 1); open_[s] ^= 1 << c; est_ += w;
+      if (max) { if (v > best) { best = v; move = c; } if (v > alpha) alpha = v; } else { if (v < best) { best = v; move = c; } if (v < beta) beta = v; }
+      if (alpha >= beta) break;
+    }
+    cellA[cell] = open_[0]; cellB[cell] = open_[1]; cellTag[cell] = tag | (best <= a0 ? 2 : best >= b0 ? 1 : 3); cellVal[cell] = best; cellMove[cell] = move;
+    return best;
+  }
+  /** Dasselbe, wenn c schon liegt und s antwortet. Danach werden die Karten darunter umgedreht. */
+  function answer(s, c, alpha, beta, depth, ply) {
+    const g = GRP[c]; const can = open_[s] & GM[g] || open_[s]; const o = 1 - s; const max = s === hero; const sign = max ? 1 : -1; const list = PLY[ply]; const rate = RATE[ply]; let n = 0; let last = -1; const his = open_[o] | 1 << c;
+    for (let m = can; m;) {
+      const r = top(m); m ^= 1 << r; if (last >= 0 && GRP[last] === GRP[r] && EYE[last] === EYE[r] && below[last] < 0 && below[r] < 0 && !(OVER[r] & ~OVER[last] & his)) { last = r; continue; } last = r;
+      const wins = GRP[r] === g ? r > c : GRP[r] === 4; sortIn(list, rate, n++, r, wins ? 30 + EYE[r] - (GRP[r] === 4 ? 6 + (r & 15) * 0.1 : 0) : -EYE[r] - (GRP[r] === 4 ? 5 : 0));
+    }
+    let best = max ? -1e9 : 1e9; const u = below[c];
+    for (let k = 0; k < n; k++) {
+      const r = list[k]; const wins = GRP[r] === g ? r > c : GRP[r] === 4; const w = wins ? s : o; const gain = (EYE[c] + EYE[r]) * (w === hero ? 1 : -1); const x = below[r]; const ws = sign * WORTH[r]; const keepS = open_[s]; const keepO = open_[o];
+      open_[s] = keepS & ~(1 << r) | (x >= 0 ? 1 << x : 0); if (u >= 0) open_[o] = keepO | 1 << u; est_ -= ws; if (x >= 0) below[r] = -1; if (u >= 0) below[c] = -1;
+      const v = gain + outplay(w, alpha - gain, beta - gain, depth - 1, ply + 1);
+      open_[s] = keepS; open_[o] = keepO; est_ += ws; below[r] = x; below[c] = u;
+      if (max) { if (v > best) best = v; if (v > alpha) alpha = v; } else { if (v < best) best = v; if (v < beta) beta = v; }
+      if (alpha >= beta) break;
+    }
+    return best;
+  }
+  /** Legt eine Verteilung in den Rechner. Liefert die ausgespielte Karte des anderen oder -1. */
+  function lay(state, me) {
+    hero = me; world = (world + 1) & 0x3fffff; below.fill(-1); est_ = 0; open_[0] = open_[1] = 0; const led = state.trick.length ? bitOf[state.trick[0].card] : -1; const from = state.trick.length ? state.trick[0].seat : -1;
+    for (const s of [0, 1]) {
+      const put = (c) => { if (c) est_ += (s === me ? 1 : -1) * WORTH[bitOf[c]]; };
+      for (const x of state.slots[s]) { put(x.top); put(x.under); if (x.top) { open_[s] |= 1 << bitOf[x.top]; if (x.under) below[bitOf[x.top]] = bitOf[x.under]; } else if (x.under && s === from) below[led] = bitOf[x.under]; }
+      for (const c of state.hand?.[s] || []) { put(c); open_[s] |= 1 << bitOf[c]; }
+    }
+    return led;
+  }
+  /** Was ein Endstand wert ist: gewonnen, Schneider, sonst die Augen. blur: So unsicher ist die Schätzung noch. */
+  function verdict(state, me, eyes, blur) {
+    if (state.opt?.augen) return eyes; const mine = me === state.declarer; const d = mine ? eyes : 120 - eyes; const s = (x) => 1 / (1 + Math.exp(-(d - x) / blur)); const low = state.simple ? 1 : 2; const f = state.simple ? 1 : low;
+    const v = s(60.5) * (1 + s(89.5)) - (1 - s(60.5)) * f * (1 + (1 - s(30.5))); return (mine ? v : -v) + eyes * 0.004;
+  }
+  const FINE = { 4: { blur: 3, fade: 0.8 }, 5: { blur: 1, fade: 0.4 }, 6: { blur: 6, fade: 1.5 } };
+  function proPlay({ sample, seat, legal, ms }, state, P) {
+    const until = performance.now() + ms; sortDeck(state.trump, state.opt?.jacks !== false); const cards = legal.map((a) => a.card); const hidden = state.slots.flat().some((x) => x.under) || !!state.hand?.[1 - seat].length;
+    let left = 0; for (const s of [0, 1]) left += allCards(state, s).length; const sums = cards.map(() => 0); let mass = 0; let n = 0; let depth = left <= 16 ? 31 : 8 + (left & 1); let goal = 0; for (const x of state.trick) goal += kit.eyes(x.card); for (const s of [0, 1]) for (const c of allCards(state, s)) goal += eyes(c);
+    const row = new Float64Array(cards.length); let live = cards.map((_, i) => i); const rows = [];
+    for (; n < 4000; n++) {
+      const start = performance.now(); bell = n < 1 ? until + 60 : until; if (n && start > until) break; const one = n ? sample() : state; const led = lay(one, seat); const keep = [open_[0], open_[1], est_, below.slice()];
+      try {
+        for (const i of live) { const b = bitOf[cards[i]]; const v = led >= 0 ? reply_(seat, b, led, depth) : lead_(seat, b, depth); const d = left - 1 - depth; row[i] = verdict(one, seat, one.eyes[seat] + (goal + v) / 2, P.blur + (d > 0 ? P.fade * d : 0)); }
+      } catch (e) { open_[0] = keep[0]; open_[1] = keep[1]; est_ = keep[2]; below.set(keep[3]); if (e !== LATE) throw e; break; }
+      const took = performance.now() - start; if (n < 3 && depth < 31 && hidden && took < ms / 80) { depth = depth + 2 >= left ? 31 : depth + 2; n = -1; if (depth) { sums.fill(0); mass = 0; rows.length = 0; continue; } }
+      if (depth < 31 && !hidden) { live.forEach((i) => { sums[i] = row[i]; }); mass = 1; depth = depth + 2 >= left ? 31 : depth + 2; continue; }   // alles offen: immer tiefer
+      for (const i of live) sums[i] += row[i]; mass++; rows.push(row.slice()); if (!hidden) break;
+      if (rows.length >= 12 && rows.length % 6 === 0) {
+        const lead = live.reduce((a, b) => (sums[b] > sums[a] ? b : a));
+        live = live.filter((i) => { if (i === lead) return true; let m = 0; for (const r of rows) m += r[lead] - r[i]; m /= rows.length; let v = 0; for (const r of rows) v += (r[lead] - r[i] - m) ** 2; return m <= 2.6 * Math.sqrt(v / (rows.length - 1) / rows.length); }); if (live.length < 2) break;
+      }
+    }
+    globalThis.PROBE?.(left, mass, depth); if (!mass) return null;
+    return cards[live.reduce((a, b) => (sums[b] > sums[a] ? b : a))];
+  }
+  function lead_(s, c, depth) { const w = WORTH[c]; open_[s] ^= 1 << c; est_ -= w; const v = answer(1 - s, c, -1e9, 1e9, depth, 1); open_[s] ^= 1 << c; est_ += w; return v; }
+  function reply_(s, r, c, depth) {
+    const o = 1 - s; const wins = GRP[r] === GRP[c] ? r > c : GRP[r] === 4; const w = wins ? s : o; const gain = (EYE[c] + EYE[r]) * (w === hero ? 1 : -1); const x = below[r]; const u = below[c]; const a = open_[s]; const b = open_[o]; est_ -= WORTH[r];
+    open_[s] = a & ~(1 << r) | (x >= 0 ? 1 << x : 0); if (u >= 0) open_[o] = b | 1 << u; if (x >= 0) below[r] = -1; if (u >= 0) below[c] = -1; const v = gain + outplay(w, -1e9, 1e9, depth, 1); open_[s] = a; open_[o] = b; below[r] = x; below[c] = u; est_ += WORTH[r]; return v;
+  }
+
   return {
     /* Für Messungen */
     board, forecast,
+    top: 4,
 
-    choose(job) {
-      const { view, legal, seat, level, rng, sample, game } = job;
+    choose(given) {
+      const pro = given.level > 3 ? FINE[given.level] : null; const job = pro ? { ...given, level: 3 } : given; const { view, legal, seat, level, rng, sample, game } = job;
       if (view.phase === 'reizen') return bidding(job);
       const state = sample(); const bid = state.bid?.value || 0;
       if (view.phase === 'trump') {
@@ -189,6 +291,7 @@ export default (kit) => {
       if (legal.length === 1) return legal[0].id;
       if (level === 1 && rng() < 0.25) return rng.pick(legal).id;
 
+      if (pro && state.trump !== 'N') { const card = proPlay({ ...job, ms: job.ms ?? 400 }, state, pro); if (card) return legal.find((a) => a.card === card).id; }
       const left = kit.sum([0, 1], (s) => allCards(state, s).length); const nul = state.trump === 'N';
       const hidden = kit.sum(state.slots.flat(), (x) => (x.under ? 1 : 0)) + (state.hand?.[1 - seat].length || 0);
       const samples = hidden === 0 ? 1 : level === 1 ? 2 : level === 2 ? 8 : 60;
