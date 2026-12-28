@@ -1,0 +1,35 @@
+{
+  "lessons": [
+    {
+      "id": "grundlagen",
+      "name": {"de": "Fragen, fischen, zuhören", "en": "Ask, fish and listen"},
+      "summary": {"de": "Dein erster Vierling, ein Fang aus dem Teich und warum gute Ohren gewinnen.", "en": "Your first book, a catch from the pond and why good ears win."},
+      "minutes": 4,
+      "players": 3,
+      "dealer": 2,
+      "options": {"blatt": 32, "start": 5},
+      "hands": [["H7", "D7", "C7", "HQ", "S9"], ["S7", "H9", "D8", "CA", "ST"], ["SK", "HT", "CJ", "DA", "HJ"]],
+      "stock": ["CK", "SJ", "C8"],
+      "steps": [
+        {"say": {"de": "Du sammelst vier gleiche Karten. Drei Siebenen hast du schon. Die vierte hat jemand auf der Hand, oder sie liegt im Teich.", "en": "You collect four of a kind. You already have three sevens. The fourth is in somebody's hand or in the pond."}, "mark": ["H7", "D7", "C7"]},
+        {"do": "wen:1", "say": {"de": "Such dir zuerst eine Person aus. Tipp auf {s1}.", "en": "First choose a person. Tap {s1}."}, "no": {"any": {"de": "Für diese Übung frag {s1}.", "en": "For this exercise, ask {s1}."}}},
+        {"do": ["wert:7", "karte:C7.0", "karte:D7.0", "karte:H7.0"], "say": {"de": "Und jetzt, wonach du fragst. Nimm die Siebenen.", "en": "And now what you ask for. Take the sevens."}, "no": {"any": {"de": "Von den Siebenen hast du schon drei. Die sind am besten.", "en": "You already have three sevens. They are the best choice."}}},
+        {"say": {"de": "Treffer! {s1} muss dir die Sieben geben. Nach einem Treffer darfst du gleich noch einmal fragen.", "en": "A hit! {s1} has to give you the seven. After a hit you may ask again right away."}, "hold": "weiter"},
+        {"say": {"de": "Vier gleiche heißen Vierling. Er liegt jetzt sicher vor dir und bringt einen Punkt.", "en": "Four of a kind make a book. It is now safe in front of you and worth one point."}, "mark": ["satz"], "hold": "ablegen"},
+        {"ask": {"de": "Fragen darfst du nur nach etwas, das du selbst hast. Wonach darfst du jetzt nicht fragen?", "en": "You may only ask for something you hold yourself. What may you not ask for now?"}, "mark": ["hand0"], "answers": [{"text": {"de": "Damen", "en": "Queens"}, "say": {"de": "Eine Dame hast du, also darfst du nach Damen fragen.", "en": "You hold a queen, so you may ask for queens."}}, {"text": {"de": "Neunen", "en": "Nines"}, "say": {"de": "Schau noch einmal: Eine Neun hast du.", "en": "Look again: you hold a nine."}}, {"text": {"de": "Könige", "en": "Kings"}, "right": true, "say": {"de": "Richtig, von den Königen hast du keinen.", "en": "Right, you do not have a king."}}]},
+        {"do": "wen:2", "say": {"de": "Frag diesmal {s2}.", "en": "Ask {s2} this time."}, "no": {"any": {"de": "Für diese Übung frag {s2}.", "en": "For this exercise, ask {s2}."}}},
+        {"do": ["wert:Q", "karte:HQ.0"], "say": {"de": "Und zwar nach Damen.", "en": "Ask for queens."}, "no": {"any": {"de": "Nimm die Damen, dann siehst du etwas Neues.", "en": "Take the queens and you will see something new."}}},
+        {"do": "angel:0", "say": {"de": "{s2} hat keine Damen und schickt dich fischen. Tipp die erste Karte im Teich an.", "en": "{s2} has no queens and sends you fishing. Tap the first card in the pond."}, "no": {"any": {"de": "Alle sind gleich gut. Für diese Übung nimm die erste.", "en": "They are all equally good. For this exercise, take the first one."}}},
+        {"say": {"de": "Du hast einen König geangelt. Wäre es eine Dame gewesen, dürftest du noch einmal fragen. So ist {s1} dran.", "en": "You caught a king. Had it been a queen, you could have asked again. So now it is {s1}'s turn."}, "hold": "gefischt"},
+        {"then": ["wen:0", "wert:9"]},
+        {"say": {"de": "{s1} fragt dich nach Neunen, und du musst deine hergeben. Aber jetzt weißt du etwas: {s1} sammelt Neunen.", "en": "{s1} asks you for nines and you have to hand yours over. But now you know something: {s1} collects nines."}, "hold": "weiter"},
+        {"then": ["wen:2", "wert:8", "angel:0", "wen:1", "wert:K", "angel:0"]},
+        {"ask": {"de": "Du bist wieder dran und hast eine Dame und einen König. Wer hat eben nach Königen gefragt?", "en": "It is your turn again, and you hold a queen and a king. Who has just asked for kings?"}, "cover": true, "answers": [{"text": {"de": "{s1}", "en": "{s1}"}, "say": {"de": "{s1} hat nach Neunen und Achten gefragt.", "en": "{s1} asked for nines and eights."}}, {"text": {"de": "{s2}", "en": "{s2}"}, "right": true, "say": {"de": "Genau. Wer danach fragt, hat selbst einen.", "en": "Exactly. Whoever asks for kings has one."}}]},
+        {"do": "wen:2", "say": {"de": "Dann hol ihn dir. Frag {s2}.", "en": "Then go and get it. Ask {s2}."}, "no": {"any": {"de": "Der König steckt bei {s2}.", "en": "{s2} has the king."}}},
+        {"do": ["wert:K", "karte:CK.0"], "say": {"de": "Nach Königen natürlich.", "en": "For kings, of course."}, "no": {"any": {"de": "Nimm die Könige, da bist du sicher.", "en": "Take the kings, you are sure of those."}}},
+        {"free": {"de": "Zuhören lohnt sich! Oben auf dem Merkzettel steht, was du sicher weißt. Spiel die Runde allein zu Ende.", "en": "Listening pays off! The notes at the top show what you know for sure. Finish the round on your own."}},
+        {"end": {"de": "Wer die meisten Vierlinge hat, gewinnt. Du bist bereit für den großen Teich mit 52 Karten.", "en": "Whoever has the most books wins. You are ready for the big pond with 52 cards."}}
+      ]
+    }
+  ]
+}

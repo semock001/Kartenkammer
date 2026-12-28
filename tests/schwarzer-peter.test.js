@@ -93,6 +93,11 @@ test('Nach einem Paar noch einmal ziehen', () => {
 
 test('Es beginnt, wer die meisten Karten hat', () => { const t = exact(['H8 S9', 'D7 SJ CA', 'D8 C9 SA H7'], { ...NO, anfang: 'meiste' }); assert.equal(t.state.turn, 2); assert.equal(t.state.opfer, 1); });
 
+test('Siegel: als Erster fertig, jemanden hereingelegt, dreimal losgeworden', () => {
+  const t = exact(['H8 S9', 'D8 C9 SJ'], {}); t.act(1, 'hoch:SJ.0'); pull(t, 2); assert.ok(t.state.hands[0].includes('SJ.0')); pull(t, 0); pull(t, 0); assert.equal(t.roundOver, true); assert.deepEqual(t.result.feats, [[], ['flink', 'lockvogel']]);
+  const u = exact(['H8 S9', 'D8 C9 SJ'], NO); for (let i = 0; i < 5; i++) pull(u, u.state.hands[u.state.opfer].indexOf('SJ.0')); assert.deepEqual(u.state.los, [2, 3]); pull(u, 0); pull(u, 0); assert.deepEqual(u.result.feats, [[], ['flink', 'heiss']]);
+});
+
 test('Zwei Joker: Beide bleiben übrig, beide Besitzer verlieren', () => {
   const t = exact(['H8', 'D8 X1', 'X2'], { ...NO, peter: 'zwei' }); assert.equal(t.state.opfer, 2); t.state.opfer = 1; pull(t, 0); assert.deepEqual(t.result.points, [1, 0, 0]); assert.equal(t.result.title.de, '{s1} und {s2} haben einen Schwarzen Peter');
   const u = exact(['H8', 'D8 X1 X2'], { ...NO, peter: 'zwei' }); pull(u, 0); assert.ok(u.result.lines.some((l) => l.value.de === 'beide Schwarzen Peter'));
