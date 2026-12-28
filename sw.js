@@ -21,7 +21,7 @@ self.addEventListener('activate', (event) => {
 });
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  if (event.request.method !== 'GET' || url.origin !== location.origin || /\/(health|ws)$/.test(url.pathname)) return;
+  if (event.request.method !== 'GET' || url.origin !== location.origin || /\/(health|ws)$|\/api\//.test(url.pathname)) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE); const key = event.request.mode === 'navigate' ? './' : event.request;
     const net = fetch(event.request).then((r) => { if (r.ok && r.type === 'basic') cache.put(key, r.clone()); return r; });
