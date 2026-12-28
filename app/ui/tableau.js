@@ -25,7 +25,9 @@ export function layoutTableau(t, deal) {
   const beside = wide && !!v.board.dock;   // Knöpfe in einer freien Spalte statt unter den Reihen
   t.felt.classList.toggle('beside', beside); if (!beside) Object.assign(t.dock.style, { left: '', right: '', width: '', bottom: '6px' });   // erst einrichten, dann messen: Nach dem Drehen ist die Leiste sonst noch schmal und hoch
   const dockH = beside ? 0 : t.dock.offsetHeight; const pad = flat ? 4 : 8; const room = H - dockH - pad - (dockH ? 12 : 4);
-  const need = Math.max(...v.zones.map((z) => at(z)[1] * GAP + (z.kind === 'column' ? 2.15 : 1)));
+  const size = (z) => (wide && z.wideSize) || z.size || 1;   // kleinere Karten, z. B. die Stapel der Gegner
+  const deepOf = (z) => (wide && z.wideDeep) || z.deep;       // Platz für eine Reihe in Kartenhöhen, wenn darunter noch etwas liegt
+  const need = Math.max(...v.zones.map((z) => at(z)[1] * GAP + (z.kind === 'column' ? deepOf(z) || 2.15 : 1) * size(z)));
   const cw = Math.max(28, Math.min((W - 8) / (cols * GAP), room / (need * ratio), 126)); const ch = cw * ratio;
   t.cw = cw; t.ch = ch; t.handTop = H; t.felt.style.setProperty('--cw', `${cw}px`); t.felt.style.setProperty('--ch', `${ch}px`);
   const left = (W - cols * cw * GAP) / 2; const px = (x) => left + (x + 0.5) * cw * GAP; const py = (y) => pad + ch * (y * GAP + 0.5);
@@ -36,12 +38,12 @@ export function layoutTableau(t, deal) {
   const { large: big, corner: own } = packs.currentCards().manifest;   // Großdruck braucht keine Hilfe, eigene große Eckzeichen nur im Randstreifen
   t.labels?.forEach((l) => l.remove()); t.labels = []; t.zoneBox = new Map(); const want = new Map();
   for (const z of v.zones) {
-    const [zx, zy, dir] = at(z); const x = px(zx); const y = py(zy); const n = z.cards.length;
-    const put = (c, i, cx, cy, extra) => want.set(c.id, { c: { slot: `${z.id}.${i}`, ...c }, x: cx, y: cy, r: 0, s: 1, z: 3 + i + (z.level || 0), corner: cw < BIG && !big && !own ? 'corner' : null, ...extra });
+    const [zx, zy, dir] = at(z); const s = size(z); const cw = t.cw * s; const ch = t.ch * s; const x = px(zx + (s - 1) / 2); const y = pad + t.ch * (zy * GAP + s / 2); const n = z.cards.length;
+    const put = (c, i, cx, cy, extra) => want.set(c.id, { c: { slot: `${z.id}.${i}`, ...c }, x: cx, y: cy, r: 0, s, z: 3 + i + (z.level || 0), corner: cw < BIG && !big && !own ? 'corner' : null, ...extra });
     let end = { x, y };
     if (z.kind === 'column' || (z.kind === 'row' && dir === 'down')) {
       const steps = z.cards.slice(0, -1).map((c) => (c.face == null ? HIDDEN : z.kind === 'row' ? 0.28 : open) * ch);
-      const free = room + pad - (y - ch / 2) - ch; const sum = (l) => l.reduce((a, b) => a + b, 0);
+      const free = deepOf(z) ? (deepOf(z) - 1) * ch : room + pad - (y - ch / 2) - ch; const sum = (l) => l.reduce((a, b) => a + b, 0);
       if (sum(steps) > free) {   // Lange Reihe: erst verdeckte Karten enger, dann alle
         z.cards.slice(0, -1).forEach((c, i) => { if (c.face == null) steps[i] = 0.05 * ch; });
         const seen = sum(steps.filter((_, i) => z.cards[i].face != null)); const shut = sum(steps) - seen; const k = seen > 0 ? Math.max(ch * 0.05, free - shut) / seen : 1;
@@ -54,13 +56,18 @@ export function layoutTableau(t, deal) {
     } else z.cards.forEach((c, i) => put(c, i, x, y, i === n - 1 && z.count > n ? { cnt: z.badge || z.count } : null));
     t.zoneBox.set(z.id, { x, y: (y + end.y) / 2, w: cw, h: ch + end.y - y, end });
     if (z.empty !== undefined) {
-      const e = z.empty || {}; const slot = h(`span.slot${t.lesson && t.pointed.has(z.id) ? '.point' : ''}`, { style: { left: `${x}px`, top: `${y}px` }, 'aria-hidden': 'true' }, e.icon ? suitIcon(e.icon) : e.text ? h('b', t.text(e.text)) : null);
+      const e = z.empty || {}; const slot = h(`span.slot${t.lesson && t.pointed.has(z.id) ? '.point' : ''}`, { style: { left: `${x}px`, top: `${y}px`, ...(s === 1 ? {} : { transform: `scale(${s})` }) }, 'aria-hidden': 'true' }, e.icon ? suitIcon(e.icon) : e.text ? h('b', t.text(e.text)) : null);
       t.labels.push(slot); t.layer.prepend(slot);
     }
   }
   const source = v.zones.find((z) => z.id === v.board.source); const s = source && t.zoneBox.get(source.id); t.center = s ? { x: s.x, y: s.y } : { x: W / 2, y: H / 2 };
   if (t.aims && !t.dragging) hideAims(t);
-  t.spots = new Map(); t.place(want, deal, t.spots); t.targets();
+  t.spots = new Map();
+  (v.board.plates || []).forEach((p, seat) => {   // Schilder der Gegner: Platz und Breite in Kartenbreiten
+    const el = t.plates.get(seat); if (!p || !el) return; const [x, y] = (wide && p.wide) || p.at; const w = ((wide && p.wideWidth) || p.width || 2) * cw * GAP - 6; const cx = left + x * cw * GAP + w / 2 + 2; const top = pad + ch * y * GAP;
+    el.style.setProperty('--pw', `${w}px`); el.style.left = `${cx}px`; el.style.top = `${top}px`; t.felt.classList.toggle('slim', w < 170); t.spots.set(seat, { x: cx, y: top, side: 'top' });
+  });
+  t.place(want, deal, t.spots); t.targets();
   const tip = t.legal?.find((a) => (a.id === t.tipCard || (t.lesson && t.wanted.has(a.id))) && a.card && a.zone);   // Rahmen nach dem Drehen wieder zeigen
   if (!t.dragging && tip) showAims(t, { id: tip.card }, tip); else if (!t.dragging && v.board.pair && t.selected) showAims(t, { id: t.selected });
 }

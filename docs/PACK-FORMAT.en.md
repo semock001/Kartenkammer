@@ -254,6 +254,25 @@ ctx.emit({ type: 'deal' });  ctx.emit({ type: 'flip' });
 
 `feats` in the manifest names things to be proud of: `"feats": [{ "id": "grand", "name": { "de": "…", "en": "Grand master" }, "text": { "de": "…", "en": "Win a grand as the declarer." } }]`. The result of a round says who did it: `feats: [["grand"], [], []]`, one list per seat. Leave the field out if nothing happened. The condition has to follow from the state, also after loading an older saved game. One to three per game work well: one for almost everybody, one that is rare. The achievements page only counts built-in games, otherwise anyone could unlock everything with a pack of their own.
 
+### 3.10 Real time
+
+Some games have no turn order: whoever is faster plays first. For these, `turn` returns every seat that can do something right now, and `live(state, seat, level)` says how fast an AI of strength 1 to 3 is on this seat. `null` means the usual flow. It applies to all seats or to none, but may depend on the house rules. Templates: `packs/games/schlafmuetze` and `packs/games/speed`.
+
+```js
+live(state, seat, level) {
+  if (state.turnBased) return null;
+  return { key: `play${state.played[seat]}`, wait: [2600, 1700, 1000][level - 1], react: 400 };
+}
+```
+
+- `key`: what this AI is currently busy with. While it stays the same, its clock keeps running no matter what the others do. When it changes, the clock is set again.
+- `wait`: how many milliseconds that takes on average. The times vary by themselves, as they do with people.
+- `react`: reaction time. The last change of its legal actions must be at least this long ago.
+
+When the clock rings, `choose()` is asked about the table as it is then. A slow game speed slows the AI down a little, a fast one never makes it faster than the game wants, so offer “speed of opponents” as a house rule. A tap on a card counts at once and means the card, not the state: build the action id from the card and look for the target in `apply`. `auto` steps stop everyone, so use them only when nobody can act. Online the server evens out differences between connections up to 250 ms; beyond that the line has a say, and your rules should admit it. Actions may carry `big: true` (large button) and `key: ' '` (shortcut on a computer). `ctx.now` and `ctx.lag` in `apply` are meant for showing reaction times.
+
+Boards for several players: `board.plates` places the opponents' plates, zones take `size`, `deep` and `fixed`, and `choose: true` on an action makes a tap select the card first. Details are in the German version, sections 3.3 and 3.5.
+
 ## 4. Opponents (`kind: "ai"`)
 
 An opponent pack brings **characters**: name, picture, strength, lines. Without `entry` they play with the brain of the respective game. With `entry` they think for themselves. See `examples/ki-zocker/` for a complete example.
