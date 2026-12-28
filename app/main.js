@@ -34,7 +34,7 @@ async function follow(hash) {
 try {
   await loadPacks(); tidy();
   await app.home();
-  if (settings.online && read('seat', null)) app.backToTable(); else if (settings.online && settings.name && mine().some((t) => t.checkinAt < Date.now() + 10 * 60e3)) app.online.connect().catch(() => {});   // gleich beginnt ein eigenes Turnier: da sein
+  if (settings.online && read('seat', null)) await app.backToTable(); else if (settings.online && settings.name && mine().some((t) => t.checkinAt < Date.now() + 10 * 60e3)) app.online.connect().catch(() => {});   // gleich beginnt ein eigenes Turnier: da sein
   else app.backend.available().catch(() => {});
   addEventListener('hashchange', () => follow(location.hash));
   if (daily) { const { openCalendar } = await import('./ui/tag.js'); openCalendar(app); }
