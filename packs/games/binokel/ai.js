@@ -363,9 +363,9 @@ export default (kit) => {
   /**
    * heat, doubt: Wie streng gespielte Karten auf das Blatt schließen lassen (in Augen) und wie oft jemand ganz anders denkt ·
    * share: Anteil der Zeit für die Verteilungen · c: Neugier · tau, floor: wie sehr die Faustregel lenkt · first: Abschlag für noch nie Geprüftes ·
-   * noise: Streuung in den gedachten Runden · sure: so viele Standardfehler werden vom Mittel abgezogen, bevor der beste Zug gewinnt
+   * noise: Streuung in den gedachten Runden · tail: ab so vielen offenen Karten wird jede gedachte Runde genau zu Ende gerechnet · sure: so viele Standardfehler werden vom Mittel abgezogen, bevor der beste Zug gewinnt
    */
-  const PROFI = { heat: 10, doubt: 0.12, share: 0.3, most: 3000, c: 0.5, tau: 10, floor: 0.03, first: 0.05, noise: 8, sure: 1, rounds: 1e7 }; const START = { ...PROFI };
+  const PROFI = { heat: 10, doubt: 0.12, share: 0.3, most: 3000, c: 0.5, tau: 10, floor: 0.03, first: 0.05, noise: 8, tail: 0, sure: 1, rounds: 1e7 }; const START = { ...PROFI };
   const was = new Int32Array(16);
   /** Logarithmus der Chance, dass die anderen mit diesen Blättern so gespielt hätten. */
   function playFits(h, state, me) {
@@ -387,6 +387,31 @@ export default (kit) => {
     if (!judging) return list; let all = 0; for (const x of list) all += x.w = Math.exp(x.w - high);
     const out = []; const size = 1024; let x = rng() * all / size; let c = 0; for (const e of list) { c += e.w; while (x < c && out.length < size) { out.push(e); x += all / size; } } return kit.shuffle(out, rng);
   }
+  /* Endspiel: Kennen alle alle Karten, kämpfen Spieler und Gegner um die Augen. Was gefallen ist und wer ausspielt, bestimmt dann, was noch zu holen ist; das merkt sich eine Tabelle. */
+  const KEEP = 1 << 14; const keyA = new Int32Array(KEEP); const keyB = new Int32Array(KEEP); const age = new Int32Array(KEEP); const least = new Int16Array(KEEP); const mostOf = new Int16Array(KEEP); let deal = 0; const plays = Array.from({ length: 40 }, () => new Uint8Array(24));
+  /** Augen, die die Seite des Spielers ab hier noch holt (Alpha-Beta). */
+  function solve(depth, alpha, beta) {
+    if (!left) return 0; let slot = -1; let ka = 0; let kb = 0; const a0 = alpha; const b0 = beta;
+    if (!tn) {
+      ka = gone[0] | gone[1] << 12 | who << 24; kb = gone[2] | gone[3] << 12; slot = Math.imul(ka ^ Math.imul(kb, 0x9e3779b1), 0x5bd1e995) >>> 18;
+      if (age[slot] === deal && keyA[slot] === ka && keyB[slot] === kb) { const lo = least[slot]; const hi = mostOf[slot]; if (lo >= beta) return lo; if (hi <= alpha) return hi; if (lo === hi) return lo; if (lo > alpha) alpha = lo; if (hi < beta) beta = hi; }
+    }
+    const p = who; legal(p); const list = plays[depth]; let k = 0; for (let x = 0; x < 4; x++) { let m = L[x]; while (m) { const b = top(m); m &= ~(3 << (b & ~1)); list[k++] = x * 12 + b; } }
+    const max = side[p] === 1; let value = max ? -1 : 9999; const l0 = ls; const s0 = bs; const p0 = bp; const w0 = bw; const e0 = pot; const t0 = tn;
+    for (let i = 0; i < k; i++) {
+      const x = (list[i] / 12) | 0; const b = list[i] % 12; const bit = 1 << b; const pw = b >> 1; H[p * 4 + x] ^= bit; gone[x] |= bit; pot = e0 + eyesOf[pw]; if (!t0) { ls = bs = x; bp = pw; bw = p; } else if (x === s0 ? pw > p0 : x === T) { bs = x; bp = pw; bw = p; } let v;
+      if (t0 + 1 === n) { left--; const gain2 = side[bw] ? pot + (left ? 0 : last10) : 0; who = bw; tn = 0; pot = 0; v = gain2 + solve(depth + 1, alpha - gain2, beta - gain2); left++; } else { who = nextOf[p]; tn = t0 + 1; v = solve(depth + 1, alpha, beta); }
+      H[p * 4 + x] ^= bit; gone[x] &= ~bit; ls = l0; bs = s0; bp = p0; bw = w0; pot = e0; tn = t0; who = p;
+      if (max) { if (v > value) value = v; if (v > alpha) alpha = v; } else { if (v < value) value = v; if (v < beta) beta = v; } if (alpha >= beta) break;
+    }
+    if (slot >= 0) { if (age[slot] !== deal || keyA[slot] !== ka || keyB[slot] !== kb) { age[slot] = deal; keyA[slot] = ka; keyB[slot] = kb; least[slot] = 0; mostOf[slot] = 9999; } if (value > a0 && value > least[slot]) least[slot] = value; if (value < b0 && value < mostOf[slot]) mostOf[slot] = value; }
+    return value;
+  }
+  /** Schreibt die genau gerechneten letzten Stiche gut. Wie sich die Gegner ihre Augen teilen, bleibt offen: zu gleichen Teilen. */
+  function finishExact() {
+    deal++; const x = solve(0, -1, 9999); let rest = pot + last10; for (const p of order) rest += EYE[H[p * 4]] + EYE[H[p * 4 + 1]] + EYE[H[p * 4 + 2]] + EYE[H[p * 4 + 3]]; rest -= x; let foes = 0; for (const p of order) if (!side[p]) foes++;
+    if (x) { pts[boss] += x; won[boss]++; } if (rest) for (const p of order) if (!side[p]) { pts[p] += rest / foes; won[p]++; } left = 0; tn = 0; pot = 0;
+  }
   const NODES = 50000; const WIDE = 24; let kids = null; let seen = null; let wins = null; let used = 1; const prior = new Float64Array(24); const val = new Float64Array(4); const unit = new Float64Array(4);
   /** Ergebnis der fertig gedachten Runde für jeden Sitz, dazu etwas für alles, was Entschiedenes noch ordentlich zu Ende bringt. */
   function reward(state) {
@@ -395,7 +420,7 @@ export default (kit) => {
       const up = side[x] ? 1 : -1; let v = gain(x, state.team, state.seats); if (!art) v += up * (reach - bid) * 0.25 + (side[x] ? 0 : (base[x] + pts[x]) * 0.05); else if (art === 1) v += up * won[boss] * 4; else v -= up * won[boss] + left * up; val[x] = v;
     }
   }
-  function runOut(noise, rng) { while (left && !broken) { const k = weigh(who); let b = 0; let high = -1e9; if (k > 1) for (let i = 0; i < k; i++) { const v = mark[i] + (rng() + rng() - 1) * noise; if (v > high) { high = v; b = i; } } play(who, optX[b], optB[b]); } }
+  function runOut(noise, rng) { while (left && !broken) { if (!art && n * left - tn <= PROFI.tail) { finishExact(); return; } const k = weigh(who); let b = 0; let high = -1e9; if (k > 1) for (let i = 0; i < k; i++) { const v = mark[i] + (rng() + rng() - 1) * noise; if (v > high) { high = v; b = i; } } play(who, optX[b], optB[b]); } }
   /**
    * Alle Verteilungen teilen sich einen Baum: Wer am Zug ist, entscheidet nach dem, was offen liegt, und nicht nach den Karten der anderen.
    * So fällt niemand darauf herein, dass in der gedachten Runde alle alles wissen.
@@ -520,6 +545,6 @@ export default (kit) => {
       return pick(explore(state, me, rng, skill, until)[0]);
     },
     /** Nur für Tests und zum Einstellen der Gewichte. */
-    _lab: { PROFI, ponder, rough, design, oddIdeas, cardsIn, table, contract, fresh, finish, settle, meldOf, maskOf, plan, runRound, setTable, load, legal, L, H, pay, RULES, NAMES, play, pts, step, SKILL, auction, state: () => ({ who, tn, left, broken, made, reach }) },
+    _lab: { PROFI, solve, setDeal: () => { deal++; }, ponder, rough, design, oddIdeas, cardsIn, table, contract, fresh, finish, settle, meldOf, maskOf, plan, runRound, setTable, load, legal, L, H, pay, RULES, NAMES, play, pts, step, SKILL, auction, state: () => ({ who, tn, left, broken, made, reach }) },
   };
 };
