@@ -325,10 +325,11 @@ export default (kit) => {
     last.n = n; return every.map((a) => [a.c, a.got.length, a.sum / Math.max(1, a.got.length), a.p]).sort((a, b) => b[1] - a[1] || b[2] - a[2]);
   }
 
+  const PROFI = { ms: 0, most: 2000, rounds: 1e9 };   // Tests rechnen mit fester Zahl von Verteilungen statt nach der Uhr
   /** Karte der Stufe 4: erst glaubhafte Verteilungen, dann die Suche. */
   function ponder(w, state, rng, ms) {
-    const start = now(); const g = fresh(w); load(w, g); if (gauge(g) < 2) return CC[0]; w.log = story(state, w);
-    const worlds = guesses(w, rng, { most: 2000, ms: ms * 0.15 }); return deep(w, rng, { worlds, ms: ms * 0.9 - (now() - start) })[0][0];
+    if (PROFI.ms) ms = PROFI.ms; const start = now(); const g = fresh(w); load(w, g); if (gauge(g) < 2) return CC[0]; w.log = story(state, w);
+    const worlds = guesses(w, rng, { most: PROFI.most, ms: ms * 0.15 }); return deep(w, rng, { worlds, rounds: PROFI.rounds, ms: ms * 0.9 - (now() - start) })[0][0];
   }
 
   /* ---------------------------------------------------------- Ansagen */
@@ -380,14 +381,14 @@ export default (kit) => {
         let list = legal.map((a) => /^(?:bid|erhoehen):(\d+)$/.exec(a.id)).filter(Boolean).map((m) => Number(m[1])); if (can('bleiben')) list.push(state.bids[seat]);
         const near = list.filter((x) => (x === 0 && rules.nil) || Math.abs(x - mine) <= (level > 2 ? 2.1 : 1.6)); if (near.length) list = near; else list = [list.reduce((a, x) => (Math.abs(x - mine) < Math.abs(a - mine) ? x : a))];
         if (rules.nil && danger(w.base, seat * 4) > (level === 1 ? 2 : 4.5) && list.length > 1) list = list.filter((x) => x > 0); if (level === 1 && rng() < 0.5) { const o = list.filter((x) => x > 0); if (o.length) return pick(rng.pick(o)); }
-        const found = trial(w, state, list, rng, skill.bidMs, skill.bid, false, level === 4)[0].x; return pick(found);
+        const found = trial(w, state, list, rng, skill.bidMs, skill.bid, false, level > 3)[0].x; return pick(found);
         function pick(x) { return more ? (x === state.bids[seat] && can('bleiben') ? 'bleiben' : `erhoehen:${x}`) : `bid:${x}`; }
       }
       if (level === 1) { if (rng() < 0.18) return rng.pick(legal).id; const g = fresh(w); mix(w, 20, rng); load(w, g); const x = id(habit(g, rng)); return can(x) ? x : legal[0].id; }
-      if (level > 3 && level !== 6) { const x = id(ponder(w, state, rng, ms)); if (can(x)) return x; }
+      if (level > 3) { const x = id(ponder(w, state, rng, ms)); if (can(x)) return x; }
       const best = search(w, rng, skill)[0]; const x = best && id(best.c); return can(x) ? x : legal[0].id;
     },
     /** Nur für Tests und Messungen. */
-    _lab: { ponder, deep, last, likely, guesses, PRICE, gauge, wise, CC, CV, CI, NT, TOP, HINT, heat: (x) => { HEAT = x; }, tab: (t) => { if (t) TAB = t; return TAB; }, story, SKILL, world, fresh, load, moves, play, habit, mix, worth, danger, search, trial, L, num: (game, rules) => book(game, rules) },
+    _lab: { PROFI, ponder, deep, last, likely, guesses, PRICE, gauge, wise, CC, CV, CI, NT, TOP, HINT, heat: (x) => { HEAT = x; }, tab: (t) => { if (t) TAB = t; return TAB; }, story, SKILL, world, fresh, load, moves, play, habit, mix, worth, danger, search, trial, L, num: (game, rules) => book(game, rules) },
   };
 };

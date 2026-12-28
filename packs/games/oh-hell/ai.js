@@ -250,10 +250,11 @@ export default (kit) => {
     last.n = n; return every.map((a) => [a.c, a.got.length, a.sum / Math.max(1, a.got.length), a.p]).sort((a, b) => b[1] - a[1] || b[2] - a[2]);
   }
 
+  const PROFI = { ms: 0, most: 2000, rounds: 1e9 };   // Tests rechnen mit fester Zahl von Verteilungen statt nach der Uhr
   /** Karte der Stufe 4: erst glaubhafte Verteilungen, dann die Suche. */
   function ponder(w, state, rng, ms) {
-    const start = now(); const g = fresh(w); load(w, g); if (gauge(g) < 2) return CC[0]; w.log = story(state, w);
-    const worlds = guesses(w, rng, { most: 2000, ms: ms * 0.15 }); return deep(w, rng, { worlds, ms: ms * 0.9 - (now() - start) })[0][0];
+    if (PROFI.ms) ms = PROFI.ms; const start = now(); const g = fresh(w); load(w, g); if (gauge(g) < 2) return CC[0]; w.log = story(state, w);
+    const worlds = guesses(w, rng, { most: PROFI.most, ms: ms * 0.15 }); return deep(w, rng, { worlds, rounds: PROFI.rounds, ms: ms * 0.9 - (now() - start) })[0][0];
   }
 
   /* ---------------------------------------------------------- Ansagen */
@@ -287,6 +288,6 @@ export default (kit) => {
       const best = search(w, rng, skill)[0]; const x = best && id(best.c); return can(x) ? x : legal[0].id;
     },
     /** Nur für Tests und Messungen. */
-    _lab: { ponder, deep, last, likely, guesses, PRICE, gauge, wise, CC, CV, CI, NT, TOP, HINT, heat: (x) => { HEAT = x; }, tab: (t) => { if (t) TAB = t; return TAB; }, story, SKILL, W, world, ready, fresh, load, moves, play, habit, mix, guess, search, trial, L },
+    _lab: { PROFI, ponder, deep, last, likely, guesses, PRICE, gauge, wise, CC, CV, CI, NT, TOP, HINT, heat: (x) => { HEAT = x; }, tab: (t) => { if (t) TAB = t; return TAB; }, story, SKILL, W, world, ready, fresh, load, moves, play, habit, mix, guess, search, trial, L },
   };
 };

@@ -241,7 +241,7 @@ export default (kit) => {
     const left = 13 - ((state.log.length / 4) | 0); const goal = game.goalOf(c) - game.tricksOf(state, c.seat % 2); const sign = p % 2 ? -1 : 1; const start = performance.now(); const ms = level > 3 ? time * 0.7 : level > 2 ? 120 : 45; const most = level > 3 ? 200 : level > 2 ? 60 : 5; const sum = best.map(() => 0); let tries = 0; let done = 0;
     // Früh im Spiel nur die besten Einfälle prüfen, die dafür öfter. Bei wenigen Verteilungen wird der Rechnung unten nur halb geglaubt (done + 3).
     const opening = !w.log.length; const wide = opening ? 4 : left > 11 ? 5 : left > 10 ? 7 : 13; const field = best.map((b, i) => [b[1], i]).sort((a, b) => b[0] - a[0]).slice(0, wide).map((x) => x[1]); let aim = goal > 0 && goal <= left ? goal : null; let guess = goal <= 0 ? Math.ceil(left / 2) : Math.floor(left / 2);
-    const top4 = level > 3 && level < 6; stir(w, rng, top4 ? 900 : level > 2 ? 500 : 0); const seen = field.map(() => []); const past = top4 && !state.opt.mini ? heard(state, game, w) : null;
+    const top4 = level > 3; stir(w, rng, top4 ? 900 : level > 2 ? 500 : 0); const seen = field.map(() => []); const past = top4 && !state.opt.mini ? heard(state, game, w) : null;
     while (done < most && tries < 400) {
       const now = performance.now() - start; if (tries && (now > ms || (done > (top4 ? 23 : 9) && done % 4 === 0 && clear(seen)))) break; tries++; if (tries > 1) stir(w, rng, level > 2 ? 90 : 40); if (past) for (let k = 0; k < 4 && !fits(w, game, past, rng); k++) stir(w, rng, 60);
       const need = aim ?? Math.min(left, Math.max(1, guess)); limit = (left > 11 ? 26000 : 60000) * field.length; nodes = 0; stop = start + ms * 1.35;
@@ -322,6 +322,7 @@ export default (kit) => {
       const sd = SPREAD[c.strain === 4 ? 1 : 0]; t = Array.from({ length: 131 }, (_, i) => { const m = i / 10; let v = 0; let last = 0; for (let k = 0; k < 14; k++) { const p = k === 13 ? 1 : bell((k + 0.5 - m) / sd); v += (p - last) * at[k]; last = p; } return v; }); tables.set(key, t);
     } const i = Math.min(129, Math.floor(mean * 10)); const f = mean * 10 - i; return t[i] * (1 - f) + t[i + 1] * f;
   }
+  const PROFI = { ms: 0, most: 3000 };   // Tests rechnen mit fester Zahl von Verteilungen statt nach der Uhr
   const BID = { edge: 15, tell: 18, sure: 2.2, trust: 0.25, least: 20 };
   /** So viele Punkte muss ein Ruf besser sein als der nach System. Wer dem Partner damit etwas Falsches erzählt, braucht umso mehr, am wenigsten noch bei Geboten, nach denen meist Schluss ist. */
   function strictness(game, reading, look, c) {
@@ -331,15 +332,15 @@ export default (kit) => {
   /** So hoch reizt in Gedanken niemand ins Blaue: Das System hat dort oben keine sinnvollen Regeln, und auf fremde Fehler setzt Stufe 4 nicht. */
   const calm = (c, list, foe) => (c[0] >= (foe ? '5' : '7') && c[0] < '8' && !list.some((x) => x === '4N') ? 'P' : c);
   function auction(state, seat, game, rng, legal, ms) {
-    const { calls, dealer, opt } = state; const stop = performance.now() + ms; const seen = new Map(); const read = (list) => { const key = list.join(); let r = seen.get(key); if (!r) { r = game.read({ calls: list, dealer, opt }); seen.set(key, r); } return r; };
+    const { calls, dealer, opt } = state; const stop = performance.now() + (PROFI.ms || ms); const seen = new Map(); const read = (list) => { const key = list.join(); let r = seen.get(key); if (!r) { r = game.read({ calls: list, dealer, opt }); seen.set(key, r); } return r; };
     const own = game.pick(read(calls), state.hands[seat]); const ids = new Set(legal.map((a) => a.id.slice(4))); if (!ids.has(own)) return own; const top = calls.filter(game.isBid).at(-1); const base = top ? game.bid(top) : null; const cand = new Set([own, 'P', 'X', 'XX']);
     const now0 = read(calls); const { P } = now0.x; const look = game.look(state.hands[seat]); const strong = look.pts + Math.min(P.hi, P.lo + 8);   // nur, was zu dem passt, was der Partner gezeigt hat
     for (let t = 0; t < 5; t++) { if (t < 4 && look.len[t] < 5 && look.len[t] + P.min[t] < 7) continue; const low = !base ? 1 : base.strain < t ? base.level : base.level + 1; for (const l of [low, low + 1, t === 4 ? 3 : t > 1 ? 4 : 5, 6]) if (l >= low && l < (strong > 29 ? 7 : 6)) cand.add(`${l}${'CDHSN'[t]}`); }
     let arms = [...cand].filter((c) => ids.has(c)).map((c) => ({ c, sum: 0, got: [] })); if (arms.length < 2) return own; const mine = arms[0]; const every = arms;
     const w = world(state, seat, game, true); stir(w, rng, 800); const past = calls.map((c, i) => ({ c, p: (dealer + i) & 3, r: read(calls.slice(0, i)) })).filter((x) => x.p !== seat);
     const names = (p) => { const out = []; for (let s = 0; s < 4; s++) for (let x = w.hands[p * 4 + s]; x; x &= x - 1) out.push(NAMES[s * 13 + 31 - Math.clz32(x & -x)]); return out; };
-    let n = 0; for (; n < 3000 && arms.length > 1; n++) {
-      if (n > 7 && performance.now() > stop) break; let hands;
+    let n = 0; for (; n < PROFI.most && arms.length > 1; n++) {
+      if (performance.now() > stop) break; let hands;
       for (let k = 0; k < 5; k++) { stir(w, rng, 60); hands = [0, 1, 2, 3].map((p) => (p === seat ? state.hands[seat] : names(p))); let odd = 0; for (const x of past) if (game.pick(x.r, hands[x.p]) !== x.c) odd++; if (!odd || rng() < BID.trust ** odd) break; }   // Hätte er mit diesem Blatt wirklich so gerufen?
       const done = new Map(); const score = (c, x = c.x) => { const key = `${c.level}${c.strain}${c.seat}${x}`; let v = done.get(key); if (v === undefined) { v = worthOf(game, x === c.x ? c : { ...c, x }, state.vul[c.seat & 1], foretell(w.hands, c.seat, c.strain)) * ((c.seat & 1) === (seat & 1) ? 1 : -1); done.set(key, v); } return v; };
       /* Was bringt der Kontrakt am Ende? Haben die Gegner uns überboten, hätten sie auch passen oder kontrieren können. Darum zählt halb, was unser letztes Gebot gebracht hätte: Bluffs, die nur gegen fremde Fehler gewinnen, lohnen sich so nicht. */
@@ -348,7 +349,7 @@ export default (kit) => {
         const ours = game.settled([...list.slice(0, at + 1), 'P', 'P', 'P'], dealer); const w2 = opt.kontra ? Math.min(score(ours), score(ours, 1)) : score(ours); return v > w2 ? (v + w2) / 2 : v;
       };
       for (const a of arms) {
-        const list = [...calls, a.c]; while (list.length < 40 && (list.length < 4 || list.at(-1) !== 'P' || list.at(-2) !== 'P' || list.at(-3) !== 'P')) list.push(calm(game.pick(read(list), hands[(dealer + list.length) & 3]), list, (list.length + dealer - seat) & 1));
+        if (n < BID.least && performance.now() > stop) return calm(own, calls, false); const list = [...calls, a.c]; while (list.length < 40 && (list.length < 4 || list.at(-1) !== 'P' || list.at(-2) !== 'P' || list.at(-3) !== 'P')) list.push(calm(game.pick(read(list), hands[(dealer + list.length) & 3]), list, (list.length + dealer - seat) & 1));
         const v = settle(list); a.sum += v; a.got.push(v);
       }
       if ((n & 7) === 7 && n > 14) { const lead = arms.reduce((a, b) => (b.sum > a.sum ? b : a)); arms = arms.filter((a) => a === lead || a === mine || gap(lead, a) < 2.5); if (arms.length === 2 && arms[1 - arms.indexOf(lead)] === mine && gap(lead, mine) > 4 && n > 60) { n++; break; } }
@@ -362,11 +363,11 @@ export default (kit) => {
   return {
     stats,
     /** Nur für Tests und Messungen. */
-    _lab: { BID, bids, GEWICHT, SPREAD, auction, foretell, traits, worthOf, world, stir, load, works, lead },
+    _lab: { PROFI, BID, bids, GEWICHT, SPREAD, auction, foretell, traits, worthOf, world, stir, load, works, lead },
     top: 4,
     choose({ seat, level = 2, rng, legal, sample, game, ms = 1200 }) {
       if (legal.length === 1) return legal[0].id; const state = sample(); if (!state) return legal[0].id;
-      if (state.phase === 'ansage') { if (level > 3 && level !== 6 && level !== 5) { const c = `ruf:${auction(state, seat, game, rng, legal, ms * 0.85)}`; if (legal.some((a) => a.id === c)) return c; } return call(state, seat, game, level, rng, legal); } if (state.phase === 'kontrakt') return choose(state, seat, game, level, rng, legal);
+      if (state.phase === 'ansage') { if (level > 3) { const c = `ruf:${auction(state, seat, game, rng, legal, ms * 0.85)}`; if (legal.some((a) => a.id === c)) return c; } return call(state, seat, game, level, rng, legal); } if (state.phase === 'kontrakt') return choose(state, seat, game, level, rng, legal);
       if (state.frage) return 'ja'; const own = legal.filter((a) => a.card); if (!own.length) return legal[0].id; if (own.length === 1) return own[0].id; return playCard(state, seat, game, level, rng, own, ms);
     },
   };

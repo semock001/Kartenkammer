@@ -262,10 +262,11 @@ export default (kit) => {
     last.n = n; return every.map((a) => [a.c, a.got.length, a.sum / Math.max(1, a.got.length), a.p]).sort((a, b) => b[1] - a[1] || b[2] - a[2]);
   }
 
+  const PROFI = { ms: 0, most: 2000, rounds: 1e9 };   // Tests rechnen mit fester Zahl von Verteilungen statt nach der Uhr
   /** Karte der Stufe 4: erst glaubhafte Verteilungen, dann die Suche. */
   function ponder(w, state, rng, ms) {
-    const start = now(); const g = fresh(w.n); load(w, g); if (gauge(g) < 2) return CC[0]; w.log = story(state, w);
-    const worlds = guesses(w, rng, { most: 2000, ms: ms * 0.15 }); return deep(w, rng, { worlds, ms: ms * 0.9 - (now() - start) })[0][0];
+    if (PROFI.ms) ms = PROFI.ms; const start = now(); const g = fresh(w.n); load(w, g); if (gauge(g) < 2) return CC[0]; w.log = story(state, w);
+    const worlds = guesses(w, rng, { most: PROFI.most, ms: ms * 0.15 }); return deep(w, rng, { worlds, rounds: PROFI.rounds, ms: ms * 0.9 - (now() - start) })[0][0];
   }
 
   /* ---------------------------------------------------------- Vor dem ersten Stich */
@@ -334,16 +335,16 @@ export default (kit) => {
   return {
     top: 4,
     choose({ seat, level = 2, rng, legal, sample, game, ms = 1200 }) {
-      if (legal.length === 1) return legal[0].id; const state = sample(); const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.85, bidMs: ms * 0.85, rounds: 60000, bid: 9000, deals: 9000 } : SKILL[level] || SKILL[2]; const ids = legal.map((a) => a.id); const can = (id) => ids.includes(id); const { phase } = state; smart = level === 4;
+      if (legal.length === 1) return legal[0].id; const state = sample(); const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.85, bidMs: ms * 0.85, rounds: 60000, bid: 9000, deals: 9000 } : SKILL[level] || SKILL[2]; const ids = legal.map((a) => a.id); const can = (id) => ids.includes(id); const { phase } = state; smart = level > 3;
       if (phase === 'bieten') return bidding(state, seat, game, ids, rng, skill); if (phase === 'wahl' || phase === 'ansage') return highLow(state, seat, game, rng, skill);
       if (phase === 'trumpf') { if (state.art === 'knockout') return `trumpf:${pickTrump(state, seat, game, rng, skill)}`; const list = chances(state, seat, game, modesFor(state, state.hands[seat], game, [state.bid.kind], true), rng, skill.bidMs, skill.deals); const top = list.map((x) => ({ x, v: worth(state, seat, state.bid, x.hist) })).sort((a, b) => b.v - a.v)[0].x.mode; return top.trump ? `trumpf:${top.trump}` : `richtung:${top.tief ? 'tief' : 'hoch'}`; }
       if (phase === 'ablegen') { const plan = discard(state, seat, game, skill.plans); const wahl = state.wahl[seat]; const wrong = wahl.find((c) => !plan.includes(c)); if (wrong) return `wahl:${wrong}`; const more = plan.find((c) => !wahl.includes(c)); return more ? `wahl:${more}` : 'weg'; }
       const w = world(state, seat, game); if (level > 2) infer(w, state); const id = (c) => (c === WAIT ? 'warten' : `play:${w.name[c]}`);
       if (level === 1) { if (rng() < 0.3) return rng.pick(ids); const g = fresh(w.n); mix(w, 20, rng); load(w, g); const x = id(habit(g, rng)); return can(x) ? x : ids[0]; }
-      if (level > 3 && level !== 6 && state.teil !== 1) { const x = id(ponder(w, state, rng, ms)); if (can(x)) return x; }
+      if (level > 3 && state.teil !== 1) { const x = id(ponder(w, state, rng, ms)); if (can(x)) return x; }
       const best = search(w, rng, level === 2 && !w.pair ? { ...skill, rounds: 45 } : skill)[0]; const x = best && id(best.c); return can(x) ? x : ids[0];
     },
     /** Nur für Tests und Messungen. */
-    _lab: { ponder, deep, last, likely, guesses, PRICE, gauge, wise, CC, CV, CI, NT, TOP, HINT, heat: (x) => { HEAT = x; }, tab: (t) => { if (t) TAB = t; return TAB; }, story, SKILL, OVER, W, K, WAIT, book, world, infer, fresh, load, moves, play, habit, mix, search, chances, thumb, drop, highLow, edge, discard, points, rate, strong, L },
+    _lab: { PROFI, ponder, deep, last, likely, guesses, PRICE, gauge, wise, CC, CV, CI, NT, TOP, HINT, heat: (x) => { HEAT = x; }, tab: (t) => { if (t) TAB = t; return TAB; }, story, SKILL, OVER, W, K, WAIT, book, world, infer, fresh, load, moves, play, habit, mix, search, chances, thumb, drop, highLow, edge, discard, points, rate, strong, L },
   };
 };

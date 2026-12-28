@@ -259,10 +259,11 @@ export default (kit) => {
     last.n = n; return every.map((a) => [a.c, a.got.length, a.sum / Math.max(1, a.got.length), a.p]).sort((a, b) => b[1] - a[1] || b[2] - a[2]);
   }
 
+  const PROFI = { ms: 0, most: 2000, rounds: 1e9 };   // Tests rechnen mit fester Zahl von Verteilungen statt nach der Uhr
   /** Karte der Stufe 4: erst glaubhafte Verteilungen, dann die Suche. */
   function ponder(w, state, rng, ms, game) {
-    const start = now(); const g = fresh(w.n); load(w, g); if (gauge(g) < 2) return CC[0]; w.log = story(state, w); w.lean = false; w.said = spoken(state, w, game);
-    const worlds = guesses(w, rng, { most: 2000, ms: ms * 0.15 }); return deep(w, rng, { worlds, ms: ms * 0.9 - (now() - start) })[0][0];
+    if (PROFI.ms) ms = PROFI.ms; const start = now(); const g = fresh(w.n); load(w, g); if (gauge(g) < 2) return CC[0]; w.log = story(state, w); w.lean = false; w.said = spoken(state, w, game);
+    const worlds = guesses(w, rng, { most: PROFI.most, ms: ms * 0.15 }); return deep(w, rng, { worlds, rounds: PROFI.rounds, ms: ms * 0.9 - (now() - start) })[0][0];
   }
 
   const SKILL = { 1: {}, 2: { rounds: 40, ms: 50, deals: 14, bidMs: 40 }, 3: { rounds: 5000, ms: 100, deals: 900, bidMs: 110 } };
@@ -278,17 +279,17 @@ export default (kit) => {
         /* Allein spielen ist in der zweiten Runde ein Schalter: Er steht hier als eigene Möglichkeit je Farbe, und die KI stellt ihn um, bevor sie nennt. */
         const list = legal.flatMap(({ id }) => { const [verb, a] = id.split(':'); return verb === 'passen' ? ['passen'] : verb === 'nehmen' ? [{ mode: state.farbe, allein: a === 'allein', id }] : verb === 'farbe' ? [{ mode: a, allein: state.will, id }, ...(can('allein') && !state.will ? [{ mode: a, allein: true, id: 'allein' }] : [])] : []; }).filter((x) => x !== 'passen' || !state.will);
         if (level === 1) { const best = list.filter((x) => x !== 'passen').map((x) => { const hand = phase === 'nehmen' && seat === state.dealer ? [...state.hands[seat], state.up] : state.hands[seat]; return { id: x.id, v: est(masks(hand, x.mode), 0, trumpOf(x.mode)) - (x.allein ? 1.6 : 0) + (rng() - 0.5) * 1.6 }; }).sort((a, b) => b.v - a.v)[0]; return best.v > 2.1 || !can('passen') ? best.id : 'passen'; }
-        const all = trial(state, seat, game, list, rng, skill.bidMs, skill.deals, level === 4); const top = all[0]; return top.x === 'passen' ? 'passen' : top.x.id;
+        const all = trial(state, seat, game, list, rng, skill.bidMs, skill.deals, level > 3); const top = all[0]; return top.x === 'passen' ? 'passen' : top.x.id;
       }
       if (phase === 'gegen') {
         const w = world(state, seat, game); w.trick = []; const alone = { ...w, ...frame(state, { aus: [...state.aus, ...game.mates(state, seat)], gegen: seat }) }; const g = fresh(w.n); const first = (x) => { let i = state.dealer; do i = (i + 1) % w.n; while (x.aus.includes(i)); return state.allein && state.rules.aufspiel === 'gegner' ? x.next[state.maker] : i; }; w.turn = first(w); alone.turn = first(alone); let a = 0; let b = 0; const stop = now() + 60; w.lean = true;
         for (let k = 0; k < 400 && (k < 20 || now() < stop); k++) { mix(w, 8, rng); load(w, g); while (!g.done) play(g, habit(g, rng)); a += g.val[w.team[seat]]; load(alone, g); while (!g.done) play(g, habit(g, rng)); b += g.val[w.team[seat]]; } return b > a + 4 ? 'gegen' : 'weiter';
       }
       const w = world(state, seat, game); w.lean = level > 2; const id = (c) => `play:${w.name[c]}`; if (level === 1) { if (rng() < 0.2) return rng.pick(legal).id; const g = fresh(w.n); mix(w, 20, rng); load(w, g); const x = id(habit(g, rng)); return can(x) ? x : legal[0].id; }
-      if (level > 3 && level !== 6) { const x = id(ponder(w, state, rng, ms, game)); if (can(x)) return x; }
+      if (level > 3) { const x = id(ponder(w, state, rng, ms, game)); if (can(x)) return x; }
       const best = search(w, rng, skill)[0]; const x = best && id(best.c); return can(x) ? x : legal[0].id;
     },
     /** Nur für Tests und Messungen. */
-    _lab: { ponder, deep, last, likely, guesses, PRICE, gauge, wise, CC, CV, CI, NT, TOP, HINT, heat: (x) => { HEAT = x; }, tab: (t) => { if (t) TAB = t; return TAB; }, story, SKILL, LIMIT, W, world, fresh, load, moves, play, habit, mix, est, search, trial, L },
+    _lab: { PROFI, ponder, deep, last, likely, guesses, PRICE, gauge, wise, CC, CV, CI, NT, TOP, HINT, heat: (x) => { HEAT = x; }, tab: (t) => { if (t) TAB = t; return TAB; }, story, SKILL, LIMIT, W, world, fresh, load, moves, play, habit, mix, est, search, trial, L },
   };
 };

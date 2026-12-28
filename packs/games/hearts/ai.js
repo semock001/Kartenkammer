@@ -256,13 +256,13 @@ export default (kit) => {
   function reset() { if (!kids) { kids = new Int32Array(SIZE * 52); seen = new Int32Array(SIZE); won = new Float64Array(SIZE); could = new Int32Array(SIZE); paid = new Float64Array(SIZE * 8); } paid.fill(0, 0, used * 8); kids.fill(0, 0, used * 52); seen.fill(0, 0, used); won.fill(0, 0, used); could.fill(0, 0, used); used = 1; }
 
   /** Sucht und liefert { face, mean }: das meistbesuchte Blatt (Farbe × 13 + Höhe) und sein mittleres Ergebnis. Zwei gleiche Karten sind derselbe Zug. */
-  function search(w, rng, { rounds, ms, shooter = -1, wise: smart = false }) {
+  function search(w, rng, { rounds, ms, shooter = -1 }) {
     reset(); const g = fresh(w); g.shooter = shooter; const path = []; const actor = []; const stop = performance.now() + ms;
     for (let n = 0; n < rounds; n++) {
       if ((n & 31) === 31 && performance.now() > stop) break;
       deal(w, rng, g); path.length = 0; actor.length = 0; let node = 0; let grown = false;
       while (!g.done) {
-        if (grown || used >= SIZE - 2) { play(g, smart ? wise(g, rng) : habit(g, rng)); continue; }
+        if (grown || used >= SIZE - 2) { play(g, habit(g, rng)); continue; }
         moves(g); const p = g.turn; let best = -1; let score = -1e9; let kid = 0;
         for (let s = 0; s < 4; s++) for (let x = L[s]; x; x &= x - 1) {
           const c = low(x); if (c & 1 && L[s] & (1 << (c - 1))) continue; const k = kids[node * 52 + s * 13 + (c >> 1)]; let v;
@@ -275,8 +275,7 @@ export default (kit) => {
       for (let i = 0; i < path.length; i++) { seen[path[i]] += 1; won[path[i]] += g.val[actor[i]]; }
     }
     let face = -1; let most = 0; for (let c = 0; c < 52; c++) { const k = kids[c]; if (k && seen[k] > most) { most = seen[k]; face = c; } }
-    const list = []; for (let c = 0; c < 52; c++) { const k = kids[c]; if (k && seen[k]) list.push([((c / 13) | 0) * 26 + (c % 13) * 2, seen[k], +(won[k] / seen[k]).toFixed(4)]); } list.sort((a, b) => b[1] - a[1]);
-    return { face, mean: face < 0 ? -9 : won[kids[face]] / seen[kids[face]], list };
+    return { face, mean: face < 0 ? -9 : won[kids[face]] / seen[kids[face]] };
   }
 
   /* ---------------------------------------------------------- Was die anderen vermutlich haben (Stufe 4) */
@@ -399,7 +398,7 @@ export default (kit) => {
     const size = state.zahl || 3; const way = state.weit - 1; const { n } = w; const arms = plans(w.own, size, way).slice(0, 14).map((x) => ({ cards: x.cards, v: x.v, sum: 0, got: [], shooter: -1 })); const stop = performance.now() + ms; const g = fresh(w);
     let strong = 0; for (let s = 0; s < 4; s++) { let x = w.own[s]; for (let h = 12; h >= 0 && x & (1 << (2 * h)); h--) strong += 1; } if (strong >= 4) { const order = (c) => ((c % 26) >> 1) + (((c / 26) | 0) === H ? -6 : 0); const lows = []; for (let s = 0; s < 4; s++) for (let x = w.own[s]; x; x &= x - 1) lows.push(s * 26 + low(x)); arms.push({ cards: lows.sort((a, b) => order(a) - order(b)).slice(0, size), v: arms[0].v, sum: 0, got: [], shooter: seat }); }
     let on = arms.slice(); const mean = (a, k) => (a.sum + 80 * a.v) / (k + 80);
-    for (let k = 0; k < 2000 && on.length > 1; k++) {
+    for (let k = 0; k < PROFI.most && on.length > 1; k++) {
       if ((k & 3) === 3 && k > 11 && performance.now() > stop) break; const seed = (rng() * 2 ** 32) | 0; deal(w, dice(seed), g); const base = Int32Array.from(g.hand); const gifts = []; for (let p = 0; p < n; p++) gifts.push(p === seat ? null : burden(base, p * 4, w).slice(0, size).map((x) => x.c));
       for (const a of on) {
         begin(w, g); g.hand.set(base); g.all.set(w.all); for (let p = 0; p < n; p++) for (const c of gifts[p] || a.cards) g.hand[p * 4 + ((c / 26) | 0)] &= ~(1 << (c % 26)); for (let p = 0; p < n; p++) (gifts[p] || a.cards).forEach((c, j) => { g.hand[game.target(state, p, j) * 4 + ((c / 26) | 0)] |= 1 << (c % 26); });
@@ -424,18 +423,19 @@ export default (kit) => {
     return now >= goal * 0.6 ? 'selbst' : 'andere';
   }
 
+  const PROFI = { ms: 0, most: 2000, rounds: 1e9 };   // Tests rechnen mit fester Zahl von Verteilungen statt nach der Uhr
   const probe = (w, rng) => { const g = fresh(w); deal(w, rng, g); return g; };
   const dice2 = (key) => dice([...key].reduce((x, c) => (x * 31 + c.charCodeAt(0)) | 0, 11));
   let memo = null;   // die einmal gewählten Karten, bis sie abgegeben sind
   return {
     top: 4,
     choose({ seat, level = 2, rng, legal, sample, game, ms = 1200 }) {
-      const state = sample(); smart = level > 3 && level !== 6; if (state.phase === 'mond') return `mond:${level === 1 ? rng.pick(['andere', 'selbst']) : reward(state, seat, game)}`;
+      const state = sample(); smart = level > 3; if (state.phase === 'mond') return `mond:${level === 1 ? rng.pick(['andere', 'selbst']) : reward(state, seat, game)}`;
       if (legal.length === 1) return legal[0].id;
       if (state.phase === 'geben' || state.phase === 'melden') {
         const giving = state.phase === 'geben'; const size = state.zahl || 3; const key = `${state.phase}|${seat}|${level}|${state.hands[seat].join()}`; const dice = kit.makeRng([...key].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, 7));   // jeder Tipp wird neu gefragt, auch von einem anderen Rechen-Thread: gleiche Lage, gleiche Wahl
         if (memo?.key !== key) {
-          const want = () => { if (!giving) return level === 1 ? state.hands[seat].filter((c) => game.showable(state.rules, c) && dice() < 0.25) : expose(state, seat, game, dice, level > 3 ? 400 : level > 2 ? 90 : 24); const w = world(state, seat, game); if (level > 3 && level !== 6 && level !== 7 && w.plain && w.n === 4 && state.weit && !state.wie && (state.zahl || 3) === 3 && w.first >= 0 && BEHALTEN.length) return present(state, seat, w, dice2(key), ms * 0.9, game); return level > 2 ? gift(state, seat, w, dice, level > 3 ? ms * 0.9 : 320, game) : burden(w.own, 0, w).map((x) => ({ c: name(x.c), v: x.v + (level === 1 ? dice() * 9 : 0) })).sort((a, b) => b.v - a.v).slice(0, size).map((x) => x.c); };
+          const want = () => { if (!giving) return level === 1 ? state.hands[seat].filter((c) => game.showable(state.rules, c) && dice() < 0.25) : expose(state, seat, game, dice, level > 3 ? 400 : level > 2 ? 90 : 24); const w = world(state, seat, game); if (level > 3 && w.plain && w.n === 4 && state.weit && !state.wie && (state.zahl || 3) === 3 && w.first >= 0 && BEHALTEN.length) return present(state, seat, w, dice2(key), (PROFI.ms || ms) * 0.9, game); return level > 2 ? gift(state, seat, w, dice, level > 3 ? ms * 0.9 : 320, game) : burden(w.own, 0, w).map((x) => ({ c: name(x.c), v: x.v + (level === 1 ? dice() * 9 : 0) })).sort((a, b) => b.v - a.v).slice(0, size).map((x) => x.c); };
           memo = { key, want: want() };
         }
         const have = state.wahl[seat]; const { want } = memo; const verb = giving ? 'wahl' : 'zeig'; const wrong = have.find((c) => !want.includes(c)); if (wrong && (level > 2 || !giving || have.length === size)) return `${verb}:${wrong}`;
@@ -444,16 +444,16 @@ export default (kit) => {
       const w = world(state, seat, game); const id = (f) => legal.find((a) => a.card.startsWith(`${SUITS[(f / 13) | 0]}${RANKS[f % 13]}`))?.id ?? legal[0].id;
       if (level === 1) { if (rng() < 0.22) return rng.pick(legal).id; const g = fresh(w); deal(w, rng, g); const x = `play:${name(habit(g, rng))}`; return legal.some((a) => a.id === x) ? x : legal[0].id; }
       if (level === 2) { const { face } = search(w, rng, { rounds: 160, ms: 110 }); return id(face); }
-      if (level > 3 && level !== 6) {
-        const start = performance.now(); if (rate(probe(w, rng)) < 2) return id(((CC[0] / 26) | 0) * 13 + ((CC[0] % 26) >> 1)); w.log = story(state, w); const worlds = w.log && guesses(w, rng, { most: 2000, keep: 400, ms: ms * 0.15, trust: 0.7 }); const side = w.side[seat]; const mine = w.got.reduce((a, x, i) => a + (w.side[i] === side ? x : 0), 0); const others = w.got.some((x, i) => x && w.side[i] !== side); let strong = 0; for (let s = 0; s < 4; s++) { const o = w.all[s] & ~w.own[s]; for (let x = w.own[s]; x; x &= x - 1) if (!(o & ~below((low(x) >> 1) + 1))) strong += 1; }
-        const dare = !w.nomoon && !others && (mine >= 4 * w.unit || strong >= 3); const left = () => ms * 0.92 - (performance.now() - start); let best = deep(w, rng, { ms: left() * (dare ? 0.7 : 1), worlds })[0]; if (dare) { const bold = deep(w, rng, { ms: left(), shooter: seat, worlds })[0]; if (bold[2] > best[2] + 0.02) best = bold; } return id(((best[0] / 26) | 0) * 13 + ((best[0] % 26) >> 1));
+      if (level > 3) {
+        if (PROFI.ms) ms = PROFI.ms; const start = performance.now(); if (rate(probe(w, rng)) < 2) return id(((CC[0] / 26) | 0) * 13 + ((CC[0] % 26) >> 1)); w.log = story(state, w); const worlds = w.log && guesses(w, rng, { most: PROFI.most, keep: 400, ms: ms * 0.15, trust: 0.7 }); const side = w.side[seat]; const mine = w.got.reduce((a, x, i) => a + (w.side[i] === side ? x : 0), 0); const others = w.got.some((x, i) => x && w.side[i] !== side); let strong = 0; for (let s = 0; s < 4; s++) { const o = w.all[s] & ~w.own[s]; for (let x = w.own[s]; x; x &= x - 1) if (!(o & ~below((low(x) >> 1) + 1))) strong += 1; }
+        const dare = !w.nomoon && !others && (mine >= 4 * w.unit || strong >= 3); const left = () => ms * 0.92 - (performance.now() - start); let best = deep(w, rng, { ms: left() * (dare ? 0.7 : 1), rounds: PROFI.rounds, worlds })[0]; if (dare) { const bold = deep(w, rng, { ms: left(), rounds: PROFI.rounds, shooter: seat, worlds })[0]; if (bold[2] > best[2] + 0.02) best = bold; } return id(((best[0] / 26) | 0) * 13 + ((best[0] % 26) >> 1));
       }
-      let plan = search(w, rng, { rounds: level > 3 ? 50000 : 5000, ms: level > 3 ? ms * 0.6 : 230 }); const mine = kit.sum(w.got, (x) => x) === 0 ? 0 : w.got.reduce((a, x, i) => a + (w.side[i] === w.side[seat] ? x : 0), 0); const others = w.got.some((x, i) => x && w.side[i] !== w.side[seat]);
+      let plan = search(w, rng, { rounds: 5000, ms: 230 }); const mine = kit.sum(w.got, (x) => x) === 0 ? 0 : w.got.reduce((a, x, i) => a + (w.side[i] === w.side[seat] ? x : 0), 0); const others = w.got.some((x, i) => x && w.side[i] !== w.side[seat]);
       let strong = 0; for (let s = 0; s < 4; s++) { const o = w.all[s] & ~w.own[s]; for (let x = w.own[s]; x; x &= x - 1) if (!(o & ~below((low(x) >> 1) + 1))) strong += 1; }
-      if (!others && !w.nomoon && (mine >= 4 * w.unit || strong >= 3)) { const bold = search(w, rng, { rounds: level > 3 ? 20000 : 2500, ms: level > 3 ? ms * 0.3 : 110, shooter: seat }); if (bold.face >= 0 && bold.mean > plan.mean + 0.02) plan = bold; }
+      if (!others && !w.nomoon && (mine >= 4 * w.unit || strong >= 3)) { const bold = search(w, rng, { rounds: 2500, ms: 110, shooter: seat }); if (bold.face >= 0 && bold.mean > plan.mean + 0.02) plan = bold; }
       return id(plan.face);
     },
     /** Nur für Tests und Messungen. */
-    _lab: { present, plans, row1, row2, row3, KN, keep: (t) => { if (t) KEEP = t; return KEEP; }, deep, last, story, likely, guesses, PRICE, heat: (x) => { HEAT = x; }, world, fresh, deal, moves, play, habit, rate, wise, search, burden, name, num, L, CC, CV, CI, NT, HINT, get TOP() { return TOP; }, tab: (t) => { if (t) TAB = t; return TAB; } },
+    _lab: { PROFI, present, plans, row1, row2, row3, KN, keep: (t) => { if (t) KEEP = t; return KEEP; }, deep, last, story, likely, guesses, PRICE, heat: (x) => { HEAT = x; }, world, fresh, deal, moves, play, habit, rate, wise, search, burden, name, num, L, CC, CV, CI, NT, HINT, get TOP() { return TOP; }, tab: (t) => { if (t) TAB = t; return TAB; } },
   };
 };
