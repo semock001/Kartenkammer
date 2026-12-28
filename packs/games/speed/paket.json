@@ -10,7 +10,7 @@
   "ai": "ai.js",
   "lessons": "lektionen.json",
   "players": [2],
-  "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["2", "3", "4", "5", "6", "7", "8", "9", "T", "J", "Q", "K", "A"], "copies": 1, "jokers": 4 },
+  "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["2", "3", "4", "5", "6", "7", "8", "9", "T", "J", "Q", "K", "A"], "copies": 1, "jokers": 0 },
   "difficulty": 2,
   "minutes": 5,
   "category": "ablegen",
