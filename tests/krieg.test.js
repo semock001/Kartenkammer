@@ -41,6 +41,11 @@ test('Zweimal gleich: Es wird noch einmal gestochen', () => {
   const t = exact('H8 D3 SK C4 HA C2', 'C8 H2 DK D4 D7 C3'); both(t, 'auf'); both(t, 'stechen'); both(t, 'um'); assert.equal(t.state.phase, 'krieg'); assert.equal(t.state.tiefe, 2); both(t, 'stechen'); both(t, 'um'); assert.deepEqual(counts(t), [11, 1]); assert.equal(t.state.doppelt[0], true);
 });
 
+test('Siegel: ein Ass im Stechen erbeutet, zweimal gestochen, alle Karten geholt', () => {
+  const t = exact('H8 D3 SK C4 HA C2', 'C8 H2 DK D4 D7 C3'); t.state.zaehler = 59; both(t, 'auf'); both(t, 'stechen'); both(t, 'um'); both(t, 'stechen'); both(t, 'um'); assert.equal(t.roundOver, true); assert.deepEqual(t.result.feats, [['ass', 'doppelt'], []]);
+  const u = exact('HQ HK', 'S9 S5'); both(u, 'auf'); both(u, 'auf'); assert.deepEqual(u.result.feats, [['alles'], []]);
+});
+
 test('Gleichstand nach Hausregel: drei verdeckt, jedes Mal eine mehr, nächste Karte, Farbe', () => {
   const three = exact('H8 D3 D4 D5 SK C2 C3', 'C8 H2 H3 H4 D7 C4 C5', { krieg: 3 }); both(three, 'auf'); both(three, 'stechen'); assert.equal(three.state.tisch[0].length, 5); both(three, 'um'); assert.deepEqual(counts(three), [12, 2]);
   const more = exact('H8 D3 SK C4 C5 HA C2', 'C8 H2 DK D4 D5 D7 C3', { krieg: 'mehr' }); both(more, 'auf'); both(more, 'stechen'); assert.equal(more.state.tisch[0].length, 3); both(more, 'um'); both(more, 'stechen'); assert.equal(more.state.tisch[0].length, 6);
