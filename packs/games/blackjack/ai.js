@@ -16,7 +16,7 @@
  * beim Weiterrechnen gleich. Das genügt: Die Abweichung ist viel kleiner als der Unterschied zwischen zwei Zügen.
  */
 export default (kit, tune) => {
-  const GOAL = 21; const P = { rang: 1, laenge: 14, kosten: 0.08, ...tune };
+  const GOAL = 21; const P = { rang: 1, laenge: 14, kosten: 0.05, muenze: 0.5, ...tune };
 
   /** Rechnet für eine Lage. left: Zahl der Karten je Wert 1 bis 10 (Ass ist 1), bank: Werte der bekannten Bankkarten. */
   function solver(R, weich17, left, bank, peeked) {
@@ -175,7 +175,7 @@ export default (kit, tune) => {
     const table = (e) => {
       let v = new Float64Array(size).fill(1);
       rivals.forEach((r, n) => { const now = r.now ? r.now(e) : [[0, 1]]; const a = new Float64Array(size); for (const [k, p] of now) { const d = Math.round((r.score - mine + k) / unit); for (let i = 0; i < size; i++) if (later[n][i]) a[Math.max(0, Math.min(size - 1, i + d))] += later[n][i] * p; } let sum = 0; for (let i = 0; i < size; i++) { v[i] *= sum + a[i] / 2; sum += a[i]; } });
-      for (let i = 0; i < size; i++) v[i] += (i - far) * unit * 0.02 / (steps.at(-1) * 5);                     // bei gleicher Aussicht lieber mehr Münzen
+      for (let i = 0; i < size; i++) v[i] += (i - far) * unit * P.muenze / (steps.at(-1) * 5);                     // bei gleicher Aussicht lieber mehr Münzen
       for (let n = 0; n < after; n++) { const w = new Float64Array(size); for (let i = 0; i < size; i++) { let top = -1; for (const b of steps) { let x = 0; for (const [k, p] of usual) x += p * v[Math.max(0, Math.min(size - 1, i + Math.round(k * b / unit)))]; if (x > top) top = x; } w[i] = top; } v = w; }
       return v;
     };

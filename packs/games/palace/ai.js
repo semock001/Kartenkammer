@@ -153,14 +153,14 @@ export default (kit, tune) => {
   }
   const dice4 = (seed) => { let y = seed; return () => { y = (y * 48271) % 2147483647; return y / 2147483647; }; };
   /** Lässt Möglichkeiten in denselben Welten gegeneinander antreten. go(w, i) führt die i-te aus. */
-  function contest(base, count, go, seat, rng, end, most, first = 0) {
-    const w = arena(base.x, base.n); w.S = base.S; let pool = Array.from({ length: count }, (_, i) => ({ i, sum: i === first ? 1e-6 : 0, sq: 0 }));
-    for (let k = 1; k <= most && pool.length > 1; k++) {
-      if ((k & 3) === 0 && performance.now() > end) break; base.deal(); const seed = 1 + Math.floor(rng() * 2147483645);
+  function contest(base, count, go, seat, rng, end, most, lead = 0) {
+    const w = arena(base.x, base.n); w.S = base.S; let pool = Array.from({ length: count }, (_, i) => ({ i, sum: 0, sq: 0 })); let k = 0; const mean = (m) => m.sum / Math.max(1, k) + (m.i ? 0 : lead);   // lead: Vorsprung für die erste Möglichkeit, sie gilt, wenn nichts klar besser ist
+    for (let t = 1; t <= most && pool.length > 1; t++) {
+      if ((t & 3) === 0 && performance.now() > end) break; k = t; base.deal(); const seed = 1 + Math.floor(rng() * 2147483645);
       for (const m of pool) { clone4(w, base); go(w, m.i); if (w.last < 0) play4(w, dice4(seed)); const v = value4(w, seat); m.sum += v; m.sq += v * v; }
-      if (k >= 64 && k % 32 === 0) { const top = pool.reduce((a, b) => (b.sum > a.sum ? b : a)); const err = (m) => (m.sq / k - (m.sum / k) ** 2) / k; pool = pool.filter((m) => m === top || (top.sum - m.sum) / k < 2.6 * Math.sqrt(err(m) + err(top) + 1e-9)); }
+      if (k >= 64 && k % 32 === 0) { const top = pool.reduce((a, b) => (mean(b) > mean(a) ? b : a)); const err = (m) => (m.sq / k - (m.sum / k) ** 2) / k; pool = pool.filter((m) => m === top || mean(top) - mean(m) < 2.6 * Math.sqrt(err(m) + err(top) + 1e-9)); }
     }
-    return pool.reduce((a, b) => (b.sum > a.sum ? b : a)).i;
+    return pool.reduce((a, b) => (mean(b) > mean(a) ? b : a)).i;
   }
   /** Tauschen: Welche Karten lege ich offen hin? Probiert alle Auswahlen, die nach Faustregel etwas taugen. */
   function swap4({ seat, rng, legal, game, ms }, state, x) {
@@ -171,7 +171,7 @@ export default (kit, tune) => {
     // Ein fester Tausch je Spielweise, danach beginnt, wer die niedrigste Karte hat (oder wen die Regel nennt)
     const plans = list.map((l) => ({ O: tally(l), H: tally(own.filter((c) => !l.includes(c))) }));
     const go = (w, i) => { const p = plans[i]; for (let r = 0; r < 14; r++) { w.O[seat * 14 + r] = p.O[r]; w.H[seat * 14 + r] = p.H[r]; } w.nh[seat] = nh; w.no[seat] = zahl; const first = (dealer + 1) % n; let who = first; if (o.anfang === 'verlierer' && alt) who = alt.letzter; else if (o.anfang === 'sieger' && alt) who = alt.erster; else if (o.anfang !== 'links') for (let k = 0; k < n; k++) { const t = (first + k) % n; if (low(w, t) < low(w, who)) who = t; } w.turn = who; };
-    const won = list[contest(base, list.length, go, seat, rng, performance.now() + Math.min(V.tausch, ms * 0.85), V.welten)]; return won;
+    const won = list[contest(base, list.length, go, seat, rng, performance.now() + Math.min(V.tausch, ms * 0.85), V.welten, 0.012)]; return won;
   }
   let plan = null;                                                                // was beim Tauschen offen liegen soll, einmal gerechnet und dann Schritt für Schritt ausgeführt
 

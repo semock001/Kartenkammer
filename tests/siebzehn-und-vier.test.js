@@ -474,3 +474,23 @@ test('Höhere Stufen schneiden über viele Blätter besser ab', () => {
     assert.ok(gain > 0, `Stufe ${strong} gegen ${weak}: ${gain} Münzen`);
   }
 });
+
+/* ------------------------------------------------------------------ */
+/* Stufe 4: mit fester Zahl gedachter Blätter, damit nichts an der Rechenzeit hängt */
+/* ------------------------------------------------------------------ */
+const profi = makeBrain(kit, { welten: 1500, zeit: 1e6 });
+test('Profi: zieht, solange es lohnt, hört rechtzeitig auf und rechnet als Bank mit den Einsätzen', () => {
+  const rng = makeRng(5); const ask = (t, s) => think(t, s, profi, 4, rng, { ms: 1e6 });
+  const at = (hand) => { const t = rig(newTable(2), ['S7 H8', hand]); for (const s of t.turns().slice()) t.act(s, 'setze:2'); while (t.auto()) t.runAuto(); return t; };
+  assert.equal(ask(at('S9 D9'), 1), 'genug'); assert.equal(ask(at('SK D7'), 1), 'karte', '11: überkaufen geht nur mit einem Ass kaum'); assert.equal(ask(at('ST DK'), 1), 'genug'); assert.equal(ask(at('SQ D9'), 1), 'karte');
+  const bank = (hand, big) => { const t = newTable(3, {}, { dealer: 0 }); const s = t.state; s.hands = [hand.split(' ').map(card), ['ST.0', 'SK.0', 'S2.0'].slice(0, 2), ['HT.0', 'H9.0']]; s.phase = 'bank'; s.status = ['bank', 'steht', big ? 'ein' : 'zuviel']; s.open = [true, false, true]; s.stakes = [0, 2, 10]; s.first = [0, 2, 10]; if (big) s.hands[2] = ['HT.0', 'H9.0', 'HJ.0']; s.stock = DECK.filter((c) => !s.hands.flat().includes(c)); return t; };
+  assert.equal(ask(bank('C9 C8', false), 0), 'genug', 'gegen ein kleines Blatt genügt 17'); assert.equal(ask(bank('CK C7 CQ', true), 0), 'karte', 'zehn Münzen liegen offen bei 21, zwei sind noch zu holen');
+});
+test('Profi: setzt auf Ass und Zehn hoch, auf Kleines klein, und wer im letzten Blatt weit vorn liegt, riskiert nichts', () => {
+  const rng = makeRng(6); const bet = (face, change = () => {}) => { const t = rig(newTable(3), ['S7 H8', `${face} D9`, 'H7 C8']); change(t.state); return Number(think(t, 1, profi, 4, rng, { ms: 1e6 }).split(':')[1]); }; assert.ok(bet('SA') >= 5); assert.ok(bet('S8') <= bet('SA'));
+  const end = (mine) => (s) => { s.blatt = s.blaetter; s.coins = [50, 50 + mine, 50 - mine]; }; assert.ok(bet('S8', end(25)) <= 2, 'weit vorn'); assert.equal(bet('SA', end(-9)), 10, 'mit neun zurück und einem Ass');
+});
+test('Profi: spielt mit allen Hausregeln und Spielerzahlen zu Ende', () => {
+  const quick = makeBrain(kit, { welten: 60, zeit: 1e6 }); const rng = makeRng(7); const sets = [{}, { karten: '52z', ass: 'einself', fuenf: 1, sieben: 3, kaufen: 'immer' }, { ganzebank: true, blind: true, gleichstand: 'zurueck', bank: 'feuer', feuerbank: true, feuer: 3 }, { regelbank: true, einundzwanzig: 'doppelt', kaufen: 'einmal', bank: 'fest', karten: '52', guthaben: 100 }, { bank: 'bleibt', einundzwanzig: 'sofort', guthaben: 20 }];
+  sets.forEach((o, i) => { const t = newTable([3, 5, 2, 7, 4][i], o, { seed: 60 + i }); let n = 0; while (!t.over && n++ < 3000) { if (t.auto()) { t.runAuto(); continue; } const s = t.turns()[0]; const id = think(t, s, quick, 4, rng, { ms: 1e6 }); assert.ok(t.legal(s).some((a) => a.id === id)); t.act(s, id); } assert.ok(t.over, JSON.stringify(o)); });
+});
