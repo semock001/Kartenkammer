@@ -458,12 +458,12 @@ Wer es geschafft hat, sagt das Ergebnis der Runde: `feats: [["grand"], [], []]`,
 
 ### 3.11 Echtzeit
 
-Bei manchen Spielen gibt es keine Reihenfolge: Wer schneller ist, legt zuerst. Dafür liefert `turn` alle Sitze, die gerade etwas tun können, und `live(state, seat, level)` sagt, wie schnell eine KI der Stärke 1 bis 3 auf diesem Platz ist. `null` heißt: gewöhnlicher Ablauf. Es gilt immer für alle Sitze oder für keinen, darf sich aber mit den Hausregeln ändern. Vorlagen: `packs/games/schlafmuetze` und `packs/games/speed`.
+Bei manchen Spielen gibt es keine Reihenfolge: Wer schneller ist, legt zuerst. Dafür liefert `turn` alle Sitze, die gerade etwas tun können, und `live(state, seat, level)` sagt, wie schnell eine KI der Stärke 1 bis 4 auf diesem Platz ist. `null` heißt: gewöhnlicher Ablauf. Es gilt immer für alle Sitze oder für keinen, darf sich aber mit den Hausregeln ändern. Vorlagen: `packs/games/schlafmuetze` und `packs/games/speed`.
 
 ```js
 live(state, seat, level) {
   if (state.abwechselnd) return null;
-  return { key: `zug${state.gelegt[seat]}`, wait: [2600, 1700, 1000][level - 1], react: 400 };
+  return { key: `zug${state.gelegt[seat]}`, wait: [2600, 1700, 1000, 800][level - 1], react: 400 };
 }
 ```
 
@@ -531,7 +531,7 @@ Ein Gegner-Paket bringt **Figuren** mit: Name, Bild, Spielstärke, Sprüche. Ohn
 }
 ```
 
-- `level`: 1 leicht, 2 mittel, 3 stark.
+- `level`: 1 leicht, 2 mittel, 3 stark, 4 Profi.
 - `portrait`: quadratisches PNG, 32 × 32 bis 256 × 256 Pixel.
 - `short` (optional): kurzer Name für enge Schilder am Tisch, z. B. `"Erna"`.
 - `games`: für welche Spiele, `["*"]` heißt alle.
@@ -548,7 +548,8 @@ export default (kit) => ({
 
 - `view` und `legal`: genau das, was ein Mensch auf diesem Platz sieht. Mehr gibt es nicht.
 - `sample()`: ein vollständiger Zustand, in dem alles Verdeckte **zufällig neu verteilt** ist. Mit `game.legal`, `game.apply` und `game.result` kannst du darauf vorausrechnen. `null`, wenn das Spiel das nicht anbietet.
-- Rechenzeit: höchstens etwa 600 ms je Zug, auch auf einem älteren Handy. Rechne auf Zeit (`performance.now()`) statt mit fester Anzahl Durchläufe.
+- Rechenzeit: auf Stufe 1 bis 3 höchstens etwa 600 ms je Zug, auch auf einem älteren Handy. Rechne auf Zeit (`performance.now()`) statt mit fester Anzahl Durchläufe.
+- `level: 4` („Profi“) übernimmt der Tisch: Er lässt dein Gehirn auf Stufe 3 einen Zug vorschlagen und spielt dann jeden möglichen Zug in vielen gedachten Verteilungen bis zum Ende der Runde durch, wobei alle auf Stufe 2 deines Gehirns weiterspielen. Der beste Zug gewinnt. Je schneller und besser Stufe 2 ist, desto stärker wird „Profi“. Wer es selbst machen will, schreibt `top: 4` neben `choose` und bekommt dann auch `level: 4`. In `ms` steht, wie lange der Zug dauern darf (etwa 1200, auf dem Server weniger). Mit `kit.foresee({ …alles, was choose bekommt }, { base, ids, policy, value, ms })` lässt sich das Vorausdenken auch dort benutzen, siehe `core/runtime.js`.
 - Bei Fehlern oder ungültigen Antworten springt ein Ersatzzug ein. Antwortet dein Code gar nicht mehr, übernimmt nach einigen Sekunden die allgemeine KI.
 
 ---

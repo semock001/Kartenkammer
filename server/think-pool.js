@@ -12,13 +12,15 @@ export class ThinkPool {
    *  size       höchstens so viele Threads (Standard: Kerne − 1, mindestens 1, höchstens 4)
    *  timeLimit  Rechenzeit je Zug in ms
    *  loadLimit  Zeit für Start und Laden eines Pakets in ms
+   *  profiMs    So lange überlegt „Profi“ (Stufe 4) an einem Zug, in ms. Stehen andere an, wird es weniger
    *  patience   Wer länger als so viele ms in der Schlange stand, rechnet nur noch auf Stufe 1
    */
-  constructor({ size, timeLimit = 2000, loadLimit = 8000, patience = 3000, log = () => {} } = {}) {
+  constructor({ size, timeLimit = 2000, loadLimit = 8000, patience = 3000, profiMs = 700, log = () => {} } = {}) {
     this.size = size || Math.max(1, Math.min(4, availableParallelism() - 1));
     this.timeLimit = timeLimit;
     this.loadLimit = loadLimit;
     this.patience = patience;
+    this.profiMs = profiMs;
     this.log = log;
     this.workers = new Set();
     this.queue = [];
@@ -53,7 +55,7 @@ export class ThinkPool {
     let { level } = task.job;
     if (waited > this.patience && level > 1) { level = 1; this.stats.eased += 1; }
     worker.timer = setTimeout(() => this._replace(worker, `KI-Thread antwortet nicht (${task.job.manifest.id})`), this.loadLimit);
-    worker.thread.postMessage({ ...task.job, level, id: task.id });
+    worker.thread.postMessage({ ...task.job, level, ms: Math.max(150, Math.round(this.profiMs / (1 + this.queue.length / this.size + waited / 1000))), id: task.id });
   }
 
   _spawn() {

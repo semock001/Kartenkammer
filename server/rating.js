@@ -6,7 +6,7 @@
 export const START_RATING = 1000;
 export const K = 24;
 /** Feste Werte der KI-Stufen 1 bis 3. */
-export const AI_RATING = { 1: 850, 2: 1050, 3: 1250 };
+export const AI_RATING = { 1: 850, 2: 1050, 3: 1250, 4: 1450 };
 
 export const expected = (mine, theirs) => 1 / (1 + 10 ** ((theirs - mine) / 400));
 

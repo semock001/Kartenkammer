@@ -39710,6 +39710,117 @@
        }
       ]
      }
+    },
+    {
+     "id": "graefin",
+     "name": "Gräfin Viktoria",
+     "level": 4,
+     "portrait": "graefin.png",
+     "short": "Viktoria",
+     "about": {
+      "de": "Verliert höchstens beim Krocket.",
+      "en": "Loses at croquet, if ever."
+     },
+     "lines": {
+      "start": [
+       {
+        "de": "Sie dürfen ausspielen. Falls Sie sich trauen.",
+        "en": "You may lead. If you dare."
+       }
+      ],
+      "trick": [
+       {
+        "de": "Wie aufmerksam von dir.",
+        "en": "How thoughtful of you."
+       }
+      ],
+      "win": [
+       {
+        "de": "Der Tee ist noch warm.",
+        "en": "The tea is still warm."
+       }
+      ],
+      "lose": [
+       {
+        "de": "Bemerkenswert. Noch eine Partie.",
+        "en": "Remarkable. Another game."
+       }
+      ]
+     }
+    },
+    {
+     "id": "schweiger",
+     "name": "Der Schweiger",
+     "level": 4,
+     "portrait": "schweiger.png",
+     "short": "Schweiger",
+     "about": {
+      "de": "Sein Gesicht kennt niemand. Seine Siege schon.",
+      "en": "Nobody knows the face. Everybody knows the wins."
+     },
+     "lines": {
+      "start": [
+       {
+        "de": "…",
+        "en": "…"
+       }
+      ],
+      "trick": [
+       {
+        "de": "… meiner.",
+        "en": "… mine."
+       }
+      ],
+      "win": [
+       {
+        "de": "… wie immer.",
+        "en": "… as always."
+       }
+      ],
+      "lose": [
+       {
+        "de": "… oh.",
+        "en": "… oh."
+       }
+      ]
+     }
+    },
+    {
+     "id": "colette",
+     "name": "Croupière Colette",
+     "level": 4,
+     "portrait": "colette.png",
+     "short": "Colette",
+     "about": {
+      "de": "Hat jede Karte schon tausendmal ausgeteilt.",
+      "en": "Has dealt every card a thousand times."
+     },
+     "lines": {
+      "start": [
+       {
+        "de": "Nichts geht mehr. Los!",
+        "en": "No more bets. Go!"
+       }
+      ],
+      "trick": [
+       {
+        "de": "Den hab ich kommen sehen.",
+        "en": "Saw that one coming."
+       }
+      ],
+      "win": [
+       {
+        "de": "Das Haus gewinnt.",
+        "en": "The house wins."
+       }
+      ],
+      "lose": [
+       {
+        "de": "Chapeau!",
+        "en": "Chapeau!"
+       }
+      ]
+     }
     }
    ]
   }

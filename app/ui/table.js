@@ -914,7 +914,7 @@ export class TableView {
   reward(mark, end) {
     const { feats, title } = this.view.result; const { daily, seats, kind } = this.session; const help = this.view.table.help || {}; const won = !!end?.champion; const ai = (seats || []).filter((s) => s.kind === 'ai');
     const day = end && daily ? finishDay(daily, { won, points: end.t.totals[this.me], text: end.t.players === 1 && typeof title === 'object' ? title : null }) : null;
-    this.news = { mark, day, ...award(this.game, feats?.[this.me], end && { won, strong: ai.some((s) => s.level === 3), clean: help.mode !== 'aktiv' && !help.fails?.[this.me] && end.t.moves > 0, online: kind !== 'local' }) };
+    this.news = { mark, day, ...award(this.game, feats?.[this.me], end && { won, strong: ai.some((s) => s.level >= 3), pro: ai.some((s) => s.level === 4), clean: help.mode !== 'aktiv' && !help.fails?.[this.me] && end.t.moves > 0, online: kind !== 'local' }) };
     if (this.news.list.length || this.news.rewards.length) this.later(() => play('bonus'), 700);
   }
   finish(body, foot, over, won, t) {

@@ -382,7 +382,7 @@ export class Hub {
       character = this.characters.get(id) || [...this.characters.values()].find((c) => `${c.pack}/${c.id}` === id);
       if (!character || !(character.games.includes('*') || character.games.includes(pack.id))) fail('not-found', 'Diesen Gegner gibt es hier nicht.', 'This opponent is not available here.');
     }
-    return { character, level: level == null ? null : int(level, 1, 3, 'level') };
+    return { character, level: level == null ? null : int(level, 1, 4, 'level') };
   }
 
   /** Setzt eine KI auf den Platz, ohne Wunsch eine Figur, die noch nicht am Tisch sitzt. */

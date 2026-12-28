@@ -72,6 +72,22 @@ def karl():
     for x in range(11, 21, 2): q.r(x,18,x,18,'#62d59a')
     q.mp(7,6,M2); q.mp(7,21,INK); return q.im
 
+def graefin():
+    q = P('#2f3f6a','#2a3960'); body(q,'#7a2342','#571730'); H='#2b2030'; H2='#4a3850'
+    q.mpoly([(3,30),(4,20),(9,24),(12,30)],INK); q.mpoly([(4,28),(5,21),(9,25),(11,29)],WHITE); q.e(7,0,24,12,INK); q.e(8,1,23,11,H); q.e(6,5,25,20,INK); q.e(7,6,24,19,H); face(q,'#f3d3ba','#d8a98e',y=9); q.poly([(9,8),(22,8),(22,11),(16,9),(15,9),(9,11)],H); q.r(11,3,14,3,H2)
+    q.r(9,5,22,7,INK); q.r(10,6,21,6,GOLD); q.mp(12,4,GOLD); q.mp(12,5,GOLD); q.r(15,2,16,5,GOLD); q.r(15,3,16,4,'#d2362f'); q.m(11,12,13,12,H); eyes(q,14); q.mp(11,13,INK); nose(q,16,'#d8a98e'); q.r(13,19,17,19,'#a02a3a'); q.p(18,18,'#a02a3a'); q.mp(7,18,'#d9f0ff'); q.mp(7,19,'#d9f0ff')
+    q.m(11,24,12,25,'#f4eee0'); q.r(13,26,18,27,'#f4eee0'); q.r(15,28,16,29,'#d2362f'); return q.im
+def schweiger():
+    q = P('#27503f','#234838'); K='#3a3152'; K2='#292240'; D='#120d1e'
+    q.poly([(1,31),(3,25),(9,21),(22,21),(28,25),(30,31)],INK); q.poly([(2,31),(4,26),(10,22),(21,22),(27,26),(29,31)],K); q.mpoly([(2,31),(4,26),(7,24),(8,31)],K2)
+    q.poly([(4,24),(5,10),(11,2),(16,0),(20,2),(26,10),(27,24),(20,29),(11,29)],INK); q.poly([(5,23),(6,10),(12,3),(16,1),(19,3),(25,10),(26,23),(20,28),(11,28)],K); q.poly([(16,1),(19,3),(25,10),(26,23),(23,25),(22,12)],K2)
+    q.e(8,7,23,27,INK); q.e(9,8,22,26,D); q.m(11,14,13,15,GOLD2); q.m(12,14,13,14,'#ffe9a8'); q.m(10,13,10,13,GOLD2)
+    q.r(14,27,17,31,INK); q.r(15,27,16,30,GOLD); q.r(20,24,29,31,INK); q.poly([(21,25),(24,24),(28,26),(26,31),(21,31)],WHITE); q.r(23,27,24,29,'#d2362f'); return q.im
+def colette():
+    q = P('#7a3f8a','#70397f'); body(q,'#f0ebe2','#c9c2b6'); H='#1f2f4a'; H2='#35507a'; q.mpoly([(8,31),(9,25),(13,29),(13,31)],'#1b1b2a')
+    q.r(5,6,26,20,INK); q.e(5,2,26,18,INK); q.r(6,7,25,19,H); q.e(6,3,25,17,H); face(q,'#b87a52','#925a38',y=10); q.r(9,9,22,11,H); q.r(10,5,13,5,H2)
+    q.r(3,8,28,12,INK); q.r(4,9,27,11,'#2fae74'); q.r(5,9,12,9,'#9be8bf'); q.r(8,7,23,8,INK); q.r(8,8,23,8,'#e8b04a'); eyes(q,15); q.mp(11,14,INK); nose(q,17,'#925a38'); q.r(13,20,18,20,'#d2362f'); q.r(14,20,16,20,WHITE); q.m(7,17,7,19,GOLD)
+    q.r(12,24,19,27,INK); q.m(12,24,14,27,'#d2362f'); q.r(15,25,16,26,'#ff8a78'); return q.im
 def zoe():
     q = P('#2b4c86','#264478'); body(q,'#2b2438','#1b1628','#f2b542'); H='#3f9a86'; q.r(6,5,25,22,INK); q.r(7,6,24,21,H); q.r(8,2,20,7,INK); q.r(9,3,19,7,H); face(q,'#c98a5e','#a56a44',y=10); q.poly([(9,9),(22,9),(22,12),(12,12),(9,15)],H)
     q.r(8,13,23,17,INK); q.r(10,14,14,16,'#e2503f'); q.r(17,14,21,16,'#e2503f'); q.p(11,14,WHITE); q.p(18,14,WHITE); nose(q,18,'#a56a44'); q.r(14,20,19,20,WHITE); q.p(13,19,INK); return q.im
@@ -123,8 +139,14 @@ CHAR = [
   {'start':[{'de':'Interessante Ausgangslage.','en':'An interesting position.'}],'trick':[{'de':'Wie berechnet.','en':'As calculated.'}],'win':[{'de':'Quod erat demonstrandum.','en':'Quod erat demonstrandum.'}],'lose':[{'de':'Statistisch gesehen Pech.','en':'Statistically, bad luck.'}]}),
  ('karl','KARL-32',karl,3,{'de':'Baujahr 1984, 32 Kilobyte, eins pro Karte.','en':'Built 1984, 32 kilobytes, one per card.'},
   {'start':[{'de':'BEREIT.','en':'READY.'}],'trick':[{'de':'STICH GESPEICHERT.','en':'TRICK SAVED.'}],'win':[{'de':'SIEG = WAHR','en':'WIN = TRUE'}],'lose':[{'de':'FEHLER IN ZEILE 10','en':'ERROR IN LINE 10'}]}),
+ ('graefin','Gräfin Viktoria',graefin,4,{'de':'Verliert höchstens beim Krocket.','en':'Loses at croquet, if ever.'},
+  {'start':[{'de':'Sie dürfen ausspielen. Falls Sie sich trauen.','en':'You may lead. If you dare.'}],'trick':[{'de':'Wie aufmerksam von dir.','en':'How thoughtful of you.'}],'win':[{'de':'Der Tee ist noch warm.','en':'The tea is still warm.'}],'lose':[{'de':'Bemerkenswert. Noch eine Partie.','en':'Remarkable. Another game.'}]}),
+ ('schweiger','Der Schweiger',schweiger,4,{'de':'Sein Gesicht kennt niemand. Seine Siege schon.','en':'Nobody knows the face. Everybody knows the wins.'},
+  {'start':[{'de':'…','en':'…'}],'trick':[{'de':'… meiner.','en':'… mine.'}],'win':[{'de':'… wie immer.','en':'… as always.'}],'lose':[{'de':'… oh.','en':'… oh.'}]}),
+ ('colette','Croupière Colette',colette,4,{'de':'Hat jede Karte schon tausendmal ausgeteilt.','en':'Has dealt every card a thousand times.'},
+  {'start':[{'de':'Nichts geht mehr. Los!','en':'No more bets. Go!'}],'trick':[{'de':'Den hab ich kommen sehen.','en':'Saw that one coming.'}],'win':[{'de':'Das Haus gewinnt.','en':'The house wins.'}],'lose':[{'de':'Chapeau!','en':'Chapeau!'}]})
 ]
-SHORT = {'hilde':'Hilde','fiete':'Fiete','wilma':'Wilma','mau':'Mau','erna':'Erna','null':'Null'}
+SHORT = {'hilde':'Hilde','fiete':'Fiete','wilma':'Wilma','mau':'Mau','erna':'Erna','null':'Null','graefin':'Viktoria','schweiger':'Schweiger','colette':'Colette'}
 ANIMALS = [('fuchs',fuchs),('eule',eule),('baer',baer),('frosch',frosch),('hase',hase),('rabe',rabe),('igel',igel),('drache',drache)]
 
 # --- Münzen ---------------------------------------------------------------
@@ -176,7 +198,7 @@ if __name__ == '__main__':
     d.ellipse([13,9,50,54], fill=hexc(INK)); d.ellipse([14,10,49,53], fill=hexc(GOLD)); d.ellipse([17,13,46,50], fill=hexc('#8c2428')); d.ellipse([24,19,39,34], fill=hexc(GOLD)); d.polygon([(29,30),(34,30),(39,45),(24,45)], fill=hexc(GOLD))
     ip = os.path.join(ROOT,'assets/icons'); os.makedirs(ip, exist_ok=True)
     for n in (32, 180, 192, 512): ic.convert('RGB').resize((n,n), Image.NEAREST).save(os.path.join(ip, f'icon-{n}.png'))
-    prev = Image.new('RGBA', (8*36, 36*2+60), hexc('#1b1326'))
+    prev = Image.new('RGBA', (len(CHAR)*36, 36*2+60), hexc('#1b1326'))
     for k,(i,_,f,*_) in enumerate(CHAR): prev.paste(f(), (k*36+2, 2))
     for k,(i,f) in enumerate(ANIMALS): prev.paste(f(), (k*36+2, 38))
     x = 2

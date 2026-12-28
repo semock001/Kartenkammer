@@ -4,7 +4,7 @@ import { tr, tx } from '../i18n.js';
 import { read, write, saves, settings, setSetting } from '../store.js';
 import { defaultOptions, cleanOptions, withoutOnce, playerCounts, usualPlayers, roundChoices, goalOf, teamsOf } from '../../core/runtime.js';
 import * as packs from '../packs.js';
-import { btn, sheet, chips, field, optionControls, rulesDrawer, helpField, levelMark, toggle, toast, errorText } from './common.js';
+import { LEVELS, btn, sheet, chips, field, optionControls, rulesDrawer, helpField, levelMark, toggle, toast, errorText } from './common.js';
 
 /** Figur auswählen. */
 export function pickOpponent(gameId, current) {
@@ -18,6 +18,9 @@ export function defaultCrew(gameId, n) {
   const all = packs.characters(gameId); const easy = all.filter((c) => c.level === 1); const mid = all.filter((c) => c.level === 2);
   return [...new Set([easy[0], mid[0], easy[1], mid[1], ...all].filter(Boolean).map((c) => c.key))].slice(0, n);
 }
+
+/** Lauter Gegner einer Stärke. Reichen die Figuren nicht, kommen die nächststärkeren dazu, dann die schwächeren. */
+export function crewOf(gameId, n, level) { const far = (c) => (c.level >= level ? c.level - level : 10 + level - c.level); return packs.characters(gameId).sort((a, b) => far(a) - far(b)).map((c) => c.key).slice(0, n); }
 
 /** Startet ohne Umwege: angefangene Partie fortsetzen oder Bauernskat gegen leichte Gegner. */
 export function quickStart(app) {
@@ -44,11 +47,14 @@ export function openSetup(app, book, go) {
   const state = { players: playerCounts(m, last?.options).includes(last?.players) ? last.players : usualPlayers(m, last?.options), rounds: last?.rounds, options: last ? cleanOptions(m, last.options) : defaultOptions(m), crew: last?.crew || [], ranked: false };
   const s = sheet(tr('Neue Partie', 'New game')); const opp = h('div.opponents');
   const crew = () => { const known = packs.characters(book.id).map((c) => c.key); state.crew = state.crew.filter((k) => known.includes(k)); const fallback = defaultCrew(book.id, 8).filter((k) => !state.crew.includes(k)); while (state.crew.length < state.players - 1) state.crew.push(fallback.shift() || known[0]); return state.crew.slice(0, state.players - 1); };
-  const people = h('div');
+  const people = h('div'); const strength = h('div.gap-s');
   const online = h('div');
-  const draw = () => { online.hidden = state.players === 1 && Math.max(...counts) > 1; fill(people, state.players > 1 && field(state.players > 2 ? tr('Deine Mitspieler', 'Your opponents') : tr('Dein Gegner', 'Your opponent'), opp)); drawCrew(); };
+  const draw = () => { online.hidden = state.players === 1 && Math.max(...counts) > 1; fill(people, state.players > 1 && field(state.players > 2 ? tr('Deine Mitspieler', 'Your opponents') : tr('Dein Gegner', 'Your opponent'), h('div.stack-v', strength, opp))); drawCrew(); };
   const partner = (seat) => { const t = teamsOf(m, state.players, state.options); return !!t && t[seat] === t[0]; };
-  const drawCrew = () => fill(opp, crew().map((key, i) => { const c = packs.character(key); return h('button.opp', { type: 'button', 'aria-label': tr(`Gegner ${i + 1}: ${tx(c.name)}, ändern`, `Opponent ${i + 1}: ${tx(c.name)}, change`), onclick: async () => { const pick = await pickOpponent(book.id, key); if (pick) { const j = state.crew.indexOf(pick.key); if (j >= 0) state.crew[j] = key; state.crew[i] = pick.key; draw(); } } }, h('img.pix', { src: c.url, alt: '' }), h('b', tx(c.name), partner(i + 1) && h('span.tag.gold', { style: { marginLeft: '8px' } }, tr('dein Partner', 'your partner'))), levelMark(c.level), h('small', tr('Antippen zum Wechseln', 'Tap to change'))); }));
+  /* Eine Stärke für alle: tauscht die Runde aus. Wer mischen will, tippt die Figuren einzeln an. */
+  const levels = [...new Set(packs.characters(book.id).map((c) => c.level))].sort((a, b) => a - b); const same = () => { const l = crew().map((key) => packs.character(key).level); return l.every((x) => x === l[0]) ? l[0] : null; };
+  const drawStrength = () => fill(strength, levels.length > 1 && chips(levels.map((l) => ({ value: l, label: LEVELS()[l] })), same(), (l) => { state.crew = crewOf(book.id, state.players - 1, l); drawCrew(); }));
+  const drawCrew = () => { drawStrength(); fill(opp, crew().map((key, i) => { const c = packs.character(key); return h('button.opp', { type: 'button', 'aria-label': tr(`Gegner ${i + 1}: ${tx(c.name)}, ändern`, `Opponent ${i + 1}: ${tx(c.name)}, change`), onclick: async () => { const pick = await pickOpponent(book.id, key); if (pick) { const j = state.crew.indexOf(pick.key); if (j >= 0) state.crew[j] = key; state.crew[i] = pick.key; draw(); } } }, h('img.pix', { src: c.url, alt: '' }), h('b', tx(c.name), partner(i + 1) && h('span.tag.gold', { style: { marginLeft: '8px' } }, tr('dein Partner', 'your partner'))), levelMark(c.level), h('small', tr('Antippen zum Wechseln', 'Tap to change'))); })); };
   draw();
   const rounds = roundsField(m, state); const seatsBox = h('div');
   const places = () => { const now = playerCounts(m, state.options); fill(seatsBox, now.length > 1 && field(tr('Spieler am Tisch', 'Players at the table'), chips(now.map((n) => ({ value: n, label: String(n) })), state.players, (n) => { state.players = n; draw(); rounds.redraw(); }))); };   // die Spielart kann die Zahl der Plätze festlegen

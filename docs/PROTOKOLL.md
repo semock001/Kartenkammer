@@ -102,7 +102,7 @@ App → `{ t:'board', game, mode:'online'|'solo', scope:'world'|'country', count
 Server → `{ t:'board', rid, rows:[{ place, name, tag, country, avatar, rating, games, wins, best, you }], you: Zeile|null, total }`
 
 - Gewertet wird nur, was auf dem Server gespielt wurde. `online` = mindestens zwei Menschen am Tisch, `solo` = ein Mensch gegen KI.
-- `rating`: Elo-Zahl, Start 1000. Paarweiser Vergleich der Partie-Endstände, K = 24, durch die Zahl der Gegner geteilt. KI-Gegner haben feste Werte: 850, 1050, 1250.
+- `rating`: Elo-Zahl, Start 1000. Paarweiser Vergleich der Partie-Endstände, K = 24, durch die Zahl der Gegner geteilt. KI-Gegner haben feste Werte: 850, 1050, 1250, 1450.
 - `best`: beste Partie nach Punkten.
 - Patiencen (Spiele nur für eine Person) gibt es nur als `solo`. Ihre Liste ist nach `best` geordnet, `wins` zählt gewonnene Partien. `lobby.create` und `lobby.quick` lehnt der Server für sie ab.
 - Spiele, die auch mit mehreren gehen, brauchen für `lobby.solo` mindestens einen Mitspieler.

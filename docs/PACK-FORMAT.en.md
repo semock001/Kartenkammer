@@ -275,12 +275,12 @@ ctx.emit({ type: 'deal' });  ctx.emit({ type: 'flip' });
 
 ### 3.10 Real time
 
-Some games have no turn order: whoever is faster plays first. For these, `turn` returns every seat that can do something right now, and `live(state, seat, level)` says how fast an AI of strength 1 to 3 is on this seat. `null` means the usual flow. It applies to all seats or to none, but may depend on the house rules. Templates: `packs/games/schlafmuetze` and `packs/games/speed`.
+Some games have no turn order: whoever is faster plays first. For these, `turn` returns every seat that can do something right now, and `live(state, seat, level)` says how fast an AI of strength 1 to 4 is on this seat. `null` means the usual flow. It applies to all seats or to none, but may depend on the house rules. Templates: `packs/games/schlafmuetze` and `packs/games/speed`.
 
 ```js
 live(state, seat, level) {
   if (state.turnBased) return null;
-  return { key: `play${state.played[seat]}`, wait: [2600, 1700, 1000][level - 1], react: 400 };
+  return { key: `play${state.played[seat]}`, wait: [2600, 1700, 1000, 800][level - 1], react: 400 };
 }
 ```
 
@@ -303,7 +303,7 @@ If your game should not wait forever, `limit(state, seat)` returns the time for 
 An opponent pack brings **characters**: name, picture, strength, lines. Without `entry` they play with the brain of the respective game. With `entry` they think for themselves. See `examples/ki-zocker/` for a complete example.
 
 - `games`: list of game ids or `["*"]`
-- `characters`: `[{ id, name, short, level: 1|2|3, portrait: "x.png", about, lines: { start: […], trick: […], win: […], lose: […] } }]`
+- `characters`: `[{ id, name, short, level: 1|2|3|4, portrait: "x.png", about, lines: { start: […], trick: […], win: […], lose: […] } }]`
 - `portrait`: square PNG, 32 × 32 to 256 × 256 pixels
 
 ```js
@@ -314,7 +314,7 @@ export default (kit) => ({
 });
 ```
 
-`view` and `legal` are exactly what a human in that seat sees. `sample()` returns a full state in which everything hidden is **randomly redistributed**; use `game.legal`, `game.apply` and `game.result` to look ahead. Take at most about 600 ms per move, even on an older phone: measure time with `performance.now()` instead of running a fixed number of simulations. Errors or invalid answers are replaced by a fallback move. If your code stops answering altogether, the general AI takes over after a few seconds.
+`view` and `legal` are exactly what a human in that seat sees. `sample()` returns a full state in which everything hidden is **randomly redistributed**; use `game.legal`, `game.apply` and `game.result` to look ahead. Take at most about 600 ms per move, even on an older phone: measure time with `performance.now()` instead of running a fixed number of simulations. `level: 4` (“pro”) is handled by the table: your brain suggests a move at level 3, then every possible move is played out to the end of the round in many imagined deals, with everybody continuing on your level 2. To do it yourself, add `top: 4` next to `choose`; `ms` says how long the move may take, and `kit.foresee(input, { base, ids, policy, value, ms })` gives you the same look-ahead. Errors or invalid answers are replaced by a fallback move. If your code stops answering altogether, the general AI takes over after a few seconds.
 
 ## 5. Card sets (`kind: "cards"`)
 

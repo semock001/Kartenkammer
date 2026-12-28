@@ -9,13 +9,13 @@ const load = (file) => {
   return modules.get(file);
 };
 
-parentPort.on('message', async ({ id, gameFile, brainFile, manifest, snapshot, seat, level }) => {
+parentPort.on('message', async ({ id, gameFile, brainFile, manifest, snapshot, seat, level, ms }) => {
   let action = null;
   try {
     const game = await load(gameFile);
     const brain = brainFile ? await load(brainFile) : fallbackBrain;
     parentPort.postMessage({ id, started: true }); // Ab hier läuft die Uhr
-    action = think(Table.restore(snapshot, { game, manifest }), seat, brain, level);
+    action = think(Table.restore(snapshot, { game, manifest }), seat, brain, level, undefined, { ms });
   } catch (error) {
     console.warn(`KI-Fehler (${manifest?.id}): ${error.message}`);
   }

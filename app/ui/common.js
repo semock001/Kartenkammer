@@ -31,8 +31,8 @@ export const btn = (label, onclick, cls = '', props = {}) => h(`button.btn${cls 
 export function pips(n, max = 5) {
   return h('span.pips', { role: 'img', 'aria-label': tr(`${n} von ${max}`, `${n} of ${max}`) }, Array.from({ length: max }, (_, i) => h(`i${i < n ? '.on' : ''}`)));
 }
-export const LEVELS = () => ['', tr('leicht', 'easy'), tr('mittel', 'medium'), tr('stark', 'strong')];
-export const levelMark = (l) => h('span.level', { 'data-l': l }, h('i.on'), h(l > 1 ? 'i.on' : 'i'), h(l > 2 ? 'i.on' : 'i'), ` ${LEVELS()[l] || ''}`);
+export const LEVELS = () => ['', tr('leicht', 'easy'), tr('mittel', 'medium'), tr('stark', 'strong'), tr('Profi', 'pro')];
+export const levelMark = (l) => h('span.level', { 'data-l': l }, [1, 2, 3, 4].map((n) => h(l >= n ? 'i.on' : 'i')), ` ${LEVELS()[l] || ''}`);
 
 export function toast(text, bad) {
   const area = document.getElementById('toasts');

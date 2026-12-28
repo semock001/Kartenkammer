@@ -17,6 +17,7 @@ const SPARE_CHARACTERS = [
   { id: 'lehrling', name: { de: 'Lehrling', en: 'Apprentice' }, level: 1 },
   { id: 'geselle', name: { de: 'Geselle', en: 'Journeyman' }, level: 2 },
   { id: 'meisterin', name: { de: 'Meisterin', en: 'Master' }, level: 3 },
+  { id: 'grossmeister', name: { de: 'Großmeister', en: 'Grandmaster' }, level: 4 },
 ];
 
 /** Modul eines Pakets laden (Spiel oder KI-Kopf). */

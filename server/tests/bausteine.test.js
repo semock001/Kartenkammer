@@ -76,7 +76,7 @@ test('Defekte Pakete werden mit Begründung übersprungen', async () => {
     assert.equal(games.size, 0);
     assert.equal(problems.length, 2);
     assert.match(problems[0], /Paket kaputt übersprungen: paket.json ist nicht lesbar/);
-    assert.equal(characters.size, 3, 'Ersatzfiguren');
+    assert.equal(characters.size, 4, 'Ersatzfiguren');
   } finally { rmSync(dir, { recursive: true }); }
 });
 
