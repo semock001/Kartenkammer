@@ -205,11 +205,7 @@ export class TableView {
         if (list.some((a) => a.order != null)) list.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));   // z. B. ein gesperrter Wert an seinem gewohnten Platz
         const row = h('div.set', g && h('span.group', h('span', g))); box.append(row);   // im flachen Querformat eine Zeile je Gruppe
         for (const id of new Set(list.map((a) => a.scale).filter(Boolean))) row.append(this.slider(id, list.filter((a) => a.scale === id)));
-<<<<<<< HEAD
-        for (const a of list.filter((x) => !x.scale)) (a.quiet && edge || row).append(this.actBtn(a, [a.icon && suitIcon(a.icon), a.label ? (a.icon ? suitText(a.label, a.icon) : this.text(a.label)) : tr('Hierhin', 'Here')], `${this.lesson?.kind === 'do' && !a.icon ? (this.wanted.has(a.id) ? 'gold' : 'muted') : a.tone || (a.icon ? 'paper' : 'blue')}${a.selected ? ' on' : ''}${this.tipCard === a.id ? ' on' : ''}${this.lesson && this.wanted.has(a.id) ? ' want' : ''}${a.quiet && !side && !edge ? ' q' : ''}${a.big ? ' huge' : ''}`, a.selected !== undefined ? { 'aria-pressed': String(!!a.selected) } : {}));
-=======
-        for (const a of list.filter((x) => !x.scale)) (a.quiet && edge || row).append(btn([a.icon && suitIcon(a.icon), a.label ? (a.icon ? suitText(a.label, a.icon) : this.text(a.label)) : tr('Hierhin', 'Here')], (e) => this.push(a, e), `${this.lesson?.kind === 'do' && !a.icon ? (this.wanted.has(a.id) ? 'gold' : 'muted') : a.tone || (a.icon ? 'paper' : 'blue')}${a.selected || this.choice === a.id ? ' on' : ''}${this.tipCard === a.id ? ' on' : ''}${this.lesson && this.wanted.has(a.id) ? ' want' : ''}${a.quiet && !side && !edge ? ' q' : ''}`, a.selected !== undefined ? { 'aria-pressed': String(!!a.selected) } : { 'data-id': a.id }));
->>>>>>> spiel/bridge
+        for (const a of list.filter((x) => !x.scale)) (a.quiet && edge || row).append(this.actBtn(a, [a.icon && suitIcon(a.icon), a.label ? (a.icon ? suitText(a.label, a.icon) : this.text(a.label)) : tr('Hierhin', 'Here')], `${this.lesson?.kind === 'do' && !a.icon ? (this.wanted.has(a.id) ? 'gold' : 'muted') : a.tone || (a.icon ? 'paper' : 'blue')}${a.selected || this.choice === a.id ? ' on' : ''}${this.tipCard === a.id ? ' on' : ''}${this.lesson && this.wanted.has(a.id) ? ' want' : ''}${a.quiet && !side && !edge ? ' q' : ''}${a.big ? ' huge' : ''}`, a.selected !== undefined ? { 'aria-pressed': String(!!a.selected) } : { 'data-id': a.id }));
       }
       if (edge?.children.length) top.push(edge);
       top.push(box);
@@ -325,12 +321,8 @@ export class TableView {
     const fans = v.zones.some((z) => z.owner != null && z.owner !== this.me && z.cards.some((c) => c.face));   // offene Blätter bei den Gegnern
     const low = wide && H < 430; let ts = myGrid ? 1.04 : low ? 0.8 : 1;   // Stichkarten im flachen Querformat kleiner
     const laid = !wide && !tight && v.zones.some((z) => z.owner != null && z.owner !== this.me && z.kind !== 'hand' && z.kind !== 'grid' && z.cards.length);   // Auslage eines Gegners unter seinem Fächer
-<<<<<<< HEAD
-    const top = 4 + plateH + (net && !v.zones.some((z) => z.owner != null && z.owner !== this.me && z.cards.length) ? 6 : laid ? ch * 0.98 : myGrid ? gridRows * ch * 1.07 + 8 : tight && !fans ? 6 : !wide ? ch * 0.42 : n === 4 || rowTop ? ch * (low && !fans ? 0.38 : 0.44) : 0) + (v.seats.some((x, i) => x.bet && i !== this.me) || (v.pot != null && !low) ? 26 : 0);
-=======
     const wideOpen = v.zones.find((z) => z.open && z.owner !== this.me && z.cards.length); const os = wide ? (low ? 0.62 : 0.72) : clamp(0.62, H / ch / 8.6, 0.84); const topOpen = wideOpen && (!wide || spots.get(wideOpen.owner).side === 'top') ? ch * os + (wide ? 8 : 12) : 0;   // offenes Blatt über die ganze Breite
-    const top = 4 + plateH + (topOpen || (laid ? ch * 0.98 : myGrid ? gridRows * ch * 1.07 + 8 : tight && !fans ? 6 : !wide ? ch * 0.42 : n === 4 || rowTop ? ch * (low && !fans ? 0.38 : 0.44) : 0)) + (v.seats.some((x, i) => x.bet && i !== this.me) || (v.pot != null && !low) ? 26 : 0);
->>>>>>> spiel/bridge
+    const top = 4 + plateH + (topOpen || (net && !v.zones.some((z) => z.owner != null && z.owner !== this.me && z.cards.length) ? 6 : laid ? ch * 0.98 : myGrid ? gridRows * ch * 1.07 + 8 : tight && !fans ? 6 : !wide ? ch * 0.42 : n === 4 || rowTop ? ch * (low && !fans ? 0.38 : 0.44) : 0)) + (v.seats.some((x, i) => x.bet && i !== this.me) || (v.pot != null && !low) ? 26 : 0);
     // Knöpfe während eines Stichs (Ansagen) sollen die Karten nicht verdecken: Der Stich rückt hoch und wird bei Bedarf kleiner
     const over = !wide && !this.lesson && v.zones.some((z) => z.kind === 'trick' && z.cards.length) ? [...this.dock.children].filter((x) => x.classList.contains('acts')).reduce((n, x) => n + x.offsetHeight + 7, 0) + Math.max(0, tail - dockH) : 0;
     const taught = !!this.lesson && !wide && !myGrid; const bottom = H - handH - dockH - 6 - over - (taught ? ch * 0.2 : 0); if (over) ts = clamp(0.7, (bottom - top) / (ch * 1.45), ts); else if (taught) ts = clamp(0.6, (bottom - top) / (ch * 1.64), ts);   // im Tutorial braucht die Tafel Platz
