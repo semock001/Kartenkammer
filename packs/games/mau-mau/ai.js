@@ -22,7 +22,7 @@ export default (kit, tune) => {
    * skipNear, duo: Strafkarten und Aussetzen, vor allem wenn der Nächste fast fertig ist (höchstens close Karten), wishLack: eine Farbe wünschen, die dem Nächsten fehlt.
    */
   const OLD = { follow: 1.6, more: 8, wish: 9, wishEnd: 2, worth: 0.3, seven: 0.5, sevenNear: 10, skip: 0.5, skipNear: 8, duo: 3, close: 2, noise: 1.5, wishLack: 0 };
-  let PRO = { ...OLD, seven: 0.2, close: 1, wishLack: 0.6, most: 6000, least: 12, cut: 2.6, margin: 0.5, ...tune };
+  const PRO = { ...OLD, seven: 0.2, close: 1, wishLack: 0.6, most: 6000, least: 12, cut: 2.6, margin: 0.5, ...tune };
   /** Welche Farbe hat der Nächste wohl nicht? Wer ziehen musste, hatte sie nicht. */
   function missing(game, s, me) { const p = game.next(s, me); const m = s.mies?.[p]; return m && m.n > 0 && m.n >= s.hands[p].length - 1 ? m.s : null; }
   /** Vernünftiger Zug nach Faustregeln. dice streut ein wenig. */
@@ -135,11 +135,9 @@ export default (kit, tune) => {
     };
   }
 
-  const BASIS = PRO; const PROBE = (o, level) => { const p = o?.probe; PRO = p ? { ...BASIS, ...(level > 4 ? p.b : p.a) } : BASIS; };
   return {
-    top: 4, lab: { habit, OLD },
-    choose({ legal, seat, level, rng, game, view, sample, ms = 400, options }) {
-      PROBE(options, level);
+    top: 4,
+    choose({ legal, seat, level, rng, game, view, sample, ms = 400 }) {
       const has = (id) => legal.some((a) => a.id === id); const awake = view.merk?.impuls ?? 1; const hand = view.zones.find((z) => z.id === `hand${seat}`).cards.map((c) => c.id);
       if (has('mau') && hand.length === 1 && awake >= game.VERGISST[level - 1]) return 'mau';
       if (has('erwischt') && awake >= game.SCHLAEFT[level - 1]) return 'erwischt';

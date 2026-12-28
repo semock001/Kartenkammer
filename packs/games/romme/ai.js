@@ -19,7 +19,7 @@
  */
 export default (kit, tune) => {
   const { SUITS } = kit;
-  let PROFI = { most: 4000, least: 8, wide: 7, old: 1, joker: 0.88, near: 22, foe: { w0: -5 }, cut: 2.6, margin: 0.4, ...tune };   // Verteilungen höchstens und mindestens, Züge zur Auswahl, ab wann einer ausscheidet und wie deutlich er besser sein muss
+  const PROFI = { most: 4000, least: 8, wide: 7, old: 1, joker: 0.88, near: 22, foe: { w0: -5 }, cut: 2.6, margin: 0.4, ...tune };   // Verteilungen höchstens und mindestens, Züge zur Auswahl, ab wann einer ausscheidet und wie deutlich er besser sein muss
   /* ---------------------------------------------------------------- */
   /* Profi: eine eigene schnelle Welt                                   */
   /* ---------------------------------------------------------------- */
@@ -267,7 +267,6 @@ export default (kit, tune) => {
     const list = away.slice(0, PROFI.wide); if (!first && goal.act === 'abwerfen') { const k = codeOf(goal.cards[0]); const i = list.findIndex((x) => x.k === k); const x = i < 0 ? away.find((y) => y.k === k) : list.splice(i, 1)[0]; if (x) { if (PROFI.old) list.unshift(x); else list.push(x); } }
     const c = list[duel(s, list.map((x) => drop(x.k)), ms, rng)].c; return { cards: [c], act: 'abwerfen' };
   }
-  const BASIS = PROFI; function PROBE(o, level) { const p = o?.probe; PROFI = p ? { ...BASIS, ...(level > 4 ? p.b : p.a) } : BASIS; }
 
   let last = { key: '', goal: null };       // das Vorhaben gilt, bis sich Hand oder Tisch ändern
   /** Auslagen, an die der Sitz gerade anlegen darf. */
@@ -275,9 +274,9 @@ export default (kit, tune) => {
 
   return {
     top: 4,
-    choose({ legal, seat, level, game, sample, rng, ms = 400, options }) {
+    choose({ legal, seat, level, game, sample, rng, ms = 400 }) {
       const state = sample(); const T = game.tools.by(state.rules);
-      const can = new Set(legal.map((a) => a.id)); const pro = level > 3 && able(state.rules); PROBE(options, level); level = Math.min(level, 3);
+      const can = new Set(legal.map((a) => a.id)); const pro = level > 3 && able(state.rules); level = Math.min(level, 3);
       if (pro && state.phase === 'draw') { const id = profiDraw(T, state, seat, legal, ms / 2, rng); if (id) return id; }
       if (state.phase === 'draw') {
         const deep = level > 1 ? wantsDeep(T, state, seat, level, legal) : null;

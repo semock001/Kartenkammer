@@ -23,8 +23,7 @@ export default (kit, tune) => {
    * hand, nearby: so viele Karten bleiben auf der Hand, solange die anderen noch mehr als nearby haben.
    */
   const OLD = { two: 0.6, ice: 1, one: 0.35, seen: 0.55, his: 1, base: 14, pile: 13, own: 24, full: 12, three: 26, pair: 11, pairVal: 0.4, val: 0.25, black: 9, blackBig: 1, joker: 85, deuce: 45, freeze: 4, big: 3, lone: 0.35, both: 0.6, wild: 0.3, first: 1, late: 2, hand: 0, nearby: 4, whole: 0, noise: 5 };
-  let PRO = { ...OLD, whole: 1, wild: 0, joker: 120, deuce: 70, three: 20, pair: 8, shun: 0.7, wide: 8, most: 6000, least: 8, cut: 2.6, margin: 0.8, parts: 1, ...tune }; let Q = OLD; let until = 0;
-  const BASIS = PRO; const PROBE = (o, level) => { const p = o?.probe; PRO = p ? { ...BASIS, ...(level > 4 ? p.b : p.a) } : BASIS; };
+  const PRO = { ...OLD, whole: 1, wild: 0, joker: 120, deuce: 70, three: 20, pair: 8, shun: 0.7, wide: 8, most: 6000, least: 8, cut: 2.6, margin: 0.8, parts: 1, ...tune }; let Q = OLD; let until = 0;
   const RANKS = '3456789TJQKA2'; const VAL = [5, 5, 5, 5, 5, 10, 10, 10, 10, 10, 10, 20, 20, 50, 0]; const SUITS = 'CSHD';
   const code = (c) => (c[0] === 'X' ? 13 : c[1] === '3' && 'HD'.includes(c[0]) ? 14 : RANKS.indexOf(c[1]));
   const exact = (c) => { const r = code(c); return r > 0 && r < 12 ? r + 16 * SUITS.indexOf(c[0]) : r; };
@@ -347,8 +346,8 @@ export default (kit, tune) => {
     top: 4,
     /** Das Vorhaben hinter dem letzten Zug, für die Begründung im Tipp (explain). */
     goal: () => last.goal,
-    choose({ seat, level = 2, legal, sample, game, ms = 400, options: chosen }) {
-      PROBE(chosen, level); Q = level > 3 ? PRO : OLD; until = performance.now() + ms; const state = sample(); const can = new Set(legal.map((a) => a.id)); const key = JSON.stringify([seat, level, state.turns, state.phase, state.hands[seat], state.pile.length, state.melds, state.rules, ...(state.antwort ? [state.antwort] : [])]);
+    choose({ seat, level = 2, legal, sample, game, ms = 400 }) {
+      Q = level > 3 ? PRO : OLD; until = performance.now() + ms; const state = sample(); const can = new Set(legal.map((a) => a.id)); const key = JSON.stringify([seat, level, state.turns, state.phase, state.hands[seat], state.pile.length, state.melds, state.rules, ...(state.antwort ? [state.antwort] : [])]);
       if (last.key !== key) last = { key, goal: decide(state, seat, level, game, legal) };
       const { act } = last.goal; let { cards } = last.goal; const { pick } = state; if (game.rules(state).mehr) cards = [...cards.filter(game.isWild), ...cards.filter((c) => !game.isWild(c))];   // Joker zuerst, dann bleiben Paare gewählt
       // Zwei gleiche Karten sind austauschbar: Es zählt, was gewählt ist, nicht welches Exemplar

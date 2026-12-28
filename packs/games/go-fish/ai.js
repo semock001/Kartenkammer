@@ -13,7 +13,7 @@
  * Eine Frage besteht aus mehreren Schritten. Damit sie zusammenpassen, hängt der Zufall nur am Spielstand.
  */
 export default (kit, tune) => {
-  let W = { most: 5000, least: 8, cut: 2.6, twice: 2, tries: 5, doubt: 0.4, deals: 40, fresh: 5, again: 0.35, quiet: 0.35, step: [0, 0.12, 0.3, 0.6, 1.3], ...tune };
+  const W = { most: 5000, least: 8, cut: 2.6, twice: 2, tries: 5, doubt: 0.4, deals: 40, fresh: 5, again: 0.35, quiet: 0.35, step: [0, 0.12, 0.3, 0.6, 1.3], ...tune };
   const { rank } = kit;
 
   /** Alle Fragen, die gerade möglich sind: Person, Wert und vielleicht eine bestimmte Karte. */
@@ -116,13 +116,11 @@ export default (kit, tune) => {
     }
     return arms.length > 1 ? best() : arms[0];
   }
-  const BASIS = W; const PROBE = (o, level) => { const p = o?.probe; W = p ? { ...BASIS, ...(level > 4 ? p.b : p.a) } : BASIS; };
 
   let last = { key: '', plan: null };      // der Plan für alle Schritte einer Frage, nur um nicht mehrmals dasselbe zu rechnen
   return {
     top: 4,
-    choose({ legal, seat, level, rng, game, sample, ms = 400, options }) {
-      PROBE(options, level);
+    choose({ legal, seat, level, rng, game, sample, ms = 400 }) {
       if (legal[0].id.startsWith('angel:')) return legal[rng.int(legal.length)].id;
       const state = sample(); const hand = state.hands[seat].slice().sort(); const key = [hand.join(''), seat, level, state.fragen, JSON.stringify(state.min[seat]), state.stock.length].join('|'); const dice = kit.makeRng(key); const has = (id) => legal.some((a) => a.id === id);
       if (last.key !== key) last = { key, plan: level > 3 && state.regeln.frage !== 'karte' ? plan4(state, seat, game, dice, sample, ms) : level > 2 ? plan3(state, seat, game, dice, sample, level > 3 ? ms : 0) : plan12(state, seat, game, dice, level) }; const { plan } = last;

@@ -5,7 +5,7 @@
  * Es zählt, wen man danach vermutlich überlebt, nicht nur, ob man selbst ein Leben verliert.
  */
 export default (kit, tune) => {
-  let PROFI = { most: 20000, least: 8, guess: 16, lean: [0, 0.57, 0.42, 0.44, 0.44], cut: 2.6, margin: 1, ...tune };   // Verteilungen höchstens und mindestens, Möglichkeiten je fremdem Blatt und wie sehr die besseren zählen, ab wann ein Zug ausscheidet und wie deutlich er besser sein muss als die Faustregel
+  const PROFI = { most: 20000, least: 8, guess: 16, lean: [0, 0.57, 0.42, 0.44, 0.44], cut: 2.6, margin: 1, ...tune };   // Verteilungen höchstens und mindestens, Möglichkeiten je fremdem Blatt und wie sehr die besseren zählen, ab wann ein Zug ausscheidet und wie deutlich er besser sein muss als die Faustregel
   const { suit, rank } = kit;
   const CARE = 0.3;   // Gewicht dafür, dem Nächsten nichts Gutes hinzulegen
   const MORE = { zwei: 2, drei: 3 };
@@ -108,13 +108,11 @@ export default (kit, tune) => {
     }
     const top = arms.length > 1 ? best() : arms[0]; if (top !== base && arms.includes(base)) { const g = gap(top, base); if (g.m <= PROFI.margin * g.se) return base.what; } return top.what;
   }
-  const BASIS = PROFI; const PROBE = (o, level) => { const p = o?.probe; PROFI = p ? { ...BASIS, ...(level > 4 ? p.b : p.a) } : BASIS; };
 
   let last = { key: '', what: null };
   return {
     top: 4,
-    choose({ legal, seat, level, rng, sample, game, ms = 400, options: chosenRules }) {
-      PROBE(chosenRules, level);
+    choose({ legal, seat, level, rng, sample, game, ms = 400 }) {
       const id = (x) => legal.find((a) => a.id === x)?.id;
       const state = sample();                                   // Offenes stimmt, Verdecktes ist gewürfelt
       const { strength, compare, swaps, rules, keepFrom } = game.tools;
