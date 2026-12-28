@@ -9,7 +9,7 @@
   "entry": "game.js",
   "ai": "ai.js",
   "lessons": "lektionen.json",
-  "players": [4],
+  "players": { "min": 2, "max": 4, "usual": 4 },
   "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["7", "8", "9", "T", "J", "Q", "K", "A"], "copies": 1, "jokers": 0 },
   "cards": {
     "prefer": "deutsches-blatt",
@@ -33,7 +33,82 @@
   ],
   "options": [
     {
-      "id": "weiter", "type": "choice", "default": "neu",
+      "id": "geier", "type": "toggle", "default": false, "group": { "de": "Spielarten", "en": "Games" },
+      "label": { "de": "Geier", "en": "Geier" },
+      "help": {
+        "de": "Ein weiteres Spiel allein gegen drei: Nur die vier Ober (Damen) sind Trumpf. Es zählt wie ein Wenz, steht beim Ansagen aber eine Stufe darunter.",
+        "en": "One more game alone against three: only the four Obers (queens) are trumps. It scores like a Wenz but ranks one step below it in the bidding."
+      }
+    },
+    {
+      "id": "farbwenz", "type": "toggle", "default": false, "group": { "de": "Spielarten", "en": "Games" },
+      "label": { "de": "Farbwenz", "en": "Suit Wenz" },
+      "help": {
+        "de": "Allein: Trumpf sind die vier Unter (Buben) und dazu eine Farbe deiner Wahl. Beim Ansagen steht er eine Stufe unter dem Wenz, er zählt aber genauso viel.",
+        "en": "A game alone: the four Unters (jacks) are trumps, plus a suit of your choice. It ranks one step below the Wenz but scores the same."
+      }
+    },
+    {
+      "id": "farbgeier", "type": "toggle", "default": false, "group": { "de": "Spielarten", "en": "Games" },
+      "label": { "de": "Farbgeier", "en": "Suit Geier" },
+      "help": {
+        "de": "Allein: Trumpf sind die vier Ober (Damen) und dazu eine Farbe deiner Wahl. Unter den Spielen mit eigenem Trumpf ist er das niedrigste, er zählt aber wie ein Wenz.",
+        "en": "A game alone: the four Obers (queens) are trumps, plus a suit of your choice. It is the lowest game with trumps of your own but scores like a Wenz."
+      }
+    },
+    {
+      "id": "bettel", "type": "choice", "default": "aus", "group": { "de": "Spielarten", "en": "Games" },
+      "label": { "de": "Bettel", "en": "Bettel" },
+      "help": {
+        "de": "Allein: Du gewinnst, wenn du keinen einzigen Stich machst. Er steht zwischen Rufspiel und Wenz und zählt so viel wie die Mitte zwischen Rufspiel und Solo. Zu zweit gibt es ihn nicht.",
+        "en": "A game alone: you win if you do not take a single trick. It ranks between Rufspiel and Wenz and scores halfway between Rufspiel and solo. Not available with two players."
+      },
+      "choices": [
+        { "value": "aus", "label": { "de": "Aus", "en": "Off" } },
+        { "value": "ohne", "label": { "de": "Ohne Trumpf", "en": "Without trumps" } },
+        { "value": "mit", "label": { "de": "Mit Trumpf wie im Rufspiel", "en": "With the usual trumps" } }
+      ]
+    },
+    {
+      "id": "bettelopen", "type": "toggle", "default": false, "group": { "de": "Spielarten", "en": "Games" }, "needs": { "bettel": ["ohne", "mit"] },
+      "label": { "de": "Offener Bettel", "en": "Open Bettel" },
+      "help": {
+        "de": "Ein höheres Spiel über dem Solo: Nach dem ersten Stich legt der Spieler seine Karten offen hin. Dafür zählt der Bettel doppelt.",
+        "en": "A higher game, above the solo: after the first trick the declarer lays their cards face up. In return the Bettel counts double."
+      }
+    },
+    {
+      "id": "hochzeit", "type": "toggle", "default": false, "group": { "de": "Spielarten", "en": "Games" },
+      "label": { "de": "Hochzeit", "en": "Marriage" },
+      "help": {
+        "de": "Wer nur einen einzigen Trumpf hat, darf ihn verdeckt anbieten. Wer ihn nimmt, gibt eine Karte ohne Trumpf zurück, und beide spielen zusammen. Die Hochzeit geht einem Rufspiel vor, aber keinem Einzelspiel, und zählt wie ein Rufspiel. Nur zu viert.",
+        "en": "Anyone with just one trump may offer it face down. Whoever takes it gives back a card that is not a trump, and the two play together. The marriage goes before a Rufspiel, but not before a game alone, and it scores like a Rufspiel. Four players only."
+      }
+    },
+    {
+      "id": "kreuz", "type": "choice", "default": "aus", "group": { "de": "Spielarten", "en": "Games" },
+      "label": { "de": "Kreuzrunde", "en": "Cross round" },
+      "help": {
+        "de": "Statt anzusagen, bestimmt das Los die Partner: Wer die ersten beiden offen gegebenen Asse bekommt, spielt zusammen und braucht 61 Augen. Trumpf ist wie im Rufspiel. Nur zu viert.",
+        "en": "Instead of bidding, chance decides the partners: whoever gets the first two aces, dealt face up, plays together and needs 61 points. Trumps are as in a Rufspiel. Four players only."
+      },
+      "choices": [
+        { "value": "aus", "label": { "de": "Aus", "en": "Off" } },
+        { "value": "erste", "label": { "de": "In den ersten vier Spielen", "en": "In the first four deals" } },
+        { "value": "verloren", "label": { "de": "Vier Spiele nach einem verlorenen Einzelspiel", "en": "Four deals after a lost game alone" } },
+        { "value": "immer", "label": { "de": "In jedem Spiel", "en": "In every deal" } }
+      ]
+    },
+    {
+      "id": "davonlaufen", "type": "toggle", "default": true, "group": { "de": "Spielarten", "en": "Games" },
+      "label": { "de": "Davonlaufen erlaubt", "en": "Running away allowed" },
+      "help": {
+        "de": "Mit dem Ruf-Ass und drei weiteren Karten der Ruffarbe darfst du auch eine kleine davon ausspielen. Ausgeschaltet musst du immer das Ass bringen.",
+        "en": "With the called ace and three more cards of that suit you may lead a low one of them. If switched off, you always have to lead the ace."
+      }
+    },
+    {
+      "id": "weiter", "type": "choice", "default": "neu", "group": { "de": "Wenn niemand spielt", "en": "When nobody plays" },
       "label": { "de": "Alle sagen „weiter“", "en": "Everyone passes" },
       "help": {
         "de": "Neu geben: Derselbe Geber gibt noch einmal (Turnierregel). Ramsch: Jeder spielt für sich, wer die meisten Augen einsammelt, verliert. Muss-Spiel: Wer den Eichel-Ober hat (Kreuz-Dame), muss spielen. Ihm genügen 60 Augen, und es gibt keinen Stoß.",
@@ -46,7 +121,88 @@
       ]
     },
     {
-      "id": "stoss", "type": "toggle", "default": true,
+      "id": "schieben", "type": "toggle", "default": false, "group": { "de": "Wenn niemand spielt", "en": "When nobody plays" }, "needs": { "weiter": "ramsch" },
+      "label": { "de": "Schieberamsch", "en": "Passing cards before Ramsch" },
+      "help": {
+        "de": "Vor dem Ramsch schiebt jeder zwei Karten verdeckt an seinen linken Nachbarn.",
+        "en": "Before a Ramsch everyone passes two cards face down to the player on their left."
+      }
+    },
+    {
+      "id": "jungfrau", "type": "toggle", "default": true, "group": { "de": "Wenn niemand spielt", "en": "When nobody plays" }, "needs": { "weiter": "ramsch" },
+      "label": { "de": "Jungfrau verdoppelt den Ramsch", "en": "No trick doubles the Ramsch" },
+      "help": {
+        "de": "Wer im Ramsch keinen Stich bekommt, heißt Jungfrau. Jede Jungfrau verdoppelt, was der Verlierer zahlt.",
+        "en": "Every player without a trick in Ramsch doubles what the loser pays."
+      }
+    },
+    {
+      "id": "tarif", "type": "choice", "default": "turnier", "group": { "de": "Tarif", "en": "Rates" },
+      "label": { "de": "Tarif", "en": "Rates" },
+      "help": {
+        "de": "Der erste Wert gilt für Rufspiel, Hochzeit und Ramsch, der zweite für jedes Einzelspiel. Der dritte zählt für Schneider, Schwarz und jeden Laufenden.",
+        "en": "The first value is for Rufspiel, marriage and Ramsch, the second for every game alone. The third counts for Schneider, Schwarz and each runner."
+      },
+      "choices": [
+        { "value": "turnier", "label": { "de": "1, 5 und 1 (Turnier)", "en": "1, 5 and 1 (tournament)" } },
+        { "value": "klein", "label": { "de": "10, 20 und 5", "en": "10, 20 and 5" } },
+        { "value": "wirtshaus", "label": { "de": "20, 50 und 10", "en": "20, 50 and 10" } },
+        { "value": "eigen", "label": { "de": "Selbst festlegen", "en": "Choose your own" } }
+      ]
+    },
+    {
+      "id": "tarifruf", "type": "choice", "default": 10, "group": { "de": "Tarif", "en": "Rates" }, "needs": { "tarif": "eigen" },
+      "label": { "de": "Rufspiel", "en": "Rufspiel" },
+      "help": {
+        "de": "So viel zahlt jeder Verlierer im Rufspiel.",
+        "en": "What each loser pays in a Rufspiel."
+      },
+      "choices": [
+        { "value": 5, "label": { "de": "5", "en": "5" } },
+        { "value": 10, "label": { "de": "10", "en": "10" } },
+        { "value": 20, "label": { "de": "20", "en": "20" } },
+        { "value": 30, "label": { "de": "30", "en": "30" } },
+        { "value": 50, "label": { "de": "50", "en": "50" } }
+      ]
+    },
+    {
+      "id": "tarifsolo", "type": "choice", "default": 50, "group": { "de": "Tarif", "en": "Rates" }, "needs": { "tarif": "eigen" },
+      "label": { "de": "Einzelspiel", "en": "Game alone" },
+      "help": {
+        "de": "So viel zahlt jeder Gegner bei Solo, Wenz und Geier. Der Bettel liegt in der Mitte zwischen beiden Werten.",
+        "en": "What each opponent pays for solo, Wenz and Geier. The Bettel lies halfway between the two values."
+      },
+      "choices": [
+        { "value": 20, "label": { "de": "20", "en": "20" } },
+        { "value": 30, "label": { "de": "30", "en": "30" } },
+        { "value": 50, "label": { "de": "50", "en": "50" } },
+        { "value": 60, "label": { "de": "60", "en": "60" } },
+        { "value": 100, "label": { "de": "100", "en": "100" } }
+      ]
+    },
+    {
+      "id": "tarifextra", "type": "choice", "default": 10, "group": { "de": "Tarif", "en": "Rates" }, "needs": { "tarif": "eigen" },
+      "label": { "de": "Schneider und Laufende", "en": "Schneider and runners" },
+      "help": {
+        "de": "Zuschlag für Schneider, für Schwarz und für jeden Laufenden.",
+        "en": "Extra for Schneider, for Schwarz and for each runner."
+      },
+      "choices": [
+        { "value": 5, "label": { "de": "5", "en": "5" } },
+        { "value": 10, "label": { "de": "10", "en": "10" } },
+        { "value": 20, "label": { "de": "20", "en": "20" } }
+      ]
+    },
+    {
+      "id": "laufende", "type": "toggle", "default": true, "group": { "de": "Tarif", "en": "Rates" },
+      "label": { "de": "Laufende zählen", "en": "Runners count" },
+      "help": {
+        "de": "Hat eine Seite die höchsten Trümpfe ohne Lücke, bringt jeder davon etwas extra. Ausgeschaltet entscheidet das Glück beim Geben weniger.",
+        "en": "If one side holds the highest trumps without a gap, each of them earns something extra. Switched off, the luck of the deal matters less."
+      }
+    },
+    {
+      "id": "stoss", "type": "toggle", "default": true, "group": { "de": "Verdoppeln", "en": "Doubling" },
       "label": { "de": "Stoß und Re", "en": "Stoß and Re (doubling)" },
       "help": {
         "de": "Ein Gegenspieler darf den Wert des Spiels verdoppeln, solange er noch keine Karte gespielt hat. Der Spieler darf bis zu seiner zweiten Karte mit Re noch einmal verdoppeln.",
@@ -54,7 +210,28 @@
       }
     },
     {
-      "id": "legen", "type": "toggle", "default": false,
+      "id": "stossbis", "type": "choice", "default": "re", "group": { "de": "Verdoppeln", "en": "Doubling" }, "needs": { "stoss": true },
+      "label": { "de": "Verdoppeln bis", "en": "Doubling up to" },
+      "help": {
+        "de": "Auf ein Re darf wieder antworten, wer Stoß gegeben hat, und dann noch einmal der Spieler. Jedes Mal verdoppelt sich der Wert, und jedes Mal bleibt eine Karte mehr Zeit.",
+        "en": "After a Re, whoever gave the Stoß may answer again, and then the declarer once more. The value doubles each time, and each time there is one more card to decide."
+      },
+      "choices": [
+        { "value": "re", "label": { "de": "Re (vierfach)", "en": "Re (four times)" } },
+        { "value": "sub", "label": { "de": "Sub (achtfach)", "en": "Sub (eight times)" } },
+        { "value": "hirsch", "label": { "de": "Hirsch (16-fach)", "en": "Hirsch (16 times)" } }
+      ]
+    },
+    {
+      "id": "uebernahme", "type": "toggle", "default": false, "group": { "de": "Verdoppeln", "en": "Doubling" }, "needs": { "stoss": true },
+      "label": { "de": "Stoß übernimmt das Spiel", "en": "Doubling takes over the game" },
+      "help": {
+        "de": "Wer Stoß gibt, braucht mit seiner Partei selbst 61 Augen, dem Spieler genügen dann 60. Mit Re ist es wieder umgekehrt.",
+        "en": "Whoever doubles needs 61 points with their side, and 60 are enough for the declarer. A Re turns this around again."
+      }
+    },
+    {
+      "id": "legen", "type": "toggle", "default": false, "group": { "de": "Verdoppeln", "en": "Doubling" },
       "label": { "de": "Legen (Klopfen)", "en": "Laying coins (knocking)" },
       "help": {
         "de": "Nach der ersten Hälfte der Karten darf jeder eine Münze legen. Jede Münze verdoppelt das ganze Spiel, für alle.",
@@ -62,19 +239,84 @@
       }
     },
     {
-      "id": "geier", "type": "toggle", "default": false,
-      "label": { "de": "Geier", "en": "Geier" },
+      "id": "blind", "type": "toggle", "default": false, "group": { "de": "Verdoppeln", "en": "Doubling" }, "needs": { "legen": true },
+      "label": { "de": "Blind legen", "en": "Laying blind" },
       "help": {
-        "de": "Ein weiteres Spiel allein gegen drei: Nur die vier Ober (Damen) sind Trumpf. Es zählt wie ein Wenz, steht beim Ansagen aber eine Stufe darunter.",
-        "en": "One more game alone against three: only the four Obers (queens) are trumps. It scores like a Wenz but ranks one step below it in the bidding."
+        "de": "Bevor jemand eine Karte sieht, darf jeder blind legen. Das vervierfacht das Spiel für alle.",
+        "en": "Before anyone sees a card, everybody may lay a coin blind. That multiplies the deal by four, for everybody."
       }
     },
     {
-      "id": "kurz", "type": "toggle", "default": false,
+      "id": "stock", "type": "toggle", "default": false, "group": { "de": "Stock und Bock", "en": "Pot and Bock rounds" }, "needs": { "weiter": "neu" },
+      "label": { "de": "Stock", "en": "Pot" },
+      "help": {
+        "de": "Sagen alle „weiter“, zahlt jeder ein Rufspiel in den Stock. Wer das nächste Rufspiel ansagt, bekommt ihn, wenn es gelingt, und verdoppelt ihn sonst. Zu dritt geht es in jedem Spiel um ihn. Nach dem letzten Spiel wird er geteilt.",
+        "en": "When everyone passes, each player pays the value of a Rufspiel into the pot. Whoever declares the next Rufspiel wins it if the game succeeds and doubles it otherwise. With three players every game is played for it. After the last deal it is shared."
+      }
+    },
+    {
+      "id": "bock", "type": "toggle", "default": false, "group": { "de": "Stock und Bock", "en": "Pot and Bock rounds" },
+      "label": { "de": "Bockrunden", "en": "Bock rounds" },
+      "help": {
+        "de": "Nach besonderen Spielen zählt eine Zeit lang jedes Spiel doppelt. Was sie auslöst, stellst du darunter ein.",
+        "en": "After special deals every deal counts double for a while. Choose below what triggers it."
+      }
+    },
+    {
+      "id": "bocksolo", "type": "choice", "default": "alle", "group": { "de": "Stock und Bock", "en": "Pot and Bock rounds" }, "needs": { "bock": true },
+      "label": { "de": "Bock nach verlorenem Einzelspiel", "en": "Bock after a lost game alone" },
+      "help": {
+        "de": "Zu zweit gilt das nicht, denn dort spielt immer einer allein.",
+        "en": "Does not apply with two players, because there somebody always plays alone."
+      },
+      "choices": [
+        { "value": "alle", "label": { "de": "Nach jedem", "en": "After every one" } },
+        { "value": "tout", "label": { "de": "Nur nach einem Tout", "en": "Only after a Tout" } },
+        { "value": "aus", "label": { "de": "Gar nicht", "en": "Never" } }
+      ]
+    },
+    {
+      "id": "bockherz", "type": "toggle", "default": false, "group": { "de": "Stock und Bock", "en": "Pot and Bock rounds" }, "needs": { "bock": true },
+      "label": { "de": "Bock nach jedem Herz-Solo", "en": "Bock after every hearts solo" },
+      "help": {
+        "de": "Ob gewonnen oder verloren, spielt keine Rolle.",
+        "en": "It does not matter whether it was won or lost."
+      }
+    },
+    {
+      "id": "bock60", "type": "toggle", "default": false, "group": { "de": "Stock und Bock", "en": "Pot and Bock rounds" }, "needs": { "bock": true },
+      "label": { "de": "Bock bei 60 zu 60", "en": "Bock at 60 to 60" },
+      "help": {
+        "de": "Haben beide Seiten genau 60 Augen, folgt ein Bock.",
+        "en": "If both sides have exactly 60 points, a Bock follows."
+      }
+    },
+    {
+      "id": "bockweiter", "type": "toggle", "default": false, "group": { "de": "Stock und Bock", "en": "Pot and Bock rounds" }, "needs": { "bock": true, "weiter": "neu" },
+      "label": { "de": "Bock, wenn alle weiter sagen", "en": "Bock when everyone passes" },
+      "help": {
+        "de": "Wird neu gegeben, zählt schon das neue Spiel doppelt.",
+        "en": "When the cards are dealt again, the new deal already counts double."
+      }
+    },
+    {
+      "id": "bockdauer", "type": "choice", "default": "runde", "group": { "de": "Stock und Bock", "en": "Pot and Bock rounds" }, "needs": { "bock": true },
+      "label": { "de": "Ein Bock gilt für", "en": "A Bock lasts for" },
+      "help": {
+        "de": "Nur ein einziges Spiel doppelt zu zählen, heißt auch Doppler.",
+        "en": "Doubling just a single deal is also called a Doppler."
+      },
+      "choices": [
+        { "value": "runde", "label": { "de": "eine ganze Runde", "en": "a whole round" } },
+        { "value": "spiel", "label": { "de": "nur das nächste Spiel", "en": "only the next deal" } }
+      ]
+    },
+    {
+      "id": "kurz", "type": "toggle", "default": false, "group": { "de": "Karten", "en": "Cards" },
       "label": { "de": "Kurze Karte", "en": "Short deck" },
       "help": {
-        "de": "Ohne Siebener und Achter: 24 Karten, sechs für jeden. Zum Davonlaufen genügen dann das Ruf-Ass und zwei weitere Karten der Farbe.",
-        "en": "Without sevens and eights: 24 cards, six each. To run away you then need the called ace and only two more cards of the suit."
+        "de": "Ohne Siebener und Achter: 24 Karten, sechs für jeden. Zum Davonlaufen genügen dann das Ruf-Ass und zwei weitere Karten der Farbe. Zu dritt gibt es immer 24 Karten, dann aber acht für jeden.",
+        "en": "Without sevens and eights: 24 cards, six each. To run away you then need the called ace and only two more cards of the suit. With three players there are always 24 cards, but eight each."
       }
     }
   ],
