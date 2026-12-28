@@ -5,7 +5,7 @@
  * Es zählt, wen man danach vermutlich überlebt, nicht nur, ob man selbst ein Leben verliert.
  */
 export default (kit, tune) => {
-  let PROFI = { most: 20000, least: 8, guess: 6, lean: 0.08, cut: 2.6, margin: 1, ...tune };   // Verteilungen höchstens und mindestens, Möglichkeiten je fremdem Blatt und wie sehr die besseren zählen, ab wann ein Zug ausscheidet und wie deutlich er besser sein muss als die Faustregel
+  let PROFI = { most: 20000, least: 8, guess: 16, lean: [0, 0.57, 0.42, 0.44, 0.44], cut: 2.6, margin: 1, ...tune };   // Verteilungen höchstens und mindestens, Möglichkeiten je fremdem Blatt und wie sehr die besseren zählen, ab wann ein Zug ausscheidet und wie deutlich er besser sein muss als die Faustregel
   const { suit, rank } = kit;
   const CARE = 0.3;   // Gewicht dafür, dem Nächsten nichts Gutes hinzulegen
   const MORE = { zwei: 2, drei: 3 };
@@ -87,12 +87,12 @@ export default (kit, tune) => {
     }
     let now = null; const mine = state.hands[seat].map(code); const open = state.table.map(code); const known = state.known.map((k) => k.map(code)); const pool = [...state.stock, ...state.hands.flatMap((h, i) => (i === seat ? [] : h.filter((c) => !state.known[i].includes(c))))].map(code); for (let i = 0; i < n; i++) w.alive[i] = state.lives[i] >= 0 ? 1 : 0;
     const guess = new Uint8Array(size); const hold = Array.from({ length: n }, () => new Uint8Array(size)); let count = 0; const total = pool.length; const draws = Math.min(5, state.zug / many);
-    /** Fremde Blätter: Wer schon tauschen durfte, hat ein besseres Blatt als zufällige drei Karten. Aus einigen Möglichkeiten gewinnt eher die, die nach Plan aussieht. */
+    /** Fremde Blätter: Wer schon tauschen durfte, hat ein besseres Blatt als zufällige drei Karten. Zu den offen genommenen Karten passt meist, was er noch hat. Aus einigen Möglichkeiten gewinnt deshalb eher die mit guter Aussicht, wie sehr, ist nachgezählt. */
     const deal = () => {
       let at = 0; const pull = (k) => { const j = at + k + ((w.rand() * (total - at - k)) | 0); const t = pool[at + k]; pool[at + k] = pool[j]; pool[j] = t; };
       for (const i of seats) {
         if (i === seat) { hold[i].set(mine); continue; } const have = known[i].length; const need = size - have; const acted = Math.floor(draws + ((seat - i + n) % n) / n); let best = -1e9; const tries = need ? PROFI.guess : 1; const keep = [];
-        for (let t = 0; t < tries; t++) { for (let k = 0; k < need; k++) pull(k); for (let k = 0; k < size; k++) guess[k] = k < have ? known[i][k] : pool[at + k - have]; const v = w.value(guess); if (v >= o.full && t < tries - 1) continue; const s = (acted ? w.hope(guess) * PROFI.lean * Math.min(3, acted) : 0) - Math.log(-Math.log(w.rand() + 1e-12) + 1e-12); if (s > best) { best = s; keep.length = 0; for (let k = 0; k < need; k++) keep.push(pool[at + k]); } }
+        for (let t = 0; t < tries; t++) { for (let k = 0; k < need; k++) pull(k); for (let k = 0; k < size; k++) guess[k] = k < have ? known[i][k] : pool[at + k - have]; const v = w.value(guess); if (v >= o.full && t < tries - 1) continue; const s = (acted ? w.hope(guess) * (need === 3 && acted < 2 ? 0.08 : PROFI.lean[need]) : 0) - Math.log(-Math.log(w.rand() + 1e-12) + 1e-12); if (s > best) { best = s; keep.length = 0; for (let k = 0; k < need; k++) keep.push(pool[at + k]); } }
         for (let k = 0; k < need; k++) { const j = pool.indexOf(keep[k], at + k); pool[j] = pool[at + k]; pool[at + k] = keep[k]; } for (let k = 0; k < size; k++) hold[i][k] = k < have ? known[i][k] : pool[at + k - have]; at += need;
       }
       for (let i = total - 1; i > at; i--) { const j = at + ((w.rand() * (i - at + 1)) | 0); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; } return at;
