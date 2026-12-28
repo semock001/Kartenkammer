@@ -86,28 +86,46 @@ Alles hier ist abgeschaltet, solange ihr es nicht einstellt. Jede Regel lässt s
 **Zählen und Abrechnen**
 
 - **Bierlachs:** Es gibt nur Minuspunkte, und gespielt wird bis 301 oder 501. Gewinnt der Alleinspieler, schreiben beide Gegenspieler den Spielwert an. Verliert er, bekommt er ihn selbst, und zwar doppelt. Wer zuerst am Ziel ist, hat die Partie verloren. Die Turnierpunkte fallen weg. Zu viert schreibt der Geber nichts an, weil er aussetzt. Beim Durchmarsch im Ramsch bekommen die beiden anderen die 120
-- **Grand zählt 20:** Der Grundwert des Grand ist 20 statt 24. So war es bis in die 1930er-Jahre
-- **Verlorene Hand zählt einfach:** Ein verlorenes Handspiel wird nicht verdoppelt. Das galt bis Ende 1998
+- **Pott:** Jedes verlorene Spiel zahlt zusätzlich 20 oder 50 Punkte in den Pott, im Ramsch jeder Verlierer. Wer als Nächster einen Grand gewinnt, bekommt alles. In der Bockrunde verdoppelt sich der Einsatz nicht. Was am Ende der Partie übrig ist, verfällt. Im Bierlachs gibt es keinen Pott
 
 **Ramsch**
 
 - **Ramsch:** Passen alle, spielt jeder für sich. Trumpf sind nur die Buben. Wer die meisten Augen sammelt, bekommt sie als Minuspunkte. Bleibt jemand ohne Stich, zählen sie doppelt. Wer alle Stiche macht, gewinnt 120. Der Skat geht an den letzten Stich
 - **Schieberamsch:** Vor dem ersten Stich ist jeder einmal dran, Vorhand zuerst. Entweder nimmst du den Skat auf und gibst zwei Karten weiter, oder du schiebst ihn ungesehen. Jedes ungesehene Schieben verdoppelt den Ramsch, dreimal macht also achtfach. Buben darfst du nicht weitergeben. Was der Letzte weglegt, bekommt der Gewinner des letzten Stichs
 - **Grand Hand statt Ramsch:** Bevor der Ramsch losgeht, wird jeder gefragt, Vorhand zuerst. Wer sich traut, spielt allein einen Grand Hand gegen die beiden anderen. Schneider, Schwarz und Ouvert darf er wie immer ansagen. Vorhand spielt aus
+- **Alle passen:** Ohne Ramsch zählt das Spiel mit null Punkten, und der Nächste gibt. Auf Wunsch gibt stattdessen derselbe Geber sofort noch einmal
 
 **Verdoppeln**
 
 - **Kontra und Re:** Ein Gegenspieler darf den Spielwert nach der Ansage verdoppeln, der Alleinspieler darf mit Re noch einmal verdoppeln
 - **Kein Kontra nach Passen bei 18:** Wer schon bei 18 gepasst hat, darf kein Kontra geben. Wurdest du erst bei einem höheren Wert gefragt, darfst du es trotzdem. Beim Grand Hand statt Ramsch dürfen alle
+- **Wann Kontra:** Üblich ist Kontra vor dem Ausspielen, reihum gefragt. Auf Wunsch darfst du es sagen, solange du selbst noch keine Karte gespielt hast. Danach geht der Stich weiter
 - **Bock und Hirsch:** Nach Re darf der Kontra-Spieler Bock sagen, dann zählt das Spiel achtfach. Darauf darf der Alleinspieler Hirsch sagen, dann zählt es sechzehnfach
 - **Bockrunden:** Endet ein Spiel 60 zu 60, gewinnt ein Kontra oder geht ein Grand verloren, folgt eine Bockrunde. Das sind drei Spiele, zu viert vier. Alle Punkte zählen doppelt, auch die Turnierpunkte und der Ramsch. Wird eingepasst, zählt das als eines der Spiele. Ein Spiel löst höchstens eine Bockrunde aus. Kommt während einer Bockrunde ein neuer Anlass, hängt sich die nächste hinten an, vervielfacht wird nichts
+- **Anlässe für Bock:** Auf Wunsch lösen auch jedes Spiel mit Re, ein Alleinspieler mit höchstens 30 Augen und eine Schnapszahl eine Bockrunde aus. Schnapszahl heißt: Der Stand des Alleinspielers ist danach 111, −222 oder ähnlich
 - **Ramschrunden:** Nach jeder Bockrunde kommen genauso viele Spiele Ramsch, ohne Reizen. Sie zählen einfach und gelten auch, wenn Ramsch sonst aus ist. Spielt jemand Grand Hand, wird der Ramsch nachgeholt, und derselbe Geber gibt noch einmal
+- **Pflichtramsch nach Grand Hand:** Wer einen Grand Hand verliert, bringt allen eine Ramschrunde ein, auch ohne Bockrunden
+
+**Ramsch im Einzelnen**
+
+- **Jungfrau:** Bleibt jemand ohne Stich, zahlt der Verlierer doppelt. Das lässt sich abschalten
+- **Durchmarsch:** Er gelingt mit allen Stichen oder auf Wunsch schon mit allen Augen. Gibt es ihn nicht, verliert auch, wer alles bekommt
+- **Der Skat im Ramsch:** Er geht an den letzten Stich, an den Verlierer oder an niemanden
+- **Kleine Zehn:** Die Zehn steht zwischen Neun und Dame, bringt aber weiter zehn Augen
+- **Buben schieben erlaubt:** Beim Schieberamsch darfst du auch Buben weitergeben
 
 **Besondere Ansagen**
 
 - **Spitze:** Der Alleinspieler darf ansagen, dass sein kleinster Trumpf den letzten Stich holt. Das ist die Trumpf-Sieben, im Grand der Karo-Bube, und er muss die Karte auf der Hand haben. Die Spitze bringt eine Stufe mehr und gilt auch fürs Reizen. Klappt sie nicht, ist das Spiel verloren, egal wie viele Augen es waren
 - **Revolution:** Ein Null ouvert Hand für 92 Punkte. Die Gegenspieler sehen deine Karten und dürfen danach ihre zwanzig Karten untereinander tauschen, erst der eine, dann der andere, jeder bis zu zehnmal. Gewonnen hast du nur ohne einen einzigen Stich
 - **Schenken:** Ab dem zweiten Stich darf ein Gegenspieler vorschlagen aufzugeben, jeder einmal. Stimmt der Partner zu, ist das Spiel einfach gewonnen, und nur was angesagt war, zählt dazu. Der Alleinspieler darf ablehnen, braucht dann aber 90 Augen. Bei Null und bei angesagtem Schneider wird er nicht gefragt, da gilt es sofort
+
+**Alte Werte**
+
+- **Werte beim Null:** 20, 30, 40 und 60 statt 23, 35, 46 und 59, auch beim Reizen
+- **Grand zählt 20:** Der Grundwert des Grand ist 20 statt 24. So war es bis in die 1930er-Jahre
+- **Grand ouvert zählt 36:** Der Grundwert ist 36, dafür fällt die Stufe für Ouvert weg. Der höchste Wert steigt damit von 264 auf 360. Farbspiele gibt es dann nicht ouvert
+- **Verlorene Hand zählt einfach:** Ein verlorenes Handspiel wird nicht verdoppelt. Das galt bis Ende 1998
 
 ## Tipps für den Anfang
 

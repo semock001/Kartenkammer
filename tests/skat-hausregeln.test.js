@@ -474,6 +474,176 @@ test('Schenken: Wer höher gereizt hat, als ein einfacher Gewinn zählt, wird ge
 });
 
 /* ------------------------------------------------------------------ */
+/* Ramsch im Einzelnen, Pflichtramsch, Einpassen                        */
+/* ------------------------------------------------------------------ */
+const ramschEnd = (options, tricks, points, skat = 'HT D7') => {
+  const table = deal(['', '', ''], { ramsch: true, ...options }, skat);
+  allPass(table);
+  return game.result({ ...clone(table.state), phase: 'end', tricks, eyes: points });
+};
+
+test('Ramsch: Jungfrau, Durchmarsch und wohin der Skat geht', () => {
+  assert.deepEqual(ramschEnd({}, [0, 6, 4], [0, 70, 50]).points, [0, -140, 0]);
+  assert.deepEqual(ramschEnd({ jungfrau: false }, [0, 6, 4], [0, 70, 50]).points, [0, -70, 0], 'die Jungfrau zählt nicht');
+  assert.ok(!ramschEnd({ jungfrau: false }, [0, 6, 4], [0, 70, 50]).lines.some((l) => /Jungfrau/.test(l.label.de)));
+  // Alle Augen, aber ein leerer Stich ging weg
+  assert.deepEqual(ramschEnd({}, [1, 9, 0], [0, 120, 0]).points, [0, -240, 0], 'neun Stiche sind kein Durchmarsch');
+  assert.deepEqual(ramschEnd({ durchmarsch: 'augen' }, [1, 9, 0], [0, 120, 0]).points, [0, 120, 0]);
+  assert.match(ramschEnd({ durchmarsch: 'augen' }, [1, 9, 0], [0, 120, 0]).title.de, /Alle Augen/);
+  assert.deepEqual(ramschEnd({ durchmarsch: 'aus' }, [0, 10, 0], [0, 120, 0]).points, [0, -240, 0], 'ohne Durchmarsch verliert man mit allen Stichen');
+  // Skat mit zehn Augen: letzter Stich, Verlierer oder niemand
+  assert.deepEqual(ramschEnd({ ramschskat: 'verlierer' }, [3, 4, 3], [30, 60, 20]).points, [0, -70, 0], '60 und die 10 aus dem Skat');
+  assert.deepEqual(ramschEnd({ ramschskat: 'niemand' }, [3, 4, 3], [30, 60, 20]).points, [0, -60, 0]);
+  assert.deepEqual(ramschEnd({ ramschskat: 'verlierer', durchmarsch: 'augen' }, [1, 9, 0], [0, 110, 0]).points, [0, 120, 0], 'ohne Skat sind 110 alle Augen');
+  for (const [to, gain] of [['letzter', 10], ['verlierer', 0], ['niemand', 0]]) {
+    const table = deal(['C7', 'C8', 'C9'], { ramsch: true, ramschskat: to }, 'HT D7');
+    allPass(table);
+    Object.assign(table.state, { tricks: [3, 3, 3], hands: [ids('C7'), ids('C8'), ids('C9')], turn: 1 });
+    play(table, [[1, 'play:C8.0'], [2, 'play:C9.0'], [0, 'play:C7.0']]);
+    table.runAuto();
+    assert.equal(table.state.eyes[2], gain, to);
+  }
+});
+
+test('Ramsch: kleine Zehn und Buben schieben', () => {
+  const trick = (options, ...cards) => { const table = deal([cards[2], cards[0], cards[1]], { ramsch: true, ...options }); allPass(table); play(table, [[1, `play:${cards[0]}.0`], [2, `play:${cards[1]}.0`], [0, `play:${cards[2].slice(0, 2)}.0`]]); table.runAuto(); return table.state.last.winner; };
+  assert.equal(trick({}, 'CK', 'CT', 'CQ'), 2, 'sonst sticht die Zehn den König');
+  assert.equal(trick({ ramschzehn: true }, 'CK', 'CT', 'CQ'), 1);
+  assert.equal(trick({ ramschzehn: true }, 'C9', 'CT', 'C8'), 2, 'über der Neun steht sie noch');
+  assert.equal(trick({ ramschzehn: true }, 'CK', 'CT', 'DJ H7 H8 H9 D7 D8 D9 S7 S8 S9'), 0, 'Buben bleiben Trumpf');
+  assert.match(newTable({ ramsch: true, ramschzehn: true }).view(0).prompt.de, /./);
+  const push = (options) => { const table = deal(['', 'CJ SA ST SK S9 S8 HA D7 D8 C7', ''], { ramsch: true, schieben: true, ...options }, 'DA HJ'); allPass(table); table.act(1, 'aufnehmen'); return table; };
+  assert.ok(!actions(push({}), 1).includes('wahl:CJ.0'));
+  const free = push({ bubenschieben: true });
+  assert.ok(actions(free, 1).includes('wahl:CJ.0'));
+  assert.equal(free.view(1).why, undefined);
+  play(free, [[1, 'wahl:CJ.0', 'wahl:HJ.0', 'weitergeben']]);
+  const rng = makeRng(1); const places = new Set();
+  for (let i = 0; i < 80; i++) places.add(game.determinize(free.state, 2, rng).skat.some((c) => c[1] === 'J'));
+  assert.deepEqual([...places].sort(), [false, true], 'im Skat können jetzt Buben liegen');
+  noLeaks(free, rng);
+});
+
+test('Pflichtramsch: Nach einem verlorenen Grand Hand folgt eine Ramschrunde, auch ohne Bock', () => {
+  const lost = (options, spec) => settle({ pflichtramsch: true, ...options }, { game: 'G', own: 50, hand: true, ...spec });
+  const ramsch = { kind: 'ramsch', left: 3, size: 3 }; const bock = { kind: 'bock', left: 3, size: 3 };
+  assert.deepEqual(lost().carry.queue, [ramsch]);
+  assert.match(lost().notes.at(-1).de, /^Grand Hand verloren: Jetzt kommt eine Ramschrunde, 3 Spiele/);
+  assert.deepEqual(lost({}, { own: 70 }).carry.queue, [], 'gewonnen');
+  assert.deepEqual(lost({}, { hand: false }).carry.queue, [], 'nur aus der Hand');
+  assert.deepEqual(lost({}, { game: 'H' }).carry.queue, [], 'nur der Grand');
+  assert.deepEqual(lost({ bock: true }).carry.queue, [bock, ramsch]);
+  assert.deepEqual(lost({ bock: true, ramschrunde: true }).carry.queue, [bock, ramsch], 'nicht zweimal');
+  const table = newTable({ pflichtramsch: true, wertung: 'isko' });
+  table.carry = { queue: [ramsch] }; table.round = 0; table._startRound();
+  assert.equal(table.state.game, 'R', 'ohne Reizen');
+  assert.equal(table.state.queue[0].left, 3);
+});
+
+test('Alle passen: neu geben statt weiterzählen', () => {
+  const table = newTable({ einpassen: 'neu' });
+  const before = table.state.hands.map((h) => h.slice());
+  assert.deepEqual(says(allPassEvents(table)).slice(-1), ['Neu geben!']);
+  assert.equal(table.roundOver, false);
+  assert.equal(table.round, 1);
+  assert.equal(table.state.phase, 'reizen');
+  assert.deepEqual(table.turns(), [2], 'derselbe Geber, Mittelhand reizt wieder');
+  assert.notDeepEqual(table.state.hands, before);
+  assert.deepEqual([...table.state.hands.flat(), ...table.state.skat].sort(), DECK.slice().sort());
+  assert.deepEqual(table.state.bid.shy, [false, false, false]);
+  const usual = newTable({}); allPass(usual); assert.ok(usual.roundOver);
+  const ramsch = newTable(cleanOptions(manifest, { ramsch: true, einpassen: 'neu' })); allPass(ramsch); assert.equal(ramsch.state.game, 'R', 'mit Ramsch gibt es kein Einpassen');
+});
+function allPassEvents(table) { const out = []; for (const seat of [2, 0, 1]) out.push(...table.act(seat, 'pass')); return out; }
+
+/* ------------------------------------------------------------------ */
+/* Alte Werte, Pott, Anlässe, spätes Kontra                             */
+/* ------------------------------------------------------------------ */
+test('Alte Nullwerte: 20, 30, 40 und 60, auch in der Reizleiter', () => {
+  const value = (hand, ouvert, options = { nullwerte: 'alt' }) => settle(options, { game: 'N', tricks: 0, own: 0, skat: 'C7 C8', hand, ann: { ouvert } }).points[1];
+  assert.deepEqual([value(false, false), value(true, false), value(false, true), value(true, true)], [20, 30, 40, 60]);
+  assert.deepEqual([value(false, false, {}), value(true, true, {})], [23, 59]);
+  const ladderOf = (options) => { const table = newTable(options); const out = []; for (let i = 0; i < 9; i++) { const bid = table.legal(table.turns()[0]).find((a) => /^(bid|hold)/.test(a.id)); if (bid.id.startsWith('bid')) out.push(Number(bid.id.slice(4))); table.act(table.turns()[0], bid.id); } return out; };
+  assert.deepEqual(ladderOf({ nullwerte: 'alt' }), [18, 20, 22, 24, 27]);
+  assert.deepEqual(ladderOf({}), [18, 20, 22, 23, 24]);
+  const table = newTable({ nullwerte: 'alt' }); setHands(table.state, ['', 'C7 C8 C9 S7 S8 H7 H8 D7 D8 D9', '']);
+  forehandDeclares(table); play(table, [[1, 'handspiel', 'spiel:N']]);
+  assert.equal(table.view(1).score.total, 30);
+});
+
+test('Grand ouvert mit 36: höchster Wert 360, Farbspiele nicht ouvert', () => {
+  const all = { schneider: true, schwarz: true, ouvert: true };
+  const top = (options) => settle(options, { game: 'G', ten: 'CJ SJ HJ DJ CA CT SA ST HA HT', skat: 'C7 C8', own: 120, tricks: 10, hand: true, ann: all });
+  assert.equal(top({}).points[1], 264, '24 mal 11');
+  assert.equal(top({ ouvertalt: true }).points[1], 360, '36 mal 10, die Stufe für Ouvert fällt weg');
+  assert.ok(!top({ ouvertalt: true }).lines.some((l) => l.label.de === 'Ouvert'));
+  assert.equal(settle({ ouvertalt: true }, { game: 'G', own: 70 }).points[1], 48, 'der gewöhnliche Grand bleibt bei 24');
+  const table = newTable({ ouvertalt: true }); forehandDeclares(table);
+  play(table, [[1, 'handspiel', 'spiel:H']]);
+  assert.ok(!actions(table, 1).includes('zusatz:ouvert'));
+  table.act(1, 'spiel:G');
+  assert.ok(actions(table, 1).includes('zusatz:ouvert'));
+  table.act(1, 'zusatz:ouvert');
+  assert.equal(table.view(1).score.left, 36);
+});
+
+test('Pott: Verlierer zahlen ein, der nächste Grand räumt ab', () => {
+  const withPot = (pot, options, spec) => { const table = newTable({ wertung: 'isko', pott: 20, ...options }); table.state.pot = pot; return game.result(finished({}, { ...spec, table })); };
+  const lost = withPot(0, {}, { own: 50 });
+  assert.deepEqual(lost.points, [0, -60, 0], 'Herz mit 1 verloren: −40, dazu 20 in den Pott');
+  assert.equal(lost.total, '-60'); assert.equal(lost.carry.pot, 20);
+  assert.deepEqual(withPot(60, {}, { own: 70 }).points, [0, 20, 0], 'ein Farbspiel holt den Pott nicht');
+  assert.equal(withPot(60, {}, { own: 70 }).carry.pot, 60);
+  const grand = withPot(60, {}, { game: 'G', own: 70 });
+  assert.deepEqual(grand.points, [0, 48 + 60, 0]); assert.equal(grand.carry.pot, 0); assert.match(grand.lines.at(-1).label.de, /Pott gehört dir/);
+  // In der Bockrunde verdoppelt sich nur das Spiel
+  const bock = withQueue([{ kind: 'bock', left: 3, size: 3 }], { wertung: 'isko', ramschrunde: false, pott: 50 });
+  assert.deepEqual(game.result(finished({}, { own: 50, table: bock })).points, [0, -130, 0]);
+  // Ramsch mit zwei Verlierern: beide zahlen
+  const ramsch = newTable({ ramsch: true, pott: 20 }); allPass(ramsch); ramsch.state.pot = 20;
+  const r = game.result({ ...clone(ramsch.state), phase: 'end', tricks: [4, 4, 2], eyes: [50, 50, 20] });
+  assert.deepEqual(r.points, [-70, -70, 0]); assert.equal(r.carry.pot, 60);
+  assert.equal(newTable({ bierlachs: 301, pott: 20 }).state.rules.pott, 0, 'im Bierlachs gibt es kein Plus und keinen Pott');
+  const four = newTable({ wertung: 'isko', pott: 20 }, { players: 4 }); finished({}, { own: 50, table: { state: four.state.inner } });
+  assert.deepEqual(game.result(four.state).points, [0, 0, -60, 0]);
+  const next = newTable({ pott: 20 }); next.carry = { pot: 40 }; next.round = 0; next._startRound();
+  assert.equal(next.view(0).facts.find((x) => x.label.de === 'Pott').value.de, '40 Punkte');
+});
+
+test('Weitere Anlässe für Bock: Re, Schneider, Schnapszahl', () => {
+  const many = { bock: true, bockanlass: 'viele' };
+  const count = (options, spec) => settle(options, spec).carry.queue.length;
+  assert.equal(count({ bock: true }, { own: 70, kontra: 4 }), 0);
+  assert.equal(count(many, { own: 70, kontra: 4 }), 1, 'gewonnenes Re');
+  assert.equal(count(many, { own: 70 }), 0);
+  assert.equal(count({ bock: true }, { own: 30 }), 0); assert.equal(count(many, { own: 30 }), 1); assert.equal(count(many, { own: 31 }), 0);
+  const from = (total) => { const table = newTable({ ...many, wertung: 'isko' }); table.state.totals[1] = total; return game.result(finished({}, { own: 70, table })); };
+  assert.equal(from(91).carry.queue.length, 1, '91 und 20 sind 111'); assert.match(from(91).notes.at(-1).de, /^Schnapszahl 111/);
+  assert.equal(from(-242).carry.queue.length, 1, 'auch im Minus'); assert.equal(from(90).carry.queue.length, 0); assert.equal(from(2).carry.queue.length, 0, '22 ist keine');
+});
+
+test('Spätes Kontra: bis zur eigenen ersten Karte, danach geht der Stich weiter', () => {
+  const table = deal(['', 'CJ SJ HA HT HK H9 CA CT SA D7', ''], { kontra: true, kontrawann: 'karte', hirsch: true, wertung: 'isko' });
+  forehandDeclares(table); play(table, [[1, 'handspiel', 'spiel:H', 'ansagen']]);
+  assert.equal(table.state.phase, 'play', 'niemand wird vorher gefragt');
+  assert.ok(actions(table, 0).includes('kontra') && actions(table, 2).includes('kontra') && !actions(table, 1).includes('kontra'));
+  table.act(1, 'play:CA.0');
+  assert.match(table.view(2).prompt.de, /^Kontra geht nur noch jetzt/);
+  table.act(2, table.legal(2).find((a) => a.card).id);
+  assert.ok(!actions(table, 2).includes('kontra'), 'Sitz 2 hat gespielt');
+  assert.deepEqual(says(table.act(0, 'kontra')), ['Kontra!']);
+  assert.deepEqual(table.turns(), [1]); assert.equal(table.state.phase, 're');
+  table.act(1, 're'); assert.deepEqual(table.turns(), [0]); play(table, [[0, 'bock'], [1, 'weiter']]);
+  assert.equal(table.state.phase, 'play'); assert.deepEqual(table.turns(), [0], 'hier ging es weiter'); assert.equal(table.state.kontra, 8); assert.equal(table.state.trick.length, 2);
+  assert.ok(!actions(table, 0).includes('kontra'));
+  table.act(0, table.legal(0).find((a) => a.card).id); table.runAuto();
+  assert.ok([0, 1, 2].every((s) => !actions(table, s).includes('kontra')));
+  // Wer 18 nicht gehalten hat, darf auch hier nicht
+  const shy = newTable({ kontra: true, kontrawann: 'karte', kontra18: true }); forehandDeclares(shy); play(shy, [[1, 'handspiel', 'spiel:H', 'ansagen']]);
+  assert.ok(!actions(shy, 0).includes('kontra') && !actions(shy, 2).includes('kontra'));
+});
+
+/* ------------------------------------------------------------------ */
 /* Zu viert                                                             */
 /* ------------------------------------------------------------------ */
 test('Zu viert: Bockrunde über vier Spiele, Nachholen beim selben Geber, 60 statt 30 Punkte', () => {
@@ -572,6 +742,21 @@ test('KI: Schenken nur, wenn nichts mehr geht, und Spitze nur mit langem Trumpf'
 const randomOptions = (rng) => Object.fromEntries(manifest.options.map((o) => [o.id, o.type === 'toggle' ? rng() < 0.6 : rng.pick(o.choices).value]));
 
 /** Prüft das Ergebnis einer Runde: Punkte, Augen und Warteschlange müssen zusammenpassen. */
+test('KI: Durchmarsch im Ramsch durchziehen, und das späte Kontra nur gegen ein schwaches Spiel', () => {
+  const table = deal(['', 'CJ SJ HJ DJ CA CT CK SA HA DA', ''], { ramsch: true }); allPass(table);
+  const rng = makeRng(4);
+  while (!table.roundOver) { if (table.auto()) { table.runAuto(); continue; } const s = table.turns()[0]; table.act(s, think(table, s, brain, s === 1 ? 3 : 1, rng)); }
+  assert.deepEqual(table.result.points, [0, 120, 0]);
+  const late = (mine) => { const t = deal([mine, '', ''], { kontra: true, kontrawann: 'karte' }); started(t, 'D'); t.state.hand = true; t.act(1, t.legal(1).find((a) => a.card).id); t.act(2, t.legal(2).find((a) => a.card).id); return think(t, 0, brain, 3, makeRng(2)); };
+  assert.equal(late('CJ SJ HJ DJ DA DT DK DQ CA SA'), 'kontra');
+  assert.notEqual(late('C7 C8 C9 S7 S8 S9 H7 H8 H9 HQ'), 'kontra');
+});
+
+test('KI: Der volle Pott lockt zum Grand', () => {
+  const ask = (pot) => { const table = deal(['', 'CJ HJ CA CT CK SA S7 S8 D7 H8', ''], { pott: 50, wertung: 'isko' }, 'H7 D8'); table.state.pot = pot; forehandDeclares(table); play(table, [[1, 'skat']]); const rng = makeRng(9); while (table.state.phase !== 'play') table.act(table.turns()[0], think(table, table.turns()[0], brain, 3, rng)); return table.state.game; };
+  assert.equal(ask(1000), 'G');
+});
+
 function checkRound(table, options) {
   const s = table.state.inner || table.state;
   const { points } = table.result;
@@ -580,7 +765,8 @@ function checkRound(table, options) {
   if (options.bierlachs) assert.ok(points.every((p) => p <= 0), 'im Bierlachs gibt es kein Plus');
   const all = [...s.hands.flat(), ...s.played.flat(), ...s.skat].sort();
   assert.deepEqual(all, DECK.slice().sort(), 'alle 32 Karten sind noch da');
-  if (s.game === 'R' || (s.game && s.game !== 'N' && !s.gift.done)) assert.equal(kit.sum(s.eyes) + (s.game === 'R' ? 0 : eyes(s.skat)), 120);
+  if (s.game === 'R' || (s.game && s.game !== 'N' && !s.gift.done)) assert.equal(kit.sum(s.eyes) + (s.game === 'R' && s.rules.skatTo === 'letzter' ? 0 : eyes(s.skat)), 120);
+  if (options.pott) assert.ok(table.result.carry.pot >= 0 && table.result.carry.pot % options.pott === 0, 'der Pott verliert nichts');
   for (const q of table.result.carry?.queue || []) assert.ok(q.left >= 1 && q.left <= q.size && q.size % table.players === 0);
   for (let seat = -1; seat < table.players; seat++) assert.ok(table.view(seat).result);
 }
@@ -642,7 +828,9 @@ test('KI spielt Partien mit zufälligen Hausregeln auf allen Stufen ohne Ersatzz
 
 test('Die Vorgaben lassen das Spiel, wie es war', () => {
   const options = cleanOptions(manifest, {});
-  assert.deepEqual(Object.entries(options).filter(([, v]) => v !== false && v !== 0), [['wertung', 'seeger']]);
+  assert.deepEqual(Object.fromEntries(Object.entries(options).filter(([, v]) => v !== false && v !== 0)), {
+    wertung: 'seeger', einpassen: 'zaehlt', kontrawann: 'ansage', bockanlass: 'drei', jungfrau: true, durchmarsch: 'stiche', ramschskat: 'letzter', nullwerte: 'neu',
+  });
   const table = newTable(options);
   assert.equal('carry' in game.result(finished({}, { table })), false);
   assert.ok(table.view(0).facts.every((f) => !/runde/i.test(f.label.de)));

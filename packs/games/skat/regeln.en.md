@@ -86,28 +86,46 @@ Everything here is off until you turn it on. Every rule works together with ever
 **Scoring**
 
 - **Bierlachs:** only minus points exist, and you play to 301 or 501. If the declarer wins, both defenders are charged the game value. If the declarer loses, the declarer is charged twice the value. Whoever reaches the target first has lost the match. Tournament points do not apply. With four at the table the dealer is not charged, because the dealer sits out. After a clean sweep in Ramsch the other two are charged the 120
-- **Grand counts 20:** the base value of Grand is 20 instead of 24, as it was until the 1930s
-- **Lost Hand games count single:** a lost Hand game is not doubled. This was the rule until the end of 1998
+- **Pot:** every lost game pays an extra 20 or 50 points into the pot, in Ramsch each loser does. Whoever wins the next Grand takes it all. The stake is not doubled in a Bock round. Anything left at the end of the match is lost. Bierlachs has no pot
 
 **Ramsch**
 
 - **Ramsch:** if everyone passes, each plays alone. Only the jacks are trumps. Whoever collects the most card points gets them as minus points. If someone takes no trick, they count double. Taking every trick wins 120. The skat goes to the last trick
 - **Schieberamsch:** before the first trick everyone has one turn, forehand first. Either you pick up the skat and pass two cards on, or you pass it on unseen. Each unseen pass doubles the Ramsch, so three of them make it count eight times. You must not pass on jacks. Whoever wins the last trick gets what the last player put away
 - **Grand Hand instead of Ramsch:** before the Ramsch starts everyone is asked, forehand first. Whoever dares plays Grand Hand alone against the other two. Schneider, Schwarz and Ouvert may be announced as usual. Forehand leads
+- **Everyone passes:** without Ramsch the deal counts with zero points and the next player deals. If you like, the same dealer deals again at once instead
 
 **Doubling**
 
 - **Double and redouble:** after the announcement a defender may double the game value, and the declarer may redouble
 - **No double after passing at 18:** whoever passed at 18 may not double. If the first question to you was already higher, you still may. In Grand Hand instead of Ramsch everyone may
+- **When to double:** usually before the first lead, each defender in turn. If you like, you may double until you have played your own first card. The trick then goes on
 - **Bock and Hirsch:** after a redouble the doubling defender may say Bock, and the game counts eight times. The declarer may then say Hirsch, and it counts sixteen times
 - **Bock rounds:** if a game ends 60 to 60, a double succeeds or a Grand is lost, a Bock round follows. That is three games, or four with four at the table. All points count double, including tournament points and Ramsch. A round that is passed in counts as one of the games. One game starts one Bock round at most. If a new cause comes up during a Bock round, the next one is added at the end, nothing is multiplied
+- **Causes for Bock:** if you like, every redoubled game, a declarer with 30 card points or fewer and a repdigit also start a Bock round. Repdigit means the declarer's score then reads 111, −222 or the like
 - **Ramsch rounds:** every Bock round is followed by the same number of Ramsch games without any bidding. They count single and apply even if Ramsch is otherwise off. If someone plays Grand Hand, the Ramsch is still to be played and the same dealer deals again
+- **Ramsch after a lost Grand Hand:** whoever loses a Grand Hand earns everyone a Ramsch round, even without Bock rounds
+
+**Ramsch in detail**
+
+- **Virgin:** if someone takes no trick, the loser pays double. You can switch this off
+- **Clean sweep:** it takes every trick, or if you like just every card point. If it is not played, whoever takes everything loses as well
+- **The skat in Ramsch:** it goes to the last trick, to the loser or to nobody
+- **Low tens:** the ten ranks between nine and queen but still brings ten card points
+- **Jacks may be passed on:** in Schieberamsch you may pass on jacks too
 
 **Special announcements**
 
 - **Spitze:** the declarer may announce that the lowest trump wins the last trick. That is the seven of trumps, or the jack of diamonds in Grand, and the declarer must hold it. It adds one step, for the bidding as well. If it fails, the game is lost no matter how many card points were taken
 - **Revolution:** a Null Ouvert Hand worth 92 points. The defenders see your cards and may then swap their twenty cards among themselves, first one, then the other, up to ten times each. You win only without a single trick
 - **Conceding:** from the second trick on a defender may suggest giving up, once each. If the partner agrees, the game counts as a simple win, plus only what was announced. The declarer may refuse, but then needs 90 card points. In Null and with Schneider announced the declarer is not asked, it applies at once
+
+**Old values**
+
+- **Null values:** 20, 30, 40 and 60 instead of 23, 35, 46 and 59, for the bidding as well
+- **Grand counts 20:** the base value of Grand is 20 instead of 24, as it was until the 1930s
+- **Grand Ouvert counts 36:** the base value is 36, but there is no extra step for Ouvert. The highest value rises from 264 to 360. Suit games cannot be played ouvert
+- **Lost Hand games count single:** a lost Hand game is not doubled. This was the rule until the end of 1998
 
 ## First tips
 
