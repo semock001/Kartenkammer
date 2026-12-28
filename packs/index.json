@@ -6761,6 +6761,49 @@
      }
     },
     {
+     "id": "schweinwann",
+     "type": "choice",
+     "default": "gleich",
+     "group": {
+      "de": "Karten und Trumpf",
+      "en": "Cards and trumps"
+     },
+     "needs": {
+      "schweinchen": true
+     },
+     "label": {
+      "de": "Wann Schweinchen gelten",
+      "en": "When piglets count"
+     },
+     "help": {
+      "de": "Entweder sind beide Karo-Asse von Anfang an Schweinchen, oder das erste ist noch ein gewöhnlicher Fuchs, oder du musst sie vor deiner ersten Karte ansagen. Ohne Ansage bleiben sie Füchse.",
+      "en": "Either both aces of diamonds are piglets from the start, or the first is still an ordinary fox, or you have to announce them before your first card. Without the announcement they stay foxes."
+     },
+     "choices": [
+      {
+       "value": "gleich",
+       "label": {
+        "de": "Beide sofort",
+        "en": "Both at once"
+       }
+      },
+      {
+       "value": "zweites",
+       "label": {
+        "de": "Erst das zweite",
+        "en": "Only the second"
+       }
+      },
+      {
+       "value": "ansage",
+       "label": {
+        "de": "Nur mit Ansage",
+        "en": "Only if announced"
+       }
+      }
+     ]
+    },
+    {
      "id": "superschweinchen",
      "type": "toggle",
      "default": false,
@@ -6781,6 +6824,27 @@
      }
     },
     {
+     "id": "hyperschweinchen",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Karten und Trumpf",
+      "en": "Cards and trumps"
+     },
+     "needs": {
+      "schweinchen": true,
+      "superschweinchen": true
+     },
+     "label": {
+      "de": "Hyperschweinchen",
+      "en": "Hyper piglets"
+     },
+     "help": {
+      "de": "Sind auch Superschweinchen angesagt, stehen beide Karo-Könige auf einer Hand noch darüber.",
+      "en": "Once super piglets are announced as well, both kings of diamonds in one hand rank above them."
+     }
+    },
+    {
      "id": "schmeissen",
      "type": "toggle",
      "default": false,
@@ -6796,6 +6860,49 @@
       "de": "Du darfst neu geben lassen: mit fünf Neunen, fünf Königen, acht Vollen (Assen und Zehnen) oder wenn dein höchster Trumpf ein Fuchs oder kleiner ist.",
       "en": "You may ask for a new deal with five nines, five kings, eight aces and tens, or if your highest trump is a fox or lower."
      }
+    },
+    {
+     "id": "schmeissanlass",
+     "type": "choice",
+     "default": "wenig",
+     "group": {
+      "de": "Besondere Spiele",
+      "en": "Special deals"
+     },
+     "needs": {
+      "schmeissen": true
+     },
+     "label": {
+      "de": "Anlässe zum Schmeißen",
+      "en": "Reasons to throw in"
+     },
+     "help": {
+      "de": "Dazu kommen auf Wunsch Blätter mit mindestens 90 oder höchstens 30 Augen, und außerdem fünf Asse, acht Könige und Neunen oder höchstens drei Trümpfe (wenn es keine Armut gibt).",
+      "en": "You can add hands with at least 90 or at most 30 card points, and also five aces, eight kings and nines, or three trumps at most (if poverty is not played)."
+     },
+     "choices": [
+      {
+       "value": "wenig",
+       "label": {
+        "de": "Nur die üblichen",
+        "en": "Only the usual ones"
+       }
+      },
+      {
+       "value": "augen",
+       "label": {
+        "de": "Auch 90 oder 30 Augen",
+        "en": "Also 90 or 30 points"
+       }
+      },
+      {
+       "value": "alles",
+       "label": {
+        "de": "Alle genannten",
+        "en": "All of these"
+       }
+      }
+     ]
     },
     {
      "id": "armut",
@@ -6815,6 +6922,42 @@
      }
     },
     {
+     "id": "armuttausch",
+     "type": "choice",
+     "default": "frei",
+     "group": {
+      "de": "Besondere Spiele",
+      "en": "Special deals"
+     },
+     "needs": {
+      "armut": true
+     },
+     "label": {
+      "de": "Karten zurück bei der Armut",
+      "en": "Cards given back in poverty"
+     },
+     "help": {
+      "de": "Darf der Partner auch Trümpfe zurückgeben? Wenn nicht, gehen nur Kreuz, Pik und Herz zurück, solange er drei davon hat.",
+      "en": "May the partner give trumps back? If not, only clubs, spades and hearts go back, as long as the partner has three of them."
+     },
+     "choices": [
+      {
+       "value": "frei",
+       "label": {
+        "de": "Beliebige Karten",
+        "en": "Any cards"
+       }
+      },
+      {
+       "value": "fehl",
+       "label": {
+        "de": "Kein Trumpf",
+        "en": "No trumps"
+       }
+      }
+     ]
+    },
+    {
      "id": "klaerung",
      "type": "toggle",
      "default": false,
@@ -6832,38 +6975,37 @@
      }
     },
     {
-     "id": "koenigssolo",
-     "type": "toggle",
-     "default": false,
+     "id": "klaerfrist",
+     "type": "choice",
+     "default": 3,
      "group": {
       "de": "Besondere Spiele",
       "en": "Special deals"
      },
      "label": {
-      "de": "Königssolo",
-      "en": "Kings solo"
+      "de": "Frist bei der Hochzeit",
+      "en": "Time limit for a marriage"
      },
      "help": {
-      "de": "Ein weiteres Solo: Nur die Könige sind Trumpf, Kreuz vor Pik, Herz und Karo.",
-      "en": "One more solo: only the kings are trumps, clubs before spades, hearts and diamonds."
-     }
-    },
-    {
-     "id": "pflichtsolo",
-     "type": "toggle",
-     "default": false,
-     "group": {
-      "de": "Besondere Spiele",
-      "en": "Special deals"
+      "de": "So viele Stiche hat die Hochzeit Zeit, einen Partner zu finden. Danach spielt sie allein.",
+      "en": "How many tricks a marriage has to find a partner. After that it plays alone."
      },
-     "label": {
-      "de": "Pflichtsolo",
-      "en": "Compulsory solo"
-     },
-     "help": {
-      "de": "Jeder muss in der Partie einmal ein Solo spielen und spielt dabei selbst aus. Wer zu lange wartet, muss in den letzten Runden ran. Gilt ab acht Runden, zu fünft ab zehn.",
-      "en": "Everyone must play one solo per match and leads to it. Those who wait too long have to play in the last deals. Applies from eight deals, or ten with five players."
-     }
+     "choices": [
+      {
+       "value": 3,
+       "label": {
+        "de": "Bis zum dritten Stich",
+        "en": "Until the third trick"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "de": "Bis zum zweiten Stich",
+        "en": "Until the second trick"
+       }
+      }
+     ]
     },
     {
      "id": "genscher",
@@ -6923,6 +7065,150 @@
      ]
     },
     {
+     "id": "pflichtsolo",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Soli",
+      "en": "Solos"
+     },
+     "label": {
+      "de": "Pflichtsolo",
+      "en": "Compulsory solo"
+     },
+     "help": {
+      "de": "Jeder muss in der Partie einmal ein Solo spielen und spielt dabei selbst aus. Wer zu lange wartet, muss in den letzten Runden ran. Gilt ab acht Runden, zu fünft ab zehn.",
+      "en": "Everyone must play one solo per match and leads to it. Those who wait too long have to play in the last deals. Applies from eight deals, or ten with five players."
+     }
+    },
+    {
+     "id": "soloaufspiel",
+     "type": "choice",
+     "default": "vorhand",
+     "group": {
+      "de": "Soli",
+      "en": "Solos"
+     },
+     "label": {
+      "de": "Wer im Solo ausspielt",
+      "en": "Who leads in a solo"
+     },
+     "help": {
+      "de": "Nach Turnierregel spielt links vom Geber aus, nur im Pflichtsolo der Alleinspieler. In vielen Runden spielt er in jedem Solo aus.",
+      "en": "By tournament rules the player left of the dealer leads, except in a compulsory solo. In many rounds the soloist leads in every solo."
+     },
+     "choices": [
+      {
+       "value": "vorhand",
+       "label": {
+        "de": "Links vom Geber",
+        "en": "Left of the dealer"
+       }
+      },
+      {
+       "value": "solist",
+       "label": {
+        "de": "Der Alleinspieler",
+        "en": "The soloist"
+       }
+      }
+     ]
+    },
+    {
+     "id": "koenigssolo",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Soli",
+      "en": "Solos"
+     },
+     "label": {
+      "de": "Königssolo",
+      "en": "Kings solo"
+     },
+     "help": {
+      "de": "Ein weiteres Solo: Nur die Könige sind Trumpf, Kreuz vor Pik, Herz und Karo.",
+      "en": "One more solo: only the kings are trumps, clubs before spades, hearts and diamonds."
+     }
+    },
+    {
+     "id": "mischsolo",
+     "type": "choice",
+     "default": "aus",
+     "group": {
+      "de": "Soli",
+      "en": "Solos"
+     },
+     "label": {
+      "de": "Gemischtes Solo",
+      "en": "Mixed solo"
+     },
+     "help": {
+      "de": "Noch ein Solo mit mehreren Bildern als Trumpf. Damen stehen über Buben. Beim Köhler stehen die Könige noch über den Damen.",
+      "en": "One more solo with several court cards as trumps. Queens rank above jacks. In the Köhler the kings rank above the queens."
+     },
+     "choices": [
+      {
+       "value": "aus",
+       "label": {
+        "de": "Aus",
+        "en": "Off"
+       }
+      },
+      {
+       "value": "db",
+       "label": {
+        "de": "Damen und Buben",
+        "en": "Queens and jacks"
+       }
+      },
+      {
+       "value": "dbk",
+       "label": {
+        "de": "Dazu der Köhler mit Königen",
+        "en": "Plus the Köhler with kings"
+       }
+      }
+     ]
+    },
+    {
+     "id": "nullsolo",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Soli",
+      "en": "Solos"
+     },
+     "label": {
+      "de": "Nullsolo",
+      "en": "Null solo"
+     },
+     "help": {
+      "de": "Ein Solo ohne Trumpf, in dem der Alleinspieler keinen einzigen Stich bekommen darf. Es zählt 3 Punkte, wie immer dreifach für ihn. Augen spielen keine Rolle.",
+      "en": "A solo without trumps in which the soloist must not take a single trick. It is worth 3 points, triple for the soloist as always. Card points do not matter."
+     }
+    },
+    {
+     "id": "solodullen",
+     "type": "toggle",
+     "default": true,
+     "group": {
+      "de": "Soli",
+      "en": "Solos"
+     },
+     "needs": {
+      "dullen": true
+     },
+     "label": {
+      "de": "Dullen auch im Farbsolo",
+      "en": "Dullen in suit solos too"
+     },
+     "help": {
+      "de": "An: Die Herz-Zehnen sind auch im Farbsolo die höchsten Trümpfe (Turnierregel). Aus: Dort gehören sie zur Farbe Herz.",
+      "en": "On: the tens of hearts are the highest trumps in suit solos too (tournament rule). Off: there they belong to the heart suit."
+     }
+    },
+    {
      "id": "karlchen",
      "type": "toggle",
      "default": true,
@@ -6974,6 +7260,23 @@
      }
     },
     {
+     "id": "herzdurchlauf",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Sonderpunkte",
+      "en": "Bonus points"
+     },
+     "label": {
+      "de": "Herzdurchlauf",
+      "en": "Hearts all the way"
+     },
+     "help": {
+      "de": "Ein Sonderpunkt für einen Stich, in dem alle vier Herz bedienen. Mit Dullen und Neunen gibt es nur sechs Fehlkarten in Herz, da gelingt das selten.",
+      "en": "One bonus point for a trick in which all four follow to hearts. With Dullen and nines there are only six plain hearts, so it is rare."
+     }
+    },
+    {
      "id": "dullenfang",
      "type": "toggle",
      "default": false,
@@ -6995,6 +7298,23 @@
      }
     },
     {
+     "id": "gegenalte",
+     "type": "toggle",
+     "default": true,
+     "group": {
+      "de": "Sonderpunkte",
+      "en": "Bonus points"
+     },
+     "label": {
+      "de": "Punkt gegen die Alten",
+      "en": "Point against the old ladies"
+     },
+     "help": {
+      "de": "Gewinnt Kontra, gibt es einen Punkt extra, weil Re die Kreuz-Damen hat (Turnierregel).",
+      "en": "If Kontra wins they get one extra point, because Re holds the queens of clubs (tournament rule)."
+     }
+    },
+    {
      "id": "verdoppeln",
      "type": "toggle",
      "default": false,
@@ -7010,6 +7330,89 @@
       "de": "Jede der beiden Ansagen verdoppelt den Wert des Spiels, statt zwei Punkte zu bringen. Sonderpunkte wie der Fuchs bleiben einfach.",
       "en": "Each of the two announcements doubles the value of the game instead of adding two points. Bonus points such as the fox stay single."
      }
+    },
+    {
+     "id": "ansagewert",
+     "type": "choice",
+     "default": 2,
+     "group": {
+      "de": "Ansagen und Abrechnung",
+      "en": "Announcements and scoring"
+     },
+     "needs": {
+      "verdoppeln": false
+     },
+     "label": {
+      "de": "Re und Kontra bringen",
+      "en": "Re and Kontra are worth"
+     },
+     "help": {
+      "de": "So viele Punkte zählt jede der beiden Ansagen für die Sieger.",
+      "en": "How many points each of the two announcements adds for the winners."
+     },
+     "choices": [
+      {
+       "value": 2,
+       "label": {
+        "de": "2 Punkte",
+        "en": "2 points"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "de": "1 Punkt",
+        "en": "1 point"
+       }
+      },
+      {
+       "value": 0,
+       "label": {
+        "de": "Nichts",
+        "en": "Nothing"
+       }
+      }
+     ]
+    },
+    {
+     "id": "fristen",
+     "type": "choice",
+     "default": "ddv",
+     "group": {
+      "de": "Ansagen und Abrechnung",
+      "en": "Announcements and scoring"
+     },
+     "label": {
+      "de": "Fristen für Ansagen",
+      "en": "Deadlines for announcements"
+     },
+     "help": {
+      "de": "Turnier: Re und Kontra mit mindestens 11 Karten, jede Absage eine Karte später. Streng: alles eine Karte früher. Locker: 11, dann 9, 6, 3 und 1. Ohne Neunen sind es weniger Karten.",
+      "en": "Tournament: Re and Kontra with at least 11 cards, each further step one card later. Strict: everything one card earlier. Loose: 11, then 9, 6, 3 and 1. Fewer cards without nines."
+     },
+     "choices": [
+      {
+       "value": "ddv",
+       "label": {
+        "de": "Turnier",
+        "en": "Tournament"
+       }
+      },
+      {
+       "value": "streng",
+       "label": {
+        "de": "Streng",
+        "en": "Strict"
+       }
+      },
+      {
+       "value": "locker",
+       "label": {
+        "de": "Locker",
+        "en": "Loose"
+       }
+      }
+     ]
     },
     {
      "id": "pflichtansage",
@@ -7138,9 +7541,65 @@
       "en": "Bock after a lost announcement"
      },
      "help": {
-      "de": "Bockrunde, wenn eine Partei etwas angesagt hat und verliert. Wie alle Anlässe gilt das nicht nach einem Solo.",
-      "en": "Bock round if a side has announced something and loses. Like all occasions, not after a solo."
+      "de": "Bockrunde, wenn eine Partei etwas angesagt hat und verliert. Für Soli gibt es eine eigene Regel.",
+      "en": "Bock round if a side has announced something and loses. Solos have a rule of their own."
      }
+    },
+    {
+     "id": "bocksolo",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Bockrunden",
+      "en": "Bock rounds"
+     },
+     "needs": {
+      "bock": true
+     },
+     "label": {
+      "de": "Bock nach verlorenem Solo",
+      "en": "Bock after a lost solo"
+     },
+     "help": {
+      "de": "Bockrunde, wenn ein Alleinspieler verliert. Das gilt auch für das stille Solo.",
+      "en": "Bock round if a soloist loses, including a silent solo."
+     }
+    },
+    {
+     "id": "bockstapel",
+     "type": "choice",
+     "default": "hinten",
+     "group": {
+      "de": "Bockrunden",
+      "en": "Bock rounds"
+     },
+     "needs": {
+      "bock": true
+     },
+     "label": {
+      "de": "Neuer Anlass in der Bockrunde",
+      "en": "New cause during a Bock round"
+     },
+     "help": {
+      "de": "Die neue Runde hängt sich hinten an, oder sie legt sich über die laufende. Dann zählen Spiele vierfach, mehr aber nie.",
+      "en": "The new round is added at the end, or it overlaps the current one. Then deals count four times, but never more."
+     },
+     "choices": [
+      {
+       "value": "hinten",
+       "label": {
+        "de": "Hinten anhängen",
+        "en": "Add at the end"
+       }
+      },
+      {
+       "value": "doppelt",
+       "label": {
+        "de": "Doppelter Bock",
+        "en": "Double Bock"
+       }
+      }
+     ]
     }
    ],
    "phrases": [
@@ -10419,15 +10878,79 @@
    ],
    "options": [
     {
+     "id": "art",
+     "type": "choice",
+     "main": true,
+     "default": "freecell",
+     "label": {
+      "de": "Spielweise",
+      "en": "Game"
+     },
+     "help": {
+      "de": "Beim Baker’s Game, Eight Off, Seahaven und Pinguin legst du nur in derselben Farbe an. Eight Off gibt dir dafür acht Zellen, Seahaven zehn kurze Reihen. Beim Pinguin beginnen die Ablagen mit einem ausgelosten Wert. Zwei Kartenspiele liegen auf zehn Reihen, dazu gibt es sechs Zellen und acht Ablagen.",
+      "en": "In Baker’s Game, Eight Off, Seahaven and Penguin you only build in the same suit. Eight Off gives you eight cells in return, Seahaven ten short columns. In Penguin the piles start with a random rank. Two decks lie in ten columns, with six cells and eight piles."
+     },
+     "choices": [
+      {
+       "value": "freecell",
+       "label": {
+        "de": "FreeCell",
+        "en": "FreeCell"
+       }
+      },
+      {
+       "value": "baker",
+       "label": {
+        "de": "Baker’s Game",
+        "en": "Baker’s Game"
+       }
+      },
+      {
+       "value": "eightoff",
+       "label": {
+        "de": "Eight Off",
+        "en": "Eight Off"
+       }
+      },
+      {
+       "value": "seahaven",
+       "label": {
+        "de": "Seahaven",
+        "en": "Seahaven"
+       }
+      },
+      {
+       "value": "pinguin",
+       "label": {
+        "de": "Pinguin",
+        "en": "Penguin"
+       }
+      },
+      {
+       "value": "doppelt",
+       "label": {
+        "de": "Zwei Kartenspiele",
+        "en": "Two decks"
+       }
+      }
+     ]
+    },
+    {
      "id": "zellen",
      "type": "choice",
      "default": 4,
+     "needs": {
+      "art": [
+       "freecell",
+       "baker"
+      ]
+     },
      "label": {
       "de": "Freie Zellen",
       "en": "Free cells"
      },
      "help": {
-      "de": "Mit weniger Zellen wird es deutlich schwerer. Dafür zählen alle Punkte mehr. Gegeben werden immer nur Spiele, die aufgehen können.",
+      "de": "Mit weniger Zellen wird es deutlich schwerer. Dafür zählen alle Punkte mehr. Gegeben werden nur Spiele, die aufgehen können.",
       "en": "Fewer cells make it much harder. In return, all points count for more. You only ever get deals that can be solved."
      },
      "choices": [
@@ -10450,6 +10973,27 @@
        "label": {
         "de": "zwei",
         "en": "two"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "de": "eine",
+        "en": "one"
+       }
+      },
+      {
+       "value": 5,
+       "label": {
+        "de": "fünf",
+        "en": "five"
+       }
+      },
+      {
+       "value": 6,
+       "label": {
+        "de": "sechs",
+        "en": "six"
        }
       }
      ]
@@ -10479,8 +11023,91 @@
       "en": "Deal number"
      },
      "help": {
-      "de": "Leer lassen für ein neues, sicher lösbares Spiel. Gleiche Nummer, gleiche Karten, auch in vielen anderen FreeCell-Programmen. In gewerteten Partien wird immer neu gegeben.",
-      "en": "Leave empty for a new deal that can be solved. Same number, same cards, also in many other FreeCell programs. Rated games always use a new deal."
+      "de": "Leer lassen für ein neues, sicher lösbares Spiel. Gleiche Nummer, gleiche Karten, bei FreeCell auch in vielen anderen Programmen. In gewerteten Partien wird immer neu gegeben.",
+      "en": "Leave empty for a new deal that can be solved. Same number, same cards, for FreeCell also in many other programs. Rated games always use a new deal."
+     }
+    },
+    {
+     "id": "leer",
+     "type": "choice",
+     "group": {
+      "de": "Weitere Hausregeln",
+      "en": "More house rules"
+     },
+     "default": "jede",
+     "needs": {
+      "art": [
+       "freecell",
+       "baker",
+       "doppelt"
+      ]
+     },
+     "label": {
+      "de": "In eine leere Reihe darf",
+      "en": "An empty column takes"
+     },
+     "help": {
+      "de": "Nur Könige: Leere Reihen helfen dann auch nicht mehr beim Verschieben langer Folgen. Das ist deutlich schwerer und zählt 1,25-fach.",
+      "en": "Kings only: empty columns then no longer help to move long runs either. This is much harder and counts 1.25 times."
+     },
+     "choices": [
+      {
+       "value": "jede",
+       "label": {
+        "de": "jede Karte",
+        "en": "any card"
+       }
+      },
+      {
+       "value": "koenig",
+       "label": {
+        "de": "nur ein König",
+        "en": "only a king"
+       }
+      }
+     ]
+    },
+    {
+     "id": "folgen",
+     "type": "toggle",
+     "group": {
+      "de": "Weitere Hausregeln",
+      "en": "More house rules"
+     },
+     "default": false,
+     "needs": {
+      "art": [
+       "freecell",
+       "baker",
+       "eightoff",
+       "seahaven",
+       "doppelt"
+      ]
+     },
+     "label": {
+      "de": "Folgen jeder Länge bewegen",
+      "en": "Move runs of any length"
+     },
+     "help": {
+      "de": "Eine richtig liegende Folge zieht immer am Stück um, auch wenn keine Zelle frei ist.",
+      "en": "A proper run always moves in one go, even if no cell is free."
+     }
+    },
+    {
+     "id": "zurueck",
+     "type": "toggle",
+     "group": {
+      "de": "Weitere Hausregeln",
+      "en": "More house rules"
+     },
+     "default": false,
+     "label": {
+      "de": "Von der Ablage zurückholen",
+      "en": "Take cards back from the piles"
+     },
+     "help": {
+      "de": "Die oberste Karte einer Ablage darfst du zurück in eine Reihe ziehen.",
+      "en": "You may drag the top card of a pile back to a column."
      }
     }
    ]
@@ -20381,16 +21008,49 @@
    ],
    "options": [
     {
+     "id": "art",
+     "type": "choice",
+     "main": true,
+     "default": "klassisch",
+     "label": {
+      "de": "Spielweise",
+      "en": "Layout"
+     },
+     "help": {
+      "de": "Beim Giza gibt es keinen Stapel. Die übrigen 24 Karten liegen offen in acht Dreierreihen, von denen du immer die vorderste benutzen darfst. Nichts bleibt verborgen.",
+      "en": "In Giza there is no stock. The other 24 cards lie open in eight rows of three, and you may always use the front one. Nothing is hidden."
+     },
+     "choices": [
+      {
+       "value": "klassisch",
+       "label": {
+        "de": "Mit Stapel",
+        "en": "With a stock"
+       }
+      },
+      {
+       "value": "giza",
+       "label": {
+        "de": "Giza, alles offen",
+        "en": "Giza, all open"
+       }
+      }
+     ]
+    },
+    {
      "id": "runden",
      "type": "choice",
      "default": 3,
+     "needs": {
+      "art": "klassisch"
+     },
      "label": {
       "de": "Durch den Stapel",
       "en": "Through the stock"
      },
      "help": {
-      "de": "So oft darfst du den Stapel durchgehen. Weniger ist deutlich schwerer, dafür zählen alle Punkte mehr.",
-      "en": "How often you may go through the stock. Fewer is much harder, but all points count for more."
+      "de": "So oft darfst du den Stapel durchgehen. Weniger ist deutlich schwerer, dafür zählen alle Punkte mehr. Beliebig oft zählt nur dreiviertel.",
+      "en": "How often you may go through the stock. Fewer is much harder, but all points count for more. As often as you like counts only three quarters."
      },
      "choices": [
       {
@@ -20413,6 +21073,13 @@
         "de": "einmal",
         "en": "once"
        }
+      },
+      {
+       "value": 0,
+       "label": {
+        "de": "beliebig oft",
+        "en": "as often as you like"
+       }
       }
      ]
     },
@@ -20425,8 +21092,165 @@
       "en": "Only solvable pyramids"
      },
      "help": {
-      "de": "Vor dem Geben wird geprüft, ob es einen Weg zum Gewinn gibt.",
-      "en": "Before dealing, the game checks that there is a way to win."
+      "de": "Vor dem Geben wird geprüft, ob es einen Weg zum Gewinn gibt. Bei sehr strengen Regeln, etwa drei Karten und nur einem Durchgang, findet sich oft keiner. Dann steht es am Anfang da.",
+      "en": "Before dealing, the game checks that there is a way to win. With very strict rules, such as three cards and a single pass, there is often none to be found. You are told at the start if so."
+     }
+    },
+    {
+     "id": "ziehen",
+     "type": "choice",
+     "group": {
+      "de": "Stapel",
+      "en": "Stock"
+     },
+     "default": 1,
+     "needs": {
+      "art": "klassisch"
+     },
+     "label": {
+      "de": "Vom Stapel aufdecken",
+      "en": "Turn up from the stock"
+     },
+     "help": {
+      "de": "Bei drei Karten auf einmal ist nur die oberste frei. Das ist deutlich schwerer.",
+      "en": "With three cards at a time only the top one is free. That is much harder."
+     },
+     "choices": [
+      {
+       "value": 1,
+       "label": {
+        "de": "eine Karte",
+        "en": "one card"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "de": "drei Karten",
+        "en": "three cards"
+       }
+      }
+     ]
+    },
+    {
+     "id": "zwei",
+     "type": "toggle",
+     "group": {
+      "de": "Stapel",
+      "en": "Stock"
+     },
+     "default": false,
+     "needs": {
+      "art": "klassisch"
+     },
+     "label": {
+      "de": "Zwei offene Karten am Stapel",
+      "en": "Two open cards at the stock"
+     },
+     "help": {
+      "de": "Auch die nächste Karte des Stapels liegt offen und ist spielbar. Ergeben die beiden zusammen 13, dürfen sie miteinander weg.",
+      "en": "The next card of the stock is open and playable too. If the two add up to 13, they may go together."
+     }
+    },
+    {
+     "id": "reihen",
+     "type": "choice",
+     "group": {
+      "de": "Beim Abräumen",
+      "en": "Clearing"
+     },
+     "default": 7,
+     "needs": {
+      "art": "klassisch"
+     },
+     "label": {
+      "de": "Reihen der Pyramide",
+      "en": "Rows in the pyramid"
+     },
+     "help": {
+      "de": "Je kleiner die Pyramide, desto mehr Karten stecken im Stapel. Mit acht Reihen bleiben dort nur 16.",
+      "en": "The smaller the pyramid, the more cards are in the stock. With eight rows only 16 are left there."
+     },
+     "choices": [
+      {
+       "value": 7,
+       "label": {
+        "de": "sieben",
+        "en": "seven"
+       }
+      },
+      {
+       "value": 6,
+       "label": {
+        "de": "sechs",
+        "en": "six"
+       }
+      },
+      {
+       "value": 5,
+       "label": {
+        "de": "fünf",
+        "en": "five"
+       }
+      },
+      {
+       "value": 8,
+       "label": {
+        "de": "acht",
+        "en": "eight"
+       }
+      }
+     ]
+    },
+    {
+     "id": "deckel",
+     "type": "toggle",
+     "group": {
+      "de": "Beim Abräumen",
+      "en": "Clearing"
+     },
+     "default": false,
+     "label": {
+      "de": "Karte und Deckel zusammen",
+      "en": "Card and lid together"
+     },
+     "help": {
+      "de": "Liegt auf einer Karte nur noch eine einzige und ergeben die beiden 13, gehen sie zusammen weg.",
+      "en": "If only one card is left on top of another and the two add up to 13, they go together."
+     }
+    },
+    {
+     "id": "zelle",
+     "type": "toggle",
+     "group": {
+      "de": "Beim Abräumen",
+      "en": "Clearing"
+     },
+     "default": false,
+     "label": {
+      "de": "Eine freie Zelle",
+      "en": "One free cell"
+     },
+     "help": {
+      "de": "Eine freie Karte darf dort warten, bis ihr Partner kommt. Das hilft sehr. Am Ende muss auch die Zelle leer sein.",
+      "en": "A free card may wait there until its partner turns up. That helps a lot. In the end the cell must be empty too."
+     }
+    },
+    {
+     "id": "alles",
+     "type": "toggle",
+     "group": {
+      "de": "Beim Abräumen",
+      "en": "Clearing"
+     },
+     "default": false,
+     "label": {
+      "de": "Alles muss weg",
+      "en": "Everything must go"
+     },
+     "help": {
+      "de": "Gewonnen hast du erst, wenn auch der Stapel leer ist. Alle Karten zählen, und die Punkte gelten anderthalbfach.",
+      "en": "You only win once the stock is empty too. Every card counts, and points are worth one and a half times."
      }
     }
    ]
@@ -21086,8 +21910,79 @@
         "de": "40 Punkte",
         "en": "40 points"
        }
+      },
+      {
+       "value": 50,
+       "label": {
+        "de": "50 Punkte",
+        "en": "50 points"
+       }
       }
      ]
+    },
+    {
+     "id": "anlegen",
+     "type": "choice",
+     "default": "sofort",
+     "group": {
+      "de": "Auslegen",
+      "en": "Laying down"
+     },
+     "label": {
+      "de": "Anlegen",
+      "en": "Adding to melds"
+     },
+     "help": {
+      "de": "Wann und wo du einzelne Karten an liegende Kombinationen legen darfst. Einen Joker darfst du trotzdem tauschen. Ohne Anlegen brauchst du für den Schluss noch eine ganze Kombination.",
+      "en": "When and where you may add single cards to melds on the table. You may still swap jokers. Without adding you need another whole meld to go out."
+     },
+     "choices": [
+      {
+       "value": "sofort",
+       "label": {
+        "de": "Überall, sofort",
+        "en": "Anywhere, at once"
+       }
+      },
+      {
+       "value": "naechste",
+       "label": {
+        "de": "Erst im nächsten Zug",
+        "en": "From your next turn"
+       }
+      },
+      {
+       "value": "eigene",
+       "label": {
+        "de": "Nur an eigene",
+        "en": "Only to your own"
+       }
+      },
+      {
+       "value": "nie",
+       "label": {
+        "de": "Gar nicht",
+        "en": "Not at all"
+       }
+      }
+     ]
+    },
+    {
+     "id": "schlussabwurf",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Auslegen",
+      "en": "Laying down"
+     },
+     "label": {
+      "de": "Letzte Karte abwerfen",
+      "en": "Discard your last card"
+     },
+     "help": {
+      "de": "Schluss machst du nur mit einer Karte auf die Ablage. Beim Auslegen und Anlegen muss also immer eine übrig bleiben.",
+      "en": "You can only go out by discarding. So one card always has to be left when you lay down or add cards."
+     }
     },
     {
      "id": "erstohne",
@@ -21141,7 +22036,7 @@
      }
     },
     {
-     "id": "schlussabwurf",
+     "id": "gleichfarben",
      "type": "toggle",
      "default": false,
      "group": {
@@ -21149,12 +22044,12 @@
       "en": "Laying down"
      },
      "label": {
-      "de": "Letzte Karte abwerfen",
-      "en": "Discard your last card"
+      "de": "Gleiche Farben im Satz",
+      "en": "Same suits in a set"
      },
      "help": {
-      "de": "Schluss machst du nur mit einer Karte auf die Ablage. Beim Auslegen und Anlegen muss also immer eine übrig bleiben.",
-      "en": "You can only go out by discarding. So one card always has to be left when you lay down or add cards."
+      "de": "In einem Satz dürfen auch zwei gleiche Karten liegen, etwa Pik 8, Pik 8 und Herz 8. Mehr als vier Karten hat er trotzdem nicht.",
+      "en": "A set may contain two identical cards, such as eight of spades twice plus eight of hearts. It still has four cards at most."
      }
     },
     {
@@ -21252,6 +22147,23 @@
      }
     },
     {
+     "id": "jokereins",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Joker",
+      "en": "Jokers"
+     },
+     "label": {
+      "de": "Nur ein Joker je Kombination",
+      "en": "One joker per meld"
+     },
+     "help": {
+      "de": "In jedem Satz und jeder Reihe darf höchstens ein Joker liegen.",
+      "en": "Every set and every run may contain one joker at most."
+     }
+    },
+    {
      "id": "jokerpaar",
      "type": "toggle",
      "default": false,
@@ -21263,10 +22175,60 @@
       "de": "Keine zwei Joker nebeneinander",
       "en": "No two jokers side by side"
      },
+     "needs": {
+      "jokereins": false
+     },
      "help": {
       "de": "In einer Reihe muss zwischen zwei Jokern eine echte Karte liegen.",
       "en": "In a run there has to be a real card between two jokers."
      }
+    },
+    {
+     "id": "jokerabwurf",
+     "type": "choice",
+     "default": "frei",
+     "group": {
+      "de": "Joker",
+      "en": "Jokers"
+     },
+     "label": {
+      "de": "Joker abwerfen",
+      "en": "Discarding a joker"
+     },
+     "help": {
+      "de": "Sind Joker auf der Ablage verboten und du hast sonst nichts mehr, behältst du ihn und der Nächste ist dran. Gesperrt heißt: Ein abgeworfener Joker darf nicht aufgenommen werden.",
+      "en": "If jokers may not be discarded and you have nothing else left, you keep it and the next player goes on. Blocked means nobody may pick up a discarded joker."
+     },
+     "choices": [
+      {
+       "value": "frei",
+       "label": {
+        "de": "Erlaubt",
+        "en": "Allowed"
+       }
+      },
+      {
+       "value": "schluss",
+       "label": {
+        "de": "Nicht als letzte Karte",
+        "en": "Not as the last card"
+       }
+      },
+      {
+       "value": "verboten",
+       "label": {
+        "de": "Nie",
+        "en": "Never"
+       }
+      },
+      {
+       "value": "sperrt",
+       "label": {
+        "de": "Erlaubt, aber gesperrt",
+        "en": "Allowed, but blocked"
+       }
+      }
+     ]
     },
     {
      "id": "zweien",
@@ -21333,6 +22295,140 @@
      ]
     },
     {
+     "id": "karten",
+     "type": "choice",
+     "default": 13,
+     "group": {
+      "de": "Karten und Geben",
+      "en": "Cards and dealing"
+     },
+     "label": {
+      "de": "Karten für jeden",
+      "en": "Cards for everyone"
+     },
+     "help": {
+      "de": "So viele Karten bekommt jeder am Anfang. Mit weniger Karten sind die Runden kürzer.",
+      "en": "How many cards everyone gets at the start. Rounds are shorter with fewer cards."
+     },
+     "choices": [
+      {
+       "value": 13,
+       "label": {
+        "de": "13 Karten",
+        "en": "13 cards"
+       }
+      },
+      {
+       "value": 11,
+       "label": {
+        "de": "11 Karten",
+        "en": "11 cards"
+       }
+      },
+      {
+       "value": 10,
+       "label": {
+        "de": "10 Karten",
+        "en": "10 cards"
+       }
+      }
+     ]
+    },
+    {
+     "id": "decks",
+     "type": "choice",
+     "default": 2,
+     "group": {
+      "de": "Karten und Geben",
+      "en": "Cards and dealing"
+     },
+     "label": {
+      "de": "Zahl der Kartenspiele",
+      "en": "Number of decks"
+     },
+     "help": {
+      "de": "Üblich sind zwei Kartenspiele mit je 52 Karten, dazu die Joker. Eines reicht zu zweit und zu dritt, drei sind gut für große Runden.",
+      "en": "Usually two decks of 52 cards plus the jokers. One is enough for two or three players, three are good for big groups."
+     },
+     "choices": [
+      {
+       "value": 2,
+       "label": {
+        "de": "Zwei",
+        "en": "Two"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "de": "Eins",
+        "en": "One"
+       },
+       "players": [
+        2,
+        3
+       ]
+      },
+      {
+       "value": 3,
+       "label": {
+        "de": "Drei",
+        "en": "Three"
+       }
+      }
+     ]
+    },
+    {
+     "id": "vierzehn",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Karten und Geben",
+      "en": "Cards and dealing"
+     },
+     "label": {
+      "de": "Der Erste bekommt eine Karte mehr",
+      "en": "The first player gets an extra card"
+     },
+     "help": {
+      "de": "Wer anfängt, hat meist 14 Karten, zieht im ersten Zug nicht und wirft gleich eine Karte ab. Vorher liegt keine Karte offen.",
+      "en": "Whoever starts usually has 14 cards, does not draw in the first turn and discards right away. No card is turned up before that."
+     }
+    },
+    {
+     "id": "stapelleer",
+     "type": "choice",
+     "default": "mischen",
+     "group": {
+      "de": "Karten und Geben",
+      "en": "Cards and dealing"
+     },
+     "label": {
+      "de": "Der Stapel ist leer",
+      "en": "When the stock runs out"
+     },
+     "help": {
+      "de": "Entweder wird die Ablage neu gemischt und ihr spielt weiter, höchstens zweimal, oder die Runde ist sofort vorbei. Ohne Sieger verlieren alle ihre Handkarten.",
+      "en": "Either the discards are shuffled and play goes on, twice at most, or the round ends at once. Without a winner everyone loses the cards in their hand."
+     },
+     "choices": [
+      {
+       "value": "mischen",
+       "label": {
+        "de": "Ablage mischen",
+        "en": "Shuffle the discards"
+       }
+      },
+      {
+       "value": "ende",
+       "label": {
+        "de": "Runde ist vorbei",
+        "en": "The round is over"
+       }
+      }
+     ]
+    },
+    {
      "id": "ablage",
      "type": "toggle",
      "default": false,
@@ -21350,6 +22446,26 @@
      }
     },
     {
+     "id": "ablagesofort",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Ziehen und Klopfen",
+      "en": "Drawing and knocking"
+     },
+     "label": {
+      "de": "Offene Karte immer sofort auslegen",
+      "en": "Always lay down the open card"
+     },
+     "needs": {
+      "ablage": false
+     },
+     "help": {
+      "de": "Auch nach deiner ersten Auslage darfst du die offene Karte nur nehmen, wenn du sie im selben Zug auslegst oder anlegst.",
+      "en": "Even after your first meld you may take the open card only if you lay it down or add it in the same turn."
+     }
+    },
+    {
      "id": "tief",
      "type": "toggle",
      "default": false,
@@ -21364,23 +22480,6 @@
      "help": {
       "de": "Die letzten acht Karten der Ablage liegen offen. Eine tiefere darfst du nehmen, wenn sie sofort auf den Tisch kommt. Alles darüber nimmst du mit.",
       "en": "The last eight discards lie open. You may take a deeper one if it goes on the table at once. You also take everything above it."
-     }
-    },
-    {
-     "id": "vierzehn",
-     "type": "toggle",
-     "default": false,
-     "group": {
-      "de": "Ziehen und Klopfen",
-      "en": "Drawing and knocking"
-     },
-     "label": {
-      "de": "Der Erste bekommt 14 Karten",
-      "en": "The first player gets 14 cards"
-     },
-     "help": {
-      "de": "Wer anfängt, zieht im ersten Zug nicht, sondern wirft gleich eine Karte ab. Vorher liegt keine Karte offen.",
-      "en": "Whoever starts does not draw in the first turn but discards right away. No card is turned up before that."
      }
     },
     {
@@ -21592,6 +22691,63 @@
       "de": "Wer Schluss macht, bekommt nichts. Alle anderen verlieren den Wert ihrer Hand.",
       "en": "Whoever goes out scores nothing. Everyone else loses the value of their hand."
      }
+    },
+    {
+     "id": "nichtsliegt",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Abrechnung",
+      "en": "Scoring"
+     },
+     "label": {
+      "de": "Nichts ausgelegt zahlt doppelt",
+      "en": "Nothing laid down pays double"
+     },
+     "help": {
+      "de": "Wer noch gar nichts ausgelegt hat, wenn ein anderer Schluss macht, verliert das Doppelte. Nach einem Hand-Rommé, das schon doppelt zählt, wird nicht noch einmal verdoppelt.",
+      "en": "If you have not laid down anything when somebody goes out, you lose double. After a hand rummy that already counts double there is no further doubling."
+     }
+    },
+    {
+     "id": "asswert",
+     "type": "choice",
+     "default": "beides",
+     "group": {
+      "de": "Abrechnung",
+      "en": "Scoring"
+     },
+     "label": {
+      "de": "Das Ass zählt",
+      "en": "The ace counts"
+     },
+     "help": {
+      "de": "Üblich: In der Reihe Ass, 2, 3 zählt es einen Punkt, sonst elf, auch auf der Hand.",
+      "en": "Usually it counts one point in the run ace, 2, 3 and eleven everywhere else, also in your hand."
+     },
+     "choices": [
+      {
+       "value": "beides",
+       "label": {
+        "de": "1 oder 11 Punkte",
+        "en": "1 or 11 points"
+       }
+      },
+      {
+       "value": "elf",
+       "label": {
+        "de": "Immer 11 Punkte",
+        "en": "Always 11 points"
+       }
+      },
+      {
+       "value": "eins",
+       "label": {
+        "de": "Immer 1 Punkt",
+        "en": "Always 1 point"
+       }
+      }
+     ]
     }
    ],
    "phrases": [
@@ -27057,38 +28213,47 @@
      ]
     },
     {
-     "id": "grand20",
-     "type": "toggle",
-     "default": false,
+     "id": "pott",
+     "type": "choice",
+     "default": 0,
+     "needs": {
+      "bierlachs": 0
+     },
      "group": {
       "de": "Zählen und Abrechnen",
       "en": "Scoring"
      },
      "label": {
-      "de": "Grand zählt 20",
-      "en": "Grand counts 20"
+      "de": "Pott",
+      "en": "Pot"
      },
      "help": {
-      "de": "Der Grundwert des Grand ist 20 statt 24. So war es bis in die 1930er-Jahre.",
-      "en": "The base value of Grand is 20 instead of 24, as it was until the 1930s."
-     }
-    },
-    {
-     "id": "handeinfach",
-     "type": "toggle",
-     "default": false,
-     "group": {
-      "de": "Zählen und Abrechnen",
-      "en": "Scoring"
+      "de": "Jedes verlorene Spiel zahlt so viele Punkte extra in einen gemeinsamen Pott, auch der Ramsch. Wer als Nächster einen Grand gewinnt, bekommt alles. Was am Ende der Partie übrig ist, verfällt.",
+      "en": "Every lost game pays this many extra points into a shared pot, Ramsch included. Whoever wins the next Grand takes it all. Anything left at the end of the match is lost."
      },
-     "label": {
-      "de": "Verlorene Hand zählt einfach",
-      "en": "Lost Hand games count single"
-     },
-     "help": {
-      "de": "Ein verlorenes Handspiel kostet nur den einfachen Spielwert. Verlorene Spiele mit Skat zählen weiter doppelt.",
-      "en": "A lost Hand game costs only the plain game value. Lost games with the skat still count double."
-     }
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "Aus",
+        "en": "Off"
+       }
+      },
+      {
+       "value": 20,
+       "label": {
+        "de": "20 Punkte",
+        "en": "20 points"
+       }
+      },
+      {
+       "value": 50,
+       "label": {
+        "de": "50 Punkte",
+        "en": "50 points"
+       }
+      }
+     ]
     },
     {
      "id": "ramsch",
@@ -27108,6 +28273,42 @@
      }
     },
     {
+     "id": "einpassen",
+     "type": "choice",
+     "default": "zaehlt",
+     "needs": {
+      "ramsch": false
+     },
+     "group": {
+      "de": "Ramsch",
+      "en": "Ramsch"
+     },
+     "label": {
+      "de": "Alle passen",
+      "en": "Everyone passes"
+     },
+     "help": {
+      "de": "Ohne Ramsch gilt im Turnier: Das Spiel zählt mit null Punkten, und der Nächste gibt. In vielen Runden gibt stattdessen derselbe Geber sofort noch einmal.",
+      "en": "Without Ramsch the tournament rule is: the deal counts with zero points and the next player deals. In many rounds the same dealer deals again at once instead."
+     },
+     "choices": [
+      {
+       "value": "zaehlt",
+       "label": {
+        "de": "Zählt, der Nächste gibt",
+        "en": "It counts, next dealer"
+       }
+      },
+      {
+       "value": "neu",
+       "label": {
+        "de": "Neu geben, derselbe Geber",
+        "en": "Same dealer deals again"
+       }
+      }
+     ]
+    },
+    {
      "id": "schieben",
      "type": "toggle",
      "default": false,
@@ -27117,6 +28318,9 @@
       },
       {
        "ramschrunde": true
+      },
+      {
+       "pflichtramsch": true
       }
      ],
      "group": {
@@ -27142,6 +28346,9 @@
       },
       {
        "ramschrunde": true
+      },
+      {
+       "pflichtramsch": true
       }
      ],
      "group": {
@@ -27173,6 +28380,42 @@
       "de": "Nach der Ansage dürfen die Gegenspieler den Spielwert verdoppeln, der Alleinspieler darf zurück verdoppeln. Üblich in der Kneipe, nicht im Turnier.",
       "en": "After the announcement the defenders may double the game value and the declarer may redouble. Common at the pub, not in tournaments."
      }
+    },
+    {
+     "id": "kontrawann",
+     "type": "choice",
+     "default": "ansage",
+     "needs": {
+      "kontra": true
+     },
+     "group": {
+      "de": "Verdoppeln",
+      "en": "Doubling"
+     },
+     "label": {
+      "de": "Wann Kontra",
+      "en": "When to double"
+     },
+     "help": {
+      "de": "Üblich ist: Kontra kommt gleich nach der Ansage, bevor jemand ausspielt. Manche erlauben es, solange man selbst noch keine Karte gespielt hat.",
+      "en": "Usually you double right after the announcement, before anyone leads. Some allow it until you have played your own first card."
+     },
+     "choices": [
+      {
+       "value": "ansage",
+       "label": {
+        "de": "Vor dem Ausspielen",
+        "en": "Before the first lead"
+       }
+      },
+      {
+       "value": "karte",
+       "label": {
+        "de": "Bis zur eigenen ersten Karte",
+        "en": "Until your own first card"
+       }
+      }
+     ]
     },
     {
      "id": "kontra18",
@@ -27232,6 +28475,42 @@
      }
     },
     {
+     "id": "bockanlass",
+     "type": "choice",
+     "default": "drei",
+     "needs": {
+      "bock": true
+     },
+     "group": {
+      "de": "Verdoppeln",
+      "en": "Doubling"
+     },
+     "label": {
+      "de": "Anlässe für Bock",
+      "en": "Causes for Bock"
+     },
+     "help": {
+      "de": "Zusätzlich gibt es eine Bockrunde nach jedem Spiel mit Re, wenn der Alleinspieler höchstens 30 Augen hat und wenn er auf eine Schnapszahl wie 111 oder −222 kommt.",
+      "en": "A Bock round also follows every redoubled game, a declarer with 30 card points or fewer, and a declarer whose score becomes a repdigit such as 111 or −222."
+     },
+     "choices": [
+      {
+       "value": "drei",
+       "label": {
+        "de": "60 zu 60, Kontra, Grand verloren",
+        "en": "60 to 60, double, lost Grand"
+       }
+      },
+      {
+       "value": "viele",
+       "label": {
+        "de": "Auch Re, Schneider, Schnapszahl",
+        "en": "Also redouble, Schneider, repdigit"
+       }
+      }
+     ]
+    },
+    {
      "id": "ramschrunde",
      "type": "toggle",
      "default": false,
@@ -27249,6 +28528,201 @@
      "help": {
       "de": "Nach jeder Bockrunde kommt eine Runde, in der ohne Reizen Ramsch gespielt wird. Sie zählt einfach.",
       "en": "Every Bock round is followed by a round of Ramsch without any bidding. It counts single."
+     }
+    },
+    {
+     "id": "pflichtramsch",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Verdoppeln",
+      "en": "Doubling"
+     },
+     "label": {
+      "de": "Pflichtramsch nach Grand Hand",
+      "en": "Ramsch after a lost Grand Hand"
+     },
+     "help": {
+      "de": "Verliert jemand einen Grand Hand, folgt eine ganze Runde Ramsch ohne Reizen. Das gilt auch, wenn Ramsch sonst aus ist.",
+      "en": "If somebody loses a Grand Hand, a whole round of Ramsch without bidding follows, even if Ramsch is otherwise off."
+     }
+    },
+    {
+     "id": "jungfrau",
+     "type": "toggle",
+     "default": true,
+     "needs": [
+      {
+       "ramsch": true
+      },
+      {
+       "ramschrunde": true
+      },
+      {
+       "pflichtramsch": true
+      }
+     ],
+     "group": {
+      "de": "Ramsch im Einzelnen",
+      "en": "Ramsch in detail"
+     },
+     "label": {
+      "de": "Jungfrau verdoppelt",
+      "en": "A virgin doubles"
+     },
+     "help": {
+      "de": "Bleibt im Ramsch jemand ohne Stich, zahlt der Verlierer das Doppelte. Aus: Es zählen nur die Augen.",
+      "en": "If somebody takes no trick in Ramsch, the loser pays double. Off: only the card points count."
+     }
+    },
+    {
+     "id": "durchmarsch",
+     "type": "choice",
+     "default": "stiche",
+     "needs": [
+      {
+       "ramsch": true
+      },
+      {
+       "ramschrunde": true
+      },
+      {
+       "pflichtramsch": true
+      }
+     ],
+     "group": {
+      "de": "Ramsch im Einzelnen",
+      "en": "Ramsch in detail"
+     },
+     "label": {
+      "de": "Durchmarsch",
+      "en": "Clean sweep"
+     },
+     "help": {
+      "de": "Wer im Ramsch alles bekommt, verliert nicht, sondern gewinnt 120 Punkte. Einstellbar ist, was „alles“ heißt, oder dass es so etwas nicht gibt.",
+      "en": "Whoever takes everything in Ramsch does not lose but wins 120 points. Choose what “everything” means, or switch it off."
+     },
+     "choices": [
+      {
+       "value": "stiche",
+       "label": {
+        "de": "Mit allen Stichen",
+        "en": "With every trick"
+       }
+      },
+      {
+       "value": "augen",
+       "label": {
+        "de": "Mit allen Augen",
+        "en": "With every card point"
+       }
+      },
+      {
+       "value": "aus",
+       "label": {
+        "de": "Gibt es nicht",
+        "en": "Not played"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ramschskat",
+     "type": "choice",
+     "default": "letzter",
+     "needs": [
+      {
+       "ramsch": true
+      },
+      {
+       "ramschrunde": true
+      },
+      {
+       "pflichtramsch": true
+      }
+     ],
+     "group": {
+      "de": "Ramsch im Einzelnen",
+      "en": "Ramsch in detail"
+     },
+     "label": {
+      "de": "Der Skat im Ramsch",
+      "en": "The skat in Ramsch"
+     },
+     "help": {
+      "de": "Wer bekommt die Augen der zwei Karten in der Mitte?",
+      "en": "Who gets the card points of the two cards in the middle?"
+     },
+     "choices": [
+      {
+       "value": "letzter",
+       "label": {
+        "de": "Der letzte Stich",
+        "en": "The last trick"
+       }
+      },
+      {
+       "value": "verlierer",
+       "label": {
+        "de": "Der Verlierer",
+        "en": "The loser"
+       }
+      },
+      {
+       "value": "niemand",
+       "label": {
+        "de": "Niemand",
+        "en": "Nobody"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ramschzehn",
+     "type": "toggle",
+     "default": false,
+     "needs": [
+      {
+       "ramsch": true
+      },
+      {
+       "ramschrunde": true
+      },
+      {
+       "pflichtramsch": true
+      }
+     ],
+     "group": {
+      "de": "Ramsch im Einzelnen",
+      "en": "Ramsch in detail"
+     },
+     "label": {
+      "de": "Kleine Zehn im Ramsch",
+      "en": "Low tens in Ramsch"
+     },
+     "help": {
+      "de": "Die Reihenfolge ist wie beim Null: Die Zehn steht zwischen Neun und Dame. Sie bringt weiter zehn Augen. Trumpf bleiben die Buben.",
+      "en": "The order is as in Null: the ten ranks between nine and queen. It still brings ten card points, and jacks stay trumps."
+     }
+    },
+    {
+     "id": "bubenschieben",
+     "type": "toggle",
+     "default": false,
+     "needs": {
+      "schieben": true
+     },
+     "group": {
+      "de": "Ramsch im Einzelnen",
+      "en": "Ramsch in detail"
+     },
+     "label": {
+      "de": "Buben schieben erlaubt",
+      "en": "Jacks may be passed on"
+     },
+     "help": {
+      "de": "Beim Schieberamsch dürfen auch Buben weitergegeben werden. Meist ist das verboten.",
+      "en": "In Schieberamsch you may pass on jacks too. Most rounds forbid it."
      }
     },
     {
@@ -27300,6 +28774,90 @@
      "help": {
       "de": "Ab dem zweiten Stich dürfen die Gegenspieler gemeinsam aufgeben, das Spiel ist dann einfach gewonnen. Der Alleinspieler darf ablehnen, braucht dann aber 90 Augen.",
       "en": "From the second trick on the defenders may give up together, and the game counts as a simple win. The declarer may refuse, but then needs 90 card points."
+     }
+    },
+    {
+     "id": "nullwerte",
+     "type": "choice",
+     "default": "neu",
+     "group": {
+      "de": "Alte Werte",
+      "en": "Old values"
+     },
+     "label": {
+      "de": "Werte beim Null",
+      "en": "Null values"
+     },
+     "help": {
+      "de": "Null, Null Hand, Null ouvert und Null ouvert Hand. Die runden Werte sind die älteren und gelten auch beim Reizen.",
+      "en": "Null, Null Hand, Null Ouvert and Null Ouvert Hand. The round values are the older ones and also apply to the bidding."
+     },
+     "choices": [
+      {
+       "value": "neu",
+       "label": {
+        "de": "23, 35, 46 und 59",
+        "en": "23, 35, 46 and 59"
+       }
+      },
+      {
+       "value": "alt",
+       "label": {
+        "de": "20, 30, 40 und 60",
+        "en": "20, 30, 40 and 60"
+       }
+      }
+     ]
+    },
+    {
+     "id": "grand20",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Alte Werte",
+      "en": "Old values"
+     },
+     "label": {
+      "de": "Grand zählt 20",
+      "en": "Grand counts 20"
+     },
+     "help": {
+      "de": "Der Grundwert des Grand ist 20 statt 24. So war es bis in die 1930er-Jahre.",
+      "en": "The base value of Grand is 20 instead of 24, as it was until the 1930s."
+     }
+    },
+    {
+     "id": "ouvertalt",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Alte Werte",
+      "en": "Old values"
+     },
+     "label": {
+      "de": "Grand ouvert zählt 36",
+      "en": "Grand Ouvert counts 36"
+     },
+     "help": {
+      "de": "Der Grundwert des Grand ouvert ist 36, dafür fällt die Stufe für Ouvert weg. Farbspiele gibt es dann nicht ouvert.",
+      "en": "Grand Ouvert has a base value of 36 but no extra step for Ouvert. Suit games cannot be played ouvert."
+     }
+    },
+    {
+     "id": "handeinfach",
+     "type": "toggle",
+     "default": false,
+     "group": {
+      "de": "Alte Werte",
+      "en": "Old values"
+     },
+     "label": {
+      "de": "Verlorene Hand zählt einfach",
+      "en": "Lost Hand games count single"
+     },
+     "help": {
+      "de": "Ein verlorenes Handspiel kostet nur den einfachen Spielwert. Verlorene Spiele mit Skat zählen weiter doppelt.",
+      "en": "A lost Hand game costs only the plain game value. Lost games with the skat still count double."
      }
     }
    ],
@@ -27444,6 +29002,43 @@
    ],
    "options": [
     {
+     "id": "art",
+     "type": "choice",
+     "main": true,
+     "default": "klassisch",
+     "label": {
+      "de": "Spielweise",
+      "en": "Layout"
+     },
+     "help": {
+      "de": "Mit neun Reihen liegen fast alle Karten schon auf dem Tisch, im Stapel sind nur sieben. Zwei Kartenspiele kommen auf neun Reihen und acht Ablagen und dauern doppelt so lange.",
+      "en": "With nine columns almost every card is on the table and the stock holds just seven. Two decks use nine columns and eight piles and take twice as long."
+     },
+     "choices": [
+      {
+       "value": "klassisch",
+       "label": {
+        "de": "Klassisch",
+        "en": "Classic"
+       }
+      },
+      {
+       "value": "neun",
+       "label": {
+        "de": "Neun Reihen",
+        "en": "Nine columns"
+       }
+      },
+      {
+       "value": "doppelt",
+       "label": {
+        "de": "Zwei Kartenspiele",
+        "en": "Two decks"
+       }
+      }
+     ]
+    },
+    {
      "id": "ziehen",
      "type": "choice",
      "default": 1,
@@ -27452,8 +29047,8 @@
       "en": "Turn up from the stock"
      },
      "help": {
-      "de": "Mit drei Karten auf einmal ist es deutlich schwerer. Dafür zählen alle Punkte anderthalbfach.",
-      "en": "Turning three at once is much harder. In return, all points count one and a half times."
+      "de": "Mit drei Karten auf einmal ist es deutlich schwerer. Dafür zählen alle Punkte anderthalbfach. Erst drei, dann zwei, dann eine heißt: In jedem Durchgang wird es eine weniger.",
+      "en": "Turning three at once is much harder. In return, all points count one and a half times. Three, then two, then one means one card fewer on every pass."
      },
      "choices": [
       {
@@ -27469,6 +29064,56 @@
         "de": "drei Karten",
         "en": "three cards"
        }
+      },
+      {
+       "value": 321,
+       "label": {
+        "de": "erst drei, dann zwei, dann eine",
+        "en": "three, then two, then one"
+       }
+      }
+     ]
+    },
+    {
+     "id": "durchgaenge",
+     "type": "choice",
+     "default": 0,
+     "label": {
+      "de": "Durch den Stapel",
+      "en": "Through the stock"
+     },
+     "help": {
+      "de": "So oft darfst du den Stapel durchgehen. Im Casino gilt: einmal, wenn du eine Karte aufdeckst, und dreimal bei drei Karten.",
+      "en": "How often you may go through the stock. In a casino it is once when turning one card and three times when turning three."
+     },
+     "choices": [
+      {
+       "value": 0,
+       "label": {
+        "de": "beliebig oft",
+        "en": "as often as you like"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "de": "dreimal",
+        "en": "three times"
+       }
+      },
+      {
+       "value": 2,
+       "label": {
+        "de": "zweimal",
+        "en": "twice"
+       }
+      },
+      {
+       "value": 1,
+       "label": {
+        "de": "einmal",
+        "en": "once"
+       }
       }
      ]
     },
@@ -27481,8 +29126,249 @@
       "en": "Only solvable deals"
      },
      "help": {
-      "de": "Vor dem Geben wird geprüft, ob es einen Weg zum Gewinn gibt.",
-      "en": "Before dealing, the game checks that there is a way to win."
+      "de": "Vor dem Geben wird geprüft, ob es einen Weg zum Gewinn gibt. Sind drei Karten und nur ein Durchgang oder zwei Kartenspiele mit wenigen Durchgängen gewählt, findet sich nicht immer einer. Dann steht es am Anfang da.",
+      "en": "Before dealing, the game checks that there is a way to win. With three cards and a single pass, or two decks and few passes, it may not find one. You are told at the start if so."
+     }
+    },
+    {
+     "id": "anlegen",
+     "type": "choice",
+     "group": {
+      "de": "Reihen und Ablagen",
+      "en": "Columns and piles"
+     },
+     "default": "wechsel",
+     "label": {
+      "de": "In den Reihen anlegen",
+      "en": "Building the columns"
+     },
+     "help": {
+      "de": "Immer absteigend. Gleiche Farbe heißt Rot auf Rot und Schwarz auf Schwarz. Nur dasselbe Farbzeichen ist sehr schwer, dafür zählt alles anderthalbfach.",
+      "en": "Always downwards. Same colour means red on red and black on black. Same suit only is very hard, but everything counts one and a half times."
+     },
+     "choices": [
+      {
+       "value": "wechsel",
+       "label": {
+        "de": "Rot und Schwarz im Wechsel",
+        "en": "alternating colours"
+       }
+      },
+      {
+       "value": "farbe",
+       "label": {
+        "de": "gleiche Farbe",
+        "en": "same colour"
+       }
+      },
+      {
+       "value": "andere",
+       "label": {
+        "de": "jedes andere Farbzeichen",
+        "en": "any other suit"
+       }
+      },
+      {
+       "value": "zeichen",
+       "label": {
+        "de": "dasselbe Farbzeichen",
+        "en": "same suit"
+       }
+      }
+     ]
+    },
+    {
+     "id": "leer",
+     "type": "toggle",
+     "group": {
+      "de": "Reihen und Ablagen",
+      "en": "Columns and piles"
+     },
+     "default": false,
+     "label": {
+      "de": "Leere Reihe für jede Karte",
+      "en": "Any card in an empty column"
+     },
+     "help": {
+      "de": "Nicht nur Könige dürfen in eine leere Reihe. Das macht es leichter.",
+      "en": "Not only kings may fill an empty column. That makes it easier."
+     }
+    },
+    {
+     "id": "ganz",
+     "type": "toggle",
+     "group": {
+      "de": "Reihen und Ablagen",
+      "en": "Columns and piles"
+     },
+     "default": false,
+     "label": {
+      "de": "Nur ganze Folgen bewegen",
+      "en": "Move whole sequences only"
+     },
+     "help": {
+      "de": "Von einer offenen Folge darfst du keinen Teil abtrennen. So steht es in alten Patiencebüchern.",
+      "en": "You may not split off part of a face-up sequence. That is how old patience books have it."
+     }
+    },
+    {
+     "id": "fest",
+     "type": "toggle",
+     "group": {
+      "de": "Reihen und Ablagen",
+      "en": "Columns and piles"
+     },
+     "default": false,
+     "label": {
+      "de": "Nichts zurückholen",
+      "en": "No cards back from the piles"
+     },
+     "help": {
+      "de": "Was auf einer Ablage liegt, bleibt dort. Zurücknehmen kannst du den Zug trotzdem.",
+      "en": "Whatever is on a pile stays there. You can still undo the move."
+     }
+    },
+    {
+     "id": "offen",
+     "type": "choice",
+     "group": {
+      "de": "Reihen und Ablagen",
+      "en": "Columns and piles"
+     },
+     "default": "zu",
+     "label": {
+      "de": "Karten offen",
+      "en": "Cards face up"
+     },
+     "help": {
+      "de": "Mit offenen Reihen kannst du viel weiter planen. Liegt auch der Stapel offen, siehst du klein darüber, in welcher Reihenfolge er kommt.",
+      "en": "With the columns face up you can plan much further ahead. If the stock is open too, small cards show the order it comes in."
+     },
+     "choices": [
+      {
+       "value": "zu",
+       "label": {
+        "de": "nur die vorderen",
+        "en": "only the front ones"
+       }
+      },
+      {
+       "value": "reihen",
+       "label": {
+        "de": "alle Reihen",
+        "en": "all columns"
+       }
+      },
+      {
+       "value": "alles",
+       "label": {
+        "de": "Reihen und Stapel",
+        "en": "columns and stock"
+       }
+      }
+     ]
+    },
+    {
+     "id": "wertung",
+     "type": "choice",
+     "group": {
+      "de": "Wertung",
+      "en": "Scoring"
+     },
+     "default": "punkte",
+     "label": {
+      "de": "Gezählt wird",
+      "en": "Scoring"
+     },
+     "help": {
+      "de": "Vegas: Das Spiel kostet 52 Spielmünzen, jede abgelegte Karte bringt fünf. Ab elf Karten bist du im Plus. Zwei Kartenspiele kosten 104.",
+      "en": "Vegas: the deal costs 52 play coins and every card on the piles earns five. From eleven cards you are ahead. Two decks cost 104."
+     },
+     "choices": [
+      {
+       "value": "punkte",
+       "label": {
+        "de": "in Punkten",
+        "en": "in points"
+       }
+      },
+      {
+       "value": "vegas",
+       "label": {
+        "de": "wie in Vegas",
+        "en": "Vegas style"
+       }
+      }
+     ]
+    },
+    {
+     "id": "spiele",
+     "type": "choice",
+     "group": {
+      "de": "Wertung",
+      "en": "Scoring"
+     },
+     "default": 3,
+     "needs": {
+      "wertung": "vegas"
+     },
+     "label": {
+      "de": "Spiele hintereinander",
+      "en": "Deals in a row"
+     },
+     "help": {
+      "de": "Der Münzstand läuft über alle Spiele weiter.",
+      "en": "Your coins carry over from deal to deal."
+     },
+     "choices": [
+      {
+       "value": 1,
+       "label": {
+        "de": "1",
+        "en": "1"
+       }
+      },
+      {
+       "value": 3,
+       "label": {
+        "de": "3",
+        "en": "3"
+       }
+      },
+      {
+       "value": 5,
+       "label": {
+        "de": "5",
+        "en": "5"
+       }
+      },
+      {
+       "value": 10,
+       "label": {
+        "de": "10",
+        "en": "10"
+       }
+      }
+     ]
+    },
+    {
+     "id": "zeit",
+     "type": "toggle",
+     "group": {
+      "de": "Wertung",
+      "en": "Scoring"
+     },
+     "default": false,
+     "needs": {
+      "wertung": "punkte"
+     },
+     "label": {
+      "de": "Auf Zeit",
+      "en": "Against the clock"
+     },
+     "help": {
+      "de": "Beim Gewinn bringt jede Sekunde unter zehn Minuten einen Punkt, mit zwei Kartenspielen unter zwanzig. Im Menü steht die Uhr still, in gewerteten Partien läuft sie weiter.",
+      "en": "A win earns one point for every second under ten minutes, or under twenty with two decks. The clock stops while the menu is open, but not in rated games."
      }
     }
    ]
@@ -29686,8 +31572,8 @@
       "en": "Two suits"
      },
      "text": {
-      "de": "Gewinne mit mindestens zwei Farben.",
-      "en": "Win with at least two suits."
+      "de": "Gewinne das große Spider mit mindestens zwei Farben, ohne gemischte Folgen zu bewegen.",
+      "en": "Win full Spider with at least two suits, without moving mixed runs."
      }
     },
     {
@@ -29708,16 +31594,59 @@
       "en": "Four suits"
      },
      "text": {
-      "de": "Gewinne mit allen vier Farben.",
-      "en": "Win with all four suits."
+      "de": "Gewinne das große Spider mit allen vier Farben, ohne gemischte Folgen zu bewegen.",
+      "en": "Win full Spider with all four suits, without moving mixed runs."
      }
     }
    ],
    "options": [
     {
+     "id": "art",
+     "type": "choice",
+     "main": true,
+     "default": "spider",
+     "label": {
+      "de": "Spielweise",
+      "en": "Game"
+     },
+     "help": {
+      "de": "Das kleine Spider braucht nur ein Kartenspiel und sieben Reihen und dauert fünf Minuten. Beim Skorpion darf jede offene Karte wandern, mit allem, was auf ihr liegt, aber nur auf die nächsthöhere derselben Farbe.",
+      "en": "Small Spider uses one deck and seven columns and takes five minutes. In Scorpion any face-up card may move, with everything on top of it, but only onto the next higher card of the same suit."
+     },
+     "choices": [
+      {
+       "value": "spider",
+       "label": {
+        "de": "Großes Spider",
+        "en": "Full Spider"
+       }
+      },
+      {
+       "value": "klein",
+       "label": {
+        "de": "Kleines Spider",
+        "en": "Small Spider"
+       }
+      },
+      {
+       "value": "skorpion",
+       "label": {
+        "de": "Skorpion",
+        "en": "Scorpion"
+       }
+      }
+     ]
+    },
+    {
      "id": "farben",
      "type": "choice",
      "default": 1,
+     "needs": {
+      "art": [
+       "spider",
+       "klein"
+      ]
+     },
      "label": {
       "de": "Farben im Spiel",
       "en": "Suits in play"
@@ -29749,6 +31678,148 @@
        }
       }
      ]
+    },
+    {
+     "id": "loesbar",
+     "type": "toggle",
+     "default": true,
+     "needs": {
+      "art": [
+       "klein",
+       "skorpion"
+      ]
+     },
+     "label": {
+      "de": "Nur lösbare Spiele",
+      "en": "Only solvable deals"
+     },
+     "help": {
+      "de": "Vor dem Geben wird geprüft, ob es einen Weg zum Gewinn gibt. Ohne das geht beim Skorpion nur etwa jedes siebte Spiel auf.",
+      "en": "Before dealing, the game checks that there is a way to win. Without it only about one Scorpion deal in seven works out."
+     }
+    },
+    {
+     "id": "bewegen",
+     "type": "choice",
+     "group": {
+      "de": "Weitere Hausregeln",
+      "en": "More house rules"
+     },
+     "default": "zeichen",
+     "needs": {
+      "art": [
+       "spider",
+       "klein"
+      ]
+     },
+     "label": {
+      "de": "Zusammen bewegen",
+      "en": "Moving together"
+     },
+     "help": {
+      "de": "Gelockert darfst du auch gemischte Folgen am Stück bewegen: ganz rote oder ganz schwarze, oder jede absteigende. Der Zuschlag für mehrere Farben ist dann nur halb so groß. Fertig ist eine Folge weiter nur in einer Farbe.",
+      "en": "Relaxed rules let you move mixed runs in one go: all red or all black, or any descending run. The bonus for several suits is then only half as big. A finished sequence still needs a single suit."
+     },
+     "choices": [
+      {
+       "value": "zeichen",
+       "label": {
+        "de": "nur in einer Farbe",
+        "en": "one suit only"
+       }
+      },
+      {
+       "value": "farbe",
+       "label": {
+        "de": "rot mit rot, schwarz mit schwarz",
+        "en": "red with red, black with black"
+       }
+      },
+      {
+       "value": "egal",
+       "label": {
+        "de": "alles, was absteigt",
+        "en": "anything that descends"
+       }
+      }
+     ]
+    },
+    {
+     "id": "luecken",
+     "type": "toggle",
+     "group": {
+      "de": "Weitere Hausregeln",
+      "en": "More house rules"
+     },
+     "default": false,
+     "needs": {
+      "art": [
+       "spider",
+       "klein"
+      ]
+     },
+     "label": {
+      "de": "Geben trotz leerer Reihe",
+      "en": "Deal with empty columns"
+     },
+     "help": {
+      "de": "Neue Karten gibt es auch, wenn eine Reihe leer ist.",
+      "en": "You may deal new cards even if a column is empty."
+     }
+    },
+    {
+     "id": "jede",
+     "type": "toggle",
+     "group": {
+      "de": "Weitere Hausregeln",
+      "en": "More house rules"
+     },
+     "default": false,
+     "needs": {
+      "art": "skorpion"
+     },
+     "label": {
+      "de": "Leere Reihe für jede Karte",
+      "en": "Any card in an empty column"
+     },
+     "help": {
+      "de": "Beim Skorpion dürfen sonst nur Könige in eine leere Reihe. So wird es viel leichter.",
+      "en": "In Scorpion only kings may normally fill an empty column. This makes it much easier."
+     }
+    },
+    {
+     "id": "selbst",
+     "type": "toggle",
+     "group": {
+      "de": "Weitere Hausregeln",
+      "en": "More house rules"
+     },
+     "default": true,
+     "label": {
+      "de": "Fertige Folgen gehen von selbst",
+      "en": "Finished sequences leave by themselves"
+     },
+     "help": {
+      "de": "Ohne diese Regel entscheidest du, wann eine Folge den Tisch verlässt. Bis dahin kannst du sie noch aufteilen und als Zwischenlager benutzen.",
+      "en": "Without this rule you decide when a sequence leaves the table. Until then you can still split it and use it as a parking space."
+     }
+    },
+    {
+     "id": "offen",
+     "type": "toggle",
+     "group": {
+      "de": "Weitere Hausregeln",
+      "en": "More house rules"
+     },
+     "default": false,
+     "label": {
+      "de": "Alle Karten offen",
+      "en": "All cards face up"
+     },
+     "help": {
+      "de": "Auch die unteren Karten der Reihen liegen offen. So kannst du genau planen. Nur der Stapel bleibt verdeckt.",
+      "en": "The lower cards in the columns are face up too, so you can plan exactly. Only the stock stays hidden."
+     }
     }
    ]
   }
@@ -32380,8 +34451,8 @@
       "en": "Length of the game"
      },
      "help": {
-      "de": "Bis einer alles hat, kann es lange dauern. Deshalb steigen die Blinds dann ab Blatt 31 in jedem Fall.",
-      "en": "Playing until someone has everything can take a while, so in that case the blinds always go up from hand 31."
+      "de": "Bis einer alles hat, kann es lange dauern. Deshalb steigen die Blinds dann ab Blatt 31 in jedem Fall, bei Fünf Karten ziehen schon ab Blatt 11.",
+      "en": "Playing until someone has everything can take a while, so in that case the blinds always go up from hand 31, in five-card draw from hand 11."
      },
      "choices": [
       {

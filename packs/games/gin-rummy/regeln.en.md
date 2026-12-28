@@ -29,7 +29,7 @@ If discarding leaves you with **10 points** or less, you may **knock**. The tabl
 - **Gin:** with nothing left over you score **25 points** plus everything your opponent has left. They may not add any cards.
 - **Big gin:** if all eleven cards fit after drawing, it is **31 points** extra.
 
-There are no further bonuses for rounds or the match.
+Bonuses for rounds won or for the whole game only exist as house rules.
 
 ## Controls
 
@@ -42,6 +42,28 @@ Tap the stock or the open card to draw. Tap a card in your hand to discard it. I
 - Knocking early usually pays. The longer it takes, the more likely you are to be undercut.
 - Watch what your opponent takes and hold on to cards that go with it.
 
+## Three and four players
+
+- **With three,** two play against each other while the third sits out. That is whoever lost the round before. Everyone scores for themselves.
+- **With four,** two pairs play. Partners sit opposite each other, and each plays against one of the other pair. The opponents change every round. In the end the better pair scores the difference between both results.
+
 ## House rules
 
-Before the game you choose whether to play to 50, 100 or 200 points. With **Oklahoma** the first open card sets how many points you may knock with. With an ace only gin counts. If the card is a spade, the round counts double.
+**The game**
+
+- **Hollywood:** Three games run side by side. Your first win only counts in game 1, the second in 1 and 2, every other one in all of them. If game 1 is already over, you start in the next. It ends when all three are done.
+- **Boxes:** At the end every round won is worth 20 or 25 points, and the game 100. With extra boxes gin counts like three rounds, big gin like four and an undercut like two.
+- **Shutout:** If nobody else has a single point, the winner's points and the 100 count double, the boxes do not.
+- **Also:** a target from 50 to 500 points, and who deals next.
+
+**Knocking**
+
+- **Limit:** 10, 7 or 5 points at most, or gin only (Straight Gin).
+- **Oklahoma:** The first open card sets how many points you may knock with. With an ace only gin counts, or you may knock with 1. If the card is a spade, the round can count double.
+
+**Bonuses:** The classic values are 20 points for gin and 10 for an undercut. Big gin is worth 31 or 50, or counts like gin.
+
+**Cards**
+
+- **At the start:** The first player draws freely, or gets eleven cards and discards one right away.
+- **Aces high too:** Queen, king, ace is a run, and round the corner even king, ace, 2. An ace left over then counts 1 or 15.
