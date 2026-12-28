@@ -680,3 +680,24 @@ test('Stufen 2 und 3 verlieren je gesetzter Münze deutlich weniger als Stufe 1'
   const [one, two, three] = [1, 2, 3].map(loss);
   assert.ok(two > one + 0.03 && three > one + 0.03, `je Münze: Stufe 1 ${one.toFixed(3)}, Stufe 2 ${two.toFixed(3)}, Stufe 3 ${three.toFixed(3)}`);
 });
+
+/* ------------------------------------------------------------------ */
+/* Stufe 4                                                              */
+/* ------------------------------------------------------------------ */
+test('Profi rechnet genau: Grundstrategie mit vollem Schlitten, und mit den Karten, die wirklich noch da sind', () => {
+  const R = { ...game.tools.rules({}) }; const ask = (cards, bank, left, rules = R) => brain.exact(rules, false, left, bank, true)(cards, false); const best = (v, list = ['stehen', 'karte', 'doppeln']) => list.reduce((a, b) => (v[b] > v[a] ? b : a));
+  const full = (d, ...out) => brain.fresh(d, out); for (const [cards, up, want] of [[[10, 6], 10, 'karte'], [[10, 2], 6, 'stehen'], [[6, 5], 6, 'doppeln'], [[1, 7], 9, 'karte'], [[1, 7], 6, 'doppeln'], [[10, 7], 1, 'stehen'], [[5, 4], 2, 'karte']]) { const v = ask(cards, [up], full(6, ...cards, up)); assert.equal(best(v), want, `${cards} gegen ${up}`); const s = brain.solver(R, false, full(6, ...cards, up), [up], true)(cards, false, 1); for (const id of ['stehen', 'karte', 'doppeln']) assert.ok(Math.abs(v[id] - s[id]) < 0.01, `${id} ${cards} gegen ${up}`); }
+  const high = [0, 1, 0, 0, 0, 0, 2, 2, 3, 3, 14]; assert.equal(best(ask([10, 6], [10], high)), 'stehen', 'fast nur noch Bilder: 16 bleibt stehen'); const small = [0, 1, 5, 5, 5, 5, 1, 1, 0, 0, 3]; assert.equal(best(ask([10, 2], [6], small)), 'karte', 'fast nur noch Kleines: 12 zieht auch gegen die Sechs');
+  const ends = ask([10, 6], [10], full(1, 10, 10, 6)).ende; assert.ok(Math.abs(kit.sum(ends) - 1) < 1e-9);
+});
+test('Profi versichert nur, wenn mehr als jede dritte Karte ein Bild ist', () => {
+  const t = newTable(1, { versicherung: true }); rig(t, ['SK S9'], 'HA H5'); stake(t, 10, 'x'); assert.equal(t.state.phase, 'versichern'); assert.equal(think(t, 0, brain, 4, makeRng(1)), 'ohne'); const s = t.state; const small = s.stock.filter((c) => '23456'.includes(c[1])); s.stock = s.stock.filter((c) => !small.includes(c)); s.out.push(...small); assert.equal(think(t, 0, brain, 4, makeRng(1)), 'versichern');
+});
+test('Profi setzt nach Stand: im letzten Blatt klein, wer führt, und so, dass es zum Einholen reicht, wer zurückliegt', () => {
+  const last = (mine) => { const t = newTable(3); const s = t.state; s.blatt = s.blaetter; s.coins = [100 + mine, 100, 90]; s.last = [4, 4, 4]; return Number(think(t, 0, brain, 4, makeRng(1)).split(':')[1]); }; assert.ok(last(30) <= 4, 'mit 30 vorn'); assert.equal(last(-17), 20, 'mit 17 zurück'); assert.ok(last(-7) >= 10, 'mit 7 zurück');
+  const alone = newTable(1); assert.equal(think(alone, 0, brain, 4, makeRng(1)), 'setze:2', 'allein gegen die Bank zählt nur der Schnitt'); const s = alone.state; const few = s.stock.filter((c) => '23456'.includes(c[1])).slice(0, 70); s.stock = s.stock.filter((c) => !few.includes(c)); s.out.push(...few); assert.ok(Number(think(alone, 0, brain, 4, makeRng(1)).split(':')[1]) >= 10, 'nur mit guten Karten im Schlitten mehr');
+});
+test('Profi spielt in allen Spielarten und Hausregeln richtig zu Ende', () => {
+  const rng = makeRng(9); const sets = [{}, { spielart: 'europa', versicherung: true, nurerster: true, teilen: 4, asse: 'nochmal' }, { spielart: 'offen', decks: 1, viele: 5, sieben: true }, { aufgeben: true, frueh: true, versicherung: true, weich17: true, decks: 2 }, { doppeln: 'immer', gleichstand: 'bank', auszahlung: '65', mischen: 'immer', paare: true, drei: true, asse: 'frei', teilen: 4 }, { doppeln: 'neun', zehnen: true, guthaben: 200, decks: 8 }];
+  sets.forEach((o, i) => { for (const players of [1, 3 + (i % 3)]) { const t = newTable(players, o, { seed: 40 + i, rounds: 1 }); let n = 0; while (!t.over && n++ < 2000) { if (t.auto()) { t.runAuto(); continue; } const s = t.turns()[0]; const id = think(t, s, brain, 4, rng, { ms: 200 }); assert.ok(t.legal(s).some((a) => a.id === id)); t.act(s, id); } assert.ok(t.over, JSON.stringify(o)); } });
+});

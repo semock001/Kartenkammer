@@ -16,7 +16,7 @@
  * beim Weiterrechnen gleich. Das genügt: Die Abweichung ist viel kleiner als der Unterschied zwischen zwei Zügen.
  */
 export default (kit, tune) => {
-  const GOAL = 21; const P = { rang: 1, laenge: 14, ...tune };
+  const GOAL = 21; const P = { rang: 1, laenge: 14, kosten: 0.08, ...tune };
 
   /** Rechnet für eine Lage. left: Zahl der Karten je Wert 1 bis 10 (Ass ist 1), bank: Werte der bekannten Bankkarten. */
   function solver(R, weich17, left, bank, peeked) {
@@ -219,7 +219,9 @@ export default (kit, tune) => {
       return best;
     }
     const list = ['stehen', 'karte', 'doppeln', 'teilen', 'aufgeben'].filter(can); if (!can('karte')) { if (!can('teilen')) return 'stehen'; const v = ask(0, peeked); return options(v, pay(), ['stehen', 'teilen'])[0]; }
-    return options(ask(0, peeked), pay(), list)[0];
+    // Vor dem letzten Blatt bleibt sie bei vernünftigen Zügen: Was im Schnitt deutlich schlechter ist, macht auch ein Turnierspieler nicht
+    let sane = list; if (R0 && after) { const v = exact(R, state.weich17, pool, bank, peeked)(cards, h.split); v.teilen = can('teilen') ? solver(R, state.weich17, pool, bank, peeked)(cards, h.split, state.hands[seat].length).teilen : -9; const top = Math.max(...list.map((id) => v[id])); sane = list.filter((id) => v[id] > top - P.kosten); }
+    return sane.length < 2 ? sane[0] : options(ask(0, peeked), pay(), sane)[0];
   }
 
   return {
