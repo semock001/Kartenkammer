@@ -203,7 +203,7 @@ export default (kit) => {
 
     /* Erst die Person, dann der Wert. Wer zuerst eine eigene Karte antippt, sucht danach die Person aus. */
     legal(state, seat) {
-      if (seat !== state.turn) return []; const { phase, wen, wert } = state; if (phase === 'fischen') return Array.from({ length: Math.min(PICK, state.stock.length) }, (_, k) => ({ id: `angel:${k}`, card: `?teich${k}`, pace: 1.1 })); if (phase !== 'frage') return [];
+      if (seat !== state.turn) return []; const { phase, wen, wert } = state; if (phase === 'fischen') return Array.from({ length: Math.min(PICK, state.stock.length) }, (_, k) => ({ id: `angel:${k}`, card: `?teich${k}`, title: T(`Karte ${k + 1}`, `Card ${k + 1}`), tap: 'one', pace: 1.1 })); if (phase !== 'frage') return [];
       const out = []; const people = askable(state, seat); const hand = sorted(state.hands[seat]);
       if (people.length > 1 && wen === null) for (const i of people) out.push({ id: `wen:${i}`, label: s(i), tone: 'blue', pace: 1.2 });
       for (const c of hand) out.push({ id: `karte:${c}`, card: c, selected: wert === rank(c) });
