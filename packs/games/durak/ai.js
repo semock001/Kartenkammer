@@ -347,11 +347,12 @@ export default (kit, tune) => {
         else { pool = rated.filter(([, v]) => v === best).map(([m]) => m); if (best === 1 || pool.length === 1) return pool[0].id; if (pool.some((m) => m.id === usual)) return usual; }
       }
       const pr = options?.probe?.[level] || {}; Object.assign(T4, BASE, pr); if (level > 3) ms = pr.ms || ms;
-      if (level > 3 && !pr.flat) { if (pool.length === 1) return pool[0].id; const by = new Map(pool.map((m) => [codeOf(m.id), m.id])); const got = tree(dealerOf(state, seat, x, rng), seat, [...by.keys()], rng, Math.max(10, begun + ms - performance.now()), 60000); return by.get(got[0].m); }
-      const end = begun + (level > 3 ? ms : 125); let rounds = 0; const most = level > 3 ? 20000 : 900;
+      if (level > 3 && w.H.length > 2) { if (pool.length === 1) return pool[0].id; const by = new Map(pool.map((m) => [codeOf(m.id), m.id])); const got = tree(dealerOf(state, seat, x, rng), seat, [...by.keys()], rng, Math.max(10, begun + ms - performance.now()), 60000); return by.get(got[0].m); }
+      const end = begun + (level > 3 ? ms : 125); let rounds = 0;   // zu zweit auch in Stufe 4: Die gelernten Gewichte stammen aus Partien zu viert und bringen dort nichts
+      const most = level > 3 ? 20000 : 900;
       while (rounds < most && pool.length > 1 && (rounds < 16 || performance.now() < end)) {
         const base = world(sample(), x); const seed = Math.floor(rng() * 2 ** 31); rounds++;
-        for (const m of pool) { const y = copy(base); step(y, seat, m.id); const v = worth((level > 3 && T4.wise ? playWise : playout)(y, kit.makeRng(seed)), seat); m.sum += v; m.sq += v * v; }
+        for (const m of pool) { const y = copy(base); step(y, seat, m.id); const v = worth(playout(y, kit.makeRng(seed)), seat); m.sum += v; m.sq += v * v; }
         if (rounds % 48 === 0) { const lead1 = pool.reduce((a, b) => (b.sum > a.sum ? b : a)); pool = pool.filter((m) => { const n = rounds; const gap = (lead1.sum - m.sum) / n; const sd = Math.sqrt(Math.max(0.02, (lead1.sq + m.sq) / n) / n); return gap < 2.6 * sd; }); }   // klar Schlechteres nicht weiter ausprobieren
       }
       const bias = 0.035; const best = pool.reduce((a, b) => (b.sum / rounds + (b.id === usual ? bias : 0) > a.sum / rounds + (a.id === usual ? bias : 0) ? b : a)); return best.id;

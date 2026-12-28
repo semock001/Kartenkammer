@@ -66,11 +66,11 @@ export default (kit) => {
   function away(H, k, who) { let best = 0; let top = -1e9; for (const m of subsets(H, k)) { const v = kept(H & ~m, who); if (v > top) { top = v; best = m; } } return best; }
 
   /** Probiert alle Abwürfe aus. In jeder Runde kommen neue Verteilungen dazu, und die schlechtere Hälfte scheidet aus. */
-  function swap(state, seat, rng, ms, game, deep = false) {
+  function swap(state, seat, rng, ms, game) {
     const E = game.elder(state); const first = seat === E; const o = 1 - seat; const own = mask(state.hands[seat]); const fixed = state.karte ? num(state.karte) : -1; const pool = []; for (let c = 0; c < 32; c++) if (!(own >>> c & 1) && c !== fixed) pool.push(c);
     const left = state.talon.length; const most = first ? 5 : left; const low = first || state.rules.geber ? 1 : 0; const took = state.tausch[o] || 0; const who = first ? 0 : 1; const e0 = state.stand[E]; const y0 = state.stand[1 - E];
     let list = []; for (let k = most; k >= low; k--) { const of = subsets(own, k).map((m) => ({ m, k, v: kept(own & ~m, who), sum: 0, n: 0 })).sort((a, b) => b.v - a.v); list.push(...of.slice(0, k === most ? 90 : k === most - 1 ? 24 : 8)); }
-    const stop = performance.now() + ms; let batch = deep ? 40 : 24; let final = list.length < 7; const done = () => performance.now() > stop;                // feste Zahl von Runden, die Uhr ist nur die Notbremse
+    const stop = performance.now() + ms; let batch = 24; let final = list.length < 7; const done = () => performance.now() > stop;                // feste Zahl von Runden, die Uhr ist nur die Notbremse
     while (list.length > 1 && !done()) {
       let n = 0; for (; n < batch && !done(); n++) {
         for (let i = pool.length - 1; i > 0; i--) { const j = (rng() * (i + 1)) | 0; const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
@@ -80,10 +80,7 @@ export default (kit) => {
           for (const x of list) { let d = 0; for (let i = 0; i < x.k; i++) d |= 1 << talon[i]; x.sum -= worth(e, (own & ~x.m) | d, e0, y0); }
         }
       }
-      for (const x of list) x.n += n; if (!n) break; list.sort((a, b) => b.sum / b.n - a.sum / a.n); if (final && !deep) break;
-      if (!deep) { list.length = Math.ceil(list.length / 2); final = list.length < 7; batch = final ? 700 : Math.min(400, batch * 2); continue; }
-      // Stufe 4: so viele Verteilungen, wie die Zeit hergibt. Wer deutlich zurückliegt, scheidet aus
-      const top = list[0]; const gap = 28 / Math.sqrt(top.n); list = list.filter((x, i) => !i || top.sum / top.n - x.sum / x.n < Math.max(0.12, gap)); batch = Math.min(400, batch * 2); if (top.n > 12000) break;
+      for (const x of list) x.n += n; if (!n) break; list.sort((a, b) => b.sum / b.n - a.sum / a.n); if (final) break; list.length = Math.ceil(list.length / 2); final = list.length < 7; batch = final ? 700 : Math.min(400, batch * 2);
     }
     return cards(list[0].m).map(name);
   }
@@ -187,10 +184,10 @@ export default (kit) => {
 
   let memo = null;   // der einmal beschlossene Tausch, bis er bestätigt ist
   return {
+    top: 4,                                                        // „Profi“ spielt hier wie Stufe 3: Mehr Verteilungen und genauere Schätzungen beim Tauschen brachten gemessen nichts, allgemeines Vordenken schadet
     solve, layouts, world, kept, setRules, subsets, WAGE, fresh, race: (E, Y) => race(E, Y), ready: patterns,
 
-    top: 4,
-    choose({ seat, level = 2, rng, legal, sample, game, ms = 400 }) {
+    choose({ seat, level = 2, rng, legal, sample, game }) {
       const state = sample(); setRules(state); if (!PAT) patterns(); const has = (id) => legal.some((a) => a.id === id);
       if (state.phase === 'blanche') return 'blanche';
       if (state.phase === 'melden') {
@@ -199,10 +196,10 @@ export default (kit) => {
       }
       if (state.phase === 'tauschen') {
         const key = `${seat}|${level}|${state.hands[seat].join()}|${state.talon.length}`; const dice = kit.makeRng([...key].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, 7));   // jeder Tipp wird neu gefragt: gleiche Lage, gleiche Wahl
-        if (memo?.key !== key) { const H = mask(state.hands[seat]); const max = Math.min(5, state.talon.length); memo = { key, want: level > 3 ? swap(state, seat, dice, ms * 0.9, game, true) : level > 2 ? swap(state, seat, dice, 100, game) : level === 2 ? simple(H, max) : novice(H, Math.min(max, 2 + dice.int(3)), dice) }; }
+        if (memo?.key !== key) { const H = mask(state.hands[seat]); const max = Math.min(5, state.talon.length); memo = { key, want: level > 2 ? swap(state, seat, dice, 100, game) : level === 2 ? simple(H, max) : novice(H, Math.min(max, 2 + dice.int(3)), dice) }; }
         const wrong = state.wahl.find((c) => !memo.want.includes(c)); if (wrong) return `wahl:${wrong}`; const more = memo.want.find((c) => !state.wahl.includes(c)); return more ? `wahl:${more}` : 'tauschen';
       }
-      const plays = legal.filter((a) => a.card); if (plays.length === 1) return plays[0].id; return `play:${level > 2 ? play(state, seat, plays, rng, level > 3 ? ms * 0.9 : 90, game) : habit(state, seat, plays, level, rng)}`;
+      const plays = legal.filter((a) => a.card); if (plays.length === 1) return plays[0].id; return `play:${level > 2 ? play(state, seat, plays, rng, 90, game) : habit(state, seat, plays, level, rng)}`;
     },
   };
   function setRules(state) { R = { tenth: state.rules.punkt === 'augen', boni: state.rules.boni, trump: state.trumpf ? SUITS.indexOf(state.trumpf) : -1 }; }
