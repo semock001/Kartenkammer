@@ -56,6 +56,7 @@ Eine Karte ist ein kurzer Text: `Blatt.Exemplar`.
 - Blatt = Farbe + Rang. Farben: `C` Kreuz, `S` Pik, `H` Herz, `D` Karo. Ränge: `2 3 4 5 6 7 8 9 T J Q K A` (`T` ist die Zehn).
 - Joker heißen `X1`, `X2`.
 - **Tarockblatt:** Mit `"tarock": true` im `deck` kommen die Trümpfe `T1` bis `T21` und der Sküs (Excuse) `T0` dazu, der Reiter hat den Rang `N`. `kit.tarock(id)` nennt die Nummer. Dazu gehört ein Kartenset, das diese Blätter hat (`"only": "tarockblatt"`).
+- **Blätter einzeln:** Sind die Ränge je Farbe verschieden, nennt `faces` im `deck` jedes Blatt und ersetzt `suits` und `ranks`: `"deck": { "faces": ["C7", "C8", …, "HA"], "tarock": true, "copies": 1, "jokers": 0 }`. Vorlage: `packs/games/tarock`.
 - Exemplar zählt gleiche Karten durch: Im Doppelkopf gibt es `CQ.0` und `CQ.1`.
 
 Kartensets liefern Bilder je **Blatt**. Ein deutsches Blatt benutzt dieselben Kürzel: `C` Eichel, `S` Grün, `H` Rot, `D` Schellen, `Q` Ober, `J` Unter.

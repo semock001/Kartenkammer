@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { buildDeck } from '../core/runtime.js';
 import { GROESSEN, KATEGORIEN, SPIELBAR, render, spieler } from '../tools/spiele-doku.mjs';
 
 const lesen = (datei) => readFile(new URL(`../${datei}`, import.meta.url), 'utf8');
@@ -88,7 +89,11 @@ test('Angaben zu den spielbaren Spielen passen zu ihren Paketen', async () => {
     assert.deepEqual(g.players, zahlen);
     assert.equal(g.category, paket.category);
     assert.equal(g.difficulty, paket.difficulty);
-    assert.equal(g.cards, paket.deck.suits.length * paket.deck.ranks.length * paket.deck.copies + paket.deck.jokers * paket.deck.copies + (paket.deck.tarock ? 22 : 0));
+    const blatt = paket.deck.faces?.length ?? paket.deck.suits.length * paket.deck.ranks.length;
+    assert.equal(g.cards, (blatt + paket.deck.jokers + (paket.deck.tarock ? 22 : 0)) * paket.deck.copies);
+    const karten = buildDeck(paket.deck);
+    assert.equal(karten.length, g.cards, `${id}: buildDeck baut eine andere Zahl von Karten`);
+    assert.equal(new Set(karten).size, g.cards, `${id}: Eine Karte kommt doppelt vor`);
   }
 });
 
