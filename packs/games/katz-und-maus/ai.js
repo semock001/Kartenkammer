@@ -10,7 +10,7 @@
  * Gesucht wird im Kopf mit Zahlen statt Karten: h = Höhe der Stapel in der Mitte, Werte 1 bis 13, 0 = Joker.
  * Verdeckte Karten kennt die KI nicht. Dafür rechnet sie mit der Zahl der Karten, die sie noch nicht gesehen hat.
  */
-const bau = (kit, tune) => {
+export default (kit, tune) => {
   const last = (l) => l[l.length - 1];
   const W = {
     ziel: 40,         // eine Karte vom Vorrat spielen
@@ -225,4 +225,3 @@ const bau = (kit, tune) => {
     },
   };
 };
-/*PROBE*/ export default (kit) => { const V = {"5": {"glaube": 0}, "6": {"glaube": 0.006}, "7": {"zuege": 12}}; const b = bau(kit); const alt = Object.fromEntries(Object.entries(V).map(([k, t]) => [k, bau(kit, t)])); return { ...b, choose: (x) => (alt[x.level] ? alt[x.level].choose({ ...x, level: 4 }) : b.choose(x)) }; };
