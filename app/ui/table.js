@@ -485,7 +485,7 @@ export class TableView {
   /** Antippbare Zonen: Aktionen mit zone (z. B. Karten an eine Reihe anlegen). */
   targets() {
     for (const el of this.zoneEls || []) el.remove(); this.zoneEls = [];
-    for (const a of this.legal) { if (!a.zone || (a.card && this.view.board && a.card !== this.selected)) continue; const b = this.zoneBox.get(a.zone); if (!b) continue; const el = h(`button.zone-hit${a.card || !this.view.board ? '' : '.plain'}${this.tipCard === a.id ? '.tip' : ''}${this.lesson && this.wanted.has(a.id) ? '.want' : ''}`, { type: 'button', 'aria-label': a.label || a.title ? this.text(a.label || a.title) : tr('Hier anlegen', 'Add here'), style: { left: `${b.x - b.w / 2}px`, top: `${b.y - b.h / 2}px`, width: `${b.w}px`, height: `${b.h}px` }, onclick: () => { if (Date.now() >= (this.dealing || 0)) this.act(a); } }); this.zoneEls.push(el); this.felt.append(el); }
+    for (const a of this.legal) { if (!a.zone || (a.card && this.view.board && a.card !== this.selected)) continue; const b = this.zoneBox.get(a.zone); if (!b) continue; const el = h(`button.zone-hit${a.card || a.big || !this.view.board ? '' : '.plain'}${this.tipCard === a.id ? '.tip' : ''}${this.lesson && this.wanted.has(a.id) ? '.want' : ''}`, { type: 'button', 'aria-label': a.label || a.title ? this.text(a.label || a.title) : tr('Hier anlegen', 'Add here'), style: { left: `${b.x - b.w / 2}px`, top: `${b.y - b.h / 2}px`, width: `${b.w}px`, height: `${b.h}px` }, onclick: (e) => { if (this.view.live ? !e.detail : Date.now() >= (this.dealing || 0)) this.act(a); }, onpointerdown: this.view.live ? (e) => { e.preventDefault(); this.act(a); } : null }); this.zoneEls.push(el); this.felt.append(el); }
   }
   placeZone(z, put, x, y, s, room) {
     this.zoneBox.set(z.id, { x, y, w: this.cw * s + 10, h: this.ch * s + 10 });
@@ -785,7 +785,7 @@ export class TableView {
     if (this.view?.table.totals && this.view.table.rounds > 1) s.body.append(h('h3.section-t', tr('Zwischenstand', 'Standings')), this.totals());
   }
   problem(e) {
-    this.pending = false; if (this.view) this.remark();
+    this.pending = false; if (this.view) { this.remark(); if (this.view.live) this.layout(); }   // Echtzeit: Eine gezogene Karte, der jemand zuvorkam, geht zurück an ihren Platz
     if (e.code === 'crash') { toast(this.game.imported ? tr('Das importierte Spiel ist abgestürzt. Prüfe das Paket mit dem Prüfwerkzeug.', 'The imported game crashed. Check the pack with the checker tool.') : tr('Etwas ist schiefgegangen. Der Spielstand ist gespeichert.', 'Something went wrong. Your game is saved.'), true); console.error(e.detail); this.exit(); return; }
     if (e.code !== 'stale' && e.code !== 'illegal') toast(errorText(e), true);
   }

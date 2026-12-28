@@ -1,0 +1,123 @@
+{
+  "format": "kartenkammer/paket@1",
+  "kind": "game",
+  "id": "speed",
+  "version": "1.0.0",
+  "name": { "de": "Speed", "en": "Speed" },
+  "author": "semock001",
+  "license": "AGPL-3.0-only",
+  "entry": "game.js",
+  "ai": "ai.js",
+  "lessons": "lektionen.json",
+  "players": [2],
+  "deck": { "suits": ["C", "S", "H", "D"], "ranks": ["2", "3", "4", "5", "6", "7", "8", "9", "T", "J", "Q", "K", "A"], "copies": 1, "jokers": 4 },
+  "difficulty": 2,
+  "minutes": 5,
+  "category": "ablegen",
+  "summary": {
+    "de": "Kein Warten, kein Zug: Wer schneller ist, legt zuerst.",
+    "en": "No waiting, no turns: whoever is faster plays first."
+  },
+  "rules": { "de": "regeln.de.md", "en": "regeln.en.md" },
+  "rounds": { "default": 3, "choices": [1, 3, 5, 9] },
+  "unit": { "de": "Punkte", "en": "points" },
+  "foul": { "text": { "de": "Wer eine falsche Karte legt, bekommt eine verdeckte Karte des Gegners unter seinen Stapel.", "en": "Playing a wrong card gets you one of your opponent’s face-down cards under your pile." } },
+  "feats": [
+    { "id": "vier", "name": { "de": "Im Lauf", "en": "On a roll" }, "text": { "de": "Leg vier Karten, ohne dass der andere dazwischenkommt.", "en": "Play four cards without the other player getting a word in." } },
+    { "id": "ueberrannt", "name": { "de": "Überrannt", "en": "Runaway" }, "text": { "de": "Gewinne, während der andere noch mindestens zehn Karten hat.", "en": "Win while the other player still has ten cards or more." } }
+  ],
+  "options": [
+    {
+      "id": "art", "type": "choice", "default": "speed", "main": true,
+      "label": { "de": "Spielart", "en": "Game" },
+      "help": { "de": "Speed spielst du mit fünf Karten auf der Hand. Bei Spit liegen fünf Reihen offen vor dir, und wer seine leer hat, schnappt sich den kleineren Stapel in der Mitte.", "en": "In Speed you hold five cards. In Spit five piles lie in front of you, and whoever clears theirs grabs the smaller pile in the middle." },
+      "choices": [ { "value": "speed", "label": "Speed" }, { "value": "spit", "label": "Spit" } ]
+    },
+    {
+      "id": "ablauf", "type": "choice", "default": "zugleich", "main": true,
+      "label": { "de": "Ablauf", "en": "Play" },
+      "help": { "de": "Gleichzeitig: Beide legen, wann sie wollen. Abwechselnd: Jeder legt eine Karte, ganz in Ruhe. In Folgen: Wer dran ist, legt so viele Karten hintereinander, wie passen.", "en": "At once: both play whenever they like. Taking turns: one card each, at your own pace. In runs: on your turn you play as many cards in a row as fit." },
+      "choices": [ { "value": "zugleich", "label": { "de": "Gleichzeitig", "en": "At once" } }, { "value": "wechsel", "label": { "de": "Abwechselnd", "en": "Taking turns" } }, { "value": "kette", "label": { "de": "In Folgen", "en": "In runs" } } ]
+    },
+    {
+      "id": "tempo", "type": "choice", "default": "normal", "needs": { "ablauf": "zugleich" }, "group": { "de": "Tempo", "en": "Pace" },
+      "label": { "de": "Tempo der Gegner", "en": "Speed of opponents" },
+      "help": { "de": "Wie schnell die KI legt. Jede Spielstärke hat dazu ihr eigenes Tempo: Leichte Gegner brauchen fast drei Sekunden je Karte, starke eine.", "en": "How fast the AI plays. Each strength also has its own speed: easy opponents need almost three seconds per card, strong ones about one." },
+      "choices": [ { "value": "ruhig", "label": { "de": "Ruhig", "en": "Relaxed" } }, { "value": "normal", "label": { "de": "Normal", "en": "Normal" } }, { "value": "flott", "label": { "de": "Flott", "en": "Brisk" } }, { "value": "blitz", "label": { "de": "Blitzschnell", "en": "Lightning" } } ]
+    },
+    {
+      "id": "kreis", "type": "toggle", "default": true, "group": { "de": "Was passt?", "en": "What fits?" },
+      "label": { "de": "Ass verbindet König und Zwei", "en": "Ace links king and two" },
+      "help": { "de": "Die Werte laufen im Kreis. Ausgeschaltet passt auf einen König nur die Dame und auf ein Ass nur die Zwei.", "en": "Ranks go round in a circle. Switched off, only a queen fits on a king and only a two on an ace." }
+    },
+    {
+      "id": "gleich", "type": "toggle", "default": false, "group": { "de": "Was passt?", "en": "What fits?" },
+      "label": { "de": "Gleiche Werte passen auch", "en": "Equal ranks fit too" },
+      "help": { "de": "Auf eine Sieben darf auch eine Sieben. Damit bist du schneller fertig.", "en": "A seven may go on a seven as well. That makes for quicker games." }
+    },
+    {
+      "id": "joker", "type": "choice", "default": 0, "group": { "de": "Was passt?", "en": "What fits?" },
+      "label": { "de": "Joker", "en": "Jokers" },
+      "help": { "de": "Ein Joker passt immer, und auf einen Joker passt alles.", "en": "A joker always fits, and anything fits on a joker." },
+      "choices": [ { "value": 0, "label": { "de": "Keine", "en": "None" } }, { "value": 2, "label": "2" }, { "value": 4, "label": "4" } ]
+    },
+    {
+      "id": "mitte", "type": "choice", "default": 2, "needs": { "art": "speed" }, "group": { "de": "Karten bei Speed", "en": "Cards in Speed" },
+      "label": { "de": "Stapel in der Mitte", "en": "Piles in the middle" },
+      "help": { "de": "Mit vier offenen Stapeln passt fast immer etwas, und es wird noch hektischer.", "en": "With four open piles something almost always fits, and it gets even more hectic." },
+      "choices": [ { "value": 2, "label": "2" }, { "value": 4, "label": "4" } ]
+    },
+    {
+      "id": "hand", "type": "choice", "default": 5, "needs": { "art": "speed" }, "group": { "de": "Karten bei Speed", "en": "Cards in Speed" },
+      "label": { "de": "Karten auf der Hand", "en": "Cards in hand" },
+      "help": { "de": "Mehr Karten heißt mehr Auswahl, aber auch mehr zu suchen.", "en": "More cards mean more choice, but also more to search through." },
+      "choices": [ { "value": 4, "label": "4" }, { "value": 5, "label": "5" }, { "value": 6, "label": "6" }, { "value": 7, "label": "7" } ]
+    },
+    {
+      "id": "stapel", "type": "choice", "default": 15, "needs": { "art": "speed", "nachschub": "mitte" }, "group": { "de": "Karten bei Speed", "en": "Cards in Speed" },
+      "label": { "de": "Eigener Ziehstapel", "en": "Your draw pile" },
+      "help": { "de": "So viele Karten liegen neben deiner Hand. Sind nicht genug Karten da, werden es weniger.", "en": "This many cards lie next to your hand. If there are not enough cards, you get fewer." },
+      "choices": [ { "value": 10, "label": "10" }, { "value": 15, "label": "15" }, { "value": 18, "label": "18" } ]
+    },
+    {
+      "id": "nachziehen", "type": "choice", "default": "auto", "needs": { "art": "speed" }, "group": { "de": "Karten bei Speed", "en": "Cards in Speed" },
+      "label": { "de": "Nachziehen", "en": "Refilling" },
+      "help": { "de": "Von selbst: Für jede gelegte Karte kommt sofort eine neue. Selbst ziehen: Du musst deinen Stapel antippen, eine Karte je Tipp. Am Rechner geht das mit der Leertaste.", "en": "By itself: every card you play is replaced at once. Draw yourself: you have to tap your pile, one card per tap. On a computer the space bar does it." },
+      "choices": [ { "value": "auto", "label": { "de": "Von selbst", "en": "By itself" } }, { "value": "selbst", "label": { "de": "Selbst ziehen", "en": "Draw yourself" } } ]
+    },
+    {
+      "id": "nachschub", "type": "choice", "default": "mitte", "needs": { "art": "speed" }, "group": { "de": "Karten bei Speed", "en": "Cards in Speed" },
+      "label": { "de": "Wenn nichts mehr geht", "en": "When nobody can play" },
+      "help": { "de": "Neue Karten kommen von den zwei Stapeln neben der Mitte. Oder jeder deckt eine Karte von seinem eigenen Ziehstapel auf, der dann größer ist.", "en": "New cards come from the piles beside the middle. Or each player turns up a card from their own draw pile, which is then bigger." },
+      "choices": [ { "value": "mitte", "label": { "de": "Vom Nachschub", "en": "From the reserve" } }, { "value": "eigen", "label": { "de": "Vom eigenen Stapel", "en": "From your own pile" } } ]
+    },
+    {
+      "id": "rufen", "type": "toggle", "default": false, "needs": { "art": "speed" }, "group": { "de": "Ende", "en": "The end" },
+      "label": { "de": "Zum Schluss „Speed!“ rufen", "en": "Call “Speed!” at the end" },
+      "help": { "de": "Bist du alle Karten los, musst du noch „Speed!“ rufen. Bis dahin spielt der andere weiter und kann dich noch überholen.", "en": "Once your cards are gone you still have to call “Speed!”. Until then the other player goes on and can overtake you." }
+    },
+    {
+      "id": "zusammen", "type": "toggle", "default": false, "needs": { "art": "spit" }, "group": { "de": "Reihen bei Spit", "en": "Piles in Spit" },
+      "label": { "de": "Gleiche Karten zusammenlegen", "en": "Stack equal cards" },
+      "help": { "de": "Liegen zwei gleiche Werte offen in deinen Reihen, darfst du sie aufeinanderlegen und deckst so eine neue Karte auf.", "en": "If two of your face-up cards have the same rank, you may put one on the other and uncover a new card." }
+    },
+    {
+      "id": "spitende", "type": "choice", "default": "alle", "needs": { "art": "spit" }, "group": { "de": "Ende", "en": "The end" },
+      "label": { "de": "Wann ist Spit zu Ende?", "en": "When does Spit end?" },
+      "help": { "de": "Üblich ist: Es wird so lange neu ausgelegt, bis jemand gar keine Karten mehr hat. Kürzer: Wer zuerst seine fünf Reihen leer hat, gewinnt die Runde.", "en": "Usually you deal again and again until somebody has no cards at all. Shorter: whoever clears their five piles first wins the round." },
+      "choices": [ { "value": "alle", "label": { "de": "Alle Karten weg", "en": "All cards gone" } }, { "value": "eins", "label": { "de": "Reihen leer", "en": "Piles cleared" } } ]
+    },
+    {
+      "id": "wertung", "type": "choice", "default": "sieg", "group": { "de": "Ende", "en": "The end" },
+      "label": { "de": "Punkte", "en": "Points" },
+      "help": { "de": "Ein Punkt je Runde, oder so viele Punkte, wie der andere noch Karten hat.", "en": "One point per round, or as many points as the other player has cards left." },
+      "choices": [ { "value": "sieg", "label": { "de": "1 je Runde", "en": "1 per round" } }, { "value": "rest", "label": { "de": "Übrige Karten", "en": "Cards left" } } ]
+    }
+  ],
+  "phrases": [
+    { "id": "langsam", "text": { "de": "Nicht so schnell!", "en": "Not so fast!" } },
+    { "id": "meine-sieben", "text": { "de": "Da wollte meine Sieben hin!", "en": "That is where my seven was going!" } },
+    { "id": "puh", "text": { "de": "Puh, kurz durchatmen.", "en": "Phew, let me catch my breath." } },
+    { "id": "noch-eine", "text": { "de": "Noch eine Runde!", "en": "One more round!" } }
+  ]
+}
