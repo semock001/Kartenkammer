@@ -17,7 +17,7 @@ Die Tage sind Schätzungen in Personentagen für jemanden, der das Paketformat u
 | L | 7 bis 12 |
 | XL | ab 13 |
 
-Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 38 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 12 sind zusammen auf 84 Personentage geschätzt.
+Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 41 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 9 sind zusammen auf 71 Personentage geschätzt.
 
 ## Übersicht
 
@@ -43,7 +43,7 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 18 | [Schnapsen](#schnapsen) ★ | 20 | 2 | 3 | M | 5 |
 | 19 | [Lügen](#luegen) ★ | 52 | 3–8 | 1 | S | 3 |
 | 20 | [Sechsundsechzig](#sechsundsechzig) ★ | 24 | 2 | 2 | S | 2 |
-| 21 | [Watten](#watten) | 32 | 4 | 3 | M | 6 |
+| 21 | [Watten](#watten) ★ | 32 | 2–4 | 3 | M | 6 |
 | 22 | [Gin Rommé](#gin-rummy) ★ | 52 | 2 | 2 | S | 3 |
 | 23 | [FreeCell](#freecell) ★ | 52 | 1 | 3 | S | 2 |
 | 24 | [Hearts](#hearts) ★ | 52 | 3–5 | 3 | M | 5 |
@@ -53,15 +53,15 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 28 | [Tarock (Königrufen)](#tarock) | 54 | 4 | 5 | XL | 20 |
 | 29 | [Siebzehn und Vier](#siebzehn-und-vier) ★ | 32 | 2–7 | 1 | S | 2 |
 | 30 | [Go Fish](#go-fish) ★ | 52 | 2–6 | 1 | S | 2 |
-| 31 | [Spades](#spades) ★ | 54 | 2–4 | 3 | M | 5 |
+| 31 | [Spades](#spades) ★ | 52 | 2–4 | 3 | M | 5 |
 | 32 | [Paare finden](#paare-finden) ★ | 52 | 1–6 | 1 | S | 2 |
 | 33 | [Belote](#belote) ★ | 32 | 2–4 | 3 | M | 6 |
 | 34 | [Pyramide](#pyramide) ★ | 52 | 1 | 2 | S | 2 |
 | 35 | [Dou Dizhu](#dou-dizhu) | 54 | 3 | 3 | L | 8 |
 | 36 | [Schlafmütze](#schlafmuetze) ★ | 54 | 3–8 | 1 | M | 5 |
-| 37 | [Oh Hell](#oh-hell) | 52 | 3–7 | 2 | S | 3 |
+| 37 | [Oh Hell](#oh-hell) ★ | 52 | 3–7 | 2 | S | 3 |
 | 38 | [Cribbage](#cribbage) ★ | 54 | 2–4 | 3 | M | 6 |
-| 39 | [Euchre](#euchre) | 24 | 4 | 3 | M | 4 |
+| 39 | [Euchre](#euchre) ★ | 24 | 2, 3, 4 oder 6 | 3 | M | 4 |
 | 40 | [Scopa](#scopa) ★ | 40 | 2, 3, 4 oder 6 | 2 | S | 3 |
 | 41 | [Katz und Maus](#katz-und-maus) ★ | 108 | 2–4 | 2 | M | 5 |
 | 42 | [Whist](#whist) | 52 | 4 | 3 | S | 3 |
@@ -422,11 +422,12 @@ Ein Duell um 66 Augen, bei dem der richtige Moment mehr zählt als das Blatt.
 
 Drei Stiche genügen, und oft gewinnt, wer am überzeugendsten erhöht.
 
+- **Stand:** spielbar
 - **Art:** Stichspiel
 - **Auch bekannt als oder nah verwandt:** Wattn
 - **Karten:** 32
 - **Blatt:** 32 Blatt (7 bis Ass), bayerisches Bild
-- **Spieler:** 4, etwa 20 Minuten, Schwierigkeit 3 von 5
+- **Spieler:** 2–4, etwa 20 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** Bayern und Tirol
 - **Aufwand:** M, 6 Tage
   - Regeln: Kartenreihenfolge und Erhöhen sind schnell gebaut. Schwieriger ist die Festlegung auf eine Hausregel, dazu die Ansage „Trumpf oder Kritisch“.
@@ -589,7 +590,7 @@ Pik sticht immer. Sag vorher, wie viele Stiche ihr schafft.
 
 - **Stand:** spielbar
 - **Art:** Stichspiel
-- **Karten:** 54
+- **Karten:** 52
 - **Blatt:** 52 Blatt, französisch
 - **Spieler:** 2–4, etwa 30 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** USA, 1930er Jahre
@@ -687,6 +688,7 @@ Vier Gleiche, Finger an die Nase, und einer merkt es garantiert zu spät.
 
 Sag genau, wie viele Stiche du machst. Einer zu viel ist auch daneben.
 
+- **Stand:** spielbar
 - **Art:** Stichspiel
 - **Auch bekannt als oder nah verwandt:** Blackout, Nomination Whist
 - **Karten:** 52
@@ -720,10 +722,11 @@ Fünfzehn für zwei: ein Wettlauf auf dem Holzbrett, seit Jahrhunderten.
 
 Fünf Karten, fünf Stiche und zwei Buben, die alles schlagen.
 
+- **Stand:** spielbar
 - **Art:** Stichspiel
 - **Karten:** 24
 - **Blatt:** 24 Blatt (9 bis Ass)
-- **Spieler:** 4, etwa 20 Minuten, Schwierigkeit 3 von 5
+- **Spieler:** 2, 3, 4 oder 6, etwa 20 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** USA, 19. Jahrhundert
 - **Aufwand:** M, 4 Tage
   - Regeln: Kurz. Der zweite Bube, der die Farbe wechselt, ist die einzige Falle.

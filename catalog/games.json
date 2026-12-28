@@ -1004,6 +1004,8 @@
     ],
     "category": "stich",
     "players": [
+      2,
+      3,
       4
     ],
     "cards": 32,
@@ -1491,7 +1493,7 @@
       3,
       4
     ],
-    "cards": 54,
+    "cards": 52,
     "deck": {
       "de": "52 Blatt, französisch",
       "en": "52 cards, French suits"
@@ -1886,7 +1888,10 @@
     "aka": [],
     "category": "stich",
     "players": [
-      4
+      2,
+      3,
+      4,
+      6
     ],
     "cards": 24,
     "deck": {
