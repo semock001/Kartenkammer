@@ -173,9 +173,9 @@ export default (kit, tune) => {
     const open = legal.filter((a) => bits(state.wer[state.cards.indexOf(a.card)]) === 1); return (level > 1 && open[0] ? open[0] : dice.pick(legal)).id;
   }
   /** Quartette ziehen: Bei wem steckt am ehesten, was fehlt? Welche verdeckte Karte es dann wird, ist Glück. */
-  function reach(legal, seat, state, t, level, dice, game) {
+  function reach(legal, seat, state, t, level, dice, game, many = 60) {
     if (state.opfer !== null || level === 1 || (level === 2 && dice() < 0.4)) return dice.pick(legal).id;
-    const deals = Array.from({ length: 60 }, () => deal(state, t, seat, dice, game)); let best = null;
+    const deals = Array.from({ length: many }, () => deal(state, t, seat, dice, game)); let best = null;
     for (const p of t.people) {
       let sum = 0; for (const w of deals) for (const g of t.mine) for (let k = 0; k < 4; k++) if (w[state.platz[g * 4 + k]] === p) sum += W.step[t.own[g] + 1] - W.step[t.own[g]];
       const value = sum / t.sizes[p]; if (!best || value > best.value) best = { p, value };
@@ -189,7 +189,7 @@ export default (kit, tune) => {
     const has = (id) => legal.some((a) => a.id === id); const t = table(state, seat, game); const key = [t.hand.join(''), seat, strength, state.fragen, state.laid.flat().length, state.wer.join(), state.danke ? 1 : 0].join('|');
     const dice = kit.makeRng(key); const mood = dice();
     if (state.phase === 'geben') return give(legal, state, level, dice);
-    if (state.phase === 'ziehen') return reach(legal, seat, state, t, level, dice, game);
+    if (state.phase === 'ziehen') return reach(legal, seat, state, t, level, dice, game, strength > 3 ? 400 : 60);
     if (has('danke') && mood > [0.2, 0.04, 0][level - 1]) return 'danke';                    // Stufe 1 vergisst gern einmal das Danke, seltener das Bitte
     const done = legal.find((a) => a.id.startsWith('quartett:')); if (done && (level > 1 || mood < 0.75 || !t.mine.length)) return done.id;      // Stufe 1 vergisst das Ansagen manchmal
     if (!t.mine.length) return legal.find((a) => a.id !== 'bitte').id;      // „Bitte“ allein führt nirgendwohin

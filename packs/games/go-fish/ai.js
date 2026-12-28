@@ -25,15 +25,16 @@ export default (kit, tune) => {
   /** So viel ist es wert, zu have Karten noch k zu bekommen. */
   const gain = (state, have, k) => (state.regeln.satz === 2 ? 1 : W.step[Math.min(4, have + k)] - W.step[have]);
 
-  function plan3(state, seat, game, dice, sample) {
+  function plan3(state, seat, game, dice, sample, ms = 0) {
     const list = questions(state, seat, game); const n = state.hands.length; const hits = list.map(() => 0); const worth = list.map(() => 0); const risk = Object.fromEntries(game.ranksOf(state.hands[seat]).map((r) => [r, 0]));
-    for (let d = 0; d < W.deals; d++) {
-      const x = d ? sample() : state; const has = x.hands.map((h) => { const c = {}; for (const card of h) c[rank(card)] = (c[rank(card)] || 0) + 1; return c; });
+    const end = performance.now() + ms; let D = W.deals;      // Profi zählt gründlicher nach
+    for (let d = 0; d < D; d++) {
+      if (ms && d === D - 1 && D < W.deals * 8 && performance.now() < end) D += W.deals; const x = d ? sample() : state; const has = x.hands.map((h) => { const c = {}; for (const card of h) c[rank(card)] = (c[rank(card)] || 0) + 1; return c; });
       list.forEach((q, i) => { const k = q.card ? (x.hands[q.to].includes(q.card) ? 1 : 0) : has[q.to][q.r] || 0; if (k) { hits[i]++; worth[i] += gain(state, has[seat][q.r], state.regeln.frage === 'alle' ? k : 1); } }); for (const r in risk) for (let i = 0; i < n; i++) if (i !== seat && has[i][r]) { risk[r] += 1 / W.deals; break; }
     }
-    let best = null; list.forEach((q, i) => {
-      const p = hits[i] / W.deals; const have = game.count(state.hands[seat], q.r); const told = state.min[seat][q.r] > 0;      // schon verraten: Dann kostet noch eine Frage nichts mehr
-      const value = worth[i] / W.deals + (state.regeln.weiter ? p * W.again : 0) - (told ? 0 : (1 - p) * W.quiet * risk[q.r] * W.step[have] * 2) + dice() * 0.03; if (!best || value > best.value) best = { ...q, value };
+    for (const r in risk) risk[r] *= W.deals / D; let best = null; list.forEach((q, i) => {
+      const p = hits[i] / D; const have = game.count(state.hands[seat], q.r); const told = state.min[seat][q.r] > 0;      // schon verraten: Dann kostet noch eine Frage nichts mehr
+      const value = worth[i] / D + (state.regeln.weiter ? p * W.again : 0) - (told ? 0 : (1 - p) * W.quiet * risk[q.r] * W.step[have] * 2) + dice() * 0.03; if (!best || value > best.value) best = { ...q, value };
     }); return best;
   }
 
@@ -124,7 +125,7 @@ export default (kit, tune) => {
       PROBE(options, level);
       if (legal[0].id.startsWith('angel:')) return legal[rng.int(legal.length)].id;
       const state = sample(); const hand = state.hands[seat].slice().sort(); const key = [hand.join(''), seat, level, state.fragen, JSON.stringify(state.min[seat]), state.stock.length].join('|'); const dice = kit.makeRng(key); const has = (id) => legal.some((a) => a.id === id);
-      if (last.key !== key) last = { key, plan: level > 3 && state.regeln.frage !== 'karte' ? plan4(state, seat, game, dice, sample, ms) : level > 2 ? plan3(state, seat, game, dice, sample) : plan12(state, seat, game, dice, level) }; const { plan } = last;
+      if (last.key !== key) last = { key, plan: level > 3 && state.regeln.frage !== 'karte' ? plan4(state, seat, game, dice, sample, ms) : level > 2 ? plan3(state, seat, game, dice, sample, level > 3 ? ms : 0) : plan12(state, seat, game, dice, level) }; const { plan } = last;
       if (state.wen !== plan.to) { const id = state.wen === null ? `wen:${plan.to}` : 'zurueck'; if (has(id)) return id; } if (state.wert !== plan.r) return has(`wert:${plan.r}`) ? `wert:${plan.r}` : `karte:${hand.find((c) => rank(c) === plan.r)}`;
       return plan.card && has(`farbe:${plan.card[0]}`) ? `farbe:${plan.card[0]}` : legal[0].id;
     },
