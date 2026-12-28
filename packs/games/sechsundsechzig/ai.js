@@ -382,7 +382,7 @@ export default (kit) => {
     return { choose };
   })();
 
-  const PRO = { 4: (ms) => ({ rounds: 1e6, ms, room: LARGE }), 5: (ms) => ({ rounds: 1e6, ms, room: LARGE, closed: 4 }), 6: (ms) => ({ rounds: 1e6, ms, room: LARGE, curious: 0.8 }), 7: (ms) => ({ rounds: 9000, ms: 260 }) };
+  const PRO = { rounds: 1e6, room: LARGE };
   return {
     top: 4,
     choose(at) {
@@ -407,7 +407,7 @@ export default (kit) => {
         for (const a of plays) { const n = copy(g); play(n, num(a.card)); const v = (seat === 0 ? 1 : -1) * solve(n, -9, 9) - VAL[num(a.card)] * 0.001; if (v > top) { top = v; best = a.id; } }
         return best;
       }
-      search(w, rng, level === 2 ? { rounds: 130, ms: 110 } : level === 3 ? { rounds: 9000, ms: 260 } : PRO[level](at.ms ?? 400));
+      search(w, rng, level === 2 ? { rounds: 130, ms: 110 } : level === 3 ? { rounds: 9000, ms: 260 } : { ...PRO, ms: at.ms ?? 400, ...at.options?.probe?.[level] });
       let best = null; let most = -1;
       for (const a of legal) { const c = a.id === 'zu' ? SHUT : a.id === 'nachziehen' ? DRAW : a.card ? num(a.card) : -1; if (c < 0) continue; const k = kids[c]; if (k && seen[k] > most) { most = seen[k]; best = a.id; } }
       return best || (plays[0] || legal[0]).id;

@@ -240,7 +240,7 @@ export default (kit) => {
     if (state.opt?.augen) return eyes; const mine = me === state.declarer; const d = mine ? eyes : 120 - eyes; const s = (x) => 1 / (1 + Math.exp(-(d - x) / blur)); const low = state.simple ? 1 : 2; const f = state.simple ? 1 : low;
     const v = s(60.5) * (1 + s(89.5)) - (1 - s(60.5)) * f * (1 + (1 - s(30.5))); return (mine ? v : -v) + eyes * 0.004;
   }
-  const FINE = { 4: { blur: 3, fade: 0.8 }, 5: { blur: 1, fade: 0.4 }, 6: { blur: 6, fade: 1.5 } };
+  const PRO = { blur: 3, fade: 0.8 };
   function proPlay({ sample, seat, legal, ms }, state, P) {
     const until = performance.now() + ms; sortDeck(state.trump, state.opt?.jacks !== false); const cards = legal.map((a) => a.card); const hidden = state.slots.flat().some((x) => x.under) || !!state.hand?.[1 - seat].length;
     let left = 0; for (const s of [0, 1]) left += allCards(state, s).length; const sums = cards.map(() => 0); let mass = 0; let n = 0; let depth = left <= 16 ? 31 : 8 + (left & 1); let goal = 0; for (const x of state.trick) goal += kit.eyes(x.card); for (const s of [0, 1]) for (const c of allCards(state, s)) goal += eyes(c);
@@ -273,7 +273,7 @@ export default (kit) => {
     top: 4,
 
     choose(given) {
-      const pro = given.level > 3 ? FINE[given.level] : null; const job = pro ? { ...given, level: 3 } : given; const { view, legal, seat, level, rng, sample, game } = job;
+      const pro = given.level > 3 ? { ...PRO, ...given.options?.probe?.[given.level] } : null; const job = pro ? { ...given, level: 3 } : given; const { view, legal, seat, level, rng, sample, game } = job;
       if (view.phase === 'reizen') return bidding(job);
       const state = sample(); const bid = state.bid?.value || 0;
       if (view.phase === 'trump') {

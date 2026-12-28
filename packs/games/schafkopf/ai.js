@@ -971,7 +971,7 @@ export default (kit) => {
     globalThis.PROBE?.(all.length, rounds);
     return all.filter((o) => o.w > 0).sort((a, b) => b.w - a.w || b.hint - a.hint);
   }
-  const PRO = { 4: { tree: true, c: 1, heat: 5, fresh: 0.2, habit: 1 }, 5: {}, 6: { tree: true, c: 0.5, heat: 5, fresh: 0.2, habit: 1 }, 7: { tree: true, c: 2, heat: 8, fresh: 0.2, habit: 1 } };
+  const PRO = { tree: true, c: 1, heat: 5, fresh: 0.2, habit: 1 };
 
   /* ---------------------------------------------------------------- */
   /* Ansagen                                                            */
@@ -1245,8 +1245,8 @@ export default (kit) => {
 
   return {
     top: 4,
-    choose({ view, legal, seat: me, level: asked, rng, sample, ms = 400 }) {
-      const level = Math.min(3, asked); const pro = asked > 3 ? PRO[asked] : null; const skill = pro ? { ...SKILL[3], ms } : SKILL[level] || SKILL[2]; firm = skill.firm || 1;
+    choose({ view, legal, seat: me, level: asked, rng, sample, ms = 400, options: rules }) {
+      const level = Math.min(3, asked); const pro = asked > 3 ? { ...PRO, ...rules?.probe?.[asked] } : null; const skill = pro ? { ...SKILL[3], ms, ...pro } : SKILL[level] || SKILL[2]; firm = skill.firm || 1;
       const until = now() + skill.ms;
       const can = (id) => legal.some((a) => a.id === id);
 

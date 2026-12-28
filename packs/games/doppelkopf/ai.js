@@ -902,7 +902,7 @@ export default (kit) => {
   function note(o, me, re, ko, w) { o.sum += (mine(me, re, ko) + (nil ? 0 : party[me] * (eyesRe - 120) * BELIEF.eye)) * w; o.w += w; o.ends.push([w, eyesRe, eyesKo, tricksRe, tricksKo, bonus, solo, party[me], force]); }
   const now = () => performance.now();
   const nr_ = (state) => state.log.length;
-  const PRO = { 4: { tree: true, c: 3, heat: 5, fresh: 0.5 }, 5: {}, 6: { tree: true, c: 1.5, heat: 5, fresh: 0.5 }, 7: { tree: true, c: 6, heat: 8, fresh: 0.5 } };
+  const PRO = { tree: true, c: 3, heat: 5, fresh: 0.5 };
 
   /** Was brächte die nächste Ansage im Mittel, wenn ich danach so weiterspiele? */
   function callGain(ends, me, calls, action) {
@@ -1127,7 +1127,7 @@ export default (kit) => {
   }
 
   function choose({ view, legal, seat, level: asked, rng, options: rules, sample, game: rulebook, ms = 400 }) {
-    const level = Math.min(3, asked); const pro = asked > 3 ? PRO[asked] : null; const skill = pro ? { ...SKILL[3], ms, tries: 900, keep: 450 } : SKILL[level] || SKILL[2];
+    const level = Math.min(3, asked); const pro = asked > 3 ? { ...PRO, ...rules?.probe?.[asked] } : null; const skill = pro ? { ...SKILL[3], ms, tries: 900, keep: 450, ...pro } : SKILL[level] || SKILL[2];
     const until = Date.now() + skill.ms;
     const can = (id) => legal.some((a) => a.id === id);
 

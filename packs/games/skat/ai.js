@@ -1069,9 +1069,10 @@ export default (kit) => {
     return best;
   }
 
-  const PRO = { 4: { look: 1 }, 5: { look: 0 }, 6: { look: 0, plain: true }, 7: { look: 2 } };
-  function proCard({ seat, cards: all, sample, rng, level, ms }) {
-    const from = performance.now(); const until = from + ms; const P = PRO[level]; const s0 = sample(); const cards = spitzeCards(s0, seat, all); if (cards.length === 1) return cards[0];
+  const PRO = { look: 1, courage: -24, tries: 66 };
+  let P = PRO;
+  function proCard({ seat, cards: all, sample, rng, ms }) {
+    const from = performance.now(); const until = from + ms; const s0 = sample(); const cards = spitzeCards(s0, seat, all); if (cards.length === 1) return cards[0];
     const { game, declarer: d } = s0; const nul = game === 'N'; const left = s0.hands[seat].length; prepare(game, d, false, left <= 6);
     const known = !!s0.swap && seat !== d; const bits = cards.map((c) => bit[c[0] + c[1]]); const trick = s0.trick.map((x) => ({ p: x.seat, b: bit[x.card[0] + x.card[1]] }));
     const tries = known ? 1 : left >= 9 ? 240 : left >= 7 ? 500 : 900; let worlds;
@@ -1119,14 +1120,14 @@ export default (kit) => {
 
   const TRIES = { 1: 22, 2: 22, 3: 66 };
 
-  function wantsBid(s, seat, value, level, rng) {
+  function wantsBid(s, seat, value, level, rng, pro = false) {
     const ten = s.hands[seat].slice().sort();
     const first = isFirst(s, seat);
     // Laune: Schwächere Spieler schätzen ihr Blatt mal zu gut, mal zu schlecht ein.
     const mood = remember(`mood|${level}|${ten.join()}`, () => (level === 1 ? (rng() - 0.5) * 40 : level === 2 ? (rng() - 0.5) * 60 : 0));
-    const w = worth(ten, value, first, s.seeger, TRIES[level], rng);
+    const w = worth(ten, value, first, s.seeger, pro ? P.tries : TRIES[level], rng);
     const h = level > 1 ? worthHand(ten, value, first, s.seeger).ev : -1e9;
-    return Math.max(w, h) + mood > COURAGE[level];
+    return Math.max(w, h) + mood > (pro ? P.courage : COURAGE[level]);
   }
 
   /** Spielplan nach dem Aufnehmen: Spiel und zwei Karten zum Drücken. */
@@ -1585,7 +1586,7 @@ export default (kit) => {
 
   function choose(input) {
     const { legal, seat, rng, sample } = input;
-    const level = input.level === 1 || input.level > 2 ? Math.min(3, input.level) : 2; const pro = input.level > 3 ? input.level : 0;
+    const level = input.level === 1 || input.level > 2 ? Math.min(3, input.level) : 2; const pro = input.level > 3; if (pro) P = { ...PRO, ...input.options?.probe?.[input.level] };
     const s = sample();
     useRules(s);
     const has = (id) => legal.some((a) => a.id === id);
@@ -1595,7 +1596,7 @@ export default (kit) => {
       case 'reizen': {
         const next = legal.find((a) => verb(a) === 'bid' || verb(a) === 'hold');
         if (!next) return 'pass';
-        return wantsBid(s, seat, Number(next.id.split(':')[1]), level, rng) ? next.id : 'pass';
+        return wantsBid(s, seat, Number(next.id.split(':')[1]), level, rng, pro) ? next.id : 'pass';
       }
       case 'skat':
         return handPlan(s, seat, level, rng) ? 'handspiel' : 'skat';
@@ -1650,7 +1651,7 @@ export default (kit) => {
         if (has('kontra') && (level === 1 ? rng() < 0.05 : chanceNow({ ...input, level }, s) < (level === 3 ? 0.42 : 0.33))) return 'kontra';
         if (has('schenken') && wantsToGive({ ...input, level }, s)) return 'schenken';
         if (cards.length === 1) return `play:${cards[0]}`;
-        if (pro && s.game !== 'R') return `play:${proCard({ seat, cards, sample, rng, level: pro, ms: input.ms ?? 400 })}`;
+        if (pro && s.game !== 'R') return `play:${proCard({ seat, cards, sample, rng, ms: input.ms ?? 400 })}`;
         if (level > 1) return `play:${playCard({ seat, cards, sample, rng, level, spent: Date.now() - start })}`;
         const mine = spitzeCards(s, seat, cards);
         if (rng() < 0.18) return `play:${rng.pick(mine)}`;
