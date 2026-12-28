@@ -82,17 +82,17 @@ export default (kit, tune) => {
     function fits() { if (draw) return r.siebenerkette ? RANK[0] : 0; const m = SUIT[suitOn] | RANK[top]; return r.bube === 'immer' ? m | J : r.bube === 'nichtbube' ? (top === 4 ? m & ~J : m | J) : m; }
     const take = (p, k) => { for (let i = 0; i < k; i++) { const c = pull(); if (!c) return; hand[p] |= c; size[p] += 1; } };
     const next = (p, k = 1) => { turn = (p + k) % n; };
-    function wish(p) { let best = 0; let high = -1; for (let s = 0; s < 4; s++) { const v = ones(hand[p] & SUIT[s] & ~J) + rand() * 0.5; if (v > high) { high = v; best = s; } } suitOn = best; }
+    function wish(p) { let best = 0; let high = -1; for (let s = 0; s < 4; s++) { const v = ones(hand[p] & SUIT[s] & ~J) + rand() * 0.5 - ones(SUIT[s] & ~(hand[p] | under | last)) * W.rareWish; if (v > high) { high = v; best = s; } } suitOn = best; }
     /** p legt die Karte c (ein Bit). keep: Die Farbe wünscht sich jemand anders. */
     function put(p, c, keep) {
       const at = 31 - Math.clz32(c); hand[p] &= ~c; size[p] -= 1; under |= last; last = c; suitOn = at >> 3; top = at & 7; if (!size[p]) { over = true; winner = p; return; } if (top === 0) draw += 2; if (top === 4 && !keep) wish(p); next(p, top === 1 ? 2 : 1);
     }
-    /** Die beste passende Karte nach Faustregel. */
+    /** Die beste passende Karte nach Faustregel. rare: Am besten liegt danach etwas, worauf von den ungesehenen Karten wenige passen. */
     function best(p, m) {
-      const h = hand[p]; const left = size[p] - 1; const near = size[(p + 1) % n]; let pick = 0; let high = -1e9;
+      const h = hand[p]; const left = size[p] - 1; const near = size[(p + 1) % n]; const rest = ~(h | under | last); let pick = 0; let high = -1e9;
       for (; m; m &= m - 1) {
         const c = m & -m; const at = 31 - Math.clz32(c); const k = at & 7; let v = rand() * W.noise + ones((SUIT[at >> 3] | RANK[k]) & h & ~c) * W.follow;
-        if (k === 4) v -= left > 1 ? W.wish : W.wishEnd; else v += PTS[k] * W.worth; if (k === 0) v += near <= W.close ? W.sevenNear : W.seven; if (k === 1) v += (near <= W.close ? W.skipNear : W.skip) + (n === 2 ? W.duo : 0);
+        if (k === 4) v -= left > 1 ? W.wish : W.wishEnd; else v += PTS[k] * W.worth - ones((SUIT[at >> 3] | RANK[k]) & rest) * W.rare; if (k === 0) v += near <= W.close ? W.sevenNear : W.seven; if (k === 1) v += (near <= W.close ? W.skipNear : W.skip) + (n === 2 ? W.duo : 0);
         if (v > high) { high = v; pick = c; }
       } return pick;
     }
@@ -105,7 +105,7 @@ export default (kit, tune) => {
     function value(p) { if (winner < 0) return -worth(hand[p]) * 0.5; let all = 0; for (let i = 0; i < n; i++) all += worth(hand[i]); if (r.wertung === 'sieg') all = 1; if (r.wertung === 'strafe') { const own = worth(hand[p]); return (all - own) / (n - 1) - own; } return p === winner ? all : -all / (n - 1); }
     return { hand, size, stock, put, fetch, next, value, plays, step, get over() { return over; }, get turn() { return turn; }, set suit(s) { suitOn = s; }, set(o) { deep = o.deep; under = o.under; suitOn = o.suit; top = o.top; last = o.last; draw = o.draw; turn = o.turn; seed = o.seed | 0 || 1; steps = 0; over = false; winner = -1; }, run() { while (!over) step(); } };
   }
-  const FAST = { follow: 1.6, wish: 9, wishEnd: 2, worth: 0.15, seven: -1.7, sevenNear: 9, skip: 0.5, skipNear: 8, duo: 3, close: 1, noise: 1.5 };      // Gewichte aus dem Selbstspiel. Eine Sieben hebt man auf, bis der Nächste fast fertig ist
+  const FAST = { follow: 0.45, wish: 9, wishEnd: 0.6, worth: 0.15, seven: -2.2, sevenNear: 9, skip: 0.5, skipNear: 8, duo: 3, close: 1, noise: 1.5, rare: 0.78, rareWish: 0.15 };      // Gewichte aus dem Selbstspiel. Eine Sieben hebt man auf, bis der Nächste fast fertig ist
   /**
    * Profi: wie Stufe 3, nur mit viel mehr Verteilungen und so lange, wie die Zeit reicht. Wer deutlich zurückliegt, scheidet aus. Bei den üblichen
    * Regeln rechnet die schnelle Welt, und jede gedachte Verteilung wird mit mehreren Reihenfolgen des Stapels gespielt.
