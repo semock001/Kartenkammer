@@ -224,7 +224,7 @@ export default (kit) => {
 
   /** Schummeln: erwischen und selbst probieren. Liefert eine id oder null, wenn normal gespielt wird. */
   function trick(state, seat, level, rng, legal, game) {
-    const ids = new Set(legal.map((a) => a.id)); const sharp = rng() < [0, 0.35, 0.65, 0.92][level]; const falsch = state.paare.some((p) => (seat === state.opfer ? p.falsch && !p.d : p.d && !game.beats(state.o, state.trumpf, p.a, p.d)));
+    const ids = new Set(legal.map((a) => a.id)); const sharp = rng() < [0, 0.35, 0.65, 0.92, 1][level]; const falsch = state.paare.some((p) => (seat === state.opfer ? p.falsch && !p.d : p.d && !game.beats(state.o, state.trumpf, p.a, p.d)));
     if (ids.has('gut')) return falsch && sharp ? 'ruf' : 'gut'; if (ids.has('ruf') && falsch && sharp) return 'ruf';
     const flip = legal.find((a) => a.id === 'mogel'); if (!flip) return null; const bad = legal.filter((a) => (a.id.startsWith('ab:') || a.id.startsWith('dazu:')) && a.tone === 'red'); const plain = legal.filter((a) => a.card);
     if (flip.selected) { const pick = bad.length ? bad : plain; return pick.length ? pick.sort((a, b) => 'CSHDX'.indexOf(a.card[0]) - 'CSHDX'.indexOf(b.card[0]) || (a.card < b.card ? -1 : 1))[0].id : 'mogel'; }
@@ -232,7 +232,8 @@ export default (kit) => {
   }
 
   return {
-    choose({ seat, level = 2, rng, legal, game, options, sample }) {
+    top: 4,
+    choose({ seat, level = 2, rng, legal, game, options, sample, ms = 400 }) {
       const state = sample(); if (options?.schummeln) { const t = trick(state, seat, level, rng, legal, game); if (t) return t; legal = legal.filter((a) => !['mogel', 'ruf', 'gut'].includes(a.id) && a.tone !== 'red' || a.id === 'nimm'); }
       if (legal.some((a) => a.id === 'tausch') && (level > 1 || rng() < 0.6)) return 'tausch'; const moves = legal.filter((a) => a.id !== 'tausch'); if (moves.length === 1) return moves[0].id;
       const x = rulesOf(state, game); const w = world(state, x); const usual = habit(w, seat, moves);
@@ -245,13 +246,13 @@ export default (kit) => {
       const begun = performance.now(); const live = w.H.filter((h) => h.length).length; let pool = moves.map((a) => ({ id: a.id, sum: 0, sq: 0 }));
       // Zu zweit bei leerem Stapel ist alles bekannt.
       if (live === 2 && !w.S.length && w.H.every((h, s) => h.length || s === seat || s === w.ang || s === w.opf) && !x.teams) {
-        const value = solver(x, w.clean, begun + 70); let best = -2; let late = false; const rated = [];
+        const value = solver(x, w.clean, begun + (level > 3 ? ms * 0.6 : 70)); let best = -2; let late = false; const rated = [];
         for (const m of [...pool].sort((a, b) => (b.id === usual) - (a.id === usual))) { const y = copy(w); step(y, seat, m.id); const v = value(y, seat); if (v === null) { late = true; break; } rated.push([m, v]); best = Math.max(best, v); if (best === 1) break; }
         if (late) { const alive = pool.filter((m) => !rated.some(([r, v]) => r === m && v < 0)); if (alive.length) pool = alive; }   // Zeit um: Wenigstens fallen die sicher verlorenen Züge weg
         else { pool = rated.filter(([, v]) => v === best).map(([m]) => m); if (best === 1 || pool.length === 1) return pool[0].id; if (pool.some((m) => m.id === usual)) return usual; }
       }
-      const end = begun + 125; let rounds = 0;
-      while (rounds < 900 && pool.length > 1 && (rounds < 16 || performance.now() < end)) {
+      const end = begun + (level > 3 ? ms : 125); let rounds = 0; const most = level > 3 ? 20000 : 900;
+      while (rounds < most && pool.length > 1 && (rounds < 16 || performance.now() < end)) {
         const base = world(sample(), x); const seed = Math.floor(rng() * 2 ** 31); rounds++;
         for (const m of pool) { const y = copy(base); step(y, seat, m.id); const v = worth(playout(y, kit.makeRng(seed)), seat); m.sum += v; m.sq += v * v; }
         if (rounds % 48 === 0) { const lead1 = pool.reduce((a, b) => (b.sum > a.sum ? b : a)); pool = pool.filter((m) => { const n = rounds; const gap = (lead1.sum - m.sum) / n; const sd = Math.sqrt(Math.max(0.02, (lead1.sq + m.sq) / n) / n); return gap < 2.6 * sd; }); }   // klar Schlechteres nicht weiter ausprobieren

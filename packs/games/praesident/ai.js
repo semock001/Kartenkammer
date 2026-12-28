@@ -106,7 +106,7 @@ export default (kit) => {
   /** Eine Kombination als Aktion. */
   const actionOf = (legal, m) => (!m ? 'passen' : legal.find((a) => a.card === m.cards[0] && (m.art === 'reihe' ? a.id === `reihe:${a.card}:${m.i}:${m.n}` : a.id === `leg:${a.card}:${m.n}` || a.id === `leg:${a.card}:${m.n}:${m.i}`))?.id || legal.find((a) => a.cards && a.cards.length === m.n && m.cards.every((c) => a.cards.includes(c)))?.id);
 
-  function general({ state, seat, level, rng, legal, game, sample }) {
+  function general({ state, seat, level, rng, legal, game, sample, ms }) {
     const all = game.combos(state, seat); const may = legal.some((a) => a.id === 'passen');
     if (level === 1) {
       if (may && rng() < 0.12) return 'passen';
@@ -116,8 +116,8 @@ export default (kit) => {
     // Stufe 3: die aussichtsreichsten Möglichkeiten durchspielen
     let options = all; if (options.length > 9) { const s = new Set(plain ? [plain] : []); for (const m of [...all].sort((a, b) => b.n - a.n || game.hi(state, a.i) - game.hi(state, b.i))) if (s.size < 9) s.add(m); options = [...s]; }
     if (may) options = [null, ...options]; if (options.length === 1) return actionOf(legal, options[0]);
-    const score = options.map((m) => (m === plain ? 0.6 : 0)); const end = performance.now() + 130;
-    for (let rounds = 0; rounds < 400 && (rounds < 6 || performance.now() < end); rounds++) {
+    const score = options.map((m) => (m === plain ? 0.6 : 0)); const end = performance.now() + (level > 3 ? ms : 130);
+    for (let rounds = 0; rounds < (level > 3 ? 20000 : 400) && (rounds < 6 || performance.now() < end); rounds++) {
       const base = sample(); const seed = Math.floor(rng() * 2 ** 31);
       options.forEach((m, k) => { const s = light(base); const dice = kit.makeRng(seed); if (m) game.put(s, seat, { ...m, cards: m.cards.slice() }, null); else { s.passed[seat] = true; game.advance(s); } score[k] += playOn(game, s, seat, dice); });
     }
@@ -126,7 +126,8 @@ export default (kit) => {
   }
 
   return {
-    choose({ seat, level = 2, rng, legal, game, sample }) {
+    top: 4,
+    choose({ seat, level = 2, rng, legal, game, sample, ms = 400 }) {
       const state = sample();
       if (state.phase === 'gabe') { const want = spare(state, seat, state.gabe.n, game, level); const have = state.wahl[seat]; const wrong = have.find((c) => !want.includes(c)); const more = want.find((c) => !have.includes(c)); return wrong || more ? `wahl:${wrong || more}` : 'geben'; }
       if (state.phase === 'geben') {
@@ -134,7 +135,7 @@ export default (kit) => {
         const swap = level > 2 && have.find((c) => !want.includes(c));   // nur der Tippgeber korrigiert, was schon gewählt ist
         const more = have.length < k && want.find((c) => !have.includes(c)); return swap || more ? `wahl:${swap || more}` : 'geben';
       }
-      if (state.schlicht === false) return general({ state, seat, level, rng, legal, game, sample });
+      if (state.schlicht === false) return general({ state, seat, level, rng, legal, game, sample, ms });
       const hand = state.hands[seat]; const idOf = (m) => (m ? `leg:${(state.muss && rank(state.muss) === game.ORDER[m.i] && state.muss) || hand.find((c) => rank(c) === game.ORDER[m.i])}:${m.n}` : 'passen');
       const all = game.plays(state, seat).map(({ r, n }) => ({ i: game.ORDER.indexOf(r), n })); const w = world(state, game);
       if (level === 1) {
@@ -144,8 +145,8 @@ export default (kit) => {
       if (level === 2) return idOf(habit(w, seat, null) || (state.top ? null : all[0]));
 
       const options = state.top ? [null, ...all] : all; if (options.length === 1) return idOf(options[0]);
-      const score = options.map(() => 0); const n = w.left.length; const end = performance.now() + 140; let rounds = 0;
-      for (; rounds < 400 && (rounds < 12 || performance.now() < end); rounds++) {
+      const score = options.map(() => 0); const n = w.left.length; const end = performance.now() + (level > 3 ? ms : 140); let rounds = 0;
+      for (; rounds < (level > 3 ? 20000 : 400) && (rounds < 12 || performance.now() < end); rounds++) {
         const base = world(sample(), game); const seed = Math.floor(rng() * 2 ** 31);
         options.forEach((m, k) => {
           const x = copy(base); const dice = kit.makeRng(seed); let over = step(x, m);

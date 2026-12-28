@@ -140,7 +140,7 @@ export default (kit) => {
     const tries = all.map((k) => ({ ...k, sum: 0, plus: k.v * 0.004 }));   // plus: Sind zwei Züge gleich gut, dann der, der weniger Gutes kostet
     if (state.top) tries.push({ x: null, sum: 0, plus: 0 }); if (tries.length === 1) return tries[0].x;
     let live = tries; const end = performance.now() + time; const sign = seat === state.herr ? 1 : -1; let rounds = 0; let cut = 10;
-    for (; rounds < 1200 && (rounds < 10 || performance.now() < end); rounds++) {
+    for (; rounds < (time > TIME ? 20000 : 1200) && (rounds < 10 || performance.now() < end); rounds++) {
       const base = world(sample(), game); const seed = Math.floor(rng() * 2 ** 31);
       for (const t of live) {
         const w = copy(base); let over = false;
@@ -175,9 +175,9 @@ export default (kit) => {
     for (; n < 600 && (n < 20 || performance.now() < end); n++) { const s = sample(); const hands = s.hands.slice(); if (early) hands[herr] = [...hands[herr], ...s.zusatz]; const w = world(s, game, hands, herr); w.top = null; w.turn = herr; const v = finish(w, kit.makeRng(Math.floor(rng() * 2 ** 31))) * (seat === herr ? 1 : -1); sum += v; if (v > 0) won += 1; }
     return { p: won / n, mean: sum / n };
   }
-  function announce(state, seat, level, legal, game, sample, rng) {
+  function announce(state, seat, level, legal, game, sample, rng, time) {
     const can = new Set(legal.map((a) => a.id)); const { phase, hoch, haus } = state;
-    const p = level > 2 ? chance(state, seat, game, sample, rng, state.herr ?? seat, TIME * 0.8).p : null; const v = p === null && phase !== 'doppeln' ? strength(state, seat, game) + (level === 1 ? (rng() - 0.5) * 6 : 0) : 0;
+    const p = level > 2 ? chance(state, seat, game, sample, rng, state.herr ?? seat, time * 0.8).p : null; const v = p === null && phase !== 'doppeln' ? strength(state, seat, game) + (level === 1 ? (rng() - 0.5) * 6 : 0) : 0;
     if (phase === 'bieten') {
       if (haus.bieten === 'rauben') { const yes = p === null ? v >= (hoch ? 8.5 : 6.5) : p > (hoch ? 0.54 : 0.45); return can.has('passen') && !yes ? 'passen' : hoch ? 'rauben' : 'rufen'; }
       const want = p === null ? (v >= 9 ? 3 : v >= 7.5 ? 2 : v >= 6 ? 1 : 0) : p > 0.52 ? 3 : p > 0.48 ? 2 : p > 0.44 ? 1 : 0; const id = [3, 2, 1].map((k) => `bieten:${k}`).find((x) => can.has(x) && +x[7] <= want);
@@ -192,10 +192,11 @@ export default (kit) => {
   return {
     /* Was sie gerade vorhat: { move, cards }. Der Tipp-Knopf begründet damit jede einzelne Karte. */
     goal: () => last.goal,
-    choose({ seat, level = 2, legal, sample, game, rng }) {
-      const state = sample(); if (state.phase !== 'spiel') return announce(state, seat, level, legal, game, sample, rng);
+    top: 4,
+    choose({ seat, level = 2, legal, sample, game, rng, ms = 400 }) {
+      const state = sample(); if (state.phase !== 'spiel') return announce(state, seat, level, legal, game, sample, rng, level > 3 ? ms : TIME);
       const hand = state.hands[seat]; const { pick, regel: R, top } = state; const key = `${level}|${seat}|${hand.join()}|${top ? `${top.seat}${top.cards.join()}` : ''}|${state.weg.length}|${R.weich.join()}`;
-      if (last.key !== key) { const x = level === 1 ? simple(state, seat, game, rng) : level === 2 ? steady(state, seat, game) : search(state, seat, game, sample, rng, TIME); const cards = x ? game.pickCards(R, hand, x) : []; last = { key, goal: { move: x, cards } }; }
+      if (last.key !== key) { const x = level === 1 ? simple(state, seat, game, rng) : level === 2 ? steady(state, seat, game) : search(state, seat, game, sample, rng, level > 3 ? ms : TIME); const cards = x ? game.pickCards(R, hand, x) : []; last = { key, goal: { move: x, cards } }; }
       const { cards, move } = last.goal; if (!move) return top ? 'passen' : 'vorschlag';
       const spare = pick.find((c) => !cards.includes(c)); if (spare) return `wahl:${spare}`; const more = cards.find((c) => !pick.includes(c)); if (more) return `wahl:${more}`;
       const ways = game.match(R, pick, top); const i = ways.findIndex((x) => game.kindOf(x) === game.kindOf(move)); return i > 0 ? `legen:${game.kindOf(move)}` : 'legen';
