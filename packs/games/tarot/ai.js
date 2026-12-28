@@ -354,9 +354,10 @@ export default (kit) => {
   /* ---------------------------------------------------------------- */
   /**
    * share: Anteil der Zeit für die Verteilungen · c: Neugier · tau, floor: wie sehr die Faustregel lenkt · first: Abschlag für noch nie Geprüftes ·
-   * noise: Streuung in den gedachten Runden · tail: ab so vielen offenen Karten wird jede gedachte Runde genau zu Ende gerechnet · sure: so viele Standardfehler muss ein Zug wert sein, um zu gewinnen
+   * noise: Streuung in den gedachten Runden · tail: ab so vielen offenen Karten wird jede gedachte Runde genau zu Ende gerechnet · sure: so viele Standardfehler werden vom Mittel abgezogen, bevor der beste Zug gewinnt ·
+   * pass: Passen ausrechnen · bias: So viel zu schlecht schätzt die Vorausrechnung den Spieler ein · dare: so viel besser als Passen muss ein Gebot sein
    */
-  const PROFI = { share: 0.35, c: 0.5, tau: 10, floor: 0.02, first: 0.05, noise: 8, tail: 0, sure: 1, most: 900, rounds: 1e7 }; const START4 = { ...PROFI };
+  const PROFI = { share: 0.35, c: 0.5, tau: 10, floor: 0.02, first: 0.05, noise: 8, tail: 0, sure: 1, pass: 1, bias: 0, dare: 2, most: 900, rounds: 1e7 }; const START4 = { ...PROFI };
   const NODES = 40000; const WIDE = 78; const spot = (c) => (c >> 5 === T ? 56 + (c & 31) : (c >> 5) * 14 + (c & 31)); const cardAt = (i) => (i > 55 ? 128 + i - 56 : ((i / 14) | 0) * 32 + i % 14);
   let kids = null; let seen = null; let won = null; let used = 1; const prior = new Float64Array(40);
   const stack = Array.from({ length: 24 }, slot); const lists = Array.from({ length: 24 }, () => new Uint8Array(40));
@@ -423,8 +424,29 @@ export default (kit) => {
   }
   /** Wie viele Punkte ein Spiel erwarten lassen muss (je Verteidiger beim Faktor 1), damit es sich lohnt. */
   const LEAST = { petite: -10, garde: 1.5, sans: 9, contre: 11 };
+  /**
+   * Profi: Was bringt es, zu passen? In jeder gedachten Verteilung bieten die Nächsten nach der Stärke ihres Blatts, und wer das höchste Gebot hat,
+   * spielt. Rückgabe: mittlere Punkte für mich. Passen alle, wird neu gegeben, und das ist null wert.
+   */
+  function passing(st, sample, sims, rng, until, factor) {
+    const { me } = c0; let level = -1; let holder = -1; c0.bids.forEach((b, p) => { if (b?.got !== undefined && b.got > level) { level = b.got; holder = p; } }); const rest = []; for (let p = me + 1; p < N; p++) if (!c0.bids[p]) rest.push(p);
+    const old = rules; rules = { ...rules, f: 1, petit: Math.min(1, rules.petit), base: 25, told: false, poignee: 0 }; let sum = 0; let n = 0;
+    for (; n < sims; n++) {
+      if (n > 11 && (n & 7) === 0 && now() > until) break; if (n % 60 === 0) { startDeal(sample()); shuffleDeal(60, rng); } else shuffleDeal(16, rng);
+      let high = level; let who = holder; for (const p of rest) { const x = strength(cur.subarray(p * 5, p * 5 + 5)) + SOFT * Math.log(1 / Math.max(1e-6, rng()) - 1); let b = -1; for (let k = 0; k < 4; k++) if (x > BAR[N][k]) b = k; if (b === 0 && st.opt.gebote === 'ohne') b = -1; if (b > high) { high = b; who = p; } }
+      if (who < 0) continue; decl = who; called = N === 5 ? callList(cur.subarray(who * 5, who * 5 + 5))[0] ?? -1 : -1; hands(); const dog = listOf(cur, N * 5); const bid = ['petite', 'garde', 'sans', 'contre'][Math.floor(high)];
+      if (high < 2) { dogTo(who); blankPetit(); begin(0, cut(who * 5, dog.length, 0, null, called), true); } else { blankPetit(); begin(0, dog, bid === 'sans'); }
+      finishGame(); sum += side[me] * value(bid !== 'contre') * factor[bid];
+    }
+    rules = old; decl = me; called = -1; return sum / Math.max(1, n);
+  }
   function bestBid(st, seat, game, sample, skill, rng, until, can) {
     prepare(st, seat, game); let want = null;
+    if (skill.level === 3 && PROFI.pass && skill.deep && st.opt.wertung !== 'sockel') {
+      // Jedes Gebot gegen das Passen stellen: Als Spieler bekomme ich von jedem Gegner, sonst zahle ich nur einmal. Ohne Hund rechnet die Faustregel zu günstig, dafür bleibt die Mindestgrenze.
+      const factor = { petite: 1, pousse: 2, garde: game.factor(st.opt, 'garde'), sans: 4, contre: 6 }; const begun = now(); const f = forecast(sample, skill.sims, rng, begun + (until - begun) * 0.55, strength(c0.own) > BAR[N][2] - 18); const pass = passing(st, sample, skill.sims, rng, until, factor);
+      const shares = N === 5 ? 2 : N - 1; let high = pass + PROFI.dare; for (const bid of ['petite', 'pousse', 'garde', 'sans', 'contre']) { if (!can(bid)) continue; const x = (bid === 'sans' ? f.sans : bid === 'contre' ? f.contre : f.with)[0]; const v = (x + PROFI.bias) * shares * factor[bid]; if (v > high && (factor[bid] < 4 || x > LEAST[bid])) { high = v; want = bid; } } return want;
+    }
     if (!skill.sims) { const s = strength(c0.own) + (rng() + rng() - 1) * 14; const b = BAR[N]; want = s > b[3] + 8 ? 'contre' : s > b[2] + 6 ? 'sans' : s > b[1] ? 'garde' : s > b[0] ? 'petite' : null; if (want === 'petite' && !can('petite')) want = null; } else {
       const f = forecast(sample, skill.sims, rng, until, strength(c0.own) > BAR[N][2] - 18); const [a] = f.with; const flat = st.opt.wertung === 'sockel'; const add = flat ? { petite: 0, garde: 25, sans: 75, contre: 125 } : null;
       // Beim festen Sockel wächst nur der Sockel mit dem Gebot, sonst alles
@@ -473,7 +495,7 @@ export default (kit) => {
     top: 4,
     choose({ legal, seat, level, rng, sample, game, ms = 1200, options: ask }) {
       const probe = ask?.probe?.[level]; if (level > 3) Object.assign(PROFI, START4, probe);
-      const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.88, tries: 900, keep: 450, sims: Math.min(PROFI.most * 3, Math.round(ms * 3)) } : SKILL[level] || SKILL[2]; const until = now() + skill.ms; const can = (id) => legal.some((a) => a.id === id); const st = sample();
+      const skill = level > 3 ? { ...SKILL[3], ms: ms * 0.88, tries: 900, keep: 450, sims: Math.min(PROFI.most * 3, Math.round(ms * 3)), deep: true } : SKILL[level] || SKILL[2]; const until = now() + skill.ms; const can = (id) => legal.some((a) => a.id === id); const st = sample();
       if (st.phase === 'sec') return 'neugeben';
       if (st.phase === 'bieten') { const b = bestBid(st, seat, game, sample, skill, rng, until, (x) => can(`biete:${x}`)); if (b && can(`biete:${b}`)) return `biete:${b}`; return can('pass') ? 'pass' : legal[0].id; }
       if (st.phase === 'ruf') return planCall(st, seat, game, sample, skill, rng, until, legal.map((a) => a.id));
