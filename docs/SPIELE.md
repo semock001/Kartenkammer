@@ -17,7 +17,7 @@ Die Tage sind Schätzungen in Personentagen für jemanden, der das Paketformat u
 | L | 7 bis 12 |
 | XL | ab 13 |
 
-Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 29 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 21 sind zusammen auf 125 Personentage geschätzt.
+Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrelanges Lernen). 34 Spiele sind schon spielbar und mit ★ markiert. Die übrigen 16 sind zusammen auf 101 Personentage geschätzt.
 
 ## Übersicht
 
@@ -53,17 +53,17 @@ Schwierigkeit meint das Lernen des Spiels, von 1 (sofort spielbar) bis 5 (jahrel
 | 28 | [Tarock (Königrufen)](#tarock) | 54 | 4 | 5 | XL | 20 |
 | 29 | [Siebzehn und Vier](#siebzehn-und-vier) ★ | 32 | 2–7 | 1 | S | 2 |
 | 30 | [Go Fish](#go-fish) ★ | 52 | 2–6 | 1 | S | 2 |
-| 31 | [Spades](#spades) | 52 | 4 | 3 | M | 5 |
-| 32 | [Paare finden](#paare-finden) | 52 | 2–6 | 1 | S | 2 |
-| 33 | [Belote](#belote) | 32 | 4 | 3 | M | 6 |
+| 31 | [Spades](#spades) ★ | 54 | 2–4 | 3 | M | 5 |
+| 32 | [Paare finden](#paare-finden) ★ | 52 | 1–6 | 1 | S | 2 |
+| 33 | [Belote](#belote) ★ | 32 | 2–4 | 3 | M | 6 |
 | 34 | [Pyramide](#pyramide) ★ | 52 | 1 | 2 | S | 2 |
 | 35 | [Dou Dizhu](#dou-dizhu) | 54 | 3 | 3 | L | 8 |
 | 36 | [Schlafmütze](#schlafmuetze) ★ | 54 | 3–8 | 1 | M | 5 |
 | 37 | [Oh Hell](#oh-hell) | 52 | 3–7 | 2 | S | 3 |
-| 38 | [Cribbage](#cribbage) | 52 | 2–4 | 3 | M | 6 |
+| 38 | [Cribbage](#cribbage) ★ | 54 | 2–4 | 3 | M | 6 |
 | 39 | [Euchre](#euchre) | 24 | 4 | 3 | M | 4 |
 | 40 | [Scopa](#scopa) ★ | 40 | 2, 3, 4 oder 6 | 2 | S | 3 |
-| 41 | [Katz und Maus](#katz-und-maus) | 104 | 2 | 2 | M | 5 |
+| 41 | [Katz und Maus](#katz-und-maus) ★ | 108 | 2–4 | 2 | M | 5 |
 | 42 | [Whist](#whist) | 52 | 4 | 3 | S | 3 |
 | 43 | [Französisches Tarot](#tarot) | 78 | 3–5 | 4 | XL | 13 |
 | 44 | [Baccarat](#baccarat) | 416 | 1–7 | 1 | S | 2 |
@@ -586,10 +586,11 @@ Hast du Siebenen? Nein? Dann geh fischen.
 
 Pik sticht immer. Sag vorher, wie viele Stiche ihr schafft.
 
+- **Stand:** spielbar
 - **Art:** Stichspiel
-- **Karten:** 52
+- **Karten:** 54
 - **Blatt:** 52 Blatt, französisch
-- **Spieler:** 4, etwa 30 Minuten, Schwierigkeit 3 von 5
+- **Spieler:** 2–4, etwa 30 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** USA, 1930er Jahre
 - **Aufwand:** M, 5 Tage
   - Regeln: Klar und kurz. Optionen für Nil, überzählige Stiche und verdeckte Ansagen.
@@ -601,12 +602,13 @@ Pik sticht immer. Sag vorher, wie viele Stiche ihr schafft.
 
 Zwei Karten umdrehen und sich merken, wo die anderen lagen.
 
+- **Stand:** spielbar
 - **Art:** Familienspiel
 - **Englisch:** Concentration
 - **Auch bekannt als oder nah verwandt:** Pairs, Pelmanism
 - **Karten:** 52
 - **Blatt:** 52 oder 32 Blatt
-- **Spieler:** 2–6, etwa 10 Minuten, Schwierigkeit 1 von 5
+- **Spieler:** 1–6, etwa 10 Minuten, Schwierigkeit 1 von 5
 - **Aufwand:** S, 2 Tage
   - Regeln: Winzig. Ein kurzer automatischer Schritt dreht falsche Karten wieder um.
   - KI: Einfach: ein Gedächtnis, das je nach Stufe mehr oder weniger vergisst.
@@ -617,10 +619,11 @@ Zwei Karten umdrehen und sich merken, wo die anderen lagen.
 
 Frankreichs Stammtischspiel: Der Bube regiert, aber nur im Trumpf.
 
+- **Stand:** spielbar
 - **Art:** Stichspiel
 - **Karten:** 32
 - **Blatt:** 32 Blatt (7 bis Ass), französisch
-- **Spieler:** 4, etwa 30 Minuten, Schwierigkeit 3 von 5
+- **Spieler:** 2–4, etwa 30 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** Frankreich, frühes 20. Jahrhundert
 - **Aufwand:** M, 6 Tage
   - Regeln: Eigene Trumpfordnung und strenge Pflichten beim Stechen. Ansagen von Folgen und Vierlingen als Option.
@@ -699,9 +702,10 @@ Sag genau, wie viele Stiche du machst. Einer zu viel ist auch daneben.
 
 Fünfzehn für zwei: ein Wettlauf auf dem Holzbrett, seit Jahrhunderten.
 
+- **Stand:** spielbar
 - **Art:** Sammelspiel
 - **Auch bekannt als oder nah verwandt:** Crib
-- **Karten:** 52
+- **Karten:** 54
 - **Blatt:** 52 Blatt, französisch
 - **Spieler:** 2–4, etwa 25 Minuten, Schwierigkeit 3 von 5
 - **Herkunft:** England, 17. Jahrhundert
@@ -746,12 +750,13 @@ Fege den Tisch leer und schnapp dir die goldene Sieben.
 
 Eine Patience zu zweit, bei der du dem anderen gern im Weg stehst.
 
+- **Stand:** spielbar
 - **Art:** Ablegespiel
 - **Englisch:** Spite and Malice
 - **Auch bekannt als oder nah verwandt:** Spite and Malice, Cat and Mouse
-- **Karten:** 104
+- **Karten:** 108
 - **Blatt:** 2 × 52 Blatt
-- **Spieler:** 2, etwa 20 Minuten, Schwierigkeit 2 von 5
+- **Spieler:** 2–4, etwa 20 Minuten, Schwierigkeit 2 von 5
 - **Aufwand:** M, 5 Tage
   - Regeln: Überschaubar. Viele Karten sind im Umlauf, fertige Stapel werden wieder eingemischt.
   - KI: Mittel: Lange Zugfolgen suchen und den Gegner blockieren.
