@@ -16,8 +16,8 @@ schule) shift; name=$1; H1=$2; H2=$3; start=$5; baue pool schule arena; netze; c
 # eich <h1> <h2> <partien> <wertnetz> <spieler>
 # reizen <A> <B> <paare> <ms> <ab> [optionen]: nur Reizen und Drücken
 reizen) cd ../..; git fetch -q origin spiel/skat spiel/skat-192 spiel/skat-384 main; git worktree add -q /tmp/ui origin/spiel/skat; bau() { git show origin/${1%%@*}:packs/games/skat/ai.js > /tmp/$2.mjs; echo "/tmp/$2.mjs@${1#*@}"; }; export UI=/tmp/ui KERNE=$(nproc); cp tools/skat-lernen/js/reizen.mjs /tmp/reizen.mjs; node /tmp/reizen.mjs "$(bau $1 a)" "$(bau $2 b)" $3 $4 $5 ${6:-};;
-# runden: wie reizen, aber jeder spielt auch seine Karten selbst
-runden) VOLL=1 exec bash lauf.sh reizen "$@";;
+# voll: wie reizen, aber jeder spielt auch seine Karten selbst
+voll) VOLL=1 exec bash lauf.sh reizen "$@";;
 eich) H1=$1; H2=$2; baue pool eich; netze; cp /tmp/netze/* .; ./pool pool.bin 300000 $(nproc) $RANDOM 0.12; ./eich pool.bin $4 $3 $(nproc) $5;;
 # js <A> <B> <spiele> <ms> <ab>: Vergleich im echten Spielcode. A, B: zweig@stufe[@tune]
 js) g++ -O3 -std=c++17 -pthread pool.cpp -o pool; g++ -O2 -std=c++17 spiele.cpp -o spiele; ./pool pool.bin 60000 $(nproc) 4242; mkdir -p /home/claude/skatlab 2>/dev/null || sudo mkdir -p /home/claude/skatlab && sudo chmod -R 777 /home/claude; ./spiele pool.bin 50000 > /home/claude/skatlab/spiele.txt; cd ../..; git fetch -q origin spiel/skat spiel/skat-192 spiel/skat-384 main; git worktree add -q /tmp/ui origin/spiel/skat; bau() { git show origin/${1%%@*}:packs/games/skat/ai.js > /tmp/$2.mjs; echo "/tmp/$2.mjs@${1#*@}"; }; export UI=/tmp/ui KERNE=$(nproc); cp tools/skat-lernen/js/arena.mjs /tmp/arena.mjs; node /tmp/arena.mjs "$(bau $1 a)" "$(bau $2 b)" $3 $4 $5;;
