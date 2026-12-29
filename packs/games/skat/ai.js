@@ -1187,7 +1187,7 @@ export default (kit) => {
    * tree: ab so vielen Karten je Hand entscheiden Partien im Kopf, darunter die Rechnung mit offenen Karten · before: so viele Partien zählt das
    * erste Urteil der gelernten Spielweise · tail: so viele Karten je Hand werden am Ende ausgerechnet · luck: Laune beim zweiten Durchspielen derselben Verteilung · late, close: so viele Verteilungen werden für die Karten nachgerechnet, die so dicht beieinander liegen
    */
-  const PROFI = { courage: -12, alone: -14, tries: 40, shy: 0.16, foe: 0.25, plans: 6, prior: 8, trials: 16, trust: 40, faith: 1, look: 24000, plays: 1000, keep: 600, tree: 8, before: 12, tail: 5, luck: 0.15, late: 40, close: 0.06 };
+  const PROFI = { courage: -12, alone: -14, tries: 40, shy: 0.16, foe: 0.5, plans: 6, prior: 8, trials: 16, trust: 40, faith: 1, look: 24000, plays: 1000, keep: 600, tree: 8, before: 12, tail: 5, luck: 0.15, late: 40, close: 0.06 };
   let P = PROFI;
   function proCard({ seat, cards: all, sample, rng, ms }) {
     const from = clock(); const until = from + ms; const s0 = sample(); const cards = spitzeCards(s0, seat, all); if (cards.length === 1) return cards[0];
