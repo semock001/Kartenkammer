@@ -1,5 +1,6 @@
 #pragma once
 #include "rechner.hpp"
+#include "wertnetz.hpp"
 #include <chrono>
 #include <map>
 #include <memory>
@@ -16,11 +17,15 @@ static const double BIDDER[4][6] = {{20, 4.31, 1.38, 0.01, 0.16, 0.5}, {26, 0.06
 static inline double logit(double p) { p = min(max(p, 1e-6), 1 - 1e-6); return log(p / (1 - p)); }
 static double goesTo(u32 ten, int value, bool first) { double suit = -9; int i = 0; while (BIDDER[i][0] < value) i++; for (int t = 0; t < 4; t++) if (BASEV[t] * (runOf(ten, t) + 1) >= value) suit = max(suit, logit(chanceSuit(ten, t, 8, false))); double g = max(-9., logit(chanceGrand(ten, 8, false))), n = value <= 23 ? logit(chanceNull(ten, false)) : -9; const double* w = BIDDER[i]; return sigm(w[1] + w[2] * suit + w[3] * g + w[4] * n + (first ? w[5] : 0)); }
 static u32 rawOf(const Map& M, u32 b) { u32 o = 0; for (; b; b &= b - 1) o |= 1u << M.raw[low(b)]; return o; }
+struct Faith { VNet n[4]; };
+static shared_ptr<Faith> getFaith(const string& p) { static map<string, shared_ptr<Faith>> have; static mutex m; lock_guard<mutex> l(m); auto& x = have[p]; if (!x) { x = shared_ptr<Faith>((Faith*)aligned_alloc(64, sizeof(Faith)), free); FILE* f = fopen(p.c_str(), "rb"); if (!f || fread(x.get(), sizeof(Faith), 1, f) != 1) { fprintf(stderr, "Glaubnetz fehlt\n"); exit(1); } fclose(f); } return x; }
 struct DeepPlayer : Player {
+  shared_ptr<Faith> Fa; int first_ = 4000; double temper = 1;
+  double faith(const Game& G, int p, const u32* H, u32 laid) { double sum = 0; int gr = G.M->game == GRAND; float h1[V1], h2[V2], z[VO]; uint16_t f[64]; for (int r = 0; r < 3; r++) if (r != p) { int pos = (r - G.first + 3) % 3; int n; if (!r) { int s2[2] = {shownBin(G.rawShown[1]), shownBin(G.rawShown[2])}; n = valueFeatures(*G.M, H[0] | G.gone[0], laid, G.hand, pos, s2, bidBin(G.rawBid), f); } else { int sq[2] = {shownBin(G.rawShown[r]), r == 1 ? 0 : 1}; n = valueFeatures(*G.M, H[r] | G.gone[r], 0, false, pos, sq, bidBin(G.rawBid), f); } const VNet& Q = Fa->n[(r ? 2 : 0) + gr]; valueBody(Q, f, n, h1, h2); valueHead(Q, h2, z); sum += z[0]; } return sum * temper; }
   shared_ptr<Brain> B; int worlds = 60, tries = 240; double heat = 0.5, doubt = 0.08, prior = 12, soft = 0; bool read = true; int tail = 5, open = 7, both = 0; double part = 0.5; Solver S; int ln = 0; int lc[12], ld[12]; double lv[12];   // Bewertung der letzten Lage, zum Lernen
   double fits(const Game& G, int p, const u32* H, u32 laid) {   // Logarithmus: Wie gut erklärt diese Verteilung, was die anderen taten?
     double sum = 0; const Map& M = *G.M;
-    for (int q = 0; q < 3; q++) if (q != p) { u32 ten = rawOf(M, H[q] | G.gone[q]); int sh = G.rawShown[q]; bool first = q == G.first;
+    if (!Fa) for (int q = 0; q < 3; q++) if (q != p) { u32 ten = rawOf(M, H[q] | G.gone[q]); int sh = G.rawShown[q]; bool first = q == G.first;
       if (q == 0) { if (!G.hand) { double e = eyesOf(M, laid); double own = 0, all = 0; for (int g = 0; g < 6; g++) { double pr = chanceOf(ten, g, e, false); int v = g == NULLG ? 23 : BASEV[g] * (runOf(ten | rawOf(M, laid), g) + 1); double x = exp(max(-400., outlook(g, pr, v, BIDS[G.rawBid - 1])) / 15); all += x; if (g == M.game) own = x; } sum += log(0.05 + own / all); } else sum += log(0.05 + chanceOf(ten, M.game, 22, false)); }
       else { auto so = [](double x) { return 0.08 + 0.84 * x; }; if (!sh) sum += log(so(1 - goesTo(ten, 18, first))); else { sum += log(so(goesTo(ten, BIDS[sh - 1], first))) + log(so(1 - goesTo(ten, BIDS[min(G.rawBid, NBIDS - 1)], first))); } } }
     if (!G.nh) return sum; Game X = G; for (int q = 0; q < 3; q++) { X.h[q] = H[q] | G.gone[q]; X.gone[q] = 0; X.none[q] = X.led[q] = 0; } X.laid = laid; X.turn = G.first; X.k = 0; X.pot = 0; X.def = 0; X.own = 0; X.cards = 10; X.nh = 0;
@@ -29,7 +34,8 @@ struct DeepPlayer : Player {
   }
   struct W { u32 h[3]; u32 laid; double w; };
   int pick(const Game& G, u32 l, Rng& r) override {
-    int p = G.turn; if (tail || open) S.prepare(G.M, false); vector<W> all; for (int i = 0; i < tries; i++) { W w; if (!sampleWorld(G, p, r, w.h, w.laid)) continue; w.w = read ? fits(G, p, w.h, w.laid) : 0; all.push_back(w); }
+    int p = G.turn; if (tail || open) S.prepare(G.M, false); vector<W> pre; if (Fa) { vector<W> raw_(first_); double hi = -1e9; int k = 0; for (int i = 0; i < first_; i++) { W& w = raw_[k]; if (!sampleWorld(G, p, r, w.h, w.laid)) continue; w.w = faith(G, p, w.h, w.laid); hi = max(hi, w.w); k++; } raw_.resize(k); double s = 0; for (auto& w : raw_) s += w.w = exp(w.w - hi); double u = r.real() / tries, acc = 0; size_t j = 0; for (int i = 0; i < tries && k; i++) { double want = (u + double(i) / tries) * s; while (j + 1 < raw_.size() && acc + raw_[j].w < want) acc += raw_[j++].w; pre.push_back(raw_[j]); } }
+    vector<W> all; for (int i = 0; i < tries; i++) { W w; if (Fa) { if (i >= (int)pre.size()) break; w = pre[i]; } else if (!sampleWorld(G, p, r, w.h, w.laid)) continue; w.w = read ? fits(G, p, w.h, w.laid) : 0; all.push_back(w); }
     double hi = -1e9; for (auto& w : all) hi = max(hi, w.w); double sum = 0; for (auto& w : all) { w.w = exp(w.w - hi); sum += w.w; }
     float v[12]; int c[12], n; choose(*B, G, l, v, c, &n); vector<double> tot(n), cnt(n, 0.0), raw(n, 0.0); for (int i = 0; i < n; i++) tot[i] = prior / (1 + exp(-v[i])); vector<char> on(n, 1); double at = r.real() / worlds, acc = 0; size_t j = 0;
     vector<int> pickW; for (int i = 0; i < worlds && !all.empty(); i++) { double want = (at + double(i) / worlds) * sum; while (j + 1 < all.size() && acc + all[j].w < want) acc += all[j++].w; pickW.push_back(j); } for (size_t i = pickW.size(); i > 1; i--) swap(pickW[i - 1], pickW[r.below(i)]);
@@ -41,4 +47,4 @@ struct DeepPlayer : Player {
   }
 };
 static unique_ptr<Player> makePlayer(const string& s) { vector<string> a; string t; for (char ch : s + ":") if (ch == ':') { a.push_back(t); t.clear(); } else t += ch;
-  if (a[0] == "netz") { auto p = make_unique<NetPlayer>(); p->B = getBrain(a[1]); return p; } if (a[0] == "offen") { auto p = make_unique<OpenPlayer>(); if (a.size() > 1) p->n = stoi(a[1]); if (a.size() > 2) p->cap = stod(a[2]) / 1000; return p; } if (a[0] == "tief") { auto p = make_unique<DeepPlayer>(); p->B = getBrain(a[1]); if (a.size() > 2) p->worlds = stoi(a[2]); if (a.size() > 3) p->tries = stoi(a[3]); if (a.size() > 4) p->heat = stod(a[4]); if (a.size() > 5) p->prior = stod(a[5]); if (a.size() > 6) p->tail = stoi(a[6]); if (a.size() > 7) p->open = stoi(a[7]); if (a.size() > 8) p->both = stoi(a[8]); if (a.size() > 9) p->part = stod(a[9]); if (p->tries <= p->worlds) p->read = false; return p; } exit(2); }
+  if (a[0] == "netz") { auto p = make_unique<NetPlayer>(); p->B = getBrain(a[1]); return p; } if (a[0] == "offen") { auto p = make_unique<OpenPlayer>(); if (a.size() > 1) p->n = stoi(a[1]); if (a.size() > 2) p->cap = stod(a[2]) / 1000; return p; } if (a[0] == "tief") { auto p = make_unique<DeepPlayer>(); p->B = getBrain(a[1]); if (a.size() > 2) p->worlds = stoi(a[2]); if (a.size() > 3) p->tries = stoi(a[3]); if (a.size() > 4) p->heat = stod(a[4]); if (a.size() > 5) p->prior = stod(a[5]); if (a.size() > 6) p->tail = stoi(a[6]); if (a.size() > 7) p->open = stoi(a[7]); if (a.size() > 8) p->both = stoi(a[8]); if (a.size() > 9) p->part = stod(a[9]); if (a.size() > 10 && a[10].size() > 1) p->Fa = getFaith(a[10]); if (a.size() > 11) p->first_ = stoi(a[11]); if (a.size() > 12) p->temper = stod(a[12]); if (p->tries <= p->worlds) p->read = false; return p; } exit(2); }
