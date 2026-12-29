@@ -1187,14 +1187,14 @@ export default (kit) => {
    * tree: ab so vielen Karten je Hand entscheiden Partien im Kopf, darunter die Rechnung mit offenen Karten · before: so viele Partien zählt das
    * erste Urteil der gelernten Spielweise · tail: so viele Karten je Hand werden am Ende ausgerechnet · luck: Laune beim zweiten Durchspielen derselben Verteilung · late, close: so viele Verteilungen werden für die Karten nachgerechnet, die so dicht beieinander liegen
    */
-  const PROFI = { courage: -8, alone: -15, tries: 40, shy: 0.16, foe: 0.25, plans: 6, prior: 8, trials: 16, trust: 40, faith: 1, look: 12000, plays: 1000, keep: 600, tree: 8, before: 12, tail: 5, luck: 0.15, late: 40, close: 0.06 };
+  const PROFI = { courage: -8, alone: -15, tries: 40, shy: 0.16, foe: 0.25, plans: 6, prior: 8, trials: 16, trust: 40, faith: 1, look: 24000, plays: 1000, keep: 600, tree: 8, before: 12, tail: 5, luck: 0.15, late: 40, close: 0.06 };
   let P = PROFI;
   function proCard({ seat, cards: all, sample, rng, ms }) {
     const from = clock(); const until = from + ms; const s0 = sample(); const cards = spitzeCards(s0, seat, all); if (cards.length === 1) return cards[0];
     const { game, declarer: d } = s0; const nul = game === 'N'; const left = s0.hands[seat].length; prepare(game, d, false, left <= 6); if (!nets) unpack(); hear(s0);
     const known = !!s0.swap && seat !== d; const bits = cards.map((c) => bit[c[0] + c[1]]); const trick = s0.trick.map((x) => ({ p: x.seat, b: bit[x.card[0] + x.card[1]] }));
     const tries = known ? 1 : Math.ceil((left >= 9 ? 240 : left >= 7 ? 500 : 900) * (P.fix || 1)); const steps = storyOf(s0); const plain = !nul && !known && !s0.ann.ouvert && !s0.swap && !s0.forced && !s0.instead;
-    const quick = plain && conjure(s0, seat, steps, P.fix ? 600 : Math.min(P.look, ms * 20), Math.ceil(Math.min(P.keep, ms * 1.5) * (P.fix || 1)), rng, from + ms * 0.4); const worlds = quick || imagine(sample, seat, s0, steps, tries, rng, from + ms * 0.4);
+    const quick = plain && conjure(s0, seat, steps, P.fix ? 600 : Math.min(P.look, ms * 40), Math.ceil(Math.min(P.keep, ms * 1.5) * (P.fix || 1)), rng, from + ms * 0.4); const worlds = quick || imagine(sample, seat, s0, steps, tries, rng, from + ms * 0.4);
     for (const x of worlds) {
       if (quick) {
         x.rest = 0; for (let m = x.h[0] | x.h[1] | x.h[2]; m;) { const b = 31 - Math.clz32(m); m ^= 1 << b; x.rest += EY[b]; } for (const y of trick) x.rest += EY[y.b]; let now = s0.eyes[d]; for (let m = x.laid; m;) { const b = 31 - Math.clz32(m); m ^= 1 << b; now += EY[b]; }
