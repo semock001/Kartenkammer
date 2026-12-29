@@ -8,5 +8,8 @@ liefere() { cd /tmp/netze; git config user.name Claude; git config user.email no
 what=$1; shift
 case $what in
 lernen) name=$1; H1=$2; H2=$3; min=$4; r0=$5; r1=$6; start=${7:-}; baue pool lern arena; netze; [ -z "$start" ] || cp /tmp/netze/$start $name.net; time ./pool pool.bin 4000000 $(nproc) $((RANDOM + 1)); ./lern pool.bin $name.net $min $(nproc) $r0 $r1; ./arena pool.bin 1500 $(nproc) netz:$name.net offen:40:150; cp $name.net /tmp/netze/; liefere "$name";;
+# runde <name> <h1> <h2> <minuten> <startnetz> <durchgaenge> <rate0> <rate1> <rest des spielers>
+etikett) shift; H1=$2; H2=$3; min=$4; start=$5; baue pool etikett; netze; cp /tmp/netze/$start start.net; ./pool pool.bin 500000 $(nproc) $((RANDOM * 7 + 1)); ./etikett pool.bin lagen.lab $min $(nproc) tief:start.net:$9;;
+schule) shift; name=$1; H1=$2; H2=$3; start=$5; baue pool schule arena; netze; cp /tmp/netze/$start start.net; ./schule start.net $name.net $6 $(nproc) $7 $8 /tmp/lagen/*/lagen.lab; cp $name.net /tmp/netze/; (liefere "$name"); ./pool pool.bin 200000 $(nproc) 99; ./arena pool.bin 20000 $(nproc) netz:$name.net netz:start.net; ./arena pool.bin 1500 $(nproc) netz:$name.net offen:60:150; ./arena pool.bin 2000 $(nproc) tief:$name.net:$9 tief:start.net:$9;;
 arena) H1=$1; H2=$2; n=$3; baue pool arena; netze; cp /tmp/netze/*.net . 2>/dev/null || true; ./pool pool.bin 200000 $(nproc) 99; ./arena pool.bin $n $(nproc) "$4" "$5";;
 esac
