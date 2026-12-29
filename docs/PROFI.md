@@ -14,7 +14,7 @@ So liest du die Tabelle: **Vorsprung** sind die Punkte je Runde mehr als „Star
 | Bridge | +30 | | 5,4 | der Gewinn kommt fast ganz aus dem Reizen. Auch bei Rubber (7,0) und IMP (3,5) vorn |
 | Bauernskat | +30 | +12,8 | 12,8 | mit Handkarten ebenso (9,9) |
 | Doppelkopf | +0,24 | +1,1 | 5,0 | |
-| Skat | SKAT_P | SKAT_S | SKAT_Z | eigener Lernweg, siehe unten. Null bleibt die schwächste Stelle |
+| Skat | +3,1 | +3,4 | 4,6 | eigener Lernweg, siehe unten. Null bleibt die schwächste Stelle |
 | Schnapsen | +0,06 | +2,8 | 4,5 (Siege) | zu dritt wie „Stark“ |
 | Sechsundsechzig | +0,06 | +4,0 | 6,2 (Siege) | |
 | Hearts | +1,0 | +2,1 | 4,1 | versucht öfter vergeblich den Durchmarsch |
@@ -52,13 +52,15 @@ So liest du die Tabelle: **Vorsprung** sind die Punkte je Runde mehr als „Star
 
 ## Skat: gelernt statt programmiert
 
-Im Skat hat Profi durch Übung gelernt. Kleine neuronale Netze haben rund SKAT_M Millionen Partien gegen sich selbst gespielt und sich gemerkt, welche Karte sich gelohnt hat. Menschliche Partien wurden dafür nicht benutzt.
+Im Skat hat Profi durch Übung gelernt. Kleine neuronale Netze haben rund 422 Millionen Partien gegen sich selbst gespielt und sich gemerkt, welche Karte sich gelohnt hat. Menschliche Partien wurden dafür nicht benutzt.
 
 Am Tisch macht Profi daraus drei Dinge:
 
 - **Reizen und Drücken:** Er sieht sich jede mögliche Drückung in jedem Spiel an und spielt die besten im Kopf durch.
 - **Blätter einschätzen:** Er zieht Tausende mögliche Verteilungen und behält die, die zum Reizen, zum gewählten Spiel und zu den gelegten Karten passen.
 - **Karten spielen:** In den ersten Stichen spielt er jede erlaubte Karte in Hunderten dieser Verteilungen zu Ende. Ab sieben Karten je Hand rechnet er genau.
+
+Gegen den früheren Profi, der noch ohne Netze rechnete, holt er in ganzen Runden 3,5 ± 0,5 Punkte je Runde mehr (12 000 Runden). Das klingt nach wenig, aber im Skat entscheiden vor allem die Karten: Auch „Stark“ gewinnt gut acht von zehn Alleinspielen.
 
 Nullspiele kennt das Netz nicht, dort rechnet Profi wie bisher. Programme und Netze zum Nachüben liegen in den Zweigen `labor/skat` und `labor/skat-netze`.
 
