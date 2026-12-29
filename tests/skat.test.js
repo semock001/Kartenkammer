@@ -628,8 +628,22 @@ test('Profi: gültige Züge in allen Spielarten, ohne Ersatzzug, auch zu viert',
 });
 
 test('Profi: schmiert dem Partner, zieht den letzten Trumpf und hält sich an die Bedenkzeit', () => {
-  steady(); const table = started(['CT C8 C7 ST S9 S8 S7 HQ H7 DJ', 'CJ SJ HJ HA HT HK H9 CA DQ SK', 'DA DT DK D9 D8 CK CQ C9 SA SQ'], 'H');
+  steady(); PROFI.fix = 0.2; const table = started(['CT C8 C7 ST S9 S8 S7 HQ H7 DJ', 'CJ SJ HJ HA HT HK H9 CA DQ SK', 'DA DT DK D9 D8 CK CQ C9 SA SQ'], 'H');
   table.act(1, 'play:DQ.0'); table.act(2, 'play:DA.0');
   for (let i = 0; i < 4; i++) assert.ok(['play:CT.0', 'play:ST.0'].includes(think(table, 0, brain, 4, makeRng(i))), 'eine Zehn in den Stich des Partners');
   byClock(); const from = performance.now(); think(table, 0, brain, 4, makeRng(1), { ms: 60 }); assert.ok(performance.now() - from < 2500, 'die Uhr gilt');
+});
+
+test('Profi: sieht nur, was sein Sitz sieht', () => {
+  // Zwei Tische, für Sitz 0 nicht zu unterscheiden: Dem Partner und dem Alleinspieler sind verdeckte Karten vertauscht
+  steady(); PROFI.fix = 0.1; const mine = 'CT C8 C7 ST S9 S8 S7 HQ H7 DJ';
+  const pick = (solo, mate) => { const table = started([mine, solo, mate], 'H'); table.act(1, 'play:DQ.0'); table.act(2, 'play:DA.0'); return think(table, 0, brain, 4, makeRng(5)); };
+  assert.equal(pick('CJ SJ HJ HA HT HK H9 CA DQ SK', 'DA DT DK D9 D8 CK CQ C9 SA SQ'), pick('CJ SJ HJ HA HT CK CQ C9 DQ SA', 'DA DT DK D9 D8 HK H9 CA SK SQ'));
+});
+
+test('Profi: zieht als Alleinspieler Trumpf, reizt ein starkes Blatt und passt mit einem schwachen', () => {
+  steady(); PROFI.fix = 0.2; const table = started(['C8 C7 ST S9 S8 HQ H7 DK D9 CQ', 'CJ SJ HJ HA HT HK H9 H8 CA SA', 'DA DT D8 D7 CK CT C9 SK SQ DJ'], 'H');
+  assert.match(think(table, 1, brain, 4, makeRng(1)), /^play:(CJ|SJ|HJ|H.)/, 'erst die Trümpfe der anderen holen');
+  const bid = (hand) => { const t = deal(['', '', hand]); assert.equal(t.turns()[0], 2); return think(t, 2, brain, 4, makeRng(2)); };
+  assert.equal(bid('CJ SJ HA HT HK H9 CA CT SA D7'), 'bid:18'); assert.equal(bid('C7 C8 SQ S9 HK H9 DT D8 CQ SK'), 'pass');
 });
