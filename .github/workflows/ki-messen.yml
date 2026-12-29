@@ -11,6 +11,7 @@ on:
       mehr: { description: 'Angaben für tools/skat-lernen/lauf.sh', default: '' }
 permissions:
   contents: write
+  actions: read
 run-name: 'Skat lernen: ${{ inputs.mehr }}'
 jobs:
   lernen:
@@ -21,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - env: { MEHR: '${{ inputs.mehr }}' }
+      - env: { MEHR: '${{ inputs.mehr }}', GH_TOKEN: '${{ github.token }}' }
         run: bash tools/skat-lernen/lauf.sh $MEHR
   # Eine Runde: 16 Rechner lassen den Vorausdenker spielen und schreiben auf, was jede Karte wert war, danach lernt das Netz daraus
   etikett:
