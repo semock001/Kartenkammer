@@ -1,0 +1,2 @@
+#include "kern.hpp"
+int main(int c, char** v) { FILE* f = fopen(v[1], "rb"); int n = atoi(v[2]); fseek(f, 0, SEEK_END); fseek(f, (ftell(f) / sizeof(Deal) - n) * sizeof(Deal), SEEK_SET); Deal D; while (fread(&D, sizeof D, 1, f) == 1) if (D.game != NULLG) printf("%d %d %d %d %u %u %u %u %d %d %d\n", D.decl, D.game, D.hand, D.bid, D.h[0], D.h[1], D.h[2], D.skat, D.shown[0], D.shown[1], D.shown[2]); }

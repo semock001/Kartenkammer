@@ -79,6 +79,7 @@ static int limitOf(u32 ten, bool first, double courage, int tries, Rng& r) {
 }
 /** Ein fertiges Spiel: alles, was zum Ausspielen nötig ist. Sitz 0 kommt heraus. */
 struct Deal { u32 h[3]; u32 skat; u8 decl, game, hand, bid; u8 shown[3]; u8 value; };   // h, skat roh (nach dem Drücken); bid: Nummer des Gebots, shown: so viele Gebote hat jeder gezeigt (0 = gepasst)
+static double VARIETY = 0;
 static bool makeDeal(Rng& r, Deal& D, double looseness) {
   int deck[32]; for (int i = 0; i < 32; i++) deck[i] = i; for (int i = 31; i; i--) swap(deck[i], deck[r.below(i + 1)]);
   u32 h[3] = {0, 0, 0}, sk = 0; for (int i = 0; i < 30; i++) h[i / 10] |= 1u << deck[i]; sk = 1u << deck[30] | 1u << deck[31];
@@ -90,6 +91,6 @@ static bool makeDeal(Rng& r, Deal& D, double looseness) {
   // Handspiel ab und zu, wenn es stark ist
   if (r.real() < 0.5) { int bg = -1; double be = 40; for (int g = 0; g < 5; g++) { double p = chanceOf(h[w], g, (120 - eyesRaw(h[w])) / 11.0, first); int v = BASEV[g] * (runOf(h[w], g) + 2); if (v >= bid && p > 0.72) { double e = expected(p, v); if (e > be) { be = e; bg = g; } } } if (bg >= 0) { D.game = bg; D.hand = 1; D.value = min(255, BASEV[bg] * (runOf(h[w] | sk, bg) + 2)); for (int p = 0; p < 3; p++) D.h[p] = h[p]; D.skat = sk; return true; } }
   u32 twelve = h[w] | sk; vector<Plan> L; for (int g = 0; g < 6; g++) { if (g == NULLG && bid > 46) continue; if (g < 4 && pop(twelve & trumpRaw(g)) < 5) continue; int v = g == NULLG ? 23 : BASEV[g] * (runOf(twelve, g) + 1); eachLaid(twelve, g, [&](u32 l) { double p = chanceOf(twelve & ~l, g, eyesRaw(l), first); L.push_back({g, l, p, outlook(g, p, v, bid) + (r.real() - 0.5) * 12, v}); }); }
-  if (L.empty()) return false; auto it = max_element(L.begin(), L.end(), [](const Plan& a, const Plan& b) { return a.ev < b.ev; }); D.game = it->game; D.hand = 0; D.value = min(255, max(it->value, bid)); for (int p = 0; p < 3; p++) D.h[p] = h[p]; D.h[w] = twelve & ~it->laid; D.skat = it->laid; return true;
+  if (L.empty()) return false; auto it = max_element(L.begin(), L.end(), [](const Plan& a, const Plan& b) { return a.ev < b.ev; }); if (VARIETY > 0 && r.real() < VARIETY) { sort(L.begin(), L.end(), [](const Plan& a, const Plan& b) { return a.ev > b.ev; }); size_t k = r.real() < 0.7 ? min<size_t>(12, L.size()) : min<size_t>(60, L.size()); it = L.begin() + r.below(k); if (it->game != NULLG && r.real() < 0.12) { u32 l = 0; while (pop(l) < 2) { u32 b = 1u << r.below(32); if (twelve & b) l |= b; } it->laid = l; } } D.game = it->game; D.hand = 0; D.value = min(255, max(it->value, bid)); for (int p = 0; p < 3; p++) D.h[p] = h[p]; D.h[w] = twelve & ~it->laid; D.skat = it->laid; return true;
 }
 static void initAll() { initMaps(); initGaps(); }

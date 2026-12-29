@@ -1,0 +1,23 @@
+// Dieselben Spiele, vertauschte Rollen: node arena.mjs <A> <B> <spiele> [ms] [ab]. Spieler: pfad@stufe[@{tune}]
+import fs from 'node:fs'; import { Worker, isMainThread, workerData, parentPort } from 'node:worker_threads';
+const UI = process.env.UI || '/home/claude/wt/ui'; const { Table, think, makeRng } = await import(`${UI}/core/runtime.js`); const { loadPack } = await import(`${UI}/tools/pruefen.mjs`);
+const G = ['C', 'S', 'H', 'D', 'G']; const S = ['C', 'S', 'H', 'D']; const R = ['7', '8', '9', 'Q', 'K', 'T', 'A', 'J']; const BIDS = [0, 18, 20, 22, 23, 24, 27, 30, 33, 35, 36, 40, 44, 45, 46, 48, 50, 54, 55, 59, 60, 63, 66, 70, 72, 77, 80, 81, 84, 88, 90, 96, 99, 100, 108, 110, 117, 120, 121, 126, 130, 132];
+const names = (raw) => { const o = []; for (let c = 0; c < 32; c++) if ((raw >>> c) & 1) o.push(`${S[c >> 3]}${R[c & 7]}.0`); return o; };
+export function setup(pack, d, seed) {
+  const table = new Table({ game: pack.game, manifest: pack.manifest, players: 3, rounds: 1, single: true, seed, dealer: 2 }); const s = table.state; const hands = d.h.map(names); s.hands = hands; s.skat = names(d.skat);
+  Object.assign(s, { declarer: d.decl, game: G[d.game], hand: !!d.hand, phase: 'play', turn: 0, trick: [], ann: { ...s.ann, schneider: false, schwarz: false, ouvert: false } }); const out = [0, 1, 2].map((p) => (p === d.decl ? null : { what: 'pass' })); s.bid = { ...s.bid, value: BIDS[d.bid], stage: 3, said: out, top: d.shown.map((n) => BIDS[n]), shy: d.shown.map((n, p) => p !== d.decl && !n) }; return table;
+}
+export function play(table, pick) { const s = () => table.state; let guard = 0; while (!table.over && !table.roundOver && guard++ < 400) { const auto = table.auto(); if (auto) { table.runAuto({ now: 0 }); continue; } const seat = table.turns()[0]; table.act(seat, pick(seat)); } return s(); }
+if (!isMainThread) {
+  const { A, B, n, ms, step, from, start } = workerData; const base = await loadPack(`${UI}/packs/games/skat`); const load = async (x) => { const [file, level, tune] = x.split('@'); const make = (await import(file)).default; const own = { ...base }; const rt = await import(`${UI}/core/runtime.js`); own.brain = rt.wake(make); if (tune) Object.assign(own.brain._lab.PROFI, JSON.parse(tune)); return { pack: own, level: +level, time: 0, moves: 0 }; };
+  const P = [await load(A), await load(B)]; globalThis.dbg = 1; const lines = fs.readFileSync('/home/claude/skatlab/spiele.txt', 'utf8').trim().split('\n');
+  for (let i = from; i < n; i += step) { const v = lines[start + i].split(' ').map(Number); const d = { decl: v[0], game: v[1], hand: v[2], bid: v[3], h: v.slice(4, 7), skat: v[7], shown: v.slice(8, 11) }; const win = [];
+    for (const [solo, def] of [[0, 1], [1, 0]]) { const rng = makeRng(`a${i}`); const t = setup(base, d, i); const s = play(t, (seat) => { const x = P[seat === d.decl ? solo : def]; const from_ = performance.now(); const id = think(t, seat, x.pack.brain, x.level, rng, { ms }); if (t.legal(seat).length > 1) { x.time += performance.now() - from_; x.moves++; } return id; }); const e = s.eyes[d.decl] + s.skat.reduce((a, c) => a + ({ A: 11, T: 10, K: 4, Q: 3, J: 2 }[c[1]] || 0), 0); win.push(e >= 61 ? 1 : 0); }
+    parentPort.postMessage({ g: d.game === 4, win }); }
+  parentPort.postMessage({ end: P.map((x) => [x.time, x.moves]) });
+} else if (process.argv[1].endsWith('arena.mjs')) {
+  const [A, B, n, ms = 400, start = 0] = process.argv.slice(2); const cores = +(process.env.KERNE || 2); const got = []; const time = [[0, 0], [0, 0]];
+  await Promise.all(Array.from({ length: cores }, (_, from) => new Promise((ok, no) => { const w = new Worker(new URL(import.meta.url), { workerData: { A, B, n: +n, ms: +ms, step: cores, from, start: +start } }); w.on('error', no); w.on('message', (m) => { if (m.end) { m.end.forEach((x, k) => { time[k][0] += x[0]; time[k][1] += x[1]; }); ok(); } else got.push(m); }); })));
+  for (const [name, list] of [['Farbspiel', got.filter((x) => !x.g)], ['Grand', got.filter((x) => x.g)], ['zusammen', got]]) { const d = list.map((x) => x.win[0] - x.win[1]); const m = d.reduce((a, b) => a + b, 0) / d.length; const se = Math.sqrt(d.reduce((a, b) => a + (b - m) ** 2, 0) / d.length / d.length); console.log(`${name.padEnd(10)} ${String(list.length).padStart(5)}  A allein gewinnt ${(100 * list.reduce((a, x) => a + x.win[0], 0) / list.length).toFixed(1)}, B allein ${(100 * list.reduce((a, x) => a + x.win[1], 0) / list.length).toFixed(1)} | A besser um ${(100 * m).toFixed(2)} ± ${(100 * se).toFixed(2)}`); }
+  console.log(`ms je Zug: A ${(time[0][0] / time[0][1]).toFixed(0)}, B ${(time[1][0] / time[1][1]).toFixed(0)}`);
+}
