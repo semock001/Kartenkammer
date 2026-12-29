@@ -27,11 +27,11 @@ static void saveBrain(const char* p, const Brain& b) { string t = string(p) + ".
 
 /** Laufende Partie. Sitze nach Rolle: 0 Alleinspieler, 1 der nach ihm, 2 der vor ihm. */
 struct Game {
-  const Map* M; u32 h[3]; u32 laid; u32 gone[3]; int turn; int k; int tc[2]; int best, who; int pot; u8 none[3]; u8 led[3]; int def, own; int cards; int hand, bid, shown[3]; int leadG; int tricks0;
-  void start(const Deal& D) { M = &MAPS[D.game]; for (int r = 0; r < 3; r++) { int p = (D.decl + r) % 3; h[r] = toBits(*M, D.h[p]); auto b = [](int n) { return n == 0 ? 0 : n == 1 ? 1 : n < 6 ? 2 : n < 11 ? 3 : 4; }; shown[r] = b(D.shown[p]); gone[r] = 0; none[r] = led[r] = 0; } laid = toBits(*M, D.skat); turn = (3 - D.decl) % 3; k = 0; pot = 0; def = 0; own = eyesOf(*M, laid); cards = 10; hand = D.hand; bid = D.bid == 1 ? 0 : D.bid < 6 ? 1 : D.bid < 11 ? 2 : D.bid < 17 ? 3 : 4; tricks0 = 0; }
+  const Map* M; u32 h[3]; u32 laid; u32 gone[3]; int turn; int k; int tc[2]; int best, who; int pot; u8 none[3]; u8 led[3]; int def, own; int cards; int hand, bid, shown[3]; int leadG; int tricks0; int first; int nh; u8 hist[30]; int rawBid, rawShown[3];
+  void start(const Deal& D) { M = &MAPS[D.game]; for (int r = 0; r < 3; r++) { int p = (D.decl + r) % 3; h[r] = toBits(*M, D.h[p]); auto b = [](int n) { return n == 0 ? 0 : n == 1 ? 1 : n < 6 ? 2 : n < 11 ? 3 : 4; }; shown[r] = b(D.shown[p]); rawShown[r] = D.shown[p]; gone[r] = 0; none[r] = led[r] = 0; } rawBid = D.bid; laid = toBits(*M, D.skat); turn = (3 - D.decl) % 3; k = 0; pot = 0; def = 0; own = eyesOf(*M, laid); cards = 10; hand = D.hand; bid = D.bid == 1 ? 0 : D.bid < 6 ? 1 : D.bid < 11 ? 2 : D.bid < 17 ? 3 : 4; tricks0 = 0; first = turn; nh = 0; }
   u32 legal() const { u32 m = h[turn]; if (k) { u32 x = m & M->gm[leadG]; if (x) m = x; } return m; }
   bool over() const { return cards == 0; }
-  void play(int b) { int g = M->gr[b]; h[turn] ^= 1u << b; gone[turn] |= 1u << b; if (!k) { leadG = g; best = b; who = turn; pot = 0; led[turn] |= 1 << g; } else { if (g != leadG) none[turn] |= 1 << leadG; if (g == M->gr[best] ? b > best : g == 0) { best = b; who = turn; } } pot += M->ey[b]; if (k < 2) tc[k] = b; if (++k == 3) { if (who) def += pot; else { own += pot; tricks0++; } turn = who; k = 0; cards--; } else turn = turn == 2 ? 0 : turn + 1; }
+  void play(int b) { int g = M->gr[b]; hist[nh++] = b; h[turn] ^= 1u << b; gone[turn] |= 1u << b; if (!k) { leadG = g; best = b; who = turn; pot = 0; led[turn] |= 1 << g; } else { if (g != leadG) none[turn] |= 1 << leadG; if (g == M->gr[best] ? b > best : g == 0) { best = b; who = turn; } } pot += M->ey[b]; if (k < 2) tc[k] = b; if (++k == 3) { if (who) def += pot; else { own += pot; tricks0++; } turn = who; k = 0; cards--; } else turn = turn == 2 ? 0 : turn + 1; }
 };
 /** Merkmale für den, der dran ist. map: vom Bit des Spiels zum Bit fürs Netz (Farben sortiert). */
 static inline int features(const Game& G, uint16_t* f, u8* slot) {
