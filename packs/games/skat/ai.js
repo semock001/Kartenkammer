@@ -1104,7 +1104,7 @@ export default (kit) => {
    * Zieht count zufällige Verteilungen, wägt sie nach Reizen und Spielwahl, behält keep davon und fragt dort, wie gut sie die gelegten Karten erklären.
    * Ergebnis wie bei imagine(), Blätter als Bits je Sitz, oder null, wenn die Verteilung nicht aufgeht.
    */
-  function conjure(s0, seat, steps, count, keep, rng, until) {
+  function conjure(s0, seat, steps, count, keep, rng, until, last) {
     if (!gnets) gnets = openWide(GLAUB, 4); const d = s0.declarer; const me = (seat - d + 3) % 3; const grand = s0.game === 'G' ? 1 : 0; const own = maskOf(s0.hands[seat]); const see = me === 0 && !s0.hand; const laid0 = see ? maskOf(s0.skat) : 0; const past = [0, 1, 2].map((r) => maskOf(s0.played[(d + r) % 3]));
     nh.fill(-1); dawn(steps.length ? (steps[0].p - d + 3) % 3 : me); for (const x of steps) lay(x.c); const voids = [none_[0], none_[1], none_[2]]; const unseen = ~(past[0] | past[1] | past[2] | own | laid0); let size = 0; for (let m = unseen; m;) { const b = 31 - Math.clz32(m); m ^= 1 << b; deckOf[size++] = b; }
     for (let r = 0; r < 3; r++) need[r] = r === me ? 0 : s0.hands[(d + r) % 3].length; need[3] = see ? 0 : 2; if (need[0] + need[1] + need[2] + need[3] !== size) return null;
@@ -1113,7 +1113,7 @@ export default (kit) => {
     const ways = [[], [], [], [], []]; for (let i = 0; i < size; i++) { const b = deckOf[i]; let m = 0; for (let r = 0; r < 3; r++) if (need[r] && !(voids[r] >> GR[b] & 1)) m |= 1 << r; if (need[3] && (me === 0 || s0.hand || GR[b])) m |= 8; mayBe[b] = m; ways[bitCount(m)].push(b); } if (ways[0].length) return null;
     const some = []; let high = -1e9;
     for (let k = 0; k < count; k++) {
-      if ((k & 63) === 63 && clock() > until) break; let ok = false;
+      if ((k & 63) === 63 && k > 900 && clock() > until) break; let ok = false;
       for (let t = 0; t < 20 && !ok; t++) {
         ok = true; for (let r = 0; r < 4; r++) { wmask[r] = 0; free_[r] = need[r]; }
         for (let c = 1; c < 5 && ok; c++) { const list = ways[c]; for (let i = list.length - 1; i > 0; i--) { const j = rng.int(i + 1); const x = list[i]; list[i] = list[j]; list[j] = x; } for (let i = 0; i < list.length; i++) { const b = list[i]; const m = mayBe[b]; let sum = 0; for (let r = 0; r < 4; r++) if (m >> r & 1) sum += free_[r]; if (!sum) { ok = false; break; } let x = rng.int(sum); for (let r = 0; r < 4; r++) if (m >> r & 1) { if (x < free_[r]) { wmask[r] |= 1 << b; free_[r]--; break; } x -= free_[r]; } } }
@@ -1124,7 +1124,7 @@ export default (kit) => {
     }
     let sum = 0; for (const x of some) sum += x.w = Math.exp((x.w - high) * P.faith); const out = new Map(); let c = 0; let y = rng() * sum / keep; high = -1e9;
     for (const x of some) {
-      c += x.w; let n = 0; while (y < c) { n++; y += sum / keep; } if (!n) continue; const h = [0, 0, 0]; const role = [x.a, x.b, x.c]; for (let r = 0; r < 3; r++) h[(d + r) % 3] = r === me ? own : role[r]; const key = `${h[0]},${h[1]},${h[2]}`; const old = out.get(key); if (old) { old.n += n; continue; }
+      c += x.w; let n = 0; while (y < c) { n++; y += sum / keep; } if (!n) continue; if (out.size > 40 && clock() > last) break; const h = [0, 0, 0]; const role = [x.a, x.b, x.c]; for (let r = 0; r < 3; r++) h[(d + r) % 3] = r === me ? own : role[r]; const key = `${h[0]},${h[1]},${h[2]}`; const old = out.get(key); if (old) { old.n += n; continue; }
       for (let r = 0; r < 3; r++) hands[(d + r) % 3] = h[(d + r) % 3] | past[r]; const w = playFits(steps, seat, d, false, x.laid); if (w > high) high = w; out.set(key, { h, laid: x.laid, w, n });
     }
     const list = [...out.values()]; for (const x of list) x.w = Math.exp(x.w - high) * x.n; return list.sort((p, q) => q.w - p.w);
@@ -1194,7 +1194,7 @@ export default (kit) => {
     const { game, declarer: d } = s0; const nul = game === 'N'; const left = s0.hands[seat].length; prepare(game, d, false, left <= 6); if (!nets) unpack(); hear(s0);
     const known = !!s0.swap && seat !== d; const bits = cards.map((c) => bit[c[0] + c[1]]); const trick = s0.trick.map((x) => ({ p: x.seat, b: bit[x.card[0] + x.card[1]] }));
     const tries = known ? 1 : Math.ceil((left >= 9 ? 240 : left >= 7 ? 500 : 900) * (P.fix || 1)); const steps = storyOf(s0); const plain = !nul && !known && !s0.ann.ouvert && !s0.swap && !s0.forced && !s0.instead;
-    const quick = plain && conjure(s0, seat, steps, P.fix ? 600 : Math.min(P.look, ms * 40), Math.ceil(Math.min(P.keep, ms * 1.5) * (P.fix || 1)), rng, from + ms * 0.4); const worlds = quick || imagine(sample, seat, s0, steps, tries, rng, from + ms * 0.4);
+    const quick = plain && conjure(s0, seat, steps, P.fix ? 600 : Math.min(P.look, ms * 40), Math.ceil(Math.min(P.keep, ms * 1.5) * (P.fix || 1)), rng, from + ms * 0.2, from + ms * 0.45); const worlds = quick || imagine(sample, seat, s0, steps, tries, rng, from + ms * 0.4);
     for (const x of worlds) {
       if (quick) {
         x.rest = 0; for (let m = x.h[0] | x.h[1] | x.h[2]; m;) { const b = 31 - Math.clz32(m); m ^= 1 << b; x.rest += EY[b]; } for (const y of trick) x.rest += EY[y.b]; let now = s0.eyes[d]; for (let m = x.laid; m;) { const b = 31 - Math.clz32(m); m ^= 1 << b; now += EY[b]; }
