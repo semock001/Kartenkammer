@@ -52,7 +52,7 @@ So liest du die Tabelle: **Vorsprung** sind die Punkte je Runde mehr als „Star
 
 ## Skat: gelernt statt programmiert
 
-Im Skat hat Profi durch Übung gelernt. Kleine neuronale Netze haben rund 422 Millionen Partien gegen sich selbst gespielt und sich gemerkt, welche Karte sich gelohnt hat. Menschliche Partien wurden dafür nicht benutzt.
+Im Skat hat Profi durch Übung gelernt. Kleine neuronale Netze haben mehr als 400 Millionen Partien gegen sich selbst gespielt und sich gemerkt, welche Karte sich gelohnt hat. Menschliche Partien wurden dafür nicht benutzt.
 
 Am Tisch macht Profi daraus drei Dinge:
 
