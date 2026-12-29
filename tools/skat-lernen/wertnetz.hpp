@@ -1,7 +1,11 @@
 // Wertnetz: Wie oft gewinnt dieses Blatt, wenn alle gut spielen? Eingabe: zehn Karten, Gedrücktes, Platz, Reizen.
 #pragma once
 #include "netz.hpp"
-static const int VF = 128, V1 = 128, V2 = 32, VO = 3;
+#ifndef VV1
+#define VV1 128
+#define VV2 32
+#endif
+static const int VF = 128, V1 = VV1, V2 = VV2, VO = 3;
 struct alignas(64) VNet { float w1[VF][V1]; float b1[V1]; float w2[V2][V1]; float b2[V2]; float w3[VO][V2]; float b3[VO]; };
 struct VBrain { VNet n[2]; };
 static int valueFeatures(const Map& M, u32 own, u32 laid, bool hand, int pos, const int* shown, int bid, uint16_t* f) {   // pos: 0 kommt heraus, 1 Mitte, 2 hinten · shown: Sitz danach, Sitz davor
