@@ -1,0 +1,12 @@
+#!/bin/bash
+# Übt auf GitHub: lauf.sh lernen <name> <h1> <h2> <minuten> <rate0> <rate1> [startnetz]  ·  lauf.sh arena <h1> <h2> <partien> <A> <B>
+set -euo pipefail
+cd "$(dirname "$0")"; lscpu | grep "Model name"; nproc
+netze() { git -C ../.. fetch -q origin labor/skat-netze 2>/dev/null && git -C ../.. worktree add -q -f /tmp/netze origin/labor/skat-netze 2>/dev/null || true; [ -d /tmp/netze ] || { git -C ../.. worktree add -q --detach /tmp/netze; (cd /tmp/netze && git checkout -q --orphan leer && git rm -rfq .); }; }
+baue() { for p in "$@"; do g++ -Ofast -march=native -std=c++17 -fopenmp-simd -pthread -DH1=$H1 -DH2=$H2 $p.cpp -o $p; done; }
+liefere() { cd /tmp/netze; git config user.name Claude; git config user.email noreply@anthropic.com; git add -A; git commit -qm "$1"; for i in $(seq 8); do git push -q origin HEAD:refs/heads/labor/skat-netze && return; sleep $((RANDOM % 20 + 3)); git fetch -q origin labor/skat-netze; git rebase -q FETCH_HEAD || { git rebase --abort; git reset -q --soft FETCH_HEAD; git commit -qm "$1"; }; done; echo "nicht abgeliefert"; exit 1; }
+what=$1; shift
+case $what in
+lernen) name=$1; H1=$2; H2=$3; min=$4; r0=$5; r1=$6; start=${7:-}; baue pool lern arena; netze; [ -z "$start" ] || cp /tmp/netze/$start $name.net; time ./pool pool.bin 4000000 $(nproc) $((RANDOM + 1)); ./lern pool.bin $name.net $min $(nproc) $r0 $r1; ./arena pool.bin 1500 $(nproc) netz:$name.net offen:40:150; cp $name.net /tmp/netze/; liefere "$name";;
+arena) H1=$1; H2=$2; n=$3; baue pool arena; netze; cp /tmp/netze/*.net . 2>/dev/null || true; ./pool pool.bin 200000 $(nproc) 99; ./arena pool.bin $n $(nproc) "$4" "$5";;
+esac
