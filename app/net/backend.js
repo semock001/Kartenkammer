@@ -35,6 +35,7 @@ export async function resolveServer() {
   const wish = settings.server || config.server;
   if (!wish) return '';
   if (wish !== 'auto') return wish;
+  if (config.home?.at.includes(location.hostname)) return config.home.server;
   if (!/^https?:$/.test(location.protocol) || location.hostname.endsWith('.github.io')) return '';   // GitHub Pages hat keinen Server
   try {
     const r = await fetch(new URL('health', document.baseURI), { cache: 'no-store' });
@@ -42,6 +43,16 @@ export async function resolveServer() {
     const u = new URL('ws', document.baseURI); u.protocol = u.protocol === 'https:' ? 'wss:' : 'ws:';
     return u.href;
   } catch { return ''; }
+}
+
+/**
+ * Adresse für Einladungen. Die Android-App läuft unter einer Adresse, die es nur in ihr selbst gibt.
+ * Ihre Links führen deshalb zur App auf dem Spielserver, mit dem sie verbunden ist.
+ */
+export function shareBase(online) {
+  const server = online?.url || settings.server || config.home?.server || '';
+  if (location.hostname !== 'appassets.androidplatform.net' || !/^wss?:/.test(server)) return location.origin + location.pathname;
+  return new URL('.', server.replace(/^ws/, 'http')).href;
 }
 
 export const createBackend = () => new SelfhostBackend(resolveServer);

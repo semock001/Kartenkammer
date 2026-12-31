@@ -194,7 +194,28 @@ Ein Neustart ist nicht nötig: Der Server sieht jede Minute nach und schreibt da
 
 **Prüfen:** `https://example.de:8787/health` zeigt `"https":true`. Wer noch `http://` aufruft, wird umgeleitet.
 
-**Noch kein Zertifikat?** Ohne freien Port 80 oder 443 geht es über einen Eintrag im DNS („DNS-01“): certbot, acme.sh und das ACME-Paket von pfSense können das mit vielen Anbietern selbst.
+**Noch kein Zertifikat?** Ohne freien Port 80 oder 443 geht es über einen Eintrag im DNS („DNS-01“): certbot, acme.sh und das ACME-Paket von pfSense können das mit vielen Anbietern selbst. Schritt für Schritt mit acme.sh, hier für eine Domain bei IONOS und den Container `kartenkammer`:
+
+1. **Der Name muss direkt auf deinen Server zeigen:** ein A-Eintrag mit deiner öffentlichen Adresse, ohne `http://` und ohne Port. Eine „Weiterleitung“ beim Domain-Anbieter reicht nicht, die App kann ihr nicht folgen. Ein AAAA-Eintrag muss ebenfalls zu deinem Server führen, sonst lösch ihn. Bis die Änderung überall ankommt, kann es eine Stunde dauern.
+2. **Zugang zum DNS:** Bei IONOS unter https://developer.hosting.ionos.de/keys einen API-Schlüssel anlegen. Beim ersten Mal muss die kostenlose „IONOS API“ freigeschaltet werden. Du bekommst Präfix und Verschlüsselung. Andere Anbieter stehen in der [Liste von acme.sh](https://github.com/acmesh-official/acme.sh/wiki/dnsapi).
+3. **Zertifikat holen**, als Root auf dem Rechner, auf dem Docker läuft:
+   ```
+   curl https://get.acme.sh | sh -s email=du@example.de
+   export IONOS_PREFIX="…"
+   export IONOS_SECRET="…"
+   /root/.acme.sh/acme.sh --issue --server letsencrypt --dns dns_ionos -d karten.example.de
+   ```
+   „Cannot find this domain in your IONOS account“ heißt meistens, dass der Schlüssel nicht stimmt.
+4. **An den Spielserver übergeben:**
+   ```
+   mkdir -p /root/kartenkammer-tls
+   /root/.acme.sh/acme.sh --install-cert -d karten.example.de --ecc \
+     --fullchain-file /root/kartenkammer-tls/fullchain.pem \
+     --key-file /root/kartenkammer-tls/privkey.pem \
+     --reloadcmd "docker exec kartenkammer mkdir -p /data/tls && docker cp /root/kartenkammer-tls/. kartenkammer:/data/tls/"
+   ```
+
+acme.sh merkt sich alles und erneuert das Zertifikat selbst. Der API-Schlüssel bleibt dafür in `/root/.acme.sh/account.conf` gespeichert.
 
 ### B: Hinter dem vorhandenen Webserver
 
@@ -282,6 +303,7 @@ GitHub Pages kann nur Dateien ausliefern, keine Tische führen. Die App von dort
    ```js
    server: 'wss://example.de:8787/ws',     // ohne Portnummer, wenn ein Webserver davorsteht
    ```
+   Bei `'auto'` sucht die App den Server unter ihrer eigenen Adresse. Nur die Webseite und die Android-App dieses Projekts nehmen dann den Server aus `home`.
 3. Änderung veröffentlichen, Seite neu laden.
 4. Wenn nur deine Seiten sich verbinden dürfen, in der `.env`: `KK_ORIGINS=https://semock001.github.io,https://karten.example.de`. Gemeint ist die Adresse ohne Pfad. Vergiss die Adresse des Servers selbst nicht, sonst funktioniert die dort ausgelieferte App nicht mehr.
 
@@ -359,6 +381,8 @@ Mit Docker jeweils `docker compose exec kartenkammer` davorsetzen. Eine Sperre g
 | `Diese Node-Version … bringt SQLite nicht mit` | Node auf 22.13 oder neuer aktualisieren |
 | `Paket … übersprungen: …` | Der Grund steht dahinter. Genauer: `node tools/pruefen.mjs <ordner>` |
 | App lädt, aber „kein Server“ | `app/config.js` prüfen: `'auto'` nur, wenn die App vom selben Server kommt |
+| Von außen kommt nichts an, im Protokoll steht nichts | Portweiterleitung (NAT) und Firewall-Regel sind zwei verschiedene Dinge, es braucht beide. Bei pfSense: Firewall → NAT → Port Forward, die Regel legt sie dann selbst an. |
+| Die Adresse mit der IP geht, die mit dem Namen nicht | Der Name zeigt noch woanders hin, oder dein Gerät hat den alten Eintrag gespeichert: `nslookup karten.example.de` |
 | `/health` geht, die Verbindung nicht | Ein vorgeschalteter Proxy lässt WebSockets nicht durch. Bei nginx fehlen dann die Zeilen für `Upgrade` und `Connection`. |
 | Verbindung mit Status 403 abgelehnt | Die Adresse der Seite fehlt in `KK_ORIGINS` |
 | Viele Spieler sehen „zu schnell hintereinander“ | `KK_TRUST_PROXY=1` fehlt. Der Server hält alle für einen einzigen Besucher und schreibt dazu einen Hinweis ins Log. |

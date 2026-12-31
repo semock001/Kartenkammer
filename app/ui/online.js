@@ -6,6 +6,7 @@ import { cleanOptions, defaultOptions, playerCounts, usualPlayers } from '../../
 import * as packs from '../packs.js';
 import { theme } from '../backdrop.js';
 import { play } from '../audio.js';
+import { shareBase } from '../net/backend.js';
 import { btn, sheet, chips, field, toggle, toast, errorText, optionControls, rulesDrawer, levelMark, confirmSheet, helpField, helpName, ruleTags, ruleList } from './common.js';
 import { emptyFilter, filterCount, fits, gameSelect, openFilter } from './tischsuche.js';
 import { profileForm, openSettings } from './settings.js';
@@ -142,7 +143,7 @@ export function lobbyRoom(app) {
   };
   const invite = (l, link) => h('div.panel', { style: { padding: '14px 16px' } }, h('div.row.between', { style: { flexWrap: 'wrap' } }, h('div', h('div.note', tr('Einladungscode', 'Invite code')), h('div.code', l.code)), btn(tr('Link teilen', 'Share link'), async () => { const text = tr(`Komm an meinen Kartentisch: ${l.name}`, `Join my card table: ${l.name}`); try { if (navigator.share) await navigator.share({ title: 'Kartenkammer', text, url: link }); else { await navigator.clipboard.writeText(link); toast(tr('Link kopiert.', 'Link copied.')); } } catch { /* abgebrochen */ } }, 'blue')));
   const draw = () => {
-    const l = b.lobby; if (!l) return; const cup = l.tournament; const host = !cup && l.hostId === b.you.id; const m = manifest(); const link = `${location.origin}${location.pathname}#code=${l.code}`; const humans = l.seats.filter((x) => x.kind === 'human').length;
+    const l = b.lobby; if (!l) return; const cup = l.tournament; const host = !cup && l.hostId === b.you.id; const m = manifest(); const link = `${shareBase(b)}#code=${l.code}`; const humans = l.seats.filter((x) => x.kind === 'human').length;
     fill(root, h('header.masthead', { style: { gridTemplateColumns: '1fr' } }, h('h1', { style: { fontSize: 'clamp(34px, 9vw, 56px)' } }, cup ? tx(cup.name) : l.name), cup && h('p.lead', tr(`${cup.leg}. Durchgang von ${cup.legs}, Tisch ${cup.table}`, `Leg ${cup.leg} of ${cup.legs}, table ${cup.table}`)), l.circle && h('p.lead', tr(`Tischrunde: ${l.circle.name}`, `Card circle: ${l.circle.name}`)), h('p', `${tx(m.name)}, ${lengthText(l)}`), h('p.note', l.help && l.help !== 'frei' ? tr(`Spielhilfe: ${helpName(l.help)}, für alle gleich`, `Game help: ${helpName(l.help)}, the same for everyone`) : tr('Spielhilfe: wählt jeder selbst', 'Game help: everyone chooses')), m.options?.length > 0 && ruleList(m, l.options)),
       h('div.stack-v', { style: { gap: '18px' } }, b.nearby ? nearbySign(b) : l.code && !l.circle && invite(l, link),
         h('div.stack-v', l.seats.map((x, i) => {

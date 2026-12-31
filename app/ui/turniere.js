@@ -2,6 +2,7 @@
 import { h, fill } from '../dom.js';
 import { tr, tx, num, countryName } from '../i18n.js';
 import { settings, read } from '../store.js';
+import { shareBase } from '../net/backend.js';
 import * as packs from '../packs.js';
 import { btn, sheet, chips, toast, errorText, confirmSheet, ruleList, helpName } from './common.js';
 
@@ -73,12 +74,12 @@ export function tournamentPane(app, { game = '' } = {}) {
 
 /* ------------------------------------------------------------ Ein Turnier */
 /** Termin für den Kalender auf dem Handy oder Rechner. */
-function calendarFile(t) {
+function calendarFile(app, t) {
   const z = (ms) => new Date(ms).toISOString().replace(/[-:]|\.\d+/g, ''); const clean = (x) => String(x).replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\n/g, '\\n');
-  const text = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kartenkammer//Turniere//DE', 'BEGIN:VEVENT', `UID:${t.id}@kartenkammer`, `DTSTAMP:${z(Date.now())}`, `DTSTART:${z(t.startsAt)}`, `DTEND:${z(t.startsAt + 2 * 3600e3)}`, `SUMMARY:${clean(tx(t.name))}`, `DESCRIPTION:${clean(tr(`Kartenkammer-Turnier. Einlass ab ${clock(t.checkinAt)} Uhr, bitte einchecken.`, `Kartenkammer tournament. Check-in opens at ${clock(t.checkinAt)}, please check in.`))}`, `URL:${linkOf(t.id)}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-PT30M', `DESCRIPTION:${clean(tx(t.name))}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const text = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kartenkammer//Turniere//DE', 'BEGIN:VEVENT', `UID:${t.id}@kartenkammer`, `DTSTAMP:${z(Date.now())}`, `DTSTART:${z(t.startsAt)}`, `DTEND:${z(t.startsAt + 2 * 3600e3)}`, `SUMMARY:${clean(tx(t.name))}`, `DESCRIPTION:${clean(tr(`Kartenkammer-Turnier. Einlass ab ${clock(t.checkinAt)} Uhr, bitte einchecken.`, `Kartenkammer tournament. Check-in opens at ${clock(t.checkinAt)}, please check in.`))}`, `URL:${linkOf(app, t.id)}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-PT30M', `DESCRIPTION:${clean(tx(t.name))}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   const a = h('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/calendar' })), download: `Turnier ${tx(t.name)}.ics`.replace(/[^\p{L}\p{N} ._-]/gu, '') }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
-const linkOf = (id) => `${location.origin}${location.pathname}#turnier=${id}`;
+const linkOf = (app, id) => `${shareBase(app.online)}#turnier=${id}`;
 export async function shareLink(title, url) { try { if (navigator.share) await navigator.share({ title: 'Kartenkammer', text: title, url }); else { await navigator.clipboard.writeText(url); toast(tr('Link kopiert.', 'Link copied.')); } } catch { /* abgebrochen */ } }
 
 /** Name mit Bild, wie in der Bestenliste. */
@@ -128,7 +129,7 @@ export async function openTournament(app, id) {
       chips([{ value: 'people', label: ['running', 'done'].includes(t.state) ? tr('Rangliste', 'Standings') : tr('Teilnehmer', 'Players') }, { value: 'matches', label: tr('Begegnungen', 'Matches') }], tab, (v) => { tab = v; draw(); }, tr('Ansicht', 'View')), tab === 'people' ? people() : matches(),
       tab === 'people' && ['running', 'done'].includes(t.state) && h('p.note', tr('Für jeden Gegner, den du an deinem Tisch schlägst, gibt es 2 Punkte, bei Gleichstand 1. Danach zählen die Spielpunkte.', 'You get 2 points for every opponent you beat at your table, 1 for a tie. After that the game points count.')),
       late && h('h3.section-t', tr('So läuft das Turnier', 'How the tournament works')), late && facts, late && rules);
-    s.body.scrollTop = y; s.footer(...[['open', 'closed'].includes(t.state) && t.me && btn(tr('In den Kalender', 'Add to calendar'), () => calendarFile(t), 'blue'), btn(tr('Link teilen', 'Share link'), () => shareLink(tx(t.name), linkOf(id)), 'muted')].filter(Boolean));
+    s.body.scrollTop = y; s.footer(...[['open', 'closed'].includes(t.state) && t.me && btn(tr('In den Kalender', 'Add to calendar'), () => calendarFile(app, t), 'blue'), btn(tr('Link teilen', 'Share link'), () => shareLink(tx(t.name), linkOf(app, id)), 'muted')].filter(Boolean));
   };
   const load = async () => { try { const r = await quietly(app) ? await b.watchTournament(id) : await open(app, `api/turniere/${encodeURIComponent(id)}`); t = r.tournament || r; if (s.el.isConnected) draw(); } catch (e) { fill(box, h('div.empty', h('p', errorText(e)), btn(tr('Noch einmal versuchen', 'Try again'), load, 'small'))); } };
   await load(); return s;

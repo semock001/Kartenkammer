@@ -10,7 +10,7 @@ Klassische Kartenspiele im Bücherregal. Zieh ein Buch heraus, lies die Regeln u
 
 ## Ausprobieren
 
-Ohne Installation, gegen Computergegner: **https://semock001.github.io/Kartenkammer/**
+Ohne Installation, gegen Computergegner oder online gegen andere: **https://semock001.github.io/Kartenkammer/**
 
 **Am selben Ort, ohne Internet:** Eine Android-App (Testversion) verbindet Handys über Bluetooth zu einem Tisch. **[APK herunterladen](https://github.com/semock001/Kartenkammer/releases/tag/android-test)**, mehr dazu: [android/README.md](android/README.md).
 
