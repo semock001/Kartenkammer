@@ -12670,7 +12670,10 @@
    "version": "1.0.0",
    "name": {
     "de": "Hearts",
-    "en": "Hearts"
+    "en": "Hearts",
+    "es": "Corazones",
+    "fr": "Dame de pique",
+    "pt": "Copas"
    },
    "author": "semock001",
    "license": "AGPL-3.0-only",
@@ -31038,7 +31041,10 @@
    "version": "1.0.0",
    "name": {
     "de": "Solitär",
-    "en": "Solitaire"
+    "en": "Solitaire",
+    "es": "Solitario",
+    "fr": "Solitaire",
+    "pt": "Paciência"
    },
    "author": "semock001",
    "license": "AGPL-3.0-only",
@@ -31542,7 +31548,10 @@
    "version": "1.0.0",
    "name": {
     "de": "Spades",
-    "en": "Spades"
+    "en": "Spades",
+    "es": "Picas",
+    "fr": "Spades",
+    "pt": "Espadas"
    },
    "author": "semock001",
    "license": "AGPL-3.0-only",

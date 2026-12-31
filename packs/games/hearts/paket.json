@@ -3,7 +3,7 @@
   "kind": "game",
   "id": "hearts",
   "version": "1.0.0",
-  "name": { "de": "Hearts", "en": "Hearts" },
+  "name": { "de": "Hearts", "en": "Hearts", "es": "Corazones", "fr": "Dame de pique", "pt": "Copas" },
   "author": "semock001",
   "license": "AGPL-3.0-only",
   "entry": "game.js",

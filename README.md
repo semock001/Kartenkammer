@@ -2,7 +2,7 @@
 
 <img src="assets/icons/icon-192.png" width="96" alt="Symbol der Kartenkammer: goldenes Schlüsselloch auf rotem Kartenrücken">
 
-Klassische Kartenspiele im Bücherregal. Zieh ein Buch heraus, lies die Regeln und spiel los: gegen Computergegner, mit Freunden oder an offenen Tischen. Im Browser, auf dem Handy und am Rechner. Kostenlos, ohne Werbung, ohne Konto.
+Klassische Kartenspiele im Bücherregal. Zieh ein Buch heraus, lies die Regeln und spiel los: gegen Computergegner, mit Freunden oder an offenen Tischen. Im Browser, auf dem Handy und am Rechner. Kostenlos, ohne Werbung, ohne Konto. Auf Deutsch, Englisch, Spanisch, Französisch und Portugiesisch.
 
 **Spielbar:** alle 50 Bücher im Regal. Skat, Mau-Mau, Rommé, Solitär, Doppelkopf, Poker, Schafkopf, Canasta, Schwimmen, Blackjack, Präsident, Bauernskat, Schwarzer Peter, Spider, Bridge, Jass (Schieber), Quartett, Schnapsen, Lügen, Sechsundsechzig, Watten, Gin Rommé, FreeCell, Hearts, Krieg, Durak, Binokel, Tarock (Königrufen), Siebzehn und Vier, Go Fish, Spades, Paare finden, Belote, Pyramide, Dou Dizhu, Schlafmütze, Oh Hell, Cribbage, Euchre, Scopa, Katz und Maus, Whist, Französisches Tarot, Baccarat, Pişti, Briscola, Palace, Speed, Fan Tan, Pikett.
 
@@ -56,12 +56,15 @@ Kartensets und Münzen brauchen nur Bilder. Ein Spiel ist eine einzige JavaScrip
 | `examples/` | Beispielpakete |
 | `tools/` | Prüfwerkzeug, Paketindex, Grafik-Skripte |
 | `docs/` | [Konzept](docs/KONZEPT.md), [alle 50 Spiele mit Aufwand](docs/SPIELE.md), [alle Hausregeln](docs/HAUSREGELN.md), [Spielen am selben Ort](docs/LOKAL.md), [Protokoll](docs/PROTOKOLL.md), [Umstieg auf Firebase](docs/FIREBASE.md) |
+| `sprachen/` | Übersetzungen, siehe [docs/UEBERSETZEN.md](docs/UEBERSETZEN.md) |
 
 ## Mitmachen
 
 1. Paket bauen und mit `tools/pruefen.mjs` prüfen.
-2. Nach jeder Änderung an der App oder an Paketen: `node tools/index.mjs && node tools/beispiele.mjs`. Das hält Paketliste, Offline-Dateien und Beispiel-ZIPs aktuell.
+2. Nach jeder Änderung an der App oder an Paketen: `node tools/sprachen/einbauen.mjs && node tools/index.mjs && node tools/beispiele.mjs`. Das hält Übersetzungsvorlage, Paketliste, Offline-Dateien und Beispiel-ZIPs aktuell.
 3. `npm test`, dann einen Pull Request öffnen.
+
+**Übersetzen** geht ohne Programmieren direkt in der App: Einstellungen → Übersetzungen verbessern oder neue Sprache anfangen. Mehr dazu in [docs/UEBERSETZEN.md](docs/UEBERSETZEN.md) ([English](docs/TRANSLATING.en.md)).
 
 Bitte nur Inhalte beitragen, an denen du die Rechte hast. Geschützte Marken und Figuren nehmen wir nicht auf.
 

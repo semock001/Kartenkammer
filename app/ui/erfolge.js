@@ -1,6 +1,6 @@
 /* Erfolge ansehen, Belohnungen benutzen, Neues am Tisch und im Regal melden. Was zählt, steht in ../erfolge.js. */
 import { h, fill } from '../dom.js';
-import { tr, tx, num } from '../i18n.js';
+import { tr, tx, num, locale } from '../i18n.js';
 import { settings, setSetting } from '../store.js';
 import * as packs from '../packs.js';
 import { play } from '../audio.js';
@@ -29,7 +29,7 @@ export function openAchievements(app, game) {
     const open = n >= r.at; const use = open && r.kind !== 'prop'; const on = inUse(r); const state = open ? (r.kind === 'prop' ? tr('steht im Regal', 'on your shelf') : on ? tr('in Benutzung', 'in use') : tr('benutzen', 'use')) : tr(`ab ${r.at} Siegeln`, `at ${r.at} seals`);
     return h(`${use ? 'button' : 'div'}.reward${open ? '.open' : ''}${on ? '.on' : ''}${r === next ? '.next' : ''}`, { role: 'listitem', type: use ? 'button' : null, onclick: use ? () => { play('tap'); setSetting(KEY[r.kind], on ? { cloth: 'filz', back: '', avatar: packs.AVATARS[0] }[r.kind] : r.id); drawTrack(); } : null }, h('span.pic', rewardPic(r)), h('b', tx(r.name)), h('small', state));
   }));
-  const when = (at) => new Date(at).toLocaleDateString(settings.lang === 'de' ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'numeric', year: '2-digit' }); const share = (now, need) => tr(`${num(now)} von ${num(need)}`, `${num(now)} of ${num(need)}`); const bar = (part) => h('span.bar-t', h('i', { style: { width: `${part * 100}%` } }));
+  const when = (at) => new Date(at).toLocaleDateString(locale(), { day: 'numeric', month: 'numeric', year: '2-digit' }); const share = (now, need) => tr(`${num(now)} von ${num(need)}`, `${num(now)} of ${num(need)}`); const bar = (part) => h('span.bar-t', h('i', { style: { width: `${part * 100}%` } }));
   const row = (e) => h(`div.feat${e.at ? '.got' : ''}`, sealImg(e.at ? e.look : 'leer'), h('div', h('b', tx(e.name)), h('small', tx(e.text)), !e.at && e.need > 1 && bar(e.now / e.need)), h('span.when', e.at ? when(e.at) : e.need > 1 ? share(e.now, e.need) : ''));
   /** Bronze, Silber und Gold in einer Zeile: das höchste geschaffte Siegel und was bis zum nächsten fehlt. */
   const tiers = (mine) => {

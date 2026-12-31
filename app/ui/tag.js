@@ -1,13 +1,12 @@
 /* Tagesaufgabe: Kalenderblatt auf der Startseite, Kalender mit Stempeln, Weitersagen. Die Regeln dazu stehen in ../tag.js. */
 import { h, fill } from '../dom.js';
-import { tr, tx, num } from '../i18n.js';
+import { tr, tx, num, locale } from '../i18n.js';
 import { settings, saves } from '../store.js';
 import * as packs from '../packs.js';
 import { deviations, cleanOptions, teamsOf } from '../../core/runtime.js';
 import { FIRST, KINDS, AIMS, PLAN, task, crewOf, dayKey, dateOf, shiftDay, log, entry, streak, stamp, tally, slotOf } from '../tag.js';
 import { btn, sheet, toast, ruleWord } from './common.js';
 
-const locale = () => (settings.lang === 'de' ? 'de-DE' : 'en-GB');
 const say = (key, how) => dateOf(key).toLocaleDateString(locale(), how);
 export const longDate = (key) => say(key, { weekday: 'long', day: 'numeric', month: 'long' });
 const days = (n) => tr(`${n} ${n === 1 ? 'Tag' : 'Tage'}`, `${n} ${n === 1 ? 'day' : 'days'}`);

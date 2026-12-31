@@ -17,7 +17,8 @@ function text(wert, wo) {
   assert.equal(wert, wert.trim(), `${wo} hat Leerzeichen am Rand`);
 }
 function zweisprachig(wert, wo) {
-  assert.deepEqual(Object.keys(wert ?? {}).sort(), ['de', 'en'], `${wo} braucht genau de und en`);
+  // Weitere Sprachen stehen nur da, wo das englische Wort noch etwas anderes heißt (Hearts, Spades, Solitaire)
+  assert.deepEqual(Object.keys(wert ?? {}).filter((k) => !['es', 'fr', 'pt'].includes(k)).sort(), ['de', 'en'], `${wo} braucht de und en`);
   text(wert.de, `${wo}.de`);
   text(wert.en, `${wo}.en`);
 }

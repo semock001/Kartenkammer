@@ -1,6 +1,6 @@
 /* Neue Partie gegen KI vorbereiten. */
 import { h, fill } from '../dom.js';
-import { tr, tx } from '../i18n.js';
+import { tr, tx, openArea } from '../i18n.js';
 import { read, write, saves, settings, setSetting } from '../store.js';
 import { defaultOptions, cleanOptions, withoutOnce, playerCounts, usualPlayers, roundChoices, goalOf, teamsOf } from '../../core/runtime.js';
 import * as packs from '../packs.js';
@@ -43,6 +43,7 @@ export function roundsField(m, state) {
 }
 
 export function openSetup(app, book, go) {
+  openArea(book.id);
   const m = book.pack.manifest; const counts = playerCounts(m); const last = read(`setup.${book.id}`, null);
   const state = { players: playerCounts(m, last?.options).includes(last?.players) ? last.players : usualPlayers(m, last?.options), rounds: last?.rounds, options: last ? cleanOptions(m, last.options) : defaultOptions(m), crew: last?.crew || [], ranked: false };
   const s = sheet(tr('Neue Partie', 'New game')); const opp = h('div.opponents');

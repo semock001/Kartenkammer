@@ -1,12 +1,11 @@
 /* Tischrunden: feste Runden, die immer wieder zusammen spielen. Gründen, beitreten, Tabelle, gespielte Partien. */
 import { h, fill } from '../dom.js';
-import { tr, tx, num } from '../i18n.js';
+import { tr, tx, num, locale } from '../i18n.js';
 import { settings } from '../store.js';
 import { shareBase } from '../net/backend.js';
 import { btn, sheet, chips, field, toast, errorText, confirmSheet, ruleList, helpName } from './common.js';
 import { open, quietly, signedIn, manifestOf, person, twins, points, lengthOf, shareLink, away } from './turniere.js';
 
-const locale = () => (settings.lang === 'de' ? 'de-DE' : 'en-GB');
 const gameOf = (c, app) => tx(manifestOf(c.game, app)?.name || c.game);
 const linkOf = (app, c) => `${shareBase(app.online)}#${c.code ? `rundencode=${c.code}` : `runde=${c.id}`}`;
 export const RESULTS = () => ({ public: tr('öffentlich', 'public'), private: tr('nur für Teilnehmer', 'members only') });

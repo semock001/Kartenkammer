@@ -153,7 +153,10 @@
     "place": 4,
     "name": {
       "de": "Solitär",
-      "en": "Solitaire"
+      "en": "Solitaire",
+      "es": "Solitario",
+      "fr": "Solitaire",
+      "pt": "Paciência"
     },
     "aka": [
       "Klondike",
@@ -1154,7 +1157,10 @@
     "place": 24,
     "name": {
       "de": "Hearts",
-      "en": "Hearts"
+      "en": "Hearts",
+      "es": "Corazones",
+      "fr": "Dame de pique",
+      "pt": "Copas"
     },
     "aka": [
       "Black Lady"
@@ -1501,7 +1507,10 @@
     "place": 31,
     "name": {
       "de": "Spades",
-      "en": "Spades"
+      "en": "Spades",
+      "es": "Picas",
+      "fr": "Spades",
+      "pt": "Espadas"
     },
     "aka": [],
     "category": "stich",

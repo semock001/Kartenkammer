@@ -1,7 +1,7 @@
 /* Wiederkehrende Bausteine: Fenster, Hinweise, Symbole, Bilder. */
 import { h, fill, add } from '../dom.js';
 import { masculine } from '../words.js';
-import { tr, tx } from '../i18n.js';
+import { tr, tx, translator } from '../i18n.js';
 import { play } from '../audio.js';
 import * as packs from '../packs.js';
 import { layer } from '../nav.js';
@@ -14,12 +14,12 @@ export function suitIcon(code) {
 /** Farbnamen an das gewählte Kartenset anpassen („Kreuz“ → „Eichel“), wenn ein Farbsymbol dabei ist. Steht eine Zahl dabei („Kreuz 140“), bleibt sie stehen. */
 export function suitText(text, code) {
   const n = code && packs.suitRename()?.[code]; const own = tx(text);
-  return n && /^\D+ \d+$/.test(own) ? deckWords(own) : n ? tx(n) : own;
+  return n && (translator() || /^\D+ \d+$/.test(own)) ? deckWords(own) : n ? tx(n) : own;
 }
 
 /** Farb- und Bildnamen in Spieltexten an ein deutsches Blatt anpassen („Kreuz-Dame“ → „Eichel-Ober“). */
 export function deckWords(text) {
-  const names = packs.suitRename(); if (!names) return text;
+  const names = packs.suitRename(); if (!names) return text; const to = translator(); if (to) return to.deck(text, names);
   const usual = { J: tr('Bube', 'Jack'), Q: tr('Dame', 'Queen') }; const pick = (k) => { const n = names[k]; const x = n && (typeof n === 'string' ? n : tx(n)); return x === usual[k] ? null : x; };   // heißt der Bube auch hier Bube, bleibt „mit dem Buben“ stehen
   const words = tr('Kreuz C|Pik S|Herz H|Karo D|Buben J|Bube J|Damen Q|Dame Q', 'clubs C|spades S|hearts H|diamonds D|jacks J|jack J|queens Q|queen Q').split('|').map((w) => w.split(' '));
   let out = /er$/.test(tr(pick('Q') || '', '')) ? masculine(text) : text; words.forEach(([w, k], i) => { if (pick(k)) out = out.replace(new RegExp(`(?<![\\p{L}])${w}(?![\\p{L}])`, 'giu'), (m) => (m[0] === m[0].toLowerCase() ? `\u0001${i}l\u0002` : `\u0001${i}u\u0002`)); });

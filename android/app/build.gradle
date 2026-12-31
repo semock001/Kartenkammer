@@ -5,7 +5,7 @@ def www = layout.buildDirectory.dir('www')
 def copyWeb = tasks.register('copyWeb', Sync) {
     into www.map { it.dir('www') }
     from('../..') {
-        include 'index.html', 'manifest.webmanifest', 'app/**', 'assets/**', 'catalog/**', 'core/**', 'packs/**', 'examples/*.zip', 'LICENSE'
+        include 'index.html', 'manifest.webmanifest', 'app/**', 'assets/**', 'catalog/**', 'core/**', 'packs/**', 'sprachen/**', 'examples/*.zip', 'LICENSE'
         include 'docs/IMPRESSUM.md', 'docs/DATENSCHUTZ.md'
         include 'server/hub.js', 'server/match.js', 'server/errors.js', 'server/checks.js', 'server/limits.js', 'server/rating.js', 'server/clock.js', 'server/zufall.js', 'server/ram-store.js'
     }

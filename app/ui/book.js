@@ -1,6 +1,6 @@
 /* Ein Buch wird aus dem Regal genommen: links der Überblick, rechts der Klappentext mit den Regeln. */
 import { h, fill, markdown } from '../dom.js';
-import { tr, tx, num } from '../i18n.js';
+import { tr, tx, num, rulesText, openArea } from '../i18n.js';
 import { settings, saves, stats } from '../store.js';
 import { playerCounts, buildDeck } from '../../core/runtime.js';
 import * as packs from '../packs.js';
@@ -19,17 +19,18 @@ import { bookSeals } from './erfolge.js';
 
 const span = (list) => { const a = Math.min(...list); const b = Math.max(...list); return a === b ? String(a) : list.length === 2 && b - a > 1 ? list.join(tr(' oder ', ' or ')) : tr(`${a} bis ${b}`, `${a} to ${b}`); };
 
-async function rulesText(book) {
-  if (book.pack) { const r = book.pack.manifest.rules; try { return await packs.fileText(book.pack, r[settings.lang] || r.en || Object.values(r)[0]); } catch { return tr('Die Regeln lassen sich gerade nicht laden.', 'The rules cannot be loaded right now.'); } }
+async function rulesOf(book) {
+  if (book.pack) { try { return await rulesText(book.pack.id, book.pack.manifest.rules, (file) => packs.fileText(book.pack, file)); } catch { return tr('Die Regeln lassen sich gerade nicht laden.', 'The rules cannot be loaded right now.'); } }
   return tx(book.blurb) || '';
 }
 
 export function openBook(app, book, from) {
+  openArea(book.id);
   const live = !!book.pack; const m = book.pack?.manifest; const { cover } = coverOf(book); play('book');
   const cards = m ? new Set(buildDeck(m.deck)).size : book.cards; const people = m ? playerCounts(m) : book.players || [2];
   const save = live && saves.get(book.id); const s = stats.get(book.id);
   const blurb = h('div.blurb', { tabindex: '0', 'aria-label': tr('Regeln', 'Rules') });
-  rulesText(book).then((t) => fill(blurb, markdown(t)));
+  rulesOf(book).then((t) => fill(blurb, markdown(t)));
   const close = () => { off(); play('book'); root.classList.add('closing'); removeEventListener('keydown', key); setTimeout(() => { root.remove(); from?.focus?.({ preventScroll: true }); }, settings.motion ? 160 : 0); };
   const go = (fn) => () => { off(); removeEventListener('keydown', key); root.remove(); fn(); };
   const learn = m?.lessons && btn('Tutorial', () => openLessons(app, book, go), `${s.games || doneLessons(book.id).length ? 'paper' : 'green'} learn`); if (learn) lessonsOf(book.pack).then((l) => { const n = doneLessons(book.id).filter((id) => l.some((x) => x.id === id)).length; if (n) learn.append(h('span.tag.green', `${n}/${l.length}`)); }).catch(() => {});
@@ -48,4 +49,4 @@ export function openBook(app, book, from) {
 }
 
 /** Regeln als Fenster, z. B. mitten im Spiel. */
-export async function openRules(pack) { const s = sheet(tr('Regeln', 'Rules'), { wide: true }); const box = h('div.blurb', { style: { overflow: 'visible', fontFamily: 'var(--book)', padding: '18px 20px', background: 'var(--paper)', color: '#33211c' } }); s.body.append(box); fill(box, markdown(pack.manifest.rules && (pack.path || pack.imported) ? deckWords(await rulesText({ pack })) : tr('Die Regeln stehen im Buch dieses Spiels.', 'You can find the rules in this game’s book.'))); }
+export async function openRules(pack) { const s = sheet(tr('Regeln', 'Rules'), { wide: true }); const box = h('div.blurb', { style: { overflow: 'visible', fontFamily: 'var(--book)', padding: '18px 20px', background: 'var(--paper)', color: '#33211c' } }); s.body.append(box); fill(box, markdown(pack.manifest.rules && (pack.path || pack.imported) ? deckWords(await rulesOf({ pack })) : tr('Die Regeln stehen im Buch dieses Spiels.', 'You can find the rules in this game’s book.'))); }

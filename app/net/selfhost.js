@@ -65,7 +65,7 @@ export class SelfhostBackend extends Emitter {
     ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch { return; } this.#receive(m); };
     ws.onclose = (e) => { if (e.code === 4000) this.wanted = false; this.#lost(ws); };   // 4000: zu viele offene Tabs, nicht neu verbinden
     let w;
-    try { w = await this.request('hello', { proto: 1, token: this.#tokens()[url], name: settings.name || 'Gast', country: settings.country || null, avatar: settings.avatar, lang: settings.lang }); } catch (e) {
+    try { w = await this.request('hello', { proto: 1, token: this.#tokens()[url], name: settings.name || 'Gast', country: settings.country || null, avatar: settings.avatar, lang: settings.lang === 'de' ? 'de' : 'en' }); } catch (e) {
       if (e.code !== 'offline') this.close(); else if (this.ws === ws) { this.#lost(ws); ws.close(); }
       throw e;
     }

@@ -16,5 +16,6 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: node tools/csp.mjs --pruefen
+      - run: node tools/sprachen/einbauen.mjs --pruefen
       - run: node tools/index.mjs --pruefen
       - run: for p in packs/games/* examples/*/; do node tools/pruefen.mjs "$p" --runden 60 || exit 1; done

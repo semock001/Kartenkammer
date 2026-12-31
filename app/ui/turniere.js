@@ -1,12 +1,12 @@
 /* Turniere: Liste, Teilnehmer, Begegnungen, An- und Abmelden. Ansehen geht ohne Namen, mitspielen nicht. */
 import { h, fill } from '../dom.js';
-import { tr, tx, num, countryName } from '../i18n.js';
+import { tr, tx, num, locale, countryName } from '../i18n.js';
 import { settings, read } from '../store.js';
 import { shareBase } from '../net/backend.js';
 import * as packs from '../packs.js';
 import { btn, sheet, chips, toast, errorText, confirmSheet, ruleList, helpName } from './common.js';
 
-const locale = () => (settings.lang === 'de' ? 'de-DE' : 'en-GB'); const MIN = 60000; const DAY = 1440 * MIN;
+const MIN = 60000; const DAY = 1440 * MIN;
 const day = (ms, how) => new Date(ms).toLocaleDateString(locale(), how);
 export const clock = (ms) => new Date(ms).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 /** „So, 3. Januar, 19:00 Uhr“, immer in der Ortszeit des Geräts. */

@@ -1,9 +1,9 @@
 /* Paketverwaltung: mitgelieferte Pakete aus packs/, importierte aus der Browser-Datenbank. */
-import { validateManifest, missingFaces, buildDeck, face as faceOf, SUIT_NAMES, RANK_NAMES } from '../core/runtime.js';
+import { validateManifest, missingFaces, buildDeck, face as faceOf, t, SUIT_NAMES, RANK_NAMES } from '../core/runtime.js';
 import { Emitter } from './dom.js';
 import { settings, setSetting } from './store.js';
 import { unzip } from './zip.js';
-import { tr } from './i18n.js';
+import { tr, tx, say, translator, openArea } from './i18n.js';
 
 const MAX_BYTES = 24 * 1024 * 1024;
 
@@ -126,7 +126,7 @@ export const standardCards = () => packs.get(settings.lang === 'de' ? 'kammerbla
  * niemand selbst ein Kartenset gewählt hat, gilt am Tisch der Wunsch des Spiels (manifest.cards).
  */
 let wish = null;
-export const forGame = (manifest) => { wish = manifest?.cards || null; };
+export const forGame = (manifest) => { wish = manifest?.cards || null; openArea(manifest?.id || null); };
 const setOf = (id) => (packs.get(id)?.kind === 'cards' ? packs.get(id) : null);
 /** "only": Das Spiel hat ein eigenes Blatt (Quartett), da hilft kein anderes Kartenset. */
 export const currentCards = () => setOf(wish?.only) || setOf(settings.cards) || setOf(wish?.prefer) || standardCards();
@@ -168,14 +168,12 @@ export const cardRatio = (set = currentCards()) => set.manifest.size.h / set.man
 
 /** Name einer Karte im gewählten Kartenset, z. B. „Eichel Ober“. */
 export function cardLabel(id) {
-  const f = faceOf(id); const own = wish?.titles?.[f] || currentCards().manifest.titles?.[f]; if (own) return typeof own === 'string' ? own : own[settings.lang] ?? own.en ?? own.de; if (f[0] === 'X') return 'Joker'; if (!SUIT_NAMES[f[0]] || !RANK_NAMES[f[1]]) return settings.lang === 'de' ? 'Karte' : 'Card';
-  const names = suitRename() || {};
-  const pick = (k, std) => { const n = names[k] || std[k]; return typeof n === 'string' ? n : n[settings.lang] ?? n.en ?? n.de; };
-  const s = pick(f[0], SUIT_NAMES); const r = pick(f[1], RANK_NAMES);
-  return settings.lang === 'de' ? `${s}-${r}` : `${r} of ${s}`;
+  const f = faceOf(id); const own = wish?.titles?.[f] || currentCards().manifest.titles?.[f]; if (own) return tx(own); if (f[0] === 'X') return 'Joker'; if (!SUIT_NAMES[f[0]] || !RANK_NAMES[f[1]]) return tr('Karte', 'Card');
+  const names = suitRename(); const to = translator(); if (to) { const own = say(`${RANK_NAMES[f[1]].en} of ${SUIT_NAMES[f[0]].en.toLowerCase()}`); return names ? to.deck(own, names) : own; }
+  const german = settings.lang === 'de'; const pick = (k) => t(names?.[k] || SUIT_NAMES[k] || RANK_NAMES[k], german ? 'de' : 'en'); return german ? `${pick(f[0])}-${pick(f[1])}` : `${pick(f[1])} of ${pick(f[0])}`;
 }
 /** Buchstabe, der bei Bube, Dame oder König in der Kartenecke steht. */
-export const rankLetter = (r) => currentCards().manifest.letters?.[r] || cardLabel(`S${r}.0`).split(/[- ]/).at(settings.lang === 'de' ? -1 : 0).charAt(0);
+export const rankLetter = (r) => currentCards().manifest.letters?.[r] || t(suitRename()?.[r] || RANK_NAMES[r], settings.lang === 'de' ? 'de' : 'en').charAt(0);   // das Kartenbild kennt nur B D K und J Q K
 /** Eigene Farbnamen des Kartensets (z. B. Eichel statt Kreuz) oder null. */
 export const suitRename = () => { const { id, names } = currentCards().manifest; return names ? { ...names, ...(id === wish?.prefer && wish.names || {}) } : null; };   // die Namen des Spiels gelten nur für sein eigenes Kartenbild
 /** Kleines Bild einer Farbe, wenn das Kartenset eigene mitbringt. */

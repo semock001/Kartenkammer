@@ -40,6 +40,8 @@ await save(new URL('precache.json', base), JSON.stringify(files, null, 0) + '\n'
 // Neuer Stand, neuer Speichername: So holen Geräte neue Spiele auch für den Offline-Betrieb nach.
 const hash = createHash('sha256');
 for (const f of files) hash.update(f).update(await readFile(new URL(f, base)));
+// Weitere Sprachen stehen nicht in der Liste, die holt sw.js erst nach der Auswahl. Ändern sie sich, ist es trotzdem ein neuer Stand.
+for (const lang of (await readdir(new URL('sprachen/', base), { withFileTypes: true })).filter((e) => e.isDirectory() && !['neu', 'quelle'].includes(e.name)).map((e) => e.name).sort()) for (const f of (await readdir(new URL(`sprachen/${lang}/`, base))).sort()) hash.update(f).update(await readFile(new URL(`sprachen/${lang}/${f}`, base)));
 const sw = new URL('sw.js', base); const id = hash.digest('hex').slice(0, 10);
 await save(sw, (await readFile(sw, 'utf8')).replace(/kartenkammer-[\w]+/, `kartenkammer-${id}`));
 console.log(`${files.length} Dateien für den Offline-Betrieb, Stand ${id}`);

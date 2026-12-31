@@ -3,7 +3,7 @@
  * macht Tutor in core/runtime.js, hier stehen Auswahl, Sprechtafel und Abschluss.
  */
 import { h, fill } from '../dom.js';
-import { tr, tx } from '../i18n.js';
+import { tr, tx, loadGame } from '../i18n.js';
 import { read, write } from '../store.js';
 import * as packs from '../packs.js';
 import { play } from '../audio.js';
@@ -16,7 +16,7 @@ const cache = new Map();
 export async function lessonsOf(pack) {
   const file = pack?.manifest.lessons; if (!file) return [];
   if (!cache.has(pack)) cache.set(pack, packs.fileText(pack, file).then((t) => JSON.parse(t).lessons).catch((e) => { cache.delete(pack); throw e; }));
-  return cache.get(pack);
+  await loadGame(pack.id); return cache.get(pack);
 }
 export const doneLessons = (game) => read(`lessons.${game}`, []);
 export function finishLesson(game, id) { const list = doneLessons(game); if (!list.includes(id)) write(`lessons.${game}`, [...list, id]); }

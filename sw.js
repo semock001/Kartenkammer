@@ -3,7 +3,7 @@
  * gegen KI nötig ist (Liste: precache.json, erzeugt von tools/index.mjs).
  * Online hat das Netz Vorrang, damit Aktualisierungen sofort ankommen.
  */
-const CACHE = 'kartenkammer-36ced05a5b';
+const CACHE = 'kartenkammer-6f8dd3f026';
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -18,6 +18,14 @@ self.addEventListener('activate', (event) => {
     for (const key of await caches.keys()) if (key !== CACHE) await caches.delete(key);
     await self.clients.claim();
   })());
+});
+// Weitere Sprachen kommen erst dazu, wenn jemand sie wählt (app/i18n.js). Schon Gespeichertes bleibt, wie es ist.
+self.addEventListener('message', (event) => {
+  const lang = event.data?.sprache; if (typeof lang !== 'string') return;
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE); const all = await (await fetch('sprachen/index.json', { cache: 'no-store' })).json(); if (!Object.hasOwn(all, lang)) return;
+    await Promise.all(all[lang].dateien.map(async (f) => { const u = `sprachen/${lang}/${f}`; if (!await cache.match(u)) await cache.add(new Request(u, { cache: 'reload' })); }));
+  })().catch(() => {}));
 });
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);

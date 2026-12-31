@@ -1,6 +1,6 @@
 /* Start der App. */
 import { settings, events, read, textScale } from './store.js';
-import { tr } from './i18n.js';
+import { tr, loadLanguage } from './i18n.js';
 import { app } from './app.js';
 import { loadPacks } from './packs.js';
 import { initBackdrop } from './backdrop.js';
@@ -33,7 +33,7 @@ async function follow(hash) {
   if (what === 'turnier') (await import('./ui/turniere.js')).openTournament(app, value); else if (what === 'runde') (await import('./ui/runden.js')).openCircle(app, value); else if (what === 'rundencode') (await import('./ui/runden.js')).joinCircleByCode(app, value.toUpperCase());
 }
 try {
-  await loadPacks(); tidy();
+  await Promise.all([loadLanguage(), loadPacks()]); tidy();
   await app.home();
   if (settings.online && read('seat', null)) await app.backToTable(); else if (settings.online && settings.name && mine().some((t) => t.checkinAt < Date.now() + 10 * 60e3)) app.online.connect().catch(() => {});   // gleich beginnt ein eigenes Turnier: da sein
   else app.backend.available().catch(() => {});

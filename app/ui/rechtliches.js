@@ -24,10 +24,10 @@ export function openImprint() {
   s.footer(btn(tr('Nachricht schreiben', 'Send a message'), openContact, 'gold'));
 }
 
-export function openContact() {
+export function openContact(prefill = '') {
   const who = operator(); if (!who) { openImprint(); return; }
   const s = sheet(tr('Nachricht an den Betreiber', 'Message to the operator'));
-  const text = h('textarea.input', { rows: '6', maxlength: '4000', 'aria-label': tr('Deine Nachricht', 'Your message') });
+  const text = h('textarea.input', { rows: '6', maxlength: '4000', 'aria-label': tr('Deine Nachricht', 'Your message') }); text.value = typeof prefill === 'string' ? prefill.slice(0, 4000) : '';
   const mail = h('input.input', { type: 'email', maxlength: '120', autocomplete: 'email', autocapitalize: 'off', placeholder: 'name@example.de', 'aria-label': tr('E-Mail für die Antwort', 'Email for the reply') });
   const trap = h('input', { type: 'text', name: 'webseite', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true', style: { position: 'absolute', left: '-9999px', width: '1px', height: '1px', opacity: '0' } });
   const says = h('div', { role: 'status', 'aria-live': 'polite' }); const tell = (what) => { fill(says, h('p.note.warn', what)); says.scrollIntoView({ block: 'nearest' }); };

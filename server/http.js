@@ -6,7 +6,7 @@ import { createReadStream } from 'node:fs';
 import { realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
 
-const FOLDERS = new Set(['app', 'core', 'packs', 'catalog', 'assets', 'docs', 'examples']);
+const FOLDERS = new Set(['app', 'core', 'packs', 'sprachen', 'catalog', 'assets', 'docs', 'examples']);
 const FILES = /^(index\.html|sw\.js|precache\.json|manifest\.webmanifest|favicon\.ico|(LICEN[SC]E|LIZENZ|NOTICE|COPYING)[A-Za-z0-9_-]*(\.(md|txt))?)$/;
 
 const TYPES = {

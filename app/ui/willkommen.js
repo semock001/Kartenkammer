@@ -1,4 +1,4 @@
-/* Begrüßung beim allerersten Besuch: vier Sätze zum Einstieg und ein Weg zum ersten Tutorial. Später unter Einstellungen wieder zu lesen. */
+/* Begrüßung beim allerersten Besuch: Sprachwahl, vier Sätze zum Einstieg und ein Weg zum ersten Tutorial. Später unter Einstellungen wieder zu lesen. */
 import { h } from '../dom.js';
 import { tr, tx } from '../i18n.js';
 import { read, write, settings, stats, saves } from '../store.js';
@@ -7,6 +7,7 @@ import { bridge } from '../nearby/bridge.js';
 import { btn, sheet } from './common.js';
 import { openPrivacy } from './rechtliches.js';
 import { doneLessons, openLessons } from './lessons.js';
+import { languageField } from './settings.js';
 
 const FIRST = 'mau-mau';   // kennt fast jeder, in fünf Minuten gelernt
 
@@ -17,7 +18,8 @@ export function openWelcome(app) {
   const pack = packs.game(FIRST); const book = pack && { id: FIRST, pack, name: pack.manifest.name };
   const s = sheet(tr('Willkommen in der Kartenkammer', 'Welcome to Kartenkammer'), { onclose: () => write('willkommen', true) });   // gesehen ist sie erst, wenn man sie schließt
   const point = (img, title, ...text) => h('li', h('img.pix', { src: `assets/props/${img}.png`, alt: '' }), h('div', h('b', title), h('p', ...text)));
-  s.body.append(h('ul.welcome',
+  const again = async () => { s.close(); write('willkommen', false); if (!app.table) await app.home(); openWelcome(app); };   // nach dem Sprachwechsel dieselbe Begrüßung noch einmal
+  s.body.append(languageField(again, 'Sprache · Language'), h('ul.welcome',
     point('fernrohr', tr('Such dir ein Buch aus', 'Pick a book'), tr('Jedes Buch im Regal ist ein Kartenspiel. Tipp darauf, wähl Gegner und Regeln, und los.', 'Every book on the shelf is a card game. Tap it, choose opponents and rules, and play.')),
     point('kerze', tr('Du kennst ein Spiel nicht?', 'New to a game?'), tr('Jedes hat ein Tutorial mit kurzen Übungen. Am Tisch zeigt dir die Spielhilfe, was erlaubt ist.', 'Each one has a tutorial with short exercises. At the table, game help shows you what is allowed.')),
     point('wuerfel', tr('Allein oder zusammen', 'Alone or together'), tr('Gegen den Computer geht es sofort. Unter „Online“ spielst du mit anderen, dafür genügt ein Name.', 'Play against the computer right away. Under “Online” you play with others, and all you need is a name.'), bridge.here && tr(' „Am selben Ort“ verbindet Handys über Bluetooth.', ' “Same room” connects phones over Bluetooth.')),

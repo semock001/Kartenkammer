@@ -1,5 +1,6 @@
 /* Gespeicherte Einstellungen, Spielstände und Statistik. Alles bleibt auf dem Gerät. */
 import { Emitter } from './dom.js';
+import { LANGS } from './sprache.js';
 
 const KEY = 'kartenkammer.';
 const memory = new Map();
@@ -12,7 +13,9 @@ export function write(name, value) {
 }
 
 const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-const lang = (typeof navigator !== 'undefined' && (navigator.language || 'de').toLowerCase().startsWith('de')) ? 'de' : 'en';
+/** Erste Sprache des Geräts, die es hier gibt, sonst Englisch. */
+export const deviceLanguage = (list = typeof navigator === 'undefined' ? ['de'] : navigator.languages?.length ? navigator.languages : [navigator.language || 'de']) => list.map((l) => String(l).toLowerCase().split('-')[0]).find((l) => LANGS[l]) || 'en';
+const lang = deviceLanguage();
 const region = (typeof navigator !== 'undefined' && /-([A-Z]{2})$/.exec(navigator.language || '')?.[1]) || null;
 
 const defaults = {
