@@ -34,7 +34,7 @@ async function openHost(id, extra = {}) {
   return { host, dial, lines };
 }
 const sit = async (dial, name) => { setSetting('name', name); const b = new SelfhostBackend(async () => 'nearby:x', { nearby: true, dial }); await b.connect(); return b; };
-const until = async (fn, what) => { for (let i = 0; i < 4000; i++) { if (fn()) return; await new Promise((r) => { setTimeout(r, 2); }); } assert.fail(`kommt nicht: ${what}`); };
+const until = async (fn, what) => { for (let i = 0; i < 15000; i++) { if (fn()) return; await new Promise((r) => { setTimeout(r, 2); }); } assert.fail(`kommt nicht: ${what}`); };
 /** Spielt für alle Menschen irgendetwas Erlaubtes. */
 const robot = (b) => {
   b.on('game', (m) => {

@@ -27,14 +27,16 @@
  * Felder: docs/PROTOKOLL.md
  */
 import { SelfhostBackend } from './selfhost.js';
+import { webAddress } from './adresse.js';
 import { config } from '../config.js';
 import { settings } from '../store.js';
 
-/** Adresse des Servers oder '' (kein Online-Spiel). */
-export async function resolveServer() {
-  const wish = settings.server || config.server;
-  if (!wish) return '';
-  if (wish !== 'auto') return wish;
+/** Adresse des Servers oder '' (kein Online-Spiel). Ein eigener Server aus den Einstellungen geht vor. */
+export const resolveServer = async () => settings.server || standardServer();
+
+/** Der Server, den die App ohne eigene Angabe benutzt. */
+export async function standardServer() {
+  if (config.server !== 'auto') return config.server || '';
   if (config.home?.at.includes(location.hostname)) return config.home.server;
   if (!/^https?:$/.test(location.protocol) || location.hostname.endsWith('.github.io')) return '';   // GitHub Pages hat keinen Server
   try {
@@ -46,13 +48,12 @@ export async function resolveServer() {
 }
 
 /**
- * Adresse für Einladungen. Die Android-App läuft unter einer Adresse, die es nur in ihr selbst gibt.
- * Ihre Links führen deshalb zur App auf dem Spielserver, mit dem sie verbunden ist.
+ * Adresse für Einladungen. Wer sie öffnet, muss auf demselben Server landen. Zwei Fälle führen deshalb zur App auf dem Spielserver:
+ * Mit eigenem Server würde diese Seite den Gast zum Standardserver schicken, und die Android-App läuft unter einer Adresse, die es nur in ihr gibt.
  */
 export function shareBase(online) {
-  const server = online?.url || settings.server || config.home?.server || '';
-  if (location.hostname !== 'appassets.androidplatform.net' || !/^wss?:/.test(server)) return location.origin + location.pathname;
-  return new URL('.', server.replace(/^ws/, 'http')).href;
+  const server = settings.server || (location.hostname === 'appassets.androidplatform.net' && (online?.url || config.home?.server)) || '';
+  return /^wss?:/.test(server) ? webAddress(server) : location.origin + location.pathname;
 }
 
 export const createBackend = () => new SelfhostBackend(resolveServer);

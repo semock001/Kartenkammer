@@ -1,7 +1,9 @@
 /* Einstellungen, Profil und Angaben zur App. */
 import { h, fill, markdown } from '../dom.js';
 import { tr, tx, countries } from '../i18n.js';
-import { settings, setSetting, wipe } from '../store.js';
+import { settings, setSetting, wipe, write } from '../store.js';
+import { standardServer } from '../net/backend.js';
+import { findServer, shown, PORT } from '../net/adresse.js';
 import * as packs from '../packs.js';
 import { play, unlock, SOUND_LIST } from '../audio.js';
 import { config, APP_VERSION } from '../config.js';
@@ -21,6 +23,45 @@ export function openProfile(app) {
   s.body.append(profileForm()); s.footer(btn(tr('Fertig', 'Done'), () => s.close(), 'gold'));
 }
 
+/** Standard oder eigener Server. Beim eigenen genügt der Name, https:// und Port ergänzt die Suche. */
+function serverField(app) {
+  const box = h('div.stack-v', { style: { gap: '10px', marginTop: '6px' } }); let own = !!settings.server;
+  const use = (url) => {
+    if (url === settings.server) return true;
+    if (app.online.lobby) { toast(tr('Verlass zuerst deinen Tisch.', 'Leave your table first.'), true); return false; }
+    setSetting('server', url); app.online.close(); write('seat', undefined); write('turniere', []); return true;
+  };
+  const pick = chips([{ value: false, label: tr('Standard', 'Default') }, { value: true, label: tr('Eigener', 'My own') }], own, (v) => { if (!v && !use('')) { draw(); return; } own = v; draw(); if (v) box.querySelector('input').focus(); }, tr('Spielserver', 'Game server'));
+  const draw = () => {
+    for (const [i, c] of [...pick.children].entries()) c.setAttribute('aria-pressed', String(own === !!i));
+    if (!own) {
+      const note = h('p.note', ' '); fill(box, note);
+      standardServer().then((url) => { note.textContent = url ? tr(`Du spielst auf ${shown(url).replace(/^https:\/\//, '')}.`, `You play on ${shown(url).replace(/^https:\/\//, '')}.`) : tr('Unter dieser Adresse gibt es keinen Spielserver. Trag einen eigenen ein, um online zu spielen.', 'There is no game server at this address. Enter your own to play online.'); });
+      return;
+    }
+    let run = 0;
+    const input = h('input.input', { value: settings.server ? shown(settings.server) : '', placeholder: 'karten.example.de', 'aria-label': tr('Adresse deines Spielservers', 'Address of your game server'), type: 'text', inputmode: 'url', autocapitalize: 'off', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'go', oninput: () => { run++; go.disabled = false; tell(); }, onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); search(); } } });
+    const says = h('div.stack-v', { role: 'status', 'aria-live': 'polite' }); const tell = (...what) => { fill(says, ...(what.length ? what : [hint()])); if (what.length) says.scrollIntoView({ block: 'nearest' }); };
+    const hint = () => h('p.note', tr(`Name oder IP-Adresse genügt. Fehlen https:// oder der Port, ergänzt die App sie. Üblich ist ${PORT}.`, `A name or IP address is enough. If https:// or the port is missing, the app adds it. The usual port is ${PORT}.`));
+    const keep = (url, info) => {
+      if (!use(url)) return; input.value = shown(url);
+      tell(h('p.note', info ? tr(`Gefunden. Du spielst jetzt auf ${shown(url)}.`, `Found. You now play on ${shown(url)}.`) : tr(`Gespeichert: ${shown(url)}`, `Saved: ${shown(url)}`)));
+    };
+    const search = async () => {
+      if (go.disabled) return; const mine = ++run; go.disabled = true; tell(h('p.note', tr('Suche den Server …', 'Looking for the server …')));
+      const r = await findServer(input.value); if (mine !== run) return; go.disabled = false;
+      if (r.url) { keep(r.url, r.info); return; }
+      const why = { address: tr('Das ist keine gültige Adresse. Beispiele: karten.example.de oder 192.168.1.20:8787', 'That is not a valid address. Examples: karten.example.de or 192.168.1.20:8787'),
+        insecure: tr('Von hier aus geht es nur mit https.', 'From here it only works with https.'),
+        cert: tr('Der Server ist da, sein Zertifikat gilt aber nicht für diese Adresse. Nimm den Namen, für den es ausgestellt ist, statt der IP.', 'The server is there, but its certificate is not valid for this address. Use the name it was issued for instead of the IP.'),
+        silent: tr('Dort antwortet kein Spielserver. Stimmt die Adresse, und läuft er gerade?', 'No game server answers there. Is the address right, and is it running?') }[r.error];
+      tell(h('p.note.warn', { role: 'alert' }, why), r.plain && h('p.note', tr('Hat er kein Zertifikat, öffne ihn direkt im Browser, dort läuft die Kartenkammer auch: ', 'If it has no certificate, open it directly in the browser, Kartenkammer runs there too: '), h('a', { href: r.plain, target: '_blank', rel: 'noopener' }, r.plain)), r.guess && h('div.row', btn(tr('Trotzdem speichern', 'Save anyway'), () => keep(r.guess), 'small')));
+    };
+    const go = btn(tr('Verbinden', 'Connect'), search, 'blue'); tell(); fill(box, input, h('div.row', go), says);
+  };
+  draw(); return h('div.field', h('span.label', tr('Spielserver', 'Game server')), pick, box);
+}
+
 export function openSettings(app) {
   const s = sheet(tr('Einstellungen', 'Settings')); const head = (t) => h('h3.section-t', t);
   const draw = () => {
@@ -34,7 +75,7 @@ export function openSettings(app) {
       head(tr('Bild und Ton', 'Picture and sound')),
       field(tr('Lautstärke', 'Volume'), h('input.range', { type: 'range', min: '0', max: '1', step: '0.1', value: String(settings.sound), 'aria-label': tr('Lautstärke', 'Volume'), oninput: (e) => { unlock(); setSetting('sound', Number(e.target.value)); play('trick'); } })), h('div.row', btn(tr('Töne anhören', 'Listen to the sounds'), openSounds)),
       toggle(tr('Röhrenmonitor', 'CRT screen'), settings.crt, set('crt'), tr('Feine Bildzeilen über allem', 'Fine scan lines over everything')), toggle(tr('Bewegung', 'Motion'), settings.motion, set('motion'), tr('Ausschalten für ein ruhiges Bild', 'Turn off for a calm picture')),
-      head('Online'), field(tr('Spielserver', 'Game server'), h('input.input', { value: settings.server, placeholder: config.server === 'auto' ? tr('automatisch', 'automatic') : config.server || tr('keiner', 'none'), 'aria-label': tr('Adresse des Spielservers', 'Game server address'), inputmode: 'url', autocapitalize: 'off', onchange: (e) => { const v = e.target.value.trim(); if (v && !/^wss?:\/\/.+/.test(v)) { toast(tr('Die Adresse beginnt mit wss:// oder ws://', 'The address starts with wss:// or ws://'), true); return; } setSetting('server', v); app.online.close(); app.online.state = 'off'; } })), h('p.note', tr('Nur nötig, wenn du einen eigenen Server betreibst.', 'Only needed if you run your own server.')),
+      head('Online'), serverField(app),
       h('div.stack-v', settings.online && btn(tr('Online-Profil löschen', 'Delete online profile'), async () => { if (!await confirmSheet(tr('Online-Profil löschen?', 'Delete online profile?'), tr('Dein Name und alle Einträge in den Bestenlisten werden vom Server gelöscht. Das lässt sich nicht rückgängig machen.', 'Your name and all high score entries are deleted from the server. This cannot be undone.'), tr('Löschen', 'Delete'))) return; try { await app.online.connect(); await app.online.forget(); setSetting('online', false); toast(tr('Dein Online-Profil ist gelöscht.', 'Your online profile has been deleted.')); draw(); } catch (e) { toast(errorText(e), true); } }, 'muted'),
         btn(tr('Alles auf diesem Gerät zurücksetzen', 'Reset everything on this device'), async () => { if (await confirmSheet(tr('Alles zurücksetzen?', 'Reset everything?'), tr('Einstellungen, Statistik und angefangene Partien auf diesem Gerät gehen verloren, ebenso dein Online-Profil. Importierte Pakete bleiben.', 'Settings, statistics and unfinished games on this device are lost, and so is your online profile. Imported packs stay.'), tr('Zurücksetzen', 'Reset'))) { let kept = false; if (settings.online) { try { await app.online.connect(); await app.online.forget(); } catch { kept = true; } } if (kept && !await confirmSheet(tr('Server nicht erreichbar', 'Server not reachable'), tr('Dein Online-Profil konnte ich gerade nicht löschen. Wenn du jetzt zurücksetzt, bleibt es auf dem Server. Verbinde dich später noch einmal, dann kannst du es in den Einstellungen löschen.', 'Your online profile could not be deleted right now. If you reset now, it stays on the server. Connect again later to delete it in the settings.'), tr('Trotzdem zurücksetzen', 'Reset anyway'))) return; wipe(kept); location.reload(); } }, 'muted')));
   };

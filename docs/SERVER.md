@@ -305,6 +305,8 @@ GitHub Pages kann nur Dateien ausliefern, keine Tische führen. Die App von dort
    ```
    Bei `'auto'` sucht die App den Server unter ihrer eigenen Adresse. Nur die Webseite und die Android-App dieses Projekts nehmen dann den Server aus `home`.
 3. Änderung veröffentlichen, Seite neu laden.
+
+   **Ohne Änderung am Code** geht es auch: In der App unter **Einstellungen → Online → Spielserver** „Eigener“ wählen und den Namen eintragen, z. B. `karten.example.de`. `https://` und den Port 8787 ergänzt die App, wenn sie fehlen. Das gilt dann nur auf diesem Gerät. Einladungen von dort führen auf deinen Server.
 4. Wenn nur deine Seiten sich verbinden dürfen, in der `.env`: `KK_ORIGINS=https://semock001.github.io,https://karten.example.de`. Gemeint ist die Adresse ohne Pfad. Vergiss die Adresse des Servers selbst nicht, sonst funktioniert die dort ausgelieferte App nicht mehr.
 
 ### Warum `wss://` und nicht `ws://`?
