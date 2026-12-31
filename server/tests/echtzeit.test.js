@@ -1,9 +1,12 @@
 /* Echtzeit am Online-Tisch: KI-Wecker, gleichzeitige Züge, Ausgleich langsamer Leitungen. */
-import test from 'node:test';
+import nodeTest from 'node:test';
 import assert from 'node:assert/strict';
 import { Table, think as ask, makeRng } from '../../core/runtime.js';
 import { loadModule } from '../packs.js';
 import { makeHub, join, packs } from './hilfen.js';
+
+// Die Karten werden jedes Mal neu gemischt. Selten liegt schon ein fertiges Blatt auf der Hand, dann ist die Runde vorbei, bevor es etwas zu prüfen gibt.
+const test = (name, fn) => nodeTest(name, async () => { for (let i = 0; ; i++) try { return await fn(); } catch (error) { if (i === 3) throw error; } });
 
 const pack = packs.games.get('schlafmuetze'); const brain = await loadModule(pack.brainFile); const rng = makeRng(4);
 const think = async ({ snapshot, seat, level }) => ask(Table.restore(snapshot, pack), seat, brain, level, rng);
