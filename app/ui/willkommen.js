@@ -14,8 +14,8 @@ const FIRST = 'mau-mau';   // kennt fast jeder, in fünf Minuten gelernt
 export const isNew = () => !read('willkommen', false) && !settings.name && !packs.all('game').some(({ id }) => stats.get(id).games || saves.get(id) || doneLessons(id).length);
 
 export function openWelcome(app) {
-  write('willkommen', true); const pack = packs.game(FIRST); const book = pack && { id: FIRST, pack, name: pack.manifest.name };
-  const s = sheet(tr('Willkommen in der Kartenkammer', 'Welcome to Kartenkammer'));
+  const pack = packs.game(FIRST); const book = pack && { id: FIRST, pack, name: pack.manifest.name };
+  const s = sheet(tr('Willkommen in der Kartenkammer', 'Welcome to Kartenkammer'), { onclose: () => write('willkommen', true) });   // gesehen ist sie erst, wenn man sie schließt
   const point = (img, title, ...text) => h('li', h('img.pix', { src: `assets/props/${img}.png`, alt: '' }), h('div', h('b', title), h('p', ...text)));
   s.body.append(h('ul.welcome',
     point('fernrohr', tr('Such dir ein Buch aus', 'Pick a book'), tr('Jedes Buch im Regal ist ein Kartenspiel. Tipp darauf, wähl Gegner und Regeln, und los.', 'Every book on the shelf is a card game. Tap it, choose opponents and rules, and play.')),
