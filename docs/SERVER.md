@@ -394,6 +394,27 @@ node server/verwalten.mjs kontakt               # was noch nicht verschickt ist
 node server/verwalten.mjs kontaktloeschen <id>  # eine davon löschen
 ```
 
+**In anderen Apps mitbenutzen:** Trag den Namen der App einmal ein, dann steht er im Betreff.
+
+```
+docker exec kartenkammer node server/verwalten.mjs appdazu MeineApp
+docker exec kartenkammer node server/verwalten.mjs apps              # Liste ansehen
+docker exec kartenkammer node server/verwalten.mjs appweg MeineApp   # wieder streichen
+```
+
+Die App schickt ihre Nachrichten so:
+
+```js
+const r = await fetch('https://example.de:8787/api/kontakt', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ app: 'MeineApp', text: 'Mindestens zehn Zeichen', mail: 'antwort@example.de' }),
+});
+const { ok, error } = await r.json();
+```
+
+`mail` ist freiwillig. Bei einem Fehler steht in `error`: `text-short`, `text-long` (über 4000 Zeichen), `mail` (Adresse ungültig), `rate` (zu viele Nachrichten, in zehn Minuten wieder) oder `bad`. Nachrichten mit einem Namen, der nicht auf der Liste steht, kommen trotzdem an, im Betreff steht dann „Unbekannte App“. Ist `KK_ORIGINS` gesetzt, muss die Adresse der anderen App dort ebenfalls stehen. Zeig neben dem Formular immer auch deine E-Mail-Adresse, falls der Server gerade nicht läuft.
+
 ### Fehlersuche
 
 | Beobachtung | Ursache und Abhilfe |

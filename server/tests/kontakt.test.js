@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import tls from 'node:tls';
 import { createTransport } from 'nodemailer';
-import { check, isMail, Kontakt, letter, mailer } from '../kontakt.js';
+import { check, isAppName, isMail, Kontakt, knownApp, letter, mailer } from '../kontakt.js';
 import { startServer } from '../index.js';
 
 let openssl = true; try { execFileSync('openssl', ['version'], { stdio: 'ignore' }); } catch { openssl = false; }
@@ -73,5 +73,23 @@ test('Versand: Die E-Mail kommt an, erst danach verschwindet die Nachricht', { s
     assert.match(office.letters[0], /^To: chef@example\.de$/m); assert.match(office.letters[0], /^Reply-To: anna@example\.de$/m); assert.match(office.letters[0], /\n\.\nmit Punkt/);
     office.refuse = /Werbung/; await k.take({ text: 'Werbung, sagt der Anbieter', mail: '' }); time += 5; await k.take({ text: 'Diese hier ist in Ordnung', mail: '' }); await k.flush(); await k.flush(); assert.equal(office.letters.length, 2, 'eine abgelehnte hält die nächste nicht auf'); assert.equal(files(dir).length, 1);
     time += 181 * 864e5; await k.flush(); assert.equal(files(dir).length, 0, 'nach 180 Tagen ist Schluss');
+  } finally { await k.close(); office.close(); }
+});
+
+test('Andere Apps: Nur Namen von der Liste kommen in den Betreff, verloren geht nichts', { skip }, async () => {
+  const text = 'Eine ganz normale Nachricht'; const box = { user: 'box@example.de', an: 'chef@example.de' };
+  assert.deepEqual(check({ text, app: '  Meine\r\n App ' }), { text, mail: '', app: 'Meine App' }); assert.deepEqual(check({ text, app: 'Kartenkammer' }), { text, mail: '' }); assert.equal(check({ text, app: 7 }).error, 'bad'); assert.equal(check({ text, app: 'x'.repeat(500) }).app.length, 40);
+  for (const n of ['A', 'MeineApp', 'Meine App 2.0', 'Übung', 'C++', 'a-b_c']) assert.ok(isAppName(n), n); for (const n of ['', ' ', 'x'.repeat(41), 'a\nb', 'a:b', '<b>', 'a@b', '-a', 'a ']) assert.ok(!isAppName(n), JSON.stringify(n));
+  assert.equal(knownApp(undefined, []), 'Kartenkammer'); assert.equal(knownApp('meineapp', ['MeineApp']), 'MeineApp'); assert.equal(knownApp('Fremd', ['MeineApp']), null);
+  assert.equal(letter(box, { text, mail: '', at: 0 }).subject, 'Kartenkammer: Nachricht über das Kontaktformular'); const known = letter(box, { text, mail: '', app: 'meineapp', at: 0 }, ['MeineApp']); assert.equal(known.subject, 'MeineApp: Nachricht über das Kontaktformular'); assert.equal(known.from.name, 'MeineApp');
+  const odd = letter(box, { text, mail: '', app: 'Ihre Bank', at: 0 }, ['MeineApp']); assert.equal(odd.subject, 'Unbekannte App: Nachricht über das Kontaktformular'); assert.match(odd.text, /nennt sich „Ihre Bank“/); assert.doesNotMatch(odd.subject + odd.from.name, /Bank/);
+
+  // Vom Befehl bis zum Brief: eintragen, senden, streichen
+  const office = await postOffice(); const dir = fresh(); writeFileSync(path.join(dir, 'mail.json'), JSON.stringify(plug(office))); const tool = (...a) => { try { return execFileSync(process.execPath, [new URL('../verwalten.mjs', import.meta.url).pathname, ...a], { env: { ...process.env, KK_DATA: dir }, encoding: 'utf8', stdio: 'pipe' }); } catch (e) { return `FEHLER ${e.stderr}`; } };
+  const k = new Kontakt({ dataDir: dir, retry: 1e8, open: (c) => createTransport({ ...mailer(c).options, port: office.port }) }); const last = async (m) => { const n = office.letters.length; await k.take(check(m)); await until(() => office.letters.length > n, 'Brief'); return office.letters.at(-1); };
+  try {
+    assert.match(tool('apps'), /Keine/); assert.match(tool('appdazu', 'MeineApp'), /Eingetragen: MeineApp/); assert.match(tool('appdazu', 'meineapp'), /FEHLER MeineApp steht schon/); assert.match(tool('appdazu', 'a:b'), /FEHLER Der Name/); assert.match(tool('appdazu', 'Zweite', 'App'), /Eingetragen: Zweite App/); assert.equal(tool('apps'), 'MeineApp\nZweite App\n');
+    assert.match(await last({ text, app: 'MeineApp' }), /^From: MeineApp <box@example\.de>$/m); assert.match(tool('appweg', 'MeineApp'), /Gestrichen: MeineApp/); assert.match(await last({ text, app: 'MeineApp' }), /^From: Unbekannte App </m); assert.match(await last({ text }), /^From: Kartenkammer </m);
+    writeFileSync(path.join(dir, 'kontakt-apps.json'), '{kaputt'); assert.match(await last({ text, app: 'Zweite App' }), /^From: Unbekannte App </m);
   } finally { await k.close(); office.close(); }
 });

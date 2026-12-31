@@ -8,7 +8,7 @@
  *   GET /api/tischrunden/<id>                      { circle }
  *
  * Dazu das Kontaktformular des Betreibers (kontakt.js):
- *   POST /api/kontakt { text, mail }               { ok: true }
+ *   POST /api/kontakt { text, mail, app }          { ok: true }
  */
 import { serveKontakt } from './kontakt.js';
 

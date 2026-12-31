@@ -13,6 +13,9 @@
  *   node server/verwalten.mjs mail                  Postfach für das Kontaktformular einrichten
  *   node server/verwalten.mjs kontakt               Nachrichten ansehen, die noch nicht verschickt sind
  *   node server/verwalten.mjs kontaktloeschen <id>  eine davon löschen
+ *   node server/verwalten.mjs apps                  andere Apps, die das Formular mitbenutzen
+ *   node server/verwalten.mjs appdazu <name>        eine eintragen
+ *   node server/verwalten.mjs appweg <name>         eine streichen
  *
  * Turniere: node server/turniere.mjs
  */
@@ -21,7 +24,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createInterface } from 'node:readline/promises';
 import { Writable } from 'node:stream';
-import { isMail, Kontakt, letter, mailer } from './kontakt.js';
+import { isAppName, isMail, Kontakt, knownApp, letter, mailer } from './kontakt.js';
 import { actAsOwner } from './rechte.js';
 import { SqliteStore } from './store.js';
 
@@ -31,8 +34,8 @@ const file = path.join(dataDir, 'kartenkammer.db');
 const [command, arg] = process.argv.slice(2);
 const when = (ms) => new Date(ms).toISOString().slice(0, 16).replace('T', ' ');
 
-if (!['sichern', 'zurueckspielen', 'meldungen', 'spieler', 'loeschen', 'runden', 'rundeloeschen', 'mail', 'kontakt', 'kontaktloeschen'].includes(command)) {
-  console.log('Aufruf: node server/verwalten.mjs sichern [zieldatei] | zurueckspielen <datei> | meldungen [anzahl] | spieler <name> | loeschen <spieler-id> | runden [name] | rundeloeschen <id> | mail | kontakt | kontaktloeschen <id>');
+if (!['sichern', 'zurueckspielen', 'meldungen', 'spieler', 'loeschen', 'runden', 'rundeloeschen', 'mail', 'kontakt', 'kontaktloeschen', 'apps', 'appdazu', 'appweg'].includes(command)) {
+  console.log('Aufruf: node server/verwalten.mjs sichern [zieldatei] | zurueckspielen <datei> | meldungen [anzahl] | spieler <name> | loeschen <spieler-id> | runden [name] | rundeloeschen <id> | mail | kontakt | kontaktloeschen <id> | apps | appdazu <name> | appweg <name>');
   process.exit(1);
 }
 if (command === 'mail') {
@@ -43,9 +46,18 @@ if (command === 'kontakt' || command === 'kontaktloeschen') {
   const kontakt = new Kontakt({ dataDir, retry: 864e5 }); kontakt.close(); const list = await kontakt.list();
   if (command === 'kontakt') {
     if (!list.length) console.log('Keine wartenden Nachrichten. Verschickte liegen nur noch im Postfach.');
-    for (const m of list) console.log(`${m.id}  ${when(m.at)}  ${m.mail || '(ohne Adresse)'}\n${m.text.replace(/^/gm, '    ')}\n`);
+    for (const m of list) console.log(`${m.id}  ${when(m.at)}  ${m.mail || '(ohne Adresse)'}${m.app ? `  aus: ${m.app}` : ''}\n${m.text.replace(/^/gm, '    ')}\n`);
   } else if (!list.some((m) => m.id === arg)) { console.error('Welche Nachricht? Die ID zeigt „kontakt“.'); process.exitCode = 1; } else { await kontakt.drop(arg); console.log(`Gelöscht: ${arg}`); }
   process.exit(process.exitCode || 0);
+}
+if (['apps', 'appdazu', 'appweg'].includes(command)) {
+  const kontakt = new Kontakt({ dataDir, retry: 864e5 }); kontakt.close(); const list = await kontakt.apps(); const name = process.argv.slice(3).join(' ').trim(); const has = name && knownApp(name, list);
+  const save = (next) => writeFileSync(kontakt.appsFile, `${JSON.stringify(next, null, 2)}\n`, { mode: 0o600 }); const fail = (why) => { console.error(why); process.exit(1); };
+  if (command === 'apps') console.log(list.length ? list.join('\n') : 'Keine. Eintragen mit: node server/verwalten.mjs appdazu <name>');
+  else if (!name) fail('Welche App? Bitte den Namen angeben.');
+  else if (command === 'appdazu') { if (!isAppName(name)) fail('Der Name darf bis zu 40 Zeichen haben: Buchstaben, Ziffern, Leerzeichen und . _ + -'); if (has) fail(`${has} steht schon auf der Liste.`); save([...list, name]); console.log(`Eingetragen: ${name}. Das gilt sofort. Die App schickt dazu "app": ${JSON.stringify(name)} mit.`); }
+  else { if (!has) fail(`${name} steht nicht auf der Liste.`); save(list.filter((a) => a !== has)); console.log(`Gestrichen: ${has}. Ihre Nachrichten kommen weiter an, im Betreff steht dann „Unbekannte App“.`); }
+  process.exit(0);
 }
 if (command === 'zurueckspielen') {
   const from = path.resolve(arg || '');

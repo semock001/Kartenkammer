@@ -1,5 +1,5 @@
 /*
- * Kontaktformular des Betreibers: POST /api/kontakt { text, mail }.
+ * Kontaktformular des Betreibers: POST /api/kontakt { text, mail, app }.
  *
  * Jede Nachricht liegt zuerst als Datei in <Datenordner>/kontakt/ und geht dann per E-Mail an den Betreiber.
  * Ist sie verschickt, wird die Datei gelöscht. Klemmt der Versand oder ist keiner eingerichtet, bleibt sie liegen:
@@ -7,6 +7,9 @@
  *
  * Zugang zum Postfach: <Datenordner>/mail.json, angelegt mit `node server/verwalten.mjs mail`.
  *   { "host": "smtp.example.de", "port": 587, "user": "…", "pass": "…", "an": "…" }
+ *
+ * Andere Apps desselben Betreibers dürfen das Formular mitbenutzen und nennen sich in 'app'. In den Betreff kommen nur
+ * Namen aus <Datenordner>/kontakt-apps.json (verwalten.mjs apps, appdazu, appweg), sonst könnte jeder ihn frei bestimmen.
  */
 import { randomBytes } from 'node:crypto';
 import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
@@ -20,19 +23,21 @@ export const MAX_TEXT = 4000;
 const MAX_WAITING = 500;       // mehr liegt nie herum, falls jemand das Formular missbraucht
 const MAX_BODY = 24 * 1024;
 const NAME = /^\d{13}-[\w-]{8}\.json$/;
+const HOME = 'Kartenkammer';
+export const isAppName = (text) => /^[\p{L}\p{N}](?:[\p{L}\p{N} ._+-]{0,38}[\p{L}\p{N}+])?$/u.test(text);
 
 const clean = (text) => String(text ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, ' ').trim();
 /** Genügt, um Vertipper und Unsinn abzuweisen. Ob es das Postfach gibt, weiß ohnehin nur der Mailserver. */
 export const isMail = (text) => text.length <= 120 && /^[^\s@<>(),;:"\\]+@[^\s@<>(),;:"\\]+\.[^\s@<>(),;:"\\.]{2,}$/.test(text);
 
-/** Prüft, was aus dem Netz kommt. Gibt { text, mail } oder { error } zurück. */
+/** Prüft, was aus dem Netz kommt. Gibt { text, mail, app } oder { error } zurück. app fehlt bei der Kartenkammer selbst. */
 export function check(input) {
-  if (!input || typeof input !== 'object' || typeof input.text !== 'string' || (input.mail != null && typeof input.mail !== 'string')) return { error: 'bad' };
-  const text = clean(input.text); const mail = clean(input.mail);
+  if (!input || typeof input !== 'object' || typeof input.text !== 'string' || (input.mail != null && typeof input.mail !== 'string') || (input.app != null && typeof input.app !== 'string')) return { error: 'bad' };
+  const text = clean(input.text); const mail = clean(input.mail); const app = clean(input.app).replace(/\s+/g, ' ').slice(0, 40).trim();
   if (text.length < 10) return { error: 'text-short' };
   if (text.length > MAX_TEXT) return { error: 'text-long' };
   if (mail && !isMail(mail)) return { error: 'mail' };
-  return { text, mail };
+  return { text, mail, ...(app && app !== HOME ? { app } : {}) };
 }
 
 /** Verbindung zum Postausgang. Immer verschlüsselt: 465 von Anfang an, sonst per STARTTLS, ohne geht es nicht weiter. */
@@ -41,15 +46,18 @@ export const mailer = ({ host, port = 587, user, pass, ca }) => createTransport(
   connectionTimeout: 15000, greetingTimeout: 15000, socketTimeout: 30000, disableFileAccess: true, disableUrlAccess: true,
 });
 
-export const letter = (config, { text, mail, at }) => ({
-  from: { name: 'Kartenkammer', address: config.user.includes('@') ? config.user : config.an }, to: config.an, ...(mail ? { replyTo: mail } : {}),
-  subject: 'Kartenkammer: Nachricht über das Kontaktformular',
-  text: `${text}\n\n-- \nGesendet am ${new Date(at).toLocaleString('de-DE', { timeZone: 'Europe/Berlin' })} Uhr.\n${mail ? `Antwort an: ${mail} (einfach auf „Antworten“ gehen)` : 'Ohne Adresse für eine Antwort.'}\n`,
-});
+/** Der Name aus der Liste, so geschrieben wie dort. null: steht nicht drin. */
+export const knownApp = (app, apps) => (app ? apps.find((a) => a.toLowerCase() === app.toLowerCase()) || null : HOME);
+
+export const letter = (config, { text, mail, app, at }, apps = []) => { const from = knownApp(app, apps); const name = from || 'Unbekannte App'; return {
+  from: { name, address: config.user.includes('@') ? config.user : config.an }, to: config.an, ...(mail ? { replyTo: mail } : {}),
+  subject: `${name}: Nachricht über das Kontaktformular`,
+  text: `${text}\n\n-- \nGesendet am ${new Date(at).toLocaleString('de-DE', { timeZone: 'Europe/Berlin' })} Uhr.\n${mail ? `Antwort an: ${mail} (einfach auf „Antworten“ gehen)` : 'Ohne Adresse für eine Antwort.'}\n${from ? '' : `Die App nennt sich „${app}“, der Name steht nicht auf deiner Liste.\n`}`,
+}; };
 
 export class Kontakt {
   constructor({ dataDir, log = () => {}, now = Date.now, retry = RETRY, open = mailer }) {
-    this.open = open; this.dir = path.join(dataDir, 'kontakt'); this.configFile = path.join(dataDir, 'mail.json'); this.log = log; this.now = now; this.complained = '';
+    this.open = open; this.dir = path.join(dataDir, 'kontakt'); this.configFile = path.join(dataDir, 'mail.json'); this.appsFile = path.join(dataDir, 'kontakt-apps.json'); this.log = log; this.now = now; this.complained = '';
     this.timer = setInterval(() => { this.flush(); }, retry); this.timer.unref(); this.flush();
   }
   close() { clearInterval(this.timer); this.closed = true; return this.busy; }
@@ -57,6 +65,12 @@ export class Kontakt {
   async config() {
     let text; try { text = await readFile(this.configFile, 'utf8'); } catch (error) { if (error.code === 'ENOENT') return null; throw error; }
     const c = JSON.parse(text); if (!c.host || !c.user || !c.pass || !c.an) throw new Error('mail.json ist unvollständig'); return c;
+  }
+
+  /** Namen der Apps, die mitbenutzen dürfen. Jedes Mal frisch gelesen, Änderungen gelten sofort. */
+  async apps() {
+    let text; try { text = await readFile(this.appsFile, 'utf8'); } catch (error) { if (error.code === 'ENOENT') return []; throw error; }
+    try { const list = JSON.parse(text); return Array.isArray(list) ? list.filter((a) => typeof a === 'string' && isAppName(a)) : []; } catch { return []; }   // kaputte Liste: Nachrichten gehen trotzdem raus
   }
 
   async list() {
@@ -67,10 +81,10 @@ export class Kontakt {
   drop(id) { return NAME.test(`${id}.json`) ? rm(path.join(this.dir, `${id}.json`), { force: true }) : null; }
 
   /** Nimmt eine geprüfte Nachricht an. Danach geht sie nicht mehr verloren. */
-  async take({ text, mail }) {
+  async take({ text, mail, app }) {
     await mkdir(this.dir, { recursive: true, mode: 0o700 }); if ((await readdir(this.dir)).length >= MAX_WAITING) throw Object.assign(new Error('Zu viele ungelesene Nachrichten'), { code: 'full' });
     const at = this.now(); const id = `${String(at).padStart(13, '0')}-${randomBytes(6).toString('base64url')}`; const file = path.join(this.dir, `${id}.json`);
-    await writeFile(`${file}.neu`, JSON.stringify({ at, text, mail }), { mode: 0o600 }); await rename(`${file}.neu`, file);
+    await writeFile(`${file}.neu`, JSON.stringify({ at, text, mail, app }), { mode: 0o600 }); await rename(`${file}.neu`, file);
     this.log('Neue Nachricht über das Kontaktformular.'); this.flush(); return id;
   }
 
@@ -88,11 +102,11 @@ export class Kontakt {
     const waiting = await this.list(); for (const m of waiting) if (m.at < this.now() - KEEP_DAYS * DAY) await this.drop(m.id);
     const fresh = waiting.filter((m) => m.at >= this.now() - KEEP_DAYS * DAY); if (!fresh.length) return;
     const config = await this.config(); if (!config) { this.#complain(new Error('Es ist kein Postfach eingerichtet. Das geht mit: node server/verwalten.mjs mail')); return; }
-    const post = this.open(config);
+    const apps = await this.apps(); const post = this.open(config);
     try {
       for (const m of fresh) {
         if (this.closed) return;
-        try { await post.sendMail(letter(config, m)); } catch (error) { if (error.code !== 'EMESSAGE') throw error; this.#complain(error); continue; }   // nur diese eine wurde abgelehnt
+        try { await post.sendMail(letter(config, m, apps)); } catch (error) { if (error.code !== 'EMESSAGE') throw error; this.#complain(error); continue; }   // nur diese eine wurde abgelehnt
         await this.drop(m.id); this.complained = '';
       }
     } finally { post.close(); }
