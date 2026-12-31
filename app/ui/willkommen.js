@@ -5,7 +5,7 @@ import { read, write, settings, stats, saves } from '../store.js';
 import * as packs from '../packs.js';
 import { bridge } from '../nearby/bridge.js';
 import { btn, sheet } from './common.js';
-import { openPrivacy } from './settings.js';
+import { openPrivacy } from './rechtliches.js';
 import { doneLessons, openLessons } from './lessons.js';
 
 const FIRST = 'mau-mau';   // kennt fast jeder, in fünf Minuten gelernt

@@ -1,8 +1,10 @@
 /* Einstellungen, Profil und Angaben zur App. */
-import { h, fill, markdown } from '../dom.js';
+import { h, fill } from '../dom.js';
 import { tr, tx, countries } from '../i18n.js';
 import { settings, setSetting, wipe, write } from '../store.js';
 import { standardServer } from '../net/backend.js';
+import { operator } from '../betreiber.js';
+import { openContact, openImprint, openPrivacy } from './rechtliches.js';
 import { findServer, shown, PORT } from '../net/adresse.js';
 import * as packs from '../packs.js';
 import { play, unlock, SOUND_LIST } from '../audio.js';
@@ -94,14 +96,9 @@ export function openSounds() {
   s.body.append(h('div.chips', SOUND_LIST.map((name) => h('button.chip.notch', { type: 'button', onclick: () => { unlock(); play(name); } }, tx(SOUND_NAMES[name]) || name))));
 }
 
-async function openDoc(file, title) {
-  const s = sheet(title, { wide: true }); const box = h('div.blurb', { style: { overflow: 'visible', fontFamily: 'var(--book)', padding: '18px 20px', background: 'var(--paper)', color: '#33211c' } }); s.body.append(box);
-  try { const r = await fetch(file); if (!r.ok) throw new Error(file); const text = new TextDecoder('utf-8').decode(await r.arrayBuffer()); fill(box, markdown(text.replace(/^# .*$/m, '').replace(/^> ?/gm, '').replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1$2').replace(/`/g, ''))); } catch { fill(box, h('p', tr('Dieser Text lässt sich gerade nicht laden.', 'This text cannot be loaded right now.'))); }
-}
-export function openPrivacy() { if (config.privacy) open(config.privacy, '_blank', 'noopener'); else openDoc('docs/DATENSCHUTZ.md', tr('Datenschutz', 'Privacy')); }
 export function openAbout() {
-  const doc = (file, title) => h('button', { type: 'button', style: { color: 'var(--brass)', textDecoration: 'underline', textAlign: 'left', minHeight: '32px' }, onclick: () => openDoc(file, title) }, title);
+  const page = (title, show) => h('button.link', { type: 'button', style: { textAlign: 'left', minHeight: '32px' }, onclick: show }, title);
   const s = sheet(tr('Über die Kartenkammer', 'About Kartenkammer')); const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
   s.body.append(h('p', tr('Eine freie Sammlung klassischer Kartenspiele. Gespielt wird um Spielgeld ohne Wert, es gibt keine Werbung und keine Käufe.', 'A free collection of classic card games. You play for worthless play money, with no ads and no purchases.')), h('p', `Version ${bridge.info?.version || APP_VERSION}`),
-    h('div.stack-v', config.imprint ? link(config.imprint, 'Impressum') : doc('docs/IMPRESSUM.md', 'Impressum'), config.privacy ? link(config.privacy, tr('Datenschutz', 'Privacy')) : doc('docs/DATENSCHUTZ.md', tr('Datenschutz', 'Privacy')), link(config.source, tr('Quelltext (AGPL-3.0)', 'Source code (AGPL-3.0)')), link('assets/fonts/LICENSE-Jersey.txt', tr('Schrift Jersey (OFL)', 'Jersey font (OFL)')), link('assets/fonts/LICENSE-Grenze.txt', tr('Schrift Grenze (OFL)', 'Grenze font (OFL)'))));
+    h('div.stack-v', page('Impressum', openImprint), page(tr('Datenschutz', 'Privacy'), openPrivacy), operator() && page(tr('Nachricht an den Betreiber', 'Message to the operator'), openContact), link(config.source, tr('Quelltext (AGPL-3.0)', 'Source code (AGPL-3.0)')), link('assets/fonts/LICENSE-Jersey.txt', tr('Schrift Jersey (OFL)', 'Jersey font (OFL)')), link('assets/fonts/LICENSE-Grenze.txt', tr('Schrift Grenze (OFL)', 'Grenze font (OFL)'))));
 }

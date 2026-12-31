@@ -10,12 +10,18 @@
  *   node server/verwalten.mjs loeschen <spieler-id> Spieler samt Wertungen löschen
  *   node server/verwalten.mjs runden [name]         Tischrunden suchen
  *   node server/verwalten.mjs rundeloeschen <id>    Tischrunde samt Ergebnissen löschen
+ *   node server/verwalten.mjs mail                  Postfach für das Kontaktformular einrichten
+ *   node server/verwalten.mjs kontakt               Nachrichten ansehen, die noch nicht verschickt sind
+ *   node server/verwalten.mjs kontaktloeschen <id>  eine davon löschen
  *
  * Turniere: node server/turniere.mjs
  */
-import { copyFileSync, existsSync, renameSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createInterface } from 'node:readline/promises';
+import { Writable } from 'node:stream';
+import { isMail, Kontakt, letter, mailer } from './kontakt.js';
 import { actAsOwner } from './rechte.js';
 import { SqliteStore } from './store.js';
 
@@ -25,9 +31,21 @@ const file = path.join(dataDir, 'kartenkammer.db');
 const [command, arg] = process.argv.slice(2);
 const when = (ms) => new Date(ms).toISOString().slice(0, 16).replace('T', ' ');
 
-if (!['sichern', 'zurueckspielen', 'meldungen', 'spieler', 'loeschen', 'runden', 'rundeloeschen'].includes(command)) {
-  console.log('Aufruf: node server/verwalten.mjs sichern [zieldatei] | zurueckspielen <datei> | meldungen [anzahl] | spieler <name> | loeschen <spieler-id> | runden [name] | rundeloeschen <id>');
+if (!['sichern', 'zurueckspielen', 'meldungen', 'spieler', 'loeschen', 'runden', 'rundeloeschen', 'mail', 'kontakt', 'kontaktloeschen'].includes(command)) {
+  console.log('Aufruf: node server/verwalten.mjs sichern [zieldatei] | zurueckspielen <datei> | meldungen [anzahl] | spieler <name> | loeschen <spieler-id> | runden [name] | rundeloeschen <id> | mail | kontakt | kontaktloeschen <id>');
   process.exit(1);
+}
+if (command === 'mail') {
+  if (!process.stdin.isTTY) { console.error('Dieser Befehl stellt Fragen. In Docker bitte so aufrufen: docker exec -it kartenkammer node server/verwalten.mjs mail'); process.exit(1); }
+  await setupMail(); process.exit(process.exitCode || 0);
+}
+if (command === 'kontakt' || command === 'kontaktloeschen') {
+  const kontakt = new Kontakt({ dataDir, retry: 864e5 }); kontakt.close(); const list = await kontakt.list();
+  if (command === 'kontakt') {
+    if (!list.length) console.log('Keine wartenden Nachrichten. Verschickte liegen nur noch im Postfach.');
+    for (const m of list) console.log(`${m.id}  ${when(m.at)}  ${m.mail || '(ohne Adresse)'}\n${m.text.replace(/^/gm, '    ')}\n`);
+  } else if (!list.some((m) => m.id === arg)) { console.error('Welche Nachricht? Die ID zeigt „kontakt“.'); process.exitCode = 1; } else { await kontakt.drop(arg); console.log(`Gelöscht: ${arg}`); }
+  process.exit(process.exitCode || 0);
 }
 if (command === 'zurueckspielen') {
   const from = path.resolve(arg || '');
@@ -67,3 +85,26 @@ if (command === 'sichern') {
   if (!arg || !await store.circle(arg)) { console.error('Welche Runde? Die ID zeigt „runden <name>“.'); process.exitCode = 1; } else { await store.dropCircle(arg); console.log(`Gelöscht: ${arg}`); }
 } else if (!arg) { console.error('Welcher Spieler? Die ID zeigt „spieler <name>“.'); process.exitCode = 1; } else { await store.deletePlayer(arg); console.log(`Gelöscht: ${arg}`); }
 await store.close();
+
+/** Fragt nach dem Postfach, schickt eine Probe und merkt sich die Angaben erst, wenn sie ankam. */
+async function setupMail() {
+  const target = path.join(dataDir, 'mail.json'); let old = {}; try { old = JSON.parse(readFileSync(target, 'utf8')); } catch { /* noch keins */ }
+  let mute = false; const out = new Writable({ write(part, enc, done) { if (!mute) process.stdout.write(part, enc); done(); } });
+  const rl = createInterface({ input: process.stdin, output: out, terminal: true }); rl.on('SIGINT', () => { console.log('\nAbgebrochen, nichts geändert.'); process.exit(1); });
+  const ask = async (what, preset = '') => (await rl.question(`${what}${preset ? ` [${preset}]` : ''}: `)).trim() || preset;
+  console.log('Postfach für das Kontaktformular. Vorschläge in eckigen Klammern übernimmst du mit Enter.\n');
+  const user = await ask('E-Mail-Adresse des Postfachs', old.user); if (!isMail(user)) { rl.close(); console.error('Das ist keine E-Mail-Adresse.'); process.exitCode = 1; return; }
+  const an = await ask('Nachrichten gehen an', old.an || user); if (!isMail(an)) { rl.close(); console.error('Das ist keine E-Mail-Adresse.'); process.exitCode = 1; return; }
+  const host = await ask('Postausgangsserver (SMTP), z. B. smtp.ionos.de', old.host); if (!/^[\w.-]+$/.test(host)) { rl.close(); console.error('Ohne Postausgangsserver geht es nicht. Dein Mail-Anbieter nennt ihn unter „SMTP“.'); process.exitCode = 1; return; }
+  process.stdout.write('Passwort des Postfachs (bleibt beim Tippen unsichtbar): '); mute = true; const pass = await rl.question(''); mute = false; rl.close(); console.log('');
+  if (!pass) { console.error('Kein Passwort eingegeben, nichts geändert.'); process.exitCode = 1; return; }
+  let last;
+  for (const port of [587, 465]) {   // manche Hoster sperren 465 nach draußen, manche Anbieter kennen 587 nicht
+    const config = { host, port, user, pass, an }; const post = mailer(config); process.stdout.write(`Probe über Port ${port} … `);
+    try {
+      await post.sendMail({ ...letter(config, { text: 'Das ist die Probe aus der Einrichtung. Ab jetzt kommen hier die Nachrichten aus dem Kontaktformular an.', mail: '', at: Date.now() }), subject: 'Kartenkammer: Probe des Kontaktformulars' });
+      writeFileSync(target, `${JSON.stringify(config, null, 2)}\n`, { mode: 0o600 }); console.log('geklappt.'); console.log(`\nEingerichtet. Schau nach, ob die Probe an ${an} angekommen ist. Ein Neustart ist nicht nötig.`); post.close(); return;
+    } catch (error) { post.close(); last = error; console.log(error.code === 'EAUTH' ? 'Anmeldung abgelehnt.' : `nein (${String(error.message).split('\n')[0].slice(0, 140)})`); if (error.code === 'EAUTH') break; }
+  }
+  console.error(last.code === 'EAUTH' ? '\nAdresse oder Passwort stimmen nicht. Nichts gespeichert, versuch es noch einmal.' : '\nDer Postausgangsserver war nicht zu erreichen. Stimmt der Name, und lässt deine Firewall 587 oder 465 nach draußen? Nichts gespeichert.'); process.exitCode = 1;
+}

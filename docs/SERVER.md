@@ -106,7 +106,7 @@ Genau einer: **8787/TCP**. App, Partien, Chat, Turniere und Bestenliste laufen a
 - **Anderer Port:** in `.env` `KK_PORT=9000`, bei `docker run` statt `-p 8787:8787` die linke Zahl ändern: `-p 9000:8787`.
 - **Nur im Heimnetz:** 8787 in der Firewall des Rechners für das LAN erlauben, am Router nichts tun.
 - **Aus dem Internet:** 8787 am Router oder in der Firewall auf den Rechner weiterleiten und HTTPS einschalten (Abschnitt 3).
-- **Nach außen** baut der Server keine Verbindungen auf.
+- **Nach außen** baut der Server keine Verbindungen auf, außer du richtest das Kontaktformular ein (Abschnitt 5). Dann spricht er mit deinem Mail-Anbieter über Port 587 oder 465.
 
 ### Proxmox
 
@@ -374,6 +374,25 @@ node server/verwalten.mjs rundeloeschen <id>  # Tischrunde samt Ergebnissen lös
 ```
 
 Mit Docker jeweils `docker compose exec kartenkammer` davorsetzen. Eine Sperre gibt es nicht: Weil es keine Konten gibt, könnte sich jeder einfach neu anmelden.
+
+### Impressum, Datenschutz und Kontaktformular
+
+Deine Angaben stehen in `app/betreiber.js`: Name, Anschrift, E-Mail, Hoster und die Adressen, unter denen sie gelten. Auf allen anderen Adressen zeigt die App Vorlagen mit Lücken. Mit dem fertigen Image legst du eine eigene Fassung der Datei darüber: `-v ./betreiber.js:/srv/kartenkammer/app/betreiber.js:ro`. Direkt verlinken lassen sich die Seiten mit `#impressum`, `#datenschutz` und `#kontakt` hinter der Adresse.
+
+Zu einem Impressum gehört das Kontaktformular. Seine Nachrichten schickt der Server an dein Postfach. Einmal einrichten:
+
+```
+docker exec -it kartenkammer node server/verwalten.mjs mail
+```
+
+Der Befehl fragt nach Adresse, Postausgangsserver (bei IONOS `smtp.ionos.de`) und Passwort, schickt eine Probe und speichert die Angaben erst, wenn sie ankommt, in `/data/mail.json`. Diese Datei kann nur der Server lesen. Sie enthält das Passwort im Klartext, nimm deshalb ein eigenes Postfach nur dafür.
+
+Ohne Postfach oder wenn der Versand klemmt, bleiben die Nachrichten bis zu 180 Tage auf dem Server. Er versucht es alle zehn Minuten noch einmal.
+
+```
+node server/verwalten.mjs kontakt               # was noch nicht verschickt ist
+node server/verwalten.mjs kontaktloeschen <id>  # eine davon löschen
+```
 
 ### Fehlersuche
 

@@ -58,7 +58,7 @@ a { color: var(--brass); }
 
 .field { display: grid; gap: 6px; } .field > label, .field > .label { font-size: calc(18px * var(--z)); color: var(--muted); }
 .input, .select { width: 100%; min-height: 46px; padding: 8px 12px; font-size: calc(20px * var(--z)); background: var(--ink); border: 3px solid #8069a3; border-radius: 0; appearance: none; color: var(--text); }
-.input::placeholder { color: #8b7a9f; }
+.input::placeholder { color: #8b7a9f; } textarea.input { min-height: 130px; line-height: 1.3; resize: vertical; }
 .select { padding-right: 34px; background: var(--ink) linear-gradient(45deg, transparent 50%, var(--brass) 50%) no-repeat right 18px center / 7px 7px; background-image: linear-gradient(45deg, transparent 50%, var(--brass) 50%), linear-gradient(-45deg, transparent 50%, var(--brass) 50%); background-position: right 19px center, right 12px center; background-size: 7px 7px; background-repeat: no-repeat; }
 .range { width: 100%; accent-color: var(--brass); height: 32px; } .pace { gap: 2px !important; } .ticks { display: flex; justify-content: space-between; padding: 0 5px; margin-top: -6px; font-size: calc(17px * var(--z)); color: #b9a9cf; }
 

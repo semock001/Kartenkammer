@@ -6,7 +6,12 @@
  *   GET /api/turniere/<id>                         { tournament }
  *   GET /api/tischrunden[?spiel=skat]              { list: [CInfo] }
  *   GET /api/tischrunden/<id>                      { circle }
+ *
+ * Dazu das Kontaktformular des Betreibers (kontakt.js):
+ *   POST /api/kontakt { text, mail }               { ok: true }
  */
+import { serveKontakt } from './kontakt.js';
+
 const JSON_TYPE = 'application/json; charset=utf-8';
 
 /**
@@ -14,8 +19,9 @@ const JSON_TYPE = 'application/json; charset=utf-8';
  *  tournaments, circles   die Module aus turniere.js und tischrunden.js
  *  origins   erlaubte Seiten (KK_ORIGINS) oder null für alle
  *  allow     (req) => bool, Bremse je Adresse
+ *  kontakt   Kontaktformular, dazu mayWrite: (req) => bool, eine viel engere Bremse
  */
-export function createApi({ tournaments, circles, origins = null, allow = () => true }) {
+export function createApi({ tournaments, circles, origins = null, allow = () => true, kontakt = null, mayWrite = allow }) {
   async function find(url) {
     const { pathname, searchParams } = new URL(url, 'http://x');
     const [, , kind, id, more] = pathname.split('/');
@@ -44,6 +50,12 @@ export function createApi({ tournaments, circles, origins = null, allow = () => 
     else {
       res.setHeader('Vary', 'Origin');
       if (origins.includes(req.headers.origin)) res.setHeader('Access-Control-Allow-Origin', req.headers.origin);
+    }
+    if (kontakt && req.url.split('?')[0] === '/api/kontakt') {
+      if (req.method === 'OPTIONS') { answer(204, undefined, { 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' }); return; }
+      if (req.method !== 'POST') { answer(405, { error: 'method' }, { Allow: 'POST' }); return; }
+      if (origins && req.headers.origin && !origins.includes(req.headers.origin)) { answer(403, { error: 'origin' }); return; }
+      await serveKontakt(req, kontakt, answer, mayWrite); return;
     }
     if (req.method === 'OPTIONS') { answer(204, undefined, { 'Access-Control-Allow-Methods': 'GET, HEAD', 'Access-Control-Max-Age': '86400' }); return; }
     if (req.method !== 'GET' && req.method !== 'HEAD') { answer(405, { error: 'method' }, { Allow: 'GET, HEAD' }); return; }

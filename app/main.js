@@ -26,6 +26,7 @@ const daily = location.hash === '#tag';   // Link aus einem geteilten Ergebnis
 const link = location.hash;
 /** Links von außen: Einladung an einen Tisch, ein Turnier, eine Tischrunde. */
 async function follow(hash) {
+  const legal = { '#impressum': 'openImprint', '#datenschutz': 'openPrivacy', '#kontakt': 'openContact' }[hash]; if (legal) { (await import('./ui/rechtliches.js'))[legal](); return; }
   const [, what, value] = /^#(code|turnier|runde|rundencode)=([\w-]{4,60})$/.exec(hash) || []; if (!what) return;
   if (what === 'code' && value.length === 6) { const { joinByCode } = await import('./ui/online.js'); joinByCode(app, value.toUpperCase()); return; }
   history.replaceState(history.state, '', location.pathname + location.search); if (what !== 'code' && !await app.online.available()) { const { openOnline } = await import('./ui/online.js'); openOnline(app); return; }

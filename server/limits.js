@@ -20,6 +20,8 @@ export const DEFAULT_LIMITS = {
   circleNew: { size: 3, perMinute: 0.2 },     // je Spieler: Tischrunde gründen
   circleNewIp: { size: 10, perMinute: 1 },    // je Adresse
   api: { size: 60, perMinute: 120 },          // je Adresse: /api/… ohne App
+  contact: { size: 4, perMinute: 0.1 },       // je Adresse: Kontaktformular
+  contactAll: { size: 40, perMinute: 1 },     // alle zusammen
   connectionsPerIp: 40,
   connections: 3000,
   lobbies: 1000,

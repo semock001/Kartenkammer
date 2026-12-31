@@ -31,9 +31,9 @@ export class Emitter {
 }
 
 /** Sehr kleiner, sicherer Markdown-Umfang für Regeltexte: ##, Listen, **fett**, Absätze. */
-export function markdown(text) {
+export function markdown(text, { links = false } = {}) {
   const out = document.createDocumentFragment();
-  const inline = (el, line) => { line.split(/(\*\*[^*]+\*\*)/).forEach((part) => el.append(/^\*\*.+\*\*$/.test(part) ? h('strong', part.slice(2, -2)) : part)); return el; };
+  const inline = (el, line) => { line.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(https:\/\/[^\s)]+\))/).forEach((part) => { const link = links && /^\[(.+)\]\((.+)\)$/.exec(part); el.append(link ? h('a', { href: link[2], target: '_blank', rel: 'noopener' }, link[1]) : /^\*\*.+\*\*$/.test(part) ? h('strong', part.slice(2, -2)) : part); }); return el; };
   let list = null; let para = [];
   const flush = () => { if (para.length) { out.append(inline(h('p'), para.join(' '))); para = []; } };
   for (const raw of String(text).replace(/\r/g, '').split('\n')) {

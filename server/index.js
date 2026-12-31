@@ -32,6 +32,7 @@ import { loadPacks, loadPhrases, mergedIndex } from './packs.js';
 import { SqliteStore } from './store.js';
 import { ThinkPool } from './think-pool.js';
 import { createDoor } from './tls.js';
+import { Kontakt } from './kontakt.js';
 import { Circles } from './tischrunden.js';
 import { Tournaments } from './turniere.js';
 
@@ -84,7 +85,8 @@ export async function startServer({
     return createHmac('sha256', salt).update(ip).digest('base64url').slice(0, 16);
   };
 
-  const serveApi = createApi({ tournaments, circles, origins, allow: (req) => hub.allow('api', ipKey(req)) });
+  const kontakt = new Kontakt({ dataDir, log });
+  const serveApi = createApi({ tournaments, circles, origins, allow: (req) => hub.allow('api', ipKey(req)), kontakt, mayWrite: (req) => hub.allow('contact', ipKey(req)) && hub.allow('contactAll', 'alle') });
   const oops = (req, res, error) => { log(`Fehler bei ${req.method}: ${error.message}`); if (!res.headersSent) res.writeHead(500); res.end(); };
   const isHealth = (req) => req.url.split('?')[0] === '/health';
   const handler = (req, res) => {
@@ -153,12 +155,13 @@ export async function startServer({
     closing ||= (async () => {
       clearInterval(heartbeat);
       const stopped = new Promise((resolve) => { server.close(resolve); });
-      hub.shutdown();
+      hub.shutdown(); const mailed = kontakt.close();
       server.closeIdleConnections();
       await Promise.race([stopped, new Promise((r) => { setTimeout(r, 2000); })]);
       for (const ws of wss.clients) ws.terminate();
       server.closeAllConnections();
       await pool.close();
+      await Promise.race([mailed, new Promise((r) => { setTimeout(r, 2000).unref(); })]);
       await store.close();
     })();
     return closing;
