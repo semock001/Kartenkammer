@@ -6,13 +6,15 @@ Klassische Kartenspiele im Bücherregal. Zieh ein Buch heraus, lies die Regeln u
 
 **Spielbar:** alle 50 Bücher im Regal. Skat, Mau-Mau, Rommé, Solitär, Doppelkopf, Poker, Schafkopf, Canasta, Schwimmen, Blackjack, Präsident, Bauernskat, Schwarzer Peter, Spider, Bridge, Jass (Schieber), Quartett, Schnapsen, Lügen, Sechsundsechzig, Watten, Gin Rommé, FreeCell, Hearts, Krieg, Durak, Binokel, Tarock (Königrufen), Siebzehn und Vier, Go Fish, Spades, Paare finden, Belote, Pyramide, Dou Dizhu, Schlafmütze, Oh Hell, Cribbage, Euchre, Scopa, Katz und Maus, Whist, Französisches Tarot, Baccarat, Pişti, Briscola, Palace, Speed, Fan Tan, Pikett.
 
-**Jeden Tag:** eine Patience und eine Partie mit denselben Karten für alle, mit Kalender, Serie und Ergebnis zum Teilen. **Zum Sammeln:** Erfolge geben Siegel, und Siegel schalten Regalstücke, Tischtücher, Kartenrücken und Avatare frei. **Gut lesbar:** Schrift in drei Größen, dazu ein glattes Kartenset und eines in Großdruck. **Zum Lernen:** Tutorials mit festen Karten für jedes Spiel, dazu ein Tipp-Knopf. **Zum Streiten:** über 950 einstellbare Hausregeln. **Für Könner:** „Profi“ als vierte Stärke der Computergegner ([gemessen](docs/PROFI.md)), Spielhilfe aus, oder „Foul“, dann haben falsche Karten Folgen. **Mit anderen (eigener Server):** offene Tische, Turniere nach Zeitplan mit Teilnehmern und Begegnungen zum Nachlesen, und Tischrunden, die ihre Ergebnisse über viele Abende sammeln, öffentlich oder nur für Mitglieder.
+**Jeden Tag:** eine Patience und eine Partie mit denselben Karten für alle, mit Kalender, Serie und Ergebnis zum Teilen. **Zum Sammeln:** Erfolge geben Siegel, und Siegel schalten Regalstücke, Tischtücher, Kartenrücken und Avatare frei. **Gut lesbar:** Schrift in drei Größen, dazu ein glattes Kartenset und eines in Großdruck. **Zum Lernen:** Tutorials mit festen Karten für jedes Spiel, dazu ein Tipp-Knopf. **Zum Streiten:** über 950 einstellbare Hausregeln. **Für Könner:** „Profi“ als vierte Stärke der Computergegner ([gemessen](docs/PROFI.md)), Spielhilfe aus, oder „Foul“, dann haben falsche Karten Folgen. **Mit anderen:** offene Tische, Turniere nach Zeitplan mit Teilnehmern und Begegnungen zum Nachlesen, und Tischrunden, die ihre Ergebnisse über viele Abende sammeln, öffentlich oder nur für Mitglieder.
 
 ## Ausprobieren
 
 Ohne Installation, gegen Computergegner oder online gegen andere: **https://semock001.github.io/Kartenkammer/**
 
 **Am selben Ort, ohne Internet:** Eine Android-App (Testversion) verbindet Handys über Bluetooth zu einem Tisch. **[APK herunterladen](https://github.com/semock001/Kartenkammer/releases/tag/android-test)**, mehr dazu: [android/README.md](android/README.md).
+
+[Impressum](https://semock001.github.io/Kartenkammer/#impressum), [Datenschutz](https://semock001.github.io/Kartenkammer/#datenschutz) und [Nachricht an den Betreiber](https://semock001.github.io/Kartenkammer/#kontakt)
 
 Mit eigenem Server, auch für Online-Partien, am einfachsten mit Docker:
 
@@ -62,6 +64,10 @@ Kartensets und Münzen brauchen nur Bilder. Ein Spiel ist eine einzige JavaScrip
 3. `npm test`, dann einen Pull Request öffnen.
 
 Bitte nur Inhalte beitragen, an denen du die Rechte hast. Geschützte Marken und Figuren nehmen wir nicht auf.
+
+## Impressum und Datenschutz
+
+Für die Webseite, den Spielserver kartenkammer.chko.eu und die Android-App: [Impressum](https://semock001.github.io/Kartenkammer/#impressum), [Datenschutz](https://semock001.github.io/Kartenkammer/#datenschutz) und [Nachricht an den Betreiber](https://semock001.github.io/Kartenkammer/#kontakt). Die Dateien [docs/IMPRESSUM.md](docs/IMPRESSUM.md) und [docs/DATENSCHUTZ.md](docs/DATENSCHUTZ.md) sind Vorlagen für alle, die die Kartenkammer selbst betreiben.
 
 ## Lizenz
 

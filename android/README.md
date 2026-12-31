@@ -17,6 +17,8 @@ Die App liegt danach unter `app/build/outputs/apk/probe/`. GitHub baut sie auch 
 
 Die aktuelle Testversion liegt unter [Releases](https://github.com/semock001/Kartenkammer/releases/tag/android-test). APK auf dem Handy öffnen und „Unbekannte Apps installieren“ für den Browser oder Dateimanager erlauben. Die Testversion heißt „Kartenkammer Test“ und hat eine eigene Kennung (`…kartenkammer.test`). Sie stört eine spätere richtige App also nicht. Spielstände aus dem Browser wandern nicht mit.
 
+[Impressum](https://semock001.github.io/Kartenkammer/#impressum) und [Datenschutz](https://semock001.github.io/Kartenkammer/#datenschutz) gelten auch für die App. Dort stehen sie ganz unten am Regal.
+
 ## Der Schlüssel
 
 `probe.keystore` ist **absichtlich öffentlich** und nur für die Testversion da: Jeder kann damit eine App bauen, die sich als Aktualisierung der Testversion ausgibt. Installiere die Testversion deshalb nur aus einer Quelle, der du vertraust. Eine richtige Veröffentlichung braucht einen eigenen, geheimen Schlüssel, der nie ins Repo kommt.

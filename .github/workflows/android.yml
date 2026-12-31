@@ -116,11 +116,15 @@ jobs:
 
           Es ist eine Testversion mit einem öffentlichen Testschlüssel. Lade sie nur von hier.
 
+          [Impressum](https://semock001.github.io/Kartenkammer/#impressum) und [Datenschutz](https://semock001.github.io/Kartenkammer/#datenschutz)
+
           SHA-256: \`$(cut -d' ' -f1 Kartenkammer-Test.apk.sha256)\`
 
           ---
 
           Test version of the Android app. Open \`Kartenkammer-Test.apk\` on your phone and allow installing unknown apps. Tables over Bluetooth need Android 10.
+
+          [Legal notice](https://semock001.github.io/Kartenkammer/#impressum) and [privacy policy](https://semock001.github.io/Kartenkammer/#datenschutz) (in German)
           ENDE
           gh release delete android-test --yes --cleanup-tag 2>/dev/null || true
           gh release create android-test Kartenkammer-Test.apk Kartenkammer-Test.apk.sha256 --prerelease --target ${{ github.sha }} --title "Android-Testversion ${{ github.run_number }}" --notes-file notiz.md
