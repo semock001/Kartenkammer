@@ -932,3 +932,19 @@ test('KI: sagt Schweinchen rechtzeitig an und spielt im Köhler mit', () => {
   const court = seated(full(['CK CK SK SK HK CQ CQ SQ SQ CJ CJ CA', '', '', '']), { mischsolo: 'dbk' });
   assert.deepEqual(answer(court, 0, 3), ['solo']); court.act(0, 'solo'); assert.deepEqual(answer(court, 0, 3), ['solo:O']);
 });
+
+test('KI: Schwarze Sau im selben Stich wie das erste Karo-Ass, danach gilt die neue Trumpfart', () => {
+  const options = cleanOptions(manifest, { ...defaultOptions(manifest), schweinchen: true, schweinwann: 'zweites', schwarzesau: 'immer' }); let hits = 0;
+  for (let seed = 1; hits < 60; seed++) {   // über den ganzen Rest der Runde, denn nicht jede Karte verrät den Fehler
+    assert.ok(seed < 6000, 'die Lage kommt nicht vor'); const rng = makeRng(seed); const t = new Table({ game, manifest, players: 4, options, rounds: 1, seed });
+    while (!t.over && !t.roundOver) {
+      if (t.auto()) { t.runAuto(); continue; }
+      const s = t.state; const seat = t.turns()[0]; const legal = t.legal(seat); const at = s.game?.type === 'sau' && s.game.solo && s.game.solo !== 'D' ? s.log.slice((s.game.clarified - 1) * 4, s.game.clarified * 4) : [];
+      if (s.phase === 'play' && legal.length > 1 && at.some((x) => x.card.startsWith('DA')) && at.some((x) => x.card.startsWith('SQ')) && s.pigs !== null && s.log.slice(0, s.game.clarified * 4).filter((x) => x.card.startsWith('DA')).length === 1) {
+        for (const level of [1, 2]) { const id = brain.choose({ view: t.view(seat), legal, seat, level, rng, options: t.options, game, sample: () => t.sample(seat, rng) }); assert.ok(legal.some((a) => a.id === id), `Stufe ${level}: ${id}`); }
+        hits++;
+      }
+      t.act(seat, curious(legal, rng));
+    }
+  }
+});

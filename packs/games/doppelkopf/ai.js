@@ -258,7 +258,7 @@ export default (kit) => {
     }
     if (must && nr === 1 && pot >= 30) force = party[w];
     // Hausregel: Der erste Fuchs ist gespielt, der zweite in derselben Hand wird zum Schweinchen
-    if (latePig && fox && !current.pigs) for (let i = 0; i < 4; i++) if (trick[i] === DA && has[((leader + i) & 3) * 24 + DA] === 1) { use(table('D', current.dullen, true, -1)); if (superT >= 0) armSupers(); break; }
+    if (latePig && fox && !current.pigs && current.special) for (let i = 0; i < 4; i++) if (trick[i] === DA && has[((leader + i) & 3) * 24 + DA] === 1) { use(table('D', current.dullen, true, -1)); if (superT >= 0) armSupers(); break; }
     leader = w; tn = 0; pot = 0; best = 0;
   }
 
