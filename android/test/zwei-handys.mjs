@@ -89,7 +89,7 @@ try {
     if (+p.sh('getprop ro.build.version.sdk') < 35) try { p.sh('pm disable-user --user 0 com.google.android.gms'); } catch { /* ohne Google-Dienste */ }   // sie aktualisieren sich hier mitten im Test und reißen dabei die App mit
     p.adb('install', '-r', '-t', apk); if (p === ben) for (const x of ['SCAN', 'ADVERTISE', 'CONNECT']) p.sh(`pm grant ${APP} android.permission.BLUETOOTH_${x}`);   // Anna wird gefragt, Ben hat schon alles erlaubt
     p.sh('logcat -c'); p.start(); await p.attach();
-    await p.eval(`import('./app/store.js').then(({ setSetting }) => { setSetting('lang', 'de'); setSetting('motion', false); })`); await p.call('Page.reload'); await sleep(1500); await p.attach(); await p.look('01-start');
+    await p.eval(`import('./app/store.js').then(({ setSetting }) => { setSetting('lang', 'de'); setSetting('motion', false); })`); await p.call('Page.reload'); await sleep(1500); await p.attach(); await p.until('document.querySelector(".welcome")', 'Begrüßung'); await p.look('01-start'); await p.click('Los geht’s'); await p.until('[...document.querySelectorAll("nav.bar button")].some((b) => b.textContent.trim() === "Online")', 'Online am Regal');
   }
   say('Hallo:', JSON.stringify(await anna.eval(`import('./app/nearby/bridge.js').then(({ bridge }) => bridge.info)`)), 'Sprache', await anna.eval('navigator.language'), 'Browser', await anna.eval('navigator.userAgent'));
 

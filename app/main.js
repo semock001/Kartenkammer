@@ -39,6 +39,7 @@ try {
   addEventListener('hashchange', () => follow(location.hash));
   if (daily) { const { openCalendar } = await import('./ui/tag.js'); openCalendar(app); }
   follow(link);
+  if (!link && !app.table) { const { isNew, openWelcome } = await import('./ui/willkommen.js'); if (isNew()) openWelcome(app); }
 } catch (error) {
   console.error(error);
   fill(root, h('main.home', h('div.empty', h('p', tr('Die Kartenkammer konnte nicht geladen werden. Prüfe deine Verbindung und lade die Seite neu.', 'Kartenkammer could not be loaded. Check your connection and reload the page.')), h('button.btn.gold', { type: 'button', onclick: () => location.reload() }, tr('Neu laden', 'Reload')))));
