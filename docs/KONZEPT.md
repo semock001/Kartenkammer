@@ -98,7 +98,9 @@ Bringt ein Spiel keinen eigenen Kopf mit, springt eine allgemeine KI ein, die mi
 
 **Lobbys.** Jeder kann eine Runde eröffnen oder einer beitreten. Offene Lobbys stehen in der Liste. Eine Lobby mit Passwort oder ohne Eintrag in der Liste ist privat, der Einladungscode ersetzt das Passwort. Freie Plätze füllt die KI. Wer geht oder die Verbindung verliert, wird von der KI vertreten, damit die anderen weiterspielen können.
 
-**Chat.** Unter Fremden gibt es nur fertige Sätze. Freier Text ist in privaten Runden möglich, wo sich die Leute kennen. Das begrenzt Beleidigungen und unerwünschte Kontakte, ohne dass jemand ständig mitlesen muss. Jeder kann andere stumm schalten und Nachrichten melden.
+**Chat.** Unter Fremden gibt es nur fertige Sätze. Freier Text ist in privaten Runden möglich, wo sich die Leute kennen. Das begrenzt Beleidigungen und unerwünschte Kontakte, ohne dass jemand ständig mitlesen muss. Nach der Partie geht der Chat in der Abrechnung weiter.
+
+Wer verbunden ist, erreicht außerdem alle anderen im Chat für alle. Dort setzt man Nachrichten aus Bausteinen zusammen, manche mit einer Lücke für Spiel, Zahl oder Uhrzeit. Weil nur die Kennungen verschickt werden, liest jeder sie in seiner Sprache. Beim Flüstern zu zweit gibt es freien Text, sobald beide einander geschrieben haben, und eine Einladung an den eigenen Tisch, die auch ein Passwort überflüssig macht. Jeder kann andere stumm schalten und Nachrichten melden.
 
 **Bestenliste.** Für jedes Spiel gibt es eine eigene Liste, weltweit und nach Land, insgesamt und je Monat. Gegen Menschen (`online`) und allein gegen die KI (`solo`) wird getrennt gewertet. Alle starten mit 1000 Punkten. Wer gegen Stärkere gewinnt, steigt mehr.
 

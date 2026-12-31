@@ -24,6 +24,8 @@
  *   removeFromCircle(id, nr), closeCircle(id)      → { circle }
  *   leaveCircle(id), deleteCircle(id)              → { id, reason }
  *   circleTable(id)                                → { lobby }
+ * Chat für alle und Flüstern (app/saal.js): hall sagt, ob der Server das kann. Ereignisse saal, saalMsg, saalWhisper, saalLeute,
+ *   Anfragen über request('saal.say' | 'saal.whisper' | 'saal.block', …), Wiederbeitritt über wishes.
  * Felder: docs/PROTOKOLL.md
  */
 import { SelfhostBackend } from './selfhost.js';

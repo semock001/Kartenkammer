@@ -10,7 +10,7 @@ import { read, write, settings } from '../store.js';
 
 /** Nachricht des Servers → Ereignis für die Oberfläche */
 const EVENTS = {
-  lobbies: 'lobbies', lobby: 'lobby', game: 'game', match: 'match', chat: 'chat',
+  lobbies: 'lobbies', lobby: 'lobby', game: 'game', match: 'match', chat: 'chat', saal: 'saal', 'saal.msg': 'saalMsg', 'saal.whisper': 'saalWhisper', 'saal.leute': 'saalLeute',
   tournaments: 'tournaments', tournament: 'tournament', 'tournament.call': 'tournamentCall', 'tournament.note': 'tournamentNote',
   circles: 'circles', circle: 'circle', 'circle.left': 'circleLeft',
 };
@@ -70,7 +70,8 @@ export class SelfhostBackend extends Emitter {
       throw e;
     }
     this.#keepToken(url, w.token);
-    this.you = w.you; this.server = w.server; this.games = w.games || []; this.characters = w.characters || []; this.myTournaments = w.tournaments || []; this.#remember(); this.tries = 0;
+    this.you = w.you; this.server = w.server; this.games = w.games || []; this.characters = w.characters || []; this.myTournaments = w.tournaments || []; this.hall = !!w.saal;   // Chat für alle, ältere Server haben ihn nicht
+    this.#remember(); this.tries = 0;
     for (const [t, data] of this.wishes) this.send(t, data);
     if (!w.resume && this.lobby) { this.lobby = null; this.#keepSeat(undefined); this.#state('online'); this.emit('lobbyLeft', { reason: 'gone' }); return this.you; }
     this.#state('online');

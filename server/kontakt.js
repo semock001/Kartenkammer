@@ -49,10 +49,10 @@ export const mailer = ({ host, port = 587, user, pass, ca }) => createTransport(
 /** Der Name aus der Liste, so geschrieben wie dort. null: steht nicht drin. */
 export const knownApp = (app, apps) => (app ? apps.find((a) => a.toLowerCase() === app.toLowerCase()) || null : HOME);
 
-export const letter = (config, { text, mail, app, at }, apps = []) => { const from = knownApp(app, apps); const name = from || 'Unbekannte App'; return {
+export const letter = (config, { text, mail, app, at, meldung }, apps = []) => { const from = knownApp(app, apps); const name = from || 'Unbekannte App'; return {
   from: { name, address: config.user.includes('@') ? config.user : config.an }, to: config.an, ...(mail ? { replyTo: mail } : {}),
-  subject: `${name}: Nachricht über das Kontaktformular`,
-  text: `${text}\n\n-- \nGesendet am ${new Date(at).toLocaleString('de-DE', { timeZone: 'Europe/Berlin' })} Uhr.\n${mail ? `Antwort an: ${mail} (einfach auf „Antworten“ gehen)` : 'Ohne Adresse für eine Antwort.'}\n${from ? '' : `Die App nennt sich „${app}“, der Name steht nicht auf deiner Liste.\n`}`,
+  subject: meldung ? `${name}: Meldung aus dem Chat` : `${name}: Nachricht über das Kontaktformular`,
+  text: meldung ? `${text}\n` : `${text}\n\n-- \nGesendet am ${new Date(at).toLocaleString('de-DE', { timeZone: 'Europe/Berlin' })} Uhr.\n${mail ? `Antwort an: ${mail} (einfach auf „Antworten“ gehen)` : 'Ohne Adresse für eine Antwort.'}\n${from ? '' : `Die App nennt sich „${app}“, der Name steht nicht auf deiner Liste.\n`}`,
 }; };
 
 export class Kontakt {
@@ -80,12 +80,18 @@ export class Kontakt {
   }
   drop(id) { return NAME.test(`${id}.json`) ? rm(path.join(this.dir, `${id}.json`), { force: true }) : null; }
 
+  /** Eine Meldung aus dem Chat geht denselben Weg wie eine Nachricht. Ohne Postfach steht sie nur in der Datenbank. */
+  async report({ text, name, id, wo, at, reason }) {
+    if (!await this.config()) return null;
+    return this.take({ meldung: true, text: `${wo === 'saal' ? 'Im Chat für alle' : wo === 'flüstern' ? 'Beim Flüstern' : `Am Tisch (${wo})`} wurde eine Nachricht gemeldet.\n\nVon: ${clean(name)} (Kennung ${id})\nGeschrieben: ${new Date(at).toLocaleString('de-DE', { timeZone: 'Europe/Berlin' })} Uhr\nText: ${clean(text)}\n${reason ? `Grund: ${clean(reason)}\n` : ''}\nIm Chat sperren, hier für 30 Tage:\nnode server/verwalten.mjs chatsperre ${id} 30` });
+  }
+
   /** Nimmt eine geprüfte Nachricht an. Danach geht sie nicht mehr verloren. */
-  async take({ text, mail, app }) {
+  async take({ text, mail, app, meldung }) {
     await mkdir(this.dir, { recursive: true, mode: 0o700 }); if ((await readdir(this.dir)).length >= MAX_WAITING) throw Object.assign(new Error('Zu viele ungelesene Nachrichten'), { code: 'full' });
     const at = this.now(); const id = `${String(at).padStart(13, '0')}-${randomBytes(6).toString('base64url')}`; const file = path.join(this.dir, `${id}.json`);
-    await writeFile(`${file}.neu`, JSON.stringify({ at, text, mail, app }), { mode: 0o600 }); await rename(`${file}.neu`, file);
-    this.log('Neue Nachricht über das Kontaktformular.'); this.flush(); return id;
+    await writeFile(`${file}.neu`, JSON.stringify({ at, text, mail, app, meldung }), { mode: 0o600 }); await rename(`${file}.neu`, file);
+    if (!meldung) this.log('Neue Nachricht über das Kontaktformular.'); this.flush(); return id;
   }
 
   /** Verschickt, was noch liegt, eins nach dem anderen. Läuft schon ein Durchgang, folgt danach noch einer. */

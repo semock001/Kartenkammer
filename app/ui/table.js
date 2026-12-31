@@ -13,7 +13,8 @@ import { layer } from '../nav.js';
 import { btn, suitIcon, suitText, deckWords, sheet, confirmSheet, toast, currency, closeSheets, errorText, paceField, helpField, helpName, ruleList, ruleWord } from './common.js';
 import { openRules } from './book.js';
 import { openSettings } from './settings.js';
-import { chatPanel } from './chat.js';
+import { chatPanel, endChat } from './chat.js';
+import { openSaal } from './saal.js';
 import { hostLeaves } from './nearby.js';
 import { teacher, lessonEnd, leaveLesson } from './lessons.js';
 import { award } from '../erfolge.js';
@@ -871,7 +872,7 @@ export class TableView {
     if (this.lesson) { this.lessonMenu(); return; }
     const s = sheet(tx(this.manifest.name)); const local = this.session.kind === 'local'; const nearby = !local && this.session.backend.nearby; const host = nearby && this.session.backend.host; const alone = local || this.session.seats.filter((x) => x.kind === 'human').length < 2;
     if (this.session.daily) s.body.append(goalNote(this.session.daily));
-    s.body.append(h('div.stack-v', btn(tr('Weiterspielen', 'Keep playing'), () => s.close(), 'gold big wide'), local && this.view && !this.view.table.over && btn(this.session.daily ? tr('Von vorn', 'Start over') : tr('Neue Partie', 'New game'), async () => { s.close(); if (!(this.view.table.moves > 0) || await (this.session.daily ? confirmSheet(tr('Von vorn?', 'Start over?'), tr('Du bekommst dieselben Karten noch einmal. Das zählt als neuer Versuch.', 'You get the same cards again. This counts as a new try.'), tr('Von vorn', 'Start over')) : confirmSheet(tr('Neue Partie?', 'New game?'), tr('Die laufende Partie endet und zählt nicht. Es geht mit denselben Einstellungen weiter.', 'This game ends and does not count. The new one uses the same settings.'), tr('Neu geben', 'Deal again')))) this.app.again(this.session); }, 'wide'), btn(tr('Regeln nachlesen', 'Read the rules'), () => { s.close(); openRules(this.game); }, 'wide'), btn(tr('Einstellungen', 'Settings'), () => { s.close(); openSettings(this.app); }, 'wide'),
+    s.body.append(h('div.stack-v', btn(tr('Weiterspielen', 'Keep playing'), () => s.close(), 'gold big wide'), local && this.view && !this.view.table.over && btn(this.session.daily ? tr('Von vorn', 'Start over') : tr('Neue Partie', 'New game'), async () => { s.close(); if (!(this.view.table.moves > 0) || await (this.session.daily ? confirmSheet(tr('Von vorn?', 'Start over?'), tr('Du bekommst dieselben Karten noch einmal. Das zählt als neuer Versuch.', 'You get the same cards again. This counts as a new try.'), tr('Von vorn', 'Start over')) : confirmSheet(tr('Neue Partie?', 'New game?'), tr('Die laufende Partie endet und zählt nicht. Es geht mit denselben Einstellungen weiter.', 'This game ends and does not count. The new one uses the same settings.'), tr('Neu geben', 'Deal again')))) this.app.again(this.session); }, 'wide'), btn(tr('Regeln nachlesen', 'Read the rules'), () => { s.close(); openRules(this.game); }, 'wide'), btn(tr('Einstellungen', 'Settings'), () => { s.close(); openSettings(this.app); }, 'wide'), !local && !nearby && this.app.saal.ready && btn(tr('Chat für alle', 'Public chat'), () => { s.close(); openSaal(this.app); }, 'wide'),
       local ? btn(tr('Speichern und zum Regal', 'Save and go to the shelf'), () => { s.close(); this.exit(); }, 'wide muted') : btn(host ? tr('Tisch schließen', 'Close the table') : tr('Partie verlassen', 'Leave the game'), async () => { s.close(); if (this.view?.table.over && !host || await confirmSheet(host ? tr('Tisch schließen?', 'Close the table?') : tr('Partie verlassen?', 'Leave the game?'), host ? hostLeaves() : nearby ? tr('Eine KI übernimmt deinen Platz.', 'An AI takes over your seat.') : tr('Eine KI übernimmt deinen Platz. Die Partie zählt für dich als letzter Platz.', 'An AI takes over your seat. The game counts as last place for you.'), host ? tr('Schließen', 'Close') : tr('Verlassen', 'Leave'))) this.exit(); }, 'wide red')));
     if (alone) s.body.append(paceField(settings.pace, (v) => setSetting('pace', v)));   // zu mehreren gibt der Tisch das Tempo vor
     const fixed = !local && this.session.lobby.help !== 'frei' ? this.session.lobby.help : null;   // am Online-Tisch kann eine Stufe für alle gelten
@@ -911,6 +912,11 @@ export class TableView {
     if (this.view.board) return;
     body.append(h('div.peek', btn(tr('Tisch ansehen', 'Look at the table'), () => { const back = btn(tr('Zur Abrechnung', 'Back to the scoring'), () => { box.classList.remove('away'); back.remove(); }, 'gold'); back.classList.add('comeback'); box.classList.add('away'); this.el.append(back); back.focus({ preventScroll: true }); }, 'muted small')));
   }
+  /** Chat gleich in der Abrechnung, wenn noch andere Leute am Tisch sitzen. */
+  talk(body) {
+    this.endChat = null; if (!this.session.can.chat || this.session.lobby.seats.filter((s) => s.kind === 'human').length < 2) return;
+    if (this.chat) this.toggleChat(); this.unread = 0; this.chatBadge.hidden = true; this.endChat = endChat(this.session, this.app.chatLog, this.muted); body.append(this.endChat);
+  }
   /** Erfolge und Tagesaufgabe eintragen. end fehlt, solange die Partie noch läuft. */
   reward(mark, end) {
     const { feats, title } = this.view.result; const { daily, seats, kind } = this.session; const help = this.view.table.help || {}; const won = !!end?.champion; const ai = (seats || []).filter((s) => s.kind === 'ai');
@@ -937,12 +943,12 @@ export class TableView {
       if (this.match?.unrated) body.append(h('p.note', { style: { textAlign: 'center' } }, tx(this.match.unrated.text)));
       const rate = this.match?.rating?.find((x) => x.seat === this.me); if (rate) body.append(h('p', { style: { textAlign: 'center' } }, tr(`Wertung ${rate.before} auf ${rate.after} (${signed(rate.after - rate.before)})`, `Rating ${rate.before} to ${rate.after} (${signed(rate.after - rate.before)})`)));
       this.later(() => { const w = t.totals.indexOf(max); if (w !== this.me) this.quip('win', w, 1); else this.quip('lose', null, 1); }, 500);
-      this.peek(body, this.verdict); foot.append(this.session.lobby?.circle ? btn(tr('Zur Runde', 'To the circle'), async () => { const { id } = this.session.lobby.circle; await this.exit(); (await import('./runden.js')).openCircle(this.app, id); }, 'muted') : btn(tr('Zum Regal', 'To the shelf'), () => this.toShelf(), 'muted'), daily && this.news.day.done ? btn(tr('Teilen', 'Share'), () => share(daily.key), 'gold') : local ? btn(daily ? tr('Noch einmal', 'Try again') : tr('Noch eine Partie', 'Play again'), () => this.app.again(this.session), 'gold') : this.session.lobby.tournament ? btn(tr('Zum Turnier', 'To the tournament'), async () => { const { id } = this.session.lobby.tournament; await this.exit(); (await import('./turniere.js')).openTournament(this.app, id); }, 'gold') : btn(tr('Revanche', 'Rematch'), () => this.rematch(), 'gold'));
+      this.talk(body); this.peek(body, this.verdict); foot.append(this.session.lobby?.circle ? btn(tr('Zur Runde', 'To the circle'), async () => { const { id } = this.session.lobby.circle; await this.exit(); (await import('./runden.js')).openCircle(this.app, id); }, 'muted') : btn(tr('Zum Regal', 'To the shelf'), () => this.toShelf(), 'muted'), daily && this.news.day.done ? btn(tr('Teilen', 'Share'), () => share(daily.key), 'gold') : local ? btn(daily ? tr('Noch einmal', 'Try again') : tr('Noch eine Partie', 'Play again'), () => this.app.again(this.session), 'gold') : this.session.lobby.tournament ? btn(tr('Zum Turnier', 'To the tournament'), async () => { const { id } = this.session.lobby.tournament; await this.exit(); (await import('./turniere.js')).openTournament(this.app, id); }, 'gold') : btn(tr('Revanche', 'Rematch'), () => this.rematch(), 'gold'));
       foot.lastChild.focus({ preventScroll: true });
     } else {
       if (!seen) this.reward(mark, null); const plus = daily && extraLine(daily, this.news.extra); if (plus) body.append(plus); body.append(...newsLines(this.news), this.totals());
       if (this.deadline) { const el = h('p.note', { style: { textAlign: 'center' } }); body.append(el); const tick = () => { if (!el.isConnected) return; const n = Math.max(0, Math.ceil((this.deadline - Date.now()) / 1000)); el.textContent = tr(`Weiter geht es spätestens in ${n} Sekunden.`, `Going on in ${n} seconds at the latest.`); this.later(tick, 500); }; this.later(tick, 0); }
-      this.peek(body, this.verdict); const b = btn(tr('Nächste Runde', 'Next round'), () => { b.disabled = true; if (!local) b.textContent = tr('Warte auf die anderen …', 'Waiting for the others …'); this.session.next(); }, 'gold big'); foot.append(b); b.focus({ preventScroll: true });
+      this.talk(body); this.peek(body, this.verdict); const b = btn(tr('Nächste Runde', 'Next round'), () => { b.disabled = true; if (!local) b.textContent = tr('Warte auf die anderen …', 'Waiting for the others …'); this.session.next(); }, 'gold big'); foot.append(b); b.focus({ preventScroll: true });
     }
   }
   lobbyChanged() {
@@ -961,7 +967,8 @@ export class TableView {
   toggleChat() { if (this.chat) { this.chat.remove(); this.chat = null; return; } this.unread = 0; this.chatBadge.hidden = true; this.chat = chatPanel(this.session, this.app.chatLog, this.muted, () => this.toggleChat()); this.el.append(this.chat); }
   gotChat(m) {
     this.app.chatLog.push(m); if (this.muted.has(m.from.id)) return; const text = this.app.chatText(m, this.manifest); if (m.from.seat != null && this.view) { this.bubble(m.from.seat, text, 3200); play('say'); }
-    if (this.chat) this.chat.refresh(); else if (m.from.id !== this.session.backend.you?.id) { this.unread = (this.unread || 0) + 1; this.chatBadge.textContent = String(this.unread); this.chatBadge.hidden = false; }
+    const end = this.endChat?.isConnected && !this.verdict?.classList.contains('away'); if (this.endChat) { this.endChat.refresh(); if (m.from.id === this.session.backend.you?.id) this.endChat.scrollIntoView({ block: 'nearest' }); else if (end && this.endChat.getBoundingClientRect().top > this.verdict.querySelector('footer').getBoundingClientRect().top - 30) toast(`${m.from.name}: ${text}`, false, () => this.endChat?.scrollIntoView({ block: 'nearest' })); }   // steht noch weiter unten
+    if (this.chat) this.chat.refresh(); else if (!end && m.from.id !== this.session.backend.you?.id) { this.unread = (this.unread || 0) + 1; this.chatBadge.textContent = String(this.unread); this.chatBadge.hidden = false; }
   }
 
   /** Nach der Partie. Wer den Tisch auf seinem Handy hat, wird vorher gefragt. */

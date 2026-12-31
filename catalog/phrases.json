@@ -1,6 +1,7 @@
 [
   { "id": "hallo", "text": { "de": "Hallo zusammen!", "en": "Hello everyone!" } },
   { "id": "viel-glueck", "text": { "de": "Viel Glück!", "en": "Good luck!" } },
+  { "id": "gg", "text": { "de": "gg", "en": "gg" } },
   { "id": "gut-gespielt", "text": { "de": "Gut gespielt!", "en": "Well played!" } },
   { "id": "nicht-schlecht", "text": { "de": "Nicht schlecht!", "en": "Not bad!" } },
   { "id": "danke", "text": { "de": "Danke!", "en": "Thank you!" } },

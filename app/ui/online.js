@@ -12,6 +12,7 @@ import { emptyFilter, filterCount, fits, gameSelect, openFilter } from './tischs
 import { profileForm, openSettings } from './settings.js';
 import { pickOpponent, roundsField } from './setup.js';
 import { chatParts } from './chat.js';
+import { chatButton, openSaal } from './saal.js';
 import { nearbySign, hostLeaves } from './nearby.js';
 import { tournamentPane, openTournament, clock } from './turniere.js';
 import { circlePane, openCircle } from './runden.js';
@@ -60,7 +61,15 @@ export async function openOnline(app, gameId, tab = 'tische') {
     }
     fill(box, pane.el);
   };
-  s.body.append(chips([{ value: 'tische', label: tr('Tische', 'Tables') }, { value: 'turniere', label: tr('Turniere', 'Tournaments') }, { value: 'runden', label: tr('Runden', 'Circles') }], tab, show, tr('Bereich', 'Section')), box); show(tab);
+  s.body.append(h('div.row.between', { style: { flexWrap: 'wrap' } }, chips([{ value: 'tische', label: tr('Tische', 'Tables') }, { value: 'turniere', label: tr('Turniere', 'Tournaments') }, { value: 'runden', label: tr('Runden', 'Circles') }], tab, show, tr('Bereich', 'Section')), chatButton(app)), box); show(tab);
+}
+
+/** Setzt dich an einen Tisch aus der Liste oder aus dem Chat und fragt nach dem Passwort, wenn er eins hat. karte: Einladung aus dem Chat */
+export async function joinTable(app, l, done) {
+  const go = async (data) => { await app.online.joinLobby({ id: l.id, ...data }); done?.(); app.enterLobby(); }; const oops = (e) => toast(errorText(e), true);
+  if (!l.locked) { await go(l.karte ? { karte: l.karte } : {}).catch(oops); return; }
+  const w = sheet(tr('Passwort', 'Password')); const input = h('input.input', { type: 'text', autocomplete: 'off', maxlength: '40', 'aria-label': tr('Passwort', 'Password') }); const send = () => go({ password: input.value }).catch((e) => { oops(e); input.select(); });
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); }); w.body.append(h('p', tr(`„${l.name}“ ist mit einem Passwort geschützt.`, `“${l.name}” is protected by a password.`)), input); w.footer(btn(tr('Beitreten', 'Join'), send, 'gold')); input.focus();
 }
 
 function tablePane(app, gameId, s) {
@@ -79,11 +88,7 @@ function tablePane(app, gameId, s) {
   /** Ein neuer Tisch übernimmt, wonach gerade gesucht wird. */
   const preset = () => ({ players: filter.seats || null, help: filter.help || 'frei', options: { ...filter.rules } });
   const enter = async (p) => { try { await p; s.close(); app.enterLobby(); } catch (e) { toast(errorText(e), true); } };
-  const join = async (l) => {
-    if (!l.locked) { enter(b.joinLobby({ id: l.id })); return; }
-    const w = sheet(tr('Passwort', 'Password')); const input = h('input.input', { type: 'text', autocomplete: 'off', maxlength: '40', 'aria-label': tr('Passwort', 'Password') }); const send = async () => { try { await b.joinLobby({ id: l.id, password: input.value }); w.close(); s.close(); app.enterLobby(); } catch (e) { toast(errorText(e), true); input.select(); } };
-    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); }); w.body.append(h('p', tr(`„${l.name}“ ist mit einem Passwort geschützt.`, `“${l.name}” is protected by a password.`)), input); w.footer(btn(tr('Beitreten', 'Join'), send, 'gold')); input.focus();
-  };
+  const join = (l) => joinTable(app, l, () => s.close());
   const draw = () => {
     app.tableFilter = filter; const show = shown(); const n = filterCount(filter); filterBtn.textContent = n ? `${tr('Filter', 'Filter')} (${n})` : tr('Filter', 'Filter'); filterBtn.classList.toggle('on', n > 0);
     const row = (l) => {
@@ -153,6 +158,7 @@ export function lobbyRoom(app) {
         })),
         host ? h('div.stack-v', btn(humans > 1 || l.seats.every((x) => x.kind !== 'open') ? tr('Partie starten', 'Start the game') : tr('Mit KI auffüllen und starten', 'Fill with AI and start'), () => guard(b.startLobby()), 'gold big wide'), !l.circle && btn(tr('Regeln ändern', 'Change the rules'), () => editRules(l, m), 'wide')) : h('p.empty', cup ? tr('Es geht los, sobald alle da sind.', 'It starts as soon as everyone is here.') : tr('Der Gastgeber startet die Partie.', 'The host starts the game.')),
         l.startsAt && h('p.count.empty', ''),
+        !b.nearby && !cup && !l.circle && app.saal.ready && l.seats.some((x) => x.kind === 'open') && btn(l.listed ? tr('Im Chat Mitspieler suchen', 'Find players in the chat') : tr('Jemanden aus dem Chat einladen', 'Invite someone from the chat'), () => openSaal(app, l.listed ? { teile: [['suche-leute', l.game]], tisch: true } : {}), 'blue wide'),
         h('h3.section-t', 'Chat'), chatBox, btn(b.host ? tr('Tisch schließen', 'Close the table') : tr('Tisch verlassen', 'Leave the table'), async () => { if (humans > 1 && !await confirmSheet(b.host ? tr('Tisch schließen?', 'Close the table?') : tr('Tisch verlassen?', 'Leave the table?'), b.host ? hostLeaves() : b.nearby ? tr('Du kannst zurückkommen, solange ein Platz frei ist.', 'You can come back while a seat is free.') : cup ? tr('Du kannst über das Turnier zurückkommen, bis die Partie beginnt. Danach spielt eine KI für dich und du wirst Letzter am Tisch.', 'You can come back through the tournament until the game starts. After that an AI plays for you and you finish last at this table.') : l.circle ? tr('Du kannst über deine Tischrunde zurückkommen, solange ein Platz frei ist.', 'You can come back through your card circle while a seat is free.') : tr('Du kannst mit dem Code zurückkommen, solange ein Platz frei ist.', 'You can come back with the code while a seat is free.'), b.host ? tr('Schließen', 'Close') : tr('Verlassen', 'Leave'))) return; stop(); b.leaveLobby(); await app.home(l.game); if (cup) openTournament(app, cup.id); else if (l.circle) openCircle(app, l.circle.id); }, 'muted')));
   };
   const offs = [b.on('lobby', () => { if (!root.isConnected && started) return; if (b.lobby.state === 'playing') { stop(); app.startRemote(); return; } draw(); }), b.on('lobbyLeft', (m) => { stop(); app.home(); toast(m.reason === 'kicked' ? tr('Der Gastgeber hat dich vom Tisch genommen.', 'The host removed you from the table.') : m.reason === 'gone' && !b.nearby ? tr('Der Server wurde neu gestartet, den Tisch gibt es nicht mehr.', 'The server was restarted, this table no longer exists.') : tr('Der Tisch wurde geschlossen.', 'The table was closed.')); }), b.on('error', (e) => toast(errorText(e), true)), b.on('offered', () => draw()), b.on('status', (s) => { if (s === 'lost') toast(tr('Verbindung verloren. Ich verbinde neu …', 'Connection lost. Reconnecting …'), true); }), b.on('chat', (m) => { app.chatLog.push(m); if (!muted.has(m.from.id)) { drawChat(); play('say'); } })];

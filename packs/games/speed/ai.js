@@ -15,7 +15,7 @@ export default (_, tune) => {
   /* ---------------------------------------------------------------- */
   function world(state, game) {
     const v = (c) => (game.joker(c) ? 0 : game.val(c));
-    return { h: state.hands.map((h) => h.map((p) => p.map(v))), z: state.zieh.map((l) => l.map(v)), r: state.reserve.map((l) => l.map(v)), m: state.mitte.map((l) => v(game.last(l))), old: state.mitte.map((l) => l.slice(0, -1).map(v)).flat(), left: [0, 1].map((s) => state.hands[s].reduce((n, p) => n + p.length, 0)) };
+    return { h: state.hands.map((h) => h.map((p) => p.map(v))), z: state.zieh.map((l) => l.map(v)), r: state.reserve.map((l) => l.map(v)), m: state.mitte.map((l) => (l.length ? v(game.last(l)) : undefined)), old: state.mitte.map((l) => l.slice(0, -1).map(v)).flat(), left: [0, 1].map((s) => state.hands[s].reduce((n, p) => n + p.length, 0)) };
   }
   function rollout(w, state, turn, rng) {
     const spit = state.art === 'spit'; const own = spit || state.eigen; const chain = state.ablauf === 'kette';

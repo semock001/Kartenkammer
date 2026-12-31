@@ -348,7 +348,7 @@ export default (kit) => {
         phase: state.over ? 'ende' : 'spiel', board: { cols: n, wide: far + across + spare, dock: [far, across + spare], colors: !suit, why: state.over || state.auto ? {} : reasons(state) }, dealer: null, prompt,
         tip: state.moves < 2 && !state.over ? doubt || tip : null,
         seats: [{ cards: 0 }], zones,
-        facts: [{ label: { de: 'Punkte', en: 'Points' }, value: String(s.total) }, { label: { de: 'Züge', en: 'Moves' }, value: String(state.moves) }, ...(runs ? [] : [{ label: { de: 'Am Stück', en: 'At once' }, value: hole && !kings ? { de: `${max}, ins Leere ${Math.min(13, room(state, true))}`, en: `${max}, to empty ${Math.min(13, room(state, true))}` } : String(max) }]), { label: { de: 'Nr.', en: 'No.' }, value: String(state.deal) }],
+        facts: [{ label: { de: 'Punkte', en: 'Points' }, value: String(s.total) }, { label: { de: 'Züge', en: 'Moves' }, value: String(state.moves) }, ...(runs ? [] : [{ label: { de: 'Am Stück', en: 'At once' }, value: hole && !kings ? { de: `${max}, ins Leere ${Math.min(13, room(state, true))}`, en: `${max}, to empty ${Math.min(13, room(state, true))}` } : String(max) }]), { label: { de: 'Nr.', en: 'Game no.' }, value: String(state.deal) }],
       };
     },
 

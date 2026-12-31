@@ -757,10 +757,10 @@ export default (kit) => {
       }
     } catch (e) { if (e !== STOP) throw e; }
     if (n < 4) return cards;
-    const most = Math.max(...made) / n;
-    const least = Math.min(...made) / n;
-    if (who === seat) return most >= 0.7 ? [cards[made.indexOf(Math.max(...made))]] : cards;
-    return most > 0.3 && most - least > 0.15 ? cards.filter((_, i) => made[i] / n <= least + 0.1) : cards;
+    const high = Math.max(...made) / n;
+    const low = Math.min(...made) / n;
+    if (who === seat) return high >= 0.7 ? [cards[made.indexOf(Math.max(...made))]] : cards;
+    return high > 0.3 && high - low > 0.15 ? cards.filter((_, i) => made[i] / n <= low + 0.1) : cards;
   }
 
   function playCard({ seat, cards: all, sample, rng, level, spent = 0 }) {

@@ -11,6 +11,8 @@ export const events = new Emitter();
 const packs = new Map();       // id → { id, kind, manifest, path, files, imported }
 export let catalog = [];
 export let phrases = [];
+export let blocks = [];   // Bausteine für den Chat: Gruppen aus catalog/bausteine.json
+export const useBlocks = (list) => { blocks = list; };
 
 const dbOpen = () => new Promise((resolve, reject) => {
   const r = indexedDB.open('kartenkammer', 1);
@@ -23,8 +25,8 @@ async function db(mode, fn) {
 }
 
 export async function loadPacks() {
-  const [index, cat, phr] = await Promise.all(['packs/index.json', 'catalog/games.json', 'catalog/phrases.json'].map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.json(); })));
-  catalog = cat; phrases = phr;
+  const [index, cat, phr, blk] = await Promise.all(['packs/index.json', 'catalog/games.json', 'catalog/phrases.json', 'catalog/bausteine.json'].map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.json(); })));
+  catalog = cat; phrases = phr; useBlocks(blk.gruppen);
   for (const { path, manifest, lessons } of index) packs.set(manifest.id, { id: manifest.id, kind: manifest.kind, manifest, path, ...(lessons ? { lessons } : {}), imported: false });   // lessons: wie viele Lektionen das Tutorial hat
   try { for (const p of (await db('readonly', (s) => s.getAll())) || []) if (!packs.has(p.id) || packs.get(p.id).imported) packs.set(p.id, { ...p, imported: true }); } catch { /* ohne Datenbank nur mitgelieferte */ }
 }

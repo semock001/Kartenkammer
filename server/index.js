@@ -33,6 +33,8 @@ import { SqliteStore } from './store.js';
 import { ThinkPool } from './think-pool.js';
 import { createDoor } from './tls.js';
 import { Kontakt } from './kontakt.js';
+import { Saal, loadBlocks } from './saal.js';
+import { readSilenced } from './sperre.js';
 import { Circles } from './tischrunden.js';
 import { Tournaments } from './turniere.js';
 
@@ -65,7 +67,8 @@ export async function startServer({
   const hub = new Hub({ store, packs, phrases, think: (job) => pool.think(job), name, version, log, limits, times, pace });
   const tournaments = new Tournaments({ hub, read: readPlans(plansFile) });
   const circles = new Circles({ hub });
-  hub.use(tournaments); hub.use(circles);
+  const saal = new Saal({ hub, blocks: await loadBlocks(path.join(root, 'catalog', 'bausteine.json')), silenced: readSilenced(path.join(dataDir, 'chatsperre.json')) });
+  hub.use(tournaments); hub.use(circles); hub.use(saal);
   try { await tournaments.start(); } catch (error) { log(`Die Turniere konnten nicht starten, alles andere läuft: ${error.stack}`); }
   const serveFile = createStatic({
     root, folders: packs.folders,
@@ -86,6 +89,7 @@ export async function startServer({
   };
 
   const kontakt = new Kontakt({ dataDir, log });
+  hub.reported = (r) => kontakt.report(r).catch((error) => log(`Die Meldung ging nicht als E-Mail raus: ${error.message}`));
   const serveApi = createApi({ tournaments, circles, origins, allow: (req) => hub.allow('api', ipKey(req)), kontakt, mayWrite: (req) => hub.allow('contact', ipKey(req)) && hub.allow('contactAll', 'alle') });
   const oops = (req, res, error) => { log(`Fehler bei ${req.method}: ${error.message}`); if (!res.headersSent) res.writeHead(500); res.end(); };
   const isHealth = (req) => req.url.split('?')[0] === '/health';

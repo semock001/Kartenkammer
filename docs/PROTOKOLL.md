@@ -16,7 +16,7 @@ App → `{ t:'hello', proto:1, token?, name, country, avatar, lang }`
 - `token`: geheime Wiedererkennung aus einer früheren Sitzung. Kein Konto, keine E-Mail.
 - `name`: 2–20 Zeichen, `country`: ISO-Code mit zwei Buchstaben oder `null`, `avatar`: ID einer Figur.
 
-Server → `{ t:'welcome', rid, you:{ id, name, country, avatar }, token, server:{ name, version, runtime, online }, games:[manifest…], characters:[…], tournaments:[Info…], resume: lobbyId|null }`
+Server → `{ t:'welcome', rid, you:{ id, name, country, avatar }, token, server:{ name, version, runtime, online }, games:[manifest…], characters:[…], tournaments:[Info…], saal: true, resume: lobbyId|null }`
 - `token` immer speichern: Ein unbekannter Token wird durch einen neuen ersetzt.
 - `games`: das Manifest jedes Spiels, dazu `base`, der Ordner seiner Dateien auf dem Server, z. B. `/packs/games/skat/` (für Regeltext und Bilder von Paketen, die nur der Betreiber hat).
 - `characters`: `{ id, pack, name, level, games, base, portrait?, about?, lines? }`.
@@ -54,6 +54,7 @@ Server → `{ t:'lobby', lobby:Lobby }` nach jeder Änderung an alle darin
 
 ```
 Lobby = { id, code, name, game, state:'open'|'playing'|'done', private, locked, hostId, rounds, options, help, players,
+          listed,                        // steht in der Liste offener Tische
           freeText,                      // true nur in privaten Lobbys
           startsAt,
           tournament,                    // null oder { id, name, leg, legs, table }, siehe Turniere
@@ -96,8 +97,27 @@ Server → `{ t:'chat', id, from:{ id, name, seat }, phrase|text, at }`
 - Freier Text nur, wenn `lobby.freeText` wahr ist, höchstens 200 Zeichen. In öffentlichen Lobbys weist der Server ihn mit `phrases-only` ab.
 - Fertige Sätze: Liste in `catalog/phrases.json` plus `phrases` des Spiels.
 - Höchstens 5 Nachrichten in 10 Sekunden.
-- `{ t:'report', chatId, reason? }` meldet eine Nachricht an den Betreiber (landet in der Datenbank).
+- `{ t:'report', chatId, reason? }` meldet eine Nachricht an den Betreiber (landet in der Datenbank und, wenn ein Postfach eingerichtet ist, als E-Mail beim Betreiber). Das gilt genauso für Nachrichten aus dem Chat für alle und für Geflüstertes.
 - Stummschalten passiert in der App.
+
+## Chat für alle und Flüstern
+
+Ob der Server das kann, steht in `welcome`: `saal: true`. Eine Nachricht besteht aus ein bis vier Bausteinen aus `catalog/bausteine.json`. Verschickt werden nur ihre Kennungen, jede App zeigt sie in ihrer Sprache. Ein Baustein ohne Lücke ist ein Text (`'hallo'`), einer mit Lücke ein Paar (`['suche-leute', 'skat']`). In die Lücke gehört je nach `luecke` eine Spiel-ID (`spiel`), eine Zahl von 1 bis 60 (`zahl`) oder ein Zeitpunkt in Millisekunden (`zeit`, höchstens 14 Tage voraus).
+
+| App → | Antwort |
+|---|---|
+| `{ t:'saal.join', offen?, stumm?: [Kennungen] }` | `{ t:'saal', log:[Nachricht], n, leute:[{ id, name, avatar, country, tisch }] }`. Ab jetzt kommt alles Neue. Erst mit `offen: true` (oder der ersten eigenen Nachricht) steht man in `leute` |
+| `{ t:'saal.leave' }` | `ok` |
+| `{ t:'saal.say', teile:[…], tisch? }` | `{ t:'saal.msg', m }` an alle. Mit `tisch: true` hängt der eigene offene Tisch aus der Liste daran: `m.tisch = { id, spiel, name, passwort }` |
+| `{ t:'saal.whisper', an, teile }` | `{ t:'saal.whisper', m }` an beide |
+| `{ t:'saal.whisper', an, text }` | ebenso, bis 200 Zeichen. Nur wenn beide einander schon geschrieben haben (`m.frei`), sonst `phrases-only` |
+| `{ t:'saal.whisper', an, einladung: true }` | ebenso, mit `m.einladung = { id, spiel, name, passwort, karte }`. `karte` bekommt nur die eingeladene Person: `{ t:'lobby.join', id, karte }` öffnet ihr den Tisch ohne Passwort und Code |
+| `{ t:'saal.block', id, on? }` | `ok`. Nachrichten dieser Person kommen nicht mehr an, sie erfährt davon nichts |
+
+- Nachricht `m`: `{ id, from:{ id, name, … }, at, teile|text|einladung, an?, tisch?, frei? }`. Mit `m.id` lässt sie sich melden.
+- `{ t:'saal.leute', n, leute }` kommt höchstens alle drei Sekunden, wenn sich etwas ändert, und nur an die, die den Chat offen haben. Die Liste nennt höchstens 80 Namen, `n` zählt alle.
+- Bremse: 6 Nachrichten am Stück, danach 15 je Minute. Dieselbe Nachricht an alle geht erst nach 30 Sekunden wieder. Wer vom Betreiber gesperrt ist, bekommt `silenced`.
+- Alles liegt nur im Arbeitsspeicher. Nach einem Neustart ist der Chat leer.
 
 ## Bestenliste
 
@@ -184,7 +204,7 @@ Game = { id, at, seats:[{ nr } | { ai, level }], points, placement, score }
 
 ## Fehler
 
-`{ t:'error', rid?, code, text:{ de, en } }` mit `code` aus: `bad-request`, `name-invalid`, `not-found`, `full`, `wrong-password`, `already-playing`, `not-host`, `not-seated`, `illegal`, `stale`, `phrases-only`, `rate`, `server`, bei Turnieren und Tischrunden auch `closed` (zu spät oder abgeschlossen), `not-open` (noch nicht offen oder nur mit Einladung), `not-entered` (nicht angemeldet), `clash` (Turniere zu dicht beieinander).
+`{ t:'error', rid?, code, text:{ de, en } }` mit `code` aus: `bad-request`, `name-invalid`, `not-found`, `full`, `wrong-password`, `already-playing`, `not-host`, `not-seated`, `illegal`, `stale`, `phrases-only`, `silenced` (im Chat gesperrt), `rate`, `server`, bei Turnieren und Tischrunden auch `closed` (zu spät oder abgeschlossen), `not-open` (noch nicht offen oder nur mit Einladung), `not-entered` (nicht angemeldet), `clash` (Turniere zu dicht beieinander).
 
 ## HTTP
 

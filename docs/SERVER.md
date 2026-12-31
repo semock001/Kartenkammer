@@ -367,13 +367,20 @@ Eine ältere Datenbank stellt der Server beim ersten Start selbst um. Zurück au
 
 ```
 node server/verwalten.mjs meldungen           # was gemeldet wurde, neueste zuerst
+node server/verwalten.mjs chatsperre <id> 30  # 30 Tage kein Chat für alle und kein Flüstern
+node server/verwalten.mjs chatfrei <id>       # Sperre aufheben
+node server/verwalten.mjs chatsperren         # wer gerade gesperrt ist
 node server/verwalten.mjs spieler <name>      # ID eines Spielers finden
 node server/verwalten.mjs loeschen <id>       # Spieler samt Wertungen löschen
 node server/verwalten.mjs runden [name]       # Tischrunden suchen, auch private
 node server/verwalten.mjs rundeloeschen <id>  # Tischrunde samt Ergebnissen löschen
 ```
 
-Mit Docker jeweils `docker compose exec kartenkammer` davorsetzen. Eine Sperre gibt es nicht: Weil es keine Konten gibt, könnte sich jeder einfach neu anmelden.
+Mit Docker jeweils `docker compose exec kartenkammer` davorsetzen.
+
+Ist ein Postfach eingerichtet (nächster Abschnitt), kommt jede Meldung auch als E-Mail: mit Text, Name, Kennung und dem fertigen Befehl für die Sperre. Gemeldetes vom Tisch, aus dem Chat für alle und aus dem Flüstern landet am selben Ort.
+
+Eine Chatsperre gilt nach spätestens zehn Sekunden, ohne Neustart. Ganz dicht ist sie nicht: Weil es keine Konten gibt, kann sich jemand unter neuer Kennung anmelden. Am eigenen Tisch darf ein Gesperrter weiter schreiben, dort kann ihn der Gastgeber entfernen.
 
 ### Impressum, Datenschutz und Kontaktformular
 
@@ -447,7 +454,8 @@ Das brauchst du für deine Datenschutzhinweise:
 - Je Turnier: wer gemeldet war, wer gegen wen gespielt hat, Punkte und Plätze. Wird nach zwei Jahren gelöscht. Das alles kann jeder sehen, auch ohne App unter `/api/turniere`. Zu sehen sind Name, das Kürzel aus drei Zeichen, Land und Figur, nie die Kennung.
 - Je Tischrunde: Name, Regeln, Mitglieder und alle Partien mit Punkten. Bei öffentlichen Runden kann das jeder sehen, bei privaten nur, wer dazugehört (und du als Betreiber in der Datenbank). Eine Runde, in der ein Jahr nicht gespielt wurde, wird gelöscht.
 - Löscht sich jemand, steht in Turnieren und Tischrunden statt des Namens „Gelöscht“. Kennung, Land und Figur sind weg, die Punkte bleiben stehen, damit die Ergebnisse der anderen stimmen.
-- Gemeldete Chat-Nachrichten mit Name und Grund, 180 Tage. Alle anderen Nachrichten werden nie gespeichert.
+- Gemeldete Chat-Nachrichten mit Name und Grund, 180 Tage. Alle anderen Nachrichten werden nie gespeichert. Der Chat für alle liegt höchstens zwölf Stunden im Arbeitsspeicher.
+- Wen du im Chat gesperrt hast: Kennung und Ende der Sperre, in `chatsperre.json`.
 - IP-Adressen stehen weder in der Datenbank noch im Log. Für die Ratengrenzen liegt eine Prüfsumme im Arbeitsspeicher, die ein Neustart wertlos macht. Dein Reverse Proxy oder Cloudflare hat eigene Regeln.
 - Spieler ohne Wertung verschwinden nach 90 Tagen, mit Wertung nach zwei Jahren ohne Anmeldung. Jeder kann sich in der App sofort selbst löschen.
 

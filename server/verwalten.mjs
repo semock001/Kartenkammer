@@ -6,6 +6,9 @@
  *   node server/verwalten.mjs sichern [zieldatei]   Datenbank kopieren
  *   node server/verwalten.mjs zurueckspielen <datei> Sicherung einsetzen
  *   node server/verwalten.mjs meldungen [anzahl]    gemeldete Nachrichten ansehen
+ *   node server/verwalten.mjs chatsperre <id> [tage] jemanden im Chat für alle und beim Flüstern sperren, ohne Zahl 7 Tage
+ *   node server/verwalten.mjs chatfrei <id>         Sperre aufheben
+ *   node server/verwalten.mjs chatsperren           alle Sperren ansehen
  *   node server/verwalten.mjs spieler <name>        Spieler suchen
  *   node server/verwalten.mjs loeschen <spieler-id> Spieler samt Wertungen löschen
  *   node server/verwalten.mjs runden [name]         Tischrunden suchen
@@ -26,6 +29,7 @@ import { createInterface } from 'node:readline/promises';
 import { Writable } from 'node:stream';
 import { isAppName, isMail, Kontakt, knownApp, letter, mailer } from './kontakt.js';
 import { actAsOwner } from './rechte.js';
+import { saveSilenced, silencedList } from './sperre.js';
 import { SqliteStore } from './store.js';
 
 const dataDir = path.resolve(process.env.KK_DATA || path.join(path.dirname(fileURLToPath(import.meta.url)), 'data'));
@@ -34,8 +38,8 @@ const file = path.join(dataDir, 'kartenkammer.db');
 const [command, arg] = process.argv.slice(2);
 const when = (ms) => new Date(ms).toISOString().slice(0, 16).replace('T', ' ');
 
-if (!['sichern', 'zurueckspielen', 'meldungen', 'spieler', 'loeschen', 'runden', 'rundeloeschen', 'mail', 'kontakt', 'kontaktloeschen', 'apps', 'appdazu', 'appweg'].includes(command)) {
-  console.log('Aufruf: node server/verwalten.mjs sichern [zieldatei] | zurueckspielen <datei> | meldungen [anzahl] | spieler <name> | loeschen <spieler-id> | runden [name] | rundeloeschen <id> | mail | kontakt | kontaktloeschen <id> | apps | appdazu <name> | appweg <name>');
+if (!['sichern', 'zurueckspielen', 'meldungen', 'spieler', 'loeschen', 'runden', 'rundeloeschen', 'mail', 'kontakt', 'kontaktloeschen', 'apps', 'appdazu', 'appweg', 'chatsperre', 'chatfrei', 'chatsperren'].includes(command)) {
+  console.log('Aufruf: node server/verwalten.mjs sichern [zieldatei] | zurueckspielen <datei> | meldungen [anzahl] | spieler <name> | loeschen <spieler-id> | runden [name] | rundeloeschen <id> | mail | kontakt | kontaktloeschen <id> | apps | appdazu <name> | appweg <name> | chatsperre <spieler-id> [tage] | chatfrei <spieler-id> | chatsperren');
   process.exit(1);
 }
 if (command === 'mail') {
@@ -57,6 +61,15 @@ if (['apps', 'appdazu', 'appweg'].includes(command)) {
   else if (!name) fail('Welche App? Bitte den Namen angeben.');
   else if (command === 'appdazu') { if (!isAppName(name)) fail('Der Name darf bis zu 40 Zeichen haben: Buchstaben, Ziffern, Leerzeichen und . _ + -'); if (has) fail(`${has} steht schon auf der Liste.`); save([...list, name]); console.log(`Eingetragen: ${name}. Das gilt sofort. Die App schickt dazu "app": ${JSON.stringify(name)} mit.`); }
   else { if (!has) fail(`${name} steht nicht auf der Liste.`); save(list.filter((a) => a !== has)); console.log(`Gestrichen: ${has}. Ihre Nachrichten kommen weiter an, im Betreff steht dann „Unbekannte App“.`); }
+  process.exit(0);
+}
+if (['chatsperre', 'chatfrei', 'chatsperren'].includes(command)) {
+  const list = path.join(dataDir, 'chatsperre.json'); const map = await silencedList(list); const days = Number(process.argv[4] ?? 7);
+  if (command === 'chatsperren') console.log(map.size ? [...map].map(([id, until]) => `${id}  bis ${when(until)}`).join('\n') : 'Niemand ist gesperrt.');
+  else if (!/^p[\w-]{4,30}$/.test(arg || '')) { console.error('Wen? Die Kennung steht in der Meldung oder bei „spieler <name>“.'); process.exit(1); }
+  else if (command === 'chatfrei') { if (map.delete(arg)) { await saveSilenced(list, map); console.log(`Darf wieder schreiben: ${arg}`); } else console.log(`${arg} war nicht gesperrt.`); }
+  else if (!(days > 0 && days <= 3650)) { console.error('Für wie viele Tage? Bitte eine Zahl von 1 bis 3650.'); process.exit(1); }
+  else { map.set(arg, Date.now() + days * 864e5); await saveSilenced(list, map); console.log(`Im Chat gesperrt: ${arg}, ${days} Tage. Das gilt spätestens nach zehn Sekunden. Aufheben: node server/verwalten.mjs chatfrei ${arg}`); }
   process.exit(0);
 }
 if (command === 'zurueckspielen') {

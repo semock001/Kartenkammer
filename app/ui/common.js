@@ -34,11 +34,12 @@ export function pips(n, max = 5) {
 export const LEVELS = () => ['', tr('leicht', 'easy'), tr('mittel', 'medium'), tr('stark', 'strong'), tr('Profi', 'pro')];
 export const levelMark = (l) => h('span.level', { 'data-l': l }, [1, 2, 3, 4].map((n) => h(l >= n ? 'i.on' : 'i')), ` ${LEVELS()[l] || ''}`);
 
-export function toast(text, bad) {
+/** open: Was passiert, wenn man auf den Hinweis tippt */
+export function toast(text, bad, open) {
   const area = document.getElementById('toasts');
-  const el = h(`div.toast.notch${bad ? '.bad' : ''}`, text);
+  const el = open ? h('button.toast.notch', { type: 'button', onclick: () => { el.remove(); open(); } }, text) : h(`div.toast.notch${bad ? '.bad' : ''}`, text);
   area.append(el); if (bad) play('error');
-  setTimeout(() => el.remove(), Math.max(2600, text.length * 55));
+  setTimeout(() => el.remove(), Math.max(open ? 6000 : 2600, text.length * 55));
 }
 
 const open = [];

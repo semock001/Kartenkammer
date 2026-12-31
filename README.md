@@ -52,7 +52,7 @@ Kartensets und Münzen brauchen nur Bilder. Ein Spiel ist eine einzige JavaScrip
 | `app/` | Oberfläche |
 | `server/` | Spielserver mit Lobbys, Chat, Bestenliste, Turnieren und Tischrunden |
 | `android/` | Android-App mit Bluetooth-Tischen |
-| `catalog/` | die 50 Spiele im Regal, fertige Chatsätze |
+| `catalog/` | die 50 Spiele im Regal, fertige Chatsätze und Chatbausteine |
 | `examples/` | Beispielpakete |
 | `tools/` | Prüfwerkzeug, Paketindex, Grafik-Skripte |
 | `docs/` | [Konzept](docs/KONZEPT.md), [alle 50 Spiele mit Aufwand](docs/SPIELE.md), [alle Hausregeln](docs/HAUSREGELN.md), [Spielen am selben Ort](docs/LOKAL.md), [Protokoll](docs/PROTOKOLL.md), [Umstieg auf Firebase](docs/FIREBASE.md) |

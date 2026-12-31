@@ -14,6 +14,8 @@ export const DEFAULT_LIMITS = {
   secretIp: { size: 12, perMinute: 6 },       // je Adresse
   board: { size: 25, perMinute: 90 },         // je Verbindung
   report: { size: 5, perMinute: 0.5 },        // je Spieler
+  saal: { size: 6, perMinute: 15 },           // je Spieler: Nachrichten im Chat für alle und beim Flüstern
+  saalAll: { size: 40, perMinute: 180 },      // alle zusammen im Chat für alle
   tournament: { size: 10, perMinute: 10 },    // je Spieler: an-, abmelden, einchecken
   look: { size: 40, perMinute: 120 },         // je Verbindung: Turniere und Tischrunden ansehen
   circle: { size: 20, perMinute: 20 },        // je Spieler: beitreten, gehen, einstellen

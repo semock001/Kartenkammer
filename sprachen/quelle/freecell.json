@@ -55,7 +55,7 @@
   "The free cells on the left each hold one card. On the right you build each suit from ace to king.": "Links sind die freien Zellen, dort parkt je eine Karte. Rechts sammelst du jede Farbe vom Ass bis zum König.",
   "No sure way to win is known for this deal. It may not work out.": "Für dieses Spiel ist kein sicherer Weg bekannt. Vielleicht geht es nicht auf.",
   "{0}, to empty {1}": "{0}, ins Leere {1}",
-  "No.": "Nr.",
+  "Game no.": "Nr.",
   "Only one cell": "Nur eine Zelle",
   "Only 2 cells": "Nur 2 Zellen",
   "Only 3 cells": "Nur 3 Zellen",

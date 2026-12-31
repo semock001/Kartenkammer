@@ -17,6 +17,8 @@ export const tx = (text) => {
   if (!book || text == null || typeof text !== 'object') return t(text, german() ? 'de' : 'en');
   return text[settings.lang] ?? book.say(text.en ?? t(text, 'en'));
 };
+/** Wie tx, setzt danach einen Wert in die Lücke {0} ein, samt passendem Artikel. */
+export const fillIn = (text, value) => { const x = tx(text); return value == null ? x : book ? book.fill(x, { 0: value }) : x.replace('{0}', () => value); };
 /** Für Texte, die nur auf Englisch vorliegen, etwa zusammengesetzte Kartennamen. */
 export const say = (en) => (book ? book.say(en) : en);
 export const translator = () => book;

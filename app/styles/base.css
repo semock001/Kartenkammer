@@ -83,7 +83,7 @@ a { color: var(--brass); }
 
 .toast-area { position: fixed; z-index: 95; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: grid; gap: 8px; width: min(440px, calc(100% - 24px)); pointer-events: none; }
 body:has(.table) .toast-area { top: max(64px, calc(env(safe-area-inset-top) + 56px)); bottom: auto; }
-.toast { padding: 10px 16px 12px; background: var(--paper); color: #2a1a2e; font-size: calc(20px * var(--z)); text-align: center; animation: pop .18s; } .toast.bad { background: #ffd9cf; }
+.toast { padding: 10px 16px 12px; background: var(--paper); color: #2a1a2e; font-size: calc(20px * var(--z)); text-align: center; animation: pop .18s; } .toast.bad { background: #ffd9cf; } button.toast { pointer-events: auto; cursor: pointer; border: 0; font-family: inherit; width: 100%; }
 
 .note { font-size: calc(18px * var(--z)); color: var(--muted); line-height: 1.3; } .note.warn { color: #ffb3a6; }
 .empty { padding: 22px 14px; text-align: center; background: rgba(16, 8, 26, .35); display: grid; gap: 12px; justify-items: center; }

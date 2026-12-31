@@ -12,7 +12,7 @@
  *
  * Nachrichten: docs/PROTOKOLL.md
  *
- * Mehr als Tische kann ein Modul beisteuern (server/turniere.js, server/tischrunden.js): hub.use(modul).
+ * Mehr als Tische kann ein Modul beisteuern (server/turniere.js, server/tischrunden.js, server/saal.js): hub.use(modul).
  * Der Gastgeber in der Android-App benutzt keins, für ihn ändert sich dadurch nichts.
  *   handlers             { nachrichtentyp: (link, msg, rid) => … }
  *   welcome(player)      zusätzliche Felder für das Willkommen
@@ -357,7 +357,7 @@ export class Hub {
   _lobbyView(lobby) {
     return {
       id: lobby.id, code: lobby.managed ? null : lobby.code, name: lobby.name, game: lobby.pack.id, state: lobby.state,
-      private: this._freeText(lobby), locked: !!lobby.secret, hostId: lobby.hostId, rounds: lobby.rounds, goal: lobby.single ? null : goalOf(lobby.pack.manifest, lobby.options),
+      private: this._freeText(lobby), locked: !!lobby.secret, listed: !!lobby.listed, hostId: lobby.hostId, rounds: lobby.rounds, goal: lobby.single ? null : goalOf(lobby.pack.manifest, lobby.options),
       options: lobby.options, help: lobby.help, players: lobby.seats.length, freeText: this._freeText(lobby), startsAt: lobby.startsAt,
       ...(this.modules.length ? { tournament: lobby.tournament || null, circle: lobby.circle || null } : {}),
       seats: lobby.seats.map((s, i) => {
@@ -545,7 +545,7 @@ export class Hub {
       invited = !!lobby;
       if (lobby) this._refundSecret(link);
       else fail('not-found', 'Zu diesem Code gibt es keinen Tisch.', 'There is no table with this code.');
-    } else lobby = this.lobbies.get(string(msg.id, 40, 'id'));
+    } else { lobby = this.lobbies.get(string(msg.id, 40, 'id')); invited = msg.karte != null && lobby?.passes?.get(string(msg.karte, 40, 'karte')) === player.id; }   // Einladung aus dem Chat (saal.js)
     const password = this._password(msg.password);
     const gone = () => fail('not-found', 'Diesen Tisch gibt es nicht mehr.', 'This table no longer exists.');
     if (!lobby) gone();
@@ -928,10 +928,12 @@ export class Hub {
     lobby.touched = now;
     out.at = now;
     const receivers = this._humans(lobby);
-    this.chatLog.set(out.id, { text: out.text ?? `[${out.phrase}]`, from: player.id, name: player.name, game: lobby.pack.id, at: now, seen: new Set(receivers.map((p) => p.id)), reported: new Set() });
-    if (this.chatLog.size > 2000) this.chatLog.delete(this.chatLog.keys().next().value);
+    this.remember(out.id, { text: out.text ?? `[${out.phrase}]`, from: player.id, name: player.name, game: lobby.pack.id, at: now, seen: new Set(receivers.map((p) => p.id)), reported: new Set() });
     for (const p of receivers) this._toPlayer(p, out, { link, rid });
   }
+
+  /** Merkt sich eine Nachricht eine Stunde lang, damit man sie melden kann. */
+  remember(id, entry) { this.chatLog.set(id, entry); if (this.chatLog.size > 4000) this.chatLog.delete(this.chatLog.keys().next().value); }
 
   async onReport(link, msg, rid) {
     const { player } = link;
@@ -943,6 +945,7 @@ export class Hub {
       entry.reported.add(player.id);
       await this.store.addReport({ at: this.clock.now(), game: entry.game, reporterId: player.id, offenderId: entry.from, offenderName: entry.name, text: entry.text, reason });
       this.log(`Neue Meldung eingegangen. Ansehen mit: node server/verwalten.mjs meldungen`);
+      this.reported?.({ text: entry.text, name: entry.name, id: entry.from, wo: entry.game, at: entry.at, reason });
     }
     this._ok(link, rid);
   }
@@ -976,6 +979,7 @@ export class Hub {
     const now = this.clock.now();
     for (const b of Object.values(this.buckets)) b.sweep();
     for (const [id, c] of this.chatLog) if (c.at < now - 3600000) this.chatLog.delete(id);
+    for (const m of this.modules) m.sweep?.(now);
     for (const lobby of [...this.lobbies.values()]) {
       const idle = now - lobby.touched;
       if (lobby.state === 'open' ? idle > this.times.idleLobby : lobby.state === 'done' ? idle > this.times.doneLobby : idle > this.times.idleSolo) {
