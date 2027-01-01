@@ -52,3 +52,52 @@ test('Fehler in Übersetzungen fallen auf', () => {
   assert.equal(problem('{0} points', 'puntos', 'es').kind, 'missing'); assert.equal(problem('{0} points', '{1} puntos {0}', 'es').kind, 'odd'); assert.equal(problem('Play the {0}', 'Juega {le:0}', 'es').kind, 'odd'); assert.equal(problem('{s1} wins', 'gana', 'es').kind, 'missing'); assert.equal(problem('**a** b', '**a b', 'es').kind, 'odd'); assert.equal(problem('a', 'a {', 'es').kind, 'odd');
   for (const [code, l] of Object.entries(LANGS)) { assert.ok(l.name); assert.doesNotThrow(() => new Intl.NumberFormat(l.locale), code); for (const f of Object.values(l.forms || {})) assert.ok(f.length >= 4, code); }
 });
+
+const book = (lang, dict) => { const t = new Translator(lang); t.add('app', dict); return t; };
+
+test('Serbisch: Zahlen, Fälle und Endungen', () => {
+  const t = book('sr', { king: 'kralj', queen: 'dama', hearts: 'herc', spades: 'pik', kings: 'kraljevi', queens: 'dame', two: 'dva', five: 'pet', three: 'tri', '{0} of {1}': '{0} {1}', '{0} cards': '{0} {#0:karta|karte|karata}', 'Play the {0}': 'Odigraj {a:0}', '{0} beats {1}': '{0} tuče {a:1}', 'without {0}': 'bez {g:0}', '{0} is played': '{0} je odigran{~a:0}', 'the last card': 'poslednja karta', 'Take {0}': 'Uzmi {a:0}' });
+  for (const [en, x] of [['21 cards', '21 karta'], ['3 cards', '3 karte'], ['12 cards', '12 karata'], ['105 cards', '105 karata'], ['Play the queen of spades', 'Odigraj damu pik'], ['king of hearts beats king of spades', 'kralj herc tuče kralja pik'], ['without queen of hearts and king of spades', 'bez dame herc i kralja pik'], ['queen of spades is played', 'dama pik je odigrana'], ['three kings', 'tri kralja'], ['two queens', 'dve dame'], ['five kings', 'pet kraljeva'], ['Take the last card', 'Uzmi poslednju kartu']]) assert.equal(t.say(en), x);
+  assert.equal(t.deck('Odigraj damu pik', { Q: { en: 'Ober' }, S: { en: 'Leaves' } }), 'Odigraj obera list'); assert.equal(problem('{0} cards', '{0} {#0:karta|karte}', 'sr').kind, 'odd'); assert.equal(problem('{0} cards', '{0} {#0:karta|karte|karata}', 'sr'), null); assert.equal(problem('{0} x', '{a:0} x', 'sr'), null); assert.equal(problem('{0} x', '{a:0} x', 'hi').kind, 'odd');
+});
+
+test('Chinesisch: volle Satzzeichen, keine Leerzeichen, Zählwort', () => {
+  const t = book('zh', { king: 'K', queen: 'Q', ace: 'A', kings: 'K', three: '三', hearts: '红桃', spades: '黑桃', '{0} of {1}': '{1}{0}', '{0} points': '{0}分', 'New game': '新游戏', Pass: '过', '{0} wins {1}': '{0}赢得{1}' });
+  for (const [en, x] of [['king of hearts', '红桃K'], ['{s0}: 12 points', '{s0}：12分'], ['three kings', '三张K'], ['New game!', '新游戏！'], ['Pass. New game', '过。新游戏'], ['Pass (12 points)', '过（12分）'], ['king, queen and ace', 'K、Q和A'], ['1,000 points', '1,000分'], ['{s0} wins 12 points', '{s0}赢得12分']]) assert.equal(t.say(en), x);
+  assert.equal(t.deck('打出黑桃Q，Anna', { Q: { en: 'Ober' }, S: { en: 'Leaves' } }), '打出叶子Ober，Anna');
+});
+
+test('Hindi und Bengalisch: Beugung vor Nachsilben, । am Ende', () => {
+  const hi = book('hi', { king: 'बादशाह', queen: 'बेगम', ace: 'इक्का', hearts: 'पान', '{0} of {1}': '{1} {ka:0}', 'Beat {0}': '{0} को हराएँ', '{0} plays {1}': '{0} ने {1} खेल{~a:1}', 'New game': 'नया खेल', Pass: 'पास' });
+  for (const [en, x] of [['king of hearts', 'पान का बादशाह'], ['queen of hearts', 'पान की बेगम'], ['Beat ace of hearts', 'पान के इक्के को हराएँ'], ['{s0} plays queen of hearts', '{s0} ने पान की बेगम खेली'], ['Pass. New game.', 'पास। नया खेल।']]) assert.equal(hi.say(en), x);
+  assert.equal(hi.deck('पान की बेगम', { Q: { en: 'Ober' }, H: { en: 'Bells' } }), 'घंटी का ओबर');
+  const bn = book('bn', { king: 'সাহেব', ace: 'টেক্কা', kings: 'সাহেব', three: 'তিন', hearts: 'হরতন', '{0} of {1}': '{1}ের {0}', 'value of {0}': '{0}ের মান', 'Give {0} to {1}': '{1}কে {0} দিন' });
+  for (const [en, x] of [['king of hearts', 'হরতনের সাহেব'], ['value of ace', 'টেক্কার মান'], ['value of 7', '7-এর মান'], ['three kings', 'তিনটি সাহেব'], ['Give ace to {s0}', '{s0}-কে টেক্কা দিন']]) assert.equal(bn.say(en), x);
+  assert.equal(bn.deck('হরতনের সাহেব', { H: { en: 'Bells' } }), 'ঘণ্টার সাহেব');
+});
+
+test('„{0} of {1}“ ist eine Karte oder ein Anteil', () => {
+  const t = book('zh', { king: 'K', hearts: '红桃', '{0} of {1}': '{1}{0}', '{0} tricks': '{0}墩' }); assert.equal(t.say('3 of 10'), '3/10'); assert.equal(t.say('3 of 10 tricks'), '3/10墩'); assert.equal(t.say('7 of hearts'), '红桃7'); assert.equal(t.say('king of hearts'), '红桃K');
+});
+
+test('Zahlwort oder Karte: „two pots“, aber „six, three, two, ace“ und „higher than a three“', () => {
+  const words = { two: '两', three: '三', six: '六', ace: 'A', threes: '3', 'with {0}': '凭{0}', 'from {0} pots': '来自{0}个底池', 'higher than {0}': '比{0}大', 'You lead. {0}': '你先出。{0}' };
+  const t = book('zh', words); assert.equal(t.say('from two pots'), '来自两个底池'); assert.equal(t.say('with six, three, two, ace'), '凭6、3、2、A'); assert.equal(t.say('higher than three'), '比3大'); assert.equal(t.say('two threes'), '两张3');
+  const sr = book('sr', { one: 'jedan', two: 'dva', seven: 'sedam', king: 'kralj', sevens: 'sedmice' }); assert.equal(sr.say('one seven'), 'jedna sedmica'); assert.equal(sr.say('one king'), 'jedan kralj'); assert.equal(sr.say('two sevens'), 'dve sedmice');
+});
+
+test('Bereich oder Spielstand: „8 to jack“, „8 to 4“, „3 to 1 to 2“', () => {
+  const t = book('zh', { jack: 'J', '{0} to {1}': '{0}到{1}', '{0}: {1} to {2}': '{0}：{1}比{2}', Straight: '顺子', '{0} {1} to {2}': '{0}{1}到{2}', 'The round ends {0}': '本局结束，{0}' });
+  for (const [en, x] of [['8 to jack', '8到J'], ['8 to 4', '8-4'], ['{s1}: 8 to 4', '{s1}：8比4'], ['{s1}: Straight 8 to jack', '{s1}：顺子8到J'], ['{s1}: Straight 3 to 8', '{s1}：顺子3到8'], ['The round ends 3 to 1 to 2', '本局结束，3-1-2']]) assert.equal(t.say(en), x, en);
+  assert.equal(book('sr', { jack: 'žandar' }).say('8 to jack'), '8 do žandara');
+});
+
+test('Werte enden nicht mitten im Satz', () => {
+  const t = book('es', { '{0} in a row': '{0} seguidas', 'three cards': 'tres cartas', '{0} declares {1}': '{0} anuncia {1}', 'three cards in a row': 'tres cartas seguidas', 'You take {0} {1}': 'Te llevas {0} {1}', 'with the {0}': 'con {el:0}', king: 'rey', 'You win {0}.': 'Ganas {0}.', ties: 'empates', 'You win ties. {0}': 'Los empates son tuyos. {0}', clubs: 'tréboles', spades: 'picas', hearts: 'corazones', jack: 'jota', 'Seen: {0}.': 'Vistas: {0}.' });
+  for (const [en, x] of [['{s0} declares three cards in a row', '{s0} anuncia tres cartas seguidas'], ['You take 4 and 6 with the king', 'Te llevas 4 y 6 con el rey'], ['You win ties.', 'Los empates son tuyos.'], ['Seen: Clubs king; Spades jack; Hearts king.', 'Vistas: tréboles: rey; picas: jota; corazones: rey.']]) assert.equal(t.say(en), x, en);
+});
+
+test('Quartett: Figuren auch ohne Nummer, Buchstabenwörter in jeder Schrift', () => {
+  const t = new Translator('hi'); t.add('app', { 'A1 Mottrich': 'A1 मोट्रिश', 'in the stock': 'बंद गड्डी में', 'got {0}?': '{0} है?' }); t.add('schlafmuetze', { SPOONS: 'चम्मच', 'now {0}': 'अब {0}' }); t.open('schlafmuetze');
+  assert.equal(t.say('got Mottrich?'), 'मोट्रिश है?'); assert.equal(t.say('A1 in the stock · A2 {s1}'), 'A1 बंद गड्डी में · A2 {s1}'); assert.equal(t.say('S P O O N S'), 'च म्म च'); assert.equal(t.say('now S'), 'अब च');
+});

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { LANGS } from '../app/sprache.js';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { buildDeck } from '../core/runtime.js';
@@ -18,7 +19,7 @@ function text(wert, wo) {
 }
 function zweisprachig(wert, wo) {
   // Weitere Sprachen stehen nur da, wo das englische Wort noch etwas anderes heißt (Hearts, Spades, Solitaire)
-  assert.deepEqual(Object.keys(wert ?? {}).filter((k) => !['es', 'fr', 'pt'].includes(k)).sort(), ['de', 'en'], `${wo} braucht de und en`);
+  assert.deepEqual(Object.keys(wert ?? {}).filter((k) => !Object.hasOwn(LANGS, k) || k === 'de' || k === 'en').sort(), ['de', 'en'], `${wo} braucht de und en`);
   text(wert.de, `${wo}.de`);
   text(wert.en, `${wo}.en`);
 }

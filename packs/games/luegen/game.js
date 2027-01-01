@@ -290,7 +290,7 @@ export default (kit) => {
     if (phase === 'urteil') {
       const n = cardsText(pileSeen(state, seat)); const over = last(state).cards.length > laidN(last(state));
       const why = state.lie ? over ? { de: 'Eine Karte zu viel!', en: 'One card too many!' } : { de: 'Gelogen!', en: 'A lie!' } : { de: 'Es stimmt!', en: 'It is true!' };
-      return loser === seat ? { de: `${why.de} Du nimmst ${n.de}`, en: `${why.en} You take ${n.en}` } : { de: `${why.de} ${s(loser)} nimmt ${n.de}`, en: `${why.en} ${s(loser)} takes ${n.en}` };
+      const then = loser === seat ? { de: `Du nimmst ${n.de}`, en: `You take ${n.en}` } : { de: `${s(loser)} nimmt ${n.de}`, en: `${s(loser)} takes ${n.en}` }; return { de: `${why.de} ${then.de}`, en: `${why.en} ${then.en}` };
     }
     // sieg
     const lied = last(state).cards.some((c) => !real(c, claim.rank));

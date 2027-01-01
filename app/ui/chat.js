@@ -30,10 +30,10 @@ export function chatParts(session, log, muted, only = null) {
 /** Chat in der Abrechnung: die Sätze, die nach einer Partie passen, und in privaten Runden ein Textfeld. */
 const AFTER = ['gg', 'gut-gespielt', 'knapp', 'danke', 'revanche', 'nicht-schlecht', 'viel-glueck', 'pause', 'tschuess'];
 export function endChat(session, log, muted) {
-  const { list, quick, form, refresh } = chatParts(session, log, muted, AFTER); const el = h('section.end-chat', { 'aria-label': 'Chat' }, list, quick, form); el.refresh = () => { refresh(); el.classList.toggle('still', !log.some((m) => !muted.has(m.from.id))); }; el.refresh(); return el;
+  const { list, quick, form, refresh } = chatParts(session, log, muted, AFTER); const el = h('section.end-chat', { 'aria-label': tr('Chat', 'Chat') }, list, quick, form); el.refresh = () => { refresh(); el.classList.toggle('still', !log.some((m) => !muted.has(m.from.id))); }; el.refresh(); return el;
 }
 export function chatPanel(session, log, muted, close) {
   const { list, quick, form, refresh } = chatParts(session, log, muted);
-  const el = h('section.chat', { 'aria-label': 'Chat' }, h('header', h('h2', 'Chat'), h('button.icon', { type: 'button', 'aria-label': tr('Chat schließen', 'Close chat'), onclick: close }, '✕')), list, quick, form || h('span'));
+  const el = h('section.chat', { 'aria-label': tr('Chat', 'Chat') }, h('header', h('h2', tr('Chat', 'Chat')), h('button.icon', { type: 'button', 'aria-label': tr('Chat schließen', 'Close chat'), onclick: close }, '✕')), list, quick, form || h('span'));
   el.refresh = refresh; return el;
 }

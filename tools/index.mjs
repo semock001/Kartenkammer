@@ -31,7 +31,7 @@ const base = new URL('../', import.meta.url);
 const files = ['index.html', 'manifest.webmanifest', 'docs/IMPRESSUM.md', 'docs/DATENSCHUTZ.md'];
 async function walk(dir) {
   for (const e of (await readdir(new URL(dir, base), { withFileTypes: true })).sort((a, b) => (a.name < b.name ? -1 : 1))) {
-    if (e.isDirectory()) await walk(`${dir}${e.name}/`);
+    if (e.isDirectory()) { if (`${dir}${e.name}` !== 'assets/fonts/sprachen') await walk(`${dir}${e.name}/`); }   // Schriften für einzelne Sprachen kommen mit der Sprache
     else if (!/\.(txt|map)$/.test(e.name)) files.push(`${dir}${e.name}`);
   }
 }

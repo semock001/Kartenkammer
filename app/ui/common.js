@@ -100,7 +100,7 @@ export function paceField(pace, onchange) {
 }
 
 /** Spielhilfe in drei Stufen. Intern heißt die dritte „faul“. */
-export const helpName = (mode) => ({ frei: tr('jeder selbst', 'everyone chooses'), aktiv: tr('Aktiv', 'Active'), aus: tr('Aus', 'Off'), faul: 'Foul' })[mode] || mode;
+export const helpName = (mode) => ({ frei: tr('jeder selbst', 'everyone chooses'), aktiv: tr('Aktiv', 'Active'), aus: tr('Aus', 'Off'), faul: tr('Foul', 'Foul') })[mode] || mode;
 /** open: mit der Auswahl „jeder selbst“ für Online-Tische. manifest: nennt, was ein Foul in diesem Spiel kostet. */
 export function helpField(value, onchange, manifest, open = false) {
   const words = {

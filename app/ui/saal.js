@@ -1,6 +1,6 @@
 /* Chat für alle und Flüstern. Geschrieben wird mit Bausteinen, jeder liest sie in seiner Sprache. */
 import { h, fill } from '../dom.js';
-import { tr, tx, locale, countryName, num } from '../i18n.js';
+import { tr, tx, fillIn, locale, countryName, num } from '../i18n.js';
 import { settings } from '../store.js';
 import * as packs from '../packs.js';
 import { blockOf, partsText, searchBlocks } from '../saal.js';
@@ -29,7 +29,7 @@ function askValue(kind) {
 
 /** Knopf zum Chat mit der Zahl ungelesener Nachrichten. Er zeigt sich, sobald man schon einmal online war. */
 export function chatButton(app, cls = 'blue') {
-  const badge = h('span.badge'); const b = btn(['Chat', badge], () => openSaal(app), cls); b.classList.add('chat-btn');
+  const badge = h('span.badge'); const b = btn([tr('Chat', 'Chat'), badge], () => openSaal(app), cls); b.classList.add('chat-btn');
   const draw = () => { const n = app.saal.news; badge.textContent = num(n); badge.hidden = !n; b.hidden = app.online.state === 'online' ? !app.saal.ready : !(settings.online && settings.name); }; let shown = false;
   const off = app.saal.on('change', () => { if (b.isConnected) shown = true; else if (shown) { off(); return; } draw(); }); draw(); return b;
 }
@@ -38,7 +38,7 @@ export function chatButton(app, cls = 'blue') {
 export async function openSaal(app, { to = null, teile = [], tisch = false } = {}) {
   if (!await ensureOnline(app)) return; const hall = app.saal; if (!hall.ready) { toast(tr('Dieser Spielserver hat noch keinen Chat für alle.', 'This game server does not have a public chat yet.'), true); return; }
   let view = to?.id || 'alle'; if (to) hall.with(to); let tray = [...teile]; let table = tisch; let group = packs.blocks[teile.length ? 1 : 0].id; let find = '';
-  const s = sheet('Chat', { wide: true, onclose: () => { off(); hall.look(null); } }); s.body.classList.add('saal'); hall.join(true); hall.look(view);
+  const s = sheet(tr('Chat', 'Chat'), { wide: true, onclose: () => { off(); hall.look(null); } }); s.body.classList.add('saal'); hall.join(true); hall.look(view);
   const tabs = h('div.saal-tabs'); const log = h('div.log', { role: 'log', 'aria-live': 'polite' }); const bench = h('div.saal-bank'); const tools = h('div.saal-tools');
 
   const openTable = () => { const l = app.backend === app.online ? app.online.lobby : null; return l && l.state === 'open' && !l.tournament && !l.circle ? l : null; };
@@ -73,7 +73,7 @@ export async function openSaal(app, { to = null, teile = [], tisch = false } = {
       view === 'alle' && l?.listed && h('label.saal-mit', h('input', { type: 'checkbox', checked: table, onchange: (e) => { table = e.target.checked; } }), tr('Meinen Tisch anhängen', 'Attach my table')));
   };
   const drawTools = () => {
-    const chip = (b) => h('button.chip.notch', { type: 'button', onclick: () => add(b) }, b.luecke ? tx(b.text).replace(/\{[^}]*0\}\.?/, '…') : tx(b.text));
+    const chip = (b) => h('button.chip.notch', { type: 'button', onclick: () => add(b) }, fillIn(b.text, b.luecke && '…').replace(/…[.。।]$/, '…'));
     const box = h('div.saal-steine'); const list = () => (find ? searchBlocks(find) : packs.blocks.find((g) => g.id === group).bausteine); const fillBox = () => fill(box, list().map(chip), find && !list().length && h('p.note', tr('Dazu gibt es keinen Baustein.', 'There is no phrase for that.')));
     const input = h('input.input', { type: 'text', value: find, maxlength: '40', autocomplete: 'off', enterkeyhint: 'send', placeholder: tr('Suchen, zum Beispiel gg', 'Search, for example gg'), 'aria-label': tr('Baustein suchen', 'Find a phrase'), oninput: () => { find = input.value.trim(); cats.hidden = !!find; fillBox(); }, onkeydown: (e) => { if (e.key !== 'Enter') return; e.preventDefault(); const [first] = searchBlocks(input.value); if (first && input.value.trim()) add(first); else if (!input.value.trim()) send(); } });
     const cats = chips(packs.blocks.map((g) => ({ value: g.id, label: tx(g.name) })), group, (v) => { group = v; fillBox(); toGroup(); }, tr('Thema', 'Topic')); const toGroup = () => { const on = cats.querySelector('[aria-pressed="true"]'); if (on) cats.scrollLeft = on.offsetLeft - cats.offsetLeft - 40; }; cats.classList.add('saal-gruppen'); const w = view !== 'alle' && hall.whispers.get(view);

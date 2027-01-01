@@ -2,7 +2,7 @@
 
 <img src="assets/icons/icon-192.png" width="96" alt="Symbol der Kartenkammer: goldenes Schlüsselloch auf rotem Kartenrücken">
 
-Klassische Kartenspiele im Bücherregal. Zieh ein Buch heraus, lies die Regeln und spiel los: gegen Computergegner, mit Freunden oder an offenen Tischen. Im Browser, auf dem Handy und am Rechner. Kostenlos, ohne Werbung, ohne Konto. Auf Deutsch, Englisch, Spanisch, Französisch und Portugiesisch.
+Klassische Kartenspiele im Bücherregal. Zieh ein Buch heraus, lies die Regeln und spiel los: gegen Computergegner, mit Freunden oder an offenen Tischen. Im Browser, auf dem Handy und am Rechner. Kostenlos, ohne Werbung, ohne Konto. In zehn Sprachen: Deutsch, English, Español, Français, Português, Bahasa Indonesia, 简体中文, हिन्दी, বাংলা und Srpski.
 
 **Spielbar:** alle 50 Bücher im Regal. Skat, Mau-Mau, Rommé, Solitär, Doppelkopf, Poker, Schafkopf, Canasta, Schwimmen, Blackjack, Präsident, Bauernskat, Schwarzer Peter, Spider, Bridge, Jass (Schieber), Quartett, Schnapsen, Lügen, Sechsundsechzig, Watten, Gin Rommé, FreeCell, Hearts, Krieg, Durak, Binokel, Tarock (Königrufen), Siebzehn und Vier, Go Fish, Spades, Paare finden, Belote, Pyramide, Dou Dizhu, Schlafmütze, Oh Hell, Cribbage, Euchre, Scopa, Katz und Maus, Whist, Französisches Tarot, Baccarat, Pişti, Briscola, Palace, Speed, Fan Tan, Pikett.
 
@@ -74,6 +74,6 @@ Für die Webseite, den Spielserver kartenkammer.chko.eu und die Android-App: [Im
 
 ## Lizenz
 
-Copyright © 2026 semock001. Freie Software unter der [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only). Grafiken der Karten, Münzen und Figuren sowie die Beispielpakete stehen unter CC0. Die Schriften Jersey und Grenze stehen unter der SIL Open Font License ([Jersey](assets/fonts/LICENSE-Jersey.txt), [Grenze](assets/fonts/LICENSE-Grenze.txt)).
+Copyright © 2026 semock001. Freie Software unter der [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only). Grafiken der Karten, Münzen und Figuren sowie die Beispielpakete stehen unter CC0. Die Schriften Jersey und Grenze stehen unter der SIL Open Font License ([Jersey](assets/fonts/LICENSE-Jersey.txt), [Grenze](assets/fonts/LICENSE-Grenze.txt)), ebenso Fusion Pixel für Chinesisch, Teko und Tiro Devanagari für Hindi, Mina und Tiro Bangla für Bengalisch ([Lizenzen](assets/fonts/sprachen)).
 
 Gespielt wird um Spielgeld ohne jeden Wert.

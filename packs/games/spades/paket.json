@@ -3,7 +3,7 @@
   "kind": "game",
   "id": "spades",
   "version": "1.0.0",
-  "name": { "de": "Spades", "en": "Spades", "es": "Picas", "fr": "Spades", "pt": "Espadas" },
+  "name": { "de": "Spades", "en": "Spades", "es": "Picas", "fr": "Spades", "pt": "Espadas", "id": "Spades", "zh": "黑桃王", "hi": "स्पेड्स", "bn": "স্পেডস", "sr": "Pik" },
   "author": "semock001",
   "license": "AGPL-3.0-only",
   "entry": "game.js",

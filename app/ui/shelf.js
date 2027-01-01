@@ -39,7 +39,8 @@ export function coverOf(book) { const n = hash(book.id); const cover = { skat: '
 
 let ruler;
 /** Größte Schrift, mit der ein Titel auf den Buchrücken passt. */
-function fit(text, room, max) { ruler ||= document.createElement('canvas').getContext('2d'); ruler.font = '100px "Jersey 10"'; return Math.max(13, Math.min(max, (room / (ruler.measureText(text).width * 1.02 + text.length * 2)) * 100)); }
+const headFont = () => getComputedStyle(document.documentElement).getPropertyValue('--head').trim() || '"Jersey 10"';
+function fit(text, room, max) { ruler ||= document.createElement('canvas').getContext('2d'); ruler.font = `100px ${headFont()}`; return Math.max(13, Math.min(max, (room / (ruler.measureText(text).width * 1.02 + text.length * 2)) * 100)); }
 
 function spine(book, H, phone) {
   const { cover, n } = coverOf(book); const live = !!book.pack; const name = tx(book.name);
@@ -97,7 +98,7 @@ export function shelfView(app, focusGame) {
     h(`div.nook${known ? '' : '.fresh'}`, todayBox(app), known ? sealBar(app) : easyBar()), reminder(app),
     h('nav.bar', btn(saves.get(last) ? tr('Weiterspielen', 'Continue playing') : tr('Sofort spielen', 'Play now'), () => quickStart(app), 'gold'), bridge.here && btn(tr('Am selben Ort', 'Same room'), () => openNearby(app), 'blue'), (!bridge.here || settings.server || config.home) && btn(tr('Online', 'Online'), () => openOnline(app), 'blue'), chatButton(app), btn(tr('Werkstatt', 'Workshop'), () => openWorkshop(app)), btn(tr('Einstellungen', 'Settings'), () => openSettings(app)), search), h('div.sorting', chips([{ value: 'live', label: full() ? tr('Beliebte zuerst', 'Popular first') : tr('Spielbare zuerst', 'Playable first') }, { value: 'kinds', label: tr('Nach Kategorien', 'By category') }], settings.shelf, (v) => { setSetting('shelf', v); draw(); }, tr('Regal ordnen', 'Arrange the shelf'))), holder,
     h('footer.legend', h('span', full() ? tr(`${free} Bücher, und jedes lässt sich spielen.`, `${free} books, and every one of them is playable.`) : tr(`${free} von ${books().length} Büchern sind spielbar. Die grauen warten noch auf ihre Regeln.`, `${free} of ${books().length} books are playable. The grey ones are still waiting for their rules.`)), h('button', { type: 'button', onclick: () => import('./settings.js').then((m) => m.openAbout()) }, tr('Über, Impressum, Datenschutz', 'About, legal, privacy'))));
-  draw(); drawMe(); document.fonts?.load?.('20px "Jersey 10"', 'aş').then(() => { if (root.isConnected || !holder.isConnected) draw(); });
+  draw(); drawMe(); document.fonts?.load?.(`20px ${headFont()}`, `aş${books().map((b) => tx(b.name)).join('')}`).then(() => { if (root.isConnected || !holder.isConnected) draw(); });
   let width = innerWidth; const onResize = () => { if (!root.isConnected) { off(); return; } if (Math.abs(innerWidth - width) > 8) { width = innerWidth; draw(); } };
   const day = dayKey(); const onShow = () => { if (!root.isConnected) off(); else if (!document.hidden && dayKey() !== day && !document.querySelector('.sheet-back, .reader')) app.home(); };   // über Nacht offen geblieben: neues Kalenderblatt
   const offs = [storeEvents.on('settings', (k) => { if (!root.isConnected) return off(); if (k !== 'lang') { drawMe(); if (['cards', 'text'].includes(k)) draw(); } return null; }), storeEvents.on('purse', drawMe), packs.events.on('change', () => { if (root.isConnected) draw(); })];

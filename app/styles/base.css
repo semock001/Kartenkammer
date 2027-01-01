@@ -2,11 +2,17 @@
 @font-face { font-family: "Jersey 15"; src: url("../../assets/fonts/jersey-15-latin-400-normal.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "Grenze"; src: url("../../assets/fonts/grenze-latin-500-normal.woff2") format("woff2"); font-weight: 400 500; font-display: swap; }
 @font-face { font-family: "Grenze"; src: url("../../assets/fonts/grenze-latin-700-normal.woff2") format("woff2"); font-weight: 600 700; font-display: swap; }
-/* ş und Ş fehlen in den Schriften oben: tools/grafik/schriftzusatz.py */
-@font-face { font-family: "Jersey 10"; src: url("../../assets/fonts/zusatz-jersey-10.woff2") format("woff2"); font-display: swap; unicode-range: U+015E-015F; }
-@font-face { font-family: "Jersey 15"; src: url("../../assets/fonts/zusatz-jersey-15.woff2") format("woff2"); font-display: swap; unicode-range: U+015E-015F; }
-@font-face { font-family: "Grenze"; src: url("../../assets/fonts/zusatz-grenze-500.woff2") format("woff2"); font-weight: 400 500; font-display: swap; unicode-range: U+015E-015F; }
-@font-face { font-family: "Grenze"; src: url("../../assets/fonts/zusatz-grenze-700.woff2") format("woff2"); font-weight: 600 700; font-display: swap; unicode-range: U+015E-015F; }
+/* Buchstaben wie č, ş und ł, geladen nur bei Bedarf */
+@font-face { font-family: "Jersey 10"; src: url("../../assets/fonts/jersey-10-latin-ext-400-normal.woff2") format("woff2"); font-display: swap; unicode-range: U+100-17F, U+180-24F, U+259, U+2C7, U+2D8-2DD, U+300-36F, U+1E00-1EFF; }
+@font-face { font-family: "Jersey 15"; src: url("../../assets/fonts/jersey-15-latin-ext-400-normal.woff2") format("woff2"); font-display: swap; unicode-range: U+100-17F, U+180-24F, U+259, U+2C7, U+2D8-2DD, U+300-36F, U+1E00-1EFF; }
+@font-face { font-family: "Grenze"; src: url("../../assets/fonts/grenze-latin-ext-500-normal.woff2") format("woff2"); font-display: swap; font-weight: 400 500; unicode-range: U+100-17F, U+180-24F, U+259, U+2C7, U+2D8-2DD, U+300-36F, U+1E00-1EFF; }
+@font-face { font-family: "Grenze"; src: url("../../assets/fonts/grenze-latin-ext-700-normal.woff2") format("woff2"); font-display: swap; font-weight: 600 700; unicode-range: U+100-17F, U+180-24F, U+259, U+2C7, U+2D8-2DD, U+300-36F, U+1E00-1EFF; }
+/* Schriften für weitere Sprachen. Nicht im Offline-Grundstock, sw.js holt sie mit der Sprache (LANGS in app/sprache.js). */
+@font-face { font-family: "Kammer Hindi"; src: url("../../assets/fonts/sprachen/hi-teko.woff2") format("woff2"); font-display: swap; size-adjust: 112%; }
+@font-face { font-family: "Kammer Hindi Buch"; src: url("../../assets/fonts/sprachen/hi-tiro.woff2") format("woff2"); font-display: swap; size-adjust: 96%; }
+@font-face { font-family: "Kammer Bangla"; src: url("../../assets/fonts/sprachen/bn-mina.woff2") format("woff2"); font-display: swap; size-adjust: 90%; }
+@font-face { font-family: "Kammer Bangla Buch"; src: url("../../assets/fonts/sprachen/bn-tiro.woff2") format("woff2"); font-display: swap; size-adjust: 96%; }
+@font-face { font-family: "Kammer Han"; src: url("../../assets/fonts/sprachen/zh-fusion.woff2") format("woff2"); font-display: swap; size-adjust: 92%; }
 
 :root {
   --ink: #160e20; --night: #1d1429; --plum: #2f2143; --plum-2: #45325f; --plum-3: #6a5488;
@@ -20,6 +26,11 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { height: 100%; background: var(--night); -webkit-text-size-adjust: 100%; }
+:root:lang(hi) { --head: "Jersey 10", "Kammer Hindi", "Noto Sans Devanagari", sans-serif; --ui: "Jersey 15", "Kammer Hindi", "Noto Sans Devanagari", sans-serif; --book: "Grenze", "Kammer Hindi Buch", "Noto Serif Devanagari", serif; }
+:root:lang(bn) { --head: "Jersey 10", "Kammer Bangla", "Noto Sans Bengali", sans-serif; --ui: "Jersey 15", "Kammer Bangla", "Noto Sans Bengali", sans-serif; --book: "Grenze", "Kammer Bangla Buch", "Noto Serif Bengali", serif; }
+:root:lang(zh) { --head: "Jersey 10", "Kammer Han", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; --ui: "Jersey 15", "Kammer Han", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; --book: "Grenze", "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", "SimSun", serif; }
+/* Die Zeichen hängen an einer Linie zusammen und haben Zeichen darüber und darunter */
+:root:is(:lang(hi), :lang(bn)) * { letter-spacing: 0 !important; } :root:is(:lang(hi), :lang(bn)) :is(h1, h2, h3, .icon, .chip, .tag) { line-height: 1.25; } :root:is(:lang(hi), :lang(bn)) .t-bar :is(h1, .sub) { line-height: 1.45; } :root:lang(zh) .t-bar h1 { line-height: 1.25; } :root:lang(bn) .said { font-size: calc(13px * var(--z)); }
 body { margin: 0; min-height: 100%; color: var(--text); font: 400 calc(20px * var(--z))/1.25 var(--ui); overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; } ul, ol { list-style: none; }
 h1, h2, h3 { font-weight: 400; font-family: var(--head); line-height: 1; text-wrap: balance; }

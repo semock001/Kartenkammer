@@ -1,6 +1,6 @@
 # Translating
 
-Kartenkammer is available in German, English, Spanish, French and Portuguese (Brazil). Anyone can improve texts or start a new language. No programming needed.
+Kartenkammer is available in German, English, Spanish, French, Portuguese (Brazil), Indonesian, Chinese (Simplified), Hindi, Bengali and Serbian (Latin script). Anyone can improve texts or start a new language. No programming needed.
 
 Deutsche Fassung: [UEBERSETZEN.md](UEBERSETZEN.md)
 
@@ -37,6 +37,10 @@ You do not have to translate everything. Whatever is missing appears in English.
 
 If an article comes before what is put in, it has to match. There are forms for that. In Spanish `Juega {el:0}` becomes “Juega **el** rey de corazones” or “Juega **la** reina de corazones”. An ending on its own is `{~o:0}`: `{El:0} fue jugad{~o:0}`. The app lists the forms of a language above the texts, and they are defined in `app/sprache.js`.
 
+If a word depends on a number, this works in every language: `{0} {#0:poen|poena|poena}` puts in the Serbian word that matches the number in `{0}`. Give as many forms as your language has plural steps. Serbian has three: for 1, 21, 31, for 2 to 4, and for everything else.
+
+Serbian can also decline cards and suits: `{a:0}` accusative, `{g:0}` genitive, `{d:0}` dative, `{i:0}` instrumental. `Odigraj {a:0}` with “dama herc” becomes “Odigraj damu herc”. In capitals (`{A:0}`) the word starts with a capital letter.
+
 ## For developers
 
 German and English are part of the source code, for example `tr('Neue Partie', 'New game')` or `{ de: …, en: … }`. All other languages are dictionaries with the English text as the key:
@@ -55,11 +59,15 @@ sprachen/neu/                  submitted files that are not built in yet
 | `node tools/sprachen/einbauen.mjs --pruefen` | writes nothing, reports errors. Also runs for every pull request |
 | `node tools/sprachen/abdeckung.mjs` | plays all games and lists texts that would stay English in a translated app |
 
-To add a language, enter its name and number format under `LANGS` in `app/sprache.js`, for example `it: { name: 'Italiano', locale: 'it-IT' }`, and run `einbauen.mjs`. Articles are optional.
+To add a language, enter its name and number format under `LANGS` in `app/sprache.js`, for example `it: { name: 'Italiano', locale: 'it-IT' }`, and run `einbauen.mjs`. Articles and cases are optional.
+
+**Other scripts:** Chinese, Hindi and Bengali have their own font files in `assets/fonts/sprachen/`. They are loaded only when someone picks that language, and are then available offline too. `fonts` in `LANGS` names the files of a language, `app/styles/base.css` uses them with `:root:lang(…)`. The Chinese font contains only the characters that occur in `sprachen/zh/`. After changes there, cut it again with `tools/grafik/schrift_zh.py`. Without a file of its own, a language is shown in the font of the device, which works as well.
 
 Submitted texts are licensed under the [AGPL 3.0](../LICENSE), like the whole project.
 
 ## Word list
+
+Indonesian, Chinese, Hindi, Bengali and Serbian have files of their own: [id](uebersetzen/id.md), [zh](uebersetzen/zh.md), [hi](uebersetzen/hi.md), [bn](uebersetzen/bn.md), [sr](uebersetzen/sr.md).
 
 ### Names of the games
 

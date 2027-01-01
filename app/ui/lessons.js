@@ -50,7 +50,7 @@ export function teacher(table, note) {
   const l = table.lesson; const go = (what) => () => { if (table.pending) return; table.pending = true; table.later(() => { table.pending = false; }, 400); table.session.step(what); };
   const says = l.answered?.say || null; const right = l.answered?.right; const asking = l.kind === 'ask' && !right;
   const more = l.note ? h('p.off', table.text(l.note)) : says ? h(`p.${right ? 'yes' : 'off'}`, table.text(says)) : note ? h('p.now', note) : null;
-  return h(`div.teacher${l.kind === 'do' ? '.do' : ''}${l.old ? '.old' : ''}`, { role: 'group', 'aria-label': 'Tutorial' },
+  return h(`div.teacher${l.kind === 'do' ? '.do' : ''}${l.old ? '.old' : ''}`, { role: 'group', 'aria-label': tr('Tutorial', 'Tutorial') },
     h('img.portrait', { src: packs.avatarUrl('eule'), alt: '' }),
     h('div.says', { 'aria-live': 'polite' }, h('p', table.text(l.text || '')), more, asking && h('div.answers', l.answers.map((a, i) => btn(table.text(a), go(i), l.answered?.i === i ? 'red small' : 'paper small')))),
     h('div.steps', btn('‹', go('back'), 'muted small', { disabled: !l.back, 'aria-label': tr('Einen Schritt zurück', 'One step back'), title: tr('Einen Schritt zurück', 'One step back') }), h('div.track', { role: 'img', 'aria-label': tr(`Schritt ${l.at + 1} von ${l.count}`, `Step ${l.at + 1} of ${l.count}`) }, h('i', { style: { width: `${Math.round((l.at + 1) / l.count * 100)}%` } })),

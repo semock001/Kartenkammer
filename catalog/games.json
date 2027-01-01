@@ -156,7 +156,12 @@
       "en": "Solitaire",
       "es": "Solitario",
       "fr": "Solitaire",
-      "pt": "Paciência"
+      "pt": "Paciência",
+      "id": "Solitaire",
+      "zh": "纸牌接龙",
+      "hi": "सॉलिटेयर",
+      "bn": "সলিটেয়ার",
+      "sr": "Pasijans"
     },
     "aka": [
       "Klondike",
@@ -1160,7 +1165,12 @@
       "en": "Hearts",
       "es": "Corazones",
       "fr": "Dame de pique",
-      "pt": "Copas"
+      "pt": "Copas",
+      "id": "Hearts",
+      "zh": "红心大战",
+      "hi": "हार्ट्स",
+      "bn": "হার্টস",
+      "sr": "Herc"
     },
     "aka": [
       "Black Lady"
@@ -1510,7 +1520,12 @@
       "en": "Spades",
       "es": "Picas",
       "fr": "Spades",
-      "pt": "Espadas"
+      "pt": "Espadas",
+      "id": "Spades",
+      "zh": "黑桃王",
+      "hi": "स्पेड्स",
+      "bn": "স্পেডস",
+      "sr": "Pik"
     },
     "aka": [],
     "category": "stich",

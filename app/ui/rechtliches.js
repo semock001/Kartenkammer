@@ -18,8 +18,8 @@ export const openPrivacy = () => (config.privacy ? open(config.privacy, '_blank'
 
 export function openImprint() {
   if (config.imprint) { open(config.imprint, '_blank', 'noopener'); return; }
-  const who = operator(); if (!who) { openDoc('docs/IMPRESSUM.md', 'Impressum'); return; }
-  const s = sheet('Impressum');   // Anschrift Zeile für Zeile, damit man sie so abschreiben kann
+  const who = operator(); if (!who) { openDoc('docs/IMPRESSUM.md', tr('Impressum', 'Legal notice')); return; }
+  const s = sheet(tr('Impressum', 'Legal notice'));   // Anschrift Zeile für Zeile, damit man sie so abschreiben kann
   s.body.append(h('div.blurb', { style: paper }, h('p', 'Angaben gemäß § 5 DDG'), h('address', { style: { fontStyle: 'normal', margin: '12px 0' } }, [who.name, ...who.anschrift].map((line) => h('div', line))), h('p', 'E-Mail: ', h('a', { href: `mailto:${who.mail}` }, who.mail))));
   s.footer(btn(tr('Nachricht schreiben', 'Send a message'), openContact, 'gold'));
 }

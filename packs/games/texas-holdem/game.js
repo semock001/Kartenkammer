@@ -880,7 +880,7 @@ export default (kit) => {
   function swapTip(state, seat) {
     const j = judge(state); const hand = state.hands[seat]; const out = habit(j, hand.map(code), limitOf(state)); const v = worth(state, seat); const k = kind(v);
     if (j.low === 'nur') return { de: 'Hier gewinnt das niedrigste Blatt: Behalte verschiedene kleine Karten.', en: 'The lowest hand wins here: keep different small cards.' };
-    if (!out.length) return { de: `Du hast schon ${A_KIND[k].de}. Behalte alles.`, en: `You already have ${A_KIND[k].en}. Keep everything.` };
+    if (!out.length) return k ? { de: `Du hast schon ${A_KIND[k].de}. Behalte alles.`, en: `You already have ${A_KIND[k].en}. Keep everything.` } : { de: 'Mehr Karten darfst du nicht tauschen. Behalte alles.', en: 'You may not swap any more cards. Keep everything.' };
     if (k === PAIR || k === TRIPS) return { de: `Behalte ${k === PAIR ? 'dein Paar' : 'deinen Drilling'} und tausch den Rest.`, en: `Keep your ${k === PAIR ? 'pair' : 'three of a kind'} and swap the rest.` }; if (k === TWO) return { de: 'Behalte beide Paare und tausch die fünfte Karte. Vielleicht wird ein Full House daraus.', en: 'Keep both pairs and swap the fifth card. It may turn into a full house.' };
     if (out.length === 1) return { de: 'Dir fehlt nur eine Karte zu einem starken Blatt. Tausch die, die nicht passt.', en: 'You are one card short of a strong hand. Swap the one that does not fit.' };
     return { de: 'Du hast noch nichts. Behalte die höchsten Karten und tausch den Rest.', en: 'You have nothing yet. Keep your highest cards and swap the rest.' };

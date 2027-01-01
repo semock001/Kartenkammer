@@ -259,6 +259,7 @@
   "{0} Calling pays from {1}%, or a bit more against a raise.": "{0} Mitgehen lohnt sich ab {1} %, gegen Erhöhungen lieber mit etwas mehr.",
   "The lowest hand wins here: keep different small cards.": "Hier gewinnt das niedrigste Blatt: Behalte verschiedene kleine Karten.",
   "You already have {0}. Keep everything.": "Du hast schon {0}. Behalte alles.",
+  "You may not swap any more cards. Keep everything.": "Mehr Karten darfst du nicht tauschen. Behalte alles.",
   "Keep your pair and swap the rest.": "Behalte dein Paar und tausch den Rest.",
   "Keep your three of a kind and swap the rest.": "Behalte deinen Drilling und tausch den Rest.",
   "Keep both pairs and swap the fifth card. It may turn into a full house.": "Behalte beide Paare und tausch die fünfte Karte. Vielleicht wird ein Full House daraus.",

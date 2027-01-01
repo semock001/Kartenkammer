@@ -257,12 +257,14 @@ export default (kit) => {
     if (goal.art === 'reihe') return lower ? { de: `Eine niedrigere Reihe mit ${goal.n} Karten, oder passen`, en: `A lower run of ${goal.n} cards, or pass` } : { de: `Eine höhere Reihe mit ${goal.n} Karten, oder passen`, en: `A higher run of ${goal.n} cards, or pass` };
     if (goal.i === JOKER && goal.n === 1 && rules(state).dreischlaegt) return { de: 'Die Pik-Drei schlägt den Joker', en: 'The three of spades beats the joker' };
     if (rules(state).gleich !== 'nein' || goal.n > 4) {
-      const w = WORDS[letter(goal.i)]; const k = goal.n < 5 ? { de: ['', 'Eine Karte', 'Ein Paar', 'Ein Drilling', 'Vier Gleiche'][goal.n], en: ['', 'One card', 'A pair', 'Three', 'Four'][goal.n] } : { de: `${up(COUNT.de[goal.n])} Gleiche`, en: up(COUNT.en[goal.n]) }; const eq = rules(state).gleich !== 'nein';
+      const w = WORDS[letter(goal.i)]; const k = goal.n < 5 ? { de: ['', 'Eine Karte', 'Ein Paar', 'Ein Drilling', 'Vier Gleiche'][goal.n], en: ['', 'One card', 'A pair', 'Three of a kind', 'Four of a kind'][goal.n] } : { de: `${up(COUNT.de[goal.n])} Gleiche`, en: up(COUNT.en[goal.n]) }; const eq = rules(state).gleich !== 'nein';
       return eq ? { de: `${k.de}: ${w[0]} oder ${lower ? 'niedriger' : 'höher'}, oder passen`, en: `${k.en}: ${w[2]} or ${lower ? 'lower' : 'higher'}, or pass` } : { de: `${k.de} ${lower ? 'unter' : 'über'} ${w[0]}, oder passen`, en: `${k.en} ${lower ? 'below' : 'above'} ${w[2]}, or pass` };
     }
-    const kind = { de: ['', 'Höher als', 'Ein Paar höher als', 'Einen Drilling höher als', 'Vier höher als'][top.cards.length], en: ['', 'Higher than', 'A pair higher than', 'Three higher than', 'Four higher than'][top.cards.length] };
-    const r = letter(goal.i);
-    return lower ? { de: `${kind.de.replace('höher', 'niedriger').replace('Höher', 'Niedriger')} ${WORDS[r][0]}, oder passen`, en: `${kind.en.replace('higher', 'lower').replace('Higher', 'Lower')} ${WORDS[r][2]}, or pass` } : { de: `${kind.de} ${WORDS[r][0]}, oder passen`, en: `${kind.en} ${WORDS[r][2]}, or pass` };
+    const [d, , e] = WORDS[letter(goal.i)]; const n = top.cards.length;
+    if (n === 1) return lower ? { de: `Niedriger als ${d}, oder passen`, en: `Lower than ${e}, or pass` } : { de: `Höher als ${d}, oder passen`, en: `Higher than ${e}, or pass` };
+    if (n === 2) return lower ? { de: `Ein Paar niedriger als ${d}, oder passen`, en: `A pair lower than ${e}, or pass` } : { de: `Ein Paar höher als ${d}, oder passen`, en: `A pair higher than ${e}, or pass` };
+    if (n === 3) return lower ? { de: `Einen Drilling niedriger als ${d}, oder passen`, en: `Three of a kind lower than ${e}, or pass` } : { de: `Einen Drilling höher als ${d}, oder passen`, en: `Three of a kind higher than ${e}, or pass` };
+    return lower ? { de: `Vier niedriger als ${d}, oder passen`, en: `Four of a kind lower than ${e}, or pass` } : { de: `Vier höher als ${d}, oder passen`, en: `Four of a kind higher than ${e}, or pass` };
   }
   const nextLead = (state) => (state.hands[state.top.seat].length ? state.top.seat : after(state, state.top.seat, (s) => state.hands[s].length));
 

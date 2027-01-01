@@ -83,7 +83,7 @@ export class TableView {
     const iconBtn = (label, sign, fn, cls = 'muted') => btn(sign, fn, cls, { 'aria-label': label, title: label });
     this.lastBtn = iconBtn(tr('Letzter Stich', 'Last trick'), tr('Stich', 'Trick'), () => this.showLast()); this.lastBtn.hidden = true;
     this.hintBtn = iconBtn(tr('Tipp', 'Hint'), tr('Tipp', 'Hint'), () => { this.hintBtn.disabled = true; this.session.hint(); }, 'green'); this.hintBtn.hidden = !this.session.can.hint;
-    this.chatBtn = iconBtn(tr('Chat öffnen', 'Open chat'), 'Chat', () => this.toggleChat()); this.chatBtn.hidden = !this.session.can.chat; this.chatBtn.append(this.chatBadge);
+    this.chatBtn = iconBtn(tr('Chat öffnen', 'Open chat'), tr('Chat', 'Chat'), () => this.toggleChat()); this.chatBtn.hidden = !this.session.can.chat; this.chatBtn.append(this.chatBadge);
     this.el = h('main.table', h('header.t-bar', iconBtn(tr('Menü', 'Menu'), '☰', () => this.menu()), h('div.names.grow', h('h1', tx(this.manifest.name)), this.sub), this.lastBtn, this.hintBtn, this.chatBtn), this.info, this.felt, this.live);
     add(this.felt, [this.layer, this.dock]);
     this.felt.addEventListener('pointerdown', (e) => this.down(e)); this.felt.addEventListener('pointermove', (e) => this.move(e)); this.felt.addEventListener('pointerup', (e) => this.up(e)); this.felt.addEventListener('pointercancel', () => this.cancel());
@@ -273,7 +273,7 @@ export class TableView {
   /** Fehlerzähler am Schild: Fouls dieser Runde mit ihren Strafpunkten, sonst die Fehlversuche der Partie. */
   failText(i) {
     const { help } = this.view.table; const n = help?.fails[i]; const fouls = help?.fouls?.[i]; const fine = this.manifest.foul?.points;
-    if (fouls && fine) return `${fouls} ${fouls === 1 ? 'Foul' : 'Fouls'} (−${fouls * fine})`;
+    if (fouls && fine) return `${tr(`${fouls} ${fouls === 1 ? 'Foul' : 'Fouls'}`, `${fouls} ${fouls === 1 ? 'foul' : 'fouls'}`)} (−${fouls * fine})`;
     return n ? tr(`${n} Fehler`, `${n} ${n === 1 ? 'mistake' : 'mistakes'}`) : '';
   }
   /** Ohne Spielhilfe verrät der Satz unten nicht, was erlaubt ist: „Du bist dran: Herz bedienen“ wird zu „Du bist dran“. */

@@ -8,11 +8,12 @@ import { unlock } from './audio.js';
 import { tidy } from './tag.js';
 import { bridge } from './nearby/bridge.js';
 import { h, fill } from './dom.js';
+import { LANGS } from './sprache.js';
 import { mine } from './ui/turniere.js';
 
 const root = document.getElementById('app');
 function apply() {
-  document.documentElement.lang = settings.lang;
+  document.documentElement.lang = LANGS[settings.lang]?.html ?? settings.lang;
   document.documentElement.classList.toggle('no-crt', !settings.crt);
   document.documentElement.classList.toggle('calm', !settings.motion);
   const z = textScale(); document.documentElement.style.setProperty('--zoom', String(z)); document.documentElement.classList.toggle('large-text', z > 1);

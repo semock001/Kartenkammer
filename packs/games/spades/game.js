@@ -420,11 +420,11 @@ export default (kit) => {
       else zones.push({ id: 'trick', kind: 'trick', cards: trick.map((t) => show(t.card, { by: t.seat })) });
       const play = phase === 'spiel' || phase === 'stich'; const any = state.sum.some((x) => x);
       const seats = hands.map((h, i) => {
-        const badges = []; const nil = isNil(state, i); const pre = state.blind[i] ? both('blind ', 'blind ') : both('', '');
+        const badges = []; const nil = isNil(state, i);
         if (state.frei) badges.push({ text: stiche(state.tricks[i]), tone: 'muted' });
         else if (state.bids[i] === null) { if (state.skip[i]) badges.push({ text: play || over ? stiche(state.tricks[i]) : both('sagt nichts an', 'does not bid'), tone: 'muted' }); else if (phase === 'reizen' || phase === 'blind') badges.push({ text: i === state.turn ? both('sagt an', 'bidding') : both('noch nichts', 'no bid yet'), tone: 'muted' }); }
-        else if (nil) badges.push({ text: state.tricks[i] ? both(`Nil geplatzt (${state.tricks[i]})`, `nil broken (${state.tricks[i]})`) : both(`${pre.de}Nil`, `${pre.en}Nil`), tone: state.tricks[i] ? 'red' : 'gold' });
-        else badges.push(play || over ? { text: both(`${state.tricks[i]} von ${state.bids[i]}`, `${state.tricks[i]} of ${state.bids[i]}`), tone: state.tricks[i] < state.bids[i] ? 'blue' : state.tricks[i] === state.bids[i] ? 'green' : 'muted' } : { text: both(`${pre.de}${stiche(state.bids[i]).de}`, `${pre.en}${stiche(state.bids[i]).en}`), tone: 'blue' });
+        else if (nil) badges.push({ text: state.tricks[i] ? both(`Nil geplatzt (${state.tricks[i]})`, `nil broken (${state.tricks[i]})`) : state.blind[i] ? both('blind Nil', 'blind Nil') : both('Nil', 'Nil'), tone: state.tricks[i] ? 'red' : 'gold' });
+        else badges.push(play || over ? { text: both(`${state.tricks[i]} von ${state.bids[i]}`, `${state.tricks[i]} of ${state.bids[i]}`), tone: state.tricks[i] < state.bids[i] ? 'blue' : state.tricks[i] === state.bids[i] ? 'green' : 'muted' } : { text: state.blind[i] ? both(`blind ${stiche(state.bids[i]).de}`, `blind ${stiche(state.bids[i]).en}`) : stiche(state.bids[i]), tone: 'blue' });
         if (!duo && any) badges.push({ text: both(`ges. ${minus(state.sum[i])}`, `total ${minus(state.sum[i])}`), tone: 'muted' });
         return { cards: h.length, tricks: state.tricks[i], badges };
       });

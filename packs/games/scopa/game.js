@@ -226,7 +226,7 @@ export default (kit) => {
       });
       const facts = []; if (state.goal && state.piles.length < 4) state.sum.forEach((x, k) => facts.push({ label: side(state, k, seat), value: String(x) })); facts.push({ label: { de: 'Stapel', en: 'Stock' }, value: state.stock.length ? String(state.stock.length) : { de: 'leer', en: 'empty' } });
       const l = state.lastTrick; const w = l && words(l.cards);
-      const lastTrick = l && { winner: l.winner, label: l.card ? { de: `${w.de} ${withCard(l.card).de}`, en: `${w.en} ${withCard(l.card).en}` } : { de: 'Vom Tisch', en: 'From the table' }, cards: [...(l.card ? [show(l.card, { by: l.winner, note: { de: 'gespielt', en: 'played' } })] : []), ...l.cards.map((c) => show(c, { by: l.winner, note: { de: 'genommen', en: 'taken' } }))] };
+      const lastTrick = l && { winner: l.winner, label: l.card ? { de: `${w.de} ${withCard(l.card).de}`, en: `${w.en} with the ${word(l.card, 1)}` } : { de: 'Vom Tisch', en: 'From the table' }, cards: [...(l.card ? [show(l.card, { by: l.winner, note: { de: 'gespielt', en: 'played' } })] : []), ...l.cards.map((c) => show(c, { by: l.winner, note: { de: 'genommen', en: 'taken' } }))] };
       const why = {}; if (rules.pflicht && phase === 'spiel' && seat === state.turn) for (const c of drop(state.hands[seat], playable(state, seat))) why[c] = { de: 'Wer etwas nehmen kann, muss nehmen', en: 'If you can take something, you must' };
       return { phase, prompt: prompt(state, seat), tip: tip(state, seat), why, seats, zones, facts, ...(lastTrick ? { lastTrick } : {}) };
     },
