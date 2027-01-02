@@ -22,6 +22,10 @@
  * count: Was zwischen Zahlwort und Karte steht („三张K“). edge: Zeichen, die zum Wort gehören, '' wenn Endungen direkt anhängen.
  * headLast: Das Hauptwort steht hinten („पान की बेगम“). cases: Wörter in ihren Fällen, Nominativ, dann in der Reihenfolge von caseOf.
  */
+import ar from './sprachen/ar.js';
+import it from './sprachen/it.js';
+import tr from './sprachen/tr.js';
+
 const MARKS = '\\p{L}\\p{M}';
 /** Chinesisch: Satzzeichen in voller Breite, keine Leerzeichen außer um lateinische Namen */
 const chinese = (x) => (!/\p{Script=Han}/u.test(x) ? x : x.replace(/(?<=[\p{Script=Han}”）}%]|\p{Script=Han}[^.。]*\d)\.(?=\s|$)/gu, '。').replace(/, /g, '，').replace(/: |:$/g, '：').replace(/; /g, '；').replace(/ ?\(([^()]*)\)/g, '（$1）').replace(/(?<=[\p{Script=Han}”）}\d])([!?])/gu, (c) => (c === '!' ? '！' : '？'))
@@ -75,6 +79,7 @@ export const LANGS = {
     cards: { C: ['tref', 'tref', 'm'], S: ['pik', 'pik', 'm'], H: ['herc', 'herc', 'm'], D: ['karo', 'karo', 'm'], J: ['žandari', 'žandar', 'm'], Q: ['dame', 'dama', 'f'] },
     decks: { Acorns: ['žir', 'žir', 'm'], Leaves: ['list', 'list', 'm'], Bells: ['zvono', 'zvono', 'm'], Shields: ['štit', 'štit', 'm'], Roses: ['ruža', 'ruža', 'f'], Batons: ['štap', 'štap', 'm'], Swords: ['mač', 'mač', 'm'], Cups: ['pehar', 'pehar', 'm'], Coins: ['zlatnik', 'zlatnik', 'm'], Knight: ['konjanik', 'konjanik', 'm'], Ober: ['ober', 'ober', 'm'], Unter: ['unter', 'unter', 'm'], Under: ['under', 'under', 'm'] },
     gender: { f: 'dama karta desetka devetka osmica sedmica šestica petica četvorka trojka dvojka slika boja grupa kombinacija gomila kolona ruka runda partija ponuda baza', mp: 'kraljevi žandari kečevi džokeri štihovi aduti parovi poeni žetoni novčići', fp: 'karte dame desetke devetke osmice sedmice šestice petice četvorke trojke dvojke slike boje kombinacije' } },
+  it, tr, ar,
 };
 /** Diese beiden stehen im Quelltext selbst, alle anderen kommen aus Wörterbüchern. */
 export const isSource = (lang) => lang === 'de' || lang === 'en';
@@ -107,7 +112,7 @@ const kindsOf = (lang) => { let have; try { have = new Intl.PluralRules(lang).re
 /** Platzhalter müssen in der Übersetzung alle vorkommen, und nur sie. Gibt null zurück oder sagt, was nicht stimmt. */
 export function problem(en, text, lang) {
   const want = new Set([...en.matchAll(HOLE)].map((m) => m[1])); const have = new Set(); let odd = null; const { forms = {}, caseOf = [], locale } = LANGS[lang] || {};
-  const plain = text.replace(COUNT, (all, n, list) => { if (!want.has(n) || list.split('|').length !== kindsOf(locale || lang).length) odd = all; return ''; });
+  const plain = text.replace(COUNT, (all, n, list) => { if (/#/.test(list)) have.add(n); if (!want.has(n) || list.split('|').length !== kindsOf(locale || lang).length) odd = all; return ''; });
   const rest = plain.replace(FILL, (all, end, form, n) => { if (!end) have.add(n); if (form && !end && !forms[form.toLowerCase()] && !caseOf.includes(form.toLowerCase())) odd = all; if (!want.has(n)) odd = all; return ''; });
   if (odd) return { kind: 'odd', what: odd }; for (const n of want) if (!have.has(n)) return { kind: 'missing', what: `{${n}}` };
   const seats = (s) => [...new Set(s.match(/\{s\d\}/g) || [])].sort().join(); if (seats(en) !== seats(text)) return { kind: 'missing', what: seats(en) || seats(text) };
@@ -151,7 +156,9 @@ export class Translator {
   }
 
   /** Satzanfang klein. Schriften ohne kleine Buchstaben behalten „J“ und „AI“, wie sie sind. */
-  #low(t) { return this.info.flat ? t : t[0].toLowerCase() + t.slice(1); }
+  #low(t) { return this.info.flat ? t : t[0].toLocaleLowerCase(this.info.locale) + t.slice(1); }
+  /** Satzanfang groß, türkisch i → İ */
+  #cap(t) { return t ? t[0].toLocaleUpperCase(this.info.locale) + t.slice(1) : t; }
   #mend(out) { for (const m of this.info.mend || []) out = typeof m === 'function' ? m(out) : out.replace(m[0], m[1]); return out; }
 
   /** So viel wie möglich übersetzt: Werte wie die Namen von Mitspielern bleiben stehen, von mehreren Sätzen notfalls einer. */
@@ -169,7 +176,7 @@ export class Translator {
     const order = this.#order(); if (/^(\{s\d\}|[A-Z]\d?(?!\p{L})|[^\p{L}])*$/u.test(en)) return this.#letters(en, order.slice(0, 1)) ?? this.#digits(en);   // Zahlen, Spielernamen, Kartenzeichen wie Q
     if (this.info.ranks && RANKED.has(this.current)) { const t = this.#rank(en); if (t) return t; }
     const near = order.slice(0, 2); const [c] = en; const other = c === c.toLowerCase() ? c.toUpperCase() : c.toLowerCase(); const twin = other === c ? null : other + en.slice(c.length);
-    const word = (a) => { if (a.words.has(en)) return a.words.get(en); if (!twin || depth > 9 || !a.words.has(twin)) return null; const t = a.words.get(twin); return other === other.toUpperCase() ? this.#low(t) : t[0].toUpperCase() + t.slice(1); };   // „The king“ steht vielleicht nur als „the king“ da, oder umgekehrt
+    const word = (a) => { if (a.words.has(en)) return a.words.get(en); if (!twin || depth > 9 || !a.words.has(twin)) return null; const t = a.words.get(twin); return other === other.toUpperCase() ? this.#low(t) : this.#cap(t); };   // „The king“ steht vielleicht nur als „the king“ da, oder umgekehrt
     for (const a of near) if (a.words.has(en)) return a.words.get(en);
     for (const a of near) { const t = word(a); if (t !== null) return t; }
     if (/^[A-Z]\d .* · [A-Z]\d /.test(en)) { const t = en.split(' · ').map((x) => this.find(x, depth + 1)); if (t.every((x) => x != null)) return t.join(' · '); }   // Quartett: „F1 in the stock · F2 {s1}“
@@ -190,10 +197,10 @@ export class Translator {
   #fits(v, en, pos, weight) { return !(/^to (?:\{s\d\}|you)$/.test(v) || (!pos && weight < 12 && /\p{L}.*, \d+$/u.test(v)) || (v.startsWith('more ') && en.slice(0, pos).endsWith('or ')) || /^(?:and|or) | (?:and|or)$/.test(v) || (!pos && (weight < 12 || /^ cards? /.test(en.slice(v.length))) && /^(?:(?:\{s\d\}|You) \p{Ll}|Play \p{Lu})/u.test(v) && !/^(?:\{s\d\}|You) (?:and|or) /.test(v) && /^ \p{L}/u.test(en.slice(v.length))) || (/[^.!?][.!?] +\S/.test(v) && !(!pos && /[.!?]$/.test(v) && /^ \p{Lu}/u.test(en.slice(v.length))) && !(pos + v.length === en.length && /(?: shows|^You show)\. $/.test(en.slice(0, pos)))) || /[:;,]$|^(the|an)$/i.test(v) || v === 'a' || (v === 'A' && /^ (?!or |and |to |is )\p{Ll}/u.test(en.slice(pos + 1))) || (/\S: +\S/.test(v) && (pos || weight < 10) && !(pos + v.length === en.length && (en.slice(0, pos).endsWith('. ') || (weight > 2 && en.slice(0, pos).endsWith(': ')) || v.startsWith('with ')))) || (/^[^ ]+( [^ ]+){0,3}[!?]$/.test(v) && v.length < en.length) || (/[.!?]$/.test(v) && en.endsWith(v) && v.length < en.length)); }
 
   /** Zahlwörter, die eine Karte meinen: „six, three, two, ace“, „higher than a three“, „two of clubs“. Viele Sprachen sagen dazu anders als beim Zählen. */
-  #rank(en) { const t = this.info.ranks?.[en.toLowerCase()]; return !t ? null : /^\p{Lu}/u.test(en) ? t[0].toUpperCase() + t.slice(1) : t; }
+  #rank(en) { const t = this.info.ranks?.[en.toLowerCase()]; return !t ? null : /^\p{Lu}/u.test(en) ? this.#cap(t) : t; }
 
   /** Zahlwort beim Zählen, auch wo es sonst eine Karte meint */
-  #plain(en) { for (const a of this.#order()) if (a.words.has(en)) return a.words.get(en); const low = en.toLowerCase(); for (const a of this.#order()) if (a.words.has(low)) { const t = a.words.get(low); return t[0].toUpperCase() + t.slice(1); } return null; }
+  #plain(en) { for (const a of this.#order()) if (a.words.has(en)) return a.words.get(en); const low = en.toLowerCase(); for (const a of this.#order()) if (a.words.has(low)) { const t = a.words.get(low); return this.#cap(t); } return null; }
 
   /** „Queen of Clubs“ mitten im Satz klein, auch in „Clubs ×1, Spades ×2“ */
   #inner(v, t) {
@@ -231,7 +238,7 @@ export class Translator {
       if (p.weight + KNOWS + 2 <= (best?.weight ?? 0)) continue; if (p.chunk && !en.includes(p.chunk)) continue;
       if (this.info.range && (p.en === '{0} to {1}' || p.en === '{0}: {1} to {2}') && (RANGE.test(en) || (p.en === '{0} to {1}' && !/^\S+ to \S+$/.test(en)) || (p.en === '{0}: {1} to {2}' && !/: \d+ to \d+$/.test(en)))) continue;   // „8 to jack“ ist kein Punktestand, siehe #range
       if (this.info.one && /^one \{0\}$/i.test(p.en) && RANK.test(en.slice(4))) continue;
-      const own = a === this.areas.get(this.current); const whole = p.weight + KNOWS + (own ? 2 : 0); let values = whole > (best?.weight ?? 0) ? this.#fit(p, en, depth, /^\{(?:\p{L}+:)?0\}/u.test(p.text), own) : null; if (values) { if (p.en === '{0} of {1}' && this.info.cards && BEFORE[en.split(' of ').at(-1).toLowerCase()] === 'suit') values[1] = values[1].toLowerCase(); const out = this.info.slash && /^\{0\} of \{1\}(?:\{2\})?$/.test(p.en) && /^\d+\/\d/.test(`${values[0]}/${values[1]}${values[2] ?? ''}`) ? `${values[0]}/${values[1]}${values[2] ?? ''}` : this.info.range && p.en === '{0} to {1}' && /^\d+$/.test(values[0]) && /^\d+$/.test(values[1]) ? `${values[0]}-${values[1]}` : this.fill(p.text, values); best = { en: p.en, weight: whole, text: /^\p{Lu}/u.test(en) && /^\p{Ll}/u.test(out) ? out[0].toUpperCase() + out.slice(1) : out }; continue; }
+      const own = a === this.areas.get(this.current); const whole = p.weight + KNOWS + (own ? 2 : 0); let values = whole > (best?.weight ?? 0) ? this.#fit(p, en, depth, /^\{(?:\p{L}+:)?0\}/u.test(p.text), own) : null; if (values) { if (p.en === '{0} of {1}' && this.info.cards && BEFORE[en.split(' of ').at(-1).toLowerCase()] === 'suit') values[1] = values[1].toLowerCase(); const out = this.info.slash && /^\{0\} of \{1\}(?:\{2\})?$/.test(p.en) && /^\d+\/\d/.test(`${values[0]}/${values[1]}${values[2] ?? ''}`) ? `${values[0]}/${values[1]}${values[2] ?? ''}` : this.info.range && p.en === '{0} to {1}' && /^\d+$/.test(values[0]) && /^\d+$/.test(values[1]) ? `${values[0]}-${values[1]}` : this.fill(p.text, values); best = { en: p.en, weight: whole, text: /^\p{Lu}/u.test(en) && /^\p{Ll}/u.test(out) ? this.#cap(out) : out }; continue; }
       if (strict || p.weight < 3 || p.weight <= (best?.weight ?? 0)) continue; const m = (p.re ||= shape(p.en)).exec(en); if (!m) continue;
       values = {}; [...p.en.matchAll(HOLE)].forEach((x, i) => { values[x[1]] ??= (m[i + 1] ? this.find(m[i + 1], depth + 1) : '') ?? m[i + 1]; }); best = { weight: p.weight, text: this.fill(p.text, values) };
     }
@@ -293,12 +300,12 @@ export class Translator {
   #pair(en, depth) {
     const code = /^([A-Z]\d) (.+)$/s.exec(en); if (code) { const t = this.find(code[2], depth + 1); return t == null ? null : `${code[1]} ${t}`; }   // Quartett: „A1 not {s3}“
     const m = /^(\p{L}+) (.+)$/su.exec(en); const kind = m && BEFORE[m[1].toLowerCase()]; if (!kind) return null; const ranks = kind === 'suit' && m[2].split(', ').every((x) => RANK.test(x)); let b = (kind === 'suit' || m[1].toLowerCase() === 'one' ? this.#rank(m[2]) : null) ?? this.find(m[2], depth + 1); if (b && kind === 'suit' && this.info.slash && !ranks) b = this.#low(b); let a = kind === 'raise' ? (this.info.slash && this.find(m[1], depth + 1)) || m[1] : (kind === 'count' ? this.#plain(m[1]) : null) ?? this.find(m[1], depth + 1); const { forms = {}, two } = this.info;
-    if (a != null && b != null) { const k = this.kind(b); const n = m[1].toLowerCase(); const x = n === 'one' ? (forms.un || forms.um || this.info.one)?.[k % 2]?.trim() : n === 'two' && two ? two[k % 2] : null; if (x) a = a[0] === a[0].toUpperCase() ? x[0].toUpperCase() + x.slice(1) : x; }
+    if (a != null && b != null) { const k = this.kind(b); const n = m[1].toLowerCase(); const x = n === 'one' ? (forms.un || forms.um || this.info.one)?.[k % 2]?.trim() : n === 'two' && two ? two[k % 2] : null; if (x) a = a[0] === a[0].toLocaleUpperCase(this.info.locale) ? this.#cap(x) : x; }
     return a == null || b == null ? null : `${a}${kind === 'suit' && !ranks && (this.info.slash || (/^\p{Lu}/u.test(m[2]) && !CARDNAME.test(m[2]))) ? (this.lang === 'zh' ? '' : ' ') : kind === 'suit' ? (this.lang === 'fr' ? '\u00a0: ' : ': ') : (kind === 'count' && this.info.count) || ' '}${b}`;
   }
 
   /** „The ace must go …“ steht im Wörterbuch hinter „Your turn: “ */
-  #turn(en, order) { const long = `Your turn: ${en[0].toLowerCase()}${en.slice(1)}`; for (const a of order) { const t = a.words.get(long)?.replace(/^[^:：]+(?:: |：)/, ''); if (t && t !== a.words.get(long)) return t[0].toUpperCase() + t.slice(1); } return null; }
+  #turn(en, order) { const long = `Your turn: ${en[0].toLowerCase()}${en.slice(1)}`; for (const a of order) { const t = a.words.get(long)?.replace(/^[^:：]+(?:: |：)/, ''); if (t && t !== a.words.get(long)) return this.#cap(t); } return null; }
 
   /** „S P O O“: So viel vom Wort SPOONS hat jemand schon. */
   #letters(en, order) {
@@ -313,14 +320,14 @@ export class Translator {
   #number(en) { const m = /^(?:(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-(one|two|three|four|five|six|seven|eight|nine))?|(thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen))$/i.exec(en); if (!m) return null; const at = (list, w) => list.split(' ').indexOf(w.toLowerCase()); return String(m[3] ? 13 + at('thirteen fourteen fifteen sixteen seventeen eighteen nineteen', m[3]) : 20 + 10 * at('twenty thirty forty fifty sixty seventy eighty ninety', m[1]) + (m[2] ? 1 + at('one two three four five six seven eight nine', m[2]) : 0)); }
 
   /** Satzanfang groß, im Wörterbuch klein */
-  #small(en, depth) { const low = en[0].toLowerCase(); if (low === en[0]) return null; const t = this.find(low + en.slice(1), depth + 1); return !t ? t : t[0].toUpperCase() + t.slice(1); }
+  #small(en, depth) { const low = en[0].toLowerCase(); if (low === en[0]) return null; const t = this.find(low + en.slice(1), depth + 1); return !t ? t : this.#cap(t); }
 
   /** 0 männlich, 1 weiblich, 2 und 3 die Mehrzahl. Es zählt das erste bekannte Wort vor dem ersten „de“ oder „con“: bei „rey de corazones“ der König. */
-  kind(text) { const words = String(text).toLowerCase().split(/ (?:de|du|des|del|d’|do|da|dos|das|con|com|avec|sin|sem|sans) /)[0].split(/[^\p{L}\p{M}]+/u); for (const w of this.info.headLast ? words.reverse() : words) if (this.kinds.has(w)) return this.kinds.get(w); return 0; }
+  kind(text) { const words = String(text).toLowerCase().split(/ (?:de|du|des|del|d’|do|da|dos|das|di|con|com|avec|sin|sem|sans) /)[0].split(/[^\p{L}\p{M}]+/u); for (const w of this.info.headLast ? words.reverse() : words) if (this.kinds.has(w)) return this.kinds.get(w); return 0; }
 
   /** Welche Form von {#0:…} zur Zahl passt. Zahlwörter stehen in cases-Sprachen wie „tri“ im Wert. */
   #many(v) {
-    const kinds = kindsOf(this.info.locale); const m = /(\d[\d.,]*)\D*$/.exec(String(v)); const word = { jedan: 1, jedna: 1, jedno: 1, dva: 2, dve: 2, tri: 3, četiri: 4 }[String(v).toLowerCase()];
+    const kinds = kindsOf(this.info.locale); const m = /(\d[\d.,]*)\D*$/.exec(String(v)); const word = this.info.numbers?.[v] ?? { jedan: 1, jedna: 1, jedno: 1, dva: 2, dve: 2, tri: 3, četiri: 4 }[String(v).toLowerCase()];
     const n = m ? Number(m[1].replace(/[.,]$/, '').replace(/[.,](?=\d{3}(?:\D|$))/g, '').replace(',', '.')) : word; return n === undefined || Number.isNaN(n) ? kinds.length - 1 : Math.max(0, kinds.indexOf(new Intl.PluralRules(this.info.locale).select(n)));
   }
   /** „dama pik“ im Akkusativ: „damu pik“. Gebeugt wird das erste bekannte Hauptwort und was als Beiwort davorsteht. */
@@ -334,12 +341,13 @@ export class Translator {
   }
 
   fill(text, values) {
-    return text.replace(COUNT, (all, n, list) => (values[n] === undefined ? all : list.split('|')[this.#many(values[n])] ?? all)).replace(FILL, (all, end, form, n) => {
-      let v = values[n]; if (v === undefined) return all; if (end) return this.info.end?.[this.kind(v)] ?? ''; if (!form) return v;
-      const { forms, bare = {}, has } = this.info; const name = form.toLowerCase(); if (this.info.caseOf?.includes(name)) { const x = this.#decline(v, name); return form === name ? x : x[0].toUpperCase() + x.slice(1); } const f = forms?.[name]; if (!f) return v; let k = this.kind(v); const up = (x) => (form[0] === form[0].toUpperCase() ? x[0].toUpperCase() + x.slice(1) : x);
+    return text.replace(COUNT, (all, n, list) => (values[n] === undefined ? all : (list.split('|')[this.#many(values[n])] ?? all).replaceAll('#', () => this.info.numbers?.[values[n]] ?? values[n]))).replace(FILL, (all, end, form, n) => {
+      let v = values[n]; if (v === undefined) return all; if (end) return (this.info.ends?.[form] ?? this.info.end)?.[this.kind(v)] ?? ''; if (!form) return v;
+      const { forms, bare = {}, has } = this.info; const name = form.toLowerCase(); if (this.info.caseOf?.includes(name)) { const x = this.info.decline ? this.info.decline(v, name) : this.#decline(v, name); return form === name ? x : this.#cap(x); } const f = forms?.[name]; if (!f) return v; let k = this.kind(v); const up = (x) => (form[0] === form[0].toUpperCase() ? this.#cap(x) : x);
       // Der Wert bringt schon einen Artikel mit: „la reina“ verliert ihn, „una pareja“ und „más que siete“ behalten ihn
       if (has?.keep.test(v)) return up((this.lang === 'fr' && bare[name] === 'de ' && this.info.vowel.test(v) ? 'd’' : bare[name] || '') + v); const the = has?.drop.exec(v); if (the) { v = v.slice(the[0].length); const own = forms[Object.keys(forms)[0]].indexOf(the[0].toLowerCase()); if (own >= 0 && own < 4) k = own; }
-      let art = f[k]; if (k < 2 && f[4] && this.info.vowel?.test(String(v))) art = typeof f[4] === 'string' ? f[4] : k === 0 ? f[4].m : art;
+      let art = f[k]; if (k < 2 && f[4] && this.info.vowel?.test(String(v))) art = typeof f[4] === 'string' ? f[4] : f[4]['mf'[k]] ?? art;
+      if (f[5] && (this.info.hard.test(String(v)) || (k === 2 && this.info.vowel.test(String(v))))) art = f[5][['m', '', 'mp', ''][k]] ?? art;   // italienisch: lo scarto, gli assi
       return up(art) + v;
     });
   }
@@ -355,8 +363,9 @@ export class Translator {
       const old = cards?.[k] || [this.say(PLAIN[k][0]), this.say(PLAIN[k][1]), 'm']; let now = decks[en];
       if (!now) { if (cards && KNOWN.has(en)) continue; const own = (typeof name === 'object' && name[this.lang]) || this.say(en); now = [own, own, 'm']; if (own === en && KNOWN.has(en)) continue; }
       if (now[0] === old[0]) continue;
-      if (this.info.cases) {   // jeder Fall für sich: „damu“ → „obera“
-        for (const many of old[0] === old[1] ? [old[2].length > 1] : [true, false]) { const a = this.info.cases[old[many ? 0 : 1].toLowerCase()]; const b = this.info.cases[now[many ? 0 : 1].toLowerCase()]; if (a) text = text.replace(new RegExp(`(?<!\\p{L})(${[...new Set(a)].sort((x, y) => y.length - x.length).join('|')})(?![\\p{L}\\u0002])`, 'giu'), (w) => { const put = b?.[a.indexOf(w.toLowerCase())] ?? now[many ? 0 : 1]; return `${w[0] === w[0].toLowerCase() ? put : put[0].toUpperCase() + put.slice(1)}\u0002`; }); }
+      const all = this.info.cases ? (w) => this.info.cases[w.toLowerCase()] : this.info.decline ? (w) => { const own = this.info.decline(w, 'si'); const f = this.info.caseOf.slice(1); return [w, ...f.map((x) => this.info.decline(w, x)), ...f.slice(0, -1).map((x) => this.info.decline(`kupa ${own}`, x).slice(5))]; } : null;
+      if (all && this.info.caseOf.length > 3) {   // jeder Fall für sich: „damu“ → „obera“
+        for (const many of old[0] === old[1] ? [old[2].length > 1] : [true, false]) { const a = all(old[many ? 0 : 1]); const b = all(now[many ? 0 : 1]); if (a) text = text.replace(new RegExp(`(?<!\\p{L})(${[...new Set(a)].sort((x, y) => y.length - x.length).join('|')})(?![\\p{L}\\u0002])`, 'giu'), (w) => { const put = b?.[a.indexOf(w.toLowerCase())] ?? now[many ? 0 : 1]; return `${w[0] === w[0].toLowerCase() ? put : put[0].toUpperCase() + put.slice(1)}\u0002`; }); }
         continue;
       }
       for (const many of old[0] === old[1] ? [old[2].length > 1] : [true, false]) {
