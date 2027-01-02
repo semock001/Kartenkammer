@@ -124,7 +124,7 @@
   "**Split:** Turn two cards of equal value into two hands, each with its own stake. You can play up to three hands, and you may double after splitting. Split aces get only one card each.": "**Dividir:** converteix dues cartes del mateix valor en dues mans, cadascuna amb la seva aposta. Pots jugar fins a tres mans i doblar després de dividir. Els asos dividits només reben una carta cadascun.",
   "Payout": "Pagaments",
   "If you win, you get your stake once more on top.": "Si guanyes, reps l’aposta un altre cop a més de la teva.",
-  "An ace and a ten-value card as your first two cards are a **blackjack** and pay **3 to 2**: 10 coins win 15. All stakes are even, so there are never half coins.": "Un as i una carta de valor 10 com a dues primeres cartes són un **blackjack** i paguen **3 a 2**: per 10 monedes en guanyes 15. Totes les apostes són parelles, així que mai no hi ha mitges monedes.",
+  "An ace and a ten-value card as your first two cards are a **blackjack** and pay **3 to 2**: 10 coins win 15. All stakes are even, so there are never half coins.": "Un as i una carta de valor 10 com a dues primeres cartes són un **blackjack** i paguen **3 a 2**: per 10 monedes en guanyes 15. Totes les apostes són nombres parells, així que mai no hi ha mitges monedes.",
   "After a split, 21 is just an ordinary 21.": "Després de dividir, 21 compta com un 21 normal.",
   "In a tie you get your stake back.": "En cas d’empat recuperes l’aposta.",
   "Rules of thumb": "Regles pràctiques",

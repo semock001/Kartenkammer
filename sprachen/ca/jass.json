@@ -112,7 +112,7 @@
   "Normally yes. But the Buur is the exception: you may always keep it.": "Normalment sí. Però el Buur és l’excepció: sempre te’l pots quedar.",
   "No, the Buur is free": "No, el Buur és lliure",
   "Exactly. You may play any card instead.": "Exacte. Pots jugar qualsevol altra carta.",
-  "Clubs are led, and {s3} has already played the trump nine. May you go under it with the trump seven?": "Surten amb trèvols i {s3} ja hi ha tirat el nou de trumfos. Hi pots posar per sota el set de trumfos?",
+  "Clubs are led, and {s3} has already played the trump nine. May you go under it with the trump seven?": "Surten amb trèvols i {s3} ja ha tirat el nou de trumfos. Hi pots posar per sota el set de trumfos?",
   "No, that is undertrumping": "No, això és fallar per sota",
   "Right. It is only allowed if you hold nothing but trumps.": "Correcte. Només es permet si no tens res més que trumfos.",
   "Yes, if I have no clubs": "Sí, si no tinc trèvols",
@@ -177,6 +177,18 @@
   "**Stöck:** the king and queen of trumps in one hand score 20 as soon as the second one is played.": "**Stöck:** el rei i la reina de trumfos en una mateixa mà donen 20 així que es juga la segona.",
   "Scoring": "Puntuació",
   "Winning all nine tricks is a **match** and adds 100 points.": "Guanyar les nou bases és un **match** i suma 100 punts.",
-  "Everything is multiplied by the factor.": "Tot plegat es multiplica pel multiplicador."
+  "Everything is multiplied by the factor.": "Tot plegat es multiplica pel multiplicador.",
+  "Whoever reaches the target **says thank you**, and the game ends at once. Points are counted in the order Stöck, melds, tricks.": "Qui arriba a l’objectiu **dona les gràcies** i la partida s’acaba de seguida. Els punts es compten per aquest ordre: Stöck, combinacions, bases.",
+  "Buur and Nell with a third card already make good trumps. Without anything like that, push.": "Buur i Nell amb una tercera carta ja fan un bon trumfo. Sense res així, passa la tria.",
+  "If your side chose trumps, draw trumps first so that your aces survive.": "Si el teu bàndol ha triat el trumfo, fes sortir primer els trumfos perquè els teus asos sobrevisquin.",
+  "If your partner is winning the trick, throw in points.": "Si la basa és del teu company, carrega-hi punts.",
+  "Other variants": "Altres variants",
+  "**Coiffeur:** each team plays every box once: ♣ ×1, ♠ ×2, ♦ ×3, ♥ ×4, Obenabe ×5, Undenufe ×6 and Slalom ×7. Only the team that chose scores. There are no melds. Whoever has more in the end wins.": "**Coiffeur:** cada equip juga cada casella una vegada: ♣ ×1, ♠ ×2, ♦ ×3, ♥ ×4, Obenabe ×5, Undenufe ×6 i Slalom ×7. Només puntua l’equip que ha triat. No hi ha combinacions. Guanya qui en té més al final.",
+  "**Slalom:** no trumps, and the highest and the lowest card win in turn.": "**Slalom:** sense trumfo, i la carta més alta i la més baixa guanyen alternativament.",
+  "**Differenzler:** everyone plays alone. Trumps are turned up, and everyone secretly predicts how many points they will win. Whatever you are off by is a penalty. After eight rounds the lowest penalty wins.": "**Differenzler:** tothom juga sol. Es destapa el trumfo i cadascú pronostica en secret quants punts farà. La diferència penalitza. Després de vuit rondes guanya qui té menys penalització.",
+  "**Sidi Barrani:** both teams bid: “90 with roses”, “100 with Obenabe”. After three passes the highest bid stands. If the team makes its points, the bid is added on top, otherwise the opponents get it. There are no factors and no melds.": "**Sidi Barrani:** els dos equips oferten: «90 amb roses», «100 amb Obenabe». Després de tres «Passo» queda l’oferta més alta. Si l’equip fa els seus punts, s’hi suma l’oferta, si no, se l’emporten els rivals. No hi ha multiplicadors ni combinacions.",
+  "You can set the target, the factors, Slalom, Gusti and Mary, kontra, who starts and which way round you play. There are also settings for melds and undertrumping, for who leads after a push, for the match bonus and for having to say thank you yourself.": "Pots ajustar l’objectiu, els multiplicadors, Slalom, Gusti i Mary, la kontra, qui comença i en quin sentit es juga. També hi ha opcions per a les combinacions i per a fallar per sota, per a qui surt després de passar la tria, per a la bonificació del match i per a haver de donar les gràcies tu.",
+  "**Gusti:** Obenabe first, Undenufe after four tricks. **Mary:** the other way round.": "**Gusti:** primer Obenabe, Undenufe després de quatre bases. **Mary:** al revés.",
+  "**Kontra:** the opponents double the round before the first trick, and **rekontra** doubles it again.": "**Kontra:** els rivals doblen la ronda abans de la primera basa, i la **rekontra** la torna a doblar."
  }
 }

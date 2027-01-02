@@ -130,3 +130,13 @@ test('Kartennamen und Zahlen, die der Übersetzer selbst zusammensetzt', () => {
   const ar = book('ar', { kings: 'ملوك', diamonds: 'الديناري', '{0} {1}': '{0} {1}', 'You have {0}': 'معك {0}', 'made of {0}': 'من {0}', triplets: 'ثلاثيات' });
   assert.equal(ar.say('You have 2 kings'), 'معك ملكان'); assert.equal(ar.say('You have 1 diamonds'), 'معك 1 ديناري'); assert.equal(ar.say('made of 2 triplets'), 'من ثلاثيتين'); assert.equal(ar.say('{s0} +3'), '\u200f\u2068{s0}\u2069 \u2066+3\u2069');
 });
+
+test('Große Zahlen behalten ihren Tausenderpunkt', () => {
+  const t = book('pt', { '{0} of {1}': '{0} de {1}', '{0} points': '{0} pontos' }); assert.equal(t.say('100 of 2.000'), '100 de 2.000'); assert.equal(t.say('12.500 points'), '12.500 pontos'); assert.equal(t.say('1,250 points'), '1.250 pontos'); assert.equal(t.say('1.5 points'), '1,5 pontos');
+});
+
+test('Katalanisch: l’ und d’, dues, Partizipien', () => {
+  const t = book('ca', { king: 'rei', queen: 'reina', ace: 'as', aces: 'asos', hearts: 'cors', two: 'dos', bet: 'aposta', jack: 'valet', '{0} of {1}': '{0} de {1}', 'Play the {0}': 'Juga {el:0}', 'value of {0}': 'valor {del:0}', 'a pair of {0}': 'una parella {de:0}', 'an {0}': '{un:0}', '{0} is played': '{El:0} està juga{~t:0}', '{0} cards': '{0} cartes', 'in the bet': 'en la aposta' });
+  for (const [en, x] of [['Play the ace of hearts', 'Juga l’as de cors'], ['Play the queen of hearts', 'Juga la reina de cors'], ['value of ace', 'valor de l’as'], ['a pair of aces', 'una parella d’asos'], ['an queen', 'una reina'], ['Queen of hearts is played', 'La reina de cors està jugada'], ['two cards', 'dues cartes'], ['1 cards', '1 carta'], ['8 to jack', 'del 8 al valet'], ['in the bet', 'en l’aposta']]) assert.equal(t.say(en), x, en);
+  assert.equal(t.deck('Juga l’as de diamants', { D: { en: 'Coins' } }), 'Juga l’as d’ors');
+});

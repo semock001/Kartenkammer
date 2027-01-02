@@ -149,7 +149,8 @@ export class Translator {
   open(area) { if (this.current !== area) { this.current = area; this.#forget(); } }
 
   /** 7.5 → 7,5 und 1,000 → 1.000, wie die Sprache Zahlen schreibt */
-  #digits(en) { return /^[+−-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/.test(en) && /[.,]/.test(en) ? en.replace(/[.,]/g, (c) => (this.marks ||= (() => { const p = new Intl.NumberFormat(this.info.locale, { useGrouping: 'always' }).formatToParts(12345.6); return { ',': p.find((x) => x.type === 'group')?.value ?? '', '.': p.find((x) => x.type === 'decimal')?.value ?? '.' }; })())[c]) : en; }
+  /** Zahlen in der Schreibweise der Sprache. „2.000“ hat die App schon so geschrieben, drei Stellen nach dem Komma gibt es nirgends. */
+  #digits(en) { return /^[+−-]?\d{1,3}(?:\.\d{3})+$/.test(en) ? en : /^[+−-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/.test(en) && /[.,]/.test(en) ? en.replace(/[.,]/g, (c) => (this.marks ||= (() => { const p = new Intl.NumberFormat(this.info.locale, { useGrouping: 'always' }).formatToParts(12345.6); return { ',': p.find((x) => x.type === 'group')?.value ?? '', '.': p.find((x) => x.type === 'decimal')?.value ?? '.' }; })())[c]) : en; }
 
   #order() { const first = [this.current, 'app'].filter((k) => this.areas.has(k)); return [...first, ...[...this.areas.keys()].filter((k) => !first.includes(k))].map((k) => this.areas.get(k)); }
 
@@ -262,7 +263,7 @@ export class Translator {
   }
 
   /** „8 to jack“, „Cent to king“ (upto: bis zum König) */
-  #span(en, depth) { if (this.info.range && /^\d+(?: to \d+){2,}$/.test(en)) return en.replaceAll(' to ', '-'); const m = this.info.range && RANGE.test(en) ? /^(\S+) to (\S+)$/.exec(en) : null; if (!m) return null; const [a, b] = m.slice(1).map((x) => this.#rank(x) ?? this.find(x, depth + 1)); return a == null || b == null ? null : this.fill((!/^\d/.test(m[1]) && !RANK.test(m[1]) && this.info.upto) || this.info.range, { 0: this.info.forms ? this.#low(a) : a, 1: this.#low(b) }); }
+  #span(en, depth) { if (this.info.range && /^\d+(?: to \d+){2,}$/.test(en)) return en.replaceAll(' to ', '-'); const m = this.info.range && RANGE.test(en) ? /^(\S+) to (\S+)$/.exec(en) : null; if (!m) return null; const [a, b] = m.slice(1).map((x) => this.#rank(x) ?? this.find(x, depth + 1)); const to = (!/^\d/.test(m[1]) && !RANK.test(m[1]) && this.info.upto) || this.info.range; return a == null || b == null ? null : this.fill(to, { 0: this.info.forms && !to.startsWith('{0}') ? this.#low(a) : a, 1: this.#low(b) }); }
 
   /** „ace, king and queen“ */
   #list(en, depth) {
@@ -352,6 +353,7 @@ export class Translator {
       if (has?.keep.test(v)) return up((/^(?:fr|ca)$/.test(this.lang) && bare[name] === 'de ' && this.info.vowel.test(v) ? 'd’' : bare[name] || '') + v); const the = has?.drop.exec(v); if (the) { v = v.slice(the[0].length); const own = forms[Object.keys(forms)[0]].indexOf(the[0].toLowerCase()); if (own >= 0 && own < 4) k = own; }
       let art = f[k]; if (k < 2 && f[4] && this.info.vowel?.test(String(v))) art = typeof f[4] === 'string' ? f[4] : f[4]['mf'[k]] ?? art;
       if (f[5] && (this.info.hard.test(String(v)) || (k === 2 && this.info.vowel.test(String(v))))) art = f[5][['m', '', 'mp', ''][k]] ?? art;   // italienisch: lo scarto, gli assi
+      const noun = art && /^\p{Lu}\p{Ll}+/u.exec(v)?.[0]; if (noun && !/^(?:Ober|Unter|Under)$/.test(noun) && this.kinds.has(noun.toLowerCase())) v = this.#low(v);   // „La reina“, nicht „La Reina“
       return up(art) + v;
     });
   }
@@ -382,7 +384,7 @@ export class Translator {
         });
       }
     }
-    text = text.replaceAll('\u0002', ''); return this.info.edge === '' ? this.#mend(text) : text;
+    text = text.replaceAll('\u0002', ''); return this.info.edge === '' || this.lang === 'ca' ? this.#mend(text) : text;
   }
 
   /** Regeltext: Zeile für Zeile, die Zeichen für Überschriften und Aufzählungen bleiben. */
