@@ -226,7 +226,7 @@
   "Jack": "ولد",
   "Queen": "ملكة",
   "clubs C|spades S|hearts H|diamonds D|jacks J|jack J|queens Q|queen Q": "السباتي C|البستوني S|القلوب H|الديناري D|أولاد J|ولد J|ملكات Q|ملكة Q",
-  "{0} of {1}": "{0} من {1}",
+  "{0} of {1}": "{0} {1}",
   "easy": "سهل",
   "medium": "متوسط",
   "strong": "قوي",

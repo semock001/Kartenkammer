@@ -226,7 +226,7 @@
   "Jack": "Vale",
   "Queen": "Kız",
   "clubs C|spades S|hearts H|diamonds D|jacks J|jack J|queens Q|queen Q": "sinek C|maça S|kupa H|karo D|valeler J|vale J|kızlar Q|kız Q",
-  "{0} of {1}": "{0}/{1}",
+  "{0} of {1}": "{1} {si:0}",
   "easy": "kolay",
   "medium": "orta",
   "strong": "güçlü",

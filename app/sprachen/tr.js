@@ -2,8 +2,8 @@
  * Türkisch. Fälle hängen als Endung am Wort und richten sich nach seinem letzten Vokal: „kupa papazı“, „maça kızını“,
  * „7’yi“. {i:0} Akkusativ, {e:0} Dativ, {in:0} Genitiv, {de:0} Lokativ, {den:0} Ablativ, {le:0} „mit“, {si:0} Besitz.
  */
-const SUITS = 'kupa|maça|sinek|karo|palamut|yaprak|çan|kalkan|gül|sopa|kılıç|kadeh|altın';
-const OWNED = new RegExp(`(?:^|\\s)(?:${SUITS}) \\p{L}+[ıiuü]$`, 'iu');   // „kupa papazı“ trägt die Besitzendung schon
+const SUITS = 'kupa|maça|sinek|karo|koz|palamut|yaprak|çan|kalkan|gül|sopa|kılıç|kadeh|altın';
+const OWNED = new RegExp(`(?:^|\\s)(?:${SUITS}) [\\p{L}\\d’]+[ıiuü]$`, 'iu');   // „kupa papazı“ trägt die Besitzendung schon
 const ENDS = new Set('oyuncu kartı|kart sayısı|puan farkı'.split('|'));
 const READ = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz']; const TENS = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'];
 const LETTERS = { A: 'as', K: 'ka', Q: 'kü', J: 'je', F: 'fe' };
@@ -27,7 +27,7 @@ export const suffix = (v, form) => String(v).split(/(, | ve | veya | ya da )/).m
 
 const MANY = 'aslar|papazlar|kızlar|valeler|jokerler|onlular|dokuzlular|sekizliler|yedililer|altılılar|beşliler|dörtlüler|üçlüler|ikililer|kartlar|puanlar|eller|turlar|oyuncular|çiftler|kozlar|jetonlar|fişler|kupalar|maçalar|sinekler|karolar|resimliler|yığınlar|sütunlar|desteler|perler';
 export default { name: 'Türkçe', slash: true, range: '{den:0} {e:1}', locale: 'tr-TR', ranks: { two: 'ikili', three: 'üçlü', four: 'dörtlü', five: 'beşli', six: 'altılı', seven: 'yedili', eight: 'sekizli', nine: 'dokuzlu', ten: 'onlu' },
-  caseOf: ['', 'i', 'e', 'in', 'de', 'den', 'le', 'si'], decline: suffix,
+  spell: true, caseOf: ['', 'i', 'e', 'in', 'de', 'den', 'le', 'si'], decline: suffix,
   // Nach einer Zahl steht die Einzahl: „iki kızlar“ → „iki kız“. Prozent steht vorn.
   mend: [[new RegExp(`(?<![\\p{L}\\d.,])((?:\\d+|iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on|on bir|on iki) )(${MANY})(?!\\p{L})`, 'giu'), (all, n, w) => n + w.slice(0, -3)], [/(\d)\.(\d+)(?= ?(?:s\b|sn|%))/g, '$1,$2'], [/(?<![\d%])(\d+(?:,\d+)?) ?%/g, '%$1']],
   cards: { C: ['sinek', 'sinek', 'm'], S: ['maça', 'maça', 'm'], H: ['kupa', 'kupa', 'm'], D: ['karo', 'karo', 'm'], J: ['valeler', 'vale', 'm'], Q: ['kızlar', 'kız', 'm'] },
