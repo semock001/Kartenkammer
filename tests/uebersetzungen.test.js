@@ -36,7 +36,7 @@ test('Farben und Bilder heißen je Kartenbild anders', () => {
 });
 
 test('Erste Sprache des Geräts, die es gibt', () => {
-  assert.equal(deviceLanguage(['pt-PT', 'en']), 'pt'); assert.equal(deviceLanguage(['it-IT', 'fr-CA', 'en']), 'fr'); assert.equal(deviceLanguage(['ja']), 'en'); assert.equal(deviceLanguage(['de-AT']), 'de');
+  assert.equal(deviceLanguage(['pt-PT', 'en']), 'pt'); assert.equal(deviceLanguage(['is-IS', 'fr-CA', 'en']), 'fr'); assert.equal(deviceLanguage(['it-CH', 'fr']), 'it'); assert.equal(deviceLanguage(['ar-EG']), 'ar'); assert.equal(deviceLanguage(['tr-TR']), 'tr'); assert.equal(deviceLanguage(['is']), 'en'); assert.equal(deviceLanguage(['de-AT']), 'de');
 });
 
 test('Datei aus der Übersetzungswerkstatt: hin und zurück, Unbrauchbares bleibt draußen', () => {
