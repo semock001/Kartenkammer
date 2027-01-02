@@ -161,7 +161,10 @@
       "zh": "纸牌接龙",
       "hi": "सॉलिटेयर",
       "bn": "সলিটেয়ার",
-      "sr": "Pasijans"
+      "sr": "Pasijans",
+      "it": "Solitario",
+      "tr": "Soliter",
+      "ar": "سوليتير"
     },
     "aka": [
       "Klondike",
@@ -1170,7 +1173,10 @@
       "zh": "红心大战",
       "hi": "हार्ट्स",
       "bn": "হার্টস",
-      "sr": "Herc"
+      "sr": "Herc",
+      "it": "Cuori",
+      "tr": "Kupalar",
+      "ar": "القلوب"
     },
     "aka": [
       "Black Lady"
@@ -1525,7 +1531,10 @@
       "zh": "黑桃王",
       "hi": "स्पेड्स",
       "bn": "স্পেডস",
-      "sr": "Pik"
+      "sr": "Pik",
+      "it": "Picche",
+      "tr": "Maçalar",
+      "ar": "البستوني"
     },
     "aka": [],
     "category": "stich",

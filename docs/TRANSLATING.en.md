@@ -67,7 +67,7 @@ Submitted texts are licensed under the [AGPL 3.0](../LICENSE), like the whole pr
 
 ## Word list
 
-Indonesian, Chinese, Hindi, Bengali and Serbian have files of their own: [id](uebersetzen/id.md), [zh](uebersetzen/zh.md), [hi](uebersetzen/hi.md), [bn](uebersetzen/bn.md), [sr](uebersetzen/sr.md).
+Italian, Turkish, Arabic, Indonesian, Chinese, Hindi, Bengali and Serbian have files of their own: [it](uebersetzen/it.md), [tr](uebersetzen/tr.md), [ar](uebersetzen/ar.md), [id](uebersetzen/id.md), [zh](uebersetzen/zh.md), [hi](uebersetzen/hi.md), [bn](uebersetzen/bn.md), [sr](uebersetzen/sr.md).
 
 ### Names of the games
 

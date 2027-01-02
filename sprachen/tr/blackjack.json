@@ -1,0 +1,24 @@
+{
+ "lektion": {
+  "Hit or stand?": "Kart mı, kal mı?",
+  "Card values, the flexible ace and your first blackjack.": "Kart değerleri, esnek as ve ilk blackjack’in.",
+  "In Blackjack you only play against the dealer. You want to get closer to 21 than they do, but never over it.": "Blackjack’te yalnız krupiyeye karşı oynarsın. 21’e ondan daha çok yaklaşmak istersin, ama asla geçmeden.",
+  "Your stake comes first. Stake 10 coins. If you win, you get 10 more. If you lose, they are gone.": "Önce bahsin gelir. 10 jeton koy. Kazanırsan 10 jeton daha alırsın. Kaybedersen giderler.",
+  "For this exercise, stake 10 coins.": "Bu alıştırma için 10 jeton koy.",
+  "King, queen and jack count 10. An ace counts 1 or 11, all others their number. So you have 8 and 5, 13 in all.": "Papaz, kız ve vale 10 sayılır. As 1 veya 11, diğer kartlar kendi sayısı kadar sayılır. Yani sende 8 ve 5 var, toplam 13.",
+  "The dealer shows only the nine. You will see the second card when you are done. New cards come from the shoe next to it.": "Krupiyede yalnız dokuzlu görünüyor. İkinci kartı sen bitirince göreceksin. Yeni kartlar yanındaki kart kutusundan gelir.",
+  "Which card would be too much for you now?": "Şimdi hangi kart sana fazla gelir?",
+  "That would make exactly 21. You cannot do better!": "Bununla tam 21 olurdu. Daha iyisi olmaz!",
+  "A jack": "Bir vale",
+  "Right. It counts 10, which makes 23. Over 21 you are bust, and your stake is gone.": "Doğru. 10 sayılır, toplam 23 eder. 21’i geçersen batarsın ve bahsin gider.",
+  "An ace": "Bir as",
+  "An ace counts 1 or 11, whichever suits you. You would have 14.": "As, hangisi işine gelirse 1 veya 11 sayılır. Toplamın 14 olurdu.",
+  "13 rarely wins against a nine. Take another card.": "13, dokuzluya karşı nadiren kazanır. Bir kart daha al.",
+  "Then you only win if the dealer goes bust. With a nine that is rare. Better hit.": "O zaman yalnız krupiye batarsa kazanırsın. Dokuzluda bu nadir olur. Kart çek.",
+  "That comes in the next lesson. For now, just take a card.": "Bu bir sonraki derste. Şimdilik sadece bir kart al.",
+  "A six, that makes 19. Stand!": "Altılı geldi, toplam 19. Kal!",
+  "Only an ace or a two would still fit. Better stand.": "Artık yalnız as veya ikili sığar. Kalman daha iyi.",
+  "Now it is the dealer's turn. They have no choice: up to 16 they must draw, from 17 they must stand.": "Şimdi sıra krupiyede. Seçme hakkı yok: 16’ya kadar kart çekmek, 17’den itibaren kalmak zorunda.",
+  "Nine and eight make 17, so the dealer stands. 19 beats 17, and you win 10 coins!": "Dokuzlu ve sekizli 17 eder, krupiye kalır. 19, 17’yi geçer ve 10 jeton kazanırsın!"
+ }
+}

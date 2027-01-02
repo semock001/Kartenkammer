@@ -13,7 +13,7 @@ import { mine } from './ui/turniere.js';
 
 const root = document.getElementById('app');
 function apply() {
-  document.documentElement.lang = LANGS[settings.lang]?.html ?? settings.lang;
+  document.documentElement.lang = LANGS[settings.lang]?.html ?? settings.lang; document.documentElement.dir = LANGS[settings.lang]?.dir ?? 'ltr';
   document.documentElement.classList.toggle('no-crt', !settings.crt);
   document.documentElement.classList.toggle('calm', !settings.motion);
   const z = textScale(); document.documentElement.style.setProperty('--zoom', String(z)); document.documentElement.classList.toggle('large-text', z > 1);

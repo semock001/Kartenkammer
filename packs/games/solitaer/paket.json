@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "name": {
     "de": "Solitär",
-    "en": "Solitaire", "es": "Solitario", "fr": "Solitaire", "pt": "Paciência", "id": "Solitaire", "zh": "纸牌接龙", "hi": "सॉलिटेयर", "bn": "সলিটেয়ার", "sr": "Pasijans" },
+    "en": "Solitaire", "es": "Solitario", "fr": "Solitaire", "pt": "Paciência", "id": "Solitaire", "zh": "纸牌接龙", "hi": "सॉलिटेयर", "bn": "সলিটেয়ার", "sr": "Pasijans", "it": "Solitario", "tr": "Soliter", "ar": "سوليتير" },
   "author": "semock001",
   "license": "AGPL-3.0-only",
   "entry": "game.js",

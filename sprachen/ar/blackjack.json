@@ -1,0 +1,24 @@
+{
+ "lektion": {
+  "Hit or stand?": "سحب أم توقف؟",
+  "Card values, the flexible ace and your first blackjack.": "قيم الأوراق، والآس المرن، وأول بلاك جاك لك.",
+  "In Blackjack you only play against the dealer. You want to get closer to 21 than they do, but never over it.": "في بلاك جاك تلعب ضد الموزّع فقط. هدفك أن تقترب من 21 أكثر منه، دون أن تتجاوزها أبدًا.",
+  "Your stake comes first. Stake 10 coins. If you win, you get 10 more. If you lose, they are gone.": "الرهان أولًا. راهن بـ10 عملات. إن فزت ربحت 10 فوقها، وإن خسرت ذهبت.",
+  "For this exercise, stake 10 coins.": "في هذا التمرين، راهن بـ10 عملات.",
+  "King, queen and jack count 10. An ace counts 1 or 11, all others their number. So you have 8 and 5, 13 in all.": "الملك والملكة والولد تساوي 10. الآس يساوي 1 أو 11، وبقية الأوراق بعددها. لديك إذن 8 و5، أي 13.",
+  "The dealer shows only the nine. You will see the second card when you are done. New cards come from the shoe next to it.": "لا يكشف الموزّع إلا التسعة. سترى الورقة الثانية حين تنتهي. الأوراق الجديدة تأتي من الصندوق المجاور.",
+  "Which card would be too much for you now?": "أي ورقة ستكون الآن أكثر من اللازم لك؟",
+  "That would make exactly 21. You cannot do better!": "هذا يعني 21 بالضبط. لا أفضل من ذلك!",
+  "A jack": "ولد",
+  "Right. It counts 10, which makes 23. Over 21 you are bust, and your stake is gone.": "صحيح. يساوي 10، فيصير المجموع 23. فوق 21 تكون قد تجاوزت الحد، ويضيع رهانك.",
+  "An ace": "آس",
+  "An ace counts 1 or 11, whichever suits you. You would have 14.": "الآس يساوي 1 أو 11، أيهما أنسب لك. سيكون مجموعك 14.",
+  "13 rarely wins against a nine. Take another card.": "13 نادرًا ما تفوز أمام تسعة. خذ ورقة أخرى.",
+  "Then you only win if the dealer goes bust. With a nine that is rare. Better hit.": "عندها لا تفوز إلا إذا تجاوز الموزّع الحد. ومع التسعة يندر ذلك. الأفضل أن تسحب.",
+  "That comes in the next lesson. For now, just take a card.": "سيأتي هذا في الدرس التالي. أما الآن فخذ ورقة فقط.",
+  "A six, that makes 19. Stand!": "ستة، فيصير المجموع 19. توقف!",
+  "Only an ace or a two would still fit. Better stand.": "لا يناسبك الآن إلا آس أو اثنان. الأفضل أن تتوقف.",
+  "Now it is the dealer's turn. They have no choice: up to 16 they must draw, from 17 they must stand.": "الآن دور الموزّع. لا خيار له: عليه أن يسحب حتى 16، وأن يتوقف من 17.",
+  "Nine and eight make 17, so the dealer stands. 19 beats 17, and you win 10 coins!": "تسعة وثمانية تساوي 17، فيتوقف الموزّع. 19 تغلب 17، وتربح 10 عملات!"
+ }
+}

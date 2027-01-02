@@ -74,6 +74,6 @@ Für die Webseite, den Spielserver kartenkammer.chko.eu und die Android-App: [Im
 
 ## Lizenz
 
-Copyright © 2026 semock001. Freie Software unter der [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only). Grafiken der Karten, Münzen und Figuren sowie die Beispielpakete stehen unter CC0. Die Schriften Jersey und Grenze stehen unter der SIL Open Font License ([Jersey](assets/fonts/LICENSE-Jersey.txt), [Grenze](assets/fonts/LICENSE-Grenze.txt)), ebenso Fusion Pixel für Chinesisch, Teko und Tiro Devanagari für Hindi, Mina und Tiro Bangla für Bengalisch ([Lizenzen](assets/fonts/sprachen)).
+Copyright © 2026 semock001. Freie Software unter der [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only). Grafiken der Karten, Münzen und Figuren sowie die Beispielpakete stehen unter CC0. Die Schriften Jersey und Grenze stehen unter der SIL Open Font License ([Jersey](assets/fonts/LICENSE-Jersey.txt), [Grenze](assets/fonts/LICENSE-Grenze.txt)), ebenso Fusion Pixel für Chinesisch, Teko und Tiro Devanagari für Hindi, Mina und Tiro Bangla für Bengalisch, Handjet und Noto Naskh Arabic für Arabisch ([Lizenzen](assets/fonts/sprachen)).
 
 Gespielt wird um Spielgeld ohne jeden Wert.

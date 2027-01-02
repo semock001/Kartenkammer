@@ -1,0 +1,29 @@
+{
+ "lektion": {
+  "Passing and ducking": "التمرير والتفادي",
+  "Pass three cards, follow suit and stay clear of penalty points.": "مرّر ثلاث أوراق، واتبع النوع، وابتعد عن نقاط الجزاء.",
+  "In Hearts you would rather avoid tricks. Every heart costs one penalty point, the queen of spades costs 13. Whoever has the fewest wins.": "في القلوب يُستحسن أن تتجنب الأكلات. كل ورقة قلوب تكلّف نقطة جزاء، وملكة البستوني تكلّف 13. ويفوز صاحب أقل نقاط.",
+  "A trick: everyone plays one card in turn and the highest takes all four. Aces are high, twos are low. There are no trumps.": "الأكلة: يلعب كل لاعب ورقة بالدور، وأعلاها تأخذ الأربع. الآسات أعلى الأوراق والاثنينات أدناها. ولا توجد أوراق حكم.",
+  "First everyone passes three cards, to the left today. The direction changes every round. The others have already chosen.": "أولا يمرّر كل لاعب ثلاث أوراق، واليوم إلى اليسار. يتغير الاتجاه كل جولة. والآخرون اختاروا بالفعل.",
+  "Your cards go to {s1}. Away with the ace and king of spades, they easily catch the queen of spades. Away with the ace of hearts too.": "أوراقك تذهب إلى {s1}. تخلص من آس البستوني وملكه، فهما يصطادان ملكة البستوني بسهولة. وتخلص من آس القلوب أيضا.",
+  "That card is lower and causes less trouble. Pass the ace and king of spades and the ace of hearts.": "هذه الورقة أدنى ومتاعبها أقل. مرّر آس البستوني وملكه وآس القلوب.",
+  "Pass them on.": "مرّرها.",
+  "These three are just right. Tap “Pass the cards”.": "هذه الثلاث هي الصحيحة تماما. اضغط “تمرير الأوراق”.",
+  "These are your new cards from {s3}: the king of clubs and the eight and two of diamonds. Somebody seems keen to get rid of diamonds.": "هذه أوراقك الجديدة من {s3}: ملك السباتي وثمانية الديناري واثنان الديناري. يبدو أن أحدهم أراد التخلص من الديناري.",
+  "The two of clubs always starts, and {s1} has it. If you have clubs, you must play clubs now. That is following suit.": "اثنان السباتي يبدأ دائما، وهو مع {s1}. إذا كان معك سباتي فعليك الآن أن تلعب سباتي. هذا هو اتباع النوع.",
+  "The ace of clubs takes this trick for sure. That is your chance to get rid of the high king of clubs.": "آس السباتي يأخذ هذه الأكلة حتما. هذه فرصتك للتخلص من ملك السباتي العالي.",
+  "Low cards are precious later on. Better get rid of the king now.": "الأوراق الصغيرة ثمينة لاحقا. الأفضل أن تتخلص من الملك الآن.",
+  "Penalty points are not allowed in the first trick, so it costs nothing. {s3} takes it with the ace and leads to the next one.": "نقاط الجزاء ممنوعة في الأكلة الأولى، فهي لا تكلّف شيئا. يأخذها {s3} بالآس ويبدأ التالية.",
+  "Spades were led, so you must follow. Below the ten you are safe. Play the eight, the highest that still stays under it.": "بدأت الأكلة بالبستوني، فعليك اتباعه. أنت آمن تحت العشرة. العب الثمانية، أعلى ورقة تبقى دونها.",
+  "That stays below the ten as well. But save your small cards, they help you more later.": "هذه أيضا تبقى دون العشرة. لكن احتفظ بأوراقك الصغيرة، فهي تنفعك أكثر لاحقا.",
+  "{s3} wins and leads spades again. Low spades are a way to draw out the queen of spades.": "يفوز {s3} ويبدأ بالبستوني من جديد. أوراق البستوني الصغيرة وسيلة لإخراج ملكة البستوني.",
+  "Play the six or the three, both are harmless. Luckily you no longer hold the king and ace of spades!": "العب الستة أو الثلاثة، فكلتاهما بلا خطر. ومن حسن الحظ أن ملك البستوني وآسه لم يعودا معك!",
+  "{s1} had no low spade left, only your king and your ace. And there comes the queen of spades: 13 penalty points!": "لم تبق مع {s1} ورقة بستوني صغيرة، ولم يكن هناك سوى ملكك وآسك. وها هي ملكة البستوني: 13 نقطة جزاء!",
+  "How many penalty points are there in one round altogether?": "كم عدد نقاط الجزاء في جولة واحدة إجمالا؟",
+  "The queen of spades alone costs 13. Add the hearts to that.": "ملكة البستوني وحدها تكلّف 13. أضف إليها أوراق القلوب.",
+  "Right: 13 hearts at one point each and 13 for the queen of spades.": "صحيح: 13 ورقة قلوب بنقطة لكل منها، و13 لملكة البستوني.",
+  "That is how many cards there are. But clubs, diamonds and the other spades cost nothing.": "هذا عدد الأوراق في اللعب. لكن السباتي والديناري وبقية البستوني لا تكلّف شيئا.",
+  "{s3} has no diamonds and may therefore play any card. Off goes the king of hearts!": "ليس مع {s3} ديناري، فيجوز له لعب أي ورقة. وها هو ملك القلوب يُرمى!",
+  "You have diamonds, so you must follow. The ten is higher already, nothing can happen to you. Play your highest diamond.": "معك ديناري، فعليك اتباعه. العشرة أعلى أصلا، فلا يمكن أن يصيبك شيء. العب أعلى أوراق الديناري لديك."
+ }
+}

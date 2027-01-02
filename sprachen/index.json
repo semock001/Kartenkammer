@@ -457,5 +457,87 @@
    "whist.json"
   ],
   "fertig": 100
+ },
+ "it": {
+  "dateien": [
+   "binokel.json",
+   "bridge.json",
+   "canasta.json",
+   "cribbage.json",
+   "dou-dizhu.json",
+   "gin-rummy.json",
+   "hearts.json",
+   "jass.json",
+   "offiziersskat.json",
+   "oh-hell.json",
+   "pisti.json",
+   "praesident.json",
+   "romme.json",
+   "schafkopf.json",
+   "schnapsen.json",
+   "schwimmen.json",
+   "scopa.json",
+   "sechsundsechzig.json",
+   "skat.json",
+   "spades.json",
+   "start.json",
+   "tarot.json",
+   "watten.json"
+  ],
+  "fertig": 14.3
+ },
+ "tr": {
+  "dateien": [
+   "binokel.json",
+   "blackjack.json",
+   "bridge.json",
+   "canasta.json",
+   "cribbage.json",
+   "dou-dizhu.json",
+   "gin-rummy.json",
+   "jass.json",
+   "offiziersskat.json",
+   "oh-hell.json",
+   "pisti.json",
+   "praesident.json",
+   "romme.json",
+   "schafkopf.json",
+   "schnapsen.json",
+   "schwimmen.json",
+   "scopa.json",
+   "sechsundsechzig.json",
+   "skat.json",
+   "spades.json",
+   "start.json",
+   "tarot.json",
+   "watten.json",
+   "whist.json"
+  ],
+  "fertig": 14.5
+ },
+ "ar": {
+  "dateien": [
+   "blackjack.json",
+   "canasta.json",
+   "cribbage.json",
+   "dou-dizhu.json",
+   "hearts.json",
+   "offiziersskat.json",
+   "oh-hell.json",
+   "pisti.json",
+   "romme.json",
+   "schafkopf.json",
+   "schwimmen.json",
+   "scopa.json",
+   "skat.json",
+   "spades.json",
+   "start.json",
+   "whist.json"
+  ],
+  "schriften": [
+   "assets/fonts/sprachen/ar-handjet.woff2",
+   "assets/fonts/sprachen/ar-naskh.woff2"
+  ],
+  "fertig": 13
  }
 }

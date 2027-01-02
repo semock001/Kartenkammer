@@ -101,3 +101,23 @@ test('Quartett: Figuren auch ohne Nummer, Buchstabenwörter in jeder Schrift', (
   const t = new Translator('hi'); t.add('app', { 'A1 Mottrich': 'A1 मोट्रिश', 'in the stock': 'बंद गड्डी में', 'got {0}?': '{0} है?' }); t.add('schlafmuetze', { SPOONS: 'चम्मच', 'now {0}': 'अब {0}' }); t.open('schlafmuetze');
   assert.equal(t.say('got Mottrich?'), 'मोट्रिश है?'); assert.equal(t.say('A1 in the stock · A2 {s1}'), 'A1 बंद गड्डी में · A2 {s1}'); assert.equal(t.say('S P O O N S'), 'च म्म च'); assert.equal(t.say('now S'), 'अब च');
 });
+
+test('Türkisch: Endungen nach dem letzten Vokal, Einzahl nach Zahlen, i und İ', () => {
+  const t = book('tr', { king: 'papaz', queen: 'kız', ace: 'as', jack: 'vale', seven: 'yedi', sevens: 'yedililer', two: 'iki', hearts: 'kupa', spades: 'maça', '{0} of {1}': '{1} {si:0}', 'Play the {0}': '{i:0} oyna', '{0} beats {1}': '{0}, {i:1} geçer', 'higher than {0}': '{den:0} yüksek', 'with {0}': '{le:0}', interesting: 'ilginç', '{0} of the points': 'puanların {0}' });
+  assert.equal(t.say('Play the king of hearts'), 'Kupa papazını oyna'); assert.equal(t.say('Queen of spades beats king of hearts'), 'Maça kızı, kupa papazını geçer'); assert.equal(t.say('Play the jack'), 'Valeyi oyna'); assert.equal(t.say('higher than 7'), '7’den yüksek'); assert.equal(t.say('higher than 40'), '40’tan yüksek'); assert.equal(t.say('with ace of hearts'), 'kupa asıyla');
+  assert.equal(t.say('two sevens'), 'iki yedili'); assert.equal(t.say('Interesting'), 'İlginç'); assert.equal(t.say('8 to jack'), '8’den valeye'); assert.equal(t.say('Play the seven of spades'), 'Maça yedilisini oyna');
+  assert.equal(t.deck('Maça kızını oyna', { Q: { en: 'Ober' }, S: { en: 'Leaves' } }), 'Yaprak oberini oyna');
+});
+
+test('Italienisch: lo und gli, l’ und un’', () => {
+  const t = book('it', { king: 're', queen: 'regina', ace: 'asso', aces: 'assi', eight: 'otto', hearts: 'cuori', waste: 'scarto', '{0} of {1}': '{0} di {1}', 'Play the {0}': 'Gioca {il:0}', 'value of {0}': 'valore {del:0}', 'an {0}': '{un:0}', 'Discard {0}': '{Il:0} è scartat{~o:0}', '{0} cards': '{0} carte' });
+  assert.equal(t.say('Play the king of hearts'), 'Gioca il re di cuori'); assert.equal(t.say('Play the ace of hearts'), 'Gioca l’asso di cuori'); assert.equal(t.say('Play the aces'), 'Gioca gli assi'); assert.equal(t.say('Play the waste'), 'Gioca lo scarto'); assert.equal(t.say('value of eight'), 'valore dell’otto');
+  assert.equal(t.say('an queen'), 'una regina'); assert.equal(t.say('Discard queen of hearts'), 'La regina di cuori è scartata'); assert.equal(t.say('1 cards'), '1 carta'); assert.equal(t.deck('Gioca la regina di cuori', { Q: { en: 'Knight' }, H: { en: 'Cups' } }), 'Gioca il cavallo di coppe');
+});
+
+test('Arabisch: sechs Zahlformen, Artikel, Geschlecht und Satzzeichen', () => {
+  const t = book('ar', { king: 'ملك', queen: 'ملكة', hearts: 'القلوب', three: '3', no: 'لا', '{0} of {1}': '{0} {1}', 'Play the {0}': 'العب {al:0}', 'points for {0}': 'نقاط {li:0}', '{0} wins': '{~y:0}فوز {al:0}', '{0} cards': '{#0:لا أوراق|ورقة واحدة|ورقتان|# أوراق|# ورقة|# ورقة}', 'Your turn': 'دورك' });
+  assert.deepEqual(['0', '1', '2', '3', '11', '100', 'three', 'no'].map((n) => t.say(`${n} cards`)), ['لا أوراق', 'ورقة واحدة', 'ورقتان', '3 أوراق', '11 ورقة', '100 ورقة', '3 أوراق', 'لا أوراق']);
+  assert.equal(t.say('Play the king of hearts'), 'العب ملك القلوب'); assert.equal(t.say('Play the king'), 'العب الملك'); assert.equal(t.say('points for queen'), 'نقاط للملكة'); assert.equal(t.say('points for queen of hearts'), 'نقاط لملكة القلوب'); assert.equal(t.say('king wins'), 'يفوز الملك'); assert.equal(t.say('queen wins'), 'تفوز الملكة'); assert.equal(t.say('Your turn?'), 'دورك؟');
+  assert.equal(problem('{0} cards', '{#0:لا أوراق|ورقة واحدة|ورقتان|# أوراق|# ورقة|# ورقة}', 'ar'), null); assert.equal(LANGS.ar.dir, 'rtl');
+});
