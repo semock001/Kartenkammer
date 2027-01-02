@@ -6,7 +6,7 @@ import { playerCounts, buildDeck } from '../../core/runtime.js';
 import * as packs from '../packs.js';
 import { play } from '../audio.js';
 import { layer } from '../nav.js';
-import { btn, pips, sheet, deckWords } from './common.js';
+import { btn, pips, sheet, deckWords, beside } from './common.js';
 import { openSetup } from './setup.js';
 import { openBoard } from './board.js';
 import { openOnline } from './online.js';
@@ -41,7 +41,7 @@ export function openBook(app, book, from) {
   const facts = [[tr('Karten', 'Cards'), num(cards)], [tr('Spieler', 'Players'), span(people)], [tr('Dauer', 'Time'), tr(`${m?.minutes || book.minutes} Min.`, `${m?.minutes || book.minutes} min`)], [tr('Schwierigkeit', 'Difficulty'), pips(m?.difficulty || book.difficulty || 1)]];
   if (live && s.games) facts.push([tr('Gespielt', 'Played'), num(s.games)], [tr('Gewonnen', 'Won'), num(s.wins)]); if (live && !book.pack.imported) facts.push([tr('Siegel', 'Seals'), bookSeals(app, book.id)]);
   const tome = h('div.tome', { style: { '--cover': cover } }, h('div.cover'), h('div.pages', h('section.page.left', h('h2', tx(book.name)), h('p.lead', tx(m?.summary || book.summary)), h('dl.facts', facts.flatMap(([a, b]) => [h('dt', a), h('dd', b)])), actions), h('section.page.right', blurb)), h('button.icon.closer', { type: 'button', 'aria-label': tr('Buch zurückstellen', 'Put the book back'), onclick: close }, '✕'));
-  const root = h('div.reader', { role: 'dialog', 'aria-modal': 'true', 'aria-label': tx(book.name), onpointerdown: (e) => { if (e.target === root) close(); } }, tome);
+  const root = h('div.reader', { role: 'dialog', 'aria-modal': 'true', 'aria-label': tx(book.name), ...beside(() => close()) }, tome);
   if (from && settings.motion) { const r = from.getBoundingClientRect(); tome.style.setProperty('--fx', `${r.left + r.width / 2 - innerWidth / 2}px`); tome.style.setProperty('--fy', `${r.top + r.height / 2 - innerHeight / 2}px`); tome.style.setProperty('--fs', String(Math.max(0.16, r.height / Math.min(680, innerHeight)))); root.classList.add('opening'); }
   const key = (e) => { if (document.querySelector('.sheet-back')) return; if (e.key === 'Escape') close(); }; addEventListener('keydown', key);
   const off = layer(close);

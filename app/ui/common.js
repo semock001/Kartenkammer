@@ -42,12 +42,15 @@ export function toast(text, bad, open) {
   setTimeout(() => el.remove(), Math.max(open ? 6000 : 2600, text.length * 55));
 }
 
+/** Tipp neben ein Fenster schließt es. Erst beim Loslassen, sonst träfe derselbe Tipp noch, was darunter liegt. */
+export const beside = (close) => { let down = false; return { onpointerdown: (e) => { down = e.target === e.currentTarget; }, onclick: (e) => { if (down && e.target === e.currentTarget) close(); } }; };
+
 const open = [];
 /** Öffnet ein Fenster. Gibt { el, body, foot, close } zurück. Zurück-Taste und Escape schließen es. */
 export function sheet(title, { wide, onclose } = {}) {
   const before = document.activeElement;
   const body = h('div.body'); const foot = h('footer', { hidden: true });
-  const el = h('div.sheet-back', { role: 'dialog', 'aria-modal': 'true', 'aria-label': title, onpointerdown: (e) => { if (e.target === el) api.close(); } },
+  const el = h('div.sheet-back', { role: 'dialog', 'aria-modal': 'true', 'aria-label': title, ...beside(() => api.close()) },
     h(`div.sheet.pop${wide ? '.wide' : ''}`, h('header', h('h2', title), h('button.icon', { type: 'button', 'aria-label': tr('Schließen', 'Close'), onclick: () => api.close() }, '✕')), body, foot));
   const api = {
     el, body, foot,

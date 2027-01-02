@@ -6,7 +6,7 @@ Deutsche Fassung: [UEBERSETZEN.md](UEBERSETZEN.md)
 
 ## In the app
 
-**Settings → Improve translations or start a new language**
+**Flag button next to the settings → Improve translations or start a new language**
 
 1. Pick a language or add a new one.
 2. Pick a section: the interface, or a single game with its tutorial and rules.
@@ -59,7 +59,7 @@ sprachen/neu/                  submitted files that are not built in yet
 | `node tools/sprachen/einbauen.mjs --pruefen` | writes nothing, reports errors. Also runs for every pull request |
 | `node tools/sprachen/abdeckung.mjs` | plays all games and lists texts that would stay English in a translated app |
 
-To add a language, enter its name and number format under `LANGS` in `app/sprache.js`, for example `ro: { name: 'Română', locale: 'ro-RO' }`, and run `einbauen.mjs`. Articles and cases are optional.
+To add a language, enter its name and number format under `LANGS` in `app/sprache.js`, for example `ro: { name: 'Română', locale: 'ro-RO' }`, draw a flag in `tools/grafik/fahnen.py`, and run `einbauen.mjs`. Articles and cases are optional.
 
 **Other scripts:** Chinese, Hindi and Bengali have their own font files in `assets/fonts/sprachen/`. They are loaded only when someone picks that language, and are then available offline too. `fonts` in `LANGS` names the files of a language, `app/styles/base.css` uses them with `:root:lang(…)`. The Chinese font contains only the characters that occur in `sprachen/zh/`. After changes there, cut it again with `tools/grafik/schrift_zh.py`. Without a file of its own, a language is shown in the font of the device, which works as well.
 

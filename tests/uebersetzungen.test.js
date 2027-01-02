@@ -36,8 +36,8 @@ test('Farben und Bilder heißen je Kartenbild anders', () => {
   assert.equal(t.deck(t.say('King of clubs'), names), 'Rey de bastos'); assert.match(t.deck(t.say('A card takes the same value, or several that add up to it. Jack 8, queen 9, king 10.'), names), /[Ss]ota 8, caballo 9, rey 10/);
 });
 
-test('Erste Sprache des Geräts, die es gibt', () => {
-  assert.equal(deviceLanguage(['pt-PT', 'en']), 'pt'); assert.equal(deviceLanguage(['is-IS', 'fr-CA', 'en']), 'fr'); assert.equal(deviceLanguage(['it-CH', 'fr']), 'it'); assert.equal(deviceLanguage(['ar-EG']), 'ar'); assert.equal(deviceLanguage(['tr-TR']), 'tr'); assert.equal(deviceLanguage(['is']), 'en'); assert.equal(deviceLanguage(['de-AT']), 'de');
+test('Beim ersten Start gilt die Sprache des Geräts, sonst Englisch', () => {
+  for (const [from, to] of [['de-AT', 'de'], ['pt-PT', 'pt'], ['it-CH', 'it'], ['ar-EG', 'ar'], ['tr-TR', 'tr'], ['zh-Hant-TW', 'zh'], ['ca', 'ca'], ['en_US', 'en'], ['is-IS', 'en'], ['nb', 'en'], ['', 'en']]) assert.equal(deviceLanguage(from), to, from);
 });
 
 test('Der Browser übersetzt nicht dazwischen, außer die Gerätesprache fehlt hier', async () => {

@@ -1,6 +1,6 @@
 /* Einstellungen, Profil und Angaben zur App. */
 import { h, fill } from '../dom.js';
-import { tr, tx, countries, languages, changeLanguage, locale } from '../i18n.js';
+import { tr, tx, countries, locale } from '../i18n.js';
 import { settings, setSetting, wipe, write } from '../store.js';
 import { resolveServer, standardServer } from '../net/backend.js';
 import { operator } from '../betreiber.js';
@@ -71,18 +71,11 @@ function serverField(app) {
   draw(); return h('div.field', h('span.label', tr('Spielserver', 'Game server')), pick, box, about);
 }
 
-/** Sprachwahl für Einstellungen und Begrüßung. Jede Sprache steht in ihrer eigenen Schreibweise da. */
-export function languageField(done, label = tr('Sprache', 'Language')) {
-  const box = chips(languages().map((l) => ({ value: l.code, label: h('span', { lang: l.code }, l.name) })), settings.lang, async (v) => { if (v === settings.lang) return; box.inert = true; await changeLanguage(v); if (settings.cards) setSetting('cards', packs.inLanguage(settings.cards)); done(); }, label);
-  return field(label, box);
-}
-
 export function openSettings(app) {
   const s = sheet(tr('Einstellungen', 'Settings')); const head = (t) => h('h3.section-t', t);
   const draw = () => {
     const set = (k) => (v) => { setSetting(k, v); };
-    fill(s.body, languageField(async () => { s.close(); if (!app.table) await app.home(); openSettings(app); }), h('div', btn(tr('Übersetzungen verbessern oder neue Sprache anfangen', 'Improve translations or start a new language'), async () => { const { openTranslations } = await import('./uebersetzen.js'); s.close(); openTranslations(app); }, 'small')),
-      sizeField(), deckField(), h('div', btn(tr('Alle Kartensets, Tischtücher und Münzen', 'All card sets, tablecloths and coins'), async () => { const { openWorkshop } = await import('./workshop.js'); s.close(); openWorkshop(app, 'cards'); }, 'small')),
+    fill(s.body, sizeField(), deckField(), h('div', btn(tr('Alle Kartensets, Tischtücher und Münzen', 'All card sets, tablecloths and coins'), async () => { const { openWorkshop } = await import('./workshop.js'); s.close(); openWorkshop(app, 'cards'); }, 'small')),
       head(tr('Spielen', 'Playing')),
       field(tr('Karte spielen mit', 'Play a card with'), chips([{ value: 'one', label: tr('einmal tippen', 'one tap') }, { value: 'two', label: tr('zweimal tippen', 'two taps') }], settings.tap, set('tap'))), h('p.note', tr('Karten lassen sich auch immer auf den Tisch ziehen. Bei Patiencen geht eine angetippte Karte mit aktiver Spielhilfe sofort an den besten Platz, weil du jeden Zug zurücknehmen kannst. Nur bei Pyramide tippst du erst eine Karte an und dann ihren Partner. Das Ziel bestimmst du selbst, wenn du die Karte ziehst.', 'You can always drag cards onto the table as well. In solitaire games with active game help a tapped card goes to the best place at once, because you can undo every move. Only in Pyramid you tap one card and then its partner. To choose the target yourself, drag the card.')),
       helpField(settings.help, set('help')), paceField(settings.pace, set('pace')),

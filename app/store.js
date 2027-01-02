@@ -13,10 +13,13 @@ export function write(name, value) {
 }
 
 const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-/** Erste Sprache des Geräts, die es hier gibt, sonst Englisch. */
-export const deviceLanguage = (list = typeof navigator === 'undefined' ? ['de'] : navigator.languages?.length ? navigator.languages : [navigator.language || 'de']) => list.map((l) => String(l).toLowerCase().split('-')[0]).find((l) => LANGS[l]) || 'en';
-/** Gibt es die erste Sprache des Geräts hier? Wenn nicht, darf der Browser die Seite übersetzen. Sonst nicht: Chrome machte aus dem Arabischen wieder holpriges Deutsch. */
-export const speaksDevice = (first = typeof navigator === 'undefined' ? 'de' : navigator.languages?.[0] || navigator.language || 'de') => !!LANGS[String(first).toLowerCase().split('-')[0]];
+/** Die Sprache des Geräts. Der Browser nennt seine Sprachen der Reihe nach, die erste zählt. */
+const first = () => (typeof navigator === 'undefined' ? 'de' : navigator.languages?.[0] || navigator.language || 'en');
+const short = (l) => String(l).toLowerCase().split(/[-_]/)[0];
+/** Gibt es die Sprache des Geräts hier? Wenn nicht, darf der Browser die Seite übersetzen. Sonst nicht: Chrome machte aus dem Arabischen wieder holpriges Deutsch. */
+export const speaksDevice = (l = first()) => !!LANGS[short(l)];
+/** Sprache beim allerersten Start: die des Geräts, und wenn es sie hier nicht gibt, Englisch. */
+export const deviceLanguage = (l = first()) => (speaksDevice(l) ? short(l) : 'en');
 const lang = deviceLanguage();
 const region = (typeof navigator !== 'undefined' && /-([A-Z]{2})$/.exec(navigator.language || '')?.[1]) || null;
 

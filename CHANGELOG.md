@@ -2,6 +2,13 @@
 
 Die neueste Fassung steht oben. Neue Funktionen zählen die mittlere Stelle hoch, reine Korrekturen die letzte. Welche Fassung du hast, steht unter **Einstellungen → Über die Kartenkammer**. Die Fassung deines Spielservers steht unter **Einstellungen → Spielserver**.
 
+## 1.2.0 (2. Januar 2027)
+
+- **Die Sprache hat einen eigenen Knopf:** Neben den Einstellungen zeigt eine Fahne, welche Sprache eingestellt ist. Antippen klappt alle Sprachen auf, jede mit Fahne und eigenem Namen. In den Einstellungen steht die Sprache nicht mehr.
+- Derselbe Knopf steht in der Begrüßung und zeigt, welche Sprache erkannt wurde.
+- Beim allerersten Start gilt die Sprache deines Geräts. Gibt es sie in der App noch nicht, startet sie auf Englisch.
+- Ein Fingertipp neben ein Fenster schließt nur noch das Fenster. Auf breiten Bildschirmen ging manchmal gleich das Buch darunter auf.
+
 ## 1.1.1 (2. Januar 2027)
 
 - Der Browser übersetzt die App nicht mehr von selbst. Chrome machte zum Beispiel aus der arabischen Oberfläche holpriges Deutsch, während die Anordnung von rechts nach links blieb. Nur wenn es die Sprache deines Geräts in der App noch nicht gibt, darf er weiter helfen.

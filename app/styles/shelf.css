@@ -4,8 +4,16 @@
 .masthead p { grid-column: 1 / -1; font-size: calc(21px * var(--z)); color: var(--text); max-width: 60ch; }
 .me { display: flex; align-items: center; gap: 10px; text-align: start; } .me b { display: block; font-weight: 400; font-size: calc(21px * var(--z)); line-height: 1.1; max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .me .coins { font-size: calc(19px * var(--z)); color: var(--brass); } .me .coins img { width: 18px; height: 18px; }
-.bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; } .pair { display: flex; gap: 10px; min-width: 0; }
 .search { flex: 1 1 200px; } .sorting { margin: -6px 0 16px; }
+/* Fahnenknopf und seine Liste */
+.flag { flex: none; width: 48px; height: 32px; box-shadow: 0 0 0 2px var(--ink); } .flag.own { display: grid; place-items: center; background: var(--ink); color: var(--brass); font: calc(20px * var(--z))/1 var(--ui); }
+.tongue { padding-inline: 8px; gap: 6px; } .tongue:has(> span:not(.flag)) { gap: 10px; } .tongue::after { content: ""; border: 5px solid transparent; border-top: 7px solid currentColor; border-bottom: 0; }
+.drop-back { position: fixed; inset: 0; z-index: 92; }
+.lang-list { position: fixed; width: max-content; max-width: min(400px, calc(100vw - 20px)); overflow-y: auto; overscroll-behavior: contain; padding: 6px; background: var(--plum); box-shadow: inset 0 0 0 3px var(--plum-3), 0 8px 0 rgba(16, 8, 26, .5); }
+.lang-item { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; padding: 7px 14px 7px 10px; text-align: start; font-size: calc(22px * var(--z)); line-height: 1.15; } .lang-item > span:last-child { min-width: 0; }
+.lang-item:hover { background: var(--plum-2); } .lang-item:focus-visible { outline: none; box-shadow: inset 0 0 0 3px #fff; } .lang-item[aria-checked="true"] { background: #3b2a52; color: #fff; } .lang-item[aria-checked="true"]:not(:focus-visible) { box-shadow: inset 0 0 0 3px var(--brass); }
+.lang-item.more { max-width: 320px; margin-top: 6px; padding-block: 10px; border-top: 3px solid var(--plum-2); color: var(--brass); font-size: calc(19px * var(--z)); }
 
 .case { background: var(--wood-3); padding: 14px 14px 18px; box-shadow: inset 0 0 0 6px var(--wood), inset 0 0 0 9px #2a1216, 0 12px 0 rgba(16, 8, 26, .35); }
 .shelf { position: relative; padding: 14px 6px 0; }
