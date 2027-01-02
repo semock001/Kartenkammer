@@ -1,5 +1,5 @@
 /* Start der App. */
-import { settings, events, read, textScale } from './store.js';
+import { settings, events, read, speaksDevice, textScale } from './store.js';
 import { tr, loadLanguage } from './i18n.js';
 import { app } from './app.js';
 import { loadPacks } from './packs.js';
@@ -18,6 +18,7 @@ function apply() {
   document.documentElement.classList.toggle('calm', !settings.motion);
   const z = textScale(); document.documentElement.style.setProperty('--zoom', String(z)); document.documentElement.classList.toggle('large-text', z > 1);
 }
+if (!speaksDevice()) { document.documentElement.removeAttribute('translate'); document.querySelector('meta[name=google]')?.remove(); }   // index.html verbietet das Übersetzen durch den Browser
 events.on('settings', apply); apply();
 initBackdrop(document.getElementById('backdrop'));
 for (const type of ['pointerdown', 'keydown']) addEventListener(type, unlock, { passive: true });

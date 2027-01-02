@@ -1,10 +1,11 @@
 /* Wörterbücher, eigene Übersetzungen und die Frage, ob jeder Text eines Spiels übersetzbar ist. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { readFileSync, existsSync } from 'node:fs';
 import { LANGS, isSource, problem } from '../app/sprache.js';
 import { FORMAT, isCode, pack, unpack } from '../app/eigene.js';
-import { deviceLanguage } from '../app/store.js';
+import { deviceLanguage, speaksDevice } from '../app/store.js';
 import { collect, games } from '../tools/sprachen/quelle.mjs';
 import { dummy, play, real } from '../tools/sprachen/abdeckung.mjs';
 
@@ -37,6 +38,11 @@ test('Farben und Bilder heißen je Kartenbild anders', () => {
 
 test('Erste Sprache des Geräts, die es gibt', () => {
   assert.equal(deviceLanguage(['pt-PT', 'en']), 'pt'); assert.equal(deviceLanguage(['is-IS', 'fr-CA', 'en']), 'fr'); assert.equal(deviceLanguage(['it-CH', 'fr']), 'it'); assert.equal(deviceLanguage(['ar-EG']), 'ar'); assert.equal(deviceLanguage(['tr-TR']), 'tr'); assert.equal(deviceLanguage(['is']), 'en'); assert.equal(deviceLanguage(['de-AT']), 'de');
+});
+
+test('Der Browser übersetzt nicht dazwischen, außer die Gerätesprache fehlt hier', async () => {
+  const page = await readFile(new URL('../index.html', import.meta.url), 'utf8'); assert.match(page, /<html lang="de" translate="no">/); assert.match(page, /<meta name="google" content="notranslate">/);
+  for (const l of ['de-DE', 'ar', 'pt-PT', 'zh-TW']) assert.equal(speaksDevice(l), true, l); for (const l of ['is-IS', 'nb']) assert.equal(speaksDevice(l), false, l);
 });
 
 test('Datei aus der Übersetzungswerkstatt: hin und zurück, Unbrauchbares bleibt draußen', () => {
