@@ -8,6 +8,11 @@ import { FIRST, KINDS, AIMS, PLAN, task, crewOf, dayKey, dateOf, shiftDay, log, 
 import { btn, sheet, toast, ruleWord } from './common.js';
 
 const say = (key, how) => dateOf(key).toLocaleDateString(locale(), how);
+/** Mo bis So für den Kalenderkopf: zwei Buchstaben, wenn das die Tage unterscheidet, sonst die kurze Form (Indonesisch: Sen, Sel) oder der eine Buchstabe (Arabisch, dort beginnt jeder Tag mit demselben Artikel). */
+const weekdays = () => {
+  const form = (weekday) => Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i, 12).toLocaleDateString(locale(), { weekday })); const short = form('short'); const two = short.map((d) => d.slice(0, 2));
+  return new Set(two).size === 7 ? two : short.every((d) => d.length < 4) ? short : form('narrow');
+};
 export const longDate = (key) => say(key, { weekday: 'long', day: 'numeric', month: 'long' });
 const days = (n) => tr(`${n} ${n === 1 ? 'Tag' : 'Tage'}`, `${n} ${n === 1 ? 'day' : 'days'}`);
 
@@ -61,7 +66,7 @@ export function openCalendar(app, at = dayKey()) {
     }
     const list = tasksOf(key); const done = list.filter((t) => entry(key, t.kind, all)?.done);
     fill(box, h('div.row.between.cal-head', btn('‹', () => step(-1), 'muted small', { disabled: month <= FIRST.slice(0, 7), 'aria-label': tr('Voriger Monat', 'Previous month') }), h('b', dateOf(first).toLocaleDateString(locale(), { month: 'long', year: 'numeric' })), btn('›', () => step(1), 'muted small', { disabled: month >= today.slice(0, 7), 'aria-label': tr('Nächster Monat', 'Next month') })),
-      h('div.month', Array.from({ length: 7 }, (_, i) => h('i', new Date(2024, 0, 1 + i, 12).toLocaleDateString(locale(), { weekday: 'short' }).slice(0, 2))), cells),
+      h('div.month', weekdays().map((d) => h('i', d)), cells),
       h('div.stack-v.day-tasks', h('h3.section-t', key === today ? tr(`Heute, ${longDate(key)}`, `Today, ${longDate(key)}`) : longDate(key)), list.map((t) => taskRow(app, t, () => s.close())), done.map((t) => { const e = entry(key, t.kind, all); return e.text && h('p.note', `${tx(packs.game(t.game).manifest.name)}: ${tx(e.text)}`); }), done.length > 0 && h('div', btn(tr('Ergebnis teilen', 'Share the result'), () => share(key), 'blue small'))),
       h('dl.cal-sum', [[tr('Serie', 'Streak'), days(now)], [tr('Längste Serie', 'Longest streak'), days(sum.best)], [tr('Geschafft', 'Completed'), num(sum.done)]].map(([a, b]) => h('div', h('dt', a), h('dd', b)))),
       h('p.note', tr('Jeden Tag gibt es eine Patience und eine Partie gegen die KI, für alle mit denselben Karten. Schaffst du eine davon am selben Tag, wächst deine Serie. Ältere Tage kannst du nachholen. Dafür gibt es einen blauen Stempel, für die Serie zählen sie nicht.', 'Every day there is one solitaire game and one game against the AI, with the same cards for everyone. Complete one of them on that day and your streak grows. You can catch up on older days. They get a blue stamp and do not count towards the streak.')),

@@ -8,7 +8,7 @@ import { btn, sheet, field } from './common.js';
 const paper = { overflow: 'visible', fontFamily: 'var(--book)', padding: '18px 20px', background: 'var(--paper)', color: '#33211c' };
 
 async function openDoc(file, title, more) {
-  const s = sheet(title, { wide: true }); const box = h('div.blurb', { style: paper }); s.body.append(box); if (more) s.footer(...more);
+  const s = sheet(title, { wide: true }); const box = h('div.blurb', { style: paper, dir: 'auto' }); s.body.append(box); if (more) s.footer(...more);
   try {
     const r = await fetch(file); if (!r.ok) throw new Error(file); const text = fillIn(new TextDecoder('utf-8').decode(await r.arrayBuffer()), operator());
     fill(box, markdown(text.replace(/^# .*$/m, '').replace(/^> ?/gm, '').replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1$2').replace(/`/g, ''), { links: true }));
@@ -20,7 +20,7 @@ export function openImprint() {
   if (config.imprint) { open(config.imprint, '_blank', 'noopener'); return; }
   const who = operator(); if (!who) { openDoc('docs/IMPRESSUM.md', tr('Impressum', 'Legal notice')); return; }
   const s = sheet(tr('Impressum', 'Legal notice'));   // Anschrift Zeile für Zeile, damit man sie so abschreiben kann
-  s.body.append(h('div.blurb', { style: paper }, h('p', 'Angaben gemäß § 5 DDG'), h('address', { style: { fontStyle: 'normal', margin: '12px 0' } }, [who.name, ...who.anschrift].map((line) => h('div', line))), h('p', 'E-Mail: ', h('a', { href: `mailto:${who.mail}` }, who.mail))));
+  s.body.append(h('div.blurb', { style: paper, dir: 'auto' }, h('p', 'Angaben gemäß § 5 DDG'), h('address', { style: { fontStyle: 'normal', margin: '12px 0' } }, [who.name, ...who.anschrift].map((line) => h('div', line))), h('p', 'E-Mail: ', h('a', { href: `mailto:${who.mail}` }, who.mail))));
   s.footer(btn(tr('Nachricht schreiben', 'Send a message'), openContact, 'gold'));
 }
 

@@ -14,6 +14,7 @@ const german = () => settings.lang === 'de';
 
 export const tr = (de, en) => (german() ? de : book ? book.say(en) : en);
 export const tx = (text) => {
+  if (typeof text === 'string' && book?.info.dir && /\{s\d\}/.test(text)) return book.say(text);   // „{s0} +3, {s1} +1“: von rechts nach links braucht das Vorzeichen seinen Platz
   if (!book || text == null || typeof text !== 'object') return t(text, german() ? 'de' : 'en');
   return text[settings.lang] ?? book.say(text.en ?? t(text, 'en'));
 };

@@ -21,7 +21,7 @@
   "Play the seven of clubs. It is a nasty one: the next player has to draw two cards.": "Gioca il sette di fiori. È una cattiveria: il giocatore successivo deve pescare due carte.",
   "No need, the seven of clubs fits on the ten of clubs.": "Non serve, il sette di fiori va sul dieci di fiori.",
   "{s1} draws two cards and may not play after that. {s2} has nothing that fits and draws one.": "{s1} pesca due carte e dopo non può giocare. {s2} non ha niente che vada bene e ne pesca una.",
-  "Your queen of spades does not fit on the seven of clubs. If you cannot play, you draw a card. Tap the draw pile.": "La tua regina di picche non va sul sette di fiori. Se non puoi giocare, peschi una carta. Tocca il mazzo da pescare.",
+  "Your queen of spades does not fit on the seven of clubs. If you cannot play, you draw a card. Tap the draw pile.": "La tua regina di picche non va sul sette di fiori. Se non puoi giocare, peschi una carta. Tocca il tallone.",
   "A jack! It fits on every card except another jack. If the card you draw fits, you may play it right away.": "Un fante! Va su ogni carta tranne un altro fante. Se la carta che peschi va bene, puoi giocarla subito.",
   "Pass means you keep it. Better play it, it takes you almost to the finish.": "Passare significa tenerlo. Meglio giocarlo, ti porta quasi al traguardo.",
   "Whoever plays a jack chooses a suit. Which one do you need for your last card?": "Chi gioca un fante sceglie un seme. Quale ti serve per la tua ultima carta?",
@@ -95,7 +95,7 @@
  },
  "regeln": {
   "The game for school buses, campsites and kitchen tables. Explained in two minutes, and still everybody wants a rematch.": "Il gioco da scuolabus, campeggio e tavolo di cucina. Si spiega in due minuti, e tutti vogliono comunque la rivincita.",
-  "The game uses 32 cards, or 64 for six players and more. Everybody gets five cards. One card is turned up, the rest is the draw pile.": "Si gioca con 32 carte, o 64 con sei o più giocatori. Ognuno riceve cinque carte. Una viene scoperta, il resto è il mazzo da pescare.",
+  "The game uses 32 cards, or 64 for six players and more. Everybody gets five cards. One card is turned up, the rest is the draw pile.": "Si gioca con 32 carte, o 64 con sei o più giocatori. Ognuno riceve cinque carte. Una viene scoperta, le altre formano il tallone.",
   "Take turns playing a card that matches the top card in **suit** or **rank**.": "A turno giocate una carta che corrisponde a quella in cima per **seme** o **valore**.",
   "If you cannot or do not want to, draw a card. If it fits, you may play it right away.": "Se non puoi o non vuoi, pesca una carta. Se va bene, puoi giocarla subito.",
   "When you are down to one card, your player calls “Mau” for you. When you play that one too, the call is “Mau-Mau”.": "Quando ti resta una sola carta, il tuo giocatore chiama “Mau” per te. Quando giochi anche quella, si chiama “Mau-Mau”.",

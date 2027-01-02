@@ -121,3 +121,12 @@ test('Arabisch: sechs Zahlformen, Artikel, Geschlecht und Satzzeichen', () => {
   assert.equal(t.say('Play the king of hearts'), 'العب ملك القلوب'); assert.equal(t.say('Play the king'), 'العب الملك'); assert.equal(t.say('points for queen'), 'نقاط للملكة'); assert.equal(t.say('points for queen of hearts'), 'نقاط لملكة القلوب'); assert.equal(t.say('king wins'), 'يفوز الملك'); assert.equal(t.say('queen wins'), 'تفوز الملكة'); assert.equal(t.say('Your turn?'), 'دورك؟');
   assert.equal(problem('{0} cards', '{#0:لا أوراق|ورقة واحدة|ورقتان|# أوراق|# ورقة|# ورقة}', 'ar'), null); assert.equal(LANGS.ar.dir, 'rtl');
 });
+
+test('Kartennamen und Zahlen, die der Übersetzer selbst zusammensetzt', () => {
+  const tr = book('tr', { ace: 'as', king: 'papaz', spades: 'maça', hearts: 'kupa', five: 'beş', tens: 'onlular', four: 'dört', 'with {0}': '{le:0}', '{0} of {1}': '{1} {si:0}', '{0} claimed, only {1}': '{n:0} söylendi, yalnız {n:1}', '{0}: it fits!': '{0}: uydu!' });
+  assert.equal(tr.say('7 of spades: it fits!'), 'Maça yedilisi: uydu!'); assert.equal(tr.say('with ace'), 'as ile'); assert.equal(tr.say('{s0} and {s1} and {s2}'), '{s0}, {s1} ve {s2}');
+  const it = book('it', { eight: 'otto', king: 're', ace: 'asso', clubs: 'fiori', '{0} of {1}': '{0} di {1}', 'Take the {0}': 'Prendi {il:0}', 'above {0}': 'da battere: {0}' });
+  assert.equal(it.say('Take the 8'), 'Prendi l’8'); assert.equal(it.say('Take the 11'), 'Prendi l’11'); assert.equal(it.say('Take the 10'), 'Prendi il 10'); assert.equal(it.say('above 10 to ace'), 'da battere: dal 10 all’asso');
+  const ar = book('ar', { kings: 'ملوك', diamonds: 'الديناري', '{0} {1}': '{0} {1}', 'You have {0}': 'معك {0}', 'made of {0}': 'من {0}', triplets: 'ثلاثيات' });
+  assert.equal(ar.say('You have 2 kings'), 'معك ملكان'); assert.equal(ar.say('You have 1 diamonds'), 'معك 1 ديناري'); assert.equal(ar.say('made of 2 triplets'), 'من ثلاثيتين'); assert.equal(ar.say('{s0} +3'), '\u200f\u2068{s0}\u2069 \u2066+3\u2069');
+});

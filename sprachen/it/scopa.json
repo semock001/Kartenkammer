@@ -2,7 +2,7 @@
  "lektion": {
   "Taking and sweeping": "Prendere e fare scopa",
   "Take cards from the table, add up values and score your first scopa.": "Prendi le carte dal tavolo, somma i valori e fai la tua prima scopa.",
-  "Scopa means broom. Four cards lie in the middle and you hold three. You use your cards to collect what is there.": "La scopa è quella per spazzare. Al centro ci sono quattro carte e tu ne hai tre. Con le tue raccogli quello che c’è.",
+  "Scopa means broom. Four cards lie in the middle and you hold three. You use your cards to collect what is there.": "Il gioco si chiama come la scopa per spazzare. Al centro ci sono quattro carte e tu ne hai tre. Con le tue raccogli quello che c’è.",
   "Every card has a value: ace 1, then 2 to 7, jack 8, queen 9, king 10. A small number on the court cards reminds you.": "Ogni carta ha un valore: asso 1, poi da 2 a 7, fante 8, regina 9, re 10. Un numerino sulle figure te lo ricorda.",
   "A card takes one of the same value. Use your queen to take the queen from the table.": "Una carta prende una di pari valore. Usa la tua regina per prendere la regina in tavola.",
   "That one gets its turn soon. First take the queen with your queen.": "Tocca a quella tra poco. Prima prendi la regina con la tua regina.",
@@ -81,7 +81,7 @@
   "{s1} puts down a queen. Your partner {s2} takes the king with the king of diamonds. That counts for both of you.": "{s1} posa una regina. Il tuo compagno {s2} prende il re con il re di quadri. Vale per tutti e due.",
   "{s3} grabs the jack and forgets about what is left behind.": "{s3} si prende il fante e non bada a quello che resta.",
   "Only the queen is left. You hold three queens yourself. Which one do you use?": "È rimasta solo la regina. Tu hai ben tre regine. Quale usi?",
-  "That is a scopa too. But the queen of diamonds also counts towards the diamonds.": "Anche questa è una scopa. Ma con la regina di quadri hai un quadri in più.",
+  "That is a scopa too. But the queen of diamonds also counts towards the diamonds.": "Anche questa è una scopa. Ma con la regina di quadri hai anche una carta di quadri in più.",
   "A queen sweeps the table. Do not miss that.": "Con una regina ripulisci il tavolo. Non fartelo scappare.",
   "Scopa for your team! The other three each put down a card, as nothing fits for them.": "Scopa per la vostra squadra! Gli altri tre posano una carta ciascuno, perché non hanno niente che prenda.",
   "There are four cards of each value. Two queens are on your pile already and you hold the other two. Who else can play a queen?": "Ci sono quattro carte per ogni valore. Due regine sono già nella vostra pila e le altre due le hai tu. Chi altro può giocare una regina?",
@@ -96,7 +96,7 @@
   "In scopone scientifico the table starts out empty and everyone holds ten cards. You will find it among the versions.": "Nello scopone scientifico il tavolo parte vuoto e ognuno ha dieci carte. Lo trovi tra le varianti."
  },
  "regeln": {
-  "Scopa means broom: sweep the whole table with a single card and you score a point on the spot. In Italy every child knows this game.": "La scopa è quella per spazzare: se ripulisci tutto il tavolo con una sola carta, fai subito un punto. In Italia questo gioco lo conoscono anche i bambini.",
+  "Scopa means broom: sweep the whole table with a single card and you score a point on the spot. In Italy every child knows this game.": "La scopa si chiama come quella per spazzare: se ripulisci tutto il tavolo con una sola carta, fai subito un punto. In Italia questo gioco lo conoscono anche i bambini.",
   "Collect valuable cards from the table. Games usually go to 11 points, which takes three or four rounds.": "Raccogli dal tavolo le carte di valore. Di solito si gioca a 11 punti, cioè tre o quattro mani.",
   "You play with 40 cards. Their values: ace 1, then 2 to 7 as printed, jack 8, queen 9, king 10. A small number on the court cards reminds you.": "Si gioca con 40 carte. Valori: asso 1, poi da 2 a 7 come stampato, fante 8, regina 9, re 10. Un numerino sulle figure te lo ricorda.",
   "Any deck will do. In an Italian one the 9 is a knight and coins are the suit that matters most. In a French one that is the suit with the red lozenges.": "Va bene qualsiasi mazzo. In quello italiano il 9 è un cavallo e il seme più importante sono i denari. In quello francese è il seme con i rombi rossi.",

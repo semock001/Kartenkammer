@@ -114,4 +114,4 @@ noscript p { padding: 24px; }
 /* Von rechts nach links (Arabisch). Die Oberfläche spiegelt sich, der Spieltisch mit den Karten nicht. */
 [dir="rtl"] .select { padding-right: 12px; padding-left: 34px; background-position: left 12px center, left 19px center; }
 [dir="rtl"] .toggle[aria-checked="true"] i::after { transform: translateX(-24px); }
-[dir="rtl"] :is(.sum, .num, .plus, td, li > b, .line b, .amount, .btn small) { unicode-bidi: plaintext; }
+[dir="rtl"] :is(.sum, .num, .plus, td, li > b, .line b, .v-line b, .v-line span, .amount, .tag, .op, .btn small) { unicode-bidi: plaintext; }

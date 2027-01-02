@@ -154,7 +154,7 @@ export class Translator {
 
   say(en) {
     if (typeof en !== 'string' || !en) return en;
-    let out = this.cache.get(en); if (out === undefined) { if (this.cache.size > 6000) this.cache.clear(); out = this.loose(this.info.range ? en.replace(/(?<!\d)\d+(?: to \d+){2,}(?!\d)/g, (x) => x.replaceAll(' to ', '-')) : en) ?? en; if (out !== en) out = this.#mend(out); this.cache.set(en, out); } return out;
+    let out = this.cache.get(en); if (out === undefined) { if (this.cache.size > 6000) this.cache.clear(); out = this.loose(this.info.range ? en.replace(/(?<!\d)\d+(?: to \d+){2,}(?!\d)/g, (x) => x.replaceAll(' to ', '-')) : en) ?? en; if (out !== en || this.info.dir) { out = this.#mend(out); if (this.info.spell && /^\d+ of \p{L}/u.test(en)) out = this.#cap(out); } this.cache.set(en, out); } return out;
   }
 
   /** Satzanfang klein. Schriften ohne kleine Buchstaben behalten „J“ und „AI“, wie sie sind. */
@@ -260,11 +260,12 @@ export class Translator {
     return best?.text ?? null;
   }
 
-  /** „8 to jack“ */
-  #span(en, depth) { if (this.info.range && /^\d+(?: to \d+){2,}$/.test(en)) return en.replaceAll(' to ', '-'); const m = this.info.range && RANGE.test(en) ? /^(\S+) to (\S+)$/.exec(en) : null; if (!m) return null; const [a, b] = m.slice(1).map((x) => this.#rank(x) ?? this.find(x, depth + 1)); return a == null || b == null ? null : this.fill(this.info.range, { 0: a, 1: this.#low(b) }); }
+  /** „8 to jack“, „Cent to king“ (upto: bis zum König) */
+  #span(en, depth) { if (this.info.range && /^\d+(?: to \d+){2,}$/.test(en)) return en.replaceAll(' to ', '-'); const m = this.info.range && RANGE.test(en) ? /^(\S+) to (\S+)$/.exec(en) : null; if (!m) return null; const [a, b] = m.slice(1).map((x) => this.#rank(x) ?? this.find(x, depth + 1)); return a == null || b == null ? null : this.fill((!/^\d/.test(m[1]) && !RANK.test(m[1]) && this.info.upto) || this.info.range, { 0: this.info.forms ? this.#low(a) : a, 1: this.#low(b) }); }
 
   /** „ace, king and queen“ */
   #list(en, depth) {
+    if (this.info.slash && / and .* and /.test(en) && !/[.!?:,]| or /.test(en)) { const done = en.split(' and ').map((x) => this.find(x, depth + 1)); return done.some((x) => x == null) ? null : new Intl.ListFormat(this.info.locale).format(done); }   // „{s0} and {s2} and {s4}“
     const m = /^(.+)(?<!,)(,? (and|or) )(.+?)$/.exec(en); const parts = m && !/[.!?:]/.test(en) && !(this.info.slash && / (?:and|or) /.test(m[1]) && en.includes(', ')) ? [...m[1].split(', '), m[4]] : !/[.!?:]/.test(en) && en.includes(', ') ? en.split(', ') : null; if (!parts || parts.length > 12) return null;
     const ranks = this.info.ranks && parts.every((x) => RANK.test(x)); const done = parts.map((x) => (ranks ? this.#rank(x) : null) ?? this.find(x, depth + 1)); if (done.some((x) => x == null)) return null; if (parts.every((x) => CARDNAME.test(x) || /^\d/.test(x))) parts.forEach((x, i) => { if (i) done[i] = this.#inner(x, done[i]); }); if (!m || parts.length !== m[1].split(', ').length + 1 || (this.info.slash && / (?:and|or) /.test(m[1]))) return done.join(this.lang === 'zh' ? (parts.every((x) => /^(?:\{s\d\}|\d+|[AKQJ]|clubs|spades|hearts|diamonds|\S+ of \S+)$/i.test(x) || RANK.test(x)) ? '、' : '，') : ', ');
     try { return new Intl.ListFormat(this.info.locale, { type: m[3] === 'or' ? 'disjunction' : 'conjunction' }).format(done).replace(/, (?=(?:और|या|এবং|বা) )/, ' '); } catch { return `${done.slice(0, -1).join(', ')} ${m[3]} ${done.at(-1)}`; }
