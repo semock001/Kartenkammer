@@ -15,7 +15,7 @@ Die App liegt danach unter `app/build/outputs/apk/probe/`. GitHub baut sie auch 
 
 ## Installieren
 
-Die aktuelle Testversion liegt unter [Releases](https://github.com/semock001/Kartenkammer/releases/tag/android-test). APK auf dem Handy öffnen und „Unbekannte Apps installieren“ für den Browser oder Dateimanager erlauben. Die Testversion heißt „Kartenkammer Test“ und hat eine eigene Kennung (`…kartenkammer.test`). Sie stört eine spätere richtige App also nicht. Spielstände aus dem Browser wandern nicht mit.
+Die aktuelle Testversion liegt unter [Releases](https://github.com/semock001/Kartenkammer/releases/tag/android-test). Die Datei trägt die Fassung im Namen, zum Beispiel `Kartenkammer-1.2.0-test.45.apk`. Dieselbe Nummer steht auf dem Handy in der App-Info, die letzte Zahl zählt die Bauläufe. APK auf dem Handy öffnen und „Unbekannte Apps installieren“ für den Browser oder Dateimanager erlauben. Die Testversion heißt „Kartenkammer Test“ und hat eine eigene Kennung (`…kartenkammer.test`). Sie stört eine spätere richtige App also nicht. Spielstände aus dem Browser wandern nicht mit.
 
 [Impressum](https://semock001.github.io/Kartenkammer/#impressum) und [Datenschutz](https://semock001.github.io/Kartenkammer/#datenschutz) gelten auch für die App. Dort stehen sie ganz unten am Regal.
 

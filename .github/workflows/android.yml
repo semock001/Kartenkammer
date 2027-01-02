@@ -16,11 +16,13 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    outputs: { fassung: '${{ steps.fassung.outputs.fassung }}' }
+    outputs: { fassung: '${{ steps.fassung.outputs.fassung }}', datei: '${{ steps.fassung.outputs.datei }}' }
     steps:
       - uses: actions/checkout@v4
       - id: fassung
-        run: echo "fassung=$(node -p 'require("./package.json").version')" >> "$GITHUB_OUTPUT"
+        run: |   # dieselbe Nummer, die Android unter „App-Info“ zeigt, und danach heißt auch die Datei
+          F="$(node -p 'require("./package.json").version')-test.${{ github.run_number }}"
+          echo "fassung=$F" >> "$GITHUB_OUTPUT"; echo "datei=Kartenkammer-$F.apk" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
@@ -28,9 +30,15 @@ jobs:
       - name: Bauen
         run: cd android && gradle --no-daemon :app:assembleProbe
         env: { KK_BUILD: '${{ github.run_number }}' }
-      - run: mkdir -p aus && cp android/app/build/outputs/apk/probe/*.apk aus/Kartenkammer-Test.apk && ls -la aus && $ANDROID_HOME/build-tools/35.0.0/apksigner verify --print-certs aus/Kartenkammer-Test.apk
+      - name: Benennen und prüfen
+        env: { DATEI: '${{ steps.fassung.outputs.datei }}', FASSUNG: '${{ steps.fassung.outputs.fassung }}' }
+        run: |
+          mkdir -p aus && cp android/app/build/outputs/apk/probe/*.apk "aus/$DATEI" && ls -la aus
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "aus/$DATEI"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "aus/$DATEI" > badging.txt; grep "^package:" badging.txt
+          grep -qF "versionName='$FASSUNG'" badging.txt || { echo "Die App trägt eine andere Nummer als die Datei"; exit 1; }
       - uses: actions/upload-artifact@v4
-        with: { name: Kartenkammer-Test, path: aus/, if-no-files-found: error }
+        with: { name: 'Kartenkammer-${{ steps.fassung.outputs.fassung }}', path: aus/, if-no-files-found: error }
   zwei-handys:
     name: Zwei Handys, API ${{ matrix.api }}
     needs: apk
@@ -44,13 +52,13 @@ jobs:
           - { api: 34, gpu: swangle_indirect, webview: '--disable-3d-apis' }
           - { api: 35, gpu: swiftshader_indirect, webview: '' }
           - { api: 36, gpu: swiftshader_indirect, webview: '' }
-    env: { API: '${{ matrix.api }}', GPU: '${{ matrix.gpu }}', KK_WEBVIEW: '${{ matrix.webview }}' }
+    env: { API: '${{ matrix.api }}', GPU: '${{ matrix.gpu }}', KK_WEBVIEW: '${{ matrix.webview }}', DATEI: '${{ needs.apk.outputs.datei }}' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/download-artifact@v4
-        with: { name: Kartenkammer-Test, path: aus }
+        with: { name: 'Kartenkammer-${{ needs.apk.outputs.fassung }}', path: aus }
       - name: Schnelle Emulatoren erlauben
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -83,7 +91,7 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           # Die Emulatoren ohne Grafikkarte stürzen ab und zu selbst ab. Ein zweiter Versuch trennt das von echten Fehlern.
-          node android/test/zwei-handys.mjs aus/Kartenkammer-Test.apk bilder || { echo "Zweiter Versuch"; sleep 30; for s in emulator-5554 emulator-5556; do timeout 120 adb -s $s wait-for-device; done; mkdir -p bilder/zweiter; node android/test/zwei-handys.mjs aus/Kartenkammer-Test.apk bilder/zweiter; }
+          node android/test/zwei-handys.mjs "aus/$DATEI" bilder || { echo "Zweiter Versuch"; sleep 30; for s in emulator-5554 emulator-5556; do timeout 120 adb -s $s wait-for-device; done; mkdir -p bilder/zweiter; node android/test/zwei-handys.mjs "aus/$DATEI" bilder/zweiter; }
       - name: Was die Emulatoren melden
         if: always()
         run: |
@@ -104,30 +112,30 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
-    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}', DATEI: '${{ needs.apk.outputs.datei }}', FASSUNG: '${{ needs.apk.outputs.fassung }}' }
     steps:
       - uses: actions/download-artifact@v4
-        with: { name: Kartenkammer-Test, path: aus }
+        with: { name: 'Kartenkammer-${{ needs.apk.outputs.fassung }}', path: aus }
       - name: Ablegen
         run: |
-          cd aus && sha256sum Kartenkammer-Test.apk | tee Kartenkammer-Test.apk.sha256
+          cd aus && sha256sum "$DATEI" | tee "$DATEI.sha256"
           cat > notiz.md <<ENDE
-          Testversion der Android-App, Fassung ${{ needs.apk.outputs.fassung }}-test.${{ github.run_number }}, gebaut aus ${{ github.sha }}.
+          Testversion der Android-App, Fassung $FASSUNG, gebaut aus ${{ github.sha }}.
 
-          **Installieren:** \`Kartenkammer-Test.apk\` auf dem Handy öffnen und „Unbekannte Apps installieren“ erlauben. Nötig ist Android 8 oder neuer, für Tische über Bluetooth Android 10.
+          **Installieren:** \`$DATEI\` auf dem Handy öffnen und „Unbekannte Apps installieren“ erlauben. Nötig ist Android 8 oder neuer, für Tische über Bluetooth Android 10.
           Ein Update wird einfach über die alte Fassung installiert, Spielstände bleiben.
 
           Es ist eine Testversion mit einem öffentlichen Testschlüssel. Lade sie nur von hier.
 
           [Impressum](https://semock001.github.io/Kartenkammer/#impressum) und [Datenschutz](https://semock001.github.io/Kartenkammer/#datenschutz)
 
-          SHA-256: \`$(cut -d' ' -f1 Kartenkammer-Test.apk.sha256)\`
+          SHA-256: \`$(cut -d' ' -f1 "$DATEI.sha256")\`
 
           ---
 
-          Test version of the Android app. Open \`Kartenkammer-Test.apk\` on your phone and allow installing unknown apps. Tables over Bluetooth need Android 10.
+          Test version of the Android app. Open \`$DATEI\` on your phone and allow installing unknown apps. Tables over Bluetooth need Android 10.
 
           [Legal notice](https://semock001.github.io/Kartenkammer/#impressum) and [privacy policy](https://semock001.github.io/Kartenkammer/#datenschutz) (in German)
           ENDE
           gh release delete android-test --yes --cleanup-tag 2>/dev/null || true
-          gh release create android-test Kartenkammer-Test.apk Kartenkammer-Test.apk.sha256 --prerelease --target ${{ github.sha }} --title "Android-Testversion ${{ github.run_number }}" --notes-file notiz.md
+          gh release create android-test "$DATEI" "$DATEI.sha256" --prerelease --target ${{ github.sha }} --title "Android-Testversion $FASSUNG" --notes-file notiz.md
