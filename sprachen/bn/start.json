@@ -2811,7 +2811,11 @@
   "High and low": "বড় ও ছোট",
   "All-in": "অল-ইন",
   "13 points": "13 পয়েন্ট",
-  "Raising": "বাজি বাড়ানো"
+  "Raising": "বাজি বাড়ানো",
+  "Server version {0}": "সার্ভারের সংস্করণ {0}",
+  "Your app is already at version {0}. Things added since then may still be missing on this server.": "আপনার অ্যাপ এরই মধ্যে {0} সংস্করণে আছে। এরপর যোগ হওয়া নতুন জিনিস হয়তো এই সার্ভারে এখনো নেই।",
+  "Version {0}, {1}, build {2}": "সংস্করণ {0}, {1}, বিল্ড {2}",
+  "What is new?": "নতুন কী আছে?"
  },
  "baccarat": {
   "Punto or Banco? Nine is the measure of all things.": "পুন্তো নাকি বাঙ্কো? নয়ই সবকিছুর মাপকাঠি।",

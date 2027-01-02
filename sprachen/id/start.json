@@ -2811,7 +2811,11 @@
   "High and low": "Tinggi dan rendah",
   "All-in": "All-in",
   "13 points": "13 poin",
-  "Raising": "Menaikkan"
+  "Raising": "Menaikkan",
+  "Server version {0}": "Versi server {0}",
+  "Your app is already at version {0}. Things added since then may still be missing on this server.": "Aplikasimu sudah versi {0}. Hal-hal baru sejak itu mungkin belum ada di server ini.",
+  "Version {0}, {1}, build {2}": "Versi {0}, {1}, build {2}",
+  "What is new?": "Apa yang baru?"
  },
  "baccarat": {
   "Punto or Banco? Nine is the measure of all things.": "Punto atau Banco? Sembilan adalah ukuran segalanya.",

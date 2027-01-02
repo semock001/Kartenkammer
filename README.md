@@ -2,7 +2,7 @@
 
 <img src="assets/icons/icon-192.png" width="96" alt="Symbol der Kartenkammer: goldenes Schlüsselloch auf rotem Kartenrücken">
 
-Klassische Kartenspiele im Bücherregal. Zieh ein Buch heraus, lies die Regeln und spiel los: gegen Computergegner, mit Freunden oder an offenen Tischen. Im Browser, auf dem Handy und am Rechner. Kostenlos, ohne Werbung, ohne Konto. In zehn Sprachen: Deutsch, English, Español, Français, Português, Bahasa Indonesia, 简体中文, हिन्दी, বাংলা und Srpski.
+Klassische Kartenspiele im Bücherregal. Zieh ein Buch heraus, lies die Regeln und spiel los: gegen Computergegner, mit Freunden oder an offenen Tischen. Im Browser, auf dem Handy und am Rechner. Kostenlos, ohne Werbung, ohne Konto. In 14 Sprachen: Deutsch, English, Español, Français, Português, Italiano, Català, Türkçe, العربية, Bahasa Indonesia, 简体中文, हिन्दी, বাংলা und Srpski. Neues steht in [CHANGELOG.md](CHANGELOG.md).
 
 **Spielbar:** alle 50 Bücher im Regal. Skat, Mau-Mau, Rommé, Solitär, Doppelkopf, Poker, Schafkopf, Canasta, Schwimmen, Blackjack, Präsident, Bauernskat, Schwarzer Peter, Spider, Bridge, Jass (Schieber), Quartett, Schnapsen, Lügen, Sechsundsechzig, Watten, Gin Rommé, FreeCell, Hearts, Krieg, Durak, Binokel, Tarock (Königrufen), Siebzehn und Vier, Go Fish, Spades, Paare finden, Belote, Pyramide, Dou Dizhu, Schlafmütze, Oh Hell, Cribbage, Euchre, Scopa, Katz und Maus, Whist, Französisches Tarot, Baccarat, Pişti, Briscola, Palace, Speed, Fan Tan, Pikett.
 

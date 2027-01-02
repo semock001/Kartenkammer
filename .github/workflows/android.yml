@@ -16,8 +16,11 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs: { fassung: '${{ steps.fassung.outputs.fassung }}' }
     steps:
       - uses: actions/checkout@v4
+      - id: fassung
+        run: echo "fassung=$(node -p 'require("./package.json").version')" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
@@ -109,7 +112,7 @@ jobs:
         run: |
           cd aus && sha256sum Kartenkammer-Test.apk | tee Kartenkammer-Test.apk.sha256
           cat > notiz.md <<ENDE
-          Testversion der Android-App, Fassung 1.0.0-test.${{ github.run_number }}, gebaut aus ${{ github.sha }}.
+          Testversion der Android-App, Fassung ${{ needs.apk.outputs.fassung }}-test.${{ github.run_number }}, gebaut aus ${{ github.sha }}.
 
           **Installieren:** \`Kartenkammer-Test.apk\` auf dem Handy öffnen und „Unbekannte Apps installieren“ erlauben. Nötig ist Android 8 oder neuer, für Tische über Bluetooth Android 10.
           Ein Update wird einfach über die alte Fassung installiert, Spielstände bleiben.

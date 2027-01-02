@@ -1,0 +1,32 @@
+{
+ "lektion": {
+  "Twenty cards to 66": "Vint cartes fins a 66",
+  "Tricks, drawing cards, swapping the jack of trumps and announcing a pair.": "Bases, robar cartes, canviar el valet de trumfo i anunciar una parella.",
+  "Schnapsen uses only 20 cards, and every one counts: ace 11, ten 10, king 4, queen 3, jack 2. The first to reach 66 points wins.": "Al Schnapsen només hi ha 20 cartes, i totes compten: as 11, deu 10, rei 4, reina 3, valet 2. Guanya qui arriba primer a 66 punts.",
+  "You each hold five cards. The rest is the stock you draw from. The open card under it shows trumps: today hearts beat every other suit.": "Cadascú té cinc cartes. La resta és el munt d’on es roba. La carta descoberta de sota indica el trumfo: avui els cors maten qualsevol altre coll.",
+  "You dealt, so {s1} starts and leads the jack of clubs.": "Has repartit tu, així que comença {s1} i surt amb el valet de trèvols.",
+  "While there is a stock you may play anything. Only a higher club or a trump can win. Use the ten of clubs!": "Mentre hi hagi munt, pots jugar el que vulguis. Només guanyen un trèvol més alt o un trumfo. Fes servir el deu de trèvols!",
+  "A trump wins too. But the jack of hearts is about to become much more valuable.": "Un trumfo també guanya. Però el valet de cors està a punt de tenir molt més valor.",
+  "That gives {s1} the trick. Your ten of clubs wins 12 points.": "Així la basa és per a {s1}. El teu deu de trèvols en guanya 12 punts.",
+  "12 points for you! After every trick both of you draw a card. The winner of the trick draws first and leads to the next one.": "12 punts per a tu! Després de cada basa tots dos robeu una carta. Qui ha guanyat la basa roba primer i surt a la següent.",
+  "Under the stock lies the ace of hearts, the highest trump. If you hold the jack of trumps and it is your lead, you may swap it for that card.": "Sota el munt hi ha l’as de cors, el trumfo més alt. Si tens el valet de trumfo i et toca sortir, el pots canviar per aquesta carta.",
+  "You hold the jack of hearts. You will not find a better deal: swap it!": "Tens el valet de cors. No trobaràs un tracte millor: canvia’l!",
+  "Closing the stock is the topic of the next lesson. Just play on normally here.": "Tancar el munt és el tema de la lliçó següent. Aquí continua jugant amb normalitat.",
+  "Swap first! It turns 2 points into 11 and gives you the strongest trump.": "Primer canvia! Així 2 punts passen a ser 11 i tens el trumfo més fort.",
+  "Do you know Sixty-Six? There you swap the nine, and only after winning a trick. Here it is the jack, even without a trick.": "Coneixes el Seixanta-sis? Allà es canvia el nou, i només després de guanyar una basa. Aquí és el valet, fins i tot sense cap basa.",
+  "The king and queen of spades are a pair. Lead one of them and you get 20 extra points. In trumps it would be 40.": "El rei i la reina de piques fan parella. Si surts amb una de les dues, guanyes 20 punts extra. En trumfos serien 40.",
+  "That brings 20 just the same. But better lead the queen: if the trick is lost, it costs one point less.": "Això en dona 20 igualment. Però és millor sortir amb la reina: si perds la basa, costa un punt menys.",
+  "Do not miss out on the 20 points. The number is shown on your two spades.": "No et perdis els 20 punts. El número apareix a les teves dues cartes de piques.",
+  "The ten ranks right below the ace and beats king and queen. The trick is gone, but you keep the 20: 32 points.": "El deu va just per sota de l’as i mata el rei i la reina. La basa s’ha perdut, però els 20 són teus: 32 punts.",
+  "{s1} leads the king of diamonds.": "{s1} surt amb el rei de diamants.",
+  "Your ace of diamonds is perfect for that.": "El teu as de diamants hi va perfecte.",
+  "A trump wins too, but the ace of diamonds is enough. Your trumps are sure tricks later on.": "Un trumfo també guanya, però amb l’as de diamants n’hi ha prou. Els teus trumfos seran bases segures més endavant.",
+  "What a waste of a trick! Your ace of diamonds beats the king.": "Quina llàstima de basa! El teu as de diamants mata el rei.",
+  "You had 32. Add the ace and king of diamonds. How many points is that?": "En tenies 32. Suma-hi l’as i el rei de diamants. Quants punts són?",
+  "That was only the ace. The king counts 4 more.": "Això era només l’as. El rei en val 4 més.",
+  "Right: 32 and 11 and 4.": "Correcte: 32 i 11 i 4."
+ },
+ "regeln": {
+  "Scoring": "Recompte"
+ }
+}

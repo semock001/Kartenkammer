@@ -29,7 +29,7 @@ Die erste Version soll Leuten gefallen, die das Projekt nicht kennen. Deshalb gi
 5. **Gegner wirken lebendig.** Sie haben Namen, Gesichter und Sprüche und brauchen einen Moment zum Nachdenken.
 6. **Handy zuerst mitgedacht.** Alles ist mit einem Daumen bedienbar und in jeder Größe lesbar.
 7. **Zugänglich.** Tastaturbedienung, Schrift in drei Größen, ein glattes und ein großes Kartenset, abschaltbare Effekte und Töne.
-8. **Viele Sprachen.** Deutsch und Englisch im Quelltext, dazu Spanisch, Französisch, Portugiesisch (Brasilien), Indonesisch, Chinesisch, Hindi, Bengalisch und Serbisch als Wörterbuch. Verbessern kann sie jeder in der App ([UEBERSETZEN.md](UEBERSETZEN.md)).
+8. **Viele Sprachen.** Deutsch und Englisch im Quelltext, dazu Spanisch, Französisch, Portugiesisch (Brasilien), Indonesisch, Chinesisch, Hindi, Bengalisch, Serbisch, Italienisch, Katalanisch, Türkisch und Arabisch als Wörterbuch. Verbessern kann sie jeder in der App ([UEBERSETZEN.md](UEBERSETZEN.md)).
 
 Vor jeder Veröffentlichung spielen wir typische Wege durch, jeweils am großen Bildschirm und am Handy: erster Besuch ohne Vorwissen, Partie unterbrechen und fortsetzen, Runde mit Freunden eröffnen, mitten im Spiel die Verbindung verlieren, ein Paket importieren. Was dabei hakt, wird behoben, dann beginnt der Durchgang von vorn.
 
@@ -198,6 +198,7 @@ Häkchen bedeuten: im Projekt vorhanden und beim Schreiben dieses Dokuments nach
 - [ ] Anbindung an Firebase als zweite Möglichkeit neben dem eigenen Server
 - [x] Spanisch, Französisch, Portugiesisch (Brasilien), Übersetzen in der App
 - [x] Weitere Sprachen: Indonesisch, Chinesisch, Hindi, Bengalisch, Serbisch
+- [x] Weitere Sprachen: Italienisch, Katalanisch, Türkisch, Arabisch (mit Oberfläche von rechts nach links)
 
 ## Die Liste der 50 Spiele
 

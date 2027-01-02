@@ -2811,7 +2811,11 @@
   "High and low": "Haut et bas",
   "All-in": "Tapis",
   "13 points": "13 points",
-  "Raising": "Relance"
+  "Raising": "Relance",
+  "Server version {0}": "Version du serveur : {0}",
+  "Your app is already at version {0}. Things added since then may still be missing on this server.": "Ton application est déjà en version {0}. Les nouveautés ajoutées depuis manquent peut-être encore sur ce serveur.",
+  "Version {0}, {1}, build {2}": "Version {0}, {1}, build {2}",
+  "What is new?": "Quoi de neuf ?"
  },
  "baccarat": {
   "Punto or Banco? Nine is the measure of all things.": "Punto ou Banco ? Neuf est la mesure de toutes choses.",

@@ -3,7 +3,7 @@
   "kind": "game",
   "id": "hearts",
   "version": "1.0.0",
-  "name": { "de": "Hearts", "en": "Hearts", "es": "Corazones", "fr": "Dame de pique", "pt": "Copas", "id": "Hearts", "zh": "红心大战", "hi": "हार्ट्स", "bn": "হার্টস", "sr": "Herc", "it": "Cuori", "tr": "Kupalar", "ar": "القلوب" },
+  "name": { "de": "Hearts", "en": "Hearts", "es": "Corazones", "fr": "Dame de pique", "pt": "Copas", "id": "Hearts", "zh": "红心大战", "hi": "हार्ट्स", "bn": "হার্টস", "sr": "Herc", "it": "Cuori", "ca": "Cors", "tr": "Kupalar", "ar": "القلوب" },
   "author": "semock001",
   "license": "AGPL-3.0-only",
   "entry": "game.js",

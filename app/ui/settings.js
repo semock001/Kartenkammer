@@ -1,14 +1,15 @@
 /* Einstellungen, Profil und Angaben zur App. */
 import { h, fill } from '../dom.js';
-import { tr, tx, countries, languages, changeLanguage } from '../i18n.js';
+import { tr, tx, countries, languages, changeLanguage, locale } from '../i18n.js';
 import { settings, setSetting, wipe, write } from '../store.js';
-import { standardServer } from '../net/backend.js';
+import { resolveServer, standardServer } from '../net/backend.js';
 import { operator } from '../betreiber.js';
 import { openContact, openImprint, openPrivacy } from './rechtliches.js';
-import { findServer, shown, PORT } from '../net/adresse.js';
+import { ask, findServer, shown, PORT } from '../net/adresse.js';
 import * as packs from '../packs.js';
 import { play, unlock, SOUND_LIST } from '../audio.js';
-import { config, APP_VERSION } from '../config.js';
+import { config, isOlder, APP_DATE, APP_VERSION } from '../config.js';
+import { STAND } from '../stand.js';
 import { REWARDS, isOpen } from '../erfolge.js';
 import { bridge } from '../nearby/bridge.js';
 import { sizeField, deckField } from './lesbar.js';
@@ -27,7 +28,12 @@ export function openProfile(app) {
 
 /** Standard oder eigener Server. Beim eigenen genügt der Name, https:// und Port ergänzt die Suche. */
 function serverField(app) {
-  const box = h('div.stack-v', { style: { gap: '10px', marginTop: '6px' } }); let own = !!settings.server;
+  const box = h('div.stack-v', { style: { gap: '10px', marginTop: '6px' } }); let own = !!settings.server; const about = h('div.stack-v'); let asked = 0;
+  /** Welche Fassung läuft dort? Ist sie älter als die App, steht das dabei. */
+  const tellVersion = async () => {
+    const mine = ++asked; fill(about); const url = await resolveServer().catch(() => ''); const v = url && (await ask(url))?.version; if (mine !== asked || !v) return;
+    fill(about, h('p.note', tr(`Serverversion ${v}`, `Server version ${v}`)), isOlder(v, APP_VERSION) && h('p.note', tr(`Deine App ist schon bei Version ${APP_VERSION}. Was danach neu dazukam, fehlt auf diesem Server vielleicht noch.`, `Your app is already at version ${APP_VERSION}. Things added since then may still be missing on this server.`)));
+  };
   const use = (url) => {
     if (url === settings.server) return true;
     if (app.online.lobby) { toast(tr('Verlass zuerst deinen Tisch.', 'Leave your table first.'), true); return false; }
@@ -35,6 +41,7 @@ function serverField(app) {
   };
   const pick = chips([{ value: false, label: tr('Standard', 'Default') }, { value: true, label: tr('Eigener', 'My own') }], own, (v) => { if (!v && !use('')) { draw(); return; } own = v; draw(); if (v) box.querySelector('input').focus(); }, tr('Spielserver', 'Game server'));
   const draw = () => {
+    tellVersion();
     for (const [i, c] of [...pick.children].entries()) c.setAttribute('aria-pressed', String(own === !!i));
     if (!own) {
       const note = h('p.note', ' '); fill(box, note);
@@ -47,7 +54,7 @@ function serverField(app) {
     const hint = () => h('p.note', tr(`Name oder IP-Adresse genügt. Fehlen https:// oder der Port, ergänzt die App sie. Üblich ist ${PORT}.`, `A name or IP address is enough. If https:// or the port is missing, the app adds it. The usual port is ${PORT}.`));
     const keep = (url, info) => {
       if (!use(url)) return; input.value = shown(url);
-      tell(h('p.note', info ? tr(`Gefunden. Du spielst jetzt auf ${shown(url)}.`, `Found. You now play on ${shown(url)}.`) : tr(`Gespeichert: ${shown(url)}`, `Saved: ${shown(url)}`)));
+      tellVersion(); tell(h('p.note', info ? tr(`Gefunden. Du spielst jetzt auf ${shown(url)}.`, `Found. You now play on ${shown(url)}.`) : tr(`Gespeichert: ${shown(url)}`, `Saved: ${shown(url)}`)));
     };
     const search = async () => {
       if (go.disabled) return; const mine = ++run; go.disabled = true; tell(h('p.note', tr('Suche den Server …', 'Looking for the server …')));
@@ -61,7 +68,7 @@ function serverField(app) {
     };
     const go = btn(tr('Verbinden', 'Connect'), search, 'blue'); tell(); fill(box, input, h('div.row', go), says);
   };
-  draw(); return h('div.field', h('span.label', tr('Spielserver', 'Game server')), pick, box);
+  draw(); return h('div.field', h('span.label', tr('Spielserver', 'Game server')), pick, box, about);
 }
 
 /** Sprachwahl für Einstellungen und Begrüßung. Jede Sprache steht in ihrer eigenen Schreibweise da. */
@@ -103,8 +110,9 @@ export function openSounds() {
 }
 
 export function openAbout() {
-  const page = (title, show) => h('button.link', { type: 'button', style: { textAlign: 'left', minHeight: '32px' }, onclick: show }, title);
+  const page = (title, show) => h('button.link', { type: 'button', style: { textAlign: 'start', minHeight: '32px' }, onclick: show }, title);
+  const day = new Date(`${APP_DATE}T12:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' });
   const s = sheet(tr('Über die Kartenkammer', 'About Kartenkammer')); const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
-  s.body.append(h('p', tr('Eine freie Sammlung klassischer Kartenspiele. Gespielt wird um Spielgeld ohne Wert, es gibt keine Werbung und keine Käufe.', 'A free collection of classic card games. You play for worthless play money, with no ads and no purchases.')), h('p', `Version ${bridge.info?.version || APP_VERSION}`),
-    h('div.stack-v', page(tr('Impressum', 'Legal notice'), openImprint), page(tr('Datenschutz', 'Privacy'), openPrivacy), operator() && page(tr('Nachricht an den Betreiber', 'Message to the operator'), openContact), link(config.source, tr('Quelltext (AGPL-3.0)', 'Source code (AGPL-3.0)')), link('assets/fonts/LICENSE-Jersey.txt', tr('Schrift Jersey (OFL)', 'Jersey font (OFL)')), link('assets/fonts/LICENSE-Grenze.txt', tr('Schrift Grenze (OFL)', 'Grenze font (OFL)'))));
+  s.body.append(h('p', tr('Eine freie Sammlung klassischer Kartenspiele. Gespielt wird um Spielgeld ohne Wert, es gibt keine Werbung und keine Käufe.', 'A free collection of classic card games. You play for worthless play money, with no ads and no purchases.')), h('p', tr(`Version ${bridge.info?.version || APP_VERSION} vom ${day}, Kennung ${STAND}`, `Version ${bridge.info?.version || APP_VERSION}, ${day}, build ${STAND}`)),
+    h('div.stack-v', page(tr('Impressum', 'Legal notice'), openImprint), page(tr('Datenschutz', 'Privacy'), openPrivacy), operator() && page(tr('Nachricht an den Betreiber', 'Message to the operator'), openContact), link(`${config.source}/blob/main/CHANGELOG.md`, tr('Was ist neu?', 'What is new?')), link(config.source, tr('Quelltext (AGPL-3.0)', 'Source code (AGPL-3.0)')), link('assets/fonts/LICENSE-Jersey.txt', tr('Schrift Jersey (OFL)', 'Jersey font (OFL)')), link('assets/fonts/LICENSE-Grenze.txt', tr('Schrift Grenze (OFL)', 'Grenze font (OFL)'))));
 }

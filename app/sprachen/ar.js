@@ -6,7 +6,7 @@
 const DEFINITE = /^ال| ال/u;   // „ملك القلوب“ ist durch die Farbe schon bestimmt
 const form = (v, name) => { const s = String(v); if (/^[\dA-Za-z{+−-]/.test(s)) return name === 'li' ? `لـ ${s}` : s; const the = DEFINITE.test(s) ? s : `ال${s}`; return name === 'al' ? the : the.startsWith('ال') ? `لل${the.slice(2)}` : `ل${s}`; };
 /** Namen und Zahlen mit Vorzeichen laufen für sich, sonst springen Zeichen daneben auf die falsche Seite. Zeilen ganz ohne Arabisch bekommen vorn das unsichtbare Zeichen für „von rechts“. */
-const keep = (x) => (!/\p{Script=Arabic}|\{s\d\}/u.test(x) ? x : `${/\p{Script=Arabic}/u.test(x) ? '' : '\u200f'}${x.replace(/(?<!\u2068)\{s\d\}/g, '\u2068$&\u2069').replace(/(?<![\d\u2066.,/])(?:[+−-]\d[\d.,]*\d|[+−-]\d|\d+(?:[/:×-]\d+)+)(?![\d\u2069])/g, '\u2066$&\u2069')}`);
+const keep = (x) => (!/\p{Script=Arabic}|\{s\d\}/u.test(x) ? x : `${/\p{Script=Arabic}/u.test(x) ? '' : '\u200f'}${x.replace(/(?<!\u2068)\{s\d\}/g, '\u2068$&\u2069').replace(/(?<![\d\p{L}\u2066.,/])(?:[+−-]\d[\d.,]*\d|[+−-]\d|\d+(?:[/:×-]\d+)+)(?![\d\u2069])/gu, '\u2066$&\u2069')}`);
 /** Arabische Satzzeichen, wo der Text davor arabisch ist */
 const marks = (x) => (!/\p{Script=Arabic}|\{s\d\}/u.test(x) ? x : x.replace(/ ?,(?=\s|$)/g, '،').replace(/ ?;(?=\s|$)/g, '؛').replace(/(?<=[\p{Script=Arabic}\d)”»%}!\u2069])\?/gu, '؟'));
 /** „2 ملوك“ → „ملكان“, „1 سبعات“ → „سبعة واحدة“, „12 أكلات“ → „12 أكلة“: Zahl und Wort kommen hier aus zwei Teilen. Farben nach einer Zahl ohne Artikel: „1 ديناري“. */

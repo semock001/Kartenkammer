@@ -23,6 +23,7 @@
  * headLast: Das Hauptwort steht hinten („पान की बेगम“). cases: Wörter in ihren Fällen, Nominativ, dann in der Reihenfolge von caseOf.
  */
 import ar from './sprachen/ar.js';
+import ca from './sprachen/ca.js';
 import it from './sprachen/it.js';
 import tr from './sprachen/tr.js';
 
@@ -79,7 +80,7 @@ export const LANGS = {
     cards: { C: ['tref', 'tref', 'm'], S: ['pik', 'pik', 'm'], H: ['herc', 'herc', 'm'], D: ['karo', 'karo', 'm'], J: ['žandari', 'žandar', 'm'], Q: ['dame', 'dama', 'f'] },
     decks: { Acorns: ['žir', 'žir', 'm'], Leaves: ['list', 'list', 'm'], Bells: ['zvono', 'zvono', 'm'], Shields: ['štit', 'štit', 'm'], Roses: ['ruža', 'ruža', 'f'], Batons: ['štap', 'štap', 'm'], Swords: ['mač', 'mač', 'm'], Cups: ['pehar', 'pehar', 'm'], Coins: ['zlatnik', 'zlatnik', 'm'], Knight: ['konjanik', 'konjanik', 'm'], Ober: ['ober', 'ober', 'm'], Unter: ['unter', 'unter', 'm'], Under: ['under', 'under', 'm'] },
     gender: { f: 'dama karta desetka devetka osmica sedmica šestica petica četvorka trojka dvojka slika boja grupa kombinacija gomila kolona ruka runda partija ponuda baza', mp: 'kraljevi žandari kečevi džokeri štihovi aduti parovi poeni žetoni novčići', fp: 'karte dame desetke devetke osmice sedmice šestice petice četvorke trojke dvojke slike boje kombinacije' } },
-  it, tr, ar,
+  it, ca, tr, ar,
 };
 /** Diese beiden stehen im Quelltext selbst, alle anderen kommen aus Wörterbüchern. */
 export const isSource = (lang) => lang === 'de' || lang === 'en';
@@ -348,7 +349,7 @@ export class Translator {
       let v = values[n]; if (v === undefined) return all; if (end) return (this.info.ends?.[form] ?? this.info.end)?.[this.kind(v)] ?? ''; if (!form) return v;
       const { forms, bare = {}, has } = this.info; const name = form.toLowerCase(); if (this.info.caseOf?.includes(name)) { const x = this.info.decline ? this.info.decline(v, name) : this.#decline(v, name); return form === name ? x : this.#cap(x); } const f = forms?.[name]; if (!f) return v; let k = this.kind(v); const up = (x) => (form[0] === form[0].toUpperCase() ? this.#cap(x) : x);
       // Der Wert bringt schon einen Artikel mit: „la reina“ verliert ihn, „una pareja“ und „más que siete“ behalten ihn
-      if (has?.keep.test(v)) return up((this.lang === 'fr' && bare[name] === 'de ' && this.info.vowel.test(v) ? 'd’' : bare[name] || '') + v); const the = has?.drop.exec(v); if (the) { v = v.slice(the[0].length); const own = forms[Object.keys(forms)[0]].indexOf(the[0].toLowerCase()); if (own >= 0 && own < 4) k = own; }
+      if (has?.keep.test(v)) return up((/^(?:fr|ca)$/.test(this.lang) && bare[name] === 'de ' && this.info.vowel.test(v) ? 'd’' : bare[name] || '') + v); const the = has?.drop.exec(v); if (the) { v = v.slice(the[0].length); const own = forms[Object.keys(forms)[0]].indexOf(the[0].toLowerCase()); if (own >= 0 && own < 4) k = own; }
       let art = f[k]; if (k < 2 && f[4] && this.info.vowel?.test(String(v))) art = typeof f[4] === 'string' ? f[4] : f[4]['mf'[k]] ?? art;
       if (f[5] && (this.info.hard.test(String(v)) || (k === 2 && this.info.vowel.test(String(v))))) art = f[5][['m', '', 'mp', ''][k]] ?? art;   // italienisch: lo scarto, gli assi
       return up(art) + v;

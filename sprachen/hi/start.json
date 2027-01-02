@@ -2811,7 +2811,11 @@
   "High and low": "हाई और लो",
   "All-in": "ऑल-इन",
   "13 points": "13 अंक",
-  "Raising": "दाँव बढ़ाना"
+  "Raising": "दाँव बढ़ाना",
+  "Server version {0}": "सर्वर वर्शन {0}",
+  "Your app is already at version {0}. Things added since then may still be missing on this server.": "आपका ऐप पहले से वर्शन {0} पर है। उसके बाद जुड़ी नई चीज़ें शायद इस सर्वर पर अभी न हों।",
+  "Version {0}, {1}, build {2}": "वर्शन {0}, {1}, बिल्ड {2}",
+  "What is new?": "नया क्या है?"
  },
  "baccarat": {
   "Punto or Banco? Nine is the measure of all things.": "पुंटो या बैंको? यहाँ नौ ही सब कुछ है।",

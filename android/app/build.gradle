@@ -19,7 +19,7 @@ android {
         minSdk 26          // Bluetooth-Tische gibt es ab Android 10 (29)
         targetSdk 35
         versionCode((System.getenv('KK_BUILD') ?: '1').toInteger())
-        versionName '1.0.0'
+        versionName new groovy.json.JsonSlurper().parse(file('../../package.json')).version   // dieselbe Nummer wie in der Browser-App
     }
     signingConfigs {
         /* Öffentlicher Schlüssel nur für die Testversion, siehe android/README.md */

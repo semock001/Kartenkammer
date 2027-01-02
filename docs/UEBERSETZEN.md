@@ -1,6 +1,6 @@
 # Übersetzen
 
-Die Kartenkammer gibt es auf Deutsch, Englisch, Spanisch, Französisch, Portugiesisch (Brasilien), Indonesisch, Chinesisch (Kurzzeichen), Hindi, Bengalisch und Serbisch (lateinische Schrift). Jeder kann Texte verbessern oder eine neue Sprache anfangen. Programmieren muss man dafür nicht.
+Die Kartenkammer gibt es auf Deutsch, Englisch, Spanisch, Französisch, Portugiesisch (Brasilien), Indonesisch, Chinesisch (Kurzzeichen), Hindi, Bengalisch, Serbisch (lateinische Schrift), Italienisch, Katalanisch, Türkisch und Arabisch. Jeder kann Texte verbessern oder eine neue Sprache anfangen. Programmieren muss man dafür nicht.
 
 English version: [TRANSLATING.en.md](TRANSLATING.en.md)
 
@@ -65,7 +65,7 @@ sprachen/neu/                  eingereichte Dateien, die noch keiner eingebaut h
 
 **Nach jeder Änderung an Texten im Quelltext:** `node tools/sprachen/einbauen.mjs`, danach `node tools/index.mjs`. Neue Texte erscheinen in den anderen Sprachen auf Englisch, bis jemand sie übersetzt. Der Test `tests/uebersetzungen.test.js` verlangt, dass die mitgelieferten Sprachen vollständig sind.
 
-**Eine neue Sprache einbauen:** in `app/sprache.js` unter `LANGS` Namen und Schreibweise für Zahlen eintragen, auf Wunsch Artikel oder Fälle, dann `einbauen.mjs` laufen lassen. Mehr als ein Eintrag wie `it: { name: 'Italiano', locale: 'it-IT' }` ist nicht nötig. Die Schrift im Spiel kennt lateinische Buchstaben mit allen europäischen Zeichen.
+**Eine neue Sprache einbauen:** in `app/sprache.js` unter `LANGS` Namen und Schreibweise für Zahlen eintragen, auf Wunsch Artikel oder Fälle, dann `einbauen.mjs` laufen lassen. Mehr als ein Eintrag wie `ro: { name: 'Română', locale: 'ro-RO' }` ist nicht nötig. Die Schrift im Spiel kennt lateinische Buchstaben mit allen europäischen Zeichen.
 
 **Andere Schriften:** Chinesisch, Hindi und Bengalisch haben eigene Dateien in `assets/fonts/sprachen/`. Sie werden nur geladen, wenn jemand diese Sprache wählt, und liegen danach auch offline bereit. Welche Dateien zu einer Sprache gehören, steht in `LANGS` unter `fonts`, eingesetzt werden sie in `app/styles/base.css` mit `:root:lang(…)`. Die chinesische Schrift enthält nur die Zeichen, die in `sprachen/zh/` vorkommen. Nach Änderungen dort neu zuschneiden: `python3 tools/grafik/schrift_zh.py <node_modules mit @fontsource/fusion-pixel-12px-proportional-sc>`. Ohne eigene Datei nimmt das Gerät seine eigene Schrift, das geht auch.
 

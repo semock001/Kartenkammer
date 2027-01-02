@@ -2811,7 +2811,11 @@
   "High and low": "Visoko i nisko",
   "All-in": "Ol in",
   "13 points": "13 poena",
-  "Raising": "Podizanje"
+  "Raising": "Podizanje",
+  "Server version {0}": "Verzija servera {0}",
+  "Your app is already at version {0}. Things added since then may still be missing on this server.": "Tvoja aplikacija je već na verziji {0}. Ono što je od tada dodato možda još nedostaje na ovom serveru.",
+  "Version {0}, {1}, build {2}": "Verzija {0}, {1}, izdanje {2}",
+  "What is new?": "Šta je novo?"
  },
  "baccarat": {
   "Punto or Banco? Nine is the measure of all things.": "Punto ili Banco? Devet je mera svih stvari.",

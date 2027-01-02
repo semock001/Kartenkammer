@@ -61,6 +61,7 @@ test('HTTP: App-Dateien, Positivliste, Pfadausbruch, Cache', async () => {
   const health = await (await fetch(`${base}/health`)).json();
   assert.equal(health.ok, true);
   assert.equal(typeof health.lobbies, 'number');
+  assert.match(health.version, /^\d+\.\d+\.\d+$/); assert.match(health.datum, /^\d{4}-\d\d-\d\d$/); assert.match(health.stand, /^[\da-f]{7}$/);
 
   const js = await get('/core/runtime.js');
   assert.equal(js.status, 200);

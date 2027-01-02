@@ -35,7 +35,7 @@ export function candidates(text, { secureOnly = false } = {}) {
 }
 
 /** Fragt einen Server, ob er eine Kartenkammer ist. Gibt seine Angaben zurück oder null. */
-async function ask(ws, wait) {
+export async function ask(ws, wait = WAIT) {
   try {
     const r = await fetch(new URL('health', webAddress(ws)), { cache: 'no-store', signal: AbortSignal.timeout(wait) });
     const m = r.ok && await r.json(); return m && m.ok === true && typeof m.version === 'string' ? m : null;

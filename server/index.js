@@ -37,6 +37,8 @@ import { Saal, loadBlocks } from './saal.js';
 import { readSilenced } from './sperre.js';
 import { Circles } from './tischrunden.js';
 import { Tournaments } from './turniere.js';
+import { APP_DATE } from '../app/config.js';
+import { STAND } from '../app/stand.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HEARTBEAT = 25000;
@@ -96,7 +98,7 @@ export async function startServer({
   const handler = (req, res) => {
     if (req.url.startsWith('/api/')) { serveApi(req, res).catch((error) => oops(req, res, error)); return; }
     if (isHealth(req)) {
-      const body = JSON.stringify({ ok: true, version, https: server.secure, ...hub.info() });
+      const body = JSON.stringify({ ok: true, version, datum: APP_DATE, stand: STAND, https: server.secure, ...hub.info() });
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' }).end(req.method === 'HEAD' ? undefined : body);
       return;
     }

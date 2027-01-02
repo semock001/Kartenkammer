@@ -2811,7 +2811,11 @@
   "High and low": "高低分",
   "All-in": "全下",
   "13 points": "13分",
-  "Raising": "加注"
+  "Raising": "加注",
+  "Server version {0}": "服务器版本：{0}",
+  "Your app is already at version {0}. Things added since then may still be missing on this server.": "你的应用已是{0}版。此后新增的内容，这台服务器上可能还没有。",
+  "Version {0}, {1}, build {2}": "版本{0}，{1}，构建号{2}",
+  "What is new?": "有什么新内容？"
  },
  "baccarat": {
   "Punto or Banco? Nine is the measure of all things.": "闲还是庄？一切看九点。",

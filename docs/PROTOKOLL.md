@@ -208,7 +208,7 @@ Game = { id, at, seats:[{ nr } | { ai, level }], points, placement, score }
 
 ## HTTP
 
-- `GET /health` → `{ ok:true, version, online, lobbies }`
+- `GET /health` → `{ ok:true, version, datum, stand, https, online, lobbies }`
 - `GET /api/turniere` → `{ list:[Info…] }`, dazu `?spiel=skat` und `?vergangen=1`
 - `GET /api/turniere/<id>` → `{ tournament }`
 - `GET /api/tischrunden` → `{ list:[CInfo…] }`, dazu `?spiel=skat`

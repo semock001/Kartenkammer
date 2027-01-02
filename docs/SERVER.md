@@ -27,7 +27,7 @@ npm start
 Der Server meldet seine Adressen:
 
 ```
-Kartenkammer 1.0.0 läuft. Spiele: doppelkopf, offiziersskat, skat
+Kartenkammer 1.1.0 läuft. Spiele: doppelkopf, offiziersskat, skat
 Im Browser öffnen: http://localhost:8787
 Im selben Netz:    http://192.168.1.20:8787
 ```
