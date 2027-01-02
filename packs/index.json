@@ -12678,7 +12678,10 @@
     "zh": "红心大战",
     "hi": "हार्ट्स",
     "bn": "হার্টস",
-    "sr": "Herc"
+    "sr": "Herc",
+    "it": "Cuori",
+    "tr": "Kupalar",
+    "ar": "القلوب"
    },
    "author": "semock001",
    "license": "AGPL-3.0-only",
@@ -31054,7 +31057,10 @@
     "zh": "纸牌接龙",
     "hi": "सॉलिटेयर",
     "bn": "সলিটেয়ার",
-    "sr": "Pasijans"
+    "sr": "Pasijans",
+    "it": "Solitario",
+    "tr": "Soliter",
+    "ar": "سوليتير"
    },
    "author": "semock001",
    "license": "AGPL-3.0-only",
@@ -31566,7 +31572,10 @@
     "zh": "黑桃王",
     "hi": "स्पेड्स",
     "bn": "স্পেডস",
-    "sr": "Pik"
+    "sr": "Pik",
+    "it": "Picche",
+    "tr": "Maçalar",
+    "ar": "البستوني"
    },
    "author": "semock001",
    "license": "AGPL-3.0-only",

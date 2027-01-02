@@ -3,7 +3,7 @@
  * gegen KI nötig ist (Liste: precache.json, erzeugt von tools/index.mjs).
  * Online hat das Netz Vorrang, damit Aktualisierungen sofort ankommen.
  */
-const CACHE = 'kartenkammer-06361c845b';
+const CACHE = 'kartenkammer-0f8ed18967';
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {

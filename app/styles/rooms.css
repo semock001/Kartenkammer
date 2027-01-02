@@ -24,7 +24,7 @@
 .rules-form { margin-top: 14px; }
 
 /* Regeln am Tisch: ein Tipp klappt die Erklärung auf */
-.rule-help summary { cursor: pointer; padding: 3px 0; font-size: calc(18px * var(--z)); list-style: none; } .rule-help summary::-webkit-details-marker { display: none; } .rule-help summary::after { content: ' ?'; color: var(--brass); } .rule-help[open] summary::after { content: ''; } .rule-help p { margin: 2px 0 8px 12px; }
+.rule-help summary { cursor: pointer; padding: 3px 0; font-size: calc(18px * var(--z)); list-style: none; } .rule-help summary::-webkit-details-marker { display: none; } .rule-help summary::after { content: ' ?'; color: var(--brass); } .rule-help[open] summary::after { content: ''; } .rule-help p { margin-block: 2px 8px; margin-inline: 12px 0; }
 /* Viele Hausregeln: Jede Gruppe klappt für sich auf */
 .rule-group { border-top: 2px solid rgba(233, 220, 255, .16); } .rule-group:last-child { border-bottom: 2px solid rgba(233, 220, 255, .16); }
 .rule-group summary { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 4px 2px 6px; cursor: pointer; list-style: none; } .rule-group summary::-webkit-details-marker { display: none; } .rule-group summary .section-t { flex: 1; margin: 0; font-size: calc(23px * var(--z2)); } .rule-group summary .tag:not(.gold) { background: none; color: var(--muted); }
